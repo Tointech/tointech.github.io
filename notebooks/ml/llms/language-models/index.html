@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Language Models · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Language Models · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/language-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Language Models · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Language Models · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Language Models · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/language-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Language Models · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/llms/language-models/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Language Models</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/language-models/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/language-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.1</span><a href="#the-guessing-game">The guessing game</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.2</span><a href="#text-as-a-chain-of-next-token-predictions">Text as a chain of next-token predictions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.3</span><a href="#from-a-prefix-to-a-distribution">From a prefix to a distribution</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.4</span><a href="#the-loss-next-token-cross-entropy">The loss: next-token cross-entropy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.5</span><a href="#teacher-forcing-every-position-in-one-pass">Teacher forcing: every position in one pass</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.6</span><a href="#perplexity-the-loss-as-a-number-of-choices">Perplexity: the loss as a number of choices</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.7</span><a href="#scoring-a-sentence-by-hand">Scoring a sentence by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.8</span><a href="#generating-text-one-token-at-a-time">Generating text, one token at a time</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: <em>what comes next?</em> Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> · <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a> · <a class="wikilink" href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a> · <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a> · <a class="wikilink" href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a> · <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></p> <h2 id="the-guessing-game"><span class="nb-sec-num">9.1.1</span> The guessing game</h2> <p>Cover the end of a sentence and guess the next word: “the cat sat on the …”. You would not name one word with certainty; you would spread your belief over <em>mat</em>, <em>floor</em>, <em>sofa</em>, … A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.</p> <p>The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can <em>write</em> text by playing the game against itself, one token at a time.</p> <h2 id="text-as-a-chain-of-next-token-predictions"><span class="nb-sec-num">9.1.2</span> Text as a chain of next-token predictions</h2> <p>Text is a sequence of tokens \(x_1, \dots, x_T\) from a vocabulary of size \(V\) (see <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a>). By the <strong>chain rule of probability</strong>, any joint distribution can be written exactly as</p> \[p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_{&lt;t}) .\] <p>No assumption is made here: it is just the definition of conditional probability applied \(T - 1\) times. All the modelling is in how we compute each factor. An <em>n-gram</em> model truncates the history to the last \(n - 1\) tokens and counts; an <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> squeezes the history into a hidden state; a decoder-only <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> looks at the whole prefix with causal <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a>.</p> <h2 id="from-a-prefix-to-a-distribution"><span class="nb-sec-num">9.1.3</span> From a prefix to a distribution</h2> <p>At position \(t\) the network turns the prefix into a vector \(h_t \in \mathbb{R}^d\), multiplies by an output matrix to get one logit per vocabulary entry, and applies a <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>:</p> \[p_\theta(x_t = v \mid x_{&lt;t}) = \operatorname{softmax}(W_{\text{out}}\, h_t)_v , \qquad W_{\text{out}} \in \mathbb{R}^{V \times d}.\] <figure class="nb-fig"> <div class="nb-widget" data-widget="softmax" data-config='{"labels":["mat","floor","sofa","roof"],"logits":[2.5,1.6,1.2,-0.5],"temperature":1}'></div> <figcaption>Try it: the last step of a language model for the prefix “the cat sat on the”, shrunk to four candidate tokens. The network only outputs logits; the softmax turns them into a distribution. If the true next token is “mat”, the training loss at this position is −log p(mat): raise its logit and the loss falls, but only by taking probability away from the others. (Keep T = 1 here; temperature belongs to decoding.)</figcaption> </figure> <p><strong>What the gradient does.</strong> Write \(z = W_{\text{out}} h_t\) for the logits and \(\ell_t = -\log p_\theta(x_t \mid x_{&lt;t})\) for the loss at one position. Softmax and cross-entropy together have the simplest gradient there is (derived in <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>):</p> \[\frac{\partial \ell_t}{\partial z_v} = p_\theta(v \mid x_{&lt;t}) - \mathbb{1}[v = x_t] .\] <p>The true token’s logit is pushed up by \(1 - p\), and every other logit is pushed down by exactly the probability it received. In the widget’s starting state the probabilities are 0.578 (mat), 0.235 (floor), 0.158 (sofa) and 0.029 (roof); if “mat” is correct, its logit gets a push of 0.422 upward, “floor” 0.235 downward, and so on. A confident correct prediction (\(p \to 1\)) produces almost no gradient; a confident wrong one produces the largest.</p> <h2 id="the-loss-next-token-cross-entropy"><span class="nb-sec-num">9.1.4</span> The loss: next-token cross-entropy</h2> <p>Training maximizes the log-likelihood of the data (<a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a>), i.e. minimizes the average negative log-probability of each true next token:</p> \[\mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{&lt;t}) .\] <p>This is the <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a> between the data distribution and the model, measured in nats per token (bits if you use \(\log_2\)). Its floor is the entropy of language itself, not zero.</p> <p><strong>What the loss can reach.</strong> Let \(p^*\) be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy \(H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)\). Add and subtract \(\sum_v p^*(v) \log p^*(v)\):</p> \[H(p^*, p_\theta) = -\sum_v p^*(v) \log p^*(v) + \sum_v p^*(v) \log \frac{p^*(v)}{p_\theta(v)}\] \[= H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta) .\] <p>The first term, the entropy of the text itself, does not depend on \(\theta\). The second, the <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">KL Divergence</a>, is at least 0 and equals 0 only when \(p_\theta = p^*\). So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: “the cat sat on the …” genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap.</p> <h2 id="teacher-forcing-every-position-in-one-pass"><span class="nb-sec-num">9.1.5</span> Teacher forcing: every position in one pass</h2> <p>In <strong>teacher forcing</strong>, inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position \(t\) from seeing tokens after \(t\), all \(T\) predictions are computed in <em>one</em> parallel forward pass, always conditioning on the true prefix rather than on the model’s own guesses.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 270" width="600" role="img" aria-label="The sentence the cat sat on the mat unrolled into six next-token predictions: inputs shifted right by one, targets on top with the probability the model gives each"> <text class="ts" x="8" y="22">target</text><text class="ts" x="8" y="48">p(target)</text><text class="ts" x="8" y="66">−log p</text><text class="ts" x="8" y="232">input</text> <rect class="fm" x="80" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="110" y="24">the</text> <text class="t tc" x="110" y="48">0.20</text><text class="ts tc" x="110" y="66">1.61</text> <rect class="f2" x="104" y="81.5" width="12" height="22.5"></rect> <line class="ax" x1="110" y1="140" x2="110" y2="110"></line><polygon class="f1" points="106,114 114,114 110,106"></polygon> <line class="ax" x1="110" y1="216" x2="110" y2="180"></line><polygon class="f1" points="106,184 114,184 110,176"></polygon> <rect class="fb" x="80" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="80" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="110" y="233">‹bos›</text> <rect class="fm" x="162" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="192" y="24">cat</text> <text class="t tc" x="192" y="48">0.10</text><text class="ts tc" x="192" y="66">2.30</text> <rect class="f2" x="186" y="71.8" width="12" height="32.2"></rect> <line class="ax" x1="192" y1="140" x2="192" y2="110"></line><polygon class="f1" points="188,114 196,114 192,106"></polygon> <line class="ax" x1="192" y1="216" x2="192" y2="180"></line><polygon class="f1" points="188,184 196,184 192,176"></polygon> <rect class="fb" x="162" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="162" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="192" y="233">the</text> <rect class="fm" x="244" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="274" y="24">sat</text> <text class="t tc" x="274" y="48">0.40</text><text class="ts tc" x="274" y="66">0.92</text> <rect class="f2" x="268" y="91.2" width="12" height="12.8"></rect> <line class="ax" x1="274" y1="140" x2="274" y2="110"></line><polygon class="f1" points="270,114 278,114 274,106"></polygon> <line class="ax" x1="274" y1="216" x2="274" y2="180"></line><polygon class="f1" points="270,184 278,184 274,176"></polygon> <rect class="fb" x="244" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="244" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="274" y="233">cat</text> <rect class="fm" x="326" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="356" y="24">on</text> <text class="t tc" x="356" y="48">0.60</text><text class="ts tc" x="356" y="66">0.51</text> <rect class="f2" x="350" y="96.8" width="12" height="7.2"></rect> <line class="ax" x1="356" y1="140" x2="356" y2="110"></line><polygon class="f1" points="352,114 360,114 356,106"></polygon> <line class="ax" x1="356" y1="216" x2="356" y2="180"></line><polygon class="f1" points="352,184 360,184 356,176"></polygon> <rect class="fb" x="326" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="326" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="356" y="233">sat</text> <rect class="fm" x="408" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="438" y="24">the</text> <text class="t tc" x="438" y="48">0.70</text><text class="ts tc" x="438" y="66">0.36</text> <rect class="f2" x="432" y="99.0" width="12" height="5.0"></rect> <line class="ax" x1="438" y1="140" x2="438" y2="110"></line><polygon class="f1" points="434,114 442,114 438,106"></polygon> <line class="ax" x1="438" y1="216" x2="438" y2="180"></line><polygon class="f1" points="434,184 442,184 438,176"></polygon> <rect class="fb" x="408" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="408" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="438" y="233">on</text> <rect class="fm" x="490" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="520" y="24">mat</text> <text class="t tc" x="520" y="48">0.25</text><text class="ts tc" x="520" y="66">1.39</text> <rect class="f2" x="514" y="84.6" width="12" height="19.4"></rect> <line class="ax" x1="520" y1="140" x2="520" y2="110"></line><polygon class="f1" points="516,114 524,114 520,106"></polygon> <line class="ax" x1="520" y1="216" x2="520" y2="180"></line><polygon class="f1" points="516,184 524,184 520,176"></polygon> <rect class="fb" x="490" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="490" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="520" y="233">the</text> <rect class="fm" x="74" y="140" width="482" height="36" rx="6"></rect><rect class="c3" x="74" y="140" width="482" height="36" rx="6"></rect> <text class="t tc" x="315" y="163">causal Transformer: position t sees only inputs 1…t</text> <text class="ts" x="80" y="262">loss = mean of the orange bars = 1.18 nats · perplexity = exp(1.18) ≈ 3.26</text> </svg><figcaption>Figure 1. One training sequence gives six prediction problems at once. Inputs are the targets shifted right by one; the causal mask makes each position see only its prefix. Orange bars are the per-token losses −log p; their mean is the training loss.</figcaption> </figure> <p>Two things follow from this set-up. First, the shift must be right: logits at position \(t\) predict token \(t+1\), and forgetting the shift trains a model to copy its input and reach a near-zero loss. Second, a low training loss does not guarantee good generation: the model is only ever trained on true prefixes, but at generation time it conditions on its <em>own</em> earlier choices, so errors can compound (this mismatch is called <em>exposure bias</em>), and the most likely sequence is often bland and repetitive.</p> <h2 id="perplexity-the-loss-as-a-number-of-choices"><span class="nb-sec-num">9.1.6</span> Perplexity: the loss as a number of choices</h2> <p>The <strong>perplexity</strong> is the exponential of the loss. Why that particular transformation? Follow the algebra, writing \(p_t = p_\theta(x_t \mid x_{&lt;t})\):</p> \[\mathrm{PPL} = \exp(\mathcal{L}) = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p_t \Big)\] \[= \prod_{t=1}^{T} \exp\Big( -\frac{1}{T} \log p_t \Big) = \prod_{t=1}^{T} p_t^{-1/T}\] \[= \Big( \prod_{t=1}^{T} p_t \Big)^{-1/T} .\] <p>The last line is one over the <em>geometric mean</em> of the probabilities given to the true tokens. If the model gave every true token probability \(1/k\), the geometric mean would be \(1/k\) and the perplexity exactly \(k\). So read it as “the model is as uncertain as if it were choosing uniformly among PPL tokens”, an <em>effective branching factor</em>. A uniform model over \(V\) tokens has \(\mathcal{L} = \log V\) and \(\mathrm{PPL} = V\); with GPT-2’s \(V = 50{,}257\) that is a loss of 10.82 nats, which is roughly where a freshly initialized model starts.</p> <p><strong>Reading loss and perplexity together.</strong> Losses of 1, 2 and 3 nats per token mean perplexities of 2.7, 7.4 and 20.1. Because \(\mathrm{PPL} = e^{\mathcal{L}}\), an improvement of 0.1 nats always divides the perplexity by \(e^{0.1} \approx 1.105\), about 10%, wherever you are on the curve. The base of the logarithm does not matter: a loss in bits, \(\mathcal{L}_2 = \mathcal{L} / \ln 2\), gives the same perplexity as \(2^{\mathcal{L}_2}\).</p> <p><strong>Comparing across tokenizers: bits per byte.</strong> Perplexities are <em>not</em> comparable across tokenizers. <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a> decides what a “token” is: a tokenizer with longer tokens has fewer, harder predictions per sentence, so the same model quality gives a different per-token perplexity. The fix is to normalize by something tokenizer-free, such as the number of bytes of text. If a text of \(B\) bytes is \(T\) tokens long,</p> \[\text{bits per byte} = \frac{T \cdot \mathcal{L}}{B \cdot \ln 2} .\] <p>For example, a loss of 2.0 nats per token with about 4 bytes per token is \(2.0 / (4 \cdot 0.693) \approx 0.72\) bits per byte.</p> <h2 id="scoring-a-sentence-by-hand"><span class="nb-sec-num">9.1.7</span> Scoring a sentence by hand</h2> <p>Score the sentence “the cat sat on the mat” (six tokens) under a model that gives these probabilities to the true next tokens (Figure 1):</p> <table> <thead> <tr> <th>t</th> <th>prefix</th> <th>target</th> <th>\(p_\theta(x_t \mid x_{&lt;t})\)</th> <th>\(-\log p\)</th> </tr> </thead> <tbody> <tr> <td>1</td> <td>‹bos›</td> <td>the</td> <td>0.20</td> <td>1.609</td> </tr> <tr> <td>2</td> <td>the</td> <td>cat</td> <td>0.10</td> <td>2.303</td> </tr> <tr> <td>3</td> <td>the cat</td> <td>sat</td> <td>0.40</td> <td>0.916</td> </tr> <tr> <td>4</td> <td>the cat sat</td> <td>on</td> <td>0.60</td> <td>0.511</td> </tr> <tr> <td>5</td> <td>… sat on</td> <td>the</td> <td>0.70</td> <td>0.357</td> </tr> <tr> <td>6</td> <td>… on the</td> <td>mat</td> <td>0.25</td> <td>1.386</td> </tr> </tbody> </table> <ol> <li> <strong>Joint probability</strong> (chain rule): \(0.20 \times 0.10 \times 0.40 \times 0.60 \times 0.70 \times 0.25 = 0.00084\).</li> <li> <strong>Total negative log-likelihood</strong>: \(1.609 + 2.303 + 0.916 + 0.511 + 0.357 + 1.386 = 7.082 = -\log 0.00084\).</li> <li> <strong>Loss</strong> (mean per token): \(7.082 / 6 = 1.180\) nats.</li> <li> <strong>Perplexity</strong>: \(e^{1.180} = 3.26\). Check: the geometric mean of the six probabilities is \(0.00084^{1/6} = 0.307 = 1/3.26\).</li> </ol> <p>So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: “cat” after “the” (many nouns are possible) and the first token, while “the” after “sat on” is cheap. Function words are easy; content words carry the information.</p> <p>The same quantities can be measured on a real model. Figure 2 uses the oldest language model there is: count how often each character follows each context of \(n - 1\) characters in a million characters of Shakespeare, and predict from the counts.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Three panels on character n-gram language models trained on tiny-shakespeare. a: perplexity per character on a log axis against n from 1 to 8; on the training text (blue) it falls steadily from about 26 to 1.9, on held-out text (red) it falls from 28 to a minimum of 5.31 at n=5 and then rises again to 6.5 at n=8. b: text sampled from the models with n=2, 4, 6 and 8; the n=2 sample is letter soup with short real words, n=4 gives play formatting and mostly real words, n=6 and n=8 give grammatical-looking phrases such as 'Relate your peace shall not stay longer stay'. c: bar chart of the surprisal in bits of each character of the held-out line 'If you accept them, then their worth is great.' under the n=5 model; spaces and letters inside common words cost almost nothing, while letters early in the words accept and great and the final full stop cost 5.4 to 7.6 bits." loading="lazy"> <figcaption>Figure 2. Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability. (a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; four characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting. (b) Generating by sampling from p(x_t | x_&lt;t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words. (c) The loss is an average of very unequal terms: under the n = 5 model, spaces and letters that finish a word cost almost nothing, while the letters that decide a word early on (the first c of "accept", the g of "great") and the final full stop cost 5.4 to 7.6 bits. As in the sentence worked by hand above, the information sits where the text is least predictable. <span class="nb-credit">Data: tiny-shakespeare (Karpathy, char-rnn, MIT licence; Shakespeare's plays, public domain). Figure drawn for this notebook.</span></figcaption> </figure> <h2 id="generating-text-one-token-at-a-time"><span class="nb-sec-num">9.1.8</span> Generating text, one token at a time</h2> <p>To write text (<em>autoregressive generation</em>), sample from the model’s own predictions and feed them back:</p> <ol> <li>start with a prompt \(x_{1:t}\);</li> <li>compute \(p_\theta(\cdot \mid x_{1:t})\) and pick a token \(x_{t+1}\) from it (greedily or by sampling, see <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a>);</li> <li>append it and repeat until an end-of-text token or a length limit.</li> </ol> <p>Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix (<a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>) makes each step cheap.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: “makemore” (bigram to MLP character models, with the loss and sampling loop) and “Let’s build GPT”.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: assignment 1 builds the tokenizer, Transformer LM, cross-entropy loss and training loop yourself.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 10 (sequence modeling) for RNN language models and teacher forcing.</li> <li> <a href="https://arxiv.org/abs/2005.14165" rel="external nofollow noopener" target="_blank">GPT-3 paper (Brown et al., 2020)</a>: what plain next-token prediction can do at scale.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a></li> <li><a href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/reinforcement-learning/policy-gradients/"><span>← previous</span>Policy Gradients</a> <a class="nb-next" href="/notebooks/ml/llms/tokenization/"><span>next →</span>Tokenization</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/llms/language-models/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/llms/language-models/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/llms/language-models/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Language Models</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/language-models/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/language-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.1</span><a href="#the-guessing-game">The guessing game</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.2</span><a href="#text-as-a-chain-of-next-token-predictions">Text as a chain of next-token predictions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.3</span><a href="#from-a-prefix-to-a-distribution">From a prefix to a distribution</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.4</span><a href="#the-loss-next-token-cross-entropy">The loss: next-token cross-entropy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.5</span><a href="#teacher-forcing-every-position-in-one-pass">Teacher forcing: every position in one pass</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.6</span><a href="#perplexity-the-loss-as-a-number-of-choices">Perplexity: the loss as a number of choices</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.7</span><a href="#scoring-a-sentence-by-hand">Scoring a sentence by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.1.8</span><a href="#generating-text-one-token-at-a-time">Generating text, one token at a time</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: <em>what comes next?</em> Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> · <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a> · <a class="wikilink" href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a> · <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a> · <a class="wikilink" href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a> · <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></p> <h2 id="the-guessing-game"><span class="nb-sec-num">9.1.1</span> The guessing game</h2> <p>Cover the end of a sentence and guess the next word: “the cat sat on the …”. You would not name one word with certainty; you would spread your belief over <em>mat</em>, <em>floor</em>, <em>sofa</em>, … A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.</p> <p>The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can <em>write</em> text by playing the game against itself, one token at a time.</p> <h2 id="text-as-a-chain-of-next-token-predictions"><span class="nb-sec-num">9.1.2</span> Text as a chain of next-token predictions</h2> <p>Text is a sequence of tokens \(x_1, \dots, x_T\) from a vocabulary of size \(V\) (see <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a>). By the <strong>chain rule of probability</strong>, any joint distribution can be written exactly as</p> \[p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_{&lt;t}) .\] <p>No assumption is made here: it is just the definition of conditional probability applied \(T - 1\) times. All the modelling is in how we compute each factor. An <em>n-gram</em> model truncates the history to the last \(n - 1\) tokens and counts; an <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> squeezes the history into a hidden state; a decoder-only <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> looks at the whole prefix with causal <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a>.</p> <h2 id="from-a-prefix-to-a-distribution"><span class="nb-sec-num">9.1.3</span> From a prefix to a distribution</h2> <p>At position \(t\) the network turns the prefix into a vector \(h_t \in \mathbb{R}^d\), multiplies by an output matrix to get one logit per vocabulary entry, and applies a <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>:</p> \[p_\theta(x_t = v \mid x_{&lt;t}) = \operatorname{softmax}(W_{\text{out}}\, h_t)_v , \qquad W_{\text{out}} \in \mathbb{R}^{V \times d}.\] <figure class="nb-fig"> <div class="nb-widget" data-widget="softmax" data-config='{"labels":["mat","floor","sofa","roof"],"logits":[2.5,1.6,1.2,-0.5],"temperature":1}'></div> <figcaption>Try it: the last step of a language model for the prefix “the cat sat on the”, shrunk to four candidate tokens. The network only outputs logits; the softmax turns them into a distribution. If the true next token is “mat”, the training loss at this position is −log p(mat): raise its logit and the loss falls, but only by taking probability away from the others. (Keep T = 1 here; temperature belongs to decoding.)</figcaption> </figure> <p><strong>What the gradient does.</strong> Write \(z = W_{\text{out}} h_t\) for the logits and \(\ell_t = -\log p_\theta(x_t \mid x_{&lt;t})\) for the loss at one position. Softmax and cross-entropy together have the simplest gradient there is (derived in <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>):</p> \[\frac{\partial \ell_t}{\partial z_v} = p_\theta(v \mid x_{&lt;t}) - \mathbb{1}[v = x_t] .\] <p>The true token’s logit is pushed up by \(1 - p\), and every other logit is pushed down by exactly the probability it received. In the widget’s starting state the probabilities are 0.578 (mat), 0.235 (floor), 0.158 (sofa) and 0.029 (roof); if “mat” is correct, its logit gets a push of 0.422 upward, “floor” 0.235 downward, and so on. A confident correct prediction (\(p \to 1\)) produces almost no gradient; a confident wrong one produces the largest.</p> <h2 id="the-loss-next-token-cross-entropy"><span class="nb-sec-num">9.1.4</span> The loss: next-token cross-entropy</h2> <p>Training maximizes the log-likelihood of the data (<a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a>), i.e. minimizes the average negative log-probability of each true next token:</p> \[\mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{&lt;t}) .\] <p>This is the <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a> between the data distribution and the model, measured in nats per token (bits if you use \(\log_2\)). Its floor is the entropy of language itself, not zero.</p> <p><strong>What the loss can reach.</strong> Let \(p^*\) be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy \(H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)\). Add and subtract \(\sum_v p^*(v) \log p^*(v)\):</p> \[H(p^*, p_\theta) = -\sum_v p^*(v) \log p^*(v) + \sum_v p^*(v) \log \frac{p^*(v)}{p_\theta(v)}\] \[= H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta) .\] <p>The first term, the entropy of the text itself, does not depend on \(\theta\). The second, the <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">KL Divergence</a>, is at least 0 and equals 0 only when \(p_\theta = p^*\). So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: “the cat sat on the …” genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap.</p> <h2 id="teacher-forcing-every-position-in-one-pass"><span class="nb-sec-num">9.1.5</span> Teacher forcing: every position in one pass</h2> <p>In <strong>teacher forcing</strong>, inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position \(t\) from seeing tokens after \(t\), all \(T\) predictions are computed in <em>one</em> parallel forward pass, always conditioning on the true prefix rather than on the model’s own guesses.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 270" width="600" role="img" aria-label="The sentence the cat sat on the mat unrolled into six next-token predictions: inputs shifted right by one, targets on top with the probability the model gives each"> <text class="ts" x="8" y="22">target</text><text class="ts" x="8" y="48">p(target)</text><text class="ts" x="8" y="66">−log p</text><text class="ts" x="8" y="232">input</text> <rect class="fm" x="80" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="110" y="24">the</text> <text class="t tc" x="110" y="48">0.20</text><text class="ts tc" x="110" y="66">1.61</text> <rect class="f2" x="104" y="81.5" width="12" height="22.5"></rect> <line class="ax" x1="110" y1="140" x2="110" y2="110"></line><polygon class="f1" points="106,114 114,114 110,106"></polygon> <line class="ax" x1="110" y1="216" x2="110" y2="180"></line><polygon class="f1" points="106,184 114,184 110,176"></polygon> <rect class="fb" x="80" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="80" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="110" y="233">‹bos›</text> <rect class="fm" x="162" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="192" y="24">cat</text> <text class="t tc" x="192" y="48">0.10</text><text class="ts tc" x="192" y="66">2.30</text> <rect class="f2" x="186" y="71.8" width="12" height="32.2"></rect> <line class="ax" x1="192" y1="140" x2="192" y2="110"></line><polygon class="f1" points="188,114 196,114 192,106"></polygon> <line class="ax" x1="192" y1="216" x2="192" y2="180"></line><polygon class="f1" points="188,184 196,184 192,176"></polygon> <rect class="fb" x="162" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="162" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="192" y="233">the</text> <rect class="fm" x="244" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="274" y="24">sat</text> <text class="t tc" x="274" y="48">0.40</text><text class="ts tc" x="274" y="66">0.92</text> <rect class="f2" x="268" y="91.2" width="12" height="12.8"></rect> <line class="ax" x1="274" y1="140" x2="274" y2="110"></line><polygon class="f1" points="270,114 278,114 274,106"></polygon> <line class="ax" x1="274" y1="216" x2="274" y2="180"></line><polygon class="f1" points="270,184 278,184 274,176"></polygon> <rect class="fb" x="244" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="244" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="274" y="233">cat</text> <rect class="fm" x="326" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="356" y="24">on</text> <text class="t tc" x="356" y="48">0.60</text><text class="ts tc" x="356" y="66">0.51</text> <rect class="f2" x="350" y="96.8" width="12" height="7.2"></rect> <line class="ax" x1="356" y1="140" x2="356" y2="110"></line><polygon class="f1" points="352,114 360,114 356,106"></polygon> <line class="ax" x1="356" y1="216" x2="356" y2="180"></line><polygon class="f1" points="352,184 360,184 356,176"></polygon> <rect class="fb" x="326" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="326" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="356" y="233">sat</text> <rect class="fm" x="408" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="438" y="24">the</text> <text class="t tc" x="438" y="48">0.70</text><text class="ts tc" x="438" y="66">0.36</text> <rect class="f2" x="432" y="99.0" width="12" height="5.0"></rect> <line class="ax" x1="438" y1="140" x2="438" y2="110"></line><polygon class="f1" points="434,114 442,114 438,106"></polygon> <line class="ax" x1="438" y1="216" x2="438" y2="180"></line><polygon class="f1" points="434,184 442,184 438,176"></polygon> <rect class="fb" x="408" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="408" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="438" y="233">on</text> <rect class="fm" x="490" y="8" width="60" height="22" rx="4"></rect><text class="t tc" x="520" y="24">mat</text> <text class="t tc" x="520" y="48">0.25</text><text class="ts tc" x="520" y="66">1.39</text> <rect class="f2" x="514" y="84.6" width="12" height="19.4"></rect> <line class="ax" x1="520" y1="140" x2="520" y2="110"></line><polygon class="f1" points="516,114 524,114 520,106"></polygon> <line class="ax" x1="520" y1="216" x2="520" y2="180"></line><polygon class="f1" points="516,184 524,184 520,176"></polygon> <rect class="fb" x="490" y="216" width="60" height="24" rx="4"></rect><rect class="c1" x="490" y="216" width="60" height="24" rx="4"></rect><text class="t tc" x="520" y="233">the</text> <rect class="fm" x="74" y="140" width="482" height="36" rx="6"></rect><rect class="c3" x="74" y="140" width="482" height="36" rx="6"></rect> <text class="t tc" x="315" y="163">causal Transformer: position t sees only inputs 1…t</text> <text class="ts" x="80" y="262">loss = mean of the orange bars = 1.18 nats · perplexity = exp(1.18) ≈ 3.26</text> </svg><figcaption>Figure 1. One training sequence gives six prediction problems at once. Inputs are the targets shifted right by one; the causal mask makes each position see only its prefix. Orange bars are the per-token losses −log p; their mean is the training loss.</figcaption> </figure> <p>Two things follow from this set-up. First, the shift must be right: logits at position \(t\) predict token \(t+1\), and forgetting the shift trains a model to copy its input and reach a near-zero loss. Second, a low training loss does not guarantee good generation: the model is only ever trained on true prefixes, but at generation time it conditions on its <em>own</em> earlier choices, so errors can compound (this mismatch is called <em>exposure bias</em>), and the most likely sequence is often bland and repetitive.</p> <h2 id="perplexity-the-loss-as-a-number-of-choices"><span class="nb-sec-num">9.1.6</span> Perplexity: the loss as a number of choices</h2> <p>The <strong>perplexity</strong> is the exponential of the loss. Why that particular transformation? Follow the algebra, writing \(p_t = p_\theta(x_t \mid x_{&lt;t})\):</p> \[\mathrm{PPL} = \exp(\mathcal{L}) = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p_t \Big)\] \[= \prod_{t=1}^{T} \exp\Big( -\frac{1}{T} \log p_t \Big) = \prod_{t=1}^{T} p_t^{-1/T}\] \[= \Big( \prod_{t=1}^{T} p_t \Big)^{-1/T} .\] <p>The last line is one over the <em>geometric mean</em> of the probabilities given to the true tokens. If the model gave every true token probability \(1/k\), the geometric mean would be \(1/k\) and the perplexity exactly \(k\). So read it as “the model is as uncertain as if it were choosing uniformly among PPL tokens”, an <em>effective branching factor</em>. A uniform model over \(V\) tokens has \(\mathcal{L} = \log V\) and \(\mathrm{PPL} = V\); with GPT-2’s \(V = 50{,}257\) that is a loss of 10.82 nats, which is roughly where a freshly initialized model starts.</p> <p><strong>Reading loss and perplexity together.</strong> Losses of 1, 2 and 3 nats per token mean perplexities of 2.7, 7.4 and 20.1. Because \(\mathrm{PPL} = e^{\mathcal{L}}\), an improvement of 0.1 nats always divides the perplexity by \(e^{0.1} \approx 1.105\), about 10%, wherever you are on the curve. The base of the logarithm does not matter: a loss in bits, \(\mathcal{L}_2 = \mathcal{L} / \ln 2\), gives the same perplexity as \(2^{\mathcal{L}_2}\).</p> <p><strong>Comparing across tokenizers: bits per byte.</strong> Perplexities are <em>not</em> comparable across tokenizers. <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a> decides what a “token” is: a tokenizer with longer tokens has fewer, harder predictions per sentence, so the same model quality gives a different per-token perplexity. The fix is to normalize by something tokenizer-free, such as the number of bytes of text. If a text of \(B\) bytes is \(T\) tokens long,</p> \[\text{bits per byte} = \frac{T \cdot \mathcal{L}}{B \cdot \ln 2} .\] <p>For example, a loss of 2.0 nats per token with about 4 bytes per token is \(2.0 / (4 \cdot 0.693) \approx 0.72\) bits per byte.</p> <h2 id="scoring-a-sentence-by-hand"><span class="nb-sec-num">9.1.7</span> Scoring a sentence by hand</h2> <p>Score the sentence “the cat sat on the mat” (six tokens) under a model that gives these probabilities to the true next tokens (Figure 1):</p> <table> <thead> <tr> <th>t</th> <th>prefix</th> <th>target</th> <th>\(p_\theta(x_t \mid x_{&lt;t})\)</th> <th>\(-\log p\)</th> </tr> </thead> <tbody> <tr> <td>1</td> <td>‹bos›</td> <td>the</td> <td>0.20</td> <td>1.609</td> </tr> <tr> <td>2</td> <td>the</td> <td>cat</td> <td>0.10</td> <td>2.303</td> </tr> <tr> <td>3</td> <td>the cat</td> <td>sat</td> <td>0.40</td> <td>0.916</td> </tr> <tr> <td>4</td> <td>the cat sat</td> <td>on</td> <td>0.60</td> <td>0.511</td> </tr> <tr> <td>5</td> <td>… sat on</td> <td>the</td> <td>0.70</td> <td>0.357</td> </tr> <tr> <td>6</td> <td>… on the</td> <td>mat</td> <td>0.25</td> <td>1.386</td> </tr> </tbody> </table> <ol> <li> <strong>Joint probability</strong> (chain rule): \(0.20 \times 0.10 \times 0.40 \times 0.60 \times 0.70 \times 0.25 = 0.00084\).</li> <li> <strong>Total negative log-likelihood</strong>: \(1.609 + 2.303 + 0.916 + 0.511 + 0.357 + 1.386 = 7.082 = -\log 0.00084\).</li> <li> <strong>Loss</strong> (mean per token): \(7.082 / 6 = 1.180\) nats.</li> <li> <strong>Perplexity</strong>: \(e^{1.180} = 3.26\). Check: the geometric mean of the six probabilities is \(0.00084^{1/6} = 0.307 = 1/3.26\).</li> </ol> <p>So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: “cat” after “the” (many nouns are possible) and the first token, while “the” after “sat on” is cheap. Function words are easy; content words carry the information.</p> <p>The same quantities can be measured on a real model. Figure 2 uses the oldest language model there is: count how often each character follows each context of \(n - 1\) characters in a million characters of Shakespeare, and predict from the counts.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Three panels on character n-gram language models trained on tiny-shakespeare. a: perplexity per character on a log axis against n from 1 to 8; on the training text (blue) it falls steadily from about 26 to 1.9, on held-out text (red) it falls from 28 to a minimum of 5.31 at n=5 and then rises again to 6.5 at n=8. b: text sampled from the models with n=2, 4, 6 and 8; the n=2 sample is letter soup with short real words, n=4 gives play formatting and mostly real words, n=6 and n=8 give grammatical-looking phrases such as 'Relate your peace shall not stay longer stay'. c: bar chart of the surprisal in bits of each character of the held-out line 'If you accept them, then their worth is great.' under the n=5 model; spaces and letters inside common words cost almost nothing, while letters early in the words accept and great and the final full stop cost 5.4 to 7.6 bits." loading="lazy"> <figcaption>Figure 2. Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability. (a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; four characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting. (b) Generating by sampling from p(x_t | x_&lt;t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words. (c) The loss is an average of very unequal terms: under the n = 5 model, spaces and letters that finish a word cost almost nothing, while the letters that decide a word early on (the first c of "accept", the g of "great") and the final full stop cost 5.4 to 7.6 bits. As in the sentence worked by hand above, the information sits where the text is least predictable. <span class="nb-credit">Data: tiny-shakespeare (Karpathy, char-rnn, MIT licence; Shakespeare's plays, public domain). Figure drawn for this notebook.</span></figcaption> </figure> <h2 id="generating-text-one-token-at-a-time"><span class="nb-sec-num">9.1.8</span> Generating text, one token at a time</h2> <p>To write text (<em>autoregressive generation</em>), sample from the model’s own predictions and feed them back:</p> <ol> <li>start with a prompt \(x_{1:t}\);</li> <li>compute \(p_\theta(\cdot \mid x_{1:t})\) and pick a token \(x_{t+1}\) from it (greedily or by sampling, see <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a>);</li> <li>append it and repeat until an end-of-text token or a length limit.</li> </ol> <p>Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix (<a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>) makes each step cheap.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: “makemore” (bigram to MLP character models, with the loss and sampling loop) and “Let’s build GPT”.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: assignment 1 builds the tokenizer, Transformer LM, cross-entropy loss and training loop yourself.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 10 (sequence modeling) for RNN language models and teacher forcing.</li> <li> <a href="https://arxiv.org/abs/2005.14165" rel="external nofollow noopener" target="_blank">GPT-3 paper (Brown et al., 2020)</a>: what plain next-token prediction can do at scale.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a></li> <li><a href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/reinforcement-learning/policy-gradients/"><span>← previous</span>Policy Gradients</a> <a class="nb-next" href="/notebooks/ml/llms/tokenization/"><span>next →</span>Tokenization</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

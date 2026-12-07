@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>State-Space Models · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="State-Space Models · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/architectures/state-space-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="State-Space Models · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>State-Space Models · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="State-Space Models · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/architectures/state-space-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="State-Space Models · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/architectures/state-space-models/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/architectures">Architectures</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.6.8</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">State-Space Models</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/architectures/state-space-models/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/architectures/state-space-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#architectures</span><span class="nb-tag">#sequences</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.1</span><a href="#a-recurrence-that-trains-in-parallel">A recurrence that trains in parallel</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.2</span><a href="#continuous-time-state-spaces">Continuous-time state spaces</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.3</span><a href="#discretization">Discretization</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4</span><a href="#two-views-of-one-model">Two views of one model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.1</span><a href="#the-recurrent-view">The recurrent view</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.2</span><a href="#the-convolutional-view">The convolutional view</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.3</span><a href="#both-views-by-hand">Both views by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.5</span><a href="#s4-making-long-memory-work">S4: making long memory work</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.6</span><a href="#selectivity-mamba">Selectivity: Mamba</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.6.1</span><a href="#selection-is-gating">Selection is gating</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.7</span><a href="#the-parallel-scan">The parallel scan</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.7.1</span><a href="#hardware-aware-keep-the-state-in-sram">Hardware-aware: keep the state in SRAM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.8</span><a href="#the-mamba-block">The Mamba block</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.9</span><a href="#cost-compared-with-attention">Cost compared with attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.9.1</span><a href="#what-a-fixed-state-cannot-do">What a fixed state cannot do</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.10</span><a href="#mamba-2-and-the-link-to-attention">Mamba-2 and the link to attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.11</span><a href="#hybrids">Hybrids</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> trains in parallel but pays quadratically in sequence length and keeps a <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> that grows with every token; an <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> carries a fixed-size state but trains one step at a time. State-space models are recurrent networks whose recurrence is <em>linear</em>, which lets them train in parallel (as a convolution or a parallel scan) and still generate with a constant-size state. Mamba added input-dependent (“selective”) dynamics that made them competitive with attention on language, and many recent long-context models are SSM–attention hybrids.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a> · <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/long-context/">Long Context</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a></p> <h2 id="a-recurrence-that-trains-in-parallel"><span class="nb-sec-num">6.8.1</span> A recurrence that trains in parallel</h2> <p>The <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a> note ended with a trade. An RNN updates \(h_t = \tanh(W h_{t-1} + U x_t)\): generation is cheap (a fixed-size state, constant work per token), but training on a sequence of length \(L\) takes \(L\) sequential steps, because the tanh forbids computing \(h_t\) before \(h_{t-1}\). Attention is the opposite: all positions train at once, but each generated token reads a cache of all previous ones.</p> <p>Drop the nonlinearity from the recurrence and both problems change character. A linear recurrence \(h_t = \bar{A} h_{t-1} + \bar{B} x_t\) can be unrolled into a closed formula, \(h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}\), which is a convolution that can be computed for all \(t\) at once. The nonlinearity moves elsewhere: into the layers between recurrences, and, in Mamba, into how \(\bar{A}\) and \(\bar{B}\) are chosen per token. State-space models (SSMs) are this family, and they come from an old tool of control theory and signal processing.</p> <h2 id="continuous-time-state-spaces"><span class="nb-sec-num">6.8.2</span> Continuous-time state spaces</h2> <p>A <strong>linear state-space model</strong> maps an input signal \(x(t)\) to an output signal \(y(t)\) through a hidden state \(h(t) \in \mathbb{R}^N\):</p> \[h'(t) = A \, h(t) + B \, x(t), \qquad y(t) = C \, h(t),\] <p>with \(A \in \mathbb{R}^{N \times N}\), \(B \in \mathbb{R}^{N \times 1}\), \(C \in \mathbb{R}^{1 \times N}\) (models usually add a direct skip connection from input to output as well, omitted here). The state is a memory of the input’s history; \(A\) says how that memory evolves on its own, \(B\) how the input writes into it, \(C\) how the output reads it.</p> <p>The simplest case, \(N = 1\) with \(a &lt; 0\), is a leaky integrator: \(h' = a h + b x\). Without input the state decays as \(e^{a t}\), so it remembers the input over a time scale of \(1 / \lvert a \rvert\). A state of size \(N\) with different (complex) eigenvalues of \(A\) holds a bank of such memories with different time scales and oscillation frequencies, which is why the eigenvalues of \(A\) (<a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a>) control everything: they must have negative real part for the memory to fade instead of blowing up.</p> <p>In a deep network the model is applied to each of the \(D\) channels of the hidden vector separately (one scalar input and output per channel, each with its own \(N\)-dimensional state), and the channels are mixed by ordinary linear layers in between, much as depthwise convolutions are mixed by pointwise ones.</p> <h2 id="discretization"><span class="nb-sec-num">6.8.3</span> Discretization</h2> <p>Tokens arrive at discrete steps, so the ODE must become a recurrence. Choose a <strong>step size</strong> \(\Delta &gt; 0\) and assume the input is constant over each step (the <strong>zero-order hold</strong>). The ODE has the exact solution</p> \[h(t + \Delta) = e^{A \Delta} h(t) + \int_0^{\Delta} e^{A (\Delta - s)} B \, x(t + s) \, ds .\] <p>With \(x\) constant over the step, substitute \(\tau = \Delta - s\):</p> \[\int_0^{\Delta} e^{A (\Delta - s)} \, ds = \int_0^{\Delta} e^{A \tau} \, d\tau = A^{-1} \big( e^{A \Delta} - I \big) .\] <p>So the discrete model is</p> \[h_k = \bar{A} \, h_{k-1} + \bar{B} \, x_k, \qquad \bar{A} = e^{\Delta A}, \qquad \bar{B} = (\Delta A)^{-1} \big( e^{\Delta A} - I \big) \, \Delta B ,\] <p>with \(y_k = C h_k\). (Implementations often simplify the input matrix to the first-order approximation \(\bar{B} \approx \Delta B\), which is what the series \(e^{\Delta A} - I = \Delta A + \tfrac12 (\Delta A)^2 + \dots\) gives to first order; see <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a>.)</p> <p><strong>Why not plain Euler?</strong> The forward Euler step \(h_k = h_{k-1} + \Delta (A h_{k-1} + B x_k)\) gives \(\bar{A} = I + \Delta A\). For \(a = -1\) and \(\Delta = 3\) that is \(-2\), and the recurrence explodes, although the ODE is perfectly stable. The zero-order hold gives \(e^{-3} \approx 0.05\): whenever the eigenvalues of \(A\) have negative real part, those of \(e^{\Delta A}\) have modulus below 1 for <em>every</em> \(\Delta &gt; 0\). Stability is guaranteed by construction.</p> <p><strong>\(\Delta\) is a time scale.</strong> With \(a = -1\) and \(\Delta = 0.01\), \(\bar{a} = e^{-0.01} = 0.990\), so an input’s influence halves every \(\ln 2 / 0.01 \approx 69\) steps. With \(\Delta = 1\), \(\bar{a} = 0.37\) and the memory is gone in a few steps. The same continuous system read at a fine resolution remembers long; read coarsely, it forgets fast. Mamba will exploit exactly this knob.</p> <h2 id="two-views-of-one-model"><span class="nb-sec-num">6.8.4</span> Two views of one model</h2> <h3 id="the-recurrent-view"><span class="nb-sec-num">6.8.4.1</span> The recurrent view</h3> <p>For generation, run the recurrence: each new token costs one update of an \(N\)-dimensional state per channel, \(O(N)\) work and memory, regardless of how long the sequence already is. This is the RNN’s advantage, kept intact.</p> <h3 id="the-convolutional-view"><span class="nb-sec-num">6.8.4.2</span> The convolutional view</h3> <p>For training, unroll the recurrence from \(h_0 = 0\):</p> \[h_1 = \bar{B} x_1, \qquad h_2 = \bar{A} \bar{B} x_1 + \bar{B} x_2, \qquad \dots, \qquad h_k = \sum_{j=0}^{k-1} \bar{A}^{\,j} \bar{B} \, x_{k-j} .\] <p>Multiplying by \(C\),</p> \[y_k = \sum_{j=0}^{k-1} K_j \, x_{k-j}, \qquad K = \big( C \bar{B},\ C \bar{A} \bar{B},\ C \bar{A}^2 \bar{B},\ \dots,\ C \bar{A}^{L-1} \bar{B} \big) .\] <p>The output is a causal <strong>convolution</strong> of the input with a kernel \(K\) as long as the sequence (<a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a> use short kernels; this one spans everything). Once \(K\) is computed, the convolution for all positions costs \(O(L \log L)\) with the FFT, fully parallel. This only works because \(\bar{A}\), \(\bar{B}\), \(C\) are the same at every step: the model is <strong>linear time-invariant</strong> (LTI).</p> <h3 id="both-views-by-hand"><span class="nb-sec-num">6.8.4.3</span> Both views by hand</h3> <p>A scalar model with \(\bar{a} = 0.5\), \(\bar{b} = 1\), \(c = 1\) and inputs \(x = (1, 0, 0, 2)\).</p> <ul> <li>Recurrent: \(h_1 = 1\), \(h_2 = 0.5\), \(h_3 = 0.25\), \(h_4 = 0.5 \cdot 0.25 + 2 = 2.125\).</li> <li>Convolutional: kernel \(K = (1, 0.5, 0.25, 0.125)\), so \(y_4 = K_0 x_4 + K_1 x_3 + K_2 x_2 + K_3 x_1 = 2 + 0 + 0 + 0.125 = 2.125\).</li> </ul> <p>Same numbers, computed one step at a time or all at once.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 280" width="560" role="img" aria-label="Convolution kernel of a scalar state-space model, the weight of an input j steps back, for three step sizes delta: small delta remembers long, large delta forgets fast"> <line class="ax" x1="60" y1="230" x2="400" y2="230"></line><line class="ax" x1="60" y1="30" x2="60" y2="230"></line> <line class="grid" x1="60" y1="230.0" x2="400" y2="230.0"></line><text class="ts" x="54" y="234.0" text-anchor="end">0</text> <line class="grid" x1="60" y1="130.0" x2="400" y2="130.0"></line><text class="ts" x="54" y="134.0" text-anchor="end">0.5</text> <line class="grid" x1="60" y1="30.0" x2="400" y2="30.0"></line><text class="ts" x="54" y="34.0" text-anchor="end">1</text> <text class="ts tc" x="60.0" y="246">0</text> <text class="ts tc" x="145.0" y="246">10</text> <text class="ts tc" x="230.0" y="246">20</text> <text class="ts tc" x="315.0" y="246">30</text> <text class="ts tc" x="400.0" y="246">40</text> <text class="ts tc" x="230.0" y="264">steps back j</text> <text class="ts" x="60" y="18">weight on x(k−j): āʲ = exp(−Δ j) (a = −1)</text> <path class="c1 thick" d="M60.0,30.0 L64.2,34.9 L68.5,39.8 L72.8,44.5 L77.0,49.0 L81.2,53.5 L85.5,57.9 L89.8,62.1 L94.0,66.3 L98.2,70.3 L102.5,74.2 L106.8,78.1 L111.0,81.8 L115.2,85.5 L119.5,89.1 L123.8,92.5 L128.0,95.9 L132.2,99.2 L136.5,102.5 L140.8,105.6 L145.0,108.7 L149.2,111.7 L153.5,114.6 L157.8,117.5 L162.0,120.2 L166.2,122.9 L170.5,125.6 L174.8,128.2 L179.0,130.7 L183.2,133.1 L187.5,135.5 L191.8,137.9 L196.0,140.1 L200.2,142.4 L204.5,144.5 L208.8,146.6 L213.0,148.7 L217.2,150.7 L221.5,152.7 L225.8,154.6 L230.0,156.4 L234.2,158.2 L238.5,160.0 L242.8,161.7 L247.0,163.4 L251.2,165.1 L255.5,166.7 L259.8,168.2 L264.0,169.8 L268.2,171.2 L272.5,172.7 L276.8,174.1 L281.0,175.5 L285.2,176.8 L289.5,178.2 L293.8,179.4 L298.0,180.7 L302.2,181.9 L306.5,183.1 L310.8,184.2 L315.0,185.4 L319.2,186.5 L323.5,187.6 L327.8,188.6 L332.0,189.6 L336.2,190.6 L340.5,191.6 L344.8,192.5 L349.0,193.5 L353.2,194.4 L357.5,195.2 L361.8,196.1 L366.0,196.9 L370.2,197.8 L374.5,198.6 L378.8,199.3 L383.0,200.1 L387.2,200.8 L391.5,201.5 L395.8,202.2 L400.0,202.9"></path> <path class="c3 thick" d="M60.0,30.0 L64.2,49.0 L68.5,66.3 L72.8,81.8 L77.0,95.9 L81.2,108.7 L85.5,120.2 L89.8,130.7 L94.0,140.1 L98.2,148.7 L102.5,156.4 L106.8,163.4 L111.0,169.8 L115.2,175.5 L119.5,180.7 L123.8,185.4 L128.0,189.6 L132.2,193.5 L136.5,196.9 L140.8,200.1 L145.0,202.9 L149.2,205.5 L153.5,207.8 L157.8,209.9 L162.0,211.9 L166.2,213.6 L170.5,215.1 L174.8,216.6 L179.0,217.8 L183.2,219.0 L187.5,220.0 L191.8,221.0 L196.0,221.8 L200.2,222.6 L204.5,223.3 L208.8,224.0 L213.0,224.5 L217.2,225.1 L221.5,225.5 L225.8,226.0 L230.0,226.3 L234.2,226.7 L238.5,227.0 L242.8,227.3 L247.0,227.5 L251.2,227.8 L255.5,228.0 L259.8,228.2 L264.0,228.4 L268.2,228.5 L272.5,228.7 L276.8,228.8 L281.0,228.9 L285.2,229.0 L289.5,229.1 L293.8,229.2 L298.0,229.3 L302.2,229.3 L306.5,229.4 L310.8,229.5 L315.0,229.5 L319.2,229.6 L323.5,229.6 L327.8,229.6 L332.0,229.7 L336.2,229.7 L340.5,229.7 L344.8,229.8 L349.0,229.8 L353.2,229.8 L357.5,229.8 L361.8,229.8 L366.0,229.9 L370.2,229.9 L374.5,229.9 L378.8,229.9 L383.0,229.9 L387.2,229.9 L391.5,229.9 L395.8,229.9 L400.0,229.9"></path> <path class="c2 thick" d="M60.0,30.0 L64.2,108.7 L68.5,156.4 L72.8,185.4 L77.0,202.9 L81.2,213.6 L85.5,220.0 L89.8,224.0 L94.0,226.3 L98.2,227.8 L102.5,228.7 L106.8,229.2 L111.0,229.5 L115.2,229.7 L119.5,229.8 L123.8,229.9 L128.0,229.9 L132.2,230.0 L136.5,230.0 L140.8,230.0 L145.0,230.0 L149.2,230.0 L153.5,230.0 L157.8,230.0 L162.0,230.0 L166.2,230.0 L170.5,230.0 L174.8,230.0 L179.0,230.0 L183.2,230.0 L187.5,230.0 L191.8,230.0 L196.0,230.0 L200.2,230.0 L204.5,230.0 L208.8,230.0 L213.0,230.0 L217.2,230.0 L221.5,230.0 L225.8,230.0 L230.0,230.0 L234.2,230.0 L238.5,230.0 L242.8,230.0 L247.0,230.0 L251.2,230.0 L255.5,230.0 L259.8,230.0 L264.0,230.0 L268.2,230.0 L272.5,230.0 L276.8,230.0 L281.0,230.0 L285.2,230.0 L289.5,230.0 L293.8,230.0 L298.0,230.0 L302.2,230.0 L306.5,230.0 L310.8,230.0 L315.0,230.0 L319.2,230.0 L323.5,230.0 L327.8,230.0 L332.0,230.0 L336.2,230.0 L340.5,230.0 L344.8,230.0 L349.0,230.0 L353.2,230.0 L357.5,230.0 L361.8,230.0 L366.0,230.0 L370.2,230.0 L374.5,230.0 L378.8,230.0 L383.0,230.0 L387.2,230.0 L391.5,230.0 L395.8,230.0 L400.0,230.0"></path> <line class="c1 thick" x1="416" y1="70" x2="436" y2="70"></line><text class="ts" x="442" y="74">Δ = 0.05</text><text class="ts" x="442" y="86">1/Δ = 20 steps</text> <line class="c3 thick" x1="416" y1="110" x2="436" y2="110"></line><text class="ts" x="442" y="114">Δ = 0.2</text><text class="ts" x="442" y="126">1/Δ = 5 steps</text> <line class="c2 thick" x1="416" y1="150" x2="436" y2="150"></line><text class="ts" x="442" y="154">Δ = 1</text><text class="ts" x="442" y="166">1/Δ = 1 step</text> </svg> <figcaption>Figure 1. The convolution kernel of a scalar SSM with a = −1 for three step sizes. The same continuous system forgets on a time scale of 1/Δ steps: a small Δ averages over a long window, a large Δ keeps almost only the newest input. Mamba makes Δ depend on the input, so the model chooses per token which of these regimes to be in.</figcaption> </figure> <h2 id="s4-making-long-memory-work"><span class="nb-sec-num">6.8.5</span> S4: making long memory work</h2> <p>A randomly initialized SSM is a poor long-range model: its kernel either decays within a few steps or, with eigenvalues near the unit circle, oscillates without structure. Computing \(K\) naively also costs \(O(N^2 L)\). The S4 model (Gu, Goel and Ré, 2021) solved both problems.</p> <p><strong>A principled \(A\).</strong> The HiPPO theory asks: which \(A\) makes the state \(h(t)\) an optimal compressed summary of the whole input history? For one natural choice of measure, the answer is a specific matrix under which \(h(t)\) holds the coefficients of the best approximation of the past input by Legendre polynomials. Initializing \(A\) this way gives memory that degrades gracefully over very long ranges instead of falling off exponentially at one fixed rate.</p> <p><strong>A structured \(A\).</strong> That matrix is not diagonal, but it can be written as a normal matrix plus a low-rank correction, which S4 exploits to compute the kernel quickly. Later work (S4D and related models) found that a <strong>diagonal</strong> \(A\) with a similar spectrum works almost as well. With \(\bar{A} = \mathrm{diag}(\bar{a}_1, \dots, \bar{a}_N)\), the kernel becomes a sum of geometric sequences,</p> \[K_j = \sum_{n=1}^{N} c_n \, \bar{b}_n \, \bar{a}_n^{\,j},\] <p>which costs \(O(N L)\) to build. Nearly all later SSMs use diagonal state matrices.</p> <p>S4 was the first model to do better than chance on Path-X, the hardest task of the Long Range Arena benchmark: classifying images of 16,384 pixels fed one pixel at a time, where Transformers of the time failed.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-s4-overview.svg" alt="Three panels. Left, 'Continuous State Space': a block diagram from u through x with feedback A to y, a smooth curve, and the equations x-dot = Ax + Bu, y=Cx + Du. Middle, 'Long-Range Dependencies': a curve with a dashed arrow reaching far back, and a lower-triangular 3 by 3 matrix A. Right, 'Fast Discrete Representations': a chain of boxes and a sampled curve with the discrete recurrence, and shifted kernel curves with y=K-bar convolved with u." width="680" loading="lazy"> <figcaption>Figure 2. The three ingredients of S4, in the paper's notation (input u, state x, output y; this note writes h for the state). Left: a continuous-time state space. Middle: a structured state matrix A (HiPPO, sketched as a lower-triangular matrix) that lets the state retain information from far back. Right: after discretization the same model runs as a recurrence over samples or as one convolution with the kernel K̄. <span class="nb-credit">Source: Gu, Goel and Ré (2021), <a href="https://arxiv.org/abs/2111.00396" rel="external nofollow noopener" target="_blank">Efficiently Modeling Long Sequences with Structured State Spaces</a>, Fig. 1.</span></figcaption> </figure> <h2 id="selectivity-mamba"><span class="nb-sec-num">6.8.6</span> Selectivity: Mamba</h2> <p>LTI models have a blind spot. The kernel \(K\) is fixed, so the model treats every input the same way regardless of its content. It cannot decide “this token is filler, skip it” or “a new document starts here, forget everything”. Synthetic tasks make the gap clear: <strong>selective copying</strong> (copy the few marked tokens from a long noisy sequence) and <strong>induction heads</strong> (after seeing “A B … A”, predict “B”) need content-dependent memory, which attention has by construction and LTI SSMs lack.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-selective-copying.svg" alt="Three synthetic tasks drawn as rows of coloured squares. Copying: four coloured tokens at the start of the input, then blanks, then black marker tokens; the output repeats the four colours at the end, and a Solution row shows that fixed time delays suffice. Selective copying: the four coloured tokens are scattered at random positions among blanks. Induction heads: the black token occurs early, followed by blue; when black recurs at the end, the answer is blue." width="680" loading="lazy"> <figcaption>Figure 3. Copying versus selective copying. In plain copying (left) the tokens to remember always sit at the same positions, so a fixed (time-invariant) kernel solves it by delaying each input by a constant amount, without looking at the contents. In selective copying (top right) the positions vary, and in the induction-heads task (bottom right) the answer is whatever followed an earlier occurrence of the current token; both need a memory that decides from the content what to keep. <span class="nb-credit">Source: Gu and Dao (2023), <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <p><strong>Mamba</strong> (Gu and Dao, 2023) makes the SSM parameters functions of the current input. For token \(x_t \in \mathbb{R}^D\):</p> \[\Delta_t = \mathrm{softplus}\big( W_\Delta x_t + b_\Delta \big) \in \mathbb{R}^D, \qquad B_t = W_B \, x_t \in \mathbb{R}^N, \qquad C_t = W_C \, x_t \in \mathbb{R}^N,\] <p>while \(A\) (diagonal, learned, negative) stays input-independent. Each channel \(d\) then runs</p> \[h_t = e^{\Delta_{t,d} A} \, h_{t-1} + \Delta_{t,d} \, B_t \, x_{t,d}, \qquad y_{t,d} = C_t^\top h_t .\] <h3 id="selection-is-gating"><span class="nb-sec-num">6.8.6.1</span> Selection is gating</h3> <p>Look at one scalar state with \(a = -1\), \(b = 1\) and the exact zero-order-hold input term, \(\bar{b} = (e^{-\Delta} - 1)/(-1) = 1 - e^{-\Delta}\). Writing \(z_t = 1 - e^{-\Delta_t}\),</p> \[h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .\] <p>This is exactly the update gate of a GRU (<a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a>): a convex combination of the old state and the new input, with a gate \(z_t \in (0, 1)\) computed from the input. A large \(\Delta_t\) gives \(z_t \approx 1\): reset the state and focus on the current token. A small \(\Delta_t\) gives \(z_t \approx 0\): ignore this token and keep the memory. The input-dependent \(B_t\) and \(C_t\) add content-based control of what is written and what is read, a little like keys and queries. Figure 1 shows the three regimes of \(\Delta\); selectivity lets the model move between them token by token.</p> <p>The price: the kernel now changes at every step, so the convolutional view is gone. Training needs another way to evaluate the recurrence in parallel.</p> <h2 id="the-parallel-scan"><span class="nb-sec-num">6.8.7</span> The parallel scan</h2> <p>With a diagonal \(\bar{A}\) the recurrence splits into independent scalar recurrences of the form</p> \[h_t = a_t \, h_{t-1} + b_t ,\] <p>with \(a_t\) and \(b_t\) known for all \(t\) in advance (they depend on the inputs, not on \(h\)). Represent step \(t\) by the pair \(e_t = (a_t, b_t)\), standing for the affine map \(h \mapsto a_t h + b_t\). Applying \(e_1\) and then \(e_2\) gives</p> \[h \mapsto a_2 (a_1 h + b_1) + b_2 = (a_1 a_2) \, h + (a_2 b_1 + b_2),\] <p>so define the combination</p> \[(a_1, b_1) \bullet (a_2, b_2) = (a_1 a_2,\ a_2 b_1 + b_2) .\] <p>Composition of functions is associative, so \(\bullet\) is associative, and \(h_t\) is the second component of \(e_1 \bullet e_2 \bullet \dots \bullet e_t\) (starting from \(h_0 = 0\)). Associativity means the products can be grouped in a tree: combine neighbours in pairs, then pairs of pairs, and so on. A <strong>parallel prefix scan</strong> (Blelloch’s algorithm) computes all \(L\) prefixes with \(O(L)\) total work in \(O(\log L)\) parallel steps; it is one of the basic primitives of parallel programming.</p> <p><strong>The example again.</strong> With \(e_t = (0.5, x_t)\) and \(x = (1, 0, 0, 2)\): the first level gives \(e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)\) and \(e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)\); the second level gives \((0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)\). Two levels instead of four steps, and the same \(h_4 = 2.125\).</p> <h3 id="hardware-aware-keep-the-state-in-sram"><span class="nb-sec-num">6.8.7.1</span> Hardware-aware: keep the state in SRAM</h3> <p>The expanded state is large. With \(L = 2048\) tokens, \(D = 4096\) channels and \(N = 16\) state dimensions per channel, the states \(h_t\) for all positions hold \(2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8\) numbers, about 537 MB in fp32, per layer and per sequence. Writing them to HBM and reading them back would make the layer memory-bound (<a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a>). Mamba’s kernel loads \(\Delta\), \(A\), \(B\), \(C\) and \(x\) into on-chip SRAM, discretizes and scans there, and writes only the outputs \(y\) (size \(L \times D\)); the backward pass recomputes the states instead of storing them. It is the same idea as <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a>: the large intermediate never touches main memory (<a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a>).</p> <h2 id="the-mamba-block"><span class="nb-sec-num">6.8.8</span> The Mamba block</h2> <p>A Mamba layer replaces both the attention and the MLP of a Transformer block, and the network is a homogeneous stack of such layers with normalization and <a class="wikilink" href="/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a>. For a model width \(d\) and expansion factor \(E = 2\):</p> <ol> <li>a linear projection from \(d\) to two branches of width \(E d\);</li> <li>on the main branch, a short causal convolution (width 4) along the sequence, a SiLU, then the selective SSM;</li> <li>the other branch, through a SiLU, multiplies the SSM output elementwise (a gate, as in SwiGLU, see <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>);</li> <li>a linear projection back from \(E d\) to \(d\).</li> </ol> <p>The two projections hold \(2 E d^2 + E d^2 = 6 d^2\) parameters for \(E = 2\), so two Mamba layers match the \(12 d^2\) of one Transformer block. The SSM’s own parameters (\(A\), \(W_\Delta\), \(W_B\), \(W_C\)) are comparatively few because \(N\) is small (16 in the original model).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-mamba-block.svg" alt="Three block diagrams with a legend. H3: three linear projections, a convolution, a multiplication, an SSM, another multiplication and an output projection. Gated MLP: two expanding projections, one through a sigma nonlinearity, multiplied together, then a contracting projection. Mamba: two expanding projections; the main branch goes through a convolution, a sigma nonlinearity and an SSM, is multiplied by the other branch after its own sigma, and is projected back." width="680" loading="lazy"> <figcaption>Figure 4. The Mamba block (right) as a merge of the H3 block (left), which puts an SSM between a convolution and multiplicative gates, and the gated MLP of Transformers (middle). Mamba keeps the gated MLP's two expanding projections, puts the convolution, a SiLU (σ) and the selective SSM on the main branch, and gates it with the second branch before projecting back: steps 1 to 4 above. <span class="nb-credit">Source: Gu and Dao (2023), <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 3. CC BY 4.0.</span></figcaption> </figure> <h2 id="cost-compared-with-attention"><span class="nb-sec-num">6.8.9</span> Cost compared with attention</h2> <p>Per layer, with sequence length \(L\), width \(D\) and state size \(N\) per channel, the costs compare as follows.</p> <table> <thead> <tr> <th> </th> <th>attention</th> <th>selective SSM</th> </tr> </thead> <tbody> <tr> <td>training compute</td> <td>\(O(L^2 D)\)</td> <td>\(O(L D N)\)</td> </tr> <tr> <td>generation, per token</td> <td>\(O(L D)\) (read the cache)</td> <td>\(O(D N)\)</td> </tr> <tr> <td>memory carried between tokens</td> <td>KV cache, \(2 L D\) values</td> <td>state, \(D N\) values</td> </tr> </tbody> </table> <p>At a 32K-token context with \(D = 4096\) in bf16, one attention layer’s cache (without grouped-query sharing) takes \(2 \cdot 32{,}768 \cdot 4096 \cdot 2\) bytes = 512 MiB per sequence; a Mamba layer with \(D = 8192\) inner channels and \(N = 16\) carries \(8192 \cdot 16 \cdot 4\) bytes = 512 KiB in fp32, a thousand times less, and it does not grow with context. That is the appeal for <a class="wikilink" href="/notebooks/ml/llms/long-context/">Long Context</a> and for high-throughput serving (<a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>).</p> <h3 id="what-a-fixed-state-cannot-do"><span class="nb-sec-num">6.8.9.1</span> What a fixed state cannot do</h3> <p>The same fact is the weakness. Everything the model knows about the past must fit into \(D N\) numbers. Attention can retrieve any earlier token exactly from its cache; an SSM must have decided, when the token went by, what to keep. Tasks that need precise recall of arbitrary earlier content (look up one phone number from a long list given in context, copy a long passage, answer a question about a detail of a long document) favour attention, and pure SSM language models trail Transformers of similar size on such recall-heavy evaluations even when their perplexity matches.</p> <h2 id="mamba-2-and-the-link-to-attention"><span class="nb-sec-num">6.8.10</span> Mamba-2 and the link to attention</h2> <p>Restrict the state matrix to a scalar times the identity, \(\bar{A}_t = a_t I\), as Mamba-2 (Dao and Gu, 2024) does. Unrolling \(h_t = a_t h_{t-1} + B_t x_t\) from \(h_0 = 0\) gives</p> \[h_t = \sum_{j \le t} \Big( \prod_{k = j+1}^{t} a_k \Big) B_j \, x_j ,\] <p>and reading out with \(C_t\),</p> \[y_t = \sum_{j \le t} \underbrace{\Big( \prod_{k = j+1}^{t} a_k \Big)}_{\text{decay } L_{tj}} \, \big( C_t^\top B_j \big) \, x_j .\] <p>Compare with causal <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a>, \(y_t = \sum_{j \le t} \alpha_{tj} v_j\). Here \(C_t\) plays the query, \(B_j\) the key, \(x_j\) the value, and the weight is the plain dot product \(C_t^\top B_j\) times a decay factor \(L_{tj} \in (0, 1]\) that shrinks the further back \(j\) lies, with no softmax. In matrix form \(y = (L \circ C B^\top) \, x\), where \(L\) is a lower-triangular mask of decays: a selective SSM is a form of <strong>linear attention</strong> with a learned, input-dependent causal decay. With all \(a_t = 1\) it is exactly causal linear attention.</p> <p>This “duality” has two uses. Conceptually, it shows SSMs and attention as two ways to compute with the same kind of matrix: attention materializes the \(L \times L\) matrix (quadratic, exact recall), the SSM keeps a running state (linear, compressed). Practically, Mamba-2 computes the layer in chunks: within a chunk of, say, 64 tokens it uses the quadratic matrix form, which runs on tensor cores as matrix multiplications, and between chunks it passes the state recurrently. This is several times faster than Mamba’s scan and allows a much larger state \(N\).</p> <h2 id="hybrids"><span class="nb-sec-num">6.8.11</span> Hybrids</h2> <p>Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with <a class="wikilink" href="/notebooks/ml/architectures/mixture-of-experts/">MoE</a> MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer’s. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. The right ratio and placement are still being explored; the consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose.</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Gu, Goel and Ré, <a href="https://arxiv.org/abs/2111.00396" rel="external nofollow noopener" target="_blank">Efficiently Modeling Long Sequences with Structured State Spaces</a> (S4): HiPPO initialization, the convolutional view and the structured kernel computation.</li> <li>Gu and Dao, <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>: selectivity, the hardware-aware scan and the Mamba block.</li> <li>Dao and Gu, “Transformers are SSMs” (2024, the Mamba-2 paper): the duality with linear attention and the chunked algorithm.</li> <li> <a href="https://gfxcourses.stanford.edu/cs149/" rel="external nofollow noopener" target="_blank">CS149 Parallel Computing</a>: data-parallel primitives, including the parallel prefix scan; Blelloch’s “Prefix Sums and Their Applications” is the classic reference.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/architectures/mixture-of-experts/"><span>← previous</span>Mixture of Experts</a> <a class="nb-next" href="/notebooks/ml/generative-models/autoencoders/"><span>next →</span>Autoencoders and VAEs</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/architectures/state-space-models/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/architectures/state-space-models/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/architectures/state-space-models/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/architectures">Architectures</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.6.8</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">State-Space Models</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/architectures/state-space-models/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/architectures/state-space-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#architectures</span><span class="nb-tag">#sequences</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.1</span><a href="#a-recurrence-that-trains-in-parallel">A recurrence that trains in parallel</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.2</span><a href="#continuous-time-state-spaces">Continuous-time state spaces</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.3</span><a href="#discretization">Discretization</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4</span><a href="#two-views-of-one-model">Two views of one model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.1</span><a href="#the-recurrent-view">The recurrent view</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.2</span><a href="#the-convolutional-view">The convolutional view</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.4.3</span><a href="#both-views-by-hand">Both views by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.5</span><a href="#s4-making-long-memory-work">S4: making long memory work</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.6</span><a href="#selectivity-mamba">Selectivity: Mamba</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.6.1</span><a href="#selection-is-gating">Selection is gating</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.7</span><a href="#the-parallel-scan">The parallel scan</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.7.1</span><a href="#hardware-aware-keep-the-state-in-sram">Hardware-aware: keep the state in SRAM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.8</span><a href="#the-mamba-block">The Mamba block</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.9</span><a href="#cost-compared-with-attention">Cost compared with attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">6.8.9.1</span><a href="#what-a-fixed-state-cannot-do">What a fixed state cannot do</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.10</span><a href="#mamba-2-and-the-link-to-attention">Mamba-2 and the link to attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.8.11</span><a href="#hybrids">Hybrids</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> trains in parallel but pays quadratically in sequence length and keeps a <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> that grows with every token; an <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> carries a fixed-size state but trains one step at a time. State-space models are recurrent networks whose recurrence is <em>linear</em>, which lets them train in parallel (as a convolution or a parallel scan) and still generate with a constant-size state. Mamba added input-dependent (“selective”) dynamics that made them competitive with attention on language, and many recent long-context models are SSM–attention hybrids.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a> · <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/long-context/">Long Context</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a></p> <h2 id="a-recurrence-that-trains-in-parallel"><span class="nb-sec-num">6.8.1</span> A recurrence that trains in parallel</h2> <p>The <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a> note ended with a trade. An RNN updates \(h_t = \tanh(W h_{t-1} + U x_t)\): generation is cheap (a fixed-size state, constant work per token), but training on a sequence of length \(L\) takes \(L\) sequential steps, because the tanh forbids computing \(h_t\) before \(h_{t-1}\). Attention is the opposite: all positions train at once, but each generated token reads a cache of all previous ones.</p> <p>Drop the nonlinearity from the recurrence and both problems change character. A linear recurrence \(h_t = \bar{A} h_{t-1} + \bar{B} x_t\) can be unrolled into a closed formula, \(h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}\), which is a convolution that can be computed for all \(t\) at once. The nonlinearity moves elsewhere: into the layers between recurrences, and, in Mamba, into how \(\bar{A}\) and \(\bar{B}\) are chosen per token. State-space models (SSMs) are this family, and they come from an old tool of control theory and signal processing.</p> <h2 id="continuous-time-state-spaces"><span class="nb-sec-num">6.8.2</span> Continuous-time state spaces</h2> <p>A <strong>linear state-space model</strong> maps an input signal \(x(t)\) to an output signal \(y(t)\) through a hidden state \(h(t) \in \mathbb{R}^N\):</p> \[h'(t) = A \, h(t) + B \, x(t), \qquad y(t) = C \, h(t),\] <p>with \(A \in \mathbb{R}^{N \times N}\), \(B \in \mathbb{R}^{N \times 1}\), \(C \in \mathbb{R}^{1 \times N}\) (models usually add a direct skip connection from input to output as well, omitted here). The state is a memory of the input’s history; \(A\) says how that memory evolves on its own, \(B\) how the input writes into it, \(C\) how the output reads it.</p> <p>The simplest case, \(N = 1\) with \(a &lt; 0\), is a leaky integrator: \(h' = a h + b x\). Without input the state decays as \(e^{a t}\), so it remembers the input over a time scale of \(1 / \lvert a \rvert\). A state of size \(N\) with different (complex) eigenvalues of \(A\) holds a bank of such memories with different time scales and oscillation frequencies, which is why the eigenvalues of \(A\) (<a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a>) control everything: they must have negative real part for the memory to fade instead of blowing up.</p> <p>In a deep network the model is applied to each of the \(D\) channels of the hidden vector separately (one scalar input and output per channel, each with its own \(N\)-dimensional state), and the channels are mixed by ordinary linear layers in between, much as depthwise convolutions are mixed by pointwise ones.</p> <h2 id="discretization"><span class="nb-sec-num">6.8.3</span> Discretization</h2> <p>Tokens arrive at discrete steps, so the ODE must become a recurrence. Choose a <strong>step size</strong> \(\Delta &gt; 0\) and assume the input is constant over each step (the <strong>zero-order hold</strong>). The ODE has the exact solution</p> \[h(t + \Delta) = e^{A \Delta} h(t) + \int_0^{\Delta} e^{A (\Delta - s)} B \, x(t + s) \, ds .\] <p>With \(x\) constant over the step, substitute \(\tau = \Delta - s\):</p> \[\int_0^{\Delta} e^{A (\Delta - s)} \, ds = \int_0^{\Delta} e^{A \tau} \, d\tau = A^{-1} \big( e^{A \Delta} - I \big) .\] <p>So the discrete model is</p> \[h_k = \bar{A} \, h_{k-1} + \bar{B} \, x_k, \qquad \bar{A} = e^{\Delta A}, \qquad \bar{B} = (\Delta A)^{-1} \big( e^{\Delta A} - I \big) \, \Delta B ,\] <p>with \(y_k = C h_k\). (Implementations often simplify the input matrix to the first-order approximation \(\bar{B} \approx \Delta B\), which is what the series \(e^{\Delta A} - I = \Delta A + \tfrac12 (\Delta A)^2 + \dots\) gives to first order; see <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a>.)</p> <p><strong>Why not plain Euler?</strong> The forward Euler step \(h_k = h_{k-1} + \Delta (A h_{k-1} + B x_k)\) gives \(\bar{A} = I + \Delta A\). For \(a = -1\) and \(\Delta = 3\) that is \(-2\), and the recurrence explodes, although the ODE is perfectly stable. The zero-order hold gives \(e^{-3} \approx 0.05\): whenever the eigenvalues of \(A\) have negative real part, those of \(e^{\Delta A}\) have modulus below 1 for <em>every</em> \(\Delta &gt; 0\). Stability is guaranteed by construction.</p> <p><strong>\(\Delta\) is a time scale.</strong> With \(a = -1\) and \(\Delta = 0.01\), \(\bar{a} = e^{-0.01} = 0.990\), so an input’s influence halves every \(\ln 2 / 0.01 \approx 69\) steps. With \(\Delta = 1\), \(\bar{a} = 0.37\) and the memory is gone in a few steps. The same continuous system read at a fine resolution remembers long; read coarsely, it forgets fast. Mamba will exploit exactly this knob.</p> <h2 id="two-views-of-one-model"><span class="nb-sec-num">6.8.4</span> Two views of one model</h2> <h3 id="the-recurrent-view"><span class="nb-sec-num">6.8.4.1</span> The recurrent view</h3> <p>For generation, run the recurrence: each new token costs one update of an \(N\)-dimensional state per channel, \(O(N)\) work and memory, regardless of how long the sequence already is. This is the RNN’s advantage, kept intact.</p> <h3 id="the-convolutional-view"><span class="nb-sec-num">6.8.4.2</span> The convolutional view</h3> <p>For training, unroll the recurrence from \(h_0 = 0\):</p> \[h_1 = \bar{B} x_1, \qquad h_2 = \bar{A} \bar{B} x_1 + \bar{B} x_2, \qquad \dots, \qquad h_k = \sum_{j=0}^{k-1} \bar{A}^{\,j} \bar{B} \, x_{k-j} .\] <p>Multiplying by \(C\),</p> \[y_k = \sum_{j=0}^{k-1} K_j \, x_{k-j}, \qquad K = \big( C \bar{B},\ C \bar{A} \bar{B},\ C \bar{A}^2 \bar{B},\ \dots,\ C \bar{A}^{L-1} \bar{B} \big) .\] <p>The output is a causal <strong>convolution</strong> of the input with a kernel \(K\) as long as the sequence (<a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a> use short kernels; this one spans everything). Once \(K\) is computed, the convolution for all positions costs \(O(L \log L)\) with the FFT, fully parallel. This only works because \(\bar{A}\), \(\bar{B}\), \(C\) are the same at every step: the model is <strong>linear time-invariant</strong> (LTI).</p> <h3 id="both-views-by-hand"><span class="nb-sec-num">6.8.4.3</span> Both views by hand</h3> <p>A scalar model with \(\bar{a} = 0.5\), \(\bar{b} = 1\), \(c = 1\) and inputs \(x = (1, 0, 0, 2)\).</p> <ul> <li>Recurrent: \(h_1 = 1\), \(h_2 = 0.5\), \(h_3 = 0.25\), \(h_4 = 0.5 \cdot 0.25 + 2 = 2.125\).</li> <li>Convolutional: kernel \(K = (1, 0.5, 0.25, 0.125)\), so \(y_4 = K_0 x_4 + K_1 x_3 + K_2 x_2 + K_3 x_1 = 2 + 0 + 0 + 0.125 = 2.125\).</li> </ul> <p>Same numbers, computed one step at a time or all at once.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 280" width="560" role="img" aria-label="Convolution kernel of a scalar state-space model, the weight of an input j steps back, for three step sizes delta: small delta remembers long, large delta forgets fast"> <line class="ax" x1="60" y1="230" x2="400" y2="230"></line><line class="ax" x1="60" y1="30" x2="60" y2="230"></line> <line class="grid" x1="60" y1="230.0" x2="400" y2="230.0"></line><text class="ts" x="54" y="234.0" text-anchor="end">0</text> <line class="grid" x1="60" y1="130.0" x2="400" y2="130.0"></line><text class="ts" x="54" y="134.0" text-anchor="end">0.5</text> <line class="grid" x1="60" y1="30.0" x2="400" y2="30.0"></line><text class="ts" x="54" y="34.0" text-anchor="end">1</text> <text class="ts tc" x="60.0" y="246">0</text> <text class="ts tc" x="145.0" y="246">10</text> <text class="ts tc" x="230.0" y="246">20</text> <text class="ts tc" x="315.0" y="246">30</text> <text class="ts tc" x="400.0" y="246">40</text> <text class="ts tc" x="230.0" y="264">steps back j</text> <text class="ts" x="60" y="18">weight on x(k−j): āʲ = exp(−Δ j) (a = −1)</text> <path class="c1 thick" d="M60.0,30.0 L64.2,34.9 L68.5,39.8 L72.8,44.5 L77.0,49.0 L81.2,53.5 L85.5,57.9 L89.8,62.1 L94.0,66.3 L98.2,70.3 L102.5,74.2 L106.8,78.1 L111.0,81.8 L115.2,85.5 L119.5,89.1 L123.8,92.5 L128.0,95.9 L132.2,99.2 L136.5,102.5 L140.8,105.6 L145.0,108.7 L149.2,111.7 L153.5,114.6 L157.8,117.5 L162.0,120.2 L166.2,122.9 L170.5,125.6 L174.8,128.2 L179.0,130.7 L183.2,133.1 L187.5,135.5 L191.8,137.9 L196.0,140.1 L200.2,142.4 L204.5,144.5 L208.8,146.6 L213.0,148.7 L217.2,150.7 L221.5,152.7 L225.8,154.6 L230.0,156.4 L234.2,158.2 L238.5,160.0 L242.8,161.7 L247.0,163.4 L251.2,165.1 L255.5,166.7 L259.8,168.2 L264.0,169.8 L268.2,171.2 L272.5,172.7 L276.8,174.1 L281.0,175.5 L285.2,176.8 L289.5,178.2 L293.8,179.4 L298.0,180.7 L302.2,181.9 L306.5,183.1 L310.8,184.2 L315.0,185.4 L319.2,186.5 L323.5,187.6 L327.8,188.6 L332.0,189.6 L336.2,190.6 L340.5,191.6 L344.8,192.5 L349.0,193.5 L353.2,194.4 L357.5,195.2 L361.8,196.1 L366.0,196.9 L370.2,197.8 L374.5,198.6 L378.8,199.3 L383.0,200.1 L387.2,200.8 L391.5,201.5 L395.8,202.2 L400.0,202.9"></path> <path class="c3 thick" d="M60.0,30.0 L64.2,49.0 L68.5,66.3 L72.8,81.8 L77.0,95.9 L81.2,108.7 L85.5,120.2 L89.8,130.7 L94.0,140.1 L98.2,148.7 L102.5,156.4 L106.8,163.4 L111.0,169.8 L115.2,175.5 L119.5,180.7 L123.8,185.4 L128.0,189.6 L132.2,193.5 L136.5,196.9 L140.8,200.1 L145.0,202.9 L149.2,205.5 L153.5,207.8 L157.8,209.9 L162.0,211.9 L166.2,213.6 L170.5,215.1 L174.8,216.6 L179.0,217.8 L183.2,219.0 L187.5,220.0 L191.8,221.0 L196.0,221.8 L200.2,222.6 L204.5,223.3 L208.8,224.0 L213.0,224.5 L217.2,225.1 L221.5,225.5 L225.8,226.0 L230.0,226.3 L234.2,226.7 L238.5,227.0 L242.8,227.3 L247.0,227.5 L251.2,227.8 L255.5,228.0 L259.8,228.2 L264.0,228.4 L268.2,228.5 L272.5,228.7 L276.8,228.8 L281.0,228.9 L285.2,229.0 L289.5,229.1 L293.8,229.2 L298.0,229.3 L302.2,229.3 L306.5,229.4 L310.8,229.5 L315.0,229.5 L319.2,229.6 L323.5,229.6 L327.8,229.6 L332.0,229.7 L336.2,229.7 L340.5,229.7 L344.8,229.8 L349.0,229.8 L353.2,229.8 L357.5,229.8 L361.8,229.8 L366.0,229.9 L370.2,229.9 L374.5,229.9 L378.8,229.9 L383.0,229.9 L387.2,229.9 L391.5,229.9 L395.8,229.9 L400.0,229.9"></path> <path class="c2 thick" d="M60.0,30.0 L64.2,108.7 L68.5,156.4 L72.8,185.4 L77.0,202.9 L81.2,213.6 L85.5,220.0 L89.8,224.0 L94.0,226.3 L98.2,227.8 L102.5,228.7 L106.8,229.2 L111.0,229.5 L115.2,229.7 L119.5,229.8 L123.8,229.9 L128.0,229.9 L132.2,230.0 L136.5,230.0 L140.8,230.0 L145.0,230.0 L149.2,230.0 L153.5,230.0 L157.8,230.0 L162.0,230.0 L166.2,230.0 L170.5,230.0 L174.8,230.0 L179.0,230.0 L183.2,230.0 L187.5,230.0 L191.8,230.0 L196.0,230.0 L200.2,230.0 L204.5,230.0 L208.8,230.0 L213.0,230.0 L217.2,230.0 L221.5,230.0 L225.8,230.0 L230.0,230.0 L234.2,230.0 L238.5,230.0 L242.8,230.0 L247.0,230.0 L251.2,230.0 L255.5,230.0 L259.8,230.0 L264.0,230.0 L268.2,230.0 L272.5,230.0 L276.8,230.0 L281.0,230.0 L285.2,230.0 L289.5,230.0 L293.8,230.0 L298.0,230.0 L302.2,230.0 L306.5,230.0 L310.8,230.0 L315.0,230.0 L319.2,230.0 L323.5,230.0 L327.8,230.0 L332.0,230.0 L336.2,230.0 L340.5,230.0 L344.8,230.0 L349.0,230.0 L353.2,230.0 L357.5,230.0 L361.8,230.0 L366.0,230.0 L370.2,230.0 L374.5,230.0 L378.8,230.0 L383.0,230.0 L387.2,230.0 L391.5,230.0 L395.8,230.0 L400.0,230.0"></path> <line class="c1 thick" x1="416" y1="70" x2="436" y2="70"></line><text class="ts" x="442" y="74">Δ = 0.05</text><text class="ts" x="442" y="86">1/Δ = 20 steps</text> <line class="c3 thick" x1="416" y1="110" x2="436" y2="110"></line><text class="ts" x="442" y="114">Δ = 0.2</text><text class="ts" x="442" y="126">1/Δ = 5 steps</text> <line class="c2 thick" x1="416" y1="150" x2="436" y2="150"></line><text class="ts" x="442" y="154">Δ = 1</text><text class="ts" x="442" y="166">1/Δ = 1 step</text> </svg> <figcaption>Figure 1. The convolution kernel of a scalar SSM with a = −1 for three step sizes. The same continuous system forgets on a time scale of 1/Δ steps: a small Δ averages over a long window, a large Δ keeps almost only the newest input. Mamba makes Δ depend on the input, so the model chooses per token which of these regimes to be in.</figcaption> </figure> <h2 id="s4-making-long-memory-work"><span class="nb-sec-num">6.8.5</span> S4: making long memory work</h2> <p>A randomly initialized SSM is a poor long-range model: its kernel either decays within a few steps or, with eigenvalues near the unit circle, oscillates without structure. Computing \(K\) naively also costs \(O(N^2 L)\). The S4 model (Gu, Goel and Ré, 2021) solved both problems.</p> <p><strong>A principled \(A\).</strong> The HiPPO theory asks: which \(A\) makes the state \(h(t)\) an optimal compressed summary of the whole input history? For one natural choice of measure, the answer is a specific matrix under which \(h(t)\) holds the coefficients of the best approximation of the past input by Legendre polynomials. Initializing \(A\) this way gives memory that degrades gracefully over very long ranges instead of falling off exponentially at one fixed rate.</p> <p><strong>A structured \(A\).</strong> That matrix is not diagonal, but it can be written as a normal matrix plus a low-rank correction, which S4 exploits to compute the kernel quickly. Later work (S4D and related models) found that a <strong>diagonal</strong> \(A\) with a similar spectrum works almost as well. With \(\bar{A} = \mathrm{diag}(\bar{a}_1, \dots, \bar{a}_N)\), the kernel becomes a sum of geometric sequences,</p> \[K_j = \sum_{n=1}^{N} c_n \, \bar{b}_n \, \bar{a}_n^{\,j},\] <p>which costs \(O(N L)\) to build. Nearly all later SSMs use diagonal state matrices.</p> <p>S4 was the first model to do better than chance on Path-X, the hardest task of the Long Range Arena benchmark: classifying images of 16,384 pixels fed one pixel at a time, where Transformers of the time failed.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-s4-overview.svg" alt="Three panels. Left, 'Continuous State Space': a block diagram from u through x with feedback A to y, a smooth curve, and the equations x-dot = Ax + Bu, y=Cx + Du. Middle, 'Long-Range Dependencies': a curve with a dashed arrow reaching far back, and a lower-triangular 3 by 3 matrix A. Right, 'Fast Discrete Representations': a chain of boxes and a sampled curve with the discrete recurrence, and shifted kernel curves with y=K-bar convolved with u." width="680" loading="lazy"> <figcaption>Figure 2. The three ingredients of S4, in the paper's notation (input u, state x, output y; this note writes h for the state). Left: a continuous-time state space. Middle: a structured state matrix A (HiPPO, sketched as a lower-triangular matrix) that lets the state retain information from far back. Right: after discretization the same model runs as a recurrence over samples or as one convolution with the kernel K̄. <span class="nb-credit">Source: Gu, Goel and Ré (2021), <a href="https://arxiv.org/abs/2111.00396" rel="external nofollow noopener" target="_blank">Efficiently Modeling Long Sequences with Structured State Spaces</a>, Fig. 1.</span></figcaption> </figure> <h2 id="selectivity-mamba"><span class="nb-sec-num">6.8.6</span> Selectivity: Mamba</h2> <p>LTI models have a blind spot. The kernel \(K\) is fixed, so the model treats every input the same way regardless of its content. It cannot decide “this token is filler, skip it” or “a new document starts here, forget everything”. Synthetic tasks make the gap clear: <strong>selective copying</strong> (copy the few marked tokens from a long noisy sequence) and <strong>induction heads</strong> (after seeing “A B … A”, predict “B”) need content-dependent memory, which attention has by construction and LTI SSMs lack.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-selective-copying.svg" alt="Three synthetic tasks drawn as rows of coloured squares. Copying: four coloured tokens at the start of the input, then blanks, then black marker tokens; the output repeats the four colours at the end, and a Solution row shows that fixed time delays suffice. Selective copying: the four coloured tokens are scattered at random positions among blanks. Induction heads: the black token occurs early, followed by blue; when black recurs at the end, the answer is blue." width="680" loading="lazy"> <figcaption>Figure 3. Copying versus selective copying. In plain copying (left) the tokens to remember always sit at the same positions, so a fixed (time-invariant) kernel solves it by delaying each input by a constant amount, without looking at the contents. In selective copying (top right) the positions vary, and in the induction-heads task (bottom right) the answer is whatever followed an earlier occurrence of the current token; both need a memory that decides from the content what to keep. <span class="nb-credit">Source: Gu and Dao (2023), <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <p><strong>Mamba</strong> (Gu and Dao, 2023) makes the SSM parameters functions of the current input. For token \(x_t \in \mathbb{R}^D\):</p> \[\Delta_t = \mathrm{softplus}\big( W_\Delta x_t + b_\Delta \big) \in \mathbb{R}^D, \qquad B_t = W_B \, x_t \in \mathbb{R}^N, \qquad C_t = W_C \, x_t \in \mathbb{R}^N,\] <p>while \(A\) (diagonal, learned, negative) stays input-independent. Each channel \(d\) then runs</p> \[h_t = e^{\Delta_{t,d} A} \, h_{t-1} + \Delta_{t,d} \, B_t \, x_{t,d}, \qquad y_{t,d} = C_t^\top h_t .\] <h3 id="selection-is-gating"><span class="nb-sec-num">6.8.6.1</span> Selection is gating</h3> <p>Look at one scalar state with \(a = -1\), \(b = 1\) and the exact zero-order-hold input term, \(\bar{b} = (e^{-\Delta} - 1)/(-1) = 1 - e^{-\Delta}\). Writing \(z_t = 1 - e^{-\Delta_t}\),</p> \[h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .\] <p>This is exactly the update gate of a GRU (<a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a>): a convex combination of the old state and the new input, with a gate \(z_t \in (0, 1)\) computed from the input. A large \(\Delta_t\) gives \(z_t \approx 1\): reset the state and focus on the current token. A small \(\Delta_t\) gives \(z_t \approx 0\): ignore this token and keep the memory. The input-dependent \(B_t\) and \(C_t\) add content-based control of what is written and what is read, a little like keys and queries. Figure 1 shows the three regimes of \(\Delta\); selectivity lets the model move between them token by token.</p> <p>The price: the kernel now changes at every step, so the convolutional view is gone. Training needs another way to evaluate the recurrence in parallel.</p> <h2 id="the-parallel-scan"><span class="nb-sec-num">6.8.7</span> The parallel scan</h2> <p>With a diagonal \(\bar{A}\) the recurrence splits into independent scalar recurrences of the form</p> \[h_t = a_t \, h_{t-1} + b_t ,\] <p>with \(a_t\) and \(b_t\) known for all \(t\) in advance (they depend on the inputs, not on \(h\)). Represent step \(t\) by the pair \(e_t = (a_t, b_t)\), standing for the affine map \(h \mapsto a_t h + b_t\). Applying \(e_1\) and then \(e_2\) gives</p> \[h \mapsto a_2 (a_1 h + b_1) + b_2 = (a_1 a_2) \, h + (a_2 b_1 + b_2),\] <p>so define the combination</p> \[(a_1, b_1) \bullet (a_2, b_2) = (a_1 a_2,\ a_2 b_1 + b_2) .\] <p>Composition of functions is associative, so \(\bullet\) is associative, and \(h_t\) is the second component of \(e_1 \bullet e_2 \bullet \dots \bullet e_t\) (starting from \(h_0 = 0\)). Associativity means the products can be grouped in a tree: combine neighbours in pairs, then pairs of pairs, and so on. A <strong>parallel prefix scan</strong> (Blelloch’s algorithm) computes all \(L\) prefixes with \(O(L)\) total work in \(O(\log L)\) parallel steps; it is one of the basic primitives of parallel programming.</p> <p><strong>The example again.</strong> With \(e_t = (0.5, x_t)\) and \(x = (1, 0, 0, 2)\): the first level gives \(e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)\) and \(e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)\); the second level gives \((0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)\). Two levels instead of four steps, and the same \(h_4 = 2.125\).</p> <h3 id="hardware-aware-keep-the-state-in-sram"><span class="nb-sec-num">6.8.7.1</span> Hardware-aware: keep the state in SRAM</h3> <p>The expanded state is large. With \(L = 2048\) tokens, \(D = 4096\) channels and \(N = 16\) state dimensions per channel, the states \(h_t\) for all positions hold \(2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8\) numbers, about 537 MB in fp32, per layer and per sequence. Writing them to HBM and reading them back would make the layer memory-bound (<a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a>). Mamba’s kernel loads \(\Delta\), \(A\), \(B\), \(C\) and \(x\) into on-chip SRAM, discretizes and scans there, and writes only the outputs \(y\) (size \(L \times D\)); the backward pass recomputes the states instead of storing them. It is the same idea as <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a>: the large intermediate never touches main memory (<a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a>).</p> <h2 id="the-mamba-block"><span class="nb-sec-num">6.8.8</span> The Mamba block</h2> <p>A Mamba layer replaces both the attention and the MLP of a Transformer block, and the network is a homogeneous stack of such layers with normalization and <a class="wikilink" href="/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a>. For a model width \(d\) and expansion factor \(E = 2\):</p> <ol> <li>a linear projection from \(d\) to two branches of width \(E d\);</li> <li>on the main branch, a short causal convolution (width 4) along the sequence, a SiLU, then the selective SSM;</li> <li>the other branch, through a SiLU, multiplies the SSM output elementwise (a gate, as in SwiGLU, see <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>);</li> <li>a linear projection back from \(E d\) to \(d\).</li> </ol> <p>The two projections hold \(2 E d^2 + E d^2 = 6 d^2\) parameters for \(E = 2\), so two Mamba layers match the \(12 d^2\) of one Transformer block. The SSM’s own parameters (\(A\), \(W_\Delta\), \(W_B\), \(W_C\)) are comparatively few because \(N\) is small (16 in the original model).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/state-space-models-mamba-block.svg" alt="Three block diagrams with a legend. H3: three linear projections, a convolution, a multiplication, an SSM, another multiplication and an output projection. Gated MLP: two expanding projections, one through a sigma nonlinearity, multiplied together, then a contracting projection. Mamba: two expanding projections; the main branch goes through a convolution, a sigma nonlinearity and an SSM, is multiplied by the other branch after its own sigma, and is projected back." width="680" loading="lazy"> <figcaption>Figure 4. The Mamba block (right) as a merge of the H3 block (left), which puts an SSM between a convolution and multiplicative gates, and the gated MLP of Transformers (middle). Mamba keeps the gated MLP's two expanding projections, puts the convolution, a SiLU (σ) and the selective SSM on the main branch, and gates it with the second branch before projecting back: steps 1 to 4 above. <span class="nb-credit">Source: Gu and Dao (2023), <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 3. CC BY 4.0.</span></figcaption> </figure> <h2 id="cost-compared-with-attention"><span class="nb-sec-num">6.8.9</span> Cost compared with attention</h2> <p>Per layer, with sequence length \(L\), width \(D\) and state size \(N\) per channel, the costs compare as follows.</p> <table> <thead> <tr> <th> </th> <th>attention</th> <th>selective SSM</th> </tr> </thead> <tbody> <tr> <td>training compute</td> <td>\(O(L^2 D)\)</td> <td>\(O(L D N)\)</td> </tr> <tr> <td>generation, per token</td> <td>\(O(L D)\) (read the cache)</td> <td>\(O(D N)\)</td> </tr> <tr> <td>memory carried between tokens</td> <td>KV cache, \(2 L D\) values</td> <td>state, \(D N\) values</td> </tr> </tbody> </table> <p>At a 32K-token context with \(D = 4096\) in bf16, one attention layer’s cache (without grouped-query sharing) takes \(2 \cdot 32{,}768 \cdot 4096 \cdot 2\) bytes = 512 MiB per sequence; a Mamba layer with \(D = 8192\) inner channels and \(N = 16\) carries \(8192 \cdot 16 \cdot 4\) bytes = 512 KiB in fp32, a thousand times less, and it does not grow with context. That is the appeal for <a class="wikilink" href="/notebooks/ml/llms/long-context/">Long Context</a> and for high-throughput serving (<a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>).</p> <h3 id="what-a-fixed-state-cannot-do"><span class="nb-sec-num">6.8.9.1</span> What a fixed state cannot do</h3> <p>The same fact is the weakness. Everything the model knows about the past must fit into \(D N\) numbers. Attention can retrieve any earlier token exactly from its cache; an SSM must have decided, when the token went by, what to keep. Tasks that need precise recall of arbitrary earlier content (look up one phone number from a long list given in context, copy a long passage, answer a question about a detail of a long document) favour attention, and pure SSM language models trail Transformers of similar size on such recall-heavy evaluations even when their perplexity matches.</p> <h2 id="mamba-2-and-the-link-to-attention"><span class="nb-sec-num">6.8.10</span> Mamba-2 and the link to attention</h2> <p>Restrict the state matrix to a scalar times the identity, \(\bar{A}_t = a_t I\), as Mamba-2 (Dao and Gu, 2024) does. Unrolling \(h_t = a_t h_{t-1} + B_t x_t\) from \(h_0 = 0\) gives</p> \[h_t = \sum_{j \le t} \Big( \prod_{k = j+1}^{t} a_k \Big) B_j \, x_j ,\] <p>and reading out with \(C_t\),</p> \[y_t = \sum_{j \le t} \underbrace{\Big( \prod_{k = j+1}^{t} a_k \Big)}_{\text{decay } L_{tj}} \, \big( C_t^\top B_j \big) \, x_j .\] <p>Compare with causal <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a>, \(y_t = \sum_{j \le t} \alpha_{tj} v_j\). Here \(C_t\) plays the query, \(B_j\) the key, \(x_j\) the value, and the weight is the plain dot product \(C_t^\top B_j\) times a decay factor \(L_{tj} \in (0, 1]\) that shrinks the further back \(j\) lies, with no softmax. In matrix form \(y = (L \circ C B^\top) \, x\), where \(L\) is a lower-triangular mask of decays: a selective SSM is a form of <strong>linear attention</strong> with a learned, input-dependent causal decay. With all \(a_t = 1\) it is exactly causal linear attention.</p> <p>This “duality” has two uses. Conceptually, it shows SSMs and attention as two ways to compute with the same kind of matrix: attention materializes the \(L \times L\) matrix (quadratic, exact recall), the SSM keeps a running state (linear, compressed). Practically, Mamba-2 computes the layer in chunks: within a chunk of, say, 64 tokens it uses the quadratic matrix form, which runs on tensor cores as matrix multiplications, and between chunks it passes the state recurrently. This is several times faster than Mamba’s scan and allows a much larger state \(N\).</p> <h2 id="hybrids"><span class="nb-sec-num">6.8.11</span> Hybrids</h2> <p>Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with <a class="wikilink" href="/notebooks/ml/architectures/mixture-of-experts/">MoE</a> MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer’s. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. The right ratio and placement are still being explored; the consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose.</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Gu, Goel and Ré, <a href="https://arxiv.org/abs/2111.00396" rel="external nofollow noopener" target="_blank">Efficiently Modeling Long Sequences with Structured State Spaces</a> (S4): HiPPO initialization, the convolutional view and the structured kernel computation.</li> <li>Gu and Dao, <a href="https://arxiv.org/abs/2312.00752" rel="external nofollow noopener" target="_blank">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>: selectivity, the hardware-aware scan and the Mamba block.</li> <li>Dao and Gu, “Transformers are SSMs” (2024, the Mamba-2 paper): the duality with linear attention and the chunked algorithm.</li> <li> <a href="https://gfxcourses.stanford.edu/cs149/" rel="external nofollow noopener" target="_blank">CS149 Parallel Computing</a>: data-parallel primitives, including the parallel prefix scan; Blelloch’s “Prefix Sums and Their Applications” is the classic reference.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/architectures/mixture-of-experts/"><span>← previous</span>Mixture of Experts</a> <a class="nb-next" href="/notebooks/ml/generative-models/autoencoders/"><span>next →</span>Autoencoders and VAEs</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

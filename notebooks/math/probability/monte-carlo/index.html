@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Sampling and Monte Carlo · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Sampling and Monte Carlo · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/math/probability/monte-carlo/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Sampling and Monte Carlo · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Sampling and Monte Carlo · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Sampling and Monte Carlo · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/math/probability/monte-carlo/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Sampling and Monte Carlo · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/math/probability/monte-carlo/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.3.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Sampling and Monte Carlo</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/probability/monte-carlo/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/probability/monte-carlo/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#probability</span><span class="nb-tag">#sampling</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1</span><a href="#estimating-π-with-random-darts">Estimating π with random darts</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2</span><a href="#the-monte-carlo-estimator">The Monte Carlo estimator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3</span><a href="#how-to-draw-samples">How to draw samples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.1</span><a href="#inverse-cdf-sampling">Inverse-CDF sampling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.2</span><a href="#sampling-the-next-token">Sampling the next token</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.3</span><a href="#gaussians-and-the-reparameterization-trick">Gaussians and the reparameterization trick</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4</span><a href="#the-score-function-estimator">The score-function estimator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5</span><a href="#importance-sampling">Importance sampling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5.1</span><a href="#a-rare-event">A rare event</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5.2</span><a href="#when-it-goes-wrong">When it goes wrong</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.6</span><a href="#markov-chain-monte-carlo">Markov chain Monte Carlo</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be <em>estimated</em> by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE’s reparameterized loss, REINFORCE, and every time a language model samples its next token. Its one law, error \(\propto 1/\sqrt{n}\), tells you what more samples can and cannot buy.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> · <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></p> <h2 id="estimating-π-with-random-darts"><span class="nb-sec-num">3.6.1</span> Estimating π with random darts</h2> <p>Throw \(n\) darts uniformly at random into the unit square \([0, 1]^2\) and count how many land inside the quarter circle \(x^2 + y^2 \le 1\). The quarter circle has area \(\pi/4\) and the square has area 1, so each dart lands inside with probability \(p = \pi/4 \approx 0.785\). If \(k\) of the \(n\) darts land inside, then \(k/n \approx \pi/4\), and</p> \[\hat\pi = 4\,\frac{k}{n} .\] <p>One run with \(n = 1000\) gave \(k = 783\), so \(\hat\pi = 3.132\), off by \(0.010\). How far off should we expect to be? Each dart is a Bernoulli variable with variance \(p(1 - p) = 0.785 \cdot 0.215 = 0.169\), so one dart’s contribution \(4 \cdot [\text{inside}]\) has standard deviation \(4\sqrt{0.169} = 1.64\). Averaging \(n\) darts divides that by \(\sqrt{n}\):</p> \[\text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .\] <p>So answers between about 3.04 and 3.24 (two standard errors either side) are what 1000 darts can honestly give. To get π to three decimals, an error of 0.0005, you need \((1.64/0.0005)^2 \approx 10^7\) darts. Monte Carlo is not a good way to compute π. It is, however, often the only way to compute the expectations ML cares about.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 300" width="560" role="img" aria-label="Running Monte Carlo estimate of pi against the number of points on a log axis, inside a shrinking two-standard-error band"> <polygon class="fm" points="50.0,20.0 55.1,20.0 59.7,20.0 67.9,20.0 71.6,20.0 78.2,20.0 84.1,20.0 89.5,20.0 94.3,20.0 98.7,20.0 104.8,20.0 110.2,20.0 116.6,20.7 121.0,25.6 127.6,32.6 132.3,37.3 137.7,42.5 143.5,47.7 148.8,52.3 154.3,56.8 160.0,61.2 165.7,65.4 170.9,69.1 176.6,72.9 182.2,76.4 187.7,79.7 193.0,82.7 198.5,85.7 204.1,88.6 209.6,91.3 215.2,93.8 220.6,96.2 226.1,98.5 231.7,100.7 237.1,102.8 242.7,104.8 248.2,106.7 253.7,108.4 259.2,110.1 264.7,111.7 270.3,113.2 275.7,114.7 281.2,116.0 286.7,117.3 292.3,118.6 297.7,119.8 303.3,120.9 308.8,121.9 314.3,122.9 319.8,123.9 325.3,124.8 330.8,125.6 336.3,126.5 341.8,127.2 347.3,128.0 352.8,128.7 358.3,129.3 363.8,130.0 369.3,130.6 374.8,131.1 380.3,131.7 385.8,132.2 391.4,132.7 396.9,133.1 402.4,133.6 407.9,134.0 413.4,134.4 418.9,134.8 424.4,135.1 429.9,135.5 435.4,135.8 440.9,136.1 446.4,136.4 451.9,136.6 457.4,136.9 462.9,137.2 468.4,137.4 473.9,137.6 479.4,137.8 484.9,138.0 490.4,138.2 496.0,138.4 501.5,138.6 507.0,138.7 512.5,138.9 518.0,139.0 523.5,139.2 529.0,139.3 534.5,139.4 540.0,139.6 540.0,144.1 534.5,144.2 529.0,144.3 523.5,144.5 518.0,144.6 512.5,144.8 507.0,144.9 501.5,145.1 496.0,145.3 490.4,145.4 484.9,145.6 479.4,145.8 473.9,146.1 468.4,146.3 462.9,146.5 457.4,146.8 451.9,147.0 446.4,147.3 440.9,147.6 435.4,147.9 429.9,148.2 424.4,148.6 418.9,148.9 413.4,149.3 407.9,149.7 402.4,150.1 396.9,150.5 391.4,151.0 385.8,151.5 380.3,152.0 374.8,152.5 369.3,153.1 363.8,153.7 358.3,154.3 352.8,155.0 347.3,155.7 341.8,156.4 336.3,157.2 330.8,158.0 325.3,158.9 319.8,159.8 314.3,160.7 308.8,161.7 303.3,162.8 297.7,163.9 292.3,165.1 286.7,166.3 281.2,167.6 275.7,169.0 270.3,170.4 264.7,172.0 259.2,173.6 253.7,175.2 248.2,177.0 242.7,178.9 237.1,180.9 231.7,182.9 226.1,185.1 220.6,187.4 215.2,189.8 209.6,192.4 204.1,195.1 198.5,198.0 193.0,200.9 187.7,204.0 182.2,207.2 176.6,210.8 170.9,214.6 165.7,218.2 160.0,222.5 154.3,226.9 148.8,231.4 143.5,235.9 137.7,241.2 132.3,246.4 127.6,251.1 121.0,258.1 116.6,260.0 110.2,260.0 104.8,260.0 98.7,260.0 94.3,260.0 89.5,260.0 84.1,260.0 78.2,260.0 71.6,260.0 67.9,260.0 59.7,260.0 55.1,260.0 50.0,260.0"></polygon> <line class="grid" x1="50.0" y1="20" x2="50.0" y2="260"></line> <text class="ts tc" x="50.0" y="275">10</text> <line class="grid" x1="172.5" y1="20" x2="172.5" y2="260"></line> <text class="ts tc" x="172.5" y="275">100</text> <line class="grid" x1="295.0" y1="20" x2="295.0" y2="260"></line> <text class="ts tc" x="295.0" y="275">1,000</text> <line class="grid" x1="417.5" y1="20" x2="417.5" y2="260"></line> <text class="ts tc" x="417.5" y="275">10,000</text> <line class="grid" x1="540.0" y1="20" x2="540.0" y2="260"></line> <text class="ts tc" x="540.0" y="275">100,000</text> <line class="grid" x1="50" y1="216.4" x2="540" y2="216.4"></line> <text class="ts" x="22" y="220.4">2.8</text> <line class="grid" x1="50" y1="172.7" x2="540" y2="172.7"></line> <text class="ts" x="22" y="176.7">3.0</text> <line class="grid" x1="50" y1="129.1" x2="540" y2="129.1"></line> <text class="ts" x="22" y="133.1">3.2</text> <line class="grid" x1="50" y1="85.5" x2="540" y2="85.5"></line> <text class="ts" x="22" y="89.5">3.4</text> <line class="grid" x1="50" y1="41.8" x2="540" y2="41.8"></line> <text class="ts" x="22" y="45.8">3.6</text> <line class="ax" x1="50" y1="260" x2="540" y2="260"></line> <line class="c2 dash" x1="50" y1="141.8" x2="540" y2="141.8"></line> <text class="t" x="526" y="135.8">π</text> <path class="c1 thick" d="M50.0,41.8 L55.1,33.9 L59.7,27.3 L67.9,79.2 L71.6,70.9 L78.2,108.6 L84.1,92.3 L89.5,120.8 L94.3,144.3 L98.7,129.1 L104.8,110.4 L110.2,95.3 L116.6,104.2 L121.0,138.3 L127.6,137.2 L132.3,121.7 L137.7,105.6 L143.5,90.0 L148.8,118.2 L154.3,102.0 L160.0,120.3 L165.7,123.1 L170.9,134.5 L176.6,132.3 L182.2,121.8 L187.7,118.6 L193.0,132.7 L198.5,131.2 L204.1,128.1 L209.6,128.2 L215.2,122.8 L220.6,117.1 L226.1,126.5 L231.7,123.9 L237.1,117.7 L242.7,120.2 L248.2,120.7 L253.7,125.3 L259.2,132.5 L264.7,139.6 L270.3,140.8 L275.7,147.6 L281.2,150.1 L286.7,141.1 L292.3,143.8 L297.7,143.5 L303.3,142.8 L308.8,140.5 L314.3,138.1 L319.8,143.0 L325.3,141.7 L330.8,147.4 L336.3,145.7 L341.8,149.0 L347.3,148.5 L352.8,148.0 L358.3,144.9 L363.8,146.3 L369.3,145.4 L374.8,142.0 L380.3,143.2 L385.8,141.3 L391.4,141.4 L396.9,140.7 L402.4,142.4 L407.9,140.2 L413.4,142.3 L418.9,142.6 L424.4,145.9 L429.9,145.9 L435.4,145.0 L440.9,144.2 L446.4,144.1 L451.9,144.4 L457.4,143.9 L462.9,142.3 L468.4,143.1 L473.9,143.7 L479.4,143.5 L484.9,143.3 L490.4,142.9 L496.0,142.8 L501.5,143.5 L507.0,143.7 L512.5,143.3 L518.0,143.6 L523.5,144.1 L529.0,143.3 L534.5,143.2 L540.0,143.2"></path> <text class="ts tc" x="295" y="292">number of points n (log scale)</text> <text class="ts" x="380" y="36">shaded: π ± 2·1.64/√n</text> </svg> <figcaption>Figure 1. One run of the dart estimate of π as darts accumulate (blue), on a log axis. The shaded band is π ± 2 standard errors, 2 · 1.64/√n. The estimate wanders a lot early, then settles inside the shrinking band; each factor of 100 in n narrows the band only by a factor of 10. This run ends at 3.132 after 1,000 darts and 3.135 after 100,000.</figcaption> </figure> <h2 id="the-monte-carlo-estimator"><span class="nb-sec-num">3.6.2</span> The Monte Carlo estimator</h2> <p>The dart game is a special case of a general recipe. To estimate an expectation \(\mu = \mathbb{E}_{X \sim p}[f(X)]\) for some distribution \(p\) and function \(f\), draw independent samples \(x_1, \dots, x_n \sim p\) and average:</p> \[\hat\mu_n = \frac{1}{n} \sum_{i=1}^{n} f(x_i) .\] <p>(For π: \(X\) is a uniform point in the square and \(f(X) = 4 \cdot [X \text{ inside}]\).) Two properties make it work, both from <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>.</p> <p><strong>Unbiased.</strong> By linearity of expectation,</p> \[\mathbb{E}[\hat\mu_n] = \frac{1}{n} \sum_{i=1}^{n} \mathbb{E}[f(x_i)] = \frac{1}{n} \cdot n\mu = \mu .\] <p>On average the estimate is exactly right, for every \(n\), even \(n = 1\).</p> <p><strong>Variance shrinks like 1/n.</strong> Let \(\sigma^2 = \mathrm{Var}[f(X)]\). The samples are independent, so variances add:</p> \[\mathrm{Var}[\hat\mu_n] = \frac{1}{n^2} \sum_{i=1}^{n} \mathrm{Var}[f(x_i)] = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} .\] <p>The <strong>standard error</strong> is the square root, \(\sigma/\sqrt{n}\). By the central limit theorem, \(\hat\mu_n\) is approximately Gaussian for large \(n\), so \(\hat\mu_n \pm 2\sigma/\sqrt{n}\) is roughly a 95% interval. In practice \(\sigma\) is unknown and you plug in the sample standard deviation of the \(f(x_i)\).</p> <p>Two consequences shape all of Monte Carlo:</p> <ul> <li> <strong>Square-root returns.</strong> 100× more samples buy only 10× less error. Halving the error costs 4× the compute. So the main lever is not \(n\) but \(\sigma\): methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) matter more than raw sample counts.</li> <li> <strong>No curse of dimensionality in the rate.</strong> The error \(\sigma/\sqrt{n}\) does not mention the dimension of \(X\). A grid with 10 points per axis needs \(10^{100}\) evaluations in 100 dimensions; Monte Carlo needs as many samples as \(\sigma\) demands. Dimension can still hurt through \(\sigma\) itself, but the method does not fail by construction. That is why ML, where \(X\) is an image or a sequence, runs on sampling.</li> </ul> <p><strong>A mini-batch gradient is a Monte Carlo estimate.</strong> The training loss is an average over the dataset, \(\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]\). A mini-batch of \(B\) random examples is a Monte Carlo estimate of it: unbiased, with variance \(\sigma^2/B\). Everything in <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> about noise and batch size is this section applied to gradients.</p> <h2 id="how-to-draw-samples"><span class="nb-sec-num">3.6.3</span> How to draw samples</h2> <p>The estimator needs samples from \(p\). A computer gives you uniform numbers \(U \sim \mathrm{Uniform}(0, 1)\); everything else is built from those.</p> <h3 id="inverse-cdf-sampling"><span class="nb-sec-num">3.6.3.1</span> Inverse-CDF sampling</h3> <p>Let \(F(x) = P(X \le x)\) be the cumulative distribution function of a continuous distribution, with inverse \(F^{-1}\). Then \(X = F^{-1}(U)\) has exactly that distribution:</p> \[P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x) .\] <p>The first step applies the increasing function \(F\) to both sides; the second uses that \(P(U \le a) = a\) for a uniform \(U\). Example: the exponential distribution with rate \(\lambda\) has \(F(x) = 1 - e^{-\lambda x}\). Solving \(u = 1 - e^{-\lambda x}\) gives \(x = -\ln(1 - u)/\lambda\). With \(\lambda = 2\) and \(u = 0.5\): \(x = \ln 2 / 2 = 0.347\), the median, as it should be.</p> <h3 id="sampling-the-next-token"><span class="nb-sec-num">3.6.3.2</span> Sampling the next token</h3> <p>A language model outputs a categorical distribution over its vocabulary. The discrete version of inverse-CDF sampling: lay the probabilities end to end on \([0, 1]\) and see where \(u\) falls. For tokens (cat, dog, bird) with probabilities \((0.66, 0.24, 0.10)\), the cumulative sums are \((0.66, 0.90, 1.00)\). A draw \(u = 0.8\) lands in \((0.66, 0.90]\), so the sample is <em>dog</em>. Each token is chosen with probability equal to the length of its interval. <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a> modifies the distribution first (temperature, top-k, top-p) and then does exactly this.</p> <p>An equivalent trick, useful because it avoids normalizing: with logits \(z_k\), add independent Gumbel noise \(g_k = -\ln(-\ln u_k)\) and take \(\arg\max_k (z_k + g_k)\). The result is distributed as \(\operatorname{softmax}(z)\) (the <strong>Gumbel-max trick</strong>).</p> <h3 id="gaussians-and-the-reparameterization-trick"><span class="nb-sec-num">3.6.3.3</span> Gaussians and the reparameterization trick</h3> <p>For a <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a>, sample standard normal noise \(\varepsilon \sim \mathcal{N}(0, 1)\) (libraries use transforms such as Box–Muller) and set</p> \[x = \mu + \sigma \varepsilon .\] <p>Scaling by \(\sigma\) multiplies the variance by \(\sigma^2\) and shifting by \(\mu\) moves the mean, so \(x \sim \mathcal{N}(\mu, \sigma^2)\). This innocent formula matters for learning. Suppose \(\mu\) and \(\sigma\) are outputs of a network and you want the gradient of \(\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]\) with respect to them. Written as \(\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]\), the randomness no longer depends on the parameters, so the gradient moves inside the expectation:</p> \[\frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],\] <p>which a single sample estimates without bias. This <strong>reparameterization trick</strong> is how <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">VAEs</a> backpropagate through their sampled latent code.</p> <h2 id="the-score-function-estimator"><span class="nb-sec-num">3.6.4</span> The score-function estimator</h2> <p>When the samples are discrete (tokens, actions) there is no \(\mu + \sigma\varepsilon\) to differentiate through. The general alternative differentiates the probability instead. For a distribution \(p_\theta\) with parameters \(\theta\):</p> \[\nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .\] <p>The middle step uses \(\nabla p = p\, \nabla \log p\). Now the gradient is again an expectation under \(p_\theta\), so sampling estimates it. This is <strong>REINFORCE</strong>, the core of <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> and of RL fine-tuning of language models. It works for any \(f\), even a non-differentiable reward, but its variance is high: \(f\) multiplies the whole score. Subtracting a <strong>baseline</strong> \(b\), using \((f(x) - b)\), keeps it unbiased (because \(\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0\)) and can cut the variance a lot.</p> <h2 id="importance-sampling"><span class="nb-sec-num">3.6.5</span> Importance sampling</h2> <p>Sometimes you cannot sample from \(p\), or sampling from \(p\) wastes effort because the interesting part of \(f\) is rare. Sample from an easier <strong>proposal</strong> \(q\) instead and reweight:</p> \[\mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .\] <p>(The same holds with integrals.) This needs \(q(x) &gt; 0\) wherever \(p(x) f(x) \neq 0\). The estimator \(\frac1n \sum_i w(x_i) f(x_i)\) with \(x_i \sim q\) is unbiased.</p> <h3 id="a-rare-event"><span class="nb-sec-num">3.6.5.1</span> A rare event</h3> <p>Estimate \(P(X &gt; 4)\) for \(X \sim \mathcal{N}(0, 1)\). The true value is \(3.17 \times 10^{-5}\). Plain Monte Carlo with \(n = 10{,}000\) samples expects \(0.3\) hits: most runs see none and report 0. Its relative standard error is about 180%.</p> <p>Now sample from \(q = \mathcal{N}(4, 1)\), which puts half its samples past 4. The weight is the ratio of the two Gaussian densities:</p> \[w(x) = \frac{e^{-x^2/2}}{e^{-(x - 4)^2/2}} = e^{-4x + 8} .\] <p>With the same 10,000 samples, the relative standard error drops to about 2%. That is a variance reduction of several thousand times, from choosing where to look.</p> <h3 id="when-it-goes-wrong"><span class="nb-sec-num">3.6.5.2</span> When it goes wrong</h3> <p>The variance of the importance-sampling estimator is governed by \(\mathbb{E}_q[w^2 f^2]\). If \(q\) is small where \(p\,\lvert f \rvert\) is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: \(q\) should have heavier tails than \(p\), not lighter; the ideal \(q\) is proportional to \(p\,\lvert f \rvert\); and the <strong>effective sample size</strong> \((\sum_i w_i)^2 / \sum_i w_i^2\) tells you how many samples your weighted set is really worth.</p> <p>If \(p\) is known only up to a constant, \(p = \tilde p / Z\), use <strong>self-normalized</strong> weights \(w_i / \sum_j w_j\) computed from \(\tilde p\); \(Z\) cancels, at the cost of a small bias.</p> <p>Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio \(\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)\), and PPO clips that ratio precisely because large weights blow up the variance.</p> <h2 id="markov-chain-monte-carlo"><span class="nb-sec-num">3.6.6</span> Markov chain Monte Carlo</h2> <p>Some distributions are known only up to a normalizing constant, \(p(x) = \tilde p(x)/Z\) with \(Z\) intractable, typically a Bayesian posterior \(p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)\) (<a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>). You can evaluate \(\tilde p\) but not sample from \(p\) directly. <strong>Markov chain Monte Carlo</strong> builds a random walk whose long-run distribution is \(p\).</p> <p>The <strong>Metropolis–Hastings</strong> algorithm, from the current point \(x\):</p> <ol> <li>Propose \(x' \sim q(x' \mid x)\), e.g. \(x' = x + 0.5\,\varepsilon\) with Gaussian \(\varepsilon\).</li> <li>Compute the acceptance probability</li> </ol> \[a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .\] <ol> <li>With probability \(a\) move to \(x'\); otherwise stay at \(x\) (and count \(x\) again).</li> </ol> <p>\(Z\) cancels in the ratio, which is the whole point. For a symmetric proposal the \(q\) terms cancel too: always accept moves uphill in \(\tilde p\), and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy <strong>detailed balance</strong>, \(p(x) T(x \to x') = p(x') T(x' \to x)\), so the flow between any two points is equal in both directions and \(p\) is left unchanged by a step.</p> <p>The price: successive samples are correlated, the chain needs a <strong>burn-in</strong> period to forget its start, and \(n\) correlated samples are worth fewer independent ones, so the \(\sigma/\sqrt{n}\) law holds only with a smaller effective \(n\). Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along \(\nabla \log \tilde p\) plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>.</p> <p>Figure 2 measures the three main claims of this note: the \(1/\sqrt{n}\) law, the variance reduction of importance sampling for the rare event, and the cost of correlated MCMC samples.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Three panels. a: log-log plot of the root-mean-square error of the dart estimate of pi against the number of darts from 10 to 100,000; the measured points lie on the line 1.64 over root n, fitted slope minus 0.502. b: bar chart of 2,000 estimates of P(X greater than 4) from 10,000 samples each; plain Monte Carlo returns 0 in 74% of runs, 10 to the minus 4 in 22%, 2 times 10 to the minus 4 in 4% and 3 times 10 to the minus 4 in 0.4%, while every importance-sampling run lands within 0.24 times 10 to the minus 5 of the true 3.17 times 10 to the minus 5. c: traces of two Metropolis-Hastings chains on a two-bump density; with step 2.5 the chain jumps between the bumps near minus 2 and plus 2 constantly, while with step 0.2 it stays near minus 2 for all 1,500 steps shown." loading="lazy"> <figcaption>Figure 2. Monte Carlo error, measured. (a) The root-mean-square error of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes. (b) The rare event P(X &gt; 4) = 3.17 × 10⁻⁵, estimated 2,000 times with 10,000 samples each. Plain Monte Carlo can only return a multiple of 10⁻⁴: it says 0 in 74% of runs and overshoots threefold in most of the rest, a relative standard deviation of 176%. Importance sampling from N(4, 1) has a relative standard deviation of 2.2%, a variance about 6,600 times smaller, and no run is off by more than 0.24 × 10⁻⁵. (c) Metropolis–Hastings on a density with 30% of its mass near −2 and 70% near +2, both chains started at −2. With Gaussian proposal steps of standard deviation 2.5, 37% of proposals are accepted and the chain hops between the bumps; over 5,000 steps its effective sample size is about 311. With steps of 0.2, 90% are accepted, yet the chain creeps around the first bump for the 1,500 steps shown, and its 5,000 steps are worth about 4 independent samples. A high acceptance rate is not a sign of a good sampler. <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption> </figure> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: ch. 17 (Monte Carlo Methods), sampling, importance sampling and Markov chain Monte Carlo.</li> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the parts on sampling and simulation, and the central limit theorem behind the \(1/\sqrt{n}\) error.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: the Monte Carlo inference chapters of book 2.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/probability/maximum-likelihood/"><span>← previous</span>Maximum Likelihood and MAP Estimation</a> <a class="nb-next" href="/notebooks/math/information-theory/entropy/"><span>next →</span>Entropy</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/probability/monte-carlo/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/probability/monte-carlo/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/math/probability/monte-carlo/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.3.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Sampling and Monte Carlo</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/probability/monte-carlo/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/probability/monte-carlo/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#probability</span><span class="nb-tag">#sampling</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1</span><a href="#estimating-π-with-random-darts">Estimating π with random darts</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2</span><a href="#the-monte-carlo-estimator">The Monte Carlo estimator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3</span><a href="#how-to-draw-samples">How to draw samples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.1</span><a href="#inverse-cdf-sampling">Inverse-CDF sampling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.2</span><a href="#sampling-the-next-token">Sampling the next token</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.3</span><a href="#gaussians-and-the-reparameterization-trick">Gaussians and the reparameterization trick</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4</span><a href="#the-score-function-estimator">The score-function estimator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5</span><a href="#importance-sampling">Importance sampling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5.1</span><a href="#a-rare-event">A rare event</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5.2</span><a href="#when-it-goes-wrong">When it goes wrong</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.6</span><a href="#markov-chain-monte-carlo">Markov chain Monte Carlo</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be <em>estimated</em> by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE’s reparameterized loss, REINFORCE, and every time a language model samples its next token. Its one law, error \(\propto 1/\sqrt{n}\), tells you what more samples can and cannot buy.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> · <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></p> <h2 id="estimating-π-with-random-darts"><span class="nb-sec-num">3.6.1</span> Estimating π with random darts</h2> <p>Throw \(n\) darts uniformly at random into the unit square \([0, 1]^2\) and count how many land inside the quarter circle \(x^2 + y^2 \le 1\). The quarter circle has area \(\pi/4\) and the square has area 1, so each dart lands inside with probability \(p = \pi/4 \approx 0.785\). If \(k\) of the \(n\) darts land inside, then \(k/n \approx \pi/4\), and</p> \[\hat\pi = 4\,\frac{k}{n} .\] <p>One run with \(n = 1000\) gave \(k = 783\), so \(\hat\pi = 3.132\), off by \(0.010\). How far off should we expect to be? Each dart is a Bernoulli variable with variance \(p(1 - p) = 0.785 \cdot 0.215 = 0.169\), so one dart’s contribution \(4 \cdot [\text{inside}]\) has standard deviation \(4\sqrt{0.169} = 1.64\). Averaging \(n\) darts divides that by \(\sqrt{n}\):</p> \[\text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .\] <p>So answers between about 3.04 and 3.24 (two standard errors either side) are what 1000 darts can honestly give. To get π to three decimals, an error of 0.0005, you need \((1.64/0.0005)^2 \approx 10^7\) darts. Monte Carlo is not a good way to compute π. It is, however, often the only way to compute the expectations ML cares about.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 300" width="560" role="img" aria-label="Running Monte Carlo estimate of pi against the number of points on a log axis, inside a shrinking two-standard-error band"> <polygon class="fm" points="50.0,20.0 55.1,20.0 59.7,20.0 67.9,20.0 71.6,20.0 78.2,20.0 84.1,20.0 89.5,20.0 94.3,20.0 98.7,20.0 104.8,20.0 110.2,20.0 116.6,20.7 121.0,25.6 127.6,32.6 132.3,37.3 137.7,42.5 143.5,47.7 148.8,52.3 154.3,56.8 160.0,61.2 165.7,65.4 170.9,69.1 176.6,72.9 182.2,76.4 187.7,79.7 193.0,82.7 198.5,85.7 204.1,88.6 209.6,91.3 215.2,93.8 220.6,96.2 226.1,98.5 231.7,100.7 237.1,102.8 242.7,104.8 248.2,106.7 253.7,108.4 259.2,110.1 264.7,111.7 270.3,113.2 275.7,114.7 281.2,116.0 286.7,117.3 292.3,118.6 297.7,119.8 303.3,120.9 308.8,121.9 314.3,122.9 319.8,123.9 325.3,124.8 330.8,125.6 336.3,126.5 341.8,127.2 347.3,128.0 352.8,128.7 358.3,129.3 363.8,130.0 369.3,130.6 374.8,131.1 380.3,131.7 385.8,132.2 391.4,132.7 396.9,133.1 402.4,133.6 407.9,134.0 413.4,134.4 418.9,134.8 424.4,135.1 429.9,135.5 435.4,135.8 440.9,136.1 446.4,136.4 451.9,136.6 457.4,136.9 462.9,137.2 468.4,137.4 473.9,137.6 479.4,137.8 484.9,138.0 490.4,138.2 496.0,138.4 501.5,138.6 507.0,138.7 512.5,138.9 518.0,139.0 523.5,139.2 529.0,139.3 534.5,139.4 540.0,139.6 540.0,144.1 534.5,144.2 529.0,144.3 523.5,144.5 518.0,144.6 512.5,144.8 507.0,144.9 501.5,145.1 496.0,145.3 490.4,145.4 484.9,145.6 479.4,145.8 473.9,146.1 468.4,146.3 462.9,146.5 457.4,146.8 451.9,147.0 446.4,147.3 440.9,147.6 435.4,147.9 429.9,148.2 424.4,148.6 418.9,148.9 413.4,149.3 407.9,149.7 402.4,150.1 396.9,150.5 391.4,151.0 385.8,151.5 380.3,152.0 374.8,152.5 369.3,153.1 363.8,153.7 358.3,154.3 352.8,155.0 347.3,155.7 341.8,156.4 336.3,157.2 330.8,158.0 325.3,158.9 319.8,159.8 314.3,160.7 308.8,161.7 303.3,162.8 297.7,163.9 292.3,165.1 286.7,166.3 281.2,167.6 275.7,169.0 270.3,170.4 264.7,172.0 259.2,173.6 253.7,175.2 248.2,177.0 242.7,178.9 237.1,180.9 231.7,182.9 226.1,185.1 220.6,187.4 215.2,189.8 209.6,192.4 204.1,195.1 198.5,198.0 193.0,200.9 187.7,204.0 182.2,207.2 176.6,210.8 170.9,214.6 165.7,218.2 160.0,222.5 154.3,226.9 148.8,231.4 143.5,235.9 137.7,241.2 132.3,246.4 127.6,251.1 121.0,258.1 116.6,260.0 110.2,260.0 104.8,260.0 98.7,260.0 94.3,260.0 89.5,260.0 84.1,260.0 78.2,260.0 71.6,260.0 67.9,260.0 59.7,260.0 55.1,260.0 50.0,260.0"></polygon> <line class="grid" x1="50.0" y1="20" x2="50.0" y2="260"></line> <text class="ts tc" x="50.0" y="275">10</text> <line class="grid" x1="172.5" y1="20" x2="172.5" y2="260"></line> <text class="ts tc" x="172.5" y="275">100</text> <line class="grid" x1="295.0" y1="20" x2="295.0" y2="260"></line> <text class="ts tc" x="295.0" y="275">1,000</text> <line class="grid" x1="417.5" y1="20" x2="417.5" y2="260"></line> <text class="ts tc" x="417.5" y="275">10,000</text> <line class="grid" x1="540.0" y1="20" x2="540.0" y2="260"></line> <text class="ts tc" x="540.0" y="275">100,000</text> <line class="grid" x1="50" y1="216.4" x2="540" y2="216.4"></line> <text class="ts" x="22" y="220.4">2.8</text> <line class="grid" x1="50" y1="172.7" x2="540" y2="172.7"></line> <text class="ts" x="22" y="176.7">3.0</text> <line class="grid" x1="50" y1="129.1" x2="540" y2="129.1"></line> <text class="ts" x="22" y="133.1">3.2</text> <line class="grid" x1="50" y1="85.5" x2="540" y2="85.5"></line> <text class="ts" x="22" y="89.5">3.4</text> <line class="grid" x1="50" y1="41.8" x2="540" y2="41.8"></line> <text class="ts" x="22" y="45.8">3.6</text> <line class="ax" x1="50" y1="260" x2="540" y2="260"></line> <line class="c2 dash" x1="50" y1="141.8" x2="540" y2="141.8"></line> <text class="t" x="526" y="135.8">π</text> <path class="c1 thick" d="M50.0,41.8 L55.1,33.9 L59.7,27.3 L67.9,79.2 L71.6,70.9 L78.2,108.6 L84.1,92.3 L89.5,120.8 L94.3,144.3 L98.7,129.1 L104.8,110.4 L110.2,95.3 L116.6,104.2 L121.0,138.3 L127.6,137.2 L132.3,121.7 L137.7,105.6 L143.5,90.0 L148.8,118.2 L154.3,102.0 L160.0,120.3 L165.7,123.1 L170.9,134.5 L176.6,132.3 L182.2,121.8 L187.7,118.6 L193.0,132.7 L198.5,131.2 L204.1,128.1 L209.6,128.2 L215.2,122.8 L220.6,117.1 L226.1,126.5 L231.7,123.9 L237.1,117.7 L242.7,120.2 L248.2,120.7 L253.7,125.3 L259.2,132.5 L264.7,139.6 L270.3,140.8 L275.7,147.6 L281.2,150.1 L286.7,141.1 L292.3,143.8 L297.7,143.5 L303.3,142.8 L308.8,140.5 L314.3,138.1 L319.8,143.0 L325.3,141.7 L330.8,147.4 L336.3,145.7 L341.8,149.0 L347.3,148.5 L352.8,148.0 L358.3,144.9 L363.8,146.3 L369.3,145.4 L374.8,142.0 L380.3,143.2 L385.8,141.3 L391.4,141.4 L396.9,140.7 L402.4,142.4 L407.9,140.2 L413.4,142.3 L418.9,142.6 L424.4,145.9 L429.9,145.9 L435.4,145.0 L440.9,144.2 L446.4,144.1 L451.9,144.4 L457.4,143.9 L462.9,142.3 L468.4,143.1 L473.9,143.7 L479.4,143.5 L484.9,143.3 L490.4,142.9 L496.0,142.8 L501.5,143.5 L507.0,143.7 L512.5,143.3 L518.0,143.6 L523.5,144.1 L529.0,143.3 L534.5,143.2 L540.0,143.2"></path> <text class="ts tc" x="295" y="292">number of points n (log scale)</text> <text class="ts" x="380" y="36">shaded: π ± 2·1.64/√n</text> </svg> <figcaption>Figure 1. One run of the dart estimate of π as darts accumulate (blue), on a log axis. The shaded band is π ± 2 standard errors, 2 · 1.64/√n. The estimate wanders a lot early, then settles inside the shrinking band; each factor of 100 in n narrows the band only by a factor of 10. This run ends at 3.132 after 1,000 darts and 3.135 after 100,000.</figcaption> </figure> <h2 id="the-monte-carlo-estimator"><span class="nb-sec-num">3.6.2</span> The Monte Carlo estimator</h2> <p>The dart game is a special case of a general recipe. To estimate an expectation \(\mu = \mathbb{E}_{X \sim p}[f(X)]\) for some distribution \(p\) and function \(f\), draw independent samples \(x_1, \dots, x_n \sim p\) and average:</p> \[\hat\mu_n = \frac{1}{n} \sum_{i=1}^{n} f(x_i) .\] <p>(For π: \(X\) is a uniform point in the square and \(f(X) = 4 \cdot [X \text{ inside}]\).) Two properties make it work, both from <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>.</p> <p><strong>Unbiased.</strong> By linearity of expectation,</p> \[\mathbb{E}[\hat\mu_n] = \frac{1}{n} \sum_{i=1}^{n} \mathbb{E}[f(x_i)] = \frac{1}{n} \cdot n\mu = \mu .\] <p>On average the estimate is exactly right, for every \(n\), even \(n = 1\).</p> <p><strong>Variance shrinks like 1/n.</strong> Let \(\sigma^2 = \mathrm{Var}[f(X)]\). The samples are independent, so variances add:</p> \[\mathrm{Var}[\hat\mu_n] = \frac{1}{n^2} \sum_{i=1}^{n} \mathrm{Var}[f(x_i)] = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} .\] <p>The <strong>standard error</strong> is the square root, \(\sigma/\sqrt{n}\). By the central limit theorem, \(\hat\mu_n\) is approximately Gaussian for large \(n\), so \(\hat\mu_n \pm 2\sigma/\sqrt{n}\) is roughly a 95% interval. In practice \(\sigma\) is unknown and you plug in the sample standard deviation of the \(f(x_i)\).</p> <p>Two consequences shape all of Monte Carlo:</p> <ul> <li> <strong>Square-root returns.</strong> 100× more samples buy only 10× less error. Halving the error costs 4× the compute. So the main lever is not \(n\) but \(\sigma\): methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) matter more than raw sample counts.</li> <li> <strong>No curse of dimensionality in the rate.</strong> The error \(\sigma/\sqrt{n}\) does not mention the dimension of \(X\). A grid with 10 points per axis needs \(10^{100}\) evaluations in 100 dimensions; Monte Carlo needs as many samples as \(\sigma\) demands. Dimension can still hurt through \(\sigma\) itself, but the method does not fail by construction. That is why ML, where \(X\) is an image or a sequence, runs on sampling.</li> </ul> <p><strong>A mini-batch gradient is a Monte Carlo estimate.</strong> The training loss is an average over the dataset, \(\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]\). A mini-batch of \(B\) random examples is a Monte Carlo estimate of it: unbiased, with variance \(\sigma^2/B\). Everything in <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> about noise and batch size is this section applied to gradients.</p> <h2 id="how-to-draw-samples"><span class="nb-sec-num">3.6.3</span> How to draw samples</h2> <p>The estimator needs samples from \(p\). A computer gives you uniform numbers \(U \sim \mathrm{Uniform}(0, 1)\); everything else is built from those.</p> <h3 id="inverse-cdf-sampling"><span class="nb-sec-num">3.6.3.1</span> Inverse-CDF sampling</h3> <p>Let \(F(x) = P(X \le x)\) be the cumulative distribution function of a continuous distribution, with inverse \(F^{-1}\). Then \(X = F^{-1}(U)\) has exactly that distribution:</p> \[P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x) .\] <p>The first step applies the increasing function \(F\) to both sides; the second uses that \(P(U \le a) = a\) for a uniform \(U\). Example: the exponential distribution with rate \(\lambda\) has \(F(x) = 1 - e^{-\lambda x}\). Solving \(u = 1 - e^{-\lambda x}\) gives \(x = -\ln(1 - u)/\lambda\). With \(\lambda = 2\) and \(u = 0.5\): \(x = \ln 2 / 2 = 0.347\), the median, as it should be.</p> <h3 id="sampling-the-next-token"><span class="nb-sec-num">3.6.3.2</span> Sampling the next token</h3> <p>A language model outputs a categorical distribution over its vocabulary. The discrete version of inverse-CDF sampling: lay the probabilities end to end on \([0, 1]\) and see where \(u\) falls. For tokens (cat, dog, bird) with probabilities \((0.66, 0.24, 0.10)\), the cumulative sums are \((0.66, 0.90, 1.00)\). A draw \(u = 0.8\) lands in \((0.66, 0.90]\), so the sample is <em>dog</em>. Each token is chosen with probability equal to the length of its interval. <a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a> modifies the distribution first (temperature, top-k, top-p) and then does exactly this.</p> <p>An equivalent trick, useful because it avoids normalizing: with logits \(z_k\), add independent Gumbel noise \(g_k = -\ln(-\ln u_k)\) and take \(\arg\max_k (z_k + g_k)\). The result is distributed as \(\operatorname{softmax}(z)\) (the <strong>Gumbel-max trick</strong>).</p> <h3 id="gaussians-and-the-reparameterization-trick"><span class="nb-sec-num">3.6.3.3</span> Gaussians and the reparameterization trick</h3> <p>For a <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a>, sample standard normal noise \(\varepsilon \sim \mathcal{N}(0, 1)\) (libraries use transforms such as Box–Muller) and set</p> \[x = \mu + \sigma \varepsilon .\] <p>Scaling by \(\sigma\) multiplies the variance by \(\sigma^2\) and shifting by \(\mu\) moves the mean, so \(x \sim \mathcal{N}(\mu, \sigma^2)\). This innocent formula matters for learning. Suppose \(\mu\) and \(\sigma\) are outputs of a network and you want the gradient of \(\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]\) with respect to them. Written as \(\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]\), the randomness no longer depends on the parameters, so the gradient moves inside the expectation:</p> \[\frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],\] <p>which a single sample estimates without bias. This <strong>reparameterization trick</strong> is how <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">VAEs</a> backpropagate through their sampled latent code.</p> <h2 id="the-score-function-estimator"><span class="nb-sec-num">3.6.4</span> The score-function estimator</h2> <p>When the samples are discrete (tokens, actions) there is no \(\mu + \sigma\varepsilon\) to differentiate through. The general alternative differentiates the probability instead. For a distribution \(p_\theta\) with parameters \(\theta\):</p> \[\nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .\] <p>The middle step uses \(\nabla p = p\, \nabla \log p\). Now the gradient is again an expectation under \(p_\theta\), so sampling estimates it. This is <strong>REINFORCE</strong>, the core of <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> and of RL fine-tuning of language models. It works for any \(f\), even a non-differentiable reward, but its variance is high: \(f\) multiplies the whole score. Subtracting a <strong>baseline</strong> \(b\), using \((f(x) - b)\), keeps it unbiased (because \(\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0\)) and can cut the variance a lot.</p> <h2 id="importance-sampling"><span class="nb-sec-num">3.6.5</span> Importance sampling</h2> <p>Sometimes you cannot sample from \(p\), or sampling from \(p\) wastes effort because the interesting part of \(f\) is rare. Sample from an easier <strong>proposal</strong> \(q\) instead and reweight:</p> \[\mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .\] <p>(The same holds with integrals.) This needs \(q(x) &gt; 0\) wherever \(p(x) f(x) \neq 0\). The estimator \(\frac1n \sum_i w(x_i) f(x_i)\) with \(x_i \sim q\) is unbiased.</p> <h3 id="a-rare-event"><span class="nb-sec-num">3.6.5.1</span> A rare event</h3> <p>Estimate \(P(X &gt; 4)\) for \(X \sim \mathcal{N}(0, 1)\). The true value is \(3.17 \times 10^{-5}\). Plain Monte Carlo with \(n = 10{,}000\) samples expects \(0.3\) hits: most runs see none and report 0. Its relative standard error is about 180%.</p> <p>Now sample from \(q = \mathcal{N}(4, 1)\), which puts half its samples past 4. The weight is the ratio of the two Gaussian densities:</p> \[w(x) = \frac{e^{-x^2/2}}{e^{-(x - 4)^2/2}} = e^{-4x + 8} .\] <p>With the same 10,000 samples, the relative standard error drops to about 2%. That is a variance reduction of several thousand times, from choosing where to look.</p> <h3 id="when-it-goes-wrong"><span class="nb-sec-num">3.6.5.2</span> When it goes wrong</h3> <p>The variance of the importance-sampling estimator is governed by \(\mathbb{E}_q[w^2 f^2]\). If \(q\) is small where \(p\,\lvert f \rvert\) is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: \(q\) should have heavier tails than \(p\), not lighter; the ideal \(q\) is proportional to \(p\,\lvert f \rvert\); and the <strong>effective sample size</strong> \((\sum_i w_i)^2 / \sum_i w_i^2\) tells you how many samples your weighted set is really worth.</p> <p>If \(p\) is known only up to a constant, \(p = \tilde p / Z\), use <strong>self-normalized</strong> weights \(w_i / \sum_j w_j\) computed from \(\tilde p\); \(Z\) cancels, at the cost of a small bias.</p> <p>Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio \(\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)\), and PPO clips that ratio precisely because large weights blow up the variance.</p> <h2 id="markov-chain-monte-carlo"><span class="nb-sec-num">3.6.6</span> Markov chain Monte Carlo</h2> <p>Some distributions are known only up to a normalizing constant, \(p(x) = \tilde p(x)/Z\) with \(Z\) intractable, typically a Bayesian posterior \(p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)\) (<a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>). You can evaluate \(\tilde p\) but not sample from \(p\) directly. <strong>Markov chain Monte Carlo</strong> builds a random walk whose long-run distribution is \(p\).</p> <p>The <strong>Metropolis–Hastings</strong> algorithm, from the current point \(x\):</p> <ol> <li>Propose \(x' \sim q(x' \mid x)\), e.g. \(x' = x + 0.5\,\varepsilon\) with Gaussian \(\varepsilon\).</li> <li>Compute the acceptance probability</li> </ol> \[a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .\] <ol> <li>With probability \(a\) move to \(x'\); otherwise stay at \(x\) (and count \(x\) again).</li> </ol> <p>\(Z\) cancels in the ratio, which is the whole point. For a symmetric proposal the \(q\) terms cancel too: always accept moves uphill in \(\tilde p\), and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy <strong>detailed balance</strong>, \(p(x) T(x \to x') = p(x') T(x' \to x)\), so the flow between any two points is equal in both directions and \(p\) is left unchanged by a step.</p> <p>The price: successive samples are correlated, the chain needs a <strong>burn-in</strong> period to forget its start, and \(n\) correlated samples are worth fewer independent ones, so the \(\sigma/\sqrt{n}\) law holds only with a smaller effective \(n\). Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along \(\nabla \log \tilde p\) plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>.</p> <p>Figure 2 measures the three main claims of this note: the \(1/\sqrt{n}\) law, the variance reduction of importance sampling for the rare event, and the cost of correlated MCMC samples.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Three panels. a: log-log plot of the root-mean-square error of the dart estimate of pi against the number of darts from 10 to 100,000; the measured points lie on the line 1.64 over root n, fitted slope minus 0.502. b: bar chart of 2,000 estimates of P(X greater than 4) from 10,000 samples each; plain Monte Carlo returns 0 in 74% of runs, 10 to the minus 4 in 22%, 2 times 10 to the minus 4 in 4% and 3 times 10 to the minus 4 in 0.4%, while every importance-sampling run lands within 0.24 times 10 to the minus 5 of the true 3.17 times 10 to the minus 5. c: traces of two Metropolis-Hastings chains on a two-bump density; with step 2.5 the chain jumps between the bumps near minus 2 and plus 2 constantly, while with step 0.2 it stays near minus 2 for all 1,500 steps shown." loading="lazy"> <figcaption>Figure 2. Monte Carlo error, measured. (a) The root-mean-square error of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes. (b) The rare event P(X &gt; 4) = 3.17 × 10⁻⁵, estimated 2,000 times with 10,000 samples each. Plain Monte Carlo can only return a multiple of 10⁻⁴: it says 0 in 74% of runs and overshoots threefold in most of the rest, a relative standard deviation of 176%. Importance sampling from N(4, 1) has a relative standard deviation of 2.2%, a variance about 6,600 times smaller, and no run is off by more than 0.24 × 10⁻⁵. (c) Metropolis–Hastings on a density with 30% of its mass near −2 and 70% near +2, both chains started at −2. With Gaussian proposal steps of standard deviation 2.5, 37% of proposals are accepted and the chain hops between the bumps; over 5,000 steps its effective sample size is about 311. With steps of 0.2, 90% are accepted, yet the chain creeps around the first bump for the 1,500 steps shown, and its 5,000 steps are worth about 4 independent samples. A high acceptance rate is not a sign of a good sampler. <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption> </figure> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: ch. 17 (Monte Carlo Methods), sampling, importance sampling and Markov chain Monte Carlo.</li> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the parts on sampling and simulation, and the central limit theorem behind the \(1/\sqrt{n}\) error.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: the Monte Carlo inference chapters of book 2.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/probability/maximum-likelihood/"><span>← previous</span>Maximum Likelihood and MAP Estimation</a> <a class="nb-next" href="/notebooks/math/information-theory/entropy/"><span>next →</span>Entropy</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

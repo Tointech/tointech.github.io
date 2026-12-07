@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Distribution Shift · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Distribution Shift · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/data-reliability/distribution-shift/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Distribution Shift · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Distribution Shift · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Distribution Shift · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/data-reliability/distribution-shift/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Distribution Shift · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/data-reliability/distribution-shift/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/data-reliability">Data and reliability</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.2.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Distribution Shift</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/data-reliability/distribution-shift/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/data-reliability/distribution-shift/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#data-reliability</span><span class="nb-tag">#robustness</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.1</span><a href="#a-model-that-worked-at-site-a">A model that worked at site A</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.2</span><a href="#three-kinds-of-shift">Three kinds of shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3</span><a href="#correcting-covariate-shift-by-importance-weighting">Correcting covariate shift by importance weighting</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.1</span><a href="#the-identity">The identity</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.2</span><a href="#weights-cost-samples">Weights cost samples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.3</span><a href="#estimating-the-weights-with-a-domain-classifier">Estimating the weights with a domain classifier</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.4</span><a href="#correcting-label-shift">Correcting label shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.5</span><a href="#detecting-shift">Detecting shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6</span><a href="#adapting-and-generalizing">Adapting and generalizing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.1</span><a href="#domain-adaptation-unlabelled-target-data-at-training-time">Domain adaptation: unlabelled target data at training time</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.2</span><a href="#domain-generalization-no-target-data">Domain generalization: no target data</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.3</span><a href="#test-time-adaptation">Test-time adaptation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7</span><a href="#input-style-shift-normalize-or-augment">Input-style shift: normalize or augment</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7.1</span><a href="#normalize-the-inputs">Normalize the inputs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7.2</span><a href="#augment-during-training">Augment during training</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.8</span><a href="#evaluating-across-sites">Evaluating across sites</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Every guarantee about test error assumes the test data comes from the same distribution as the training data. Deployment breaks that assumption all the time: a new camera with different colours and lighting, a new user population, a new year of text. A model with an AUC of 0.95 on its internal test set can drop to 0.75 elsewhere, and nothing in the internal numbers warns you. Knowing which kind of shift you face tells you what can be corrected, what can be detected, and how to evaluate honestly.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a> · <a class="wikilink" href="/notebooks/research/data-reliability/interpretability/">Interpretability</a></p> <h2 id="a-model-that-worked-at-site-a"><span class="nb-sec-num">2.2.1</span> A model that worked at site A</h2> <p>Suppose you train a classifier that tells whether a wildlife camera-trap photo contains an animal or is an empty frame. You use 20,000 photos from the cameras at site A, split by camera, and get a test AUC of 0.95. Site B uses a different camera model whose night images come out greener and noisier, its cameras sit near grass that wind sets moving, so far more frames are empty, and its annotators count a frame showing only a tail as “animal” where site A’s annotators did not. Each of these is a different change in the joint distribution of inputs and labels, and they call for different responses. Write \(p(x, y)\) for the training distribution and \(q(x, y)\) for the deployment one. Expected risk under deployment is</p> \[R_q(f) = \mathbb{E}_{(x, y) \sim q}\big[\ell(f(x), y)\big],\] <p>and everything we can measure is an average over \(p\).</p> <h2 id="three-kinds-of-shift"><span class="nb-sec-num">2.2.2</span> Three kinds of shift</h2> <p>The joint distribution can be factored two ways, \(p(x, y) = p(x)\, p(y \mid x) = p(y)\, p(x \mid y)\). Each kind of shift says which factor changes and which stays fixed.</p> <p>The three main types, what they assume and an example from the camera traps:</p> <table> <thead> <tr> <th>shift</th> <th>what changes</th> <th>what stays the same</th> <th>example at site B</th> </tr> </thead> <tbody> <tr> <td>covariate</td> <td>\(p(x)\)</td> <td>\(p(y \mid x)\)</td> <td>camera colour, noise and lighting</td> </tr> <tr> <td>label (prior)</td> <td>\(p(y)\)</td> <td>\(p(x \mid y)\)</td> <td>more empty frames: animals rarer</td> </tr> <tr> <td>concept</td> <td>\(p(y \mid x)\)</td> <td>(nothing in general)</td> <td>different labelling guideline</td> </tr> </tbody> </table> <p>Covariate shift says the <em>meaning</em> of an input is unchanged: a photo of a deer shows an animal at both sites, but the inputs look different or occur with different frequency. Label shift says the classes look the same but their proportions change: an animal looks like an animal, there are just fewer of them. Concept shift is the hard case: the labelling rule itself changes, and no amount of unlabelled target data reveals it. Real shifts mix all three, but the idealized types tell you what can be fixed.</p> <h2 id="correcting-covariate-shift-by-importance-weighting"><span class="nb-sec-num">2.2.3</span> Correcting covariate shift by importance weighting</h2> <h3 id="the-identity"><span class="nb-sec-num">2.2.3.1</span> The identity</h3> <p>If \(p(y \mid x) = q(y \mid x)\), the deployment risk can be rewritten as a training-distribution average. Starting from the definition and multiplying and dividing by \(p(x)\):</p> \[R_q(f) = \int q(x)\, \mathbb{E}_{y \sim q(y \mid x)}\big[\ell(f(x), y)\big]\, dx\] \[= \int p(x)\, \frac{q(x)}{p(x)}\, \mathbb{E}_{y \sim p(y \mid x)}\big[\ell(f(x), y)\big]\, dx\] \[= \mathbb{E}_{(x, y) \sim p}\big[w(x)\, \ell(f(x), y)\big], \qquad w(x) = \frac{q(x)}{p(x)}.\] <p>The second line used the covariate-shift assumption to replace \(q(y \mid x)\) by \(p(y \mid x)\). So weighting each training example by the <strong>importance weight</strong> \(w(x)\) gives an unbiased estimate of deployment risk, and minimizing the weighted training loss targets the deployment distribution. This is the same trick as importance sampling in <a class="wikilink" href="/notebooks/math/probability/monte-carlo/">Monte Carlo</a>, and it needs \(p(x) &gt; 0\) wherever \(q(x) &gt; 0\): no reweighting can teach a model about inputs it never saw.</p> <h3 id="weights-cost-samples"><span class="nb-sec-num">2.2.3.2</span> Weights cost samples</h3> <p>Weighting is unbiased but can have enormous variance. A standard measure is the <strong>effective sample size</strong> of \(n\) weighted examples,</p> \[n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]},\] <p>using \(\mathbb{E}_p[w] = \int p\, (q / p) = 1\). Take a one-dimensional example: \(p = \mathcal{N}(0, 1)\) and \(q = \mathcal{N}(\mu, 1)\). The ratio of the two <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a> densities is</p> \[w(x) = \frac{e^{-(x - \mu)^2 / 2}}{e^{-x^2 / 2}} = e^{\mu x - \mu^2 / 2}.\] <p>Then, using \(\mathbb{E}[e^{t x}] = e^{t^2 / 2}\) for a standard normal with \(t = 2\mu\),</p> \[\mathbb{E}_p[w^2] = e^{-\mu^2}\, \mathbb{E}_p\big[e^{2 \mu x}\big] = e^{-\mu^2} e^{2 \mu^2} = e^{\mu^2}.\] <p>So \(n_{\text{eff}} \approx n\, e^{-\mu^2}\). A shift of one standard deviation keeps 37% of the data; a shift of two keeps 1.8%, because a handful of training points in the far tail carry almost all the weight. In high dimensions, small shifts per coordinate multiply, and the weights degenerate quickly. In practice weights are clipped or flattened (\(w^{\lambda}\) with \(0 &lt; \lambda &lt; 1\)), trading bias for variance.</p> <figure class="nb-fig"> <svg viewbox="0 0 500 280" width="500" role="img" aria-label="Training density N(0,1), test density N(1,1), and the importance weight w(x)=exp(x-0.5)"> <line class="ax" x1="50" y1="240" x2="450" y2="240"></line> <text class="ts tc" x="75.0" y="256">-3</text> <text class="ts tc" x="125.0" y="256">-2</text> <text class="ts tc" x="175.0" y="256">-1</text> <text class="ts tc" x="225.0" y="256">0</text> <text class="ts tc" x="275.0" y="256">1</text> <text class="ts tc" x="325.0" y="256">2</text> <text class="ts tc" x="375.0" y="256">3</text> <text class="ts tc" x="425.0" y="256">4</text> <text class="t tc" x="250.0" y="274">x</text> <path class="c1 thick" d="M50.0,239.6 L52.5,239.5 L55.0,239.4 L57.5,239.3 L60.0,239.2 L62.5,239.1 L65.0,238.9 L67.5,238.7 L70.0,238.5 L72.5,238.2 L75.0,237.9 L77.5,237.6 L80.0,237.2 L82.5,236.8 L85.0,236.3 L87.5,235.8 L90.0,235.1 L92.5,234.4 L95.0,233.7 L97.5,232.8 L100.0,231.8 L102.5,230.7 L105.0,229.5 L107.5,228.2 L110.0,226.8 L112.5,225.2 L115.0,223.4 L117.5,221.5 L120.0,219.5 L122.5,217.2 L125.0,214.8 L127.5,212.2 L130.0,209.4 L132.5,206.4 L135.0,203.2 L137.5,199.7 L140.0,196.1 L142.5,192.3 L145.0,188.2 L147.5,184.0 L150.0,179.6 L152.5,174.9 L155.0,170.1 L157.5,165.2 L160.0,160.0 L162.5,154.8 L165.0,149.4 L167.5,143.9 L170.0,138.3 L172.5,132.7 L175.0,127.1 L177.5,121.4 L180.0,115.8 L182.5,110.3 L185.0,104.8 L187.5,99.5 L190.0,94.3 L192.5,89.3 L195.0,84.5 L197.5,80.0 L200.0,75.7 L202.5,71.8 L205.0,68.1 L207.5,64.9 L210.0,62.0 L212.5,59.6 L215.0,57.5 L217.5,55.9 L220.0,54.8 L222.5,54.1 L225.0,53.8 L227.5,54.1 L230.0,54.8 L232.5,55.9 L235.0,57.5 L237.5,59.6 L240.0,62.0 L242.5,64.9 L245.0,68.1 L247.5,71.8 L250.0,75.7 L252.5,80.0 L255.0,84.5 L257.5,89.3 L260.0,94.3 L262.5,99.5 L265.0,104.8 L267.5,110.3 L270.0,115.8 L272.5,121.4 L275.0,127.1 L277.5,132.7 L280.0,138.3 L282.5,143.9 L285.0,149.4 L287.5,154.8 L290.0,160.0 L292.5,165.2 L295.0,170.1 L297.5,174.9 L300.0,179.6 L302.5,184.0 L305.0,188.2 L307.5,192.3 L310.0,196.1 L312.5,199.7 L315.0,203.2 L317.5,206.4 L320.0,209.4 L322.5,212.2 L325.0,214.8 L327.5,217.2 L330.0,219.5 L332.5,221.5 L335.0,223.4 L337.5,225.2 L340.0,226.8 L342.5,228.2 L345.0,229.5 L347.5,230.7 L350.0,231.8 L352.5,232.8 L355.0,233.7 L357.5,234.4 L360.0,235.1 L362.5,235.8 L365.0,236.3 L367.5,236.8 L370.0,237.2 L372.5,237.6 L375.0,237.9 L377.5,238.2 L380.0,238.5 L382.5,238.7 L385.0,238.9 L387.5,239.1 L390.0,239.2 L392.5,239.3 L395.0,239.4 L397.5,239.5 L400.0,239.6 L402.5,239.7 L405.0,239.7 L407.5,239.8 L410.0,239.8 L412.5,239.8 L415.0,239.9 L417.5,239.9 L420.0,239.9 L422.5,239.9 L425.0,239.9 L427.5,239.9 L430.0,240.0 L432.5,240.0 L435.0,240.0 L437.5,240.0 L440.0,240.0 L442.5,240.0 L445.0,240.0 L447.5,240.0 L450.0,240.0"></path> <path class="c2 thick" d="M50.0,240.0 L52.5,240.0 L55.0,240.0 L57.5,240.0 L60.0,240.0 L62.5,240.0 L65.0,240.0 L67.5,240.0 L70.0,240.0 L72.5,239.9 L75.0,239.9 L77.5,239.9 L80.0,239.9 L82.5,239.9 L85.0,239.9 L87.5,239.8 L90.0,239.8 L92.5,239.8 L95.0,239.7 L97.5,239.7 L100.0,239.6 L102.5,239.5 L105.0,239.4 L107.5,239.3 L110.0,239.2 L112.5,239.1 L115.0,238.9 L117.5,238.7 L120.0,238.5 L122.5,238.2 L125.0,237.9 L127.5,237.6 L130.0,237.2 L132.5,236.8 L135.0,236.3 L137.5,235.8 L140.0,235.1 L142.5,234.4 L145.0,233.7 L147.5,232.8 L150.0,231.8 L152.5,230.7 L155.0,229.5 L157.5,228.2 L160.0,226.8 L162.5,225.2 L165.0,223.4 L167.5,221.5 L170.0,219.5 L172.5,217.2 L175.0,214.8 L177.5,212.2 L180.0,209.4 L182.5,206.4 L185.0,203.2 L187.5,199.7 L190.0,196.1 L192.5,192.3 L195.0,188.2 L197.5,184.0 L200.0,179.6 L202.5,174.9 L205.0,170.1 L207.5,165.2 L210.0,160.0 L212.5,154.8 L215.0,149.4 L217.5,143.9 L220.0,138.3 L222.5,132.7 L225.0,127.1 L227.5,121.4 L230.0,115.8 L232.5,110.3 L235.0,104.8 L237.5,99.5 L240.0,94.3 L242.5,89.3 L245.0,84.5 L247.5,80.0 L250.0,75.7 L252.5,71.8 L255.0,68.1 L257.5,64.9 L260.0,62.0 L262.5,59.6 L265.0,57.5 L267.5,55.9 L270.0,54.8 L272.5,54.1 L275.0,53.8 L277.5,54.1 L280.0,54.8 L282.5,55.9 L285.0,57.5 L287.5,59.6 L290.0,62.0 L292.5,64.9 L295.0,68.1 L297.5,71.8 L300.0,75.7 L302.5,80.0 L305.0,84.5 L307.5,89.3 L310.0,94.3 L312.5,99.5 L315.0,104.8 L317.5,110.3 L320.0,115.8 L322.5,121.4 L325.0,127.1 L327.5,132.7 L330.0,138.3 L332.5,143.9 L335.0,149.4 L337.5,154.8 L340.0,160.0 L342.5,165.2 L345.0,170.1 L347.5,174.9 L350.0,179.6 L352.5,184.0 L355.0,188.2 L357.5,192.3 L360.0,196.1 L362.5,199.7 L365.0,203.2 L367.5,206.4 L370.0,209.4 L372.5,212.2 L375.0,214.8 L377.5,217.2 L380.0,219.5 L382.5,221.5 L385.0,223.4 L387.5,225.2 L390.0,226.8 L392.5,228.2 L395.0,229.5 L397.5,230.7 L400.0,231.8 L402.5,232.8 L405.0,233.7 L407.5,234.4 L410.0,235.1 L412.5,235.8 L415.0,236.3 L417.5,236.8 L420.0,237.2 L422.5,237.6 L425.0,237.9 L427.5,238.2 L430.0,238.5 L432.5,238.7 L435.0,238.9 L437.5,239.1 L440.0,239.2 L442.5,239.3 L445.0,239.4 L447.5,239.5 L450.0,239.6"></path> <path class="c3 thick dash" d="M50.0,239.4 L52.5,239.3 L55.0,239.3 L57.5,239.3 L60.0,239.2 L62.5,239.2 L65.0,239.1 L67.5,239.1 L70.0,239.0 L72.5,239.0 L75.0,238.9 L77.5,238.9 L80.0,238.8 L82.5,238.8 L85.0,238.7 L87.5,238.6 L90.0,238.6 L92.5,238.5 L95.0,238.4 L97.5,238.3 L100.0,238.3 L102.5,238.2 L105.0,238.1 L107.5,238.0 L110.0,237.9 L112.5,237.8 L115.0,237.6 L117.5,237.5 L120.0,237.4 L122.5,237.3 L125.0,237.1 L127.5,237.0 L130.0,236.8 L132.5,236.7 L135.0,236.5 L137.5,236.3 L140.0,236.1 L142.5,235.9 L145.0,235.7 L147.5,235.5 L150.0,235.3 L152.5,235.0 L155.0,234.8 L157.5,234.5 L160.0,234.2 L162.5,233.9 L165.0,233.6 L167.5,233.3 L170.0,232.9 L172.5,232.6 L175.0,232.2 L177.5,231.8 L180.0,231.4 L182.5,230.9 L185.0,230.5 L187.5,230.0 L190.0,229.5 L192.5,228.9 L195.0,228.3 L197.5,227.8 L200.0,227.1 L202.5,226.5 L205.0,225.8 L207.5,225.0 L210.0,224.3 L212.5,223.5 L215.0,222.6 L217.5,221.7 L220.0,220.8 L222.5,219.8 L225.0,218.8 L227.5,217.7 L230.0,216.5 L232.5,215.3 L235.0,214.1 L237.5,212.7 L240.0,211.3 L242.5,209.9 L245.0,208.3 L247.5,206.7 L250.0,205.0 L252.5,203.2 L255.0,201.3 L257.5,199.3 L260.0,197.3 L262.5,195.1 L265.0,192.8 L267.5,190.3 L270.0,187.8 L272.5,185.1 L275.0,182.3 L277.5,179.3 L280.0,176.2 L282.5,173.0 L285.0,169.5 L287.5,165.9 L290.0,162.1 L292.5,158.1 L295.0,153.9 L297.5,149.5 L300.0,144.9 L302.5,140.0 L305.0,134.9 L307.5,129.5 L310.0,123.8 L312.5,117.8 L315.0,111.6 L317.5,105.0 L320.0,98.1 L322.5,90.8 L325.0,83.1 L327.5,75.1 L330.0,66.6 L332.5,57.8 L335.0,48.4 L337.5,38.6 L340.0,28.3"></path> <line class="ax" x1="450" y1="240" x2="450" y2="30"></line> <text class="ts" x="455" y="244.0">0</text> <text class="ts" x="455" y="174.0">2</text> <text class="ts" x="455" y="104.0">4</text> <text class="ts" x="455" y="34.0">6</text> <line class="grid" x1="50" y1="205.0" x2="450" y2="205.0"></line> <text class="t" x="80.0" y="100.0">train p(x)</text> <text class="t" x="350.0" y="146.7">test q(x)</text> <text class="t" x="270.0" y="44.0">w(x) = q/p (right axis)</text> <text class="ts" x="55.0" y="201.0">w = 1</text> </svg> <figcaption>Figure 1. Training data from N(0, 1), deployment from N(1, 1). The importance weight w(x) = exp(x − 0.5) grows exponentially into the region the training data rarely covers, so a few tail points dominate the weighted loss: here the effective sample size is n/e ≈ 0.37n.</figcaption> </figure> <h3 id="estimating-the-weights-with-a-domain-classifier"><span class="nb-sec-num">2.2.3.3</span> Estimating the weights with a domain classifier</h3> <p>We never know \(p(x)\) and \(q(x)\), and estimating densities of images is hopeless. But their ratio can be estimated by a classifier. Pool \(n_p\) training inputs (label \(d = 0\)) with \(n_q\) unlabelled deployment inputs (\(d = 1\)) and train a probabilistic classifier \(c(x) \approx P(d = 1 \mid x)\). By <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>,</p> \[\frac{c(x)}{1 - c(x)} = \frac{n_q\, q(x)}{n_p\, p(x)} \quad\Longrightarrow\quad w(x) = \frac{n_p}{n_q} \cdot \frac{c(x)}{1 - c(x)} .\] <p>The classifier must be calibrated for this to work (<a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>), and it is usually trained on frozen features of the main model rather than on pixels.</p> <h2 id="correcting-label-shift"><span class="nb-sec-num">2.2.4</span> Correcting label shift</h2> <p>Under label shift, \(p(x \mid y)\) is fixed and only the class proportions move from \(\pi_p(y)\) to \(\pi_q(y)\). If the new proportions are known, the correction is the prior adjustment derived in <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>: multiply each predicted probability by \(\pi_q(y) / \pi_p(y)\) and renormalize. No retraining is needed.</p> <p>If they are unknown, they can be estimated from unlabelled deployment data with the model’s own confusion matrix (<strong>black-box shift estimation</strong>, Lipton et al., 2018). Because \(p(x \mid y)\) is fixed, so is the distribution of predictions given the true class, \(C(\hat y \mid y)\), which you measure on labelled source validation data. The distribution of predictions on the target is then</p> \[q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),\] <p>a linear system in the unknown \(\pi_q\). Binary example: on source validation, the model flags 80% of frames with an animal and 10% of empty frames. On 1,000 target photos it flags 24%. Solving</p> \[0.8\, \pi + 0.1\, (1 - \pi) = 0.24\] \[0.7\, \pi = 0.14 \quad\Longrightarrow\quad \pi = 0.2 .\] <p>The naive estimate, “24% flagged so 24% positive”, is off because false positives and misses do not cancel. With the source at 50% prevalence, the target weights are \(0.2 / 0.5 = 0.4\) for positives and \(0.8 / 0.5 = 1.6\) for negatives.</p> <h2 id="detecting-shift"><span class="nb-sec-num">2.2.5</span> Detecting shift</h2> <p>You cannot always correct shift, but you can usually notice it. Detection is a <strong>two-sample test</strong>: are the training inputs and the new inputs drawn from the same distribution?</p> <ul> <li> <strong>Classifier two-sample test.</strong> Train the domain classifier of the previous section with a held-out split. If it cannot beat an AUC of 0.5 the shift is undetectable with these features; an AUC of 0.99 means the domains are trivially separable. It also tells you <em>what</em> changed: look at the inputs it is most confident about.</li> <li> <strong>Kernel tests.</strong> The maximum mean discrepancy (MMD) compares mean embeddings of the two samples in a kernel feature space, with a permutation test for a p-value. It works well on low-dimensional summaries such as the model’s penultimate-layer features.</li> <li> <strong>Monitoring outputs.</strong> In deployment, track the distribution of predicted classes, of confidences, and of simple input statistics (brightness, colour histogram, image size, camera model). A jump in the fraction of positive predictions is often the first sign.</li> </ul> <p>Detectable shift is not always harmful: a classifier that separates camera models perfectly says nothing about whether the animal detector still works. The only way to know accuracy is with some labelled target data, even a few dozen cases.</p> <h2 id="adapting-and-generalizing"><span class="nb-sec-num">2.2.6</span> Adapting and generalizing</h2> <p>The tools differ by what you have from the target domain.</p> <h3 id="domain-adaptation-unlabelled-target-data-at-training-time"><span class="nb-sec-num">2.2.6.1</span> Domain adaptation: unlabelled target data at training time</h3> <p>If unlabelled target inputs are available during training, you can push the model to use features that look the same in both domains. <strong>Domain-adversarial training</strong> (DANN, Ganin and Lempitsky) adds a domain classifier on top of the feature extractor and a <em>gradient reversal</em> layer between them: the domain head learns to tell domains apart, while the reversed gradient trains the features to make that impossible. The task head is trained on labelled source data as usual. Feature alignment helps when the shift is purely in appearance; it can hurt under label shift, because forcing the feature distributions to match also forces the class proportions to match.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-gradient-reversal.png" alt="Network diagram. An input x passes through a green feature extractor G_f to features f, which feed two heads: a blue label predictor G_y ending in the class label y and loss L_y, and, through a gradient reversal layer, a pink domain classifier G_d ending in the domain label d and loss L_d. Backward arrows show the gradient of L_y reaching the feature extractor unchanged, and the gradient of L_d reaching it multiplied by minus lambda." width="640" loading="lazy"> <figcaption>Figure 2. Domain-adversarial training. The feature extractor (green) feeds a label predictor (blue) and a domain classifier (pink). In the backward pass the label loss trains the features as usual, while the domain loss arrives through the gradient reversal layer multiplied by −λ: the domain head gets better at telling domains apart, and the features are pushed to make that impossible. <span class="nb-credit">Source: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495" rel="external nofollow noopener" target="_blank">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption> </figure> <h3 id="domain-generalization-no-target-data"><span class="nb-sec-num">2.2.6.2</span> Domain generalization: no target data</h3> <p>Often you must ship a model to sites, devices or users you have never seen. <strong>Domain generalization</strong> methods train on several source domains and hope to cover the next one. Many specialized algorithms have been proposed, but a careful benchmark (Gulrajani and Lopez-Paz, “In Search of Lost Domain Generalization”) found that plain empirical risk minimization on the pooled sources, with strong augmentation and fair model selection, matched most of them. The reliable levers are boring ones: more diverse training sites, augmentation that simulates the expected variation, and pretrained features that have already seen that variation.</p> <h3 id="test-time-adaptation"><span class="nb-sec-num">2.2.6.3</span> Test-time adaptation</h3> <p>A third option adapts the model on the deployment batch itself, without labels. The simplest form recomputes <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">batch-normalization</a> statistics on target data, so that features are re-centred for the new domain. <strong>TENT</strong> (Wang et al., 2021) goes further and updates only the normalization’s scale and shift parameters to minimize the entropy of the model’s predictions on the target batch. Both are cheap; both can fail silently when the batch is small or contains one class only, so they need monitoring like everything else.</p> <p>Why minimizing entropy should help at all is an empirical observation, shown in Figure 3: on shifted data, the model’s confident predictions are much more often right than its uncertain ones, so pushing predictions toward confidence tends to push them toward the right answer. The same relation makes the average prediction entropy a useful label-free quantity to monitor in deployment.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-entropy-vs-error.png" alt="Bar chart of error in percent against prediction entropy in ten bins from 0 to 1. The error rises steadily from about 17% in the lowest-entropy bin to about 45% in the second, 64% in the fourth and 88% in the highest-entropy bin." width="440" loading="lazy"> <figcaption>Figure 3. Error rate of a classifier on corrupted CIFAR-100 images (CIFAR-100-C), with test predictions grouped by their entropy. Predictions with entropy below 0.1 are wrong 17% of the time, those above 0.9 are wrong 88% of the time. Entropy is computed without labels, which is what lets TENT use it as a training signal on the target batch. <span class="nb-credit">Source: Wang, Shelhamer, Liu, Olshausen and Darrell (2021), <a href="https://arxiv.org/abs/2006.10726" rel="external nofollow noopener" target="_blank">Tent: Fully Test-Time Adaptation by Entropy Minimization</a>, Fig. 1.</span></figcaption> </figure> <h2 id="input-style-shift-normalize-or-augment"><span class="nb-sec-num">2.2.7</span> Input-style shift: normalize or augment</h2> <p>A common special case of covariate shift changes the <em>style</em> of the input but not its content. Photos from another camera have a different white balance, noise level and sharpness; speech recorded with another microphone in another room has a different frequency response and reverberation; scanned documents differ in resolution, contrast and compression. A model trained on one style often reacts to these differences even though the label does not depend on them. There are two complementary responses.</p> <h3 id="normalize-the-inputs"><span class="nb-sec-num">2.2.7.1</span> Normalize the inputs</h3> <p>The first is to remove the style before the model sees it, by mapping every input to a common reference. Simple versions standardize low-order statistics: match each image’s per-channel mean and standard deviation (or its colour histogram) to a reference, or, in speech, subtract each recording’s mean cepstrum and divide by its standard deviation (cepstral mean and variance normalization); the mean subtraction cancels a fixed linear channel such as a microphone’s frequency response. More specialized versions model how the style arises physically; stain normalization of stained tissue images, which separates the dyes and re-renders them with a reference slide’s colours, is one example. Normalization reduces variation but can introduce artefacts, depends on the reference chosen, and adds a preprocessing step that must run identically at deployment.</p> <h3 id="augment-during-training"><span class="nb-sec-num">2.2.7.2</span> Augment during training</h3> <p>The alternative is to make the model insensitive rather than the inputs uniform. <strong>Augmentation</strong> applies random style changes during training so that the model never learns to rely on them: colour jitter (hue, saturation, brightness, contrast), blur, noise and JPEG compression for camera shift; added noise, reverberation and speed or pitch changes for audio. The perturbations should cover the variation expected at deployment, and they must not change the label (a colour change that turns a ripe fruit into an unripe one is not a harmless augmentation). Under the importance-weighting view, augmentation widens \(p(x)\) so that it covers more of \(q(x)\). Today the strongest lever is often a backbone pretrained with <a class="wikilink" href="/notebooks/ml/limited-labels/self-supervised-learning/">self-supervised learning</a> on very large and varied data: it has already seen many styles, which is one reason such features transfer better than features trained on a single narrow dataset.</p> <h2 id="evaluating-across-sites"><span class="nb-sec-num">2.2.8</span> Evaluating across sites</h2> <p>The honest question is how the model will do at a site it has not seen. The evaluation should answer that directly:</p> <ul> <li> <strong>Hold out whole sites.</strong> Leave-one-site-out cross-validation: train on all sites but one, test on that one, repeat. Report each site’s metric, not only the mean, and the worst site.</li> <li> <strong>External validation.</strong> Test once on data from a source (a site, device, organization or later time period) that contributed nothing to training or model selection. The gap between internal and external performance is the number reviewers care most about.</li> <li> <strong>Check for site-label confounding.</strong> If the label rate differs strongly between sites, the model can learn the site; compare per-site AUCs and test whether the site can be predicted from the model’s features (<a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> on shortcuts).</li> <li> <strong>Re-check calibration and thresholds per site.</strong> Under shift, accuracy often degrades gracefully while calibration degrades badly, and a threshold tuned at one site gives a different sensitivity at another (<a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>).</li> </ul> <p>The <strong>WILDS</strong> benchmark collects real shifts of this kind, with domains such as camera-trap locations, hospitals, satellite-image regions and years; on most of its datasets the out-of-distribution performance of standard training is well below the in-distribution performance.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-iwildcam-locations.jpg" alt="Grid of camera-trap photos with species labels. Train section: photos from location 1 (a black-and-white scene with vulturine guineafowl, a close-up of a cow), location 2 (elephants and cows at a waterhole in daylight) and location 245 (dark forest frames, one labelled unknown, one with a pig-tailed macaque). Test (ID) section: new photos from the same three locations (giraffe, impala, sun bear). Test (OOD) section: photos from location 246, not seen in training, of a wild horse and a great curassow on a forest floor." width="600" loading="lazy"> <figcaption>Figure 4. Holding out whole sites, in the iWildCam camera-trap dataset of WILDS. Each location d has its own background, lighting and camera. The in-distribution test set (ID) uses new photos from training locations; the out-of-distribution test set (OOD) uses locations never seen in training, which is the question that matters at deployment. <span class="nb-credit">Source: Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421" rel="external nofollow noopener" target="_blank">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption> </figure> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 2, the chapter on distribution shift (covariate, label and concept shift, detection and adaptation).</li> <li>Koh et al., <a href="https://arxiv.org/abs/2012.07421" rel="external nofollow noopener" target="_blank">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>: real-world shifts across cameras, regions, hospitals and time.</li> <li>Lipton, Wang and Smola, <a href="https://arxiv.org/abs/1802.03916" rel="external nofollow noopener" target="_blank">Detecting and Correcting for Label Shift with Black Box Predictors</a>.</li> <li>Ganin and Lempitsky, <a href="https://arxiv.org/abs/1409.7495" rel="external nofollow noopener" target="_blank">Unsupervised Domain Adaptation by Backpropagation</a>: gradient reversal and domain-adversarial training.</li> <li>Gulrajani and Lopez-Paz, <a href="https://arxiv.org/abs/2007.01434" rel="external nofollow noopener" target="_blank">In Search of Lost Domain Generalization</a>: why ERM is a strong baseline when model selection is done fairly.</li> <li>Wang et al., <a href="https://arxiv.org/abs/2006.10726" rel="external nofollow noopener" target="_blank">Tent: Fully Test-time Adaptation by Entropy Minimization</a>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/limited-labels/active-learning/">Active Learning</a></li> <li><a href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></li> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/data-reliability/data-quality/"><span>← previous</span>Data Quality</a> <a class="nb-next" href="/notebooks/research/data-reliability/calibration-uncertainty/"><span>next →</span>Calibration and Uncertainty</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/data-reliability/distribution-shift/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/data-reliability/distribution-shift/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/research/data-reliability/distribution-shift/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/data-reliability">Data and reliability</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.2.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Distribution Shift</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/data-reliability/distribution-shift/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/data-reliability/distribution-shift/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#data-reliability</span><span class="nb-tag">#robustness</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.1</span><a href="#a-model-that-worked-at-site-a">A model that worked at site A</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.2</span><a href="#three-kinds-of-shift">Three kinds of shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3</span><a href="#correcting-covariate-shift-by-importance-weighting">Correcting covariate shift by importance weighting</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.1</span><a href="#the-identity">The identity</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.2</span><a href="#weights-cost-samples">Weights cost samples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3.3</span><a href="#estimating-the-weights-with-a-domain-classifier">Estimating the weights with a domain classifier</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.4</span><a href="#correcting-label-shift">Correcting label shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.5</span><a href="#detecting-shift">Detecting shift</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6</span><a href="#adapting-and-generalizing">Adapting and generalizing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.1</span><a href="#domain-adaptation-unlabelled-target-data-at-training-time">Domain adaptation: unlabelled target data at training time</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.2</span><a href="#domain-generalization-no-target-data">Domain generalization: no target data</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6.3</span><a href="#test-time-adaptation">Test-time adaptation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7</span><a href="#input-style-shift-normalize-or-augment">Input-style shift: normalize or augment</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7.1</span><a href="#normalize-the-inputs">Normalize the inputs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.2.7.2</span><a href="#augment-during-training">Augment during training</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.8</span><a href="#evaluating-across-sites">Evaluating across sites</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Every guarantee about test error assumes the test data comes from the same distribution as the training data. Deployment breaks that assumption all the time: a new camera with different colours and lighting, a new user population, a new year of text. A model with an AUC of 0.95 on its internal test set can drop to 0.75 elsewhere, and nothing in the internal numbers warns you. Knowing which kind of shift you face tells you what can be corrected, what can be detected, and how to evaluate honestly.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a> · <a class="wikilink" href="/notebooks/research/data-reliability/interpretability/">Interpretability</a></p> <h2 id="a-model-that-worked-at-site-a"><span class="nb-sec-num">2.2.1</span> A model that worked at site A</h2> <p>Suppose you train a classifier that tells whether a wildlife camera-trap photo contains an animal or is an empty frame. You use 20,000 photos from the cameras at site A, split by camera, and get a test AUC of 0.95. Site B uses a different camera model whose night images come out greener and noisier, its cameras sit near grass that wind sets moving, so far more frames are empty, and its annotators count a frame showing only a tail as “animal” where site A’s annotators did not. Each of these is a different change in the joint distribution of inputs and labels, and they call for different responses. Write \(p(x, y)\) for the training distribution and \(q(x, y)\) for the deployment one. Expected risk under deployment is</p> \[R_q(f) = \mathbb{E}_{(x, y) \sim q}\big[\ell(f(x), y)\big],\] <p>and everything we can measure is an average over \(p\).</p> <h2 id="three-kinds-of-shift"><span class="nb-sec-num">2.2.2</span> Three kinds of shift</h2> <p>The joint distribution can be factored two ways, \(p(x, y) = p(x)\, p(y \mid x) = p(y)\, p(x \mid y)\). Each kind of shift says which factor changes and which stays fixed.</p> <p>The three main types, what they assume and an example from the camera traps:</p> <table> <thead> <tr> <th>shift</th> <th>what changes</th> <th>what stays the same</th> <th>example at site B</th> </tr> </thead> <tbody> <tr> <td>covariate</td> <td>\(p(x)\)</td> <td>\(p(y \mid x)\)</td> <td>camera colour, noise and lighting</td> </tr> <tr> <td>label (prior)</td> <td>\(p(y)\)</td> <td>\(p(x \mid y)\)</td> <td>more empty frames: animals rarer</td> </tr> <tr> <td>concept</td> <td>\(p(y \mid x)\)</td> <td>(nothing in general)</td> <td>different labelling guideline</td> </tr> </tbody> </table> <p>Covariate shift says the <em>meaning</em> of an input is unchanged: a photo of a deer shows an animal at both sites, but the inputs look different or occur with different frequency. Label shift says the classes look the same but their proportions change: an animal looks like an animal, there are just fewer of them. Concept shift is the hard case: the labelling rule itself changes, and no amount of unlabelled target data reveals it. Real shifts mix all three, but the idealized types tell you what can be fixed.</p> <h2 id="correcting-covariate-shift-by-importance-weighting"><span class="nb-sec-num">2.2.3</span> Correcting covariate shift by importance weighting</h2> <h3 id="the-identity"><span class="nb-sec-num">2.2.3.1</span> The identity</h3> <p>If \(p(y \mid x) = q(y \mid x)\), the deployment risk can be rewritten as a training-distribution average. Starting from the definition and multiplying and dividing by \(p(x)\):</p> \[R_q(f) = \int q(x)\, \mathbb{E}_{y \sim q(y \mid x)}\big[\ell(f(x), y)\big]\, dx\] \[= \int p(x)\, \frac{q(x)}{p(x)}\, \mathbb{E}_{y \sim p(y \mid x)}\big[\ell(f(x), y)\big]\, dx\] \[= \mathbb{E}_{(x, y) \sim p}\big[w(x)\, \ell(f(x), y)\big], \qquad w(x) = \frac{q(x)}{p(x)}.\] <p>The second line used the covariate-shift assumption to replace \(q(y \mid x)\) by \(p(y \mid x)\). So weighting each training example by the <strong>importance weight</strong> \(w(x)\) gives an unbiased estimate of deployment risk, and minimizing the weighted training loss targets the deployment distribution. This is the same trick as importance sampling in <a class="wikilink" href="/notebooks/math/probability/monte-carlo/">Monte Carlo</a>, and it needs \(p(x) &gt; 0\) wherever \(q(x) &gt; 0\): no reweighting can teach a model about inputs it never saw.</p> <h3 id="weights-cost-samples"><span class="nb-sec-num">2.2.3.2</span> Weights cost samples</h3> <p>Weighting is unbiased but can have enormous variance. A standard measure is the <strong>effective sample size</strong> of \(n\) weighted examples,</p> \[n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]},\] <p>using \(\mathbb{E}_p[w] = \int p\, (q / p) = 1\). Take a one-dimensional example: \(p = \mathcal{N}(0, 1)\) and \(q = \mathcal{N}(\mu, 1)\). The ratio of the two <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a> densities is</p> \[w(x) = \frac{e^{-(x - \mu)^2 / 2}}{e^{-x^2 / 2}} = e^{\mu x - \mu^2 / 2}.\] <p>Then, using \(\mathbb{E}[e^{t x}] = e^{t^2 / 2}\) for a standard normal with \(t = 2\mu\),</p> \[\mathbb{E}_p[w^2] = e^{-\mu^2}\, \mathbb{E}_p\big[e^{2 \mu x}\big] = e^{-\mu^2} e^{2 \mu^2} = e^{\mu^2}.\] <p>So \(n_{\text{eff}} \approx n\, e^{-\mu^2}\). A shift of one standard deviation keeps 37% of the data; a shift of two keeps 1.8%, because a handful of training points in the far tail carry almost all the weight. In high dimensions, small shifts per coordinate multiply, and the weights degenerate quickly. In practice weights are clipped or flattened (\(w^{\lambda}\) with \(0 &lt; \lambda &lt; 1\)), trading bias for variance.</p> <figure class="nb-fig"> <svg viewbox="0 0 500 280" width="500" role="img" aria-label="Training density N(0,1), test density N(1,1), and the importance weight w(x)=exp(x-0.5)"> <line class="ax" x1="50" y1="240" x2="450" y2="240"></line> <text class="ts tc" x="75.0" y="256">-3</text> <text class="ts tc" x="125.0" y="256">-2</text> <text class="ts tc" x="175.0" y="256">-1</text> <text class="ts tc" x="225.0" y="256">0</text> <text class="ts tc" x="275.0" y="256">1</text> <text class="ts tc" x="325.0" y="256">2</text> <text class="ts tc" x="375.0" y="256">3</text> <text class="ts tc" x="425.0" y="256">4</text> <text class="t tc" x="250.0" y="274">x</text> <path class="c1 thick" d="M50.0,239.6 L52.5,239.5 L55.0,239.4 L57.5,239.3 L60.0,239.2 L62.5,239.1 L65.0,238.9 L67.5,238.7 L70.0,238.5 L72.5,238.2 L75.0,237.9 L77.5,237.6 L80.0,237.2 L82.5,236.8 L85.0,236.3 L87.5,235.8 L90.0,235.1 L92.5,234.4 L95.0,233.7 L97.5,232.8 L100.0,231.8 L102.5,230.7 L105.0,229.5 L107.5,228.2 L110.0,226.8 L112.5,225.2 L115.0,223.4 L117.5,221.5 L120.0,219.5 L122.5,217.2 L125.0,214.8 L127.5,212.2 L130.0,209.4 L132.5,206.4 L135.0,203.2 L137.5,199.7 L140.0,196.1 L142.5,192.3 L145.0,188.2 L147.5,184.0 L150.0,179.6 L152.5,174.9 L155.0,170.1 L157.5,165.2 L160.0,160.0 L162.5,154.8 L165.0,149.4 L167.5,143.9 L170.0,138.3 L172.5,132.7 L175.0,127.1 L177.5,121.4 L180.0,115.8 L182.5,110.3 L185.0,104.8 L187.5,99.5 L190.0,94.3 L192.5,89.3 L195.0,84.5 L197.5,80.0 L200.0,75.7 L202.5,71.8 L205.0,68.1 L207.5,64.9 L210.0,62.0 L212.5,59.6 L215.0,57.5 L217.5,55.9 L220.0,54.8 L222.5,54.1 L225.0,53.8 L227.5,54.1 L230.0,54.8 L232.5,55.9 L235.0,57.5 L237.5,59.6 L240.0,62.0 L242.5,64.9 L245.0,68.1 L247.5,71.8 L250.0,75.7 L252.5,80.0 L255.0,84.5 L257.5,89.3 L260.0,94.3 L262.5,99.5 L265.0,104.8 L267.5,110.3 L270.0,115.8 L272.5,121.4 L275.0,127.1 L277.5,132.7 L280.0,138.3 L282.5,143.9 L285.0,149.4 L287.5,154.8 L290.0,160.0 L292.5,165.2 L295.0,170.1 L297.5,174.9 L300.0,179.6 L302.5,184.0 L305.0,188.2 L307.5,192.3 L310.0,196.1 L312.5,199.7 L315.0,203.2 L317.5,206.4 L320.0,209.4 L322.5,212.2 L325.0,214.8 L327.5,217.2 L330.0,219.5 L332.5,221.5 L335.0,223.4 L337.5,225.2 L340.0,226.8 L342.5,228.2 L345.0,229.5 L347.5,230.7 L350.0,231.8 L352.5,232.8 L355.0,233.7 L357.5,234.4 L360.0,235.1 L362.5,235.8 L365.0,236.3 L367.5,236.8 L370.0,237.2 L372.5,237.6 L375.0,237.9 L377.5,238.2 L380.0,238.5 L382.5,238.7 L385.0,238.9 L387.5,239.1 L390.0,239.2 L392.5,239.3 L395.0,239.4 L397.5,239.5 L400.0,239.6 L402.5,239.7 L405.0,239.7 L407.5,239.8 L410.0,239.8 L412.5,239.8 L415.0,239.9 L417.5,239.9 L420.0,239.9 L422.5,239.9 L425.0,239.9 L427.5,239.9 L430.0,240.0 L432.5,240.0 L435.0,240.0 L437.5,240.0 L440.0,240.0 L442.5,240.0 L445.0,240.0 L447.5,240.0 L450.0,240.0"></path> <path class="c2 thick" d="M50.0,240.0 L52.5,240.0 L55.0,240.0 L57.5,240.0 L60.0,240.0 L62.5,240.0 L65.0,240.0 L67.5,240.0 L70.0,240.0 L72.5,239.9 L75.0,239.9 L77.5,239.9 L80.0,239.9 L82.5,239.9 L85.0,239.9 L87.5,239.8 L90.0,239.8 L92.5,239.8 L95.0,239.7 L97.5,239.7 L100.0,239.6 L102.5,239.5 L105.0,239.4 L107.5,239.3 L110.0,239.2 L112.5,239.1 L115.0,238.9 L117.5,238.7 L120.0,238.5 L122.5,238.2 L125.0,237.9 L127.5,237.6 L130.0,237.2 L132.5,236.8 L135.0,236.3 L137.5,235.8 L140.0,235.1 L142.5,234.4 L145.0,233.7 L147.5,232.8 L150.0,231.8 L152.5,230.7 L155.0,229.5 L157.5,228.2 L160.0,226.8 L162.5,225.2 L165.0,223.4 L167.5,221.5 L170.0,219.5 L172.5,217.2 L175.0,214.8 L177.5,212.2 L180.0,209.4 L182.5,206.4 L185.0,203.2 L187.5,199.7 L190.0,196.1 L192.5,192.3 L195.0,188.2 L197.5,184.0 L200.0,179.6 L202.5,174.9 L205.0,170.1 L207.5,165.2 L210.0,160.0 L212.5,154.8 L215.0,149.4 L217.5,143.9 L220.0,138.3 L222.5,132.7 L225.0,127.1 L227.5,121.4 L230.0,115.8 L232.5,110.3 L235.0,104.8 L237.5,99.5 L240.0,94.3 L242.5,89.3 L245.0,84.5 L247.5,80.0 L250.0,75.7 L252.5,71.8 L255.0,68.1 L257.5,64.9 L260.0,62.0 L262.5,59.6 L265.0,57.5 L267.5,55.9 L270.0,54.8 L272.5,54.1 L275.0,53.8 L277.5,54.1 L280.0,54.8 L282.5,55.9 L285.0,57.5 L287.5,59.6 L290.0,62.0 L292.5,64.9 L295.0,68.1 L297.5,71.8 L300.0,75.7 L302.5,80.0 L305.0,84.5 L307.5,89.3 L310.0,94.3 L312.5,99.5 L315.0,104.8 L317.5,110.3 L320.0,115.8 L322.5,121.4 L325.0,127.1 L327.5,132.7 L330.0,138.3 L332.5,143.9 L335.0,149.4 L337.5,154.8 L340.0,160.0 L342.5,165.2 L345.0,170.1 L347.5,174.9 L350.0,179.6 L352.5,184.0 L355.0,188.2 L357.5,192.3 L360.0,196.1 L362.5,199.7 L365.0,203.2 L367.5,206.4 L370.0,209.4 L372.5,212.2 L375.0,214.8 L377.5,217.2 L380.0,219.5 L382.5,221.5 L385.0,223.4 L387.5,225.2 L390.0,226.8 L392.5,228.2 L395.0,229.5 L397.5,230.7 L400.0,231.8 L402.5,232.8 L405.0,233.7 L407.5,234.4 L410.0,235.1 L412.5,235.8 L415.0,236.3 L417.5,236.8 L420.0,237.2 L422.5,237.6 L425.0,237.9 L427.5,238.2 L430.0,238.5 L432.5,238.7 L435.0,238.9 L437.5,239.1 L440.0,239.2 L442.5,239.3 L445.0,239.4 L447.5,239.5 L450.0,239.6"></path> <path class="c3 thick dash" d="M50.0,239.4 L52.5,239.3 L55.0,239.3 L57.5,239.3 L60.0,239.2 L62.5,239.2 L65.0,239.1 L67.5,239.1 L70.0,239.0 L72.5,239.0 L75.0,238.9 L77.5,238.9 L80.0,238.8 L82.5,238.8 L85.0,238.7 L87.5,238.6 L90.0,238.6 L92.5,238.5 L95.0,238.4 L97.5,238.3 L100.0,238.3 L102.5,238.2 L105.0,238.1 L107.5,238.0 L110.0,237.9 L112.5,237.8 L115.0,237.6 L117.5,237.5 L120.0,237.4 L122.5,237.3 L125.0,237.1 L127.5,237.0 L130.0,236.8 L132.5,236.7 L135.0,236.5 L137.5,236.3 L140.0,236.1 L142.5,235.9 L145.0,235.7 L147.5,235.5 L150.0,235.3 L152.5,235.0 L155.0,234.8 L157.5,234.5 L160.0,234.2 L162.5,233.9 L165.0,233.6 L167.5,233.3 L170.0,232.9 L172.5,232.6 L175.0,232.2 L177.5,231.8 L180.0,231.4 L182.5,230.9 L185.0,230.5 L187.5,230.0 L190.0,229.5 L192.5,228.9 L195.0,228.3 L197.5,227.8 L200.0,227.1 L202.5,226.5 L205.0,225.8 L207.5,225.0 L210.0,224.3 L212.5,223.5 L215.0,222.6 L217.5,221.7 L220.0,220.8 L222.5,219.8 L225.0,218.8 L227.5,217.7 L230.0,216.5 L232.5,215.3 L235.0,214.1 L237.5,212.7 L240.0,211.3 L242.5,209.9 L245.0,208.3 L247.5,206.7 L250.0,205.0 L252.5,203.2 L255.0,201.3 L257.5,199.3 L260.0,197.3 L262.5,195.1 L265.0,192.8 L267.5,190.3 L270.0,187.8 L272.5,185.1 L275.0,182.3 L277.5,179.3 L280.0,176.2 L282.5,173.0 L285.0,169.5 L287.5,165.9 L290.0,162.1 L292.5,158.1 L295.0,153.9 L297.5,149.5 L300.0,144.9 L302.5,140.0 L305.0,134.9 L307.5,129.5 L310.0,123.8 L312.5,117.8 L315.0,111.6 L317.5,105.0 L320.0,98.1 L322.5,90.8 L325.0,83.1 L327.5,75.1 L330.0,66.6 L332.5,57.8 L335.0,48.4 L337.5,38.6 L340.0,28.3"></path> <line class="ax" x1="450" y1="240" x2="450" y2="30"></line> <text class="ts" x="455" y="244.0">0</text> <text class="ts" x="455" y="174.0">2</text> <text class="ts" x="455" y="104.0">4</text> <text class="ts" x="455" y="34.0">6</text> <line class="grid" x1="50" y1="205.0" x2="450" y2="205.0"></line> <text class="t" x="80.0" y="100.0">train p(x)</text> <text class="t" x="350.0" y="146.7">test q(x)</text> <text class="t" x="270.0" y="44.0">w(x) = q/p (right axis)</text> <text class="ts" x="55.0" y="201.0">w = 1</text> </svg> <figcaption>Figure 1. Training data from N(0, 1), deployment from N(1, 1). The importance weight w(x) = exp(x − 0.5) grows exponentially into the region the training data rarely covers, so a few tail points dominate the weighted loss: here the effective sample size is n/e ≈ 0.37n.</figcaption> </figure> <h3 id="estimating-the-weights-with-a-domain-classifier"><span class="nb-sec-num">2.2.3.3</span> Estimating the weights with a domain classifier</h3> <p>We never know \(p(x)\) and \(q(x)\), and estimating densities of images is hopeless. But their ratio can be estimated by a classifier. Pool \(n_p\) training inputs (label \(d = 0\)) with \(n_q\) unlabelled deployment inputs (\(d = 1\)) and train a probabilistic classifier \(c(x) \approx P(d = 1 \mid x)\). By <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>,</p> \[\frac{c(x)}{1 - c(x)} = \frac{n_q\, q(x)}{n_p\, p(x)} \quad\Longrightarrow\quad w(x) = \frac{n_p}{n_q} \cdot \frac{c(x)}{1 - c(x)} .\] <p>The classifier must be calibrated for this to work (<a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>), and it is usually trained on frozen features of the main model rather than on pixels.</p> <h2 id="correcting-label-shift"><span class="nb-sec-num">2.2.4</span> Correcting label shift</h2> <p>Under label shift, \(p(x \mid y)\) is fixed and only the class proportions move from \(\pi_p(y)\) to \(\pi_q(y)\). If the new proportions are known, the correction is the prior adjustment derived in <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>: multiply each predicted probability by \(\pi_q(y) / \pi_p(y)\) and renormalize. No retraining is needed.</p> <p>If they are unknown, they can be estimated from unlabelled deployment data with the model’s own confusion matrix (<strong>black-box shift estimation</strong>, Lipton et al., 2018). Because \(p(x \mid y)\) is fixed, so is the distribution of predictions given the true class, \(C(\hat y \mid y)\), which you measure on labelled source validation data. The distribution of predictions on the target is then</p> \[q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),\] <p>a linear system in the unknown \(\pi_q\). Binary example: on source validation, the model flags 80% of frames with an animal and 10% of empty frames. On 1,000 target photos it flags 24%. Solving</p> \[0.8\, \pi + 0.1\, (1 - \pi) = 0.24\] \[0.7\, \pi = 0.14 \quad\Longrightarrow\quad \pi = 0.2 .\] <p>The naive estimate, “24% flagged so 24% positive”, is off because false positives and misses do not cancel. With the source at 50% prevalence, the target weights are \(0.2 / 0.5 = 0.4\) for positives and \(0.8 / 0.5 = 1.6\) for negatives.</p> <h2 id="detecting-shift"><span class="nb-sec-num">2.2.5</span> Detecting shift</h2> <p>You cannot always correct shift, but you can usually notice it. Detection is a <strong>two-sample test</strong>: are the training inputs and the new inputs drawn from the same distribution?</p> <ul> <li> <strong>Classifier two-sample test.</strong> Train the domain classifier of the previous section with a held-out split. If it cannot beat an AUC of 0.5 the shift is undetectable with these features; an AUC of 0.99 means the domains are trivially separable. It also tells you <em>what</em> changed: look at the inputs it is most confident about.</li> <li> <strong>Kernel tests.</strong> The maximum mean discrepancy (MMD) compares mean embeddings of the two samples in a kernel feature space, with a permutation test for a p-value. It works well on low-dimensional summaries such as the model’s penultimate-layer features.</li> <li> <strong>Monitoring outputs.</strong> In deployment, track the distribution of predicted classes, of confidences, and of simple input statistics (brightness, colour histogram, image size, camera model). A jump in the fraction of positive predictions is often the first sign.</li> </ul> <p>Detectable shift is not always harmful: a classifier that separates camera models perfectly says nothing about whether the animal detector still works. The only way to know accuracy is with some labelled target data, even a few dozen cases.</p> <h2 id="adapting-and-generalizing"><span class="nb-sec-num">2.2.6</span> Adapting and generalizing</h2> <p>The tools differ by what you have from the target domain.</p> <h3 id="domain-adaptation-unlabelled-target-data-at-training-time"><span class="nb-sec-num">2.2.6.1</span> Domain adaptation: unlabelled target data at training time</h3> <p>If unlabelled target inputs are available during training, you can push the model to use features that look the same in both domains. <strong>Domain-adversarial training</strong> (DANN, Ganin and Lempitsky) adds a domain classifier on top of the feature extractor and a <em>gradient reversal</em> layer between them: the domain head learns to tell domains apart, while the reversed gradient trains the features to make that impossible. The task head is trained on labelled source data as usual. Feature alignment helps when the shift is purely in appearance; it can hurt under label shift, because forcing the feature distributions to match also forces the class proportions to match.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-gradient-reversal.png" alt="Network diagram. An input x passes through a green feature extractor G_f to features f, which feed two heads: a blue label predictor G_y ending in the class label y and loss L_y, and, through a gradient reversal layer, a pink domain classifier G_d ending in the domain label d and loss L_d. Backward arrows show the gradient of L_y reaching the feature extractor unchanged, and the gradient of L_d reaching it multiplied by minus lambda." width="640" loading="lazy"> <figcaption>Figure 2. Domain-adversarial training. The feature extractor (green) feeds a label predictor (blue) and a domain classifier (pink). In the backward pass the label loss trains the features as usual, while the domain loss arrives through the gradient reversal layer multiplied by −λ: the domain head gets better at telling domains apart, and the features are pushed to make that impossible. <span class="nb-credit">Source: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495" rel="external nofollow noopener" target="_blank">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption> </figure> <h3 id="domain-generalization-no-target-data"><span class="nb-sec-num">2.2.6.2</span> Domain generalization: no target data</h3> <p>Often you must ship a model to sites, devices or users you have never seen. <strong>Domain generalization</strong> methods train on several source domains and hope to cover the next one. Many specialized algorithms have been proposed, but a careful benchmark (Gulrajani and Lopez-Paz, “In Search of Lost Domain Generalization”) found that plain empirical risk minimization on the pooled sources, with strong augmentation and fair model selection, matched most of them. The reliable levers are boring ones: more diverse training sites, augmentation that simulates the expected variation, and pretrained features that have already seen that variation.</p> <h3 id="test-time-adaptation"><span class="nb-sec-num">2.2.6.3</span> Test-time adaptation</h3> <p>A third option adapts the model on the deployment batch itself, without labels. The simplest form recomputes <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">batch-normalization</a> statistics on target data, so that features are re-centred for the new domain. <strong>TENT</strong> (Wang et al., 2021) goes further and updates only the normalization’s scale and shift parameters to minimize the entropy of the model’s predictions on the target batch. Both are cheap; both can fail silently when the batch is small or contains one class only, so they need monitoring like everything else.</p> <p>Why minimizing entropy should help at all is an empirical observation, shown in Figure 3: on shifted data, the model’s confident predictions are much more often right than its uncertain ones, so pushing predictions toward confidence tends to push them toward the right answer. The same relation makes the average prediction entropy a useful label-free quantity to monitor in deployment.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-entropy-vs-error.png" alt="Bar chart of error in percent against prediction entropy in ten bins from 0 to 1. The error rises steadily from about 17% in the lowest-entropy bin to about 45% in the second, 64% in the fourth and 88% in the highest-entropy bin." width="440" loading="lazy"> <figcaption>Figure 3. Error rate of a classifier on corrupted CIFAR-100 images (CIFAR-100-C), with test predictions grouped by their entropy. Predictions with entropy below 0.1 are wrong 17% of the time, those above 0.9 are wrong 88% of the time. Entropy is computed without labels, which is what lets TENT use it as a training signal on the target batch. <span class="nb-credit">Source: Wang, Shelhamer, Liu, Olshausen and Darrell (2021), <a href="https://arxiv.org/abs/2006.10726" rel="external nofollow noopener" target="_blank">Tent: Fully Test-Time Adaptation by Entropy Minimization</a>, Fig. 1.</span></figcaption> </figure> <h2 id="input-style-shift-normalize-or-augment"><span class="nb-sec-num">2.2.7</span> Input-style shift: normalize or augment</h2> <p>A common special case of covariate shift changes the <em>style</em> of the input but not its content. Photos from another camera have a different white balance, noise level and sharpness; speech recorded with another microphone in another room has a different frequency response and reverberation; scanned documents differ in resolution, contrast and compression. A model trained on one style often reacts to these differences even though the label does not depend on them. There are two complementary responses.</p> <h3 id="normalize-the-inputs"><span class="nb-sec-num">2.2.7.1</span> Normalize the inputs</h3> <p>The first is to remove the style before the model sees it, by mapping every input to a common reference. Simple versions standardize low-order statistics: match each image’s per-channel mean and standard deviation (or its colour histogram) to a reference, or, in speech, subtract each recording’s mean cepstrum and divide by its standard deviation (cepstral mean and variance normalization); the mean subtraction cancels a fixed linear channel such as a microphone’s frequency response. More specialized versions model how the style arises physically; stain normalization of stained tissue images, which separates the dyes and re-renders them with a reference slide’s colours, is one example. Normalization reduces variation but can introduce artefacts, depends on the reference chosen, and adds a preprocessing step that must run identically at deployment.</p> <h3 id="augment-during-training"><span class="nb-sec-num">2.2.7.2</span> Augment during training</h3> <p>The alternative is to make the model insensitive rather than the inputs uniform. <strong>Augmentation</strong> applies random style changes during training so that the model never learns to rely on them: colour jitter (hue, saturation, brightness, contrast), blur, noise and JPEG compression for camera shift; added noise, reverberation and speed or pitch changes for audio. The perturbations should cover the variation expected at deployment, and they must not change the label (a colour change that turns a ripe fruit into an unripe one is not a harmless augmentation). Under the importance-weighting view, augmentation widens \(p(x)\) so that it covers more of \(q(x)\). Today the strongest lever is often a backbone pretrained with <a class="wikilink" href="/notebooks/ml/limited-labels/self-supervised-learning/">self-supervised learning</a> on very large and varied data: it has already seen many styles, which is one reason such features transfer better than features trained on a single narrow dataset.</p> <h2 id="evaluating-across-sites"><span class="nb-sec-num">2.2.8</span> Evaluating across sites</h2> <p>The honest question is how the model will do at a site it has not seen. The evaluation should answer that directly:</p> <ul> <li> <strong>Hold out whole sites.</strong> Leave-one-site-out cross-validation: train on all sites but one, test on that one, repeat. Report each site’s metric, not only the mean, and the worst site.</li> <li> <strong>External validation.</strong> Test once on data from a source (a site, device, organization or later time period) that contributed nothing to training or model selection. The gap between internal and external performance is the number reviewers care most about.</li> <li> <strong>Check for site-label confounding.</strong> If the label rate differs strongly between sites, the model can learn the site; compare per-site AUCs and test whether the site can be predicted from the model’s features (<a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> on shortcuts).</li> <li> <strong>Re-check calibration and thresholds per site.</strong> Under shift, accuracy often degrades gracefully while calibration degrades badly, and a threshold tuned at one site gives a different sensitivity at another (<a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>).</li> </ul> <p>The <strong>WILDS</strong> benchmark collects real shifts of this kind, with domains such as camera-trap locations, hospitals, satellite-image regions and years; on most of its datasets the out-of-distribution performance of standard training is well below the in-distribution performance.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/distribution-shift-iwildcam-locations.jpg" alt="Grid of camera-trap photos with species labels. Train section: photos from location 1 (a black-and-white scene with vulturine guineafowl, a close-up of a cow), location 2 (elephants and cows at a waterhole in daylight) and location 245 (dark forest frames, one labelled unknown, one with a pig-tailed macaque). Test (ID) section: new photos from the same three locations (giraffe, impala, sun bear). Test (OOD) section: photos from location 246, not seen in training, of a wild horse and a great curassow on a forest floor." width="600" loading="lazy"> <figcaption>Figure 4. Holding out whole sites, in the iWildCam camera-trap dataset of WILDS. Each location d has its own background, lighting and camera. The in-distribution test set (ID) uses new photos from training locations; the out-of-distribution test set (OOD) uses locations never seen in training, which is the question that matters at deployment. <span class="nb-credit">Source: Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421" rel="external nofollow noopener" target="_blank">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption> </figure> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 2, the chapter on distribution shift (covariate, label and concept shift, detection and adaptation).</li> <li>Koh et al., <a href="https://arxiv.org/abs/2012.07421" rel="external nofollow noopener" target="_blank">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>: real-world shifts across cameras, regions, hospitals and time.</li> <li>Lipton, Wang and Smola, <a href="https://arxiv.org/abs/1802.03916" rel="external nofollow noopener" target="_blank">Detecting and Correcting for Label Shift with Black Box Predictors</a>.</li> <li>Ganin and Lempitsky, <a href="https://arxiv.org/abs/1409.7495" rel="external nofollow noopener" target="_blank">Unsupervised Domain Adaptation by Backpropagation</a>: gradient reversal and domain-adversarial training.</li> <li>Gulrajani and Lopez-Paz, <a href="https://arxiv.org/abs/2007.01434" rel="external nofollow noopener" target="_blank">In Search of Lost Domain Generalization</a>: why ERM is a strong baseline when model selection is done fairly.</li> <li>Wang et al., <a href="https://arxiv.org/abs/2006.10726" rel="external nofollow noopener" target="_blank">Tent: Fully Test-time Adaptation by Entropy Minimization</a>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/limited-labels/active-learning/">Active Learning</a></li> <li><a href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></li> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/data-reliability/data-quality/"><span>← previous</span>Data Quality</a> <a class="nb-next" href="/notebooks/research/data-reliability/calibration-uncertainty/"><span>next →</span>Calibration and Uncertainty</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

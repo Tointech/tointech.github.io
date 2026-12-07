@@ -1,0 +1,1455 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Tối ưu có ràng buộc và nhân tử Lagrange · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Tối ưu có ràng buộc và nhân tử Lagrange · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/calculus/constrained-optimization/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Tối ưu có ràng buộc và nhân tử Lagrange · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/math/calculus/constrained-optimization/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Tối ưu có ràng buộc và nhân tử Lagrange",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/math/calculus/constrained-optimization/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/calculus/constrained-optimization/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/calculus/constrained-optimization/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/calculus/constrained-optimization/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#math">Toán học</a> / <a href="/vi/notebooks/#math/calculus">Giải tích</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ I.2.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Tối ưu có ràng buộc và nhân tử Lagrange</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/calculus/constrained-optimization/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/calculus/constrained-optimization/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#calculus</span><span class="nb-tag">#optimization</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.1</span><a href="#a-fence-of-fixed-length">Một hàng rào có chiều dài cố định</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2</span><a href="#at-the-optimum-the-gradients-line-up">Tại điểm tối ưu, các gradient thẳng hàng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3</span><a href="#the-lagrangian">Hàm Lagrange</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3.1</span><a href="#what-the-multiplier-means">Ý nghĩa của nhân tử</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3.2</span><a href="#a-stationary-point-is-a-candidate-not-an-answer">Điểm dừng là một ứng viên, chưa phải đáp án</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4</span><a href="#three-results-from-one-method">Ba kết quả từ một phương pháp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.1</span><a href="#the-maximum-entropy-distribution-is-uniform">Phân phối có entropy cực đại là phân phối đều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.2</span><a href="#softmax-is-a-maximum-entropy-choice">Softmax là một lựa chọn entropy cực đại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.3</span><a href="#the-direction-of-maximum-variance-is-the-top-eigenvector">Hướng có phương sai lớn nhất là vector riêng đầu tiên</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5</span><a href="#inequality-constraints-the-kkt-conditions">Ràng buộc bất đẳng thức: các điều kiện KKT</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.1</span><a href="#a-one-dimensional-example">Một ví dụ một chiều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.2</span><a href="#the-four-conditions">Bốn điều kiện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.6</span><a href="#duality-bounding-the-answer-from-below">Đối ngẫu: chặn dưới cho đáp án</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.7</span><a href="#the-svm-dual-only-needs-dot-products">Bài toán đối ngẫu của SVM chỉ cần tích vô hướng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.8</span><a href="#constraints-in-modern-ml">Ràng buộc trong học máy hiện đại</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Rất nhiều bài toán có dạng “làm cho cái này nhỏ nhất có thể, nhưng phải tuân theo các luật sau”: một hướng có độ dài đơn vị với phương sai lớn nhất, một vector xác suất có tổng bằng 1, một bộ phân loại thỏa mãn mọi ràng buộc về lề. Nhân tử Lagrange biến những bài toán có ràng buộc như vậy thành bài toán quen thuộc “cho gradient bằng 0”, các điều kiện KKT mở rộng chúng sang ràng buộc bất đẳng thức, và bài toán đối ngẫu mà chúng dẫn tới là trái tim của máy vector hỗ trợ (SVM) và thủ thuật kernel.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/taylor-series/">Chuỗi Taylor</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/support-vector-machines/">Máy vector hỗ trợ (SVM)</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/convexity/">Tính lồi</a></p> <h2 id="a-fence-of-fixed-length"><span class="nb-sec-num">2.6.1</span> Một hàng rào có chiều dài cố định</h2> <p>Bạn có 20 m hàng rào và muốn quây một chuồng hình chữ nhật có diện tích lớn nhất. Với hai cạnh \(x\) và \(y\), bài toán là</p> \[\text{maximize } xy \quad \text{subject to} \quad x + y = 10 .\] <p>Ở đây bạn có thể <strong>thế</strong> vào: \(y = 10 - x\), nên diện tích là \(x(10 - x) = 10x - x^2\). Đạo hàm \(10 - 2x\) bằng 0 tại \(x = 5\), nên chuồng tốt nhất là hình vuông, \(x = y = 5\), với diện tích 25.</p> <p>Cách thế chỉ dùng được khi bạn giải được ràng buộc theo một biến. Thường thì không làm được: “\(w\) có độ dài đơn vị” trong 1000 chiều, hay “các xác suất có tổng bằng 1 và không cái nào âm”, hay cả trăm ràng buộc về lề cùng lúc. Ta cần một phương pháp giữ nguyên ràng buộc như nó vốn có.</p> <h2 id="at-the-optimum-the-gradients-line-up"><span class="nb-sec-num">2.6.2</span> Tại điểm tối ưu, các gradient thẳng hàng</h2> <p>Viết bài toán ở dạng chuẩn: cực tiểu hóa (hoặc cực đại hóa) \(f(\mathbf{x})\) với \(\mathbf{x} \in \mathbb{R}^n\), thỏa mãn \(g(\mathbf{x}) = 0\). Ở đây \(f\) là <strong>hàm mục tiêu</strong> (objective), còn tập các điểm có \(g = 0\) là <strong>mặt ràng buộc</strong> (constraint surface) (với hàng rào, \(g(x, y) = x + y - 10\), một đường thẳng).</p> <p>Hai tính chất của <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">gradient</a> giải quyết câu hỏi này.</p> <ol> <li>\(\nabla g\) vuông góc với mặt ràng buộc. Di chuyển dọc theo mặt thì giữ nguyên \(g = 0\), nên thay đổi bậc nhất \(\nabla g^\top \mathbf{d}\) bằng 0 với mọi hướng \(\mathbf{d}\) tiếp xúc với mặt.</li> <li>Nếu \(\nabla f\) có thành phần nào nằm dọc theo mặt, bạn có thể trượt theo hướng đó (hoặc hướng ngược lại), vẫn thỏa ràng buộc, và làm \(f\) thay đổi ở bậc nhất (<a class="wikilink" href="/vi/notebooks/math/calculus/taylor-series/">Chuỗi Taylor</a>). Vì vậy tại một điểm tối ưu có ràng buộc, \(\nabla f\) <strong>không có thành phần tiếp tuyến</strong>.</li> </ol> <p>Một vector vuông góc với mặt thì là bội của \(\nabla g\). Vậy tại điểm tối ưu</p> \[\nabla f(\mathbf{x}^\ast) = -\lambda\, \nabla g(\mathbf{x}^\ast) \quad \text{for some number } \lambda .\] <p>Dấu chỉ là quy ước; con số \(\lambda\) là <strong>nhân tử Lagrange</strong> (Lagrange multiplier). Về hình học: đường mức của \(f\) đi qua điểm tối ưu <strong>tiếp xúc</strong> với ràng buộc. Nếu đường mức cắt ngang ràng buộc, thì \(f\) cao hơn ở một phía và thấp hơn ở phía kia, nên bạn vẫn còn cải thiện được.</p> <figure class="nb-fig"> <svg viewbox="0 0 420 380" width="420" role="img" aria-label="Các đường mức của f=xy và đường ràng buộc x + y=10 tiếp xúc tại (5, 5), nơi hai gradient chỉ cùng một hướng"> <line class="ax" x1="40" y1="360" x2="400" y2="360"></line> <line class="ax" x1="40" y1="360" x2="40" y2="20"></line> <text class="ts tc" x="203.6" y="374">5</text> <text class="ts" x="22" y="209.5">5</text> <text class="ts tc" x="367.3" y="374">10</text> <text class="ts" x="22" y="54.9">10</text> <text class="ts" x="394" y="354">x</text> <text class="ts" x="46" y="30">y</text> <path class="c1" d="M66.8,20.0 L72.4,79.2 L78.1,120.9 L83.7,151.8 L89.4,175.6 L95.0,194.5 L100.7,209.9 L106.3,222.7 L112.0,233.5 L117.6,242.7 L123.3,250.6 L128.9,257.6 L134.6,263.7 L140.2,269.1 L145.8,274.0 L151.5,278.3 L157.1,282.3 L162.8,285.9 L168.4,289.1 L174.1,292.1 L179.7,294.8 L185.4,297.4 L191.0,299.7 L196.7,301.9 L202.3,303.9 L208.0,305.8 L213.6,307.6 L219.3,309.2 L224.9,310.8 L230.6,312.2 L236.2,313.6 L241.9,314.9 L247.5,316.1 L253.2,317.3 L258.8,318.4 L264.5,319.4 L270.1,320.4 L275.7,321.4 L281.4,322.3 L287.0,323.1 L292.7,324.0 L298.3,324.8 L304.0,325.5 L309.6,326.2 L315.3,326.9 L320.9,327.6 L326.6,328.2 L332.2,328.8 L337.9,329.4 L343.5,330.0 L349.2,330.6 L354.8,331.1 L360.5,331.6 L366.1,332.1 L371.8,332.6 L377.4,333.0 L383.1,333.5 L388.7,333.9 L394.4,334.3 L400.0,334.7"></path> <text class="ts" x="386.0" y="330.7">9</text> <path class="c1" d="M87.6,20.0 L92.9,54.0 L98.2,81.9 L103.5,105.1 L108.8,124.7 L114.1,141.5 L119.4,156.1 L124.7,168.8 L130.0,180.1 L135.3,190.1 L140.6,199.0 L145.8,207.1 L151.1,214.4 L156.4,221.0 L161.7,227.0 L167.0,232.6 L172.3,237.7 L177.6,242.4 L182.9,246.7 L188.2,250.8 L193.5,254.6 L198.8,258.1 L204.1,261.4 L209.4,264.4 L214.7,267.3 L220.0,270.1 L225.3,272.6 L230.6,275.1 L235.9,277.4 L241.2,279.5 L246.4,281.6 L251.7,283.6 L257.0,285.4 L262.3,287.2 L267.6,288.9 L272.9,290.5 L278.2,292.1 L283.5,293.5 L288.8,294.9 L294.1,296.3 L299.4,297.6 L304.7,298.9 L310.0,300.1 L315.3,301.2 L320.6,302.3 L325.9,303.4 L331.2,304.4 L336.5,305.4 L341.8,306.4 L347.1,307.3 L352.3,308.2 L357.6,309.0 L362.9,309.9 L368.2,310.7 L373.5,311.5 L378.8,312.2 L384.1,313.0 L389.4,313.7 L394.7,314.4 L400.0,315.0"></path> <text class="ts" x="386.0" y="311.0">16</text> <path class="c1 thick" d="M114.4,20.0 L119.2,40.8 L124.1,59.2 L128.9,75.5 L133.7,90.2 L138.6,103.5 L143.4,115.5 L148.3,126.4 L153.1,136.4 L157.9,145.6 L162.8,154.0 L167.6,161.9 L172.5,169.1 L177.3,175.8 L182.2,182.1 L187.0,188.0 L191.8,193.4 L196.7,198.6 L201.5,203.4 L206.4,208.0 L211.2,212.3 L216.0,216.3 L220.9,220.2 L225.7,223.8 L230.6,227.3 L235.4,230.6 L240.2,233.7 L245.1,236.7 L249.9,239.5 L254.8,242.2 L259.6,244.8 L264.5,247.3 L269.3,249.7 L274.1,252.0 L279.0,254.2 L283.8,256.3 L288.7,258.3 L293.5,260.2 L298.3,262.1 L303.2,263.9 L308.0,265.6 L312.9,267.3 L317.7,268.9 L322.5,270.5 L327.4,272.0 L332.2,273.5 L337.1,274.9 L341.9,276.2 L346.7,277.6 L351.6,278.8 L356.4,280.1 L361.3,281.3 L366.1,282.5 L371.0,283.6 L375.8,284.7 L380.6,285.8 L385.5,286.8 L390.3,287.8 L395.2,288.8 L400.0,289.8"></path> <text class="ts" x="386.0" y="285.8">25</text> <path class="c1" d="M147.1,20.0 L151.4,33.1 L155.7,45.2 L160.0,56.4 L164.3,66.9 L168.5,76.7 L172.8,85.8 L177.1,94.4 L181.4,102.5 L185.7,110.0 L190.0,117.2 L194.3,123.9 L198.5,130.3 L202.8,136.4 L207.1,142.1 L211.4,147.5 L215.7,152.7 L220.0,157.7 L224.3,162.4 L228.5,166.9 L232.8,171.2 L237.1,175.3 L241.4,179.2 L245.7,183.0 L250.0,186.6 L254.3,190.0 L258.6,193.4 L262.8,196.6 L267.1,199.7 L271.4,202.6 L275.7,205.5 L280.0,208.3 L284.3,210.9 L288.6,213.5 L292.8,216.0 L297.1,218.4 L301.4,220.7 L305.7,222.9 L310.0,225.1 L314.3,227.2 L318.6,229.3 L322.8,231.2 L327.1,233.2 L331.4,235.0 L335.7,236.8 L340.0,238.6 L344.3,240.3 L348.6,242.0 L352.9,243.6 L357.1,245.2 L361.4,246.7 L365.7,248.2 L370.0,249.6 L374.3,251.1 L378.6,252.4 L382.9,253.8 L387.1,255.1 L391.4,256.4 L395.7,257.6 L400.0,258.8"></path> <text class="ts" x="148.7" y="32.0">36</text> <path class="c1" d="M185.8,20.0 L189.4,28.3 L193.0,36.1 L196.7,43.6 L200.3,50.8 L203.9,57.6 L207.6,64.2 L211.2,70.5 L214.8,76.5 L218.5,82.3 L222.1,87.8 L225.7,93.1 L229.4,98.2 L233.0,103.2 L236.6,107.9 L240.2,112.5 L243.9,116.9 L247.5,121.1 L251.1,125.2 L254.8,129.2 L258.4,133.0 L262.0,136.8 L265.7,140.3 L269.3,143.8 L272.9,147.2 L276.6,150.5 L280.2,153.6 L283.8,156.7 L287.4,159.7 L291.1,162.6 L294.7,165.4 L298.3,168.1 L302.0,170.8 L305.6,173.4 L309.2,175.9 L312.9,178.3 L316.5,180.7 L320.1,183.1 L323.8,185.3 L327.4,187.5 L331.0,189.7 L334.6,191.8 L338.3,193.8 L341.9,195.8 L345.5,197.8 L349.2,199.7 L352.8,201.5 L356.4,203.4 L360.1,205.1 L363.7,206.9 L367.3,208.6 L371.0,210.2 L374.6,211.9 L378.2,213.4 L381.8,215.0 L385.5,216.5 L389.1,218.0 L392.7,219.5 L396.4,220.9 L400.0,222.3"></path> <text class="ts" x="187.4" y="32.0">49</text> <line class="c2 thick" x1="40.0" y1="50.9" x2="367.3" y2="360.0"></line> <text class="t" x="314.4" y="308.4">x + y = 10</text> <circle class="f2" cx="203.6" cy="205.5" r="5"></circle> <line class="c1 thick" x1="203.6" y1="205.5" x2="260.0" y2="152.2"></line><polygon class="f1" points="265.8,146.7 262.7,155.1 257.3,149.3"></polygon> <line class="c2 thick" x1="203.6" y1="205.5" x2="227.3" y2="183.1"></line><polygon class="f2" points="233.1,177.6 230.0,186.0 224.5,180.2"></polygon> <text class="t" x="271.8" y="150.7">∇f = (5, 5)</text> <text class="t" x="241.1" y="195.6">∇g = (1, 1)</text> <text class="t" x="159.6" y="223.5">(5, 5)</text> <text class="ts" x="300" y="60">đường mức xy = c</text> </svg> <figcaption>Hình 1. Cực đại hóa f = xy trên đường thẳng x + y = 10 (màu cam). Các đường cong màu xanh dương là các tập mức xy = 9, 16, 25, 36, 49. Đi dọc theo đường thẳng, f tăng dần cho đến khi đường thẳng vừa chạm tập mức xy = 25 tại (5, 5), rồi giảm sau đó. Tại đó, đường mức tiếp xúc với đường thẳng, nên ∇f = (y, x) = (5, 5) và ∇g = (1, 1) chỉ cùng một hướng: ∇f = 5 ∇g.</figcaption> </figure> <h2 id="the-lagrangian"><span class="nb-sec-num">2.6.3</span> Hàm Lagrange</h2> <p>Gói hàm mục tiêu và ràng buộc vào một hàm duy nhất, gọi là <strong>hàm Lagrange</strong> (Lagrangian):</p> \[\mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda\, g(\mathbf{x}) .\] <p>Cho mọi đạo hàm riêng của nó bằng 0:</p> \[\nabla_{\mathbf{x}} \mathcal{L} = \nabla f + \lambda \nabla g = 0, \qquad \frac{\partial \mathcal{L}}{\partial \lambda} = g(\mathbf{x}) = 0 .\] <p>Phương trình thứ nhất là điều kiện tiếp xúc; phương trình thứ hai chính là ràng buộc. Như vậy, bài toán có ràng buộc với \(n\) biến trở thành bài toán tìm điểm dừng không ràng buộc với \(n + 1\) biến. Với \(m\) ràng buộc đẳng thức \(g_1, \dots, g_m\), bạn thêm một nhân tử cho mỗi ràng buộc, \(\mathcal{L} = f + \sum_i \lambda_i g_i\), và \(\nabla f\) phải nằm trong không gian sinh (span) của các \(\nabla g_i\).</p> <p><strong>Lại là hàng rào.</strong> Cực đại hóa \(f = xy\) với \(g = x + y - 10\). Cực đại hóa \(f\) cũng là cực tiểu hóa \(-f\), nhưng với điều kiện điểm dừng thì dấu không quan trọng; lấy \(\mathcal{L} = xy - \lambda (x + y - 10)\):</p> <ol> <li>\(\partial \mathcal{L} / \partial x = y - \lambda = 0\), nên \(y = \lambda\).</li> <li>\(\partial \mathcal{L} / \partial y = x - \lambda = 0\), nên \(x = \lambda\).</li> <li>\(\partial \mathcal{L} / \partial \lambda = -(x + y - 10) = 0\), nên \(2\lambda = 10\) và \(\lambda = 5\).</li> </ol> <p>Vậy \(x = y = 5\), diện tích 25, như trước, mà không cần giải ràng buộc theo một biến nào.</p> <h3 id="what-the-multiplier-means"><span class="nb-sec-num">2.6.3.1</span> Ý nghĩa của nhân tử</h3> <p>\(\lambda\) không chỉ là một biến phụ. Nó là <strong>giá của ràng buộc</strong>: giá trị tốt nhất đạt được thay đổi nhanh đến đâu khi bạn nới lỏng ràng buộc. Thay 10 bằng một ngân sách \(c\). Chuồng tốt nhất là \(x = y = c/2\) với diện tích \(f^\ast(c) = c^2/4\), nên</p> \[\frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,\] <p>đúng bằng \(\lambda\) ta đã tìm được. Tăng ngân sách \(x + y\) từ 10 lên 10.1 làm diện tích tăng khoảng \(5 \times 0.1 = 0.5\) m² (chính xác là \(5.05^2 - 25 = 0.5025\)). Trong kinh tế học, \(\lambda\) được gọi là giá bóng (shadow price); trong SVM ở bên dưới, một nhân tử lớn đánh dấu một điểm huấn luyện đang giữ cố định lời giải.</p> <h3 id="a-stationary-point-is-a-candidate-not-an-answer"><span class="nb-sec-num">2.6.3.2</span> Điểm dừng là một ứng viên, chưa phải đáp án</h3> <p>Các điều kiện Lagrange là điều kiện cần, không phải điều kiện đủ: chúng tìm ra cực đại, cực tiểu và điểm yên ngựa trên ràng buộc như nhau, và bạn vẫn phải so sánh các ứng viên (hoặc dùng <a class="wikilink" href="/vi/notebooks/ml/optimization/convexity/">tính lồi</a> để biết chỉ có một ứng viên). Chúng cũng cần \(\nabla g \neq 0\) tại điểm tối ưu; nếu mặt ràng buộc có chỗ gãy hay chỗ nhọn tại đó, lập luận tiếp xúc sẽ không còn đúng.</p> <h2 id="three-results-from-one-method"><span class="nb-sec-num">2.6.4</span> Ba kết quả từ một phương pháp</h2> <p>Ba sự thật được dùng khắp cuốn sổ tay này chỉ cách nhau một hàm Lagrange.</p> <h3 id="the-maximum-entropy-distribution-is-uniform"><span class="nb-sec-num">2.6.4.1</span> Phân phối có entropy cực đại là phân phối đều</h3> <p>Phân phối \(p = (p_1, \dots, p_K)\) nào trên \(K\) kết cục có <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">entropy</a> \(H(p) = -\sum_k p_k \log p_k\) lớn nhất? Ràng buộc là \(\sum_k p_k = 1\). Với \(\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)\):</p> \[\frac{\partial \mathcal{L}}{\partial p_k} = -\log p_k - 1 + \lambda = 0 \quad \Rightarrow \quad p_k = e^{\lambda - 1} .\] <p>Vế phải không phụ thuộc vào \(k\), nên mọi \(p_k\) đều bằng nhau, và ràng buộc cho \(p_k = 1/K\), với \(H = \log K\). (Ta đã bỏ qua \(p_k \ge 0\); hóa ra ràng buộc này không hoạt động, điều mà mục KKT bên dưới sẽ làm rõ.)</p> <h3 id="softmax-is-a-maximum-entropy-choice"><span class="nb-sec-num">2.6.4.2</span> Softmax là một lựa chọn entropy cực đại</h3> <p>Thêm vào một phần thưởng: cực đại hóa \(\sum_k p_k z_k + T\, H(p)\) trên các phân phối \(p\), trong đó \(z_k\) là các điểm số và \(T &gt; 0\) là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Điều kiện điểm dừng cho \(z_k - T(\log p_k + 1) + \lambda = 0\), nên \(\log p_k = z_k / T + \text{const}\) và, sau khi chuẩn hóa,</p> \[p_k = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .\] <p>Đây là <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> có nhiệt độ: phân phối thu được nhiều điểm số nhất với một mức ngẫu nhiên cho trước. Cùng phép tính này cho ra policy tối ưu của RL có chính quy hóa entropy và dạng đóng nằm sau <a class="wikilink" href="/vi/notebooks/ml/llms/rlhf-dpo/">DPO</a>.</p> <h3 id="the-direction-of-maximum-variance-is-the-top-eigenvector"><span class="nb-sec-num">2.6.4.3</span> Hướng có phương sai lớn nhất là vector riêng đầu tiên</h3> <p><a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a> tìm vector đơn vị \(\mathbf{w}\) mà dọc theo nó dữ liệu có ma trận hiệp phương sai \(\Sigma\) biến thiên nhiều nhất: cực đại hóa \(\mathbf{w}^\top \Sigma \mathbf{w}\) với ràng buộc \(\mathbf{w}^\top \mathbf{w} = 1\). Không có ràng buộc, hàm mục tiêu tăng vô hạn chỉ bằng cách phóng to \(\mathbf{w}\). Với \(\mathcal{L} = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda(\mathbf{w}^\top \mathbf{w} - 1)\) và các đẳng thức trong <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a>:</p> \[\nabla_{\mathbf{w}} \mathcal{L} = 2\Sigma \mathbf{w} - 2\lambda \mathbf{w} = 0 \quad \Rightarrow \quad \Sigma \mathbf{w} = \lambda \mathbf{w} .\] <p>Các điểm dừng là các <a class="wikilink" href="/vi/notebooks/math/linear-algebra/eigenvalues/">vector riêng</a> của \(\Sigma\), và tại mỗi điểm, hàm mục tiêu bằng \(\mathbf{w}^\top \Sigma \mathbf{w} = \lambda\, \mathbf{w}^\top \mathbf{w} = \lambda\). Vậy cực đại là vector riêng ứng với <strong>trị riêng lớn nhất</strong>, và nhân tử chính là phương sai giữ lại được. Với \(\Sigma = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\), đáp án là \(\mathbf{w} = (1, 1)/\sqrt2\) với phương sai 3; điểm dừng còn lại, \((1, -1)/\sqrt2\) với phương sai 1, là cực tiểu.</p> <h2 id="inequality-constraints-the-kkt-conditions"><span class="nb-sec-num">2.6.5</span> Ràng buộc bất đẳng thức: các điều kiện KKT</h2> <p>Phần lớn ràng buộc thực tế là bất đẳng thức: một xác suất phải \(\ge 0\), một lề phải \(\ge 1\), một chuẩn phải \(\le r\). Viết chúng thành \(h_j(\mathbf{x}) \le 0\) và cực tiểu hóa \(f\). Tại điểm tối ưu, mỗi bất đẳng thức ở một trong hai trạng thái.</p> <ul> <li> <strong>Không hoạt động</strong> (inactive, \(h_j &lt; 0\)): điểm nằm hẳn bên trong, ràng buộc không có tiếng nói nào ở lân cận, và nó không nên ảnh hưởng tới điều kiện gradient.</li> <li> <strong>Hoạt động</strong> (active, \(h_j = 0\)): điểm nằm trên biên. Lúc này chỉ một phía bị cấm, nên \(\nabla f\) có thể chỉ vào bức tường nhưng không được chỉ dọc theo nó, và không được chỉ ra xa phía khả thi.</li> </ul> <h3 id="a-one-dimensional-example"><span class="nb-sec-num">2.6.5.1</span> Một ví dụ một chiều</h3> <p>Cực tiểu hóa \(f(x) = (x - 2)^2\) với ràng buộc \(x \le c\), tức là \(h(x) = x - c \le 0\), với hàm Lagrange \(\mathcal{L} = (x - 2)^2 + \mu (x - c)\) và nhân tử \(\mu\).</p> <ul> <li> <strong>\(c = 3\).</strong> Cực tiểu không ràng buộc \(x = 2\) là khả thi. Ràng buộc không hoạt động, \(\mu = 0\), và \(f'(2) = 0\).</li> <li> <strong>\(c = 1\).</strong> Cực tiểu bị đẩy sát vào tường, \(x^\ast = 1\). Điều kiện điểm dừng cho \(2(1 - 2) + \mu = 0\), nên \(\mu = 2\). Hàm mục tiêu muốn đi sang phải (đạo hàm của nó bằng \(-2\)) và bức tường đẩy ngược lại với lực \(\mu = 2\).</li> </ul> <p>Như trước, nhân tử là một cái giá: \(f^\ast(c) = (c - 2)^2\) với \(c &lt; 2\), và \(-\,df^\ast/dc = 2(2 - c) = 2\) tại \(c = 1\). Nới bức tường ra một lượng \(\delta\) làm loss tốt nhất giảm \(2\delta\).</p> <h3 id="the-four-conditions"><span class="nb-sec-num">2.6.5.2</span> Bốn điều kiện</h3> <p><strong>Các điều kiện Karush–Kuhn–Tucker (KKT)</strong> gom tất cả những điều trên vào một danh sách. Khi cực tiểu hóa \(f\) với ràng buộc \(g_i(\mathbf{x}) = 0\) và \(h_j(\mathbf{x}) \le 0\), với \(\mathcal{L} = f + \sum_i \lambda_i g_i + \sum_j \mu_j h_j\), một điểm tối ưu (dưới các điều kiện chính quy nhẹ) thỏa mãn:</p> <ol> <li> <strong>Điểm dừng:</strong> \(\nabla f + \sum_i \lambda_i \nabla g_i + \sum_j \mu_j \nabla h_j = 0\).</li> <li> <strong>Khả thi của bài toán gốc (primal feasibility):</strong> \(g_i(\mathbf{x}) = 0\) và \(h_j(\mathbf{x}) \le 0\).</li> <li> <strong>Khả thi của bài toán đối ngẫu (dual feasibility):</strong> \(\mu_j \ge 0\). Bức tường chỉ có thể đẩy, không thể kéo.</li> <li> <strong>Điều kiện bù (complementary slackness):</strong> \(\mu_j\, h_j(\mathbf{x}) = 0\) với mỗi \(j\). Hoặc ràng buộc hoạt động (\(h_j = 0\)), hoặc nhân tử của nó bằng 0 (\(\mu_j = 0\)).</li> </ol> <p>Điều kiện bù là phiên bản hình thức của hai trường hợp ở trên, và chính nó làm cho máy vector hỗ trợ trở nên thưa (sparse).</p> <p>Hình 2 kiểm tra các điều kiện này trên một bài toán khớp dữ liệu thật: bình phương tối thiểu với một ngân sách cho độ lớn của trọng số, \(h(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 - c \le 0\). Điều kiện điểm dừng là \(2A\mathbf{w} - 2\mathbf{b} + 2\mu\mathbf{w} = 0\) (với \(A = X^\top X / n\), \(\mathbf{b} = X^\top \mathbf{y} / n\)), nên với mỗi \(\mu\) ứng viên là \(\mathbf{w} = (A + \mu I)^{-1}\mathbf{b}\), và \(\mu\) được điều chỉnh cho đến khi ngân sách được dùng vừa đúng.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường đồng mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường đồng mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c=0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c=0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c=0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy"> <figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường đồng mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của hồi quy ridge: chọn λ là chọn cái giá thay vì chọn ngân sách. <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption> </figure> <h2 id="duality-bounding-the-answer-from-below"><span class="nb-sec-num">2.6.6</span> Đối ngẫu: chặn dưới cho đáp án</h2> <p>Hàm Lagrange còn cho ta một bài toán thứ hai, thường dễ hơn. Với các nhân tử cố định, hãy cực tiểu hóa hàm Lagrange theo \(\mathbf{x}\) mà không có ràng buộc nào cả. Điều đó định nghĩa <strong>hàm đối ngẫu</strong> (dual function)</p> \[q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .\] <p><strong>Đối ngẫu yếu.</strong> Cho \(\tilde{\mathbf{x}}\) là một điểm khả thi bất kỳ và \(\mu \ge 0\). Khi đó \(g_i(\tilde{\mathbf{x}}) = 0\) và \(\mu_j h_j(\tilde{\mathbf{x}}) \le 0\), nên</p> \[q(\lambda, \mu) \le \mathcal{L}(\tilde{\mathbf{x}}, \lambda, \mu) = f(\tilde{\mathbf{x}}) + \sum_j \mu_j h_j(\tilde{\mathbf{x}}) \le f(\tilde{\mathbf{x}}) .\] <p>Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá trị khả thi, nên chặn tốt nhất, tức <strong>bài toán đối ngẫu</strong> \(d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)\), thỏa mãn \(d^\ast \le p^\ast\), giá trị tối ưu của bài toán gốc. Hiệu \(p^\ast - d^\ast \ge 0\) là <strong>khoảng cách đối ngẫu</strong> (duality gap). Hàm đối ngẫu là cực tiểu của các hàm tuyến tính theo \((\lambda, \mu)\), nên nó luôn lõm: bài toán đối ngẫu luôn là một bài toán dễ chịu, kể cả khi bài toán gốc thì không.</p> <p><strong>Đối ngẫu mạnh.</strong> Với các bài toán <a class="wikilink" href="/vi/notebooks/ml/optimization/convexity/">lồi</a> (\(f\) và \(h_j\) lồi, \(g_i\) affine) và có một điểm khả thi chặt (điều kiện Slater), khoảng cách bằng 0: \(d^\ast = p^\ast\), và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.</p> <p>Một phép kiểm tra nhỏ: cực tiểu hóa \(x^2\) với ràng buộc \(x \ge 1\), tức là \(h = 1 - x \le 0\). Đáp án là \(p^\ast = 1\) tại \(x = 1\). Hàm Lagrange \(x^2 + \mu(1 - x)\) đạt cực tiểu theo \(x\) tại \(x = \mu/2\), nên \(q(\mu) = \mu - \mu^2/4\). Hàm này đạt cực đại tại \(\mu = 2\) với \(q = 1\): khoảng cách bằng 0, và điểm cực đại \(\mu = 2\) của bài toán đối ngẫu đúng bằng nhân tử trong các điều kiện KKT.</p> <h2 id="the-svm-dual-only-needs-dot-products"><span class="nb-sec-num">2.6.7</span> Bài toán đối ngẫu của SVM chỉ cần tích vô hướng</h2> <p>Một <a class="wikilink" href="/vi/notebooks/ml/supervised/support-vector-machines/">máy vector hỗ trợ</a> lề cứng tách các điểm \(\mathbf{x}_i\) có nhãn \(y_i \in \{-1, +1\}\) bằng siêu phẳng \(\mathbf{w}^\top \mathbf{x} + b = 0\) có lề rộng nhất:</p> \[\min_{\mathbf{w}, b} \ \tfrac12 \lVert \mathbf{w} \rVert^2 \quad \text{subject to} \quad y_i(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \quad i = 1, \dots, n .\] <p>Gán cho ràng buộc thứ \(i\) nhân tử \(\alpha_i \ge 0\). Hàm Lagrange là</p> \[\mathcal{L} = \tfrac12 \lVert \mathbf{w} \rVert^2 + \sum_i \alpha_i \big(1 - y_i(\mathbf{w}^\top \mathbf{x}_i + b)\big) .\] <p>Cực tiểu hóa theo \(\mathbf{w}\) và \(b\):</p> \[\nabla_{\mathbf{w}} \mathcal{L} = \mathbf{w} - \sum_i \alpha_i y_i \mathbf{x}_i = 0 \quad \Rightarrow \quad \mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i ,\] \[\frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .\] <p>Thế ngược trở lại. Số hạng chứa \(b\) biến mất nhờ điều kiện thứ hai, và \(\sum_i \alpha_i y_i \mathbf{w}^\top \mathbf{x}_i = \mathbf{w}^\top \mathbf{w}\) nhờ điều kiện thứ nhất, nên \(\tfrac12 \lVert \mathbf{w} \rVert^2 - \lVert \mathbf{w} \rVert^2 = -\tfrac12 \lVert \mathbf{w} \rVert^2\) và bài toán đối ngẫu là</p> \[\max_{\alpha \ge 0} \ \sum_i \alpha_i - \frac12 \sum_i \sum_j \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top \mathbf{x}_j \quad \text{subject to} \quad \sum_i \alpha_i y_i = 0 .\] <p>Hai hệ quả gánh toàn bộ chương SVM.</p> <ul> <li> <strong>Tính thưa.</strong> Theo điều kiện bù, \(\alpha_i &gt; 0\) chỉ với những điểm nằm đúng trên lề, \(y_i(\mathbf{w}^\top \mathbf{x}_i + b) = 1\). Chỉ riêng những <strong>vector hỗ trợ</strong> (support vector) này quyết định \(\mathbf{w}\); di chuyển bất kỳ điểm nào khác (miễn không vượt qua lề) cũng không thay đổi gì.</li> <li> <strong>Kernel.</strong> Dữ liệu chỉ xuất hiện qua các tích vô hướng \(\mathbf{x}_i^\top \mathbf{x}_j\), và phép dự đoán cũng vậy, vì \(\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}\). Thay mọi tích vô hướng bằng một kernel \(k(\mathbf{x}_i, \mathbf{x}_j)\), tức một tích vô hướng trong một không gian đặc trưng nào đó, và bạn có một bộ phân loại phi tuyến mà không bao giờ phải tính các đặc trưng.</li> </ul> <p><strong>Tính tay với hai điểm.</strong> Lấy \(\mathbf{x}_1 = (1, 1)\) với \(y_1 = +1\) và \(\mathbf{x}_2 = (-1, -1)\) với \(y_2 = -1\). Ràng buộc \(\alpha_1 y_1 + \alpha_2 y_2 = 0\) buộc \(\alpha_1 = \alpha_2 = \alpha\). Bốn số hạng \(y_i y_j \mathbf{x}_i^\top \mathbf{x}_j\) đều bằng \(2\), nên hàm mục tiêu đối ngẫu là \(2\alpha - \tfrac12 \cdot 8\alpha^2 = 2\alpha - 4\alpha^2\), đạt cực đại tại \(\alpha = 1/4\) với giá trị \(1/4\). Khi đó \(\mathbf{w} = \tfrac14 (1, 1) - \tfrac14 (-1, -1) = (\tfrac12, \tfrac12)\) và \(b = 0\). Kiểm tra: giá trị bài toán gốc \(\tfrac12 \lVert \mathbf{w} \rVert^2 = \tfrac14\) bằng giá trị đối ngẫu (khoảng cách bằng 0); cả hai điểm đều có \(y_i \mathbf{w}^\top \mathbf{x}_i = 1\), nên cả hai đều là vector hỗ trợ; và bề rộng lề \(2/\lVert \mathbf{w} \rVert = 2\sqrt2\) đúng bằng khoảng cách giữa hai điểm.</p> <h2 id="constraints-in-modern-ml"><span class="nb-sec-num">2.6.8</span> Ràng buộc trong học máy hiện đại</h2> <p>Ràng buộc cứng hiếm gặp trong học sâu hơn là trong học máy cổ điển, nhưng các ý tưởng này vẫn xuất hiện trở lại.</p> <ul> <li> <strong>Số hạng phạt là nhân tử đội lốt.</strong> Với một loss lồi, cực tiểu hóa \(L(\theta) + \lambda \lVert \theta \rVert^2\) (<a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a>) chính là hàm Lagrange của bài toán “cực tiểu hóa \(L\) với ràng buộc \(\lVert \theta \rVert^2 \le r\)” với một bán kính \(r\) tương ứng; vặn núm weight decay là chọn cái giá thay vì chọn ngân sách.</li> <li> <strong>Ràng buộc KL.</strong> Các phương pháp trust region trong <a class="wikilink" href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy gradient</a> và số hạng phạt KL của <a class="wikilink" href="/vi/notebooks/ml/llms/rlhf-dpo/">RLHF</a> giữ cho policy mới ở gần policy cũ; hệ số phạt đóng vai trò của một nhân tử, và một số phương pháp điều chỉnh nó như một biến đối ngẫu.</li> <li> <strong>Phép chiếu.</strong> Các ràng buộc đơn giản (một đơn hình xác suất, một quả cầu chuẩn) thường được xử lý bằng cách bước một bước gradient rồi chiếu ngược trở lại tập khả thi, và đó chính là thứ mà các điều kiện KKT của bài toán “điểm khả thi gần nhất” tính ra.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 7 (Continuous Optimization), mục 7.2 về tối ưu có ràng buộc và nhân tử Lagrange.</li> <li> <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="external nofollow noopener" target="_blank">Boyd &amp; Vandenberghe, Convex Optimization</a>: chương 5 (Duality), về hàm Lagrange, bài toán đối ngẫu và các điều kiện KKT.</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 lecture notes</a>: chương về máy vector hỗ trợ, mục về đối ngẫu Lagrange.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a></li> <li><a href="/vi/notebooks/ml/supervised/support-vector-machines/">Máy vector hỗ trợ (SVM)</a></li> <li><a href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Mô hình hỗn hợp Gauss và thuật toán EM</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a></li> <li><a href="/vi/notebooks/ml/llms/pretraining-scaling/">Pretraining và scaling law</a></li> <li><a href="/vi/notebooks/ml/optimization/convexity/">Tính lồi</a></li> <li><a href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/calculus/taylor-series/"><span>← bài trước</span>Chuỗi Taylor</a> <a class="nb-next" href="/vi/notebooks/math/probability/random-variables/"><span>bài sau →</span>Biến ngẫu nhiên và phân phối</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

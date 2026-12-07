@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>LLM Agents and Tool Use · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="LLM Agents and Tool Use · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/agents/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="LLM Agents and Tool Use · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>LLM Agents and Tool Use · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="LLM Agents and Tool Use · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/agents/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="LLM Agents and Tool Use · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/llms/agents/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.12</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">LLM Agents and Tool Use</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/agents/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/agents/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#agents</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.1</span><a href="#from-text-to-actions">From text to actions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.2</span><a href="#tool-calling">Tool calling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.3</span><a href="#the-react-loop">The ReAct loop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.4</span><a href="#the-agent-as-a-policy-in-an-mdp">The agent as a policy in an MDP</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.12.4.1</span><a href="#why-errors-compound">Why errors compound</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.5</span><a href="#planning-memory-and-self-correction">Planning, memory and self-correction</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.6</span><a href="#training-for-agency">Training for agency</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.7</span><a href="#costs-context-latency-memory">Costs: context, latency, memory</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.8</span><a href="#safety-sandboxes-and-permissions">Safety: sandboxes and permissions</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A language model alone can only emit text. Give it tools (search, a code interpreter, APIs, a file system) and a loop that feeds tool results back in, and it can act: look things up, run experiments, edit code, and correct itself over many steps. This is how coding assistants and research agents work.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a> · <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> · <a class="wikilink" href="/notebooks/ml/llms/in-context-learning/">In-Context Learning</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a> · <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></p> <h2 id="from-text-to-actions"><span class="nb-sec-num">9.12.1</span> From text to actions</h2> <p>A language model maps text to text. It cannot look up today’s exchange rate, run the code it just wrote, or open a file. Yet with one small change it can do all of these: let some of its output be <strong>instructions to a program</strong>, run them, and show the model the result. Repeat until the model decides it is done. That loop, a model plus tools plus a runtime that connects them, is an <strong>agent</strong>. Coding assistants that edit a repository and run its tests, research assistants that search and read, and computer-use agents that click through interfaces are all instances of it.</p> <h2 id="tool-calling"><span class="nb-sec-num">9.12.2</span> Tool calling</h2> <p>A <strong>tool</strong> is any function the runtime can execute: web search, a Python interpreter, a database query, a file editor, an HTTP API. Each tool is described to the model by a name, a natural-language description, and a schema for its arguments (usually JSON Schema), placed in the system prompt or a dedicated tools section of the <a class="wikilink" href="/notebooks/ml/llms/in-context-learning/">chat template</a>.</p> <p>When the model wants to use a tool it emits a <strong>structured call</strong> instead of prose, in a format it was trained on, for example</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{"name": "python", "arguments": {"code": "print(100*math.log(2), 63*math.log(3))"}}
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/llms/agents/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/llms/agents/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/llms/agents/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.12</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">LLM Agents and Tool Use</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/agents/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/agents/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#agents</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.1</span><a href="#from-text-to-actions">From text to actions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.2</span><a href="#tool-calling">Tool calling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.3</span><a href="#the-react-loop">The ReAct loop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.4</span><a href="#the-agent-as-a-policy-in-an-mdp">The agent as a policy in an MDP</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.12.4.1</span><a href="#why-errors-compound">Why errors compound</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.5</span><a href="#planning-memory-and-self-correction">Planning, memory and self-correction</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.6</span><a href="#training-for-agency">Training for agency</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.7</span><a href="#costs-context-latency-memory">Costs: context, latency, memory</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.12.8</span><a href="#safety-sandboxes-and-permissions">Safety: sandboxes and permissions</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A language model alone can only emit text. Give it tools (search, a code interpreter, APIs, a file system) and a loop that feeds tool results back in, and it can act: look things up, run experiments, edit code, and correct itself over many steps. This is how coding assistants and research agents work.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a> · <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> · <a class="wikilink" href="/notebooks/ml/llms/in-context-learning/">In-Context Learning</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a> · <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></p> <h2 id="from-text-to-actions"><span class="nb-sec-num">9.12.1</span> From text to actions</h2> <p>A language model maps text to text. It cannot look up today’s exchange rate, run the code it just wrote, or open a file. Yet with one small change it can do all of these: let some of its output be <strong>instructions to a program</strong>, run them, and show the model the result. Repeat until the model decides it is done. That loop, a model plus tools plus a runtime that connects them, is an <strong>agent</strong>. Coding assistants that edit a repository and run its tests, research assistants that search and read, and computer-use agents that click through interfaces are all instances of it.</p> <h2 id="tool-calling"><span class="nb-sec-num">9.12.2</span> Tool calling</h2> <p>A <strong>tool</strong> is any function the runtime can execute: web search, a Python interpreter, a database query, a file editor, an HTTP API. Each tool is described to the model by a name, a natural-language description, and a schema for its arguments (usually JSON Schema), placed in the system prompt or a dedicated tools section of the <a class="wikilink" href="/notebooks/ml/llms/in-context-learning/">chat template</a>.</p> <p>When the model wants to use a tool it emits a <strong>structured call</strong> instead of prose, in a format it was trained on, for example</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{"name": "python", "arguments": {"code": "print(100*math.log(2), 63*math.log(3))"}}
 </code></pre></div></div> <p>wrapped in special tokens that mark it as a call. The runtime parses it, validates the arguments, executes the function, and appends the result to the conversation as a <strong>tool result</strong> message. The model then continues generating with the result in its context. Crucially, the model decides <em>whether</em> to call a tool, <em>which</em> one and <em>with what arguments</em>, and when to stop and answer. The runtime decides nothing; it only executes and reports.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 290" width="640" role="img" aria-label="Agent loop: context feeds the LLM, which emits a tool call; a runtime executes it with web search or python and appends the observation to the context; an example trace on the right"> <rect class="fb" x="10" y="118" width="100" height="52" rx="6"></rect><rect class="cm" x="10" y="118" width="100" height="52" rx="6"></rect> <text class="tb tc" x="60" y="140">context</text> <text class="ts tc" x="60" y="156">grows every step</text> <rect class="fb" x="140" y="20" width="120" height="50" rx="6"></rect><rect class="c1" x="140" y="20" width="120" height="50" rx="6"></rect> <text class="tb tc" x="200" y="41">LLM</text> <text class="ts tc" x="200" y="57">policy π(action ∣ context)</text> <rect class="fb" x="140" y="222" width="120" height="50" rx="6"></rect><rect class="c2" x="140" y="222" width="120" height="50" rx="6"></rect> <text class="tb tc" x="200" y="243">runtime</text> <text class="ts tc" x="200" y="259">executes the call</text> <rect class="fb" x="282" y="198" width="70" height="34" rx="6"></rect><rect class="c2" x="282" y="198" width="70" height="34" rx="6"></rect> <text class="ts tc" x="317" y="219">web search</text> <rect class="fb" x="282" y="248" width="70" height="34" rx="6"></rect><rect class="c2" x="282" y="248" width="70" height="34" rx="6"></rect> <text class="ts tc" x="317" y="269">python</text> <path class="ax" d="M60,118 Q60,45 138,45"></path> <polygon class="f1" points="138,45 130,49 130,41"></polygon> <text class="ts" x="16" y="70">read</text> <line class="ax" x1="200" y1="70" x2="200" y2="220"></line> <polygon class="f1" points="200,220 196,212 204,212"></polygon> <text class="ts" x="206" y="140">thought +</text> <text class="ts" x="206" y="154">tool call (JSON)</text> <path class="ax" d="M140,247 Q60,247 60,172"></path> <polygon class="f1" points="60,172 64,180 56,180"></polygon> <text class="ts" x="20" y="212">observation</text> <text class="ts" x="20" y="226">appended</text> <line class="ax" x1="260" y1="238" x2="280" y2="220"></line> <polygon class="f1" points="280,220 276.7,228.3 271.4,222.4"></polygon> <line class="ax" x1="260" y1="256" x2="280" y2="262"></line> <polygon class="f1" points="280,262 271.2,263.5 273.5,255.9"></polygon> <line class="ax" x1="260" y1="45" x2="300" y2="45"></line> <polygon class="f1" points="300,45 292,49 292,41"></polygon> <text class="ts" x="304" y="40">final</text> <text class="ts" x="304" y="54">answer</text> <text class="tb" x="372" y="36">Example trace</text> <text class="ts" x="372" y="62">User: Is 2¹⁰⁰ larger than 3⁶³?</text> <text class="ts" x="372" y="86">Thought: compare 100·ln 2 with 63·ln 3.</text> <text class="ts" x="372" y="110">Action: python(code=</text> <text class="ts" x="372" y="134"> "print(100*log(2), 63*log(3))")</text> <text class="ts" x="372" y="158">Observation: 69.3147 69.2126</text> <text class="ts" x="372" y="182">Thought: 69.31 &gt; 69.21, so 2¹⁰⁰ is larger.</text> <text class="ts" x="372" y="206">Answer: yes, 2¹⁰⁰ &gt; 3⁶³.</text> <line class="grid" x1="362" y1="20" x2="362" y2="280"></line> </svg> <figcaption>Figure 1. The agent loop. The model reads the whole context and emits either a tool call or a final answer; the runtime executes the call and appends the result as an observation; the model reads again. Right: one turn of the loop in the ReAct format (thought, action, observation), here with a code interpreter as the tool.</figcaption> </figure> <p>In figure 1 the model cannot reliably compare \(2^{100}\) and \(3^{63}\) in its head (they differ by about 11%), so it reduces the question to comparing \(100 \ln 2 = 69.3147\) and \(63 \ln 3 = 69.2126\), delegates the arithmetic to Python, and answers from the observation.</p> <h2 id="the-react-loop"><span class="nb-sec-num">9.12.3</span> The ReAct loop</h2> <p>ReAct (Yao et al., 2022) made the loop explicit as an interleaving of three kinds of text:</p> <ul> <li> <strong>Thought</strong>: free-form reasoning about what to do next (<a class="wikilink" href="/notebooks/ml/llms/reasoning/">chain-of-thought</a>).</li> <li> <strong>Action</strong>: a tool call.</li> <li> <strong>Observation</strong>: the tool’s result, written into the context by the runtime.</li> </ul> <p>The cycle repeats until an action is “finish with this answer”. Both halves matter. Reasoning alone (CoT without tools) has no access to facts it does not know and tends to hallucinate them; actions alone, without thoughts, make it hard to plan, track progress and recover from surprises. In the ReAct experiments, interleaving the two on question answering and fact verification with a Wikipedia search tool, and on interactive text environments, beat either alone. Modern agents keep the structure, though the “thought” is often the model’s internal reasoning rather than a labelled line. Figure 2 shows real transcripts from the paper.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/agents-react-trajectories.png" alt="Two rows of text transcripts. Top: a HotpotQA question about the Apple Remote answered four ways: standard prompting answers iPod (wrong); chain-of-thought reasons from a false memory and answers iPhone, iPad, iPod Touch (wrong); act-only searches but finishes with yes (wrong); ReAct interleaves Thought, Act and Obs lines, searches for Front Row (software) and answers keyboard function keys (correct). Bottom: an ALFWorld task to put a pepper shaker on a drawer: act-only repeatedly tries to take a pepper shaker that is not there, while ReAct thinks about where shakers are likely to be, searches cabinets and countertops, finds it and puts it in the drawer." width="680" loading="lazy"> <figcaption>Figure 2. The ReAct loop in practice. Top: on a multi-hop question, reasoning alone (1b) fills a gap with a confident false fact, and acting alone (1c) retrieves the right page but loses track of the goal; interleaving thoughts with searches (1d) corrects the plan after each observation. Bottom: in a text-based household environment, short "Think" steps let the agent decide where to look and notice when a subgoal is done. <span class="nb-credit">Source: Yao et al. (2022), <a href="https://arxiv.org/abs/2210.03629" rel="external nofollow noopener" target="_blank">ReAct: Synergizing Reasoning and Acting in Language Models</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <h2 id="the-agent-as-a-policy-in-an-mdp"><span class="nb-sec-num">9.12.4</span> The agent as a policy in an MDP</h2> <p>The loop is a <a class="wikilink" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov decision process</a>, which tells us how to think about training and failure:</p> <ul> <li> <strong>State</strong>: everything in the context window: system prompt, tool descriptions, the task, and all thoughts, calls and observations so far. Because the whole history is in the state, the Markov property holds by construction (relative to the true environment, the agent only sees what tools return, so it is partially observable).</li> <li> <strong>Action</strong>: the next generated segment, a thought, a tool call or a final answer. At the finest grain every token is an action, as in <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF</a>.</li> <li> <strong>Transition</strong>: the environment executes the call and the observation is appended. Unlike plain text generation, this step is stochastic and outside the model’s control: a web page changed, a test is flaky, a command failed.</li> <li> <strong>Reward</strong>: usually sparse and at the end: was the task solved? Did the tests pass?</li> <li> <strong>Policy</strong>: the LLM itself, \(\pi_\theta(\text{action} \mid \text{context})\).</li> </ul> <h3 id="why-errors-compound"><span class="nb-sec-num">9.12.4.1</span> Why errors compound</h3> <p>Long tasks are long episodes. If each step independently goes right with probability \(p\), a task needing \(n\) correct steps succeeds with probability \(p^n\). With \(p = 0.99\) and \(n = 100\) that is \(0.99^{100} = 0.37\); with \(p = 0.95\) even 20 steps give only \(0.95^{20} = 0.36\). Per-step reliability that looks excellent becomes poor overall. The way out is not perfection but <strong>recovery</strong>: noticing a failed test or an error message and fixing it, so a mistake costs a few extra steps instead of the episode. This is why observations from real execution (compilers, tests, search results) are so valuable: they are an error signal the model can act on.</p> <h2 id="planning-memory-and-self-correction"><span class="nb-sec-num">9.12.5</span> Planning, memory and self-correction</h2> <p><strong>Planning and decomposition.</strong> For long tasks agents write a plan first (a checklist in the context or a file), work through it, and revise it as they learn. Complex jobs can be split among <strong>subagents</strong>, each with its own fresh context and a narrow task, reporting a short result back to an orchestrator; this keeps each context small and lets independent parts run in parallel.</p> <p><strong>Memory.</strong> The context window is working memory: everything the model can use right now. It fills up: every tool result stays in it. Agents manage it by summarizing or dropping old observations (<strong>compaction</strong>), by writing notes to files they can reread, and by <strong>long-term memory</strong> in an external store queried by <a class="wikilink" href="/notebooks/ml/llms/rag/">retrieval</a>, where search is simply another tool.</p> <p><strong>Self-correction.</strong> Errors returned by tools (a stack trace, “file not found”, a failing assertion) go into the context like any observation, and models trained on agent traces learn to read them and retry differently. Self-critique without external feedback helps much less: a model checking its own reasoning tends to repeat its own blind spots.</p> <h2 id="training-for-agency"><span class="nb-sec-num">9.12.6</span> Training for agency</h2> <p>A capable chat model is not automatically a capable agent. Agentic skills are trained in the same stages as other behaviour:</p> <ul> <li> <strong>Supervised fine-tuning on trajectories</strong>: traces of successful tool use, written by people or generated by stronger models and filtered for success, teach the call format, when to call, and how to read results.</li> <li> <strong>Reinforcement learning with task-success rewards</strong>: run the agent in sandboxed environments with automatically checkable goals (a repository whose hidden tests must pass, a website state to reach), reward success, and update the model with <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">policy gradients</a>, as for <a class="wikilink" href="/notebooks/ml/llms/reasoning/">reasoning models</a> but with tools in the loop. Long horizons make credit assignment hard: one reward at the end must be spread over hundreds of actions, and the variance-reduction tools of policy-gradient methods (baselines, group-relative advantages) carry the load.</li> <li> <strong>Preference training</strong> (<a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a>) shapes softer behaviour: asking for clarification when a task is ambiguous, not taking destructive actions without permission.</li> </ul> <p>Tool-use trajectories can also be made without any human writing them. Toolformer (Schick et al., 2023) lets a model propose tool calls inside ordinary text, runs them, and keeps a call only if its result makes the following text easier to predict (Figure 3); fine-tuning on the kept calls teaches when a tool is worth calling.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/agents-toolformer-data.png" alt="Pipeline from an LM dataset to an LM dataset with API calls, in three steps. Input text: Pittsburgh is also known as / the Steel City. Step 1, sample API calls: c1=What other name is Pittsburgh known by?, c2=Which country is Pittsburgh in?. Step 2, execute them: r1=Steel City, r2=United States. Step 3, filter: the loss with c1 and its result is lower than without the call (kept, green), the loss with c2 and its result is higher (dropped, red). Output text: Pittsburgh is also known as [QA(What ...? → Steel City)] the Steel City." width="680" loading="lazy"> <figcaption>Figure 3. Building tool-use training data by self-supervision. At a position in a text the model proposes candidate API calls (1), the calls are executed (2), and a call is kept only if inserting the call and its result lowers the model's loss L<sub>i</sub> on the next tokens below both the loss with no call and the loss with the call but without its result (3). Here the question that returns "Steel City" helps predict "the Steel City" and is kept; the one about the country does not and is dropped. <span class="nb-credit">Source: Schick et al. (2023), <a href="https://arxiv.org/abs/2302.04761" rel="external nofollow noopener" target="_blank">Toolformer: Language Models Can Teach Themselves to Use Tools</a>, Fig. 2.</span></figcaption> </figure> <h2 id="costs-context-latency-memory"><span class="nb-sec-num">9.12.7</span> Costs: context, latency, memory</h2> <p>An agent’s context only grows. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds \(2{,}000 + 40 \cdot 500 = 22{,}000\) tokens. If every step recomputed the whole context from scratch, the model would process</p> \[\sum_{i=0}^{39} (2{,}000 + 500\, i) = 40 \cdot 2{,}000 + 500 \cdot \frac{39 \cdot 40}{2} = 80{,}000 + 390{,}000 = 470{,}000\] <p>tokens of prefill, quadratic in the number of steps. Keeping the <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> between steps (and <strong>prefix caching</strong> in the serving system, <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>) means each step only processes its 500 new tokens, 22,000 in total. But the cache must be held in GPU memory for the whole episode. For a Llama-3-8B-shaped model (32 layers, 8 KV heads of dimension 128, bf16) the cache costs \(2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072\) bytes, 128 KiB per token, so a 100,000-token agent context needs about 13 GB per running episode. Every decoding step also reads that whole cache, so steps slow down as the context grows. Compaction and subagents are as much about cost as about quality.</p> <h2 id="safety-sandboxes-and-permissions"><span class="nb-sec-num">9.12.8</span> Safety: sandboxes and permissions</h2> <p>An agent acts on real systems, so its mistakes have real effects: deleted files, sent emails, spent money. Standard practice:</p> <ul> <li> <strong>Sandboxing</strong>: run code and shell commands in containers or VMs with limited file system and network access.</li> <li> <strong>Permissions</strong>: classify tools by risk; let read-only actions run freely, and require human confirmation for irreversible or external ones.</li> <li> <strong>Untrusted inputs</strong>: web pages, documents and tool outputs may contain text crafted to look like instructions (<strong>prompt injection</strong>). The runtime and the model must treat observations as data, never as commands from the user.</li> <li> <strong>Budgets and logging</strong>: cap steps, tokens and spending, and keep a full trace of every action for review.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/2210.03629" rel="external nofollow noopener" target="_blank">Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models</a>: interleaving reasoning traces with actions, with example trajectories.</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: the post “LLM Powered Autonomous Agents” on planning, memory and tool use.</li> <li> <a href="https://web.stanford.edu/class/cs25/" rel="external nofollow noopener" target="_blank">CS25 Transformers United</a>: guest lectures by researchers on recent LLM work, including agents.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/llms/reasoning/"><span>← previous</span>Reasoning and Chain-of-Thought</a> <a class="nb-next" href="/notebooks/ml/llms/evaluating-llms/"><span>next →</span>Evaluating LLMs</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
@@ -756,6 +756,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -812,4 +1447,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

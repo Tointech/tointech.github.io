@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>KV Cache · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="KV Cache · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/scaling/kv-cache/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="KV Cache · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>KV Cache · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="KV Cache · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/scaling/kv-cache/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="KV Cache · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/scaling/kv-cache/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/scaling">Training and serving at scale</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.3.8</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">KV Cache</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/scaling/kv-cache/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/scaling/kv-cache/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.1</span><a href="#what-generation-recomputes">What generation recomputes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.2</span><a href="#the-cache">The cache</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.3</span><a href="#how-big-it-is">How big it is</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.4</span><a href="#prefill-and-decode">Prefill and decode</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.8.4.1</span><a href="#batching-helps-the-weights-not-the-cache">Batching helps the weights, not the cache</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.5</span><a href="#how-many-users-fit-a-7b-model-on-one-a100">How many users fit: a 7B model on one A100</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.6</span><a href="#making-the-cache-smaller">Making the cache smaller</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.8.6.1</span><a href="#paged-memory">Paged memory</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> When a language model generates text one token at a time, the keys and values of all earlier tokens never change, so recomputing them at every step would be pure waste. Caching them makes each decoding step cheap in FLOPs, but the cache becomes the main consumer of GPU memory and bandwidth in LLM serving. Its size decides how many users one GPU can serve, which is why grouped-query attention, fp8 caches and paged memory exist.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Next-Token Prediction</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a> · <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="what-generation-recomputes"><span class="nb-sec-num">3.8.1</span> What generation recomputes</h2> <p>A decoder-only <a class="wikilink" href="/notebooks/ml/llms/language-models/">language model</a> generates by <a class="wikilink" href="/notebooks/ml/llms/language-models/">next-token prediction</a>: run the model on the prefix \(x_1, \dots, x_t\), sample \(x_{t+1}\) from the last position’s distribution (<a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a>), append it, repeat. Done literally, step \(t\) runs a full forward pass over all \(t\) tokens. With \(N\) parameters that costs about \(2N t\) FLOPs, so generating \(T\) tokens costs about \(2N \sum_t t \approx N T^2\): quadratic in the length, and almost all of it is repeated work.</p> <p>Why repeated? Look at what one layer computes for token \(i\). Its query, key and value are linear maps of that token’s hidden state, \(q_i = h_i W_Q\), \(k_i = h_i W_K\), \(v_i = h_i W_V\). With a causal mask, \(h_i\) in every layer depends only on tokens \(1, \dots, i\) (the mask hides everything later), so by induction over layers:</p> <ul> <li>in layer 1, \(h_i\) is the embedding of \(x_i\) plus its position: it depends on token \(i\) only;</li> <li>if every hidden state \(h_j\) with \(j \le i\) in layer \(\ell\) depends only on tokens \(\le j\), then layer \(\ell\)’s attention output at position \(i\) mixes only \(v_1, \dots, v_i\), so \(h_i\) in layer \(\ell + 1\) again depends only on tokens \(\le i\).</li> </ul> <p>Appending token \(t+1\) therefore changes <strong>nothing</strong> about positions \(1, \dots, t\) in any layer. Their keys and values are the same numbers at every later step. The only new work at step \(t+1\) is the new token’s own path through the network: its projections, its MLPs, and its attention over the earlier tokens.</p> <h2 id="the-cache"><span class="nb-sec-num">3.8.2</span> The cache</h2> <p>So store them. For every layer, keep a growing matrix of keys and one of values. At each decoding step:</p> <ol> <li>run the new token through each layer, computing its \(q\), \(k\), \(v\);</li> <li> <strong>append</strong> \(k\) and \(v\) to that layer’s cache;</li> <li>attend: scores \(q \cdot k_j / \sqrt{d_{\text{head}}}\) against all \(t\) cached keys, softmax, weighted sum of the \(t\) cached values.</li> </ol> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="One decoding step: the new token query attends to all cached keys and values; one new key and value column is appended per layer"> <text class="t" x="10" y="60">K cache</text> <rect class="f1" fill-opacity="0.35" x="90" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="124" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="158" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="192" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="226" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="260" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="294" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="328" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="362" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="396" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="430" y="40" width="31" height="28"></rect> <rect class="f2" fill-opacity="0.8" x="464" y="40" width="31" height="28"></rect> <text class="t" x="10" y="170">V cache</text> <rect class="f3" fill-opacity="0.35" x="90" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="124" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="158" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="192" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="226" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="260" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="294" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="328" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="362" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="396" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="430" y="150" width="31" height="28"></rect> <rect class="f2" fill-opacity="0.8" x="464" y="150" width="31" height="28"></rect> <text class="ts tc" x="105" y="30">The</text> <text class="ts tc" x="139" y="30">cat</text> <text class="ts tc" x="173" y="30">sat</text> <text class="ts tc" x="207" y="30">on</text> <text class="ts tc" x="241" y="30">the</text> <text class="ts tc" x="275" y="30">mat</text> <text class="ts tc" x="309" y="30">and</text> <text class="ts tc" x="343" y="30">then</text> <text class="ts tc" x="377" y="30">it</text> <text class="ts tc" x="411" y="30">fell</text> <text class="ts tc" x="445" y="30">a</text> <text class="ts tc" x="479" y="30">new</text> <rect class="f2" fill-opacity="0.8" x="528" y="100" width="60" height="28"></rect><text class="t tc" x="558" y="119">q (new)</text> <line class="c2 thin" x1="528" y1="108" x2="105" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="139" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="173" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="207" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="241" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="275" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="309" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="343" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="377" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="411" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="445" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="479" y2="69"></line> <text class="ts" x="90" y="198">blue: the new query scores every cached key; green: the softmax weights mix every cached value</text> <line class="c3 thin dash" x1="528" y1="122" x2="105" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="139" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="173" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="207" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="241" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="275" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="309" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="343" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="377" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="411" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="445" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="479" y2="150"></line> <text class="ts" x="90" y="216">orange: the key and value of the new token, computed once and appended</text> <text class="ts" x="90" y="234">the same strips exist in every layer (and for every KV head)</text> </svg> <figcaption>Figure 1. One decoding step in one layer. The new token computes its key and value once and appends them (orange); its query scores all cached keys, and the softmax weights mix all cached values. The other tokens' keys and values are reused, never recomputed.</figcaption> </figure> <p>The cost of a step is now about \(2N\) FLOPs for the weights, plus attention over the cache, which grows linearly in \(t\) (\(4 \, t \, d\) per layer, <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/#attention-flops">Attention FLOPs</a>), instead of \(2Nt\). For a prompt of 1,000 tokens followed by 1,000 generated ones, the weight FLOPs of the generation phase drop from \(2N \sum_{t=1001}^{2000} t \approx 2N \cdot 1.5 \times 10^6\) to \(2N \cdot 1000\): 1,500× less. Nobody generates without a cache.</p> <h2 id="how-big-it-is"><span class="nb-sec-num">3.8.3</span> How big it is</h2> <p>Per token, each layer stores one key and one value vector for each of its \(n_{\text{kv}}\) key/value heads, each of size \(d_{\text{head}}\). With \(L\) layers and \(b\) bytes per number:</p> \[\text{cache bytes per token} = 2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b .\] <p>The 2 counts keys and values. Total cache memory multiplies this by the context length and the number of sequences in the batch.</p> <p><strong>A 7B-class model</strong> with \(L = 32\), 32 KV heads of size 128, in bf16 (\(b = 2\)):</p> \[2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token}.\] <p>A 4096-token context needs \(4096 \times 0.5\) MiB \(= 2\) GiB, and a batch of 16 such sequences 32 GiB: more than twice the 14 GB of weights.</p> <p><strong>Llama 2 70B</strong> uses <a class="wikilink" href="/notebooks/ml/architectures/attention/#sharing-keys-and-values-mqa-and-gqa">grouped-query attention</a> with 8 KV heads over its 80 layers:</p> \[2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KB per token},\] <p>1.25 GiB for 4096 tokens, less per token than the 7B model with full multi-head attention, despite being ten times larger.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div> <figcaption>Try it: a 7B-class model (32 layers, 32 KV heads of size 128, bf16) needs 2 GiB of cache per 4096-token request. Raise the batch until the cache fills what is left of the GPU after the 14 GB of weights, then set KV heads to 8 and see the batch you can serve grow 4×.</figcaption> </figure> <h2 id="prefill-and-decode"><span class="nb-sec-num">3.8.4</span> Prefill and decode</h2> <p>Serving a request has two phases with opposite performance profiles.</p> <p><strong>Prefill</strong> processes the whole prompt of \(P\) tokens in one forward pass, in parallel, and writes all their keys and values into the cache. Every weight matrix multiplies a \(P \times d\) block of activations, so each weight byte read from HBM is used about \(P\) times. The arithmetic intensity is about \(P\) FLOPs per byte (<a class="wikilink" href="/notebooks/systems/hardware/roofline-model/#only-as-intense-as-the-smallest-dimension">Roofline Model</a>), above the A100’s ridge of about 156 for any prompt of a few hundred tokens: prefill is <strong>compute-bound</strong>, and <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> handles its attention.</p> <p><strong>Decode</strong> produces one token per sequence per step. Each step must read every weight and, for each sequence, its whole cache, to do a few FLOPs per byte. It is <strong>memory-bound</strong>, and its speed is set by bytes divided by HBM bandwidth (<a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/#how-fast-can-a-7b-model-talk">How fast can a 7B model talk?</a>).</p> <h3 id="batching-helps-the-weights-not-the-cache"><span class="nb-sec-num">3.8.4.1</span> Batching helps the weights, not the cache</h3> <p>Serving \(B\) sequences together makes each decode step a \(B \times d\) by \(d \times d\) matmul: the weights are read once and used \(B\) times, so their cost per token falls as \(1/B\). That is why servers batch (<a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>).</p> <p>The attention part does not get this benefit. Each sequence attends to <em>its own</em> cache, so a bigger batch reads proportionally more cache bytes. Count the attention FLOPs and bytes for one sequence with \(t\) cached tokens, \(h\) query heads and \(n_{\text{kv}}\) KV heads per layer:</p> \[\text{FLOPs} = 2 \cdot 2 \cdot h \, d_{\text{head}} \, t \ \ (\text{scores and weighted sum}), \qquad \text{bytes} = 2 \cdot n_{\text{kv}} \, d_{\text{head}} \, t \cdot 2 \ \ (\text{read } K \text{ and } V \text{ in bf16}),\] \[\text{intensity} = \frac{4 h \, d_{\text{head}} \, t}{4 n_{\text{kv}} \, d_{\text{head}} \, t} = \frac{h}{n_{\text{kv}}} \text{ FLOPs per byte}.\] <p>With multi-head attention (\(h = n_{\text{kv}}\)) that is 1 FLOP per byte, whatever the batch or the context. Grouped-query attention raises it to the group size (\(h / n_{\text{kv}} = 8\) for Llama 2 70B), which is still far below the ridge. Decode attention is memory-bound by construction, and at long contexts and large batches <strong>the cache, not the weights, dominates the bytes of every step</strong>.</p> <h2 id="how-many-users-fit-a-7b-model-on-one-a100"><span class="nb-sec-num">3.8.5</span> How many users fit: a 7B model on one A100</h2> <p>Serve a 7B model in bf16 on an A100 80GB with 4096-token requests. The weights take 14 GB, leaving about 66 GB for the cache (ignoring activations and framework overhead, which take a few GB in practice).</p> <p><strong>Full multi-head attention</strong> (32 KV heads): 2 GiB \(\approx 2.15\) GB per request, so</p> \[\left\lfloor \frac{66}{2.15} \right\rfloor = 30 \text{ requests}.\] <p>A decode step then reads \(14 + 30 \cdot 2.15 \approx 78\) GB, about 39 ms at 2.0 TB/s, for 30 tokens: about 770 tokens/s. Five sixths of the bytes are cache.</p> <p><strong>Grouped-query attention with 8 KV heads</strong> (as in Mistral 7B and Llama 3 8B, which have 32 layers, 32 query heads and 8 KV heads of size 128): 0.5 GiB \(\approx 0.54\) GB per request, so 122 requests fit. The step reads about \(14 + 122 \cdot 0.54 \approx 80\) GB, again about 40 ms, but now for 122 tokens: about 3,100 tokens/s, 4× the throughput from the same memory and bandwidth.</p> <p>The point generalizes. Per-token throughput in decode is roughly (HBM bandwidth) / (bytes per token), and at scale the bytes per token are mostly cache. Every byte removed from the cache is both memory for more users and time saved on every step.</p> <h2 id="making-the-cache-smaller"><span class="nb-sec-num">3.8.6</span> Making the cache smaller</h2> <p>Each factor of the size formula has been attacked.</p> <ul> <li> <strong>Fewer KV heads (\(n_{\text{kv}}\)).</strong> Multi-query attention keeps one KV head, grouped-query attention a few (<a class="wikilink" href="/notebooks/ml/architectures/attention/#sharing-keys-and-values-mqa-and-gqa">MQA and GQA</a>). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek’s models) goes further and caches one compressed latent vector per token from which keys and values are reconstructed.</li> <li> <strong>Fewer bytes (\(b\)).</strong> <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantizing</a> the cache to int8 or fp8 halves it, int4 quarters it. Keys tend to have outlier channels, so per-channel or per-group scales matter here as they do for weights.</li> <li> <strong>Fewer tokens (\(t\)).</strong> Sliding-window attention lets each token attend only to the last \(W\) tokens, so the cache stops growing at \(W\) per layer; some models alternate window layers with full-attention layers. Eviction schemes drop tokens judged unimportant, at some risk to quality.</li> <li> <strong>Fewer layers holding their own cache.</strong> Some architectures share one layer’s keys and values across neighbouring layers.</li> </ul> <p>Figure 2 shows the first of these: how many key and value heads the queries share.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kv-cache-gqa.png" alt="Three panels of coloured bars for values (orange), keys (red) and queries (blue). Multi-head: eight value heads, eight key heads and eight query heads, each query linked to its own key. Grouped-query: four value and four key heads, each linked to a pair of the eight query heads. Multi-query: one value and one key head, linked to all eight query heads." width="640" loading="lazy"> <figcaption>Figure 2. Multi-head, grouped-query and multi-query attention with eight query heads. Only keys and values (red and orange) are cached, so the cache shrinks with the number of KV heads: by 2× for the four groups drawn here, and by 8× for multi-query attention, while every query head is kept. <span class="nb-credit">Source: Ainslie et al. (2023), <a href="https://arxiv.org/abs/2305.13245" rel="external nofollow noopener" target="_blank">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h3 id="paged-memory"><span class="nb-sec-num">3.8.6.1</span> Paged memory</h3> <p>A cache that grows one token at a time is awkward to allocate. A naive server reserves a contiguous buffer for the maximum length of each request up front. Most requests end far earlier, so much of the reserved memory is never used, and the gaps between buffers of different sizes fragment the rest. Figure 3 shows the three kinds of waste.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="A row of memory slots holding the KV cache of two requests. Request A: seven slots for its prompt tokens, one slot for the token being generated, two reserved slots for future tokens, then 2038 slots that will never be used. Then two empty slots between the buffers, labelled external fragmentation. Request B: three prompt slots, one current slot, one reserved slot, then 507 slots never used." width="680" loading="lazy"> <figcaption>Figure 3. KV cache memory under contiguous pre-allocation, for two requests (one word per slot). Each buffer is sized for the maximum length, so beyond the slots in use it holds <em>reserved</em> slots that will be filled later, and a long tail that the request ends before reaching (<em>internal fragmentation</em>: 2038 slots for request A, 507 for B). The gap between the two buffers is too small for another request (<em>external fragmentation</em>). Paging removes the tail and the gaps. <span class="nb-credit">Source: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180" rel="external nofollow noopener" target="_blank">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption> </figure> <p>vLLM’s <strong>PagedAttention</strong> borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens by default), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be <strong>shared</strong>: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. <strong>Prefix caching</strong> keeps such blocks around between requests so a repeated prompt skips its prefill.</p> <p>When even paged GPU memory runs out, servers either preempt a request (drop its cache and recompute it later, or swap its blocks to host memory) or refuse new work. That scheduling is the subject of <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://kipp.ly/transformer-inference-arithmetic/" rel="external nofollow noopener" target="_blank">kipply, Transformer Inference Arithmetic</a>: KV cache size, prefill vs decode, and when decoding is memory- or compute-bound.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: partitioning and multi-query attention for large-scale serving, with latency/throughput trade-offs.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the chapters on Transformer inference and serving.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: the lectures on inference: prefill, decode and the KV cache.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></li> <li><a href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a></li> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/scaling/flashattention/"><span>← previous</span>FlashAttention</a> <a class="nb-next" href="/notebooks/systems/scaling/inference-serving/"><span>next →</span>Inference Serving</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/scaling/kv-cache/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/scaling/kv-cache/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/systems/scaling/kv-cache/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/scaling">Training and serving at scale</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.3.8</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">KV Cache</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/scaling/kv-cache/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/scaling/kv-cache/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.1</span><a href="#what-generation-recomputes">What generation recomputes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.2</span><a href="#the-cache">The cache</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.3</span><a href="#how-big-it-is">How big it is</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.4</span><a href="#prefill-and-decode">Prefill and decode</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.8.4.1</span><a href="#batching-helps-the-weights-not-the-cache">Batching helps the weights, not the cache</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.5</span><a href="#how-many-users-fit-a-7b-model-on-one-a100">How many users fit: a 7B model on one A100</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.8.6</span><a href="#making-the-cache-smaller">Making the cache smaller</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.8.6.1</span><a href="#paged-memory">Paged memory</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> When a language model generates text one token at a time, the keys and values of all earlier tokens never change, so recomputing them at every step would be pure waste. Caching them makes each decoding step cheap in FLOPs, but the cache becomes the main consumer of GPU memory and bandwidth in LLM serving. Its size decides how many users one GPU can serve, which is why grouped-query attention, fp8 caches and paged memory exist.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Next-Token Prediction</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a> · <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="what-generation-recomputes"><span class="nb-sec-num">3.8.1</span> What generation recomputes</h2> <p>A decoder-only <a class="wikilink" href="/notebooks/ml/llms/language-models/">language model</a> generates by <a class="wikilink" href="/notebooks/ml/llms/language-models/">next-token prediction</a>: run the model on the prefix \(x_1, \dots, x_t\), sample \(x_{t+1}\) from the last position’s distribution (<a class="wikilink" href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a>), append it, repeat. Done literally, step \(t\) runs a full forward pass over all \(t\) tokens. With \(N\) parameters that costs about \(2N t\) FLOPs, so generating \(T\) tokens costs about \(2N \sum_t t \approx N T^2\): quadratic in the length, and almost all of it is repeated work.</p> <p>Why repeated? Look at what one layer computes for token \(i\). Its query, key and value are linear maps of that token’s hidden state, \(q_i = h_i W_Q\), \(k_i = h_i W_K\), \(v_i = h_i W_V\). With a causal mask, \(h_i\) in every layer depends only on tokens \(1, \dots, i\) (the mask hides everything later), so by induction over layers:</p> <ul> <li>in layer 1, \(h_i\) is the embedding of \(x_i\) plus its position: it depends on token \(i\) only;</li> <li>if every hidden state \(h_j\) with \(j \le i\) in layer \(\ell\) depends only on tokens \(\le j\), then layer \(\ell\)’s attention output at position \(i\) mixes only \(v_1, \dots, v_i\), so \(h_i\) in layer \(\ell + 1\) again depends only on tokens \(\le i\).</li> </ul> <p>Appending token \(t+1\) therefore changes <strong>nothing</strong> about positions \(1, \dots, t\) in any layer. Their keys and values are the same numbers at every later step. The only new work at step \(t+1\) is the new token’s own path through the network: its projections, its MLPs, and its attention over the earlier tokens.</p> <h2 id="the-cache"><span class="nb-sec-num">3.8.2</span> The cache</h2> <p>So store them. For every layer, keep a growing matrix of keys and one of values. At each decoding step:</p> <ol> <li>run the new token through each layer, computing its \(q\), \(k\), \(v\);</li> <li> <strong>append</strong> \(k\) and \(v\) to that layer’s cache;</li> <li>attend: scores \(q \cdot k_j / \sqrt{d_{\text{head}}}\) against all \(t\) cached keys, softmax, weighted sum of the \(t\) cached values.</li> </ol> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="One decoding step: the new token query attends to all cached keys and values; one new key and value column is appended per layer"> <text class="t" x="10" y="60">K cache</text> <rect class="f1" fill-opacity="0.35" x="90" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="124" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="158" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="192" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="226" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="260" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="294" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="328" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="362" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="396" y="40" width="31" height="28"></rect> <rect class="f1" fill-opacity="0.35" x="430" y="40" width="31" height="28"></rect> <rect class="f2" fill-opacity="0.8" x="464" y="40" width="31" height="28"></rect> <text class="t" x="10" y="170">V cache</text> <rect class="f3" fill-opacity="0.35" x="90" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="124" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="158" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="192" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="226" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="260" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="294" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="328" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="362" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="396" y="150" width="31" height="28"></rect> <rect class="f3" fill-opacity="0.35" x="430" y="150" width="31" height="28"></rect> <rect class="f2" fill-opacity="0.8" x="464" y="150" width="31" height="28"></rect> <text class="ts tc" x="105" y="30">The</text> <text class="ts tc" x="139" y="30">cat</text> <text class="ts tc" x="173" y="30">sat</text> <text class="ts tc" x="207" y="30">on</text> <text class="ts tc" x="241" y="30">the</text> <text class="ts tc" x="275" y="30">mat</text> <text class="ts tc" x="309" y="30">and</text> <text class="ts tc" x="343" y="30">then</text> <text class="ts tc" x="377" y="30">it</text> <text class="ts tc" x="411" y="30">fell</text> <text class="ts tc" x="445" y="30">a</text> <text class="ts tc" x="479" y="30">new</text> <rect class="f2" fill-opacity="0.8" x="528" y="100" width="60" height="28"></rect><text class="t tc" x="558" y="119">q (new)</text> <line class="c2 thin" x1="528" y1="108" x2="105" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="139" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="173" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="207" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="241" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="275" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="309" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="343" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="377" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="411" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="445" y2="69"></line> <line class="c2 thin" x1="528" y1="108" x2="479" y2="69"></line> <text class="ts" x="90" y="198">blue: the new query scores every cached key; green: the softmax weights mix every cached value</text> <line class="c3 thin dash" x1="528" y1="122" x2="105" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="139" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="173" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="207" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="241" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="275" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="309" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="343" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="377" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="411" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="445" y2="150"></line> <line class="c3 thin dash" x1="528" y1="122" x2="479" y2="150"></line> <text class="ts" x="90" y="216">orange: the key and value of the new token, computed once and appended</text> <text class="ts" x="90" y="234">the same strips exist in every layer (and for every KV head)</text> </svg> <figcaption>Figure 1. One decoding step in one layer. The new token computes its key and value once and appends them (orange); its query scores all cached keys, and the softmax weights mix all cached values. The other tokens' keys and values are reused, never recomputed.</figcaption> </figure> <p>The cost of a step is now about \(2N\) FLOPs for the weights, plus attention over the cache, which grows linearly in \(t\) (\(4 \, t \, d\) per layer, <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/#attention-flops">Attention FLOPs</a>), instead of \(2Nt\). For a prompt of 1,000 tokens followed by 1,000 generated ones, the weight FLOPs of the generation phase drop from \(2N \sum_{t=1001}^{2000} t \approx 2N \cdot 1.5 \times 10^6\) to \(2N \cdot 1000\): 1,500× less. Nobody generates without a cache.</p> <h2 id="how-big-it-is"><span class="nb-sec-num">3.8.3</span> How big it is</h2> <p>Per token, each layer stores one key and one value vector for each of its \(n_{\text{kv}}\) key/value heads, each of size \(d_{\text{head}}\). With \(L\) layers and \(b\) bytes per number:</p> \[\text{cache bytes per token} = 2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b .\] <p>The 2 counts keys and values. Total cache memory multiplies this by the context length and the number of sequences in the batch.</p> <p><strong>A 7B-class model</strong> with \(L = 32\), 32 KV heads of size 128, in bf16 (\(b = 2\)):</p> \[2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token}.\] <p>A 4096-token context needs \(4096 \times 0.5\) MiB \(= 2\) GiB, and a batch of 16 such sequences 32 GiB: more than twice the 14 GB of weights.</p> <p><strong>Llama 2 70B</strong> uses <a class="wikilink" href="/notebooks/ml/architectures/attention/#sharing-keys-and-values-mqa-and-gqa">grouped-query attention</a> with 8 KV heads over its 80 layers:</p> \[2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KB per token},\] <p>1.25 GiB for 4096 tokens, less per token than the 7B model with full multi-head attention, despite being ten times larger.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div> <figcaption>Try it: a 7B-class model (32 layers, 32 KV heads of size 128, bf16) needs 2 GiB of cache per 4096-token request. Raise the batch until the cache fills what is left of the GPU after the 14 GB of weights, then set KV heads to 8 and see the batch you can serve grow 4×.</figcaption> </figure> <h2 id="prefill-and-decode"><span class="nb-sec-num">3.8.4</span> Prefill and decode</h2> <p>Serving a request has two phases with opposite performance profiles.</p> <p><strong>Prefill</strong> processes the whole prompt of \(P\) tokens in one forward pass, in parallel, and writes all their keys and values into the cache. Every weight matrix multiplies a \(P \times d\) block of activations, so each weight byte read from HBM is used about \(P\) times. The arithmetic intensity is about \(P\) FLOPs per byte (<a class="wikilink" href="/notebooks/systems/hardware/roofline-model/#only-as-intense-as-the-smallest-dimension">Roofline Model</a>), above the A100’s ridge of about 156 for any prompt of a few hundred tokens: prefill is <strong>compute-bound</strong>, and <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> handles its attention.</p> <p><strong>Decode</strong> produces one token per sequence per step. Each step must read every weight and, for each sequence, its whole cache, to do a few FLOPs per byte. It is <strong>memory-bound</strong>, and its speed is set by bytes divided by HBM bandwidth (<a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/#how-fast-can-a-7b-model-talk">How fast can a 7B model talk?</a>).</p> <h3 id="batching-helps-the-weights-not-the-cache"><span class="nb-sec-num">3.8.4.1</span> Batching helps the weights, not the cache</h3> <p>Serving \(B\) sequences together makes each decode step a \(B \times d\) by \(d \times d\) matmul: the weights are read once and used \(B\) times, so their cost per token falls as \(1/B\). That is why servers batch (<a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>).</p> <p>The attention part does not get this benefit. Each sequence attends to <em>its own</em> cache, so a bigger batch reads proportionally more cache bytes. Count the attention FLOPs and bytes for one sequence with \(t\) cached tokens, \(h\) query heads and \(n_{\text{kv}}\) KV heads per layer:</p> \[\text{FLOPs} = 2 \cdot 2 \cdot h \, d_{\text{head}} \, t \ \ (\text{scores and weighted sum}), \qquad \text{bytes} = 2 \cdot n_{\text{kv}} \, d_{\text{head}} \, t \cdot 2 \ \ (\text{read } K \text{ and } V \text{ in bf16}),\] \[\text{intensity} = \frac{4 h \, d_{\text{head}} \, t}{4 n_{\text{kv}} \, d_{\text{head}} \, t} = \frac{h}{n_{\text{kv}}} \text{ FLOPs per byte}.\] <p>With multi-head attention (\(h = n_{\text{kv}}\)) that is 1 FLOP per byte, whatever the batch or the context. Grouped-query attention raises it to the group size (\(h / n_{\text{kv}} = 8\) for Llama 2 70B), which is still far below the ridge. Decode attention is memory-bound by construction, and at long contexts and large batches <strong>the cache, not the weights, dominates the bytes of every step</strong>.</p> <h2 id="how-many-users-fit-a-7b-model-on-one-a100"><span class="nb-sec-num">3.8.5</span> How many users fit: a 7B model on one A100</h2> <p>Serve a 7B model in bf16 on an A100 80GB with 4096-token requests. The weights take 14 GB, leaving about 66 GB for the cache (ignoring activations and framework overhead, which take a few GB in practice).</p> <p><strong>Full multi-head attention</strong> (32 KV heads): 2 GiB \(\approx 2.15\) GB per request, so</p> \[\left\lfloor \frac{66}{2.15} \right\rfloor = 30 \text{ requests}.\] <p>A decode step then reads \(14 + 30 \cdot 2.15 \approx 78\) GB, about 39 ms at 2.0 TB/s, for 30 tokens: about 770 tokens/s. Five sixths of the bytes are cache.</p> <p><strong>Grouped-query attention with 8 KV heads</strong> (as in Mistral 7B and Llama 3 8B, which have 32 layers, 32 query heads and 8 KV heads of size 128): 0.5 GiB \(\approx 0.54\) GB per request, so 122 requests fit. The step reads about \(14 + 122 \cdot 0.54 \approx 80\) GB, again about 40 ms, but now for 122 tokens: about 3,100 tokens/s, 4× the throughput from the same memory and bandwidth.</p> <p>The point generalizes. Per-token throughput in decode is roughly (HBM bandwidth) / (bytes per token), and at scale the bytes per token are mostly cache. Every byte removed from the cache is both memory for more users and time saved on every step.</p> <h2 id="making-the-cache-smaller"><span class="nb-sec-num">3.8.6</span> Making the cache smaller</h2> <p>Each factor of the size formula has been attacked.</p> <ul> <li> <strong>Fewer KV heads (\(n_{\text{kv}}\)).</strong> Multi-query attention keeps one KV head, grouped-query attention a few (<a class="wikilink" href="/notebooks/ml/architectures/attention/#sharing-keys-and-values-mqa-and-gqa">MQA and GQA</a>). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek’s models) goes further and caches one compressed latent vector per token from which keys and values are reconstructed.</li> <li> <strong>Fewer bytes (\(b\)).</strong> <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantizing</a> the cache to int8 or fp8 halves it, int4 quarters it. Keys tend to have outlier channels, so per-channel or per-group scales matter here as they do for weights.</li> <li> <strong>Fewer tokens (\(t\)).</strong> Sliding-window attention lets each token attend only to the last \(W\) tokens, so the cache stops growing at \(W\) per layer; some models alternate window layers with full-attention layers. Eviction schemes drop tokens judged unimportant, at some risk to quality.</li> <li> <strong>Fewer layers holding their own cache.</strong> Some architectures share one layer’s keys and values across neighbouring layers.</li> </ul> <p>Figure 2 shows the first of these: how many key and value heads the queries share.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kv-cache-gqa.png" alt="Three panels of coloured bars for values (orange), keys (red) and queries (blue). Multi-head: eight value heads, eight key heads and eight query heads, each query linked to its own key. Grouped-query: four value and four key heads, each linked to a pair of the eight query heads. Multi-query: one value and one key head, linked to all eight query heads." width="640" loading="lazy"> <figcaption>Figure 2. Multi-head, grouped-query and multi-query attention with eight query heads. Only keys and values (red and orange) are cached, so the cache shrinks with the number of KV heads: by 2× for the four groups drawn here, and by 8× for multi-query attention, while every query head is kept. <span class="nb-credit">Source: Ainslie et al. (2023), <a href="https://arxiv.org/abs/2305.13245" rel="external nofollow noopener" target="_blank">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h3 id="paged-memory"><span class="nb-sec-num">3.8.6.1</span> Paged memory</h3> <p>A cache that grows one token at a time is awkward to allocate. A naive server reserves a contiguous buffer for the maximum length of each request up front. Most requests end far earlier, so much of the reserved memory is never used, and the gaps between buffers of different sizes fragment the rest. Figure 3 shows the three kinds of waste.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="A row of memory slots holding the KV cache of two requests. Request A: seven slots for its prompt tokens, one slot for the token being generated, two reserved slots for future tokens, then 2038 slots that will never be used. Then two empty slots between the buffers, labelled external fragmentation. Request B: three prompt slots, one current slot, one reserved slot, then 507 slots never used." width="680" loading="lazy"> <figcaption>Figure 3. KV cache memory under contiguous pre-allocation, for two requests (one word per slot). Each buffer is sized for the maximum length, so beyond the slots in use it holds <em>reserved</em> slots that will be filled later, and a long tail that the request ends before reaching (<em>internal fragmentation</em>: 2038 slots for request A, 507 for B). The gap between the two buffers is too small for another request (<em>external fragmentation</em>). Paging removes the tail and the gaps. <span class="nb-credit">Source: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180" rel="external nofollow noopener" target="_blank">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption> </figure> <p>vLLM’s <strong>PagedAttention</strong> borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens by default), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be <strong>shared</strong>: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. <strong>Prefix caching</strong> keeps such blocks around between requests so a repeated prompt skips its prefill.</p> <p>When even paged GPU memory runs out, servers either preempt a request (drop its cache and recompute it later, or swap its blocks to host memory) or refuse new work. That scheduling is the subject of <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a>.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://kipp.ly/transformer-inference-arithmetic/" rel="external nofollow noopener" target="_blank">kipply, Transformer Inference Arithmetic</a>: KV cache size, prefill vs decode, and when decoding is memory- or compute-bound.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: partitioning and multi-query attention for large-scale serving, with latency/throughput trade-offs.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the chapters on Transformer inference and serving.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: the lectures on inference: prefill, decode and the KV cache.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></li> <li><a href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a></li> <li><a href="/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/scaling/flashattention/"><span>← previous</span>FlashAttention</a> <a class="nb-next" href="/notebooks/systems/scaling/inference-serving/"><span>next →</span>Inference Serving</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

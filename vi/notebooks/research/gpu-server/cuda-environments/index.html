@@ -1,0 +1,1512 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>CUDA, driver và môi trường Python · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="CUDA, driver và môi trường Python · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/cuda-environments/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="CUDA, driver và môi trường Python · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/gpu-server/cuda-environments/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "CUDA, driver và môi trường Python",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/gpu-server/cuda-environments/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/cuda-environments/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/cuda-environments/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/cuda-environments/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/gpu-server">Làm việc trên server GPU</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.4.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">CUDA, driver và môi trường Python</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/cuda-environments/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/cuda-environments/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#environments</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.1</span><a href="#the-stack-who-owns-which-layer">Chồng phần mềm: lớp nào thuộc về ai</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.1.1</span><a href="#three-version-numbers-that-are-not-the-same">Ba con số phiên bản không giống nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.2</span><a href="#the-compatibility-rule">Quy tắc tương thích</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.3</span><a href="#why-one-environment-per-project">Vì sao mỗi dự án một môi trường</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.3.1</span><a href="#venv-built-into-python">venv: có sẵn trong Python</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.3.2</span><a href="#conda-and-mamba">conda và mamba</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.3.3</span><a href="#uv-fast-and-lock-file-based">uv: nhanh và dựa trên lock file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.4</span><a href="#pinning-versions-so-results-can-be-rerun">Ghi cố định phiên bản để chạy lại được kết quả</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.5</span><a href="#containers">Container</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.5.1</span><a href="#docker">Docker</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.5.2</span><a href="#apptainer-singularity-on-clusters">Apptainer (Singularity) trên cluster</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.4.5.3</span><a href="#environment-modules">Environment module</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.6</span><a href="#common-errors-and-what-they-mean">Các lỗi thường gặp và ý nghĩa của chúng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.4.7</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> “Hôm qua còn chạy được”, “trên laptop của tôi thì chạy”, “<code class="language-plaintext highlighter-rouge">torch.cuda.is_available()</code> ra False”: phần lớn những ngày mất trắng trên một server mới là do vấn đề phiên bản, chứ không phải vấn đề ML. Chúng trở nên dễ xử lý khi bạn nhìn CUDA như một chồng các lớp có chủ khác nhau: driver thuộc về máy, còn mọi thứ phía trên thuộc về môi trường của dự án. Với mỗi dự án một môi trường, phiên bản được ghi cố định và dùng container khi cần, một kết quả từ năm ngoái vẫn có thể chạy lại vào năm sau.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> · <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a> · <a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></p> <h2 id="the-stack-who-owns-which-layer"><span class="nb-sec-num">4.4.1</span> Chồng phần mềm: lớp nào thuộc về ai</h2> <p>Khi <code class="language-plaintext highlighter-rouge">model.cuda()</code> chạy, yêu cầu của bạn đi xuống qua nhiều tầng phần mềm trước khi tới GPU. Mỗi tầng có một phiên bản riêng, và mỗi tầng đến từ một nơi khác nhau:</p> <ul> <li> <strong>GPU</strong> có một <em>compute capability</em>, tức số phiên bản của tập lệnh: 7.0 cho V100, 8.0 cho A100, 8.6 cho RTX A5000/A6000 và RTX 3090, 8.9 cho RTX 4090 và L40, 9.0 cho H100. Code GPU đã biên dịch được viết cho những compute capability cụ thể (có tên <code class="language-plaintext highlighter-rouge">sm_80</code>, <code class="language-plaintext highlighter-rouge">sm_86</code>, <code class="language-plaintext highlighter-rouge">sm_90</code>, …).</li> <li> <strong>Kernel driver</strong> (<code class="language-plaintext highlighter-rouge">nvidia.ko</code>) là một module của kernel Linux. Nó nói chuyện với phần cứng, quản lý bộ nhớ GPU và sắp lịch công việc từ các tiến trình (process) khác nhau.</li> <li> <strong>User-mode driver</strong> (<code class="language-plaintext highlighter-rouge">libcuda.so</code>) là library mà các chương trình gọi tới; giao diện của nó là <strong>CUDA driver API</strong>. Nó được cài cùng với kernel driver thành một <em>gói driver</em>, và hai thành phần này phải có phiên bản giống hệt nhau.</li> <li> <strong>CUDA runtime</strong> (<code class="language-plaintext highlighter-rouge">libcudart.so</code>) là một lớp dễ dùng hơn nằm trên driver API, và bên cạnh nó là các <strong>CUDA library</strong>: cuBLAS (nhân ma trận), cuDNN (tích chập, attention và các kernel khác cho mạng nơ-ron), NCCL (truyền thông giữa các GPU, xem <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a>). Đây chính là “CUDA 12.1” hay “CUDA 11.8” mà mọi người hay nhắc tới.</li> <li> <strong>CUDA toolkit</strong> là bộ công cụ cho lập trình viên: runtime và các library, cộng thêm trình biên dịch <code class="language-plaintext highlighter-rouge">nvcc</code> và các file header. Bạn chỉ cần <code class="language-plaintext highlighter-rouge">nvcc</code> khi phải <em>biên dịch</em> code CUDA: một CUDA extension tự viết, hoặc một package như flash-attn được build từ mã nguồn.</li> <li> <strong>PyTorch</strong> được biên dịch với một phiên bản CUDA cụ thể, và các wheel PyTorch bạn cài bằng pip <strong>mang theo bản sao riêng</strong> của runtime, cuBLAS, cuDNN và NCCL dưới dạng các package Python (tên kiểu <code class="language-plaintext highlighter-rouge">nvidia-cublas-cu12</code>).</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 600 324" width="600" role="img" aria-label="Chồng phần mềm CUDA từ phần cứng GPU lên tới code của bạn, kèm ai là người cài từng lớp"> <text class="tb" x="20" y="18">lớp</text> <text class="tb" x="370" y="18">ai cung cấp</text> <rect class="f3" fill-opacity="0.25" x="20" y="30" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="44">Code của bạn</text> <text class="ts" x="28" y="58">train.py, notebook</text> <text class="t" x="370" y="52">bạn</text> <rect class="f3" fill-opacity="0.25" x="20" y="70" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="84">PyTorch</text> <text class="ts" x="28" y="98">torch.__version__, vd. 2.5.1+cu121</text> <text class="t" x="370" y="92">môi trường (venv, conda, uv)</text> <rect class="f3" fill-opacity="0.25" x="20" y="110" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="124">CUDA runtime + library</text> <text class="ts" x="28" y="138">libcudart, cuBLAS, cuDNN, NCCL</text> <text class="t" x="370" y="132">môi trường (wheel/container)</text> <rect class="fm" fill-opacity="0.25" x="20" y="150" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="164">Trình biên dịch CUDA (tùy chọn)</text> <text class="ts" x="28" y="178">nvcc: chỉ để build code CUDA</text> <text class="t" x="370" y="172">hệ thống, module, conda</text> <rect class="f2" fill-opacity="0.25" x="20" y="190" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="204">User-mode driver</text> <text class="ts" x="28" y="218">libcuda.so: CUDA driver API</text> <text class="t" x="370" y="212">quản trị (gói driver)</text> <rect class="f2" fill-opacity="0.25" x="20" y="230" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="244">Kernel driver</text> <text class="ts" x="28" y="258">module kernel nvidia.ko</text> <text class="t" x="370" y="252">quản trị (gói driver)</text> <rect class="f1" fill-opacity="0.25" x="20" y="270" width="330" height="34" rx="4"></rect> <text class="tb" x="28" y="284">Phần cứng GPU</text> <text class="ts" x="28" y="298">compute capability, vd. sm_80 cho A100</text> <text class="t" x="370" y="292">bản thân máy</text> <path class="c2 thick" d="M358,192 L358,262"></path> <path class="c3 thick" d="M358,72 L358,142"></path> </svg> <figcaption>Hình 1. Chồng phần mềm CUDA. Các lớp màu xanh lá nằm trong môi trường dự án của bạn và bạn được tự do thay đổi; các lớp màu cam thuộc về máy và chỉ quản trị viên mới thay đổi được. nvidia-smi báo thông tin của các lớp màu cam; torch.version.cuda báo bản runtime được đóng gói trong các lớp màu xanh.</figcaption> </figure> <p>Hệ quả rút ra là điều hữu ích nhất trong bài này: <strong>để huấn luyện bằng PyTorch, trên máy chỉ cần có driver.</strong> Bạn không cần một CUDA toolkit cài cho toàn hệ thống, và nếu máy có cài sẵn thì PyTorch cũng bỏ qua nó. Mọi thứ màu xanh trong Hình 1 nằm trong môi trường dự án của bạn, và bạn có thể thay đổi chúng mà không cần hỏi ai.</p> <p>Cái giá phải trả là dung lượng: các library đóng gói kèm này rất lớn, và môi trường nào cài PyTorch cũng có một bản sao riêng. Hình 2 cộng lại những gì <code class="language-plaintext highlighter-rouge">pip install torch</code> tải về trên Linux, dựa trên metadata của các package trên PyPI.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Hai panel. a: các thanh ngang thể hiện dung lượng tải về của từng wheel mà pip install torch==2.5.1 lấy về trên Linux x86_64: bản thân torch 906 MB, rồi các library CUDA của nvidia gồm cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 và vài cái nhỏ, cộng thêm triton 210 MB; tổng cộng 3,00 GB, trong đó 1,88 GB là library của nvidia. b: các thanh xếp chồng cho cùng tổng đó ở mỗi bản phát hành từ 2.0 đến 2.15, chia thành wheel torch, các library nvidia và triton, mỗi thanh ghi phiên bản CUDA mà nó đóng gói kèm; tổng tăng từ 2,3 GB ở bản 2.0 (CUDA 11.7) lên khoảng 4,1 GB ở các bản 2.8 đến 2.10 (CUDA 12.8), giảm xuống 2,7 GB với các bản build CUDA 13.0 của 2.11 và đạt 3,0 GB ở bản 2.15 (CUDA 13.2)." loading="lazy"> <figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux x86_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn). (a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các library mà nó phụ thuộc, dưới dạng các package <code>nvidia-*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1. (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và khoảng 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ. <span class="nb-credit">Dữ liệu: metadata trên PyPI của các package torch, nvidia-* và triton (JSON API công khai và các file metadata của wheel), lấy ngày 6 tháng 12 năm 2026. Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption> </figure> <h3 id="three-version-numbers-that-are-not-the-same"><span class="nb-sec-num">4.4.1.1</span> Ba con số phiên bản không giống nhau</h3> <p>Có ba lệnh, lệnh nào cũng in ra một “phiên bản CUDA”, nhưng chúng trả lời những câu hỏi khác nhau:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi              <span class="c"># tiêu đề: "CUDA Version: 12.4" = bản CUDA MỚI NHẤT mà driver này chạy được</span>
+nvcc <span class="nt">--version</span>          <span class="c"># trình biên dịch của toolkit trên PATH, nếu có ("command not found" cũng không sao)</span>
+python <span class="nt">-c</span> <span class="s2">"import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"</span>
+<span class="c"># 2.5.1+cu121 12.1 True   = phiên bản PyTorch, bản CUDA nó được build cùng và mang theo, và nó có tìm thấy GPU không</span>
+</code></pre></div></div> <p>Trên một server hoàn toàn bình thường, ba con số này thường khác nhau, ví dụ driver “12.4”, nvcc “11.8” (một toolkit cũ chưa ai gỡ) và PyTorch “12.1”. Như vậy không sao cả. Điều bắt buộc chỉ là một bất đẳng thức: bản CUDA mà PyTorch của bạn dùng không được mới hơn bản driver hỗ trợ. Ở đây 12.1 ≤ 12.4, nên chạy được. nvcc chỉ quan trọng khi bạn biên dịch thứ gì đó, và khi đó nó nên khớp phiên bản chính (major version) CUDA của PyTorch (12 với 12), vì công cụ build extension của PyTorch không chịu trộn các phiên bản chính khác nhau.</p> <h2 id="the-compatibility-rule"><span class="nb-sec-num">4.4.2</span> Quy tắc tương thích</h2> <p>NVIDIA giữ cho driver <strong>tương thích ngược</strong> (backward compatible): driver mới hơn chạy được chương trình build với bất kỳ bản CUDA cũ hơn nào. Một driver mà nvidia-smi báo 12.4 chạy được PyTorch build cho CUDA 12.1, 11.8 hay 11.3. Chiều ngược lại thì không: PyTorch build cho CUDA 12.4 chạy trên driver chỉ hỗ trợ 12.2 có thể không khởi động được, hoặc lỗi khi một kernel cần tính năng mới hơn.</p> <p>Trong cùng một phiên bản chính, NVIDIA bổ sung <strong>tương thích phiên bản phụ</strong> (minor version compatibility): phần mềm build với bất kỳ CUDA 12.x nào chạy được trên mọi driver từ bản driver 12.x đầu tiên trở lên (bản 525.60.13 trên Linux), chỉ thiếu một số tính năng. Với 11.x, mức sàn là 450.80.02. Đó là lý do các lỗi “driver quá cũ” giờ chủ yếu liên quan tới phiên bản <em>chính</em>: phần mềm CUDA 12 chạy trên driver CUDA 11.</p> <p>Ngoài ra còn có gói <strong>tương thích xuôi</strong> (forward compatibility, <code class="language-plaintext highlighter-rouge">cuda-compat</code>) cho phép một bản CUDA mới hơn chạy trên driver cũ hơn, nhưng nó chỉ dùng được trên GPU trung tâm dữ liệu và phải do quản trị viên hoặc container thiết lập. Trong thực tế:</p> <ul> <li> <strong>Driver là quyết định của quản trị viên</strong>, và trên server dùng chung thì hiếm khi được nâng cấp, vì nâng cấp cần khởi động lại máy và làm dừng job của mọi người.</li> <li> <strong>Bạn chọn bản build PyTorch cho khớp với driver</strong>: biến thể CUDA mới nhất mà không vượt quá phiên bản CUDA nvidia-smi in ra. Nếu nvidia-smi báo 12.2 thì bản build <code class="language-plaintext highlighter-rouge">cu121</code> là đúng, còn bản <code class="language-plaintext highlighter-rouge">cu124</code> thì không.</li> <li> <strong>GPU mới cần bản build mới.</strong> Phần mềm phải chứa code được biên dịch cho compute capability của GPU. Một bản PyTorch cũ build từ trước khi có H100 sẽ không có code <code class="language-plaintext highlighter-rouge">sm_90</code>; các GPU mới nhất (Blackwell) cần wheel build với CUDA 12.8 trở lên.</li> </ul> <p>Bạn có thể hỏi PyTorch xem bản build của nó hỗ trợ những GPU nào và nó đang thấy gì:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">get_device_name</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">get_device_capability</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># vd. NVIDIA A100-SXM4-80GB (8, 0)
+</span><span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">get_arch_list</span><span class="p">())</span>        <span class="c1"># các compute capability được biên dịch sẵn, vd. ['sm_50', ..., 'sm_80', 'sm_86', 'sm_90']
+</span><span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">backends</span><span class="p">.</span><span class="n">cudnn</span><span class="p">.</span><span class="nf">version</span><span class="p">())</span>    <span class="c1"># cuDNN đóng gói kèm bản PyTorch này
+</span><span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="n">nccl</span><span class="p">.</span><span class="nf">version</span><span class="p">())</span>         <span class="c1"># NCCL đóng gói kèm bản PyTorch này
+</span></code></pre></div></div> <p>Khi báo lỗi (cho quản trị viên, hay trong một GitHub issue), hãy dán output của bản báo cáo riêng của PyTorch, nó thu thập tất cả những thông tin trên cộng thêm hệ điều hành, driver và các package pip:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> torch.utils.collect_env
+</code></pre></div></div> <h2 id="why-one-environment-per-project"><span class="nb-sec-num">4.4.3</span> Vì sao mỗi dự án một môi trường</h2> <p>Một <strong>môi trường</strong> (environment) Python là một thư mục có trình thông dịch Python riêng và các package đã cài riêng. Kích hoạt nó sẽ đưa thư mục <code class="language-plaintext highlighter-rouge">bin/</code> của nó lên đầu <code class="language-plaintext highlighter-rouge">PATH</code>, tức danh sách các thư mục mà shell tìm lệnh trong đó (<a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a>), nên từ lúc đó <code class="language-plaintext highlighter-rouge">python</code> và <code class="language-plaintext highlighter-rouge">pip</code> là các bản nằm bên trong môi trường:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>which python      <span class="c"># /usr/bin/python3            trước khi kích hoạt</span>
+<span class="nb">source</span> .venv/bin/activate
+which python      <span class="c"># /home/alice/proj/.venv/bin/python   sau khi kích hoạt</span>
+</code></pre></div></div> <p>Sao không cài mọi thứ vào một chỗ? Vì các dự án đòi hỏi khác nhau. Dự án A cần <code class="language-plaintext highlighter-rouge">transformers</code> 4.40 và PyTorch 2.1 (bản mà bài báo của nó đã dùng); dự án B cần bản mới nhất của cả hai. Nếu chỉ có một môi trường, nâng cấp cho B sẽ âm thầm làm thay đổi các con số mà A cho ra, hoặc làm hỏng A. Mỗi dự án một môi trường (thường là mỗi bài báo một môi trường) giúp tách biệt chúng, và xóa một môi trường thì không ảnh hưởng gì tới thứ khác. Đừng bao giờ <code class="language-plaintext highlighter-rouge">sudo pip install</code>: lệnh này ghi vào Python của hệ thống, thứ mà chính các công cụ của Ubuntu phụ thuộc vào (các bản Ubuntu gần đây từ chối nó với lỗi “externally-managed-environment” cũng chính vì lý do này).</p> <p>Có ba công cụ phổ biến. Cả ba đều giải quyết chuyện tách biệt; chúng khác nhau ở tốc độ và ở những gì cài được.</p> <h3 id="venv-built-into-python"><span class="nb-sec-num">4.4.3.1</span> venv: có sẵn trong Python</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3 <span class="nt">-m</span> venv .venv                 <span class="c"># tạo môi trường trong thư mục .venv (Ubuntu: cần package python3-venv)</span>
+<span class="nb">source</span> .venv/bin/activate             <span class="c"># kích hoạt trong shell này; dấu nhắc hiện (.venv)</span>
+python <span class="nt">-m</span> pip <span class="nb">install</span> <span class="nt">--upgrade</span> pip
+python <span class="nt">-m</span> pip <span class="nb">install </span>torch <span class="nt">--index-url</span> https://download.pytorch.org/whl/cu121   <span class="c"># dùng index URL mà trang PyTorch Get Started đưa cho bạn</span>
+python <span class="nt">-m</span> pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt
+deactivate                            <span class="c"># rời khỏi môi trường</span>
+</code></pre></div></div> <p>Dùng <code class="language-plaintext highlighter-rouge">python -m pip</code> thay vì <code class="language-plaintext highlighter-rouge">pip</code> trơn đảm bảo pip cài vào đúng Python bạn đang chạy, chứ không phải một Python khác tình cờ đứng trước trên <code class="language-plaintext highlighter-rouge">PATH</code>. venv dùng phiên bản Python nào có sẵn trên hệ thống; nó không cài được phiên bản khác.</p> <h3 id="conda-and-mamba"><span class="nb-sec-num">4.4.3.2</span> conda và mamba</h3> <p>conda quản lý các môi trường chứa <strong>phiên bản Python riêng và cả các library không phải Python</strong> (trình biên dịch, CUDA toolkit, FFmpeg, GDAL…). Hãy cài nó dưới dạng <strong>Miniforge</strong>, bản mặc định dùng kênh cộng đồng conda-forge và có kèm <code class="language-plaintext highlighter-rouge">mamba</code>, một bản thay thế nhanh hơn nhiều, dùng y hệt lệnh <code class="language-plaintext highlighter-rouge">conda</code>.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conda create <span class="nt">-n</span> proj <span class="nv">python</span><span class="o">=</span>3.11      <span class="c"># một môi trường mới tên proj với Python 3.11</span>
+conda activate proj
+conda <span class="nb">install</span> <span class="nt">-c</span> conda-forge ffmpeg   <span class="c"># một library không phải Python: thế mạnh của conda</span>
+python <span class="nt">-m</span> pip <span class="nb">install </span>torch <span class="nt">--index-url</span> https://download.pytorch.org/whl/cu121
+conda <span class="nb">env </span>list                        <span class="c"># mọi môi trường và vị trí của chúng</span>
+conda <span class="nb">env </span>remove <span class="nt">-n</span> proj              <span class="c"># xóa một môi trường</span>
+</code></pre></div></div> <p>Hai thói quen giúp tránh phần lớn rắc rối với conda. Đừng bao giờ cài vào môi trường <code class="language-plaintext highlighter-rouge">base</code>; hãy để nó cho riêng conda. Và cài PyTorch bằng pip bên trong môi trường conda, như trang PyTorch Get Started khuyên: PyTorch đã ngừng phát hành package conda của riêng mình sau bản 2.5. Trộn conda và pip không sao, miễn là bạn cài các package conda trước rồi mới cài package pip.</p> <h3 id="uv-fast-and-lock-file-based"><span class="nb-sec-num">4.4.3.3</span> uv: nhanh và dựa trên lock file</h3> <p><strong>uv</strong> là một công cụ mới hơn (viết bằng Rust), thay thế cùng lúc pip, venv và các công cụ ghi cố định phiên bản, và thường nhanh hơn pip rất nhiều. Nó còn tự tải được các phiên bản Python.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-LsSf</span> https://astral.sh/uv/install.sh | sh   <span class="c"># cài uv cho tài khoản của bạn (không cần sudo); hoặc: pip install uv</span>
+uv venv <span class="nt">--python</span> 3.11                 <span class="c"># tạo .venv với Python 3.11 (tải về nếu cần)</span>
+<span class="nb">source</span> .venv/bin/activate
+uv pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt    <span class="c"># giao diện tương thích pip, nhanh hơn nhiều</span>
+
+<span class="c"># hoặc dùng quy trình theo dự án:</span>
+uv init myproject <span class="o">&amp;&amp;</span> <span class="nb">cd </span>myproject     <span class="c"># tạo pyproject.toml</span>
+uv add numpy einops                   <span class="c"># thêm vào pyproject.toml, cập nhật uv.lock, rồi cài</span>
+uv run python train.py                <span class="c"># chạy trong môi trường của dự án, đồng bộ nó trước</span>
+</code></pre></div></div> <p>Muốn cài các wheel CUDA của PyTorch bằng quy trình theo dự án của uv, bạn cần cấu hình index của PyTorch trong <code class="language-plaintext highlighter-rouge">pyproject.toml</code>; tài liệu của uv có một trang về PyTorch chỉ rõ cách làm.</p> <p>Nên chọn cái nào? Với một dự án mới thuần Python, chọn uv. Khi cần library không phải Python, chọn conda (Miniforge). Dùng venv khi máy không có công cụ nào khác. Chọn gì thì chọn, hãy ghi <strong>tên hoặc thư mục của môi trường vào README của dự án</strong>.</p> <h2 id="pinning-versions-so-results-can-be-rerun"><span class="nb-sec-num">4.4.4</span> Ghi cố định phiên bản để chạy lại được kết quả</h2> <p>Một môi trường bạn tự tay dựng hồi mùa xuân năm ngoái thì hôm nay đã thành bí ẩn. Hãy ghi nó vào một file được lưu trong Git (<a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a>):</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip freeze <span class="o">&gt;</span> requirements.txt          <span class="c"># mọi package đã cài kèm phiên bản chính xác</span>
+python <span class="nt">-m</span> pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt        <span class="c"># dựng lại nó ở nơi khác</span>
+conda <span class="nb">env export</span> <span class="nt">--from-history</span> <span class="o">&gt;</span> environment.yml   <span class="c"># conda: chỉ những gì bạn đã yêu cầu cài, dùng được trên nhiều hệ điều hành</span>
+conda <span class="nb">env </span>create <span class="nt">-f</span> environment.yml
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">pip freeze</code> ghi cố định <em>mọi thứ</em>, chính xác nhưng dễ vỡ khi chuyển sang hệ điều hành khác. <strong>Lock file</strong> là công cụ tốt hơn: bạn ghi vài package mà mình trực tiếp phụ thuộc (<code class="language-plaintext highlighter-rouge">pyproject.toml</code> hoặc <code class="language-plaintext highlighter-rouge">requirements.in</code>), rồi một công cụ sẽ giải ra và ghi lại phiên bản chính xác của mọi dependency, thường kèm cả mã hash. <code class="language-plaintext highlighter-rouge">uv.lock</code> (từ <code class="language-plaintext highlighter-rouge">uv add</code> / <code class="language-plaintext highlighter-rouge">uv lock</code>), <code class="language-plaintext highlighter-rouge">pip-compile</code> của pip-tools và <code class="language-plaintext highlighter-rouge">conda-lock</code> làm việc này.</p> <p>Hãy lưu môi trường cùng với mỗi <strong>lần chạy</strong>, chứ không chỉ cùng với code. Khi bắt đầu huấn luyện, ghi commit git, kết quả <code class="language-plaintext highlighter-rouge">pip freeze</code> và thông tin GPU/driver vào thư mục output của lần chạy đó:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> runs/exp42
+git rev-parse HEAD                  <span class="o">&gt;</span> runs/exp42/git_commit.txt
+python <span class="nt">-m</span> pip freeze                <span class="o">&gt;</span> runs/exp42/requirements.txt
+nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>name,driver_version <span class="nt">--format</span><span class="o">=</span>csv <span class="o">&gt;</span> runs/exp42/gpu.txt
+</code></pre></div></div> <p>Nhờ vậy, một con số trong bảng của bài báo luôn có thể truy ngược về đúng code và phần mềm đã tạo ra nó.</p> <p>Môi trường và cache rất lớn (một môi trường PyTorch nặng vài GB). Trên server có hạn mức (quota) thư mục home nhỏ, hãy đặt môi trường và cache lên một ổ đĩa lớn hơn: thiết lập <code class="language-plaintext highlighter-rouge">envs_dirs</code> của conda, <code class="language-plaintext highlighter-rouge">UV_CACHE_DIR</code>, <code class="language-plaintext highlighter-rouge">PIP_CACHE_DIR</code> và <code class="language-plaintext highlighter-rouge">HF_HOME</code> (cache mô hình của Hugging Face) đều nhận một đường dẫn. Dọn cache bằng <code class="language-plaintext highlighter-rouge">pip cache purge</code>, <code class="language-plaintext highlighter-rouge">conda clean --all</code> hoặc <code class="language-plaintext highlighter-rouge">uv cache clean</code>.</p> <h2 id="containers"><span class="nb-sec-num">4.4.5</span> Container</h2> <p>Một môi trường tách biệt các package Python, nhưng không tách biệt các library của hệ điều hành bên dưới. Một <strong>container</strong> đóng gói mọi thứ phía trên kernel: phần userland của Ubuntu, CUDA runtime và các library, Python và các package của bạn, vào một file <strong>image</strong> duy nhất. Nó chạy giống hệt nhau trên mọi máy có driver tương thích. Driver GPU là thứ duy nhất nằm ngoài: kernel driver của máy host được dùng chung, và <strong>NVIDIA Container Toolkit</strong> mount <code class="language-plaintext highlighter-rouge">libcuda.so</code> của máy host vào container khi container khởi động. Vì vậy quy tắc tương thích vẫn áp dụng: bản CUDA bên trong image không được mới hơn bản mà driver của host hỗ trợ.</p> <h3 id="docker"><span class="nb-sec-num">4.4.5.1</span> Docker</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">--gpus</span> all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi   <span class="c"># container có thấy GPU không?</span>
+
+docker run <span class="nt">--rm</span> <span class="nt">-it</span> <span class="nt">--gpus</span> <span class="s1">'"device=0,1"'</span> <span class="se">\</span>
+    <span class="nt">--shm-size</span><span class="o">=</span>16g <span class="se">\</span>
+    <span class="nt">-v</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/proj:/workspace"</span> <span class="nt">-w</span> /workspace <span class="se">\</span>
+    nvcr.io/nvidia/pytorch:24.05-py3 <span class="se">\</span>
+    python train.py
+</code></pre></div></div> <ul> <li> <code class="language-plaintext highlighter-rouge">--gpus all</code> cho thấy mọi GPU; <code class="language-plaintext highlighter-rouge">--gpus '"device=0,1"'</code> chỉ cho thấy GPU 0 và 1 (cách đặt dấu nháy kỳ quặc này là bắt buộc vì có dấu phẩy).</li> <li> <code class="language-plaintext highlighter-rouge">--shm-size=16g</code> tăng vùng bộ nhớ dùng chung mà các worker của DataLoader dùng để chuyển batch; mức mặc định 64 MB của Docker gây ra các lỗi crash “bus error” hoặc “DataLoader worker killed”. (<code class="language-plaintext highlighter-rouge">--ipc=host</code> là cách thay thế.)</li> <li> <code class="language-plaintext highlighter-rouge">-v host:container</code> mount một thư mục của host vào container; mọi thứ ghi ở chỗ khác bên trong container sẽ mất khi container thoát (<code class="language-plaintext highlighter-rouge">--rm</code> xóa container).</li> <li> <code class="language-plaintext highlighter-rouge">nvcr.io/nvidia/pytorch:YY.MM-py3</code> là các image PyTorch hằng tháng của NVIDIA (NGC), với phiên bản đã được tinh chỉnh của mọi thứ; các image <code class="language-plaintext highlighter-rouge">pytorch/pytorch</code> trên Docker Hub là lựa chọn chính thức gọn nhẹ hơn.</li> </ul> <p>Ở trong nhóm <code class="language-plaintext highlighter-rouge">docker</code> tương đương với có quyền root trên máy (một container có thể mount bất kỳ thư mục nào của host với quyền root), nên nhiều server dùng chung không cấp quyền này. Đó là lý do các cluster dùng Apptainer.</p> <h3 id="apptainer-singularity-on-clusters"><span class="nb-sec-num">4.4.5.2</span> Apptainer (Singularity) trên cluster</h3> <p><strong>Apptainer</strong>, trước đây là Singularity, chạy container dưới tài khoản <em>của chính bạn</em>, không cần daemon chạy quyền root, và đọc trực tiếp được image Docker:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apptainer pull pytorch.sif docker://nvcr.io/nvidia/pytorch:24.05-py3   <span class="c"># chuyển một image Docker thành một file .sif</span>
+apptainer <span class="nb">exec</span> <span class="nt">--nv</span> pytorch.sif python <span class="nt">-c</span> <span class="s2">"import torch; print(torch.cuda.is_available())"</span>
+apptainer <span class="nb">exec</span> <span class="nt">--nv</span> <span class="nt">--bind</span> /data:/data pytorch.sif python train.py
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">--nv</code> cho bên trong container dùng được driver NVIDIA và các GPU của host, giống <code class="language-plaintext highlighter-rouge">--gpus</code> trong Docker. Thư mục home và thư mục hiện tại của bạn được mount tự động; các đường dẫn khác cần <code class="language-plaintext highlighter-rouge">--bind</code>. File <code class="language-plaintext highlighter-rouge">.sif</code> là một file bình thường: chép nó để cạnh code của bạn, thế là môi trường của một bài báo được “đóng băng” trong một file duy nhất. Trên các cluster cũ, lệnh này vẫn mang tên <code class="language-plaintext highlighter-rouge">singularity</code>.</p> <h3 id="environment-modules"><span class="nb-sec-num">4.4.5.3</span> Environment module</h3> <p>Nhiều cluster còn cung cấp phần mềm qua <strong>environment module</strong>, công cụ sửa <code class="language-plaintext highlighter-rouge">PATH</code> và <code class="language-plaintext highlighter-rouge">LD_LIBRARY_PATH</code> của bạn theo yêu cầu:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>module avail cuda          <span class="c"># cluster có sẵn những CUDA toolkit nào</span>
+module load cuda/12.1      <span class="c"># đưa nvcc và các library của toolkit đó vào đường dẫn của bạn</span>
+module list                <span class="c"># những gì đang được nạp</span>
+</code></pre></div></div> <p>Bạn cần cái này chủ yếu để biên dịch extension với một bản <code class="language-plaintext highlighter-rouge">nvcc</code> cụ thể; dù sao thì wheel PyTorch cũng đã mang theo CUDA của riêng nó.</p> <h2 id="common-errors-and-what-they-mean"><span class="nb-sec-num">4.4.6</span> Các lỗi thường gặp và ý nghĩa của chúng</h2> <p>Hầu hết lỗi khi thiết lập CUDA rơi vào vài nhóm. Tìm thông báo lỗi, rồi tìm nguyên nhân.</p> <p><strong><code class="language-plaintext highlighter-rouge">torch.cuda.is_available()</code> trả về False.</strong> Kiểm tra theo thứ tự: <code class="language-plaintext highlighter-rouge">nvidia-smi</code> có chạy không (nếu không, lỗi nằm ở driver, hãy hỏi quản trị viên)? <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> có bị đặt thành giá trị rỗng hoặc sai không (<a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a>)? pip có cài nhầm bản chỉ có CPU không (<code class="language-plaintext highlighter-rouge">torch.__version__</code> kết thúc bằng <code class="language-plaintext highlighter-rouge">+cpu</code>, hoặc <code class="language-plaintext highlighter-rouge">torch.version.cuda</code> là <code class="language-plaintext highlighter-rouge">None</code>)? Bản CUDA của PyTorch có mới hơn driver không? PyTorch thường in ra cảnh báo nói rõ là trường hợp nào.</p> <p><strong><code class="language-plaintext highlighter-rouge">The NVIDIA driver on your system is too old (found version 11040)</code>.</strong> Driver hỗ trợ CUDA 11.4 (11040 nghĩa là 11.4) còn PyTorch của bạn cần CUDA 12. Hãy cài bản build PyTorch cho CUDA cũ hơn (ví dụ <code class="language-plaintext highlighter-rouge">cu118</code>), hoặc xin nâng cấp driver.</p> <p><strong><code class="language-plaintext highlighter-rouge">Failed to initialize NVML: Driver/library version mismatch</code></strong> từ nvidia-smi. Gói driver đã được nâng cấp (thường do cập nhật tự động) nhưng module kernel cũ vẫn đang được nạp, nên library user-mode và module kernel không khớp nhau. Không gì trong môi trường của bạn sửa được lỗi này; máy cần khởi động lại (hoặc quản trị viên nạp lại module).</p> <p><strong><code class="language-plaintext highlighter-rouge">CUDA error: no kernel image is available for execution on the device</code>.</strong> File nhị phân không chứa code cho compute capability của GPU này: một bản PyTorch cũ trên GPU mới, hoặc một extension tự viết được biên dịch cho card khác. Hãy nâng cấp PyTorch, hoặc build lại extension cho card của bạn, ví dụ <code class="language-plaintext highlighter-rouge">TORCH_CUDA_ARCH_LIST="8.0;8.6;9.0" pip install --no-build-isolation .</code> để có code cho A100, A6000 và H100.</p> <p><strong><code class="language-plaintext highlighter-rouge">ImportError: libcudart.so.11.0: cannot open shared object file</code>.</strong> Một package đã biên dịch cần một library CUDA runtime ở phiên bản chưa được cài, hoặc không nằm trên đường dẫn tìm library. Thường là package đó được build cho bản CUDA khác với PyTorch của bạn; hãy cài biến thể build cho đúng bản CUDA của bạn. Để xem một file đã biên dịch cần những library nào và thiếu những cái nào:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ldd path/to/extension.so | <span class="nb">grep</span> <span class="s2">"not found"</span>
+</code></pre></div></div> <p><strong><code class="language-plaintext highlighter-rouge">undefined symbol: ...</code> khi import một extension</strong> (flash-attn, xformers, một op tự viết). Extension được biên dịch với một phiên bản PyTorch khác với bản đang cài. Hãy cài lại nó sau khi cài PyTorch, đúng các phiên bản mà tài liệu của nó liệt kê.</p> <p><strong><code class="language-plaintext highlighter-rouge">CUDA error: device-side assert triggered</code>.</strong> Một phép kiểm tra bên trong kernel GPU bị thất bại, thường gặp nhất là chỉ số vượt phạm vi: một nhãn lớp ≥ số lớp trong cross-entropy, hoặc một token ID ≥ kích thước embedding. Vì kernel chạy bất đồng bộ, traceback của Python sẽ chỉ vào một dòng phía sau, vô can. Hãy chạy lại với <code class="language-plaintext highlighter-rouge">CUDA_LAUNCH_BLOCKING=1 python train.py</code> (mỗi kernel chờ kernel trước xong, chậm nhưng traceback giờ sẽ đúng), hoặc chạy cùng batch đó trên CPU để có thông báo lỗi dễ đọc. Sau một device-side assert, CUDA context đã hỏng; hãy khởi động lại tiến trình.</p> <p><strong>Job nhiều GPU bị treo</strong> ở phép collective đầu tiên (hoặc sau vài bước). NCCL, library chuyển gradient giữa các GPU, mặc định sẽ chờ mãi một đối tác không bao giờ tới. Trước hết hãy bật log:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">NCCL_DEBUG</span><span class="o">=</span>INFO torchrun <span class="nt">--nproc_per_node</span><span class="o">=</span>4 train.py 2&gt;&amp;1 | <span class="nb">tee </span>nccl.log
+</code></pre></div></div> <p>Log cho thấy NCCL đã chọn kênh truyền nào (NVLink/P2P, bộ nhớ dùng chung, socket, InfiniBand; xem <a class="wikilink" href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe và các kết nối giữa GPU</a>) và nó dừng ở đâu. Các nguyên nhân thường gặp: một rank bỏ qua một phép collective mà các rank khác đã gọi (một nhánh code phụ thuộc vào rank, ví dụ chỉ rank 0 chạy đánh giá và gọi một all-reduce); chép peer-to-peer bị lỗi trên một số máy workstation PCIe (thử với <code class="language-plaintext highlighter-rouge">NCCL_P2P_DISABLE=1</code>); với job nhiều node, NCCL chọn sai card mạng (<code class="language-plaintext highlighter-rouge">NCCL_SOCKET_IFNAME=eth0</code>, lấy đúng tên từ <code class="language-plaintext highlighter-rouge">ip addr</code>) hoặc có tường lửa giữa các node. <code class="language-plaintext highlighter-rouge">TORCH_DISTRIBUTED_DEBUG=DETAIL</code> khiến PyTorch kiểm tra xem mọi rank có gọi cùng các phép collective hay không.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">4.4.7</span> Tóm tắt nhanh</h2> <p>Đây là những phép kiểm tra và lệnh trong bài mà bạn sẽ dùng thường xuyên nhất.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi</code></td> <td>phiên bản driver và bản CUDA mới nhất nó hỗ trợ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"</code></td> <td>phiên bản PyTorch, bản CUDA đóng gói kèm, có tìm thấy GPU không?</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">python -m torch.utils.collect_env</code></td> <td>báo cáo đầy đủ về môi trường để gửi kèm báo lỗi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvcc --version</code></td> <td>trình biên dịch CUDA trên PATH (chỉ cần khi build code CUDA)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">python3 -m venv .venv</code> rồi <code class="language-plaintext highlighter-rouge">source .venv/bin/activate</code> </td> <td>tạo và vào một venv</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">conda create -n NAME python=3.11</code></td> <td>môi trường conda mới với Python riêng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">uv venv --python 3.11</code></td> <td>tạo venv nhanh với phiên bản Python tự chọn</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">which python</code></td> <td>shell sẽ chạy Python nào</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">python -m pip install torch --index-url URL</code></td> <td>PyTorch cho bản CUDA tự chọn (URL lấy từ trang Get Started)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">python -m pip freeze &gt; requirements.txt</code></td> <td>ghi lại phiên bản chính xác của các package</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">uv lock</code></td> <td>ghi lock file của mọi dependency đã giải</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">docker run --rm --gpus all IMAGE nvidia-smi</code></td> <td>kiểm tra container có truy cập được GPU không</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">apptainer exec --nv image.sif python train.py</code></td> <td>chạy trong container trên cluster, có GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">module load cuda/12.1</code></td> <td>nạp một CUDA toolkit do cluster cung cấp</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">CUDA_LAUNCH_BLOCKING=1 python train.py</code></td> <td>tìm đúng dòng gây ra lỗi CUDA</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code></td> <td>bắt NCCL giải thích cách nó thiết lập và nó treo ở đâu</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ldd FILE.so</code></td> <td>các shared library mà một file đã biên dịch cần, và những cái bị thiếu</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://docs.nvidia.com/deploy/cuda-compatibility/index.html" rel="external nofollow noopener" target="_blank">CUDA Compatibility (NVIDIA)</a>: các quy tắc chính thức về tương thích ngược, tương thích phiên bản phụ và tương thích xuôi, kèm bảng phiên bản driver tối thiểu.</li> <li> <a href="https://pytorch.org/get-started/locally/" rel="external nofollow noopener" target="_blank">PyTorch Get Started</a>: bộ chọn cài đặt cho bạn đúng lệnh pip và index URL cho từng biến thể CUDA.</li> <li> <a href="https://docs.astral.sh/uv/" rel="external nofollow noopener" target="_blank">uv documentation</a>: dự án và lock file, quản lý phiên bản Python, và hướng dẫn dùng uv với PyTorch.</li> <li> <a href="https://docs.python.org/3/library/venv.html" rel="external nofollow noopener" target="_blank">Python venv documentation</a>: môi trường ảo hoạt động thế nào và việc kích hoạt thay đổi những gì.</li> <li> <a href="https://docs.conda.io/" rel="external nofollow noopener" target="_blank">conda documentation</a>: quản lý môi trường và kênh (channel).</li> <li> <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" rel="external nofollow noopener" target="_blank">NVIDIA Container Toolkit install guide</a>: Docker truy cập GPU bằng cách nào, và các tùy chọn <code class="language-plaintext highlighter-rouge">--gpus</code>.</li> <li> <a href="https://apptainer.org/" rel="external nofollow noopener" target="_blank">Apptainer</a>: hướng dẫn sử dụng để build và chạy container trên cluster, gồm cả <code class="language-plaintext highlighter-rouge">--nv</code> và bind mount.</li> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">MIT, The Missing Semester of Your CS Education</a>: bài giảng về môi trường shell và <code class="language-plaintext highlighter-rouge">PATH</code>, kiến thức nền để hiểu việc kích hoạt hoạt động ra sao.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/gpu-server/monitoring-gpus/"><span>← bài trước</span>Theo dõi GPU</a> <a class="nb-next" href="/vi/notebooks/research/gpu-server/slurm/"><span>bài sau →</span>Bộ lập lịch job và Slurm</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

@@ -1,0 +1,1472 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>NVLink, PCIe và các kết nối giữa GPU · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="NVLink, PCIe và các kết nối giữa GPU · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/hardware/interconnects/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="NVLink, PCIe và các kết nối giữa GPU · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/systems/hardware/interconnects/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "NVLink, PCIe và các kết nối giữa GPU",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/systems/hardware/interconnects/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/hardware/interconnects/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/hardware/interconnects/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/hardware/interconnects/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#systems">Hệ thống</a> / <a href="/vi/notebooks/#systems/hardware">Phần cứng</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ III.2.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">NVLink, PCIe và các kết nối giữa GPU</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/hardware/interconnects/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/hardware/interconnects/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#hardware</span><span class="nb-tag">#distributed</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.1</span><a href="#what-the-wires-carry">Dây nối chở những gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2</span><a href="#a-ladder-of-bandwidths">Bậc thang băng thông</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3</span><a href="#pcie-the-bus-every-gpu-has">PCIe: đường bus GPU nào cũng có</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3.1</span><a href="#host-to-device-copies-and-pinned-memory">Sao chép từ host sang device và pinned memory</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3.2</span><a href="#gpu-to-gpu-over-pcie">GPU nói chuyện với GPU qua PCIe</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4</span><a href="#nvlink-a-direct-gpu-to-gpu-link">NVLink: đường nối thẳng giữa các GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5</span><a href="#between-servers-infiniband-roce-and-gpudirect">Giữa các server: InfiniBand, RoCE và GPUDirect</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.6</span><a href="#reading-the-topology-nvidia-smi-topo--m">Đọc topology: nvidia-smi topo -m</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.7</span><a href="#nccl-who-picks-the-path">NCCL: ai chọn đường đi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.8</span><a href="#all-reducing-7b-gradients-on-four-kinds-of-machine">All-reduce gradient của mô hình 7B trên bốn kiểu máy</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Ngay khi một job dùng nhiều hơn một GPU, các GPU phải trao đổi gradient, activation hoặc các mảnh trọng số ở mọi bước, và dây nối giữa chúng trở thành một phần của chiếc máy tính. Các đường dây này chênh nhau tới 100 lần: từ vài GB/s trên một đường PCIe dùng chung đến 450 GB/s mỗi chiều qua NVLink. Biết các GPU của bạn thực sự đang dùng chung đường kết nối nào sẽ giải thích được vì sao cùng một script đa GPU lại scale tốt trên máy này mà ì ạch trên máy khác, vì sao tensor parallelism chỉ nằm trong một server, và <code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code> cùng <code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code> đang nói gì với bạn.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/memory-hierarchy/">Phân cấp bộ nhớ và băng thông</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/model-parallelism/">Song song tensor và pipeline (Tensor and Pipeline Parallelism)</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></p> <h2 id="what-the-wires-carry"><span class="nb-sec-num">2.6.1</span> Dây nối chở những gì</h2> <p>Một GPU đọc bộ nhớ của chính nó ở tốc độ 0.8–3.35 TB/s (<a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a>). Mọi thứ rời khỏi GPU đều phải đi qua một đường kết nối chậm hơn nhiều. Vậy đó là những loại lưu lượng nào, và nhiều đến đâu?</p> <ul> <li> <strong>Batch đầu vào</strong>, từ bộ nhớ CPU lên GPU, ở mọi bước. Lượng này nhỏ: một batch 256 ảnh kích thước 224 × 224 × 3 ở fp32 chỉ là 154 MB.</li> <li> <strong>Gradient</strong> khi huấn luyện <a class="wikilink" href="/vi/notebooks/systems/scaling/data-parallelism/">song song dữ liệu</a>: mỗi bước có một lần all-reduce toàn bộ gradient, mỗi GPU gửi khoảng \(2N\) byte cho \(N\) byte gradient (<a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a>). Với mô hình 7B ở bf16, \(N = 14\) GB.</li> <li> <strong>Các mảnh trọng số</strong> trong <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">FSDP</a>: trọng số của mỗi lớp được all-gather trước khi dùng, lưu lượng khoảng 1.5 lần so với song song dữ liệu.</li> <li> <strong>Activation</strong> trong <a class="wikilink" href="/vi/notebooks/systems/scaling/model-parallelism/">tensor parallelism</a>: mỗi lớp có vài lần all-reduce một activation kích thước (số token × độ rộng). Chúng nằm trên đường tới hạn (critical path), nên không thể giấu sau phần tính toán.</li> <li> <strong>Token</strong> trong các lớp mixture-of-experts (all-to-all), và <strong>KV cache</strong> hoặc activation truyền giữa các server trong các hệ thống <a class="wikilink" href="/vi/notebooks/systems/scaling/inference-serving/">suy luận</a> lớn.</li> </ul> <p>Vì vậy câu hỏi “đường kết nối của tôi có đủ nhanh không?” không có một câu trả lời chung. Nó phụ thuộc vào số byte mỗi bước của kiểu song song bạn dùng, so với thời gian tính toán của bước đó. Ví dụ tính toán ở cuối bài sẽ gắn con số cụ thể cho điều này.</p> <h2 id="a-ladder-of-bandwidths"><span class="nb-sec-num">2.6.2</span> Bậc thang băng thông</h2> <p>Dưới đây là các đường kết nối, từ nhanh nhất đến chậm nhất, với số liệu đỉnh xấp xỉ cho mỗi GPU và mỗi chiều (một đường kết nối chở cùng một lượng dữ liệu theo cả hai chiều cùng lúc; tài liệu kỹ thuật thường cộng hai chiều lại và ghi là băng thông “total” hay “bidirectional”):</p> <table> <thead> <tr> <th>đường kết nối</th> <th>mỗi chiều</th> <th>ghi chú</th> </tr> </thead> <tbody> <tr> <td>HBM trên H100 SXM (để so sánh)</td> <td>3.35 TB/s</td> <td>bộ nhớ, không phải đường kết nối</td> </tr> <tr> <td>NVLink 4 (H100 SXM)</td> <td>450 GB/s</td> <td>tổng 900 GB/s, 18 link</td> </tr> <tr> <td>NVLink 3 (A100 SXM)</td> <td>300 GB/s</td> <td>tổng 600 GB/s, 12 link</td> </tr> <tr> <td>PCIe 5.0 x16</td> <td>≈ 64 GB/s</td> <td>H100 PCIe, các server đời mới</td> </tr> <tr> <td>Cầu nối NVLink (RTX A6000 / A5000)</td> <td>≈ 56 GB/s</td> <td>tổng 112.5 GB/s, chỉ cho hai GPU</td> </tr> <tr> <td>InfiniBand NDR, 400 Gb/s</td> <td>50 GB/s</td> <td>giữa các server</td> </tr> <tr> <td>PCIe 4.0 x16</td> <td>≈ 32 GB/s</td> <td>A100, A6000, đa số máy trạm</td> </tr> <tr> <td>InfiniBand HDR, 200 Gb/s</td> <td>25 GB/s</td> <td>giữa các server</td> </tr> <tr> <td>Ethernet 100 Gb</td> <td>12.5 GB/s</td> <td>giữa các server</td> </tr> <tr> <td>Ethernet 10 Gb</td> <td>1.25 GB/s</td> <td>mạng văn phòng hay phòng lab thông thường</td> </tr> </tbody> </table> <p>Tốc độ mạng được ghi bằng gigabit (Gb) mỗi giây; chia cho 8 để ra gigabyte. Và đây là các giá trị đỉnh: trong thực tế, một phép collective trên một đường kết nối tốt đạt khoảng 70–90% mức đó.</p> <h2 id="pcie-the-bus-every-gpu-has"><span class="nb-sec-num">2.6.3</span> PCIe: đường bus GPU nào cũng có</h2> <p><strong>PCIe</strong> (PCI Express) là đường bus đa dụng nối CPU với GPU, card mạng và ổ NVMe. Một đường PCIe gồm nhiều <strong>lane</strong>, mỗi lane là một cặp dây nối tiếp cho mỗi chiều; khe cắm GPU có 16 lane, ký hiệu <strong>x16</strong>. Mỗi thế hệ tăng gấp đôi tốc độ mỗi lane: khoảng 1 GB/s mỗi lane mỗi chiều với PCIe 3.0, 2 GB/s với 4.0, 4 GB/s với 5.0. Từ đó có quy tắc nhẩm nhanh: x16 thế hệ 4 cho khoảng 32 GB/s mỗi chiều.</p> <p>Lane được cấp từ CPU (từ <em>root complex</em> của nó) và là một ngân sách có hạn. CPU máy bàn có khoảng 20–24 lane, nên một máy bàn có hai GPU thường chạy mỗi GPU ở x8, tức một nửa tốc độ. CPU máy trạm và máy chủ có 64–128 lane, đủ cho vài GPU ở x16 cộng thêm card mạng. Server có nhiều GPU còn dùng <strong>PCIe switch</strong>, những con chip chia một đường x16 phía trên ra cho nhiều thiết bị. Các GPU nằm dưới cùng một switch có thể nói chuyện với nhau mà không cần đi qua CPU, nhưng phải dùng chung đường lên của switch để tới mọi thứ khác.</p> <p>Bạn có thể kiểm tra mỗi GPU thực sự đang chạy ở mức nào:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>index,name,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max <span class="nt">--format</span><span class="o">=</span>csv
+</code></pre></div></div> <p>GPU đang rảnh sẽ hạ xuống thế hệ PCIe thấp hơn để tiết kiệm điện, nên hãy đọc <code class="language-plaintext highlighter-rouge">gen.current</code> khi đang có job chạy. Nếu <code class="language-plaintext highlighter-rouge">width.current</code> là 8 trong khi <code class="language-plaintext highlighter-rouge">width.max</code> là 16, nghĩa là khe cắm (hoặc dây riser) chỉ cấp được một nửa số lane.</p> <h3 id="host-to-device-copies-and-pinned-memory"><span class="nb-sec-num">2.6.3.1</span> Sao chép từ host sang device và pinned memory</h3> <p>Việc sao chép giữa bộ nhớ CPU và GPU do các <strong>copy engine</strong> của GPU đảm nhận, dùng DMA (direct memory access, truy cập bộ nhớ trực tiếp): engine đọc bộ nhớ host theo địa chỉ vật lý trong khi GPU và CPU làm việc khác. DMA cần vùng nhớ mà hệ điều hành cam kết không di chuyển hay swap ra đĩa, gọi là bộ nhớ <strong>pinned</strong> (page-locked, khóa trang). Bộ nhớ <em>pageable</em> thông thường có thể bị hệ điều hành di chuyển bất cứ lúc nào, nên sao chép từ nó phải đi hai chặng: driver dùng CPU chép dữ liệu vào một bộ đệm trung gian đã pinned, rồi mới DMA lên GPU. Lần chép thêm đó tốn thời gian CPU và làm cho việc truyền trở thành đồng bộ.</p> <p>Trong PyTorch, cách khắc phục là hai cờ luôn đi cùng nhau:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">loader</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">utils</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nc">DataLoader</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">pin_memory</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">loader</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="nf">to</span><span class="p">(</span><span class="sh">"</span><span class="s">cuda</span><span class="sh">"</span><span class="p">,</span> <span class="n">non_blocking</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>   <span class="c1"># async DMA from pinned memory
+</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="p">.</span><span class="nf">to</span><span class="p">(</span><span class="sh">"</span><span class="s">cuda</span><span class="sh">"</span><span class="p">,</span> <span class="n">non_blocking</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="nf">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>                     <span class="c1"># queued on the same CUDA stream, runs after the copy
+</span></code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">pin_memory=True</code> khiến loader đặt mỗi batch vào pinned memory; <code class="language-plaintext highlighter-rouge">non_blocking=True</code> cho phép CPU trả về ngay và xếp hàng việc tiếp theo thay vì chờ chép xong. Batch ảnh 154 MB ở trên mất khoảng 6 ms ở 25 GB/s, nhỏ so với một bước huấn luyện vài trăm mili giây, nhưng đó hoàn toàn là thời gian chờ nếu không được chạy chồng với việc khác, và còn chậm hơn nhiều nếu chép từ bộ nhớ pageable. Với mô hình mà mỗi bước chỉ vài mili giây, việc chép đầu vào có thể trở thành nút thắt (<a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> chỉ cách phát hiện điều này). Đừng pin quá nhiều bộ nhớ: các trang đã pinned không thể swap, và pin hàng chục GB có thể làm phần còn lại của máy thiếu bộ nhớ.</p> <h3 id="gpu-to-gpu-over-pcie"><span class="nb-sec-num">2.6.3.2</span> GPU nói chuyện với GPU qua PCIe</h3> <p>Hai GPU trên PCIe có thể chép thẳng vào bộ nhớ của nhau (<strong>peer-to-peer</strong>, P2P) nếu nền tảng cho phép, lý tưởng nhất là khi chúng nằm dưới cùng một PCIe switch. Khi không dùng được P2P, chẳng hạn khi hai GPU nằm ở hai socket CPU khác nhau, hoặc khi driver tắt P2P trên một số card tiêu dùng, dữ liệu phải đi GPU → bộ nhớ host → GPU, với tốc độ thấp hơn hẳn mức đỉnh của PCIe. Bạn có thể hỏi PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">can_device_access_peer</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>   <span class="c1"># True if GPU 0 can read/write GPU 1 directly
+</span></code></pre></div></div> <h2 id="nvlink-a-direct-gpu-to-gpu-link"><span class="nb-sec-num">2.6.4</span> NVLink: đường nối thẳng giữa các GPU</h2> <p><strong>NVLink</strong> là đường kết nối điểm-điểm của NVIDIA giữa các GPU, tách biệt với PCIe. Mỗi GPU có một số cổng NVLink, mỗi cổng chở 25 GB/s mỗi chiều ở NVLink 3 và 4; tổng của chúng là băng thông NVLink của GPU: 12 link (300 GB/s mỗi chiều) trên A100, 18 link (450 GB/s mỗi chiều) trên H100. NVLink 5 của Blackwell lại tăng gấp đôi, lên khoảng 1.8 TB/s tổng cộng mỗi GPU.</p> <p>Cách đi dây quyết định ai có thể nói chuyện nhanh với ai:</p> <ul> <li> <strong>Cầu nối (bridge) trên card máy trạm.</strong> RTX A5000 và A6000 (cùng GeForce RTX 3090) có một đầu nối NVLink ở cạnh trên. Một cầu nối NVLink (NVLink bridge) nối đúng <strong>hai</strong> card với nhau ở khoảng 56 GB/s mỗi chiều: nhanh cho riêng cặp đó, còn mọi cặp khác trong máy vẫn dùng PCIe. Thế hệ card tiêu dùng và máy trạm tiếp theo đã bỏ NVLink (dòng RTX 40 và RTX 6000 Ada không có).</li> <li> <strong>NVLink + NVSwitch trong server HGX/DGX.</strong> Trong một server 8 GPU A100 hoặc H100, các link của mỗi GPU đi tới các chip <strong>NVSwitch</strong> trên bo mạch, tạo thành một ma trận chuyển mạch (crossbar) nối mọi GPU với mọi GPU khác. Bất kỳ cặp nào, hoặc cả tám GPU cùng lúc, đều nói chuyện ở tốc độ đầy đủ 300 hoặc 450 GB/s mỗi chiều. 8 GPU này tạo thành một <strong>NVLink domain</strong>.</li> <li> <strong>Domain cỡ cả rack.</strong> Với Blackwell, các switch NVLink được chuyển ra khay riêng để cả một rack trở thành một domain: GB200 NVL72 nối 72 GPU ở tốc độ NVLink đầy đủ. Domain càng lớn thì tensor parallelism hay expert parallelism càng trải được trên nhiều GPU trước khi phải lùi về dùng mạng.</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 640 300" width="640" role="img" aria-label="Một server 8 GPU trong đó mọi GPU nối vào mạng NVSwitch, bên cạnh một máy trạm 4 GPU trong đó các GPU nối với CPU qua PCIe và từng cặp dùng chung một cầu nối NVLink"> <text class="tb" x="20" y="18" font-size="12">Server HGX 8 GPU (A100 / H100)</text> <line class="c2 thick" x1="50" y1="72" x2="50" y2="120"></line> <line class="c2 thick" x1="50" y1="150" x2="50" y2="198"></line> <line class="c2 thick" x1="125" y1="72" x2="125" y2="120"></line> <line class="c2 thick" x1="125" y1="150" x2="125" y2="198"></line> <line class="c2 thick" x1="200" y1="72" x2="200" y2="120"></line> <line class="c2 thick" x1="200" y1="150" x2="200" y2="198"></line> <line class="c2 thick" x1="275" y1="72" x2="275" y2="120"></line> <line class="c2 thick" x1="275" y1="150" x2="275" y2="198"></line> <rect class="f1" fill-opacity="0.25" x="20" y="38" width="60" height="34" rx="3"></rect> <text class="t tc" x="50" y="60">GPU 0</text> <rect class="f1" fill-opacity="0.25" x="20" y="198" width="60" height="34" rx="3"></rect> <text class="t tc" x="50" y="220">GPU 4</text> <rect class="f1" fill-opacity="0.25" x="95" y="38" width="60" height="34" rx="3"></rect> <text class="t tc" x="125" y="60">GPU 1</text> <rect class="f1" fill-opacity="0.25" x="95" y="198" width="60" height="34" rx="3"></rect> <text class="t tc" x="125" y="220">GPU 5</text> <rect class="f1" fill-opacity="0.25" x="170" y="38" width="60" height="34" rx="3"></rect> <text class="t tc" x="200" y="60">GPU 2</text> <rect class="f1" fill-opacity="0.25" x="170" y="198" width="60" height="34" rx="3"></rect> <text class="t tc" x="200" y="220">GPU 6</text> <rect class="f1" fill-opacity="0.25" x="245" y="38" width="60" height="34" rx="3"></rect> <text class="t tc" x="275" y="60">GPU 3</text> <rect class="f1" fill-opacity="0.25" x="245" y="198" width="60" height="34" rx="3"></rect> <text class="t tc" x="275" y="220">GPU 7</text> <rect class="f2" fill-opacity="0.3" x="20" y="120" width="285" height="30" rx="3"></rect> <text class="t tc" x="162.5" y="140">mạng NVSwitch</text> <text class="ts" x="20" y="252">mọi cặp GPU đều đạt tốc độ NVLink tối đa:</text> <text class="ts" x="20" y="266">≈ 300 GB/s mỗi chiều mỗi GPU (A100), ≈ 450 (H100)</text> <text class="ts" x="20" y="280">+ mỗi GPU một NIC 200–400 Gb/s ra server khác</text> <line class="cm" x1="325" y1="10" x2="325" y2="290"></line> <text class="tb" x="345" y="18" font-size="12">Máy trạm 4 GPU (A6000 / A5000)</text> <rect class="fm" x="420" y="38" width="140" height="34" rx="3"></rect> <text class="t tc" x="490" y="60">CPU (PCIe root)</text> <line class="cm thick" x1="430" y1="72" x2="375" y2="170"></line> <line class="cm thick" x1="450" y1="72" x2="450" y2="170"></line> <line class="cm thick" x1="470" y1="72" x2="525" y2="170"></line> <line class="cm thick" x1="490" y1="72" x2="600" y2="170"></line> <rect class="f1" fill-opacity="0.25" x="345" y="170" width="60" height="34" rx="3"></rect> <text class="t tc" x="375" y="192">GPU 0</text> <rect class="f1" fill-opacity="0.25" x="420" y="170" width="60" height="34" rx="3"></rect> <text class="t tc" x="450" y="192">GPU 1</text> <rect class="f1" fill-opacity="0.25" x="495" y="170" width="60" height="34" rx="3"></rect> <text class="t tc" x="525" y="192">GPU 2</text> <rect class="f1" fill-opacity="0.25" x="570" y="170" width="60" height="34" rx="3"></rect> <text class="t tc" x="600" y="192">GPU 3</text> <path class="c2 thick" d="M375,204 L375,222 L450,222 L450,204"></path> <text class="ts tc" x="412.5" y="236">cầu nối</text> <path class="c2 thick" d="M525,204 L525,222 L600,222 L600,204"></path> <text class="ts tc" x="562.5" y="236">cầu nối</text> <rect class="fb" x="378" y="111" width="192" height="15"></rect> <text class="ts tc" x="474" y="122">PCIe 4.0 x16: ≈ 32 GB/s mỗi chiều</text> <text class="ts" x="345" y="252">cầu nối cặp GPU 0–1, 2–3: ≈ 56 GB/s mỗi chiều</text> <text class="ts" x="345" y="266">GPU 0 ↔ GPU 2 phải đi PCIe qua CPU</text> <text class="ts" x="345" y="280">mạng: thường chỉ một cổng Ethernet chung</text> </svg> <figcaption>Hình 1. Trái: trong một server HGX 8 GPU, mọi GPU nối vào mạng NVSwitch, nên mọi cặp đều giao tiếp ở tốc độ NVLink tối đa, và mỗi GPU có card mạng riêng. Phải: trong một máy trạm 4 GPU, mỗi GPU treo vào CPU qua PCIe; các cầu nối NVLink tạo ra hai cặp nhanh, nhưng lưu lượng giữa hai cặp vẫn phải đi qua PCIe, nên một vòng (ring) chạy qua cả bốn GPU chỉ đạt tốc độ PCIe.</figcaption> </figure> <p>Hình bên phải giải thích vì sao card máy trạm có cầu nối giúp ít hơn ta mong đợi với các job 4 GPU. Một phép collective trên cả bốn GPU chỉ nhanh bằng chặng chậm nhất của nó, mà có hai chặng là PCIe. Cầu nối chỉ thực sự có lợi cho job 2 GPU, hoặc khi bạn gán phần lưu lượng trao đổi nhiều nhất (một cặp tensor parallelism) vào đúng cặp có cầu nối.</p> <h2 id="between-servers-infiniband-roce-and-gpudirect"><span class="nb-sec-num">2.6.5</span> Giữa các server: InfiniBand, RoCE và GPUDirect</h2> <p>Khi một job trải ra nhiều server, các GPU nói chuyện qua <strong>card mạng</strong> (network interface card, NIC). Các cụm huấn luyện lớn dùng <strong>InfiniBand</strong> (phổ biến là 200 Gb/s HDR hoặc 400 Gb/s NDR mỗi cổng) hoặc <strong>RoCE</strong> (RDMA over Converged Ethernet). Cả hai đều hỗ trợ <strong>RDMA</strong>, truy cập bộ nhớ trực tiếp từ xa: NIC ghi thẳng vào bộ nhớ của máy kia mà CPU hay hệ điều hành bên đó không phải động vào dữ liệu, nhờ vậy độ trễ chỉ tính bằng micro giây và CPU gần như không phải làm gì.</p> <p>Có hai cải tiến giúp mạng dùng được cho GPU:</p> <ul> <li> <strong>GPUDirect RDMA.</strong> NIC đọc và ghi thẳng vào bộ nhớ GPU qua PCIe, thay vì dữ liệu phải được chép xuống bộ nhớ host trước rồi mới gửi đi. Điều này đòi hỏi NIC và GPU nằm gần nhau trong cây PCIe, lý tưởng là dưới cùng một PCIe switch.</li> <li> <strong>Mỗi GPU một NIC.</strong> Server HGX ghép mỗi GPU với một NIC riêng (tám NIC mỗi server), để cả tám GPU cùng gửi song song ở tốc độ mạng tối đa. Một server có 8 cổng 400 Gb/s đạt tổng băng thông mạng 400 GB/s, vẫn kém NVLink bên trong máy vài lần.</li> </ul> <p>Hình 2 cho thấy các thành phần này ghép thành một cụm như thế nào: các NVLink domain gồm 8 GPU, nối với nhau bằng một mạng InfiniBand có switch.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/interconnects-h100-cluster.png" alt="Sơ đồ một cụm H100: hai node, mỗi node có tám GPU H100 nối đầy đủ với bốn switch NVLink, đi lên các switch InfiniBand lá (leaf), rồi các switch lá nối lên các switch InfiniBand trục (spine), kèm chú thích giải thích node, switch NVLink, switch lá và trục, cùng cấu trúc fat-tree." width="680" loading="lazy"> <figcaption>Hình 2. Một cụm H100 điển hình. Trong mỗi node (một NVLink domain), tám GPU tới được nhau qua các switch NVLink (NVLS, màu xanh lá). Giữa các node, mỗi node nối vào các switch InfiniBand lá (leaf), các switch lá lại nối lên các switch trục (spine) phía trên (IBS); cấu trúc fat tree hai tầng này giữ được băng thông chia đôi (bisection bandwidth) đầy đủ dù thêm bao nhiêu node. Mọi chặng đi ra khỏi node đều chạy ở tốc độ mạng, chậm hơn NVLink vài lần. <span class="nb-credit">Nguồn: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption> </figure> <p>Một server trong phòng lab chỉ có một cổng Ethernet 10 hoặc 25 Gb thì thuộc về một thế giới khác: huấn luyện nhiều node qua đó vẫn chạy được, nhưng chỉ hợp với các job ít khi phải trao đổi dữ liệu.</p> <h2 id="reading-the-topology-nvidia-smi-topo--m"><span class="nb-sec-num">2.6.6</span> Đọc topology: nvidia-smi topo -m</h2> <p>Để xem các GPU trong một máy được nối với nhau ra sao, hãy chạy</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi topo <span class="nt">-m</span>
+</code></pre></div></div> <p>Lệnh này in ra một ma trận với một hàng và một cột cho mỗi GPU (và cho mỗi NIC, nếu có), kèm theo CPU và NUMA node gần nhất với mỗi GPU (affinity). Mỗi ô ghi đường đi giữa hai thiết bị, từ tốt nhất đến tệ nhất:</p> <table> <thead> <tr> <th>mã</th> <th>đường đi giữa hai thiết bị</th> </tr> </thead> <tbody> <tr> <td>NV#</td> <td>một nhóm # NVLink gộp lại (nối thẳng, hoặc qua NVSwitch)</td> </tr> <tr> <td>PIX</td> <td>qua tối đa một cầu PCIe (ví dụ cùng một PCIe switch)</td> </tr> <tr> <td>PXB</td> <td>qua nhiều cầu PCIe, nhưng không đi qua CPU</td> </tr> <tr> <td>PHB</td> <td>qua một PCIe host bridge, thường là CPU</td> </tr> <tr> <td>NODE</td> <td>qua kết nối giữa các PCIe host bridge trong cùng một NUMA node</td> </tr> <tr> <td>SYS</td> <td>đi qua giữa các socket CPU (đường nối giữa các NUMA node)</td> </tr> <tr> <td>X</td> <td>chính thiết bị đó</td> </tr> </tbody> </table> <p>Một server H100 HGX 8 GPU hiện NV18 giữa mọi cặp GPU (NV12 trên server A100): cả 18 (hoặc 12) link đều tới được mọi GPU khác qua NVSwitch. Một máy trạm 4 GPU với hai cặp có cầu nối có thể trông như sau (minh họa, đã lược bớt cột; con số sau NV tùy loại card):</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        GPU0    GPU1    GPU2    GPU3    CPU Affinity    NUMA Affinity
+GPU0     X      NV4     NODE    NODE    0-31            0
+GPU1    NV4      X      NODE    NODE    0-31            0
+GPU2    NODE    NODE     X      NV4     0-31            0
+GPU3    NODE    NODE    NV4      X      0-31            0
+</code></pre></div></div> <p>Cách đọc: GPU 0–1 và 2–3 là các cặp có cầu nối; mọi cặp khác đều đi qua PCIe host bridge của CPU. Trên server hai socket, bạn sẽ thấy thêm SYS, nghĩa là lưu lượng phải đi qua lại giữa hai CPU, đường chậm nhất bên trong một máy. Các cột affinity cho biết những core CPU nào gần mỗi GPU nhất; các worker của data loader bị gắn vào socket ở xa sẽ phải trả thêm một chặng cho mỗi batch.</p> <p>Có hai hệ quả thực tế. Nếu bạn dùng hai GPU trên một máy như thế, hãy chọn một cặp có cầu nối (<code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=0,1</code>, chứ không phải <code class="language-plaintext highlighter-rouge">0,2</code>). Còn với NIC, hãy tìm các cặp GPU-NIC được đánh dấu PIX hoặc PXB: đó là những cặp mà GPUDirect RDMA chạy tốt.</p> <h2 id="nccl-who-picks-the-path"><span class="nb-sec-num">2.6.7</span> NCCL: ai chọn đường đi</h2> <p><code class="language-plaintext highlighter-rouge">torch.distributed</code> của PyTorch gửi các phép collective qua <strong>NCCL</strong> (NVIDIA Collective Communications Library). Khi khởi động, NCCL đọc topology giống như <code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code>, rồi dựng các <strong>ring</strong> (vòng) và <strong>tree</strong> (cây) trên những đường nhanh nhất nó tìm được: NVLink nếu có, rồi đến PCIe P2P, bộ nhớ host dùng chung, và cuối cùng là mạng (InfiniBand với GPUDirect RDMA nếu có, nếu không thì TCP socket). Với mỗi lời gọi, NCCL chọn thuật toán và giao thức dựa trên kích thước thông điệp: ring cho thông điệp lớn (tối ưu về băng thông), tree cho thông điệp nhỏ hoặc khi có nhiều node (ít bước tuần tự hơn); sự đánh đổi này được suy ra trong <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/#a-cost-model-latency-plus-bandwidth">Collective Communication</a>.</p> <p>Để xem NCCL đã chọn gì, hãy đặt một biến môi trường trước khi chạy:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">NCCL_DEBUG</span><span class="o">=</span>INFO torchrun <span class="nt">--nproc_per_node</span><span class="o">=</span>4 train.py 2&gt;&amp;1 | <span class="nb">tee </span>nccl.log
+<span class="nb">grep</span> <span class="nt">-E</span> <span class="s2">"via|NET/"</span> nccl.log | <span class="nb">head</span>      <span class="c"># which transport each channel uses</span>
+</code></pre></div></div> <p>Những dòng như <code class="language-plaintext highlighter-rouge">via P2P/IPC</code> hay <code class="language-plaintext highlighter-rouge">via P2P/direct pointer</code> nghĩa là chép thẳng từ GPU sang GPU (NVLink hoặc PCIe P2P), <code class="language-plaintext highlighter-rouge">via SHM</code> nghĩa là trung chuyển qua bộ nhớ host, còn <code class="language-plaintext highlighter-rouge">NET/IB</code> hay <code class="language-plaintext highlighter-rouge">NET/Socket</code> cho biết lưu lượng giữa các node đang đi qua InfiniBand hay TCP thường. Một job nhiều node bất ngờ hiện <code class="language-plaintext highlighter-rouge">NET/Socket</code> là nguyên nhân kinh điển của chuyện “huấn luyện trên hai node chậm hơn 10 lần”. Vài biến khác hữu ích khi chẩn đoán (không phải để dùng hằng ngày): <code class="language-plaintext highlighter-rouge">NCCL_P2P_DISABLE=1</code> và <code class="language-plaintext highlighter-rouge">NCCL_IB_DISABLE=1</code> tắt một kiểu truyền để kiểm tra xem nó có bị hỏng không, còn <code class="language-plaintext highlighter-rouge">NCCL_SOCKET_IFNAME</code> chọn giao diện mạng cho socket.</p> <p>Muốn đo một đường kết nối thay vì đoán, bộ <code class="language-plaintext highlighter-rouge">nccl-tests</code> của NVIDIA đo thời gian một phép collective trên một dải kích thước thông điệp:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./build/all_reduce_perf <span class="nt">-b</span> 8M <span class="nt">-e</span> 4G <span class="nt">-f</span> 2 <span class="nt">-g</span> 4     <span class="c"># all-reduce from 8 MB to 4 GB, doubling, on 4 GPUs</span>
+</code></pre></div></div> <p>Công cụ này báo hai loại băng thông. <em>algbw</em> là kích thước thông điệp chia cho thời gian. <em>busbw</em> nhân algbw với \(2(p-1)/p\) đối với all-reduce, đúng bằng hệ số byte-mỗi-GPU của ring. Vì vậy busbw là băng thông thực đạt được trên mỗi đường kết nối, và có thể so trực tiếp với bậc thang ở trên.</p> <h2 id="all-reducing-7b-gradients-on-four-kinds-of-machine"><span class="nb-sec-num">2.6.8</span> All-reduce gradient của mô hình 7B trên bốn kiểu máy</h2> <p>Một lần all-reduce gradient bf16 của mô hình 7B (\(N = 14\) GB) mất bao lâu, và điều đó có đáng kể không? Ta dùng ring all-reduce, trong đó mỗi GPU gửi</p> \[2 \, \frac{p - 1}{p} \, N\] <p>byte qua đường kết nối chậm nhất của nó (<a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/#counting-the-bytes">chứng minh ở đây</a>). Thời gian bằng lượng đó chia cho băng thông mỗi chiều \(\beta\) của đường kết nối; ta bỏ qua số hạng độ trễ, vốn rất nhỏ khi truyền 14 GB.</p> <p><strong>Hai GPU qua PCIe 4.0</strong> (\(p = 2\), \(\beta \approx 32\) GB/s): mỗi GPU gửi \(2 \cdot \tfrac{1}{2} \cdot 14 = 14\) GB, nên</p> \[\frac{14\ \text{GB}}{32\ \text{GB/s}} \approx 0.44 \text{ s}.\] <p><strong>Hai RTX A6000 với cầu nối NVLink</strong> (\(\beta \approx 56\) GB/s): \(14 / 56.25 \approx 0.25\) s.</p> <p><strong>Bốn GPU qua PCIe 4.0</strong> (\(p = 4\)): \(2 \cdot \tfrac{3}{4} \cdot 14 = 21\) GB mỗi GPU, \(21 / 32 \approx 0.66\) s, và thực tế còn chậm hơn, vì bốn GPU dùng chung các đường PCIe của CPU.</p> <p><strong>Tám A100 với NVLink và NVSwitch</strong> (\(p = 8\), \(\beta \approx 300\) GB/s): \(2 \cdot \tfrac{7}{8} \cdot 14 = 24.5\) GB, \(24.5 / 300 \approx 82\) ms.</p> <p><strong>Hai server, mỗi server 8 A100, nối qua InfiniBand 200 Gb/s</strong>, mỗi GPU một NIC (\(\beta \approx 25\) GB/s giữa các server). Một ring phẳng đi qua mạng sẽ tốn \(2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05\) s. Thay vào đó, NCCL làm theo tầng: reduce-scatter bên trong mỗi server qua NVLink (\(\tfrac{7}{8} \cdot 14 / 300 \approx 41\) ms), all-reduce phần 1.75 GB còn lại của mỗi GPU giữa hai server (\(2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70\) ms, tám NIC làm việc song song), rồi all-gather bên trong mỗi server (thêm 41 ms): tổng cộng khoảng 150 ms.</p> <p>Giờ hãy so với phần tính toán. Với 16K token mỗi GPU mỗi bước, một bước tốn \(6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}\) FLOP mỗi GPU, khoảng 5.5 s trên A100 và 11 s trên A6000 ở mức MFU 40%. Vậy:</p> <table> <thead> <tr> <th>cấu hình</th> <th>all-reduce</th> <th>tính toán mỗi bước</th> <th>tỉ lệ truyền thông (không chạy chồng)</th> </tr> </thead> <tbody> <tr> <td>2 × A6000, PCIe 4.0</td> <td>≈ 0.44 s</td> <td>≈ 11 s</td> <td>≈ 4%</td> </tr> <tr> <td>2 × A6000, cầu nối NVLink</td> <td>≈ 0.25 s</td> <td>≈ 11 s</td> <td>≈ 2%</td> </tr> <tr> <td>8 × A100, NVSwitch</td> <td>≈ 0.08 s</td> <td>≈ 5.5 s</td> <td>≈ 1.5%</td> </tr> <tr> <td>2 × 8 A100, IB 200 Gb/s</td> <td>≈ 0.15 s</td> <td>≈ 5.5 s</td> <td>≈ 3%</td> </tr> </tbody> </table> <p>(Toàn bộ trạng thái huấn luyện của mô hình 7B không vừa card 48 GB nếu không <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">chia mảnh</a>; khi chia mảnh, lượng byte gradient gửi đi vẫn như vậy, dưới dạng một reduce-scatter cộng một all-gather, nên các con số thời gian vẫn giữ nguyên.)</p> <p>Bài học không phải là “PCIe là đủ”, mà là “song song dữ liệu với batch lớn trên mỗi GPU rất dễ tính”. DDP còn chạy all-reduce chồng lên lượt backward. Bức tranh thay đổi trong ba trường hợp:</p> <ul> <li> <strong>Batch nhỏ trên mỗi GPU, hoặc mô hình nhỏ và nhanh</strong>: phần tính toán co lại, và cùng lượng byte gradient đó trở thành một phần lớn của mỗi bước.</li> <li> <strong>Tensor parallelism</strong>: activation được trao đổi nhiều lần trong mỗi lớp, và phần tính toán không thể đi tiếp cho tới khi chúng đến nơi, nên cần băng thông cỡ NVLink (<a class="wikilink" href="/vi/notebooks/systems/scaling/model-parallelism/#why-tensor-parallelism-stays-inside-a-node">Vì sao tensor parallelism chỉ nằm trong một node</a>). Qua PCIe, chia một mô hình cho nhiều GPU theo cách này có thể còn chậm hơn chạy trên một GPU.</li> <li> <strong>Mạng chậm giữa các node</strong>: một đường 10 Gb/s mất \(14 / 1.25 \approx 11\) s cho một lần all-reduce phẳng giữa 2 GPU, lâu bằng chính phần tính toán.</li> </ul> <p>Vậy quy tắc khi lên kế hoạch cho một job là: đặt phần truyền thông thường xuyên nhất và chặn tiến trình nhất (tensor parallelism) lên các đường nhanh nhất, đặt song song dữ liệu và các tầng pipeline lên các đường chậm hơn, rồi dùng <code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code> và <code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code> để kiểm tra rằng các đường kết nối bạn tưởng mình có đúng là những đường đang được dùng.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/" rel="external nofollow noopener" target="_blank">NCCL User Guide</a>: mục biến môi trường giải thích <code class="language-plaintext highlighter-rouge">NCCL_DEBUG</code>, <code class="language-plaintext highlighter-rouge">NCCL_P2P_DISABLE</code>, <code class="language-plaintext highlighter-rouge">NCCL_IB_DISABLE</code> và <code class="language-plaintext highlighter-rouge">NCCL_SOCKET_IFNAME</code>.</li> <li> <a href="https://github.com/NVIDIA/nccl-tests" rel="external nofollow noopener" target="_blank">nccl-tests</a>: bộ benchmark; phần ghi chú về hiệu năng định nghĩa algbw và busbw.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: các chương về collective và về mạng GPU, đưa chi phí NVLink và InfiniBand vào việc chọn kiểu song song.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: cách song song dữ liệu, tensor và pipeline dùng băng thông trong node và giữa các node, kèm số đo thực tế.</li> <li> <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" rel="external nofollow noopener" target="_blank">NVIDIA CUDA C++ Programming Guide</a>: các mục về bộ nhớ host page-locked, sao chép bất đồng bộ và truy cập bộ nhớ peer-to-peer.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></li> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></li> <li><a href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/systems/hardware/comparing-gpus/"><span>← bài trước</span>So sánh các GPU</a> <a class="nb-next" href="/vi/notebooks/systems/scaling/transformer-flops-memory/"><span>bài sau →</span>FLOPs và bộ nhớ của Transformer</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

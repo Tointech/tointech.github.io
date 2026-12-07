@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Kernels and Compilers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Kernels and Compilers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/hardware/kernels-compilers/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Kernels and Compilers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Kernels and Compilers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Kernels and Compilers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/hardware/kernels-compilers/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Kernels and Compilers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/hardware/kernels-compilers/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/hardware">Hardware</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.2.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Kernels and Compilers</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/hardware/kernels-compilers/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/hardware/kernels-compilers/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#hardware</span><span class="nb-tag">#compilers</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1</span><a href="#from-a-line-of-python-to-kernels-on-the-gpu">From a line of Python to kernels on the GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1.1</span><a href="#three-ways-to-be-slow">Three ways to be slow</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1.2</span><a href="#when-does-overhead-matter">When does overhead matter?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2</span><a href="#fusion-one-trip-through-memory-instead-of-many">Fusion: one trip through memory instead of many</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.1</span><a href="#softmax-kernel-by-kernel">Softmax, kernel by kernel</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.2</span><a href="#fusing-into-a-matmuls-epilogue">Fusing into a matmul’s epilogue</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.3</span><a href="#what-fusion-can-and-cannot-do">What fusion can and cannot do</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3</span><a href="#writing-kernels-in-triton">Writing kernels in Triton</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.1</span><a href="#the-block-program-model">The block program model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.2</span><a href="#a-tiled-matmul-in-a-few-lines">A tiled matmul in a few lines</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.3</span><a href="#autotuning">Autotuning</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4</span><a href="#compilers-torchcompile">Compilers: torch.compile</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.1</span><a href="#graph-capture-torchdynamo">Graph capture: TorchDynamo</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.2</span><a href="#the-backward-pass-aotautograd">The backward pass: AOTAutograd</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.3</span><a href="#code-generation-torchinductor">Code generation: TorchInductor</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5</span><a href="#cuda-graphs-launching-many-kernels-at-once">CUDA graphs: launching many kernels at once</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5.1</span><a href="#decoding-by-hand-is-it-overhead-bound">Decoding by hand: is it overhead-bound?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.6</span><a href="#where-to-start-in-practice">Where to start in practice</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A line of PyTorch such as <code class="language-plaintext highlighter-rouge">y = torch.softmax(x, -1)</code> becomes one or more <em>kernels</em>, programs that run on the GPU. How those kernels are cut decides whether the model runs at 5% or 60% of the hardware’s peak: too many small kernels and the GPU waits for the CPU, too many separate elementwise kernels and it waits for memory. Fusion, Triton and <code class="language-plaintext highlighter-rouge">torch.compile</code> are the tools that fix this without hand-writing CUDA, and they are behind most of the speed of modern training and serving stacks.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="from-a-line-of-python-to-kernels-on-the-gpu"><span class="nb-sec-num">2.4.1</span> From a line of Python to kernels on the GPU</h2> <p>Run <code class="language-plaintext highlighter-rouge">y = torch.nn.functional.gelu(x @ W + b)</code> in ordinary (<em>eager</em>) PyTorch. Three things happen, one after the other, each time the line executes:</p> <ol> <li>The Python interpreter calls <code class="language-plaintext highlighter-rouge">matmul</code>. PyTorch’s dispatcher checks dtypes, devices and shapes, allocates the output, and asks the CUDA driver to <strong>launch</strong> a matmul kernel from cuBLAS. The call returns as soon as the launch is queued; the GPU runs it later.</li> <li>The same for <code class="language-plaintext highlighter-rouge">+ b</code>: another dispatch, another launch, an elementwise kernel that reads the matmul output from HBM and writes a new tensor.</li> <li>The same for <code class="language-plaintext highlighter-rouge">gelu</code>: a third kernel that reads that tensor and writes <code class="language-plaintext highlighter-rouge">y</code>.</li> </ol> <p>A <strong>kernel</strong>, as in <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/#programming-it-kernels-warps-and-blocks">How a GPU Works</a>, is one function that a grid of thread blocks runs on the GPU. Eager PyTorch maps (roughly) one operator to one kernel. That is simple and flexible, since any Python control flow works, but it has two costs. Every kernel pays a fixed CPU-side launch cost, and every kernel boundary is a trip through HBM: the producer writes its output to memory and the consumer reads it back.</p> <h3 id="three-ways-to-be-slow"><span class="nb-sec-num">2.4.1.1</span> Three ways to be slow</h3> <p>Horace He’s “Making Deep Learning Go Brrrr” sorts the time of a step into three buckets, and the roofline adds the formula. For a kernel that does \(F\) FLOPs and moves \(B\) bytes on a GPU with peak compute \(\pi\) and bandwidth \(\beta\):</p> \[T_{\text{kernel}} \approx \max\!\left(\frac{F}{\pi}, \frac{B}{\beta}\right) ,\] <p>and the GPU only gets to run it if the CPU has launched it in time. So a step can be:</p> <ul> <li> <strong>compute-bound</strong>: \(F/\pi\) dominates. Large matmuls; the fix is better kernels and lower precision.</li> <li> <strong>memory-bound</strong>: \(B/\beta\) dominates. Elementwise ops, normalizations, reductions; the fix is <strong>fusion</strong>, moving fewer bytes.</li> <li> <strong>overhead-bound</strong>: the CPU cannot issue kernels as fast as the GPU finishes them. Small tensors, many tiny ops, batch-1 decoding; the fix is fewer launches, <strong>CUDA graphs</strong>, or bigger batches.</li> </ul> <p>The <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a> treats the first two. This note is mostly about the second and third, which is where compilers earn their keep.</p> <h3 id="when-does-overhead-matter"><span class="nb-sec-num">2.4.1.2</span> When does overhead matter?</h3> <p>Suppose eager PyTorch spends about 10 µs of CPU time per operator (Python, dispatcher and driver together; the real number depends on the machine and the op, so measure it with the profiler). A GELU on a tensor of \(2^{20}\) bf16 elements reads 2 MiB and writes 2 MiB. On an A100 80GB with about 2.0 TB/s of HBM bandwidth:</p> \[T_{\text{GELU}} \approx \frac{4 \times 2^{20} \text{ bytes}}{2.0 \times 10^{12} \text{ bytes/s}} \approx 2.1\ \mu\text{s} .\] <p>The GPU finishes the kernel five times faster than the CPU can launch the next one, so it idles about 80% of the time. The rule of thumb: when a typical kernel takes less time on the GPU than its launch takes on the CPU, you are overhead-bound, and no faster kernel will help. This is why small models, small batches and token-by-token decoding are often limited by Python, not by the GPU.</p> <h2 id="fusion-one-trip-through-memory-instead-of-many"><span class="nb-sec-num">2.4.2</span> Fusion: one trip through memory instead of many</h2> <p>Elementwise and reduction ops have intensity far below the A100’s ridge point of about 156 FLOPs per byte, so their time is their bytes. Fusing a chain of them into one kernel keeps the intermediate values in registers or shared memory and writes only the final result.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"layernorm","size":16777216}'></div> <figcaption>Try it: LayerNorm does about 7 FLOPs per element while reading and writing 2 bytes each way, about 1.75 FLOPs per byte, two orders of magnitude left of the ridge. Making it bigger never moves it up the slope; only moving fewer bytes does, which is what fusion is for.</figcaption> </figure> <p>Figure 1 shows what this costs in a real model, a BERT encoder layer in PyTorch: the normalizations (softmax, LayerNorm) and elementwise ops (bias, dropout, activations) account for under 0.2% of the FLOPs but almost 40% of the runtime, all of it spent moving bytes.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Table with columns operator class, percent of FLOPs and percent of runtime. Tensor contraction: 99.80 percent of FLOPs, 61.0 percent of runtime. Statistical normalization: 0.17 and 25.5. Element-wise: 0.03 and 13.5." width="420" loading="lazy"> <figcaption>Figure 1. Share of FLOPs and of runtime by operator class when training a BERT-large encoder layer in PyTorch. Matrix multiplications do almost all the arithmetic but take only 61% of the time; the memory-bound normalizations and elementwise ops take the other 39%, which is the time fusion can win back. <span class="nb-credit">Source: Ivanov et al. (2021), <a href="https://arxiv.org/abs/2007.00072" rel="external nofollow noopener" target="_blank">Data Movement Is All You Need: A Case Study on Optimizing Transformers</a>, Table 1.</span></figcaption> </figure> <h3 id="softmax-kernel-by-kernel"><span class="nb-sec-num">2.4.2.1</span> Softmax, kernel by kernel</h3> <p>Take a row-wise <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> of a bf16 tensor with \(M\) elements, written in the numerically stable way of <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Log-Sum-Exp</a>: subtract the row max, exponentiate, divide by the row sum. In eager mode that is five kernels. Count the HBM bytes of each (2 bytes per element; the row maxima and sums are tiny and ignored):</p> <table> <thead> <tr> <th>kernel</th> <th>reads</th> <th>writes</th> <th>bytes</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">m = x.max(-1)</code></td> <td>\(x\)</td> <td>(one number per row)</td> <td>\(2M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">t = x - m</code></td> <td>\(x\)</td> <td>\(t\)</td> <td>\(4M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">e = t.exp()</code></td> <td>\(t\)</td> <td>\(e\)</td> <td>\(4M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">s = e.sum(-1)</code></td> <td>\(e\)</td> <td>(one number per row)</td> <td>\(2M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">y = e / s</code></td> <td>\(e\)</td> <td>\(y\)</td> <td>\(4M\)</td> </tr> </tbody> </table> <p>The total is \(16M\) bytes. A fused kernel in which each program loads a whole row into SRAM, computes max, exp, sum and divide there, and writes the row once, moves</p> \[\underbrace{2M}_{\text{read } x} + \underbrace{2M}_{\text{write } y} = 4M \text{ bytes},\] <p>a quarter of the traffic, so about 4× faster for the same FLOPs. It also never allocates \(t\) and \(e\).</p> <figure class="nb-fig"> <svg viewbox="0 0 600 170" width="600" role="img" aria-label="HBM traffic of softmax: five eager kernels move 16M bytes, one fused kernel moves 4M bytes"> <text class="t" x="112" y="49" text-anchor="end">eager: 5 kernels</text> <rect class="f1" fill-opacity="0.45" x="120.0" y="30" width="50.0" height="28"></rect> <rect class="ax thin" x="120.0" y="30" width="50.0" height="28"></rect> <text class="ts tc" x="145.0" y="48">max</text> <text class="ts tc" x="145.0" y="72">read x</text> <rect class="f2" fill-opacity="0.45" x="170.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="170.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="220.0" y="48">sub</text> <text class="ts tc" x="220.0" y="72">x → t</text> <rect class="f3" fill-opacity="0.45" x="270.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="270.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="320.0" y="48">exp</text> <text class="ts tc" x="320.0" y="72">t → e</text> <rect class="f1" fill-opacity="0.45" x="370.0" y="30" width="50.0" height="28"></rect> <rect class="ax thin" x="370.0" y="30" width="50.0" height="28"></rect> <text class="ts tc" x="395.0" y="48">sum</text> <text class="ts tc" x="395.0" y="72">read e</text> <rect class="f2" fill-opacity="0.45" x="420.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="420.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="470.0" y="48">div</text> <text class="ts tc" x="470.0" y="72">e → y</text> <text class="tb" x="526.0" y="49">16M bytes</text> <text class="t" x="112" y="109" text-anchor="end">fused: 1 kernel</text> <rect class="f3" fill-opacity="0.45" x="120.0" y="90" width="100.0" height="28"></rect> <rect class="ax thin" x="120.0" y="90" width="100.0" height="28"></rect> <text class="ts tc" x="170.0" y="108">softmax</text> <text class="ts tc" x="170.0" y="132">x → y</text> <text class="tb" x="226.0" y="109">4M bytes</text> <line class="ax" x1="120" y1="150" x2="520" y2="150"></line> <line class="ax" x1="120" y1="150" x2="120" y2="154"></line><text class="ts tc" x="120" y="166">0M</text> <line class="ax" x1="220" y1="150" x2="220" y2="154"></line><text class="ts tc" x="220" y="166">4M</text> <line class="ax" x1="320" y1="150" x2="320" y2="154"></line><text class="ts tc" x="320" y="166">8M</text> <line class="ax" x1="420" y1="150" x2="420" y2="154"></line><text class="ts tc" x="420" y="166">12M</text> <line class="ax" x1="520" y1="150" x2="520" y2="154"></line><text class="ts tc" x="520" y="166">16M</text> </svg> <figcaption>Figure 2. HBM traffic of a row softmax over M bf16 elements. Five eager kernels each read and write the full tensor (16M bytes in total); one fused kernel reads x once and writes y once (4M bytes).</figcaption> </figure> <p>When a row is too long for SRAM, a fused kernel can still make a single pass with the online softmax trick, a running max and a rescaled running sum. That is exactly the step that lets <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> fuse a whole attention layer into one kernel.</p> <h3 id="fusing-into-a-matmuls-epilogue"><span class="nb-sec-num">2.4.2.2</span> Fusing into a matmul’s epilogue</h3> <p>A matmul is compute-bound, but its <em>output</em> still crosses HBM, and an elementwise op right after it reads that output back. Take the first MLP layer of a 7B-class model, \(m = 8192\) tokens, \(d = 4096\), a \(d \times 4d\) weight, then bias and GELU. In eager mode the bias add reads and writes the \(m \times 4d\) output, and so does GELU:</p> \[\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} ,\] <p>about 0.54 ms at 2 TB/s. The matmul itself is \(2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}\) FLOPs, about 3.5 ms at the 312 TFLOP/s peak and closer to 5 ms at a realistic 70%. So the two “free” elementwise ops add 10–15% to the layer. A matmul kernel with a fused <strong>epilogue</strong> applies the bias and GELU to its accumulator tile in registers, just before writing it, and the extra traffic disappears.</p> <h3 id="what-fusion-can-and-cannot-do"><span class="nb-sec-num">2.4.2.3</span> What fusion can and cannot do</h3> <p>Fusion helps where there is a producer and a consumer of the same tensor and the consumer is memory-bound: pointwise chains, a pointwise op into a reduction (as in softmax or LayerNorm), and epilogues and prologues of matmuls. It cannot help a single op that is already memory-bound on its own (one big elementwise op reading two inputs), and it cannot fuse across a point where a full reduction must finish before anything can continue, unless an algebraic trick such as the online softmax removes the dependency. Finding such tricks is still mostly human work.</p> <p>In training there is one more catch. The backward pass needs some intermediates of the forward pass. A fused forward kernel that never writes \(t\) or \(e\) to memory must either still save something for the backward pass or recompute it there. Compilers decide this per tensor, which connects fusion to <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a>.</p> <h2 id="writing-kernels-in-triton"><span class="nb-sec-num">2.4.3</span> Writing kernels in Triton</h2> <p>CUDA C++ makes you program single threads: you choose which thread loads which element, stage tiles into shared memory by hand, synchronize, avoid bank conflicts, and arrange for coalesced loads. <strong>Triton</strong>, a Python-embedded language and compiler from OpenAI, raises the unit of programming from a thread to a <strong>block</strong>. You write one <em>program</em> that operates on whole tiles (vectors or small matrices) at once, launch a grid of program instances, and the compiler decides how threads, warps, registers and shared memory implement each tile operation.</p> <h3 id="the-block-program-model"><span class="nb-sec-num">2.4.3.1</span> The block program model</h3> <p>A Triton kernel is a Python function decorated with <code class="language-plaintext highlighter-rouge">@triton.jit</code>. Inside it:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">tl.program_id(axis)</code> says which instance of the grid this is, like <code class="language-plaintext highlighter-rouge">blockIdx</code> in CUDA;</li> <li> <code class="language-plaintext highlighter-rouge">tl.arange(0, BLOCK)</code> builds a vector of offsets, so one program handles <code class="language-plaintext highlighter-rouge">BLOCK</code> elements;</li> <li> <code class="language-plaintext highlighter-rouge">tl.load(ptr + offsets, mask=...)</code> and <code class="language-plaintext highlighter-rouge">tl.store(...)</code> move whole tiles between HBM and on-chip memory; the mask handles the ragged edge;</li> <li>arithmetic, <code class="language-plaintext highlighter-rouge">tl.max</code>, <code class="language-plaintext highlighter-rouge">tl.sum</code>, <code class="language-plaintext highlighter-rouge">tl.exp</code> and <code class="language-plaintext highlighter-rouge">tl.dot</code> act on whole tiles.</li> </ul> <p>Here is the fused softmax of Figure 2, one program per row:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">triton</span>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/hardware/kernels-compilers/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/hardware/kernels-compilers/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/systems/hardware/kernels-compilers/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/hardware">Hardware</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.2.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Kernels and Compilers</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/hardware/kernels-compilers/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/hardware/kernels-compilers/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#hardware</span><span class="nb-tag">#compilers</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1</span><a href="#from-a-line-of-python-to-kernels-on-the-gpu">From a line of Python to kernels on the GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1.1</span><a href="#three-ways-to-be-slow">Three ways to be slow</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1.2</span><a href="#when-does-overhead-matter">When does overhead matter?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2</span><a href="#fusion-one-trip-through-memory-instead-of-many">Fusion: one trip through memory instead of many</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.1</span><a href="#softmax-kernel-by-kernel">Softmax, kernel by kernel</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.2</span><a href="#fusing-into-a-matmuls-epilogue">Fusing into a matmul’s epilogue</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.3</span><a href="#what-fusion-can-and-cannot-do">What fusion can and cannot do</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3</span><a href="#writing-kernels-in-triton">Writing kernels in Triton</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.1</span><a href="#the-block-program-model">The block program model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.2</span><a href="#a-tiled-matmul-in-a-few-lines">A tiled matmul in a few lines</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.3</span><a href="#autotuning">Autotuning</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4</span><a href="#compilers-torchcompile">Compilers: torch.compile</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.1</span><a href="#graph-capture-torchdynamo">Graph capture: TorchDynamo</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.2</span><a href="#the-backward-pass-aotautograd">The backward pass: AOTAutograd</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.3</span><a href="#code-generation-torchinductor">Code generation: TorchInductor</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5</span><a href="#cuda-graphs-launching-many-kernels-at-once">CUDA graphs: launching many kernels at once</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5.1</span><a href="#decoding-by-hand-is-it-overhead-bound">Decoding by hand: is it overhead-bound?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.6</span><a href="#where-to-start-in-practice">Where to start in practice</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A line of PyTorch such as <code class="language-plaintext highlighter-rouge">y = torch.softmax(x, -1)</code> becomes one or more <em>kernels</em>, programs that run on the GPU. How those kernels are cut decides whether the model runs at 5% or 60% of the hardware’s peak: too many small kernels and the GPU waits for the CPU, too many separate elementwise kernels and it waits for memory. Fusion, Triton and <code class="language-plaintext highlighter-rouge">torch.compile</code> are the tools that fix this without hand-writing CUDA, and they are behind most of the speed of modern training and serving stacks.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="from-a-line-of-python-to-kernels-on-the-gpu"><span class="nb-sec-num">2.4.1</span> From a line of Python to kernels on the GPU</h2> <p>Run <code class="language-plaintext highlighter-rouge">y = torch.nn.functional.gelu(x @ W + b)</code> in ordinary (<em>eager</em>) PyTorch. Three things happen, one after the other, each time the line executes:</p> <ol> <li>The Python interpreter calls <code class="language-plaintext highlighter-rouge">matmul</code>. PyTorch’s dispatcher checks dtypes, devices and shapes, allocates the output, and asks the CUDA driver to <strong>launch</strong> a matmul kernel from cuBLAS. The call returns as soon as the launch is queued; the GPU runs it later.</li> <li>The same for <code class="language-plaintext highlighter-rouge">+ b</code>: another dispatch, another launch, an elementwise kernel that reads the matmul output from HBM and writes a new tensor.</li> <li>The same for <code class="language-plaintext highlighter-rouge">gelu</code>: a third kernel that reads that tensor and writes <code class="language-plaintext highlighter-rouge">y</code>.</li> </ol> <p>A <strong>kernel</strong>, as in <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/#programming-it-kernels-warps-and-blocks">How a GPU Works</a>, is one function that a grid of thread blocks runs on the GPU. Eager PyTorch maps (roughly) one operator to one kernel. That is simple and flexible, since any Python control flow works, but it has two costs. Every kernel pays a fixed CPU-side launch cost, and every kernel boundary is a trip through HBM: the producer writes its output to memory and the consumer reads it back.</p> <h3 id="three-ways-to-be-slow"><span class="nb-sec-num">2.4.1.1</span> Three ways to be slow</h3> <p>Horace He’s “Making Deep Learning Go Brrrr” sorts the time of a step into three buckets, and the roofline adds the formula. For a kernel that does \(F\) FLOPs and moves \(B\) bytes on a GPU with peak compute \(\pi\) and bandwidth \(\beta\):</p> \[T_{\text{kernel}} \approx \max\!\left(\frac{F}{\pi}, \frac{B}{\beta}\right) ,\] <p>and the GPU only gets to run it if the CPU has launched it in time. So a step can be:</p> <ul> <li> <strong>compute-bound</strong>: \(F/\pi\) dominates. Large matmuls; the fix is better kernels and lower precision.</li> <li> <strong>memory-bound</strong>: \(B/\beta\) dominates. Elementwise ops, normalizations, reductions; the fix is <strong>fusion</strong>, moving fewer bytes.</li> <li> <strong>overhead-bound</strong>: the CPU cannot issue kernels as fast as the GPU finishes them. Small tensors, many tiny ops, batch-1 decoding; the fix is fewer launches, <strong>CUDA graphs</strong>, or bigger batches.</li> </ul> <p>The <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a> treats the first two. This note is mostly about the second and third, which is where compilers earn their keep.</p> <h3 id="when-does-overhead-matter"><span class="nb-sec-num">2.4.1.2</span> When does overhead matter?</h3> <p>Suppose eager PyTorch spends about 10 µs of CPU time per operator (Python, dispatcher and driver together; the real number depends on the machine and the op, so measure it with the profiler). A GELU on a tensor of \(2^{20}\) bf16 elements reads 2 MiB and writes 2 MiB. On an A100 80GB with about 2.0 TB/s of HBM bandwidth:</p> \[T_{\text{GELU}} \approx \frac{4 \times 2^{20} \text{ bytes}}{2.0 \times 10^{12} \text{ bytes/s}} \approx 2.1\ \mu\text{s} .\] <p>The GPU finishes the kernel five times faster than the CPU can launch the next one, so it idles about 80% of the time. The rule of thumb: when a typical kernel takes less time on the GPU than its launch takes on the CPU, you are overhead-bound, and no faster kernel will help. This is why small models, small batches and token-by-token decoding are often limited by Python, not by the GPU.</p> <h2 id="fusion-one-trip-through-memory-instead-of-many"><span class="nb-sec-num">2.4.2</span> Fusion: one trip through memory instead of many</h2> <p>Elementwise and reduction ops have intensity far below the A100’s ridge point of about 156 FLOPs per byte, so their time is their bytes. Fusing a chain of them into one kernel keeps the intermediate values in registers or shared memory and writes only the final result.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"layernorm","size":16777216}'></div> <figcaption>Try it: LayerNorm does about 7 FLOPs per element while reading and writing 2 bytes each way, about 1.75 FLOPs per byte, two orders of magnitude left of the ridge. Making it bigger never moves it up the slope; only moving fewer bytes does, which is what fusion is for.</figcaption> </figure> <p>Figure 1 shows what this costs in a real model, a BERT encoder layer in PyTorch: the normalizations (softmax, LayerNorm) and elementwise ops (bias, dropout, activations) account for under 0.2% of the FLOPs but almost 40% of the runtime, all of it spent moving bytes.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Table with columns operator class, percent of FLOPs and percent of runtime. Tensor contraction: 99.80 percent of FLOPs, 61.0 percent of runtime. Statistical normalization: 0.17 and 25.5. Element-wise: 0.03 and 13.5." width="420" loading="lazy"> <figcaption>Figure 1. Share of FLOPs and of runtime by operator class when training a BERT-large encoder layer in PyTorch. Matrix multiplications do almost all the arithmetic but take only 61% of the time; the memory-bound normalizations and elementwise ops take the other 39%, which is the time fusion can win back. <span class="nb-credit">Source: Ivanov et al. (2021), <a href="https://arxiv.org/abs/2007.00072" rel="external nofollow noopener" target="_blank">Data Movement Is All You Need: A Case Study on Optimizing Transformers</a>, Table 1.</span></figcaption> </figure> <h3 id="softmax-kernel-by-kernel"><span class="nb-sec-num">2.4.2.1</span> Softmax, kernel by kernel</h3> <p>Take a row-wise <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> of a bf16 tensor with \(M\) elements, written in the numerically stable way of <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Log-Sum-Exp</a>: subtract the row max, exponentiate, divide by the row sum. In eager mode that is five kernels. Count the HBM bytes of each (2 bytes per element; the row maxima and sums are tiny and ignored):</p> <table> <thead> <tr> <th>kernel</th> <th>reads</th> <th>writes</th> <th>bytes</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">m = x.max(-1)</code></td> <td>\(x\)</td> <td>(one number per row)</td> <td>\(2M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">t = x - m</code></td> <td>\(x\)</td> <td>\(t\)</td> <td>\(4M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">e = t.exp()</code></td> <td>\(t\)</td> <td>\(e\)</td> <td>\(4M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">s = e.sum(-1)</code></td> <td>\(e\)</td> <td>(one number per row)</td> <td>\(2M\)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">y = e / s</code></td> <td>\(e\)</td> <td>\(y\)</td> <td>\(4M\)</td> </tr> </tbody> </table> <p>The total is \(16M\) bytes. A fused kernel in which each program loads a whole row into SRAM, computes max, exp, sum and divide there, and writes the row once, moves</p> \[\underbrace{2M}_{\text{read } x} + \underbrace{2M}_{\text{write } y} = 4M \text{ bytes},\] <p>a quarter of the traffic, so about 4× faster for the same FLOPs. It also never allocates \(t\) and \(e\).</p> <figure class="nb-fig"> <svg viewbox="0 0 600 170" width="600" role="img" aria-label="HBM traffic of softmax: five eager kernels move 16M bytes, one fused kernel moves 4M bytes"> <text class="t" x="112" y="49" text-anchor="end">eager: 5 kernels</text> <rect class="f1" fill-opacity="0.45" x="120.0" y="30" width="50.0" height="28"></rect> <rect class="ax thin" x="120.0" y="30" width="50.0" height="28"></rect> <text class="ts tc" x="145.0" y="48">max</text> <text class="ts tc" x="145.0" y="72">read x</text> <rect class="f2" fill-opacity="0.45" x="170.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="170.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="220.0" y="48">sub</text> <text class="ts tc" x="220.0" y="72">x → t</text> <rect class="f3" fill-opacity="0.45" x="270.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="270.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="320.0" y="48">exp</text> <text class="ts tc" x="320.0" y="72">t → e</text> <rect class="f1" fill-opacity="0.45" x="370.0" y="30" width="50.0" height="28"></rect> <rect class="ax thin" x="370.0" y="30" width="50.0" height="28"></rect> <text class="ts tc" x="395.0" y="48">sum</text> <text class="ts tc" x="395.0" y="72">read e</text> <rect class="f2" fill-opacity="0.45" x="420.0" y="30" width="100.0" height="28"></rect> <rect class="ax thin" x="420.0" y="30" width="100.0" height="28"></rect> <text class="ts tc" x="470.0" y="48">div</text> <text class="ts tc" x="470.0" y="72">e → y</text> <text class="tb" x="526.0" y="49">16M bytes</text> <text class="t" x="112" y="109" text-anchor="end">fused: 1 kernel</text> <rect class="f3" fill-opacity="0.45" x="120.0" y="90" width="100.0" height="28"></rect> <rect class="ax thin" x="120.0" y="90" width="100.0" height="28"></rect> <text class="ts tc" x="170.0" y="108">softmax</text> <text class="ts tc" x="170.0" y="132">x → y</text> <text class="tb" x="226.0" y="109">4M bytes</text> <line class="ax" x1="120" y1="150" x2="520" y2="150"></line> <line class="ax" x1="120" y1="150" x2="120" y2="154"></line><text class="ts tc" x="120" y="166">0M</text> <line class="ax" x1="220" y1="150" x2="220" y2="154"></line><text class="ts tc" x="220" y="166">4M</text> <line class="ax" x1="320" y1="150" x2="320" y2="154"></line><text class="ts tc" x="320" y="166">8M</text> <line class="ax" x1="420" y1="150" x2="420" y2="154"></line><text class="ts tc" x="420" y="166">12M</text> <line class="ax" x1="520" y1="150" x2="520" y2="154"></line><text class="ts tc" x="520" y="166">16M</text> </svg> <figcaption>Figure 2. HBM traffic of a row softmax over M bf16 elements. Five eager kernels each read and write the full tensor (16M bytes in total); one fused kernel reads x once and writes y once (4M bytes).</figcaption> </figure> <p>When a row is too long for SRAM, a fused kernel can still make a single pass with the online softmax trick, a running max and a rescaled running sum. That is exactly the step that lets <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> fuse a whole attention layer into one kernel.</p> <h3 id="fusing-into-a-matmuls-epilogue"><span class="nb-sec-num">2.4.2.2</span> Fusing into a matmul’s epilogue</h3> <p>A matmul is compute-bound, but its <em>output</em> still crosses HBM, and an elementwise op right after it reads that output back. Take the first MLP layer of a 7B-class model, \(m = 8192\) tokens, \(d = 4096\), a \(d \times 4d\) weight, then bias and GELU. In eager mode the bias add reads and writes the \(m \times 4d\) output, and so does GELU:</p> \[\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} ,\] <p>about 0.54 ms at 2 TB/s. The matmul itself is \(2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}\) FLOPs, about 3.5 ms at the 312 TFLOP/s peak and closer to 5 ms at a realistic 70%. So the two “free” elementwise ops add 10–15% to the layer. A matmul kernel with a fused <strong>epilogue</strong> applies the bias and GELU to its accumulator tile in registers, just before writing it, and the extra traffic disappears.</p> <h3 id="what-fusion-can-and-cannot-do"><span class="nb-sec-num">2.4.2.3</span> What fusion can and cannot do</h3> <p>Fusion helps where there is a producer and a consumer of the same tensor and the consumer is memory-bound: pointwise chains, a pointwise op into a reduction (as in softmax or LayerNorm), and epilogues and prologues of matmuls. It cannot help a single op that is already memory-bound on its own (one big elementwise op reading two inputs), and it cannot fuse across a point where a full reduction must finish before anything can continue, unless an algebraic trick such as the online softmax removes the dependency. Finding such tricks is still mostly human work.</p> <p>In training there is one more catch. The backward pass needs some intermediates of the forward pass. A fused forward kernel that never writes \(t\) or \(e\) to memory must either still save something for the backward pass or recompute it there. Compilers decide this per tensor, which connects fusion to <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a>.</p> <h2 id="writing-kernels-in-triton"><span class="nb-sec-num">2.4.3</span> Writing kernels in Triton</h2> <p>CUDA C++ makes you program single threads: you choose which thread loads which element, stage tiles into shared memory by hand, synchronize, avoid bank conflicts, and arrange for coalesced loads. <strong>Triton</strong>, a Python-embedded language and compiler from OpenAI, raises the unit of programming from a thread to a <strong>block</strong>. You write one <em>program</em> that operates on whole tiles (vectors or small matrices) at once, launch a grid of program instances, and the compiler decides how threads, warps, registers and shared memory implement each tile operation.</p> <h3 id="the-block-program-model"><span class="nb-sec-num">2.4.3.1</span> The block program model</h3> <p>A Triton kernel is a Python function decorated with <code class="language-plaintext highlighter-rouge">@triton.jit</code>. Inside it:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">tl.program_id(axis)</code> says which instance of the grid this is, like <code class="language-plaintext highlighter-rouge">blockIdx</code> in CUDA;</li> <li> <code class="language-plaintext highlighter-rouge">tl.arange(0, BLOCK)</code> builds a vector of offsets, so one program handles <code class="language-plaintext highlighter-rouge">BLOCK</code> elements;</li> <li> <code class="language-plaintext highlighter-rouge">tl.load(ptr + offsets, mask=...)</code> and <code class="language-plaintext highlighter-rouge">tl.store(...)</code> move whole tiles between HBM and on-chip memory; the mask handles the ragged edge;</li> <li>arithmetic, <code class="language-plaintext highlighter-rouge">tl.max</code>, <code class="language-plaintext highlighter-rouge">tl.sum</code>, <code class="language-plaintext highlighter-rouge">tl.exp</code> and <code class="language-plaintext highlighter-rouge">tl.dot</code> act on whole tiles.</li> </ul> <p>Here is the fused softmax of Figure 2, one program per row:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">triton</span>
 <span class="kn">import</span> <span class="n">triton.language</span> <span class="k">as</span> <span class="n">tl</span>
 
 <span class="nd">@triton.jit</span>
@@ -788,6 +788,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -844,4 +1479,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

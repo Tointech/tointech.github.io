@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Flow Matching · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Flow Matching · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/generative-models/flow-matching/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Flow Matching · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Flow Matching · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Flow Matching · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/generative-models/flow-matching/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Flow Matching · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/generative-models/flow-matching/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/generative-models">Generative models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.7.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Flow Matching</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/generative-models/flow-matching/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/generative-models/flow-matching/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#flows</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.1</span><a href="#generating-by-following-a-velocity-field">Generating by following a velocity field</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.2</span><a href="#probability-paths-and-the-continuity-equation">Probability paths and the continuity equation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3</span><a href="#the-flow-matching-objective">The flow matching objective</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.1</span><a href="#conditional-paths">Conditional paths</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.2</span><a href="#the-marginal-path-and-field">The marginal path and field</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.3</span><a href="#why-the-conditional-loss-has-the-same-gradient">Why the conditional loss has the same gradient</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.4</span><a href="#the-training-recipe">The training recipe</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.5</span><a href="#a-one-dimensional-example">A one-dimensional example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.6</span><a href="#straight-paths-and-fewer-steps">Straight paths and fewer steps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7</span><a href="#relation-to-diffusion">Relation to diffusion</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7.1</span><a href="#converting-between-predictions">Converting between predictions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7.2</span><a href="#euler-on-the-linear-path-is-ddim">Euler on the linear path is DDIM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.8</span><a href="#likelihoods-and-other-uses">Likelihoods and other uses</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> generate by integrating a carefully derived stochastic process backwards. Flow matching gets the same kind of generator from a simpler idea: learn a velocity field that carries noise to data along chosen paths, by plain regression, and sample by integrating an ordinary differential equation. It gives a clean derivation, freedom to pick straight paths that need fewer sampling steps, and it is the training objective of Stable Diffusion 3 and many newer image, video and audio models.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></p> <h2 id="generating-by-following-a-velocity-field"><span class="nb-sec-num">7.4.1</span> Generating by following a velocity field</h2> <p>Picture every noise sample as a particle. A <strong>velocity field</strong> \(v(x, t)\) tells each particle at position \(x\) and time \(t\) which way to move and how fast. Start the particles at \(t = 0\) as samples from a simple distribution \(p_0 = \mathcal{N}(0, I)\), let each follow the ordinary differential equation</p> \[\frac{d x_t}{d t} = v(x_t, t)\] <p>until \(t = 1\), and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a <strong>continuous normalizing flow</strong> (CNF): a deterministic, invertible map from noise to data, defined by a neural network \(v_\theta\) and computed by an ODE solver. (Convention in this note: \(t = 0\) is noise and \(t = 1\) is data, as in the flow-matching papers; the <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> note runs time the other way.)</p> <p>CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. The log density along a trajectory obeys \(\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)\) (the divergence, the trace of the Jacobian of \(v\)), so evaluating the likelihood of one training example means solving an ODE and estimating traces at every solver step. That made training slow, and CNFs stayed niche. <strong>Flow matching</strong> (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model’s noise predictor.</p> <h2 id="probability-paths-and-the-continuity-equation"><span class="nb-sec-num">7.4.2</span> Probability paths and the continuity equation</h2> <p>As the particles move, their distribution changes: \(p_0\) is the noise, \(p_t\) is the cloud at time \(t\), \(p_1\) should be the data distribution \(q\). The family \((p_t)_{t \in [0,1]}\) is a <strong>probability path</strong>. A field \(v\) <strong>generates</strong> a path if moving particles along \(v\) turns \(p_0\) into exactly \(p_t\) at every \(t\). The condition is the <strong>continuity equation</strong>, conservation of probability mass:</p> \[\frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .\] <p>In one dimension it reads \(\partial_t p = -\partial_x (p v)\): the product \(p v\) is the flux of mass through the point \(x\), and the density in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.</p> <h2 id="the-flow-matching-objective"><span class="nb-sec-num">7.4.3</span> The flow matching objective</h2> <p>If we knew a field \(u_t(x)\) that generates a path from noise to data, we could fit the network to it:</p> \[L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .\] <p>But we do not: \(u_t\) depends on the whole unknown data distribution. The trick is to build the path out of pieces that are each simple.</p> <h3 id="conditional-paths"><span class="nb-sec-num">7.4.3.1</span> Conditional paths</h3> <p>Fix one data point \(x_1\) and choose a simple path from noise to that point. The most common choice is the straight line: draw \(x_0 \sim \mathcal{N}(0, I)\) and set</p> \[x_t = (1 - t) \, x_0 + t \, x_1 .\] <p>At time \(t\) this point is Gaussian, \(p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)\), sliding from the standard Gaussian at \(t = 0\) to a spike at \(x_1\) at \(t = 1\). The velocity of a particle on this path is constant,</p> \[\frac{d x_t}{d t} = x_1 - x_0 ,\] <p>and expressed as a field over positions (substituting \(x_0 = (x - t x_1)/(1 - t)\)) it is</p> \[u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} :\] <p>point from where you are toward \(x_1\), at the speed needed to arrive at \(t = 1\). (Lipman et al. keep a tiny final width \(\sigma_{\min}\), \(x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0\); with \(\sigma_{\min} = 0\) it is the line above, the rectified-flow path.)</p> <h3 id="the-marginal-path-and-field"><span class="nb-sec-num">7.4.3.2</span> The marginal path and field</h3> <p>Averaging the conditional paths over the data gives the <strong>marginal path</strong></p> \[p_t(x) = \int p_t(x \mid x_1) \, q(x_1) \, dx_1 ,\] <p>which is the noise at \(t = 0\) and the data distribution at \(t = 1\), what we want. Which field generates it? The natural guess is the average of the conditional fields, weighted by how likely each \(x_1\) is to have produced a particle at \(x\):</p> \[u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .\] <p>The guess is right. Each conditional pair satisfies its own continuity equation, \(\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)\). Then, step by step,</p> \[\partial_t p_t(x) = \int \partial_t p_t(x \mid x_1) \, q(x_1) \, dx_1\] \[= -\int \nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big) \, q(x_1) \, dx_1\] \[= -\nabla \cdot \int p_t(x \mid x_1) \, u_t(x \mid x_1) \, q(x_1) \, dx_1\] \[= -\nabla \cdot \big( p_t(x) \, u_t(x) \big),\] <p>where the last line uses the definition of \(u_t\) (multiply both sides of it by \(p_t(x)\)). So \(u_t\) generates the marginal path. It is still intractable, since it is a posterior average over the data, but now it is written as an expectation of something simple.</p> <h3 id="why-the-conditional-loss-has-the-same-gradient"><span class="nb-sec-num">7.4.3.3</span> Why the conditional loss has the same gradient</h3> <p>Define the <strong>conditional flow matching</strong> loss, which uses only quantities we can sample:</p> \[L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .\] <p>Claim: \(L_{\text{FM}}\) and \(L_{\text{CFM}}\) differ by a constant that does not depend on \(\theta\), so they have the same gradient. Expand both squares. Write \(v = v_\theta(x, t)\).</p> <p><strong>The model term.</strong> The term \(\lVert v \rVert^2\): in \(L_{\text{FM}}\) it is averaged over \(x \sim p_t\); in \(L_{\text{CFM}}\) over \(x_1 \sim q\) then \(x \sim p_t(\cdot \mid x_1)\), which is the same distribution of \(x\). Equal.</p> <p><strong>The cross term.</strong> In \(L_{\text{FM}}\), using the definition of \(u_t\):</p> \[\mathbb{E}_{x \sim p_t} \big[ v^\top u_t(x) \big] = \int p_t(x) \, v^\top \! \int u_t(x \mid x_1) \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 \, dx\] \[= \iint v^\top u_t(x \mid x_1) \, p_t(x \mid x_1) \, q(x_1) \, dx_1 \, dx = \mathbb{E}_{x_1, \, x} \big[ v^\top u_t(x \mid x_1) \big],\] <p>which is the cross term of \(L_{\text{CFM}}\). Equal.</p> <p><strong>The rest.</strong> The remaining terms, \(\lVert u_t(x) \rVert^2\) and \(\lVert u_t(x \mid x_1) \rVert^2\), do not involve \(\theta\).</p> <p>Hence \(\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}\). This is the familiar fact that squared-error regression on noisy targets learns their conditional mean (<a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a>, <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>): we regress on the conditional velocity of a random pair, and the minimizer is its average given \(x\), which is the marginal field. The same argument justifies the noise-prediction loss of diffusion models.</p> <h2 id="the-training-recipe"><span class="nb-sec-num">7.4.4</span> The training recipe</h2> <p>For the linear path the CFM target along the path is simply \(x_1 - x_0\). One training step:</p> <ol> <li>sample data \(x_1 \sim q\), noise \(x_0 \sim \mathcal{N}(0, I)\) and a time \(t \in [0, 1]\);</li> <li>form \(x_t = (1 - t) \, x_0 + t \, x_1\);</li> <li>take a gradient step on \(\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2\).</li> </ol> <p>That is the whole algorithm: no noise schedule to derive, no ELBO, no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling \(t\) from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.</p> <h2 id="a-one-dimensional-example"><span class="nb-sec-num">7.4.5</span> A one-dimensional example</h2> <p>Take the data to be two points, \(x_1 = -2\) or \(x_1 = +2\) with probability \(\tfrac12\) each, and the linear path. Here the marginal field can be computed exactly.</p> <p><strong>The posterior.</strong> Given \(x_1 = m\), the particle at time \(t\) is \(\mathcal{N}(t m, (1-t)^2)\). The log-ratio of the two likelihoods at position \(x\) is</p> \[\frac{(x + 2t)^2 - (x - 2t)^2}{2 (1 - t)^2} = \frac{8 x t}{2 (1 - t)^2} = \frac{4 x t}{(1 - t)^2},\] <p>so \(P(x_1 = 2 \mid x_t = x)\) is a sigmoid of this, and the posterior mean is</p> \[\hat{x}_1(x, t) = \mathbb{E}[x_1 \mid x_t = x] = 2 \tanh\!\Big( \frac{2 x t}{(1 - t)^2} \Big)\] <p>(using \(2 \sigma(z) - 1 = \tanh(z/2)\); see <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>).</p> <p><strong>The field.</strong> Averaging \(u_t(x \mid x_1) = (x_1 - x)/(1 - t)\) over the posterior,</p> \[u_t(x) = \frac{\hat{x}_1(x, t) - x}{1 - t} .\] <p>At every point the field aims at the posterior-mean destination. Early on (\(t\) small) the posterior is undecided and \(\hat{x}_1 \approx 0\); as \(t\) grows the tanh sharpens and each particle commits to the nearer point.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 320" width="560" role="img" aria-label="Flow matching on a toy one-dimensional problem: straight conditional paths from Gaussian noise to two data points cross, while the learned ODE trajectories curve and never cross"> <line class="ax" x1="70" y1="270" x2="430" y2="270"></line> <line class="ax" x1="70" y1="30" x2="70" y2="270"></line> <line class="grid" x1="70" y1="230.0" x2="430" y2="230.0"></line><text class="ts" x="62" y="234.0" text-anchor="end">−2</text> <line class="grid" x1="70" y1="150.0" x2="430" y2="150.0"></line><text class="ts" x="62" y="154.0" text-anchor="end">0</text> <line class="grid" x1="70" y1="70.0" x2="430" y2="70.0"></line><text class="ts" x="62" y="74.0" text-anchor="end">2</text> <text class="ts tc" x="70.0" y="286">t = 0</text> <text class="ts tc" x="250.0" y="286">t = 0.5</text> <text class="ts tc" x="430.0" y="286">t = 1</text> <text class="ts" x="62" y="20" text-anchor="end">x</text> <line class="cm dash" x1="70.0" y1="126.0" x2="430.0" y2="230.0"></line> <line class="cm dash" x1="70.0" y1="174.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="102.0" x2="430.0" y2="230.0"></line> <line class="cm dash" x1="70.0" y1="198.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="142.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="158.0" x2="430.0" y2="230.0"></line> <path class="c1 thick" d="M70.0,230.0 L83.3,227.3 L96.6,225.0 L110.0,223.3 L123.3,222.1 L136.6,221.4 L149.9,221.1 L163.2,221.1 L176.5,221.4 L189.9,221.8 L203.2,222.2 L216.5,222.7 L229.8,223.1 L243.1,223.6 L256.6,224.0 L270.0,224.5 L283.3,224.9 L296.6,225.4 L309.9,225.9 L323.2,226.3 L336.6,226.8 L349.9,227.2 L363.2,227.7 L376.5,228.2 L389.8,228.6 L403.1,229.1 L416.5,229.5 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,198.0 L83.3,196.4 L96.6,195.0 L110.0,194.0 L123.3,193.4 L136.6,193.1 L149.9,193.4 L163.2,194.0 L176.5,195.2 L189.9,196.6 L203.2,198.3 L216.5,200.1 L229.8,201.9 L243.1,203.8 L256.6,205.7 L270.0,207.6 L283.3,209.4 L296.6,211.3 L309.9,213.2 L323.2,215.0 L336.6,216.9 L349.9,218.8 L363.2,220.6 L376.5,222.5 L389.8,224.4 L403.1,226.2 L416.5,228.1 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,174.0 L83.3,173.2 L96.6,172.5 L110.0,172.0 L123.3,171.7 L136.6,171.7 L149.9,171.9 L163.2,172.5 L176.5,173.6 L189.9,175.1 L203.2,177.3 L216.5,179.9 L229.8,182.9 L243.1,186.0 L256.6,189.1 L270.0,192.3 L283.3,195.4 L296.6,198.5 L309.9,201.7 L323.2,204.8 L336.6,208.0 L349.9,211.1 L363.2,214.2 L376.5,217.4 L389.8,220.5 L403.1,223.7 L416.5,226.8 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,158.0 L83.3,157.7 L96.6,157.5 L110.0,157.3 L123.3,157.2 L136.6,157.2 L149.9,157.3 L163.2,157.6 L176.5,158.0 L189.9,158.7 L203.2,159.9 L216.5,161.7 L229.8,164.4 L243.1,168.0 L256.6,172.2 L270.0,176.6 L283.3,181.1 L296.6,185.5 L309.9,190.0 L323.2,194.4 L336.6,198.8 L349.9,203.3 L363.2,207.7 L376.5,212.2 L389.8,216.6 L403.1,221.0 L416.5,225.5 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,142.0 L83.3,142.3 L96.6,142.5 L110.0,142.7 L123.3,142.8 L136.6,142.8 L149.9,142.7 L163.2,142.4 L176.5,142.0 L189.9,141.3 L203.2,140.1 L216.5,138.3 L229.8,135.6 L243.1,132.0 L256.6,127.8 L270.0,123.4 L283.3,118.9 L296.6,114.5 L309.9,110.0 L323.2,105.6 L336.6,101.2 L349.9,96.7 L363.2,92.3 L376.5,87.8 L389.8,83.4 L403.1,79.0 L416.5,74.5 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,126.0 L83.3,126.8 L96.6,127.5 L110.0,128.0 L123.3,128.3 L136.6,128.3 L149.9,128.1 L163.2,127.5 L176.5,126.4 L189.9,124.9 L203.2,122.7 L216.5,120.1 L229.8,117.1 L243.1,114.0 L256.6,110.9 L270.0,107.7 L283.3,104.6 L296.6,101.5 L309.9,98.3 L323.2,95.2 L336.6,92.0 L349.9,88.9 L363.2,85.8 L376.5,82.6 L389.8,79.5 L403.1,76.3 L416.5,73.2 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,102.0 L83.3,103.6 L96.6,105.0 L110.0,106.0 L123.3,106.6 L136.6,106.9 L149.9,106.6 L163.2,106.0 L176.5,104.8 L189.9,103.4 L203.2,101.7 L216.5,99.9 L229.8,98.1 L243.1,96.2 L256.6,94.3 L270.0,92.4 L283.3,90.6 L296.6,88.7 L309.9,86.8 L323.2,85.0 L336.6,83.1 L349.9,81.2 L363.2,79.4 L376.5,77.5 L389.8,75.6 L403.1,73.8 L416.5,71.9 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,70.0 L83.3,72.7 L96.6,75.0 L110.0,76.7 L123.3,77.9 L136.6,78.6 L149.9,78.9 L163.2,78.9 L176.5,78.6 L189.9,78.2 L203.2,77.8 L216.5,77.3 L229.8,76.9 L243.1,76.4 L256.6,76.0 L270.0,75.5 L283.3,75.1 L296.6,74.6 L309.9,74.1 L323.2,73.7 L336.6,73.2 L349.9,72.8 L363.2,72.3 L376.5,71.8 L389.8,71.4 L403.1,70.9 L416.5,70.5 L430.0,70.0"></path> <polyline class="c2 thick" fill="none" points="70.0,130.0 250.0,140.0 430.0,89.1"></polyline> <circle class="f2" cx="70.0" cy="130.0" r="4"></circle> <circle class="f2" cx="250.0" cy="140.0" r="4"></circle> <circle class="f2" cx="430.0" cy="89.1" r="4"></circle> <line class="c1 thick" x1="445" y1="140" x2="470" y2="140"></line><text class="ts" x="476" y="144">ODE paths</text> <line class="cm dash" x1="445" y1="162" x2="470" y2="162"></line><text class="ts" x="476" y="166">conditional</text><text class="ts" x="476" y="178">paths x₀→x₁</text> <line class="c2 thick" x1="445" y1="200" x2="470" y2="200"></line><text class="ts" x="476" y="204">Euler, 2 steps</text> <text class="ts" x="445" y="74.0">data x₁ = +2</text> <text class="ts" x="445" y="234.0">data x₁ = −2</text> <text class="ts tc" x="70.0" y="300">noise</text><text class="ts tc" x="430.0" y="300">data</text> </svg> <figcaption>Figure 1. Noise x₀ ~ N(0, 1) (left) is carried to two data points ±2 (right) on the linear path. Dashed: conditional paths, straight lines that cross each other. Blue: trajectories of the learned marginal field, computed exactly for this toy; they bend and never cross, so each noise value has one destination. Orange: two Euler steps from x₀ = 0.5 land at 1.52, not at 2.</figcaption> </figure> <p>Figure 1 shows the key geometric fact. The <strong>conditional</strong> paths are straight but cross each other: noise at \(x_0 = 0.6\) might be paired with \(-2\) and noise at \(-0.6\) with \(+2\). The <strong>marginal</strong> trajectories cannot cross, because an ODE gives each point one velocity; where conditional lines cross, the field averages them, and the trajectories bend. Noise above 0 goes to \(+2\), noise below 0 to \(-2\), and each half of the Gaussian is squeezed onto its point.</p> <p><strong>Sampling with few steps.</strong> Integrate from \(x_0 = 0.5\) with Euler steps \(x \leftarrow x + h \, u_t(x)\).</p> <ul> <li>One step (\(h = 1\)): at \(t = 0\), \(\hat{x}_1 = 0\), so \(u_0(0.5) = -0.5\) and \(x_1 = 0.5 - 0.5 = 0\). Every starting point lands on \(0\), the <em>mean</em> of the data, which is not a data point at all. This is the one-step failure of any such model: the first velocity points at the average, a blurry image in the image case.</li> <li>Two steps (\(h = 0.5\)): first \(x = 0.5 + 0.5 \cdot (-0.5) = 0.25\) at \(t = 0.5\). There \(\hat{x}_1 = 2 \tanh(2 \cdot 0.25 \cdot 0.5 / 0.25) = 2 \tanh(1) = 1.523\), so \(u = (1.523 - 0.25)/0.5 = 2.546\) and \(x = 0.25 + 0.5 \cdot 2.546 = 1.523\).</li> <li>Four steps: 2.000 (to three decimals), as does the exact ODE solution.</li> </ul> <p>Notice that the last Euler step always lands on \(\hat{x}_1\) at the last time visited: a step of size \(1 - t\) along \((\hat{x}_1 - x)/(1 - t)\) jumps exactly to the predicted destination. Sampling is a sequence of “predict the destination, move part of the way, predict again”.</p> <h2 id="straight-paths-and-fewer-steps"><span class="nb-sec-num">7.4.6</span> Straight paths and fewer steps</h2> <p>The Euler error comes entirely from curvature. If every marginal trajectory were a straight line traversed at constant speed, one Euler step would be exact, and the model could generate in a single network evaluation. The linear conditional path makes <em>conditional</em> trajectories straight, but, as the example shows, the marginal ones bend wherever conditional paths cross. Two ideas reduce the crossing.</p> <p><strong>Reflow</strong> (rectified flow, Liu et al.). Train a flow, then sample many pairs \((x_0, \Phi(x_0))\) where \(\Phi\) is the trained ODE map from noise to data. These pairs come from non-crossing trajectories, so the straight lines between them cross much less than random pairs. Retrain on these pairs with the same linear-path loss. The new flow has straighter trajectories, and repeating the procedure straightens it further; Liu et al. show that reflow never increases the transport cost for any convex cost. A straightened flow can then be distilled into a one-step generator (<a class="wikilink" href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a>).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy"> <figcaption>Figure 2. Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross. (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle). (c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and (d) the flow retrained on them is straight, so a single Euler step lands on the data. <span class="nb-credit">Source: Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003" rel="external nofollow noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Better couplings.</strong> Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.</p> <p>In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun’s method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.</p> <h2 id="relation-to-diffusion"><span class="nb-sec-num">7.4.7</span> Relation to diffusion</h2> <p>Flow matching works for any conditional path, not only straight lines. The general <strong>Gaussian path</strong> is</p> \[x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),\] <p>with \(\alpha_0 = 0, \sigma_0 = 1\) (noise) and \(\alpha_1 = 1, \sigma_1 \approx 0\) (data), and its conditional velocity target is \(\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0\). The linear path is \(\alpha_t = t\), \(\sigma_t = 1 - t\). The variance-preserving path of a DDPM, \(\alpha_t^2 + \sigma_t^2 = 1\) (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': six coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': six straight coloured lines run from the same starting points to the dot." width="480" loading="lazy"> <figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed. <span class="nb-credit">Source: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747" rel="external nofollow noopener" target="_blank">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption> </figure> <h3 id="converting-between-predictions"><span class="nb-sec-num">7.4.7.1</span> Converting between predictions</h3> <p>On the linear path, the velocity, the noise and the clean data determine each other given \(x_t\). From \(x_t = t x_1 + (1 - t) x_0\) and \(v = x_1 - x_0\):</p> \[\hat{x}_1 = x_t + (1 - t) \, v, \qquad \hat{x}_0 = x_t - t \, v .\] <p>(Check: \(x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1\).) So a velocity network is also a denoiser (\(\hat{x}_1\)) and a noise predictor (\(\hat{x}_0\), the \(\epsilon\) of diffusion). The losses differ only in weighting: since \(\hat{x}_0 - x_0 = -t \, (v_\theta - v)\), the velocity error equals the noise-prediction error divided by \(t\),</p> \[\lVert v_\theta - v \rVert^2 = \frac{1}{t^2} \lVert \hat{x}_0 - x_0 \rVert^2 = \frac{1}{(1 - t)^2} \lVert \hat{x}_1 - x_1 \rVert^2 .\] <h3 id="euler-on-the-linear-path-is-ddim"><span class="nb-sec-num">7.4.7.2</span> Euler on the linear path is DDIM</h3> <p>Take one Euler step from \(t\) to a later time \(s\), with the network’s velocity \(v = \hat{x}_1 - \hat{x}_0\). Using \(x_t = t \hat{x}_1 + (1 - t) \hat{x}_0\) (which holds by the definitions above),</p> \[x_s = x_t + (s - t) \, v\] \[= t \hat{x}_1 + (1 - t) \hat{x}_0 + (s - t)(\hat{x}_1 - \hat{x}_0)\] \[= s \, \hat{x}_1 + (1 - s) \, \hat{x}_0 .\] <p>The Euler step predicts the clean sample and the noise, then re-mixes them at the new noise level with the <em>same</em> noise. That is exactly the deterministic DDIM update of <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>, written for the linear path. DDIM’s surprising few-step quality is Euler integration of a flow, and straighter paths make that integration more accurate.</p> <h2 id="likelihoods-and-other-uses"><span class="nb-sec-num">7.4.8</span> Likelihoods and other uses</h2> <p>Because the sampler is an invertible ODE, a flow-matching model also gives exact log-likelihoods through the change-of-variables formula above (integrate the divergence of \(v_\theta\) along the trajectory), which GANs cannot and diffusion models can only through their probability-flow ODE. The framework does not need Gaussian noise at \(t = 0\) either: any source distribution and any coupling with the data work, so the same recipe learns maps between two data distributions (image-to-image translation, or moving cell-state distributions in biology), and it extends to data on manifolds and to discrete tokens. Like diffusion models, flow models can also be fine-tuned toward a reward by treating the sampling trajectory as a sequence of actions (<a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a>).</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Lipman et al., <a href="https://arxiv.org/abs/2210.02747" rel="external nofollow noopener" target="_blank">Flow Matching for Generative Modeling</a>: the FM and CFM objectives, the equal-gradient theorem and Gaussian paths.</li> <li>Liu, Gong and Liu, <a href="https://arxiv.org/abs/2209.03003" rel="external nofollow noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>: the linear path, reflow and its straightening.</li> <li>Chen et al., <a href="https://arxiv.org/abs/1806.07366" rel="external nofollow noopener" target="_blank">Neural Ordinary Differential Equations</a>: continuous normalizing flows and the instantaneous change of variables.</li> <li>Lipman et al., “Flow Matching Guide and Code” (2024): a long tutorial with derivations and a reference implementation.</li> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models</a>: the notes on normalizing flows, the starting point for continuous flows.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 2, the chapters on normalizing flows and diffusion models.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/diffusion-models/"><span>← previous</span>Diffusion Models</a> <a class="nb-next" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/"><span>next →</span>Markov Decision Processes</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/generative-models/flow-matching/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/generative-models/flow-matching/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/generative-models/flow-matching/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/generative-models">Generative models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.7.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Flow Matching</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/generative-models/flow-matching/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/generative-models/flow-matching/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#flows</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.1</span><a href="#generating-by-following-a-velocity-field">Generating by following a velocity field</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.2</span><a href="#probability-paths-and-the-continuity-equation">Probability paths and the continuity equation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3</span><a href="#the-flow-matching-objective">The flow matching objective</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.1</span><a href="#conditional-paths">Conditional paths</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.2</span><a href="#the-marginal-path-and-field">The marginal path and field</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.3.3</span><a href="#why-the-conditional-loss-has-the-same-gradient">Why the conditional loss has the same gradient</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.4</span><a href="#the-training-recipe">The training recipe</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.5</span><a href="#a-one-dimensional-example">A one-dimensional example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.6</span><a href="#straight-paths-and-fewer-steps">Straight paths and fewer steps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7</span><a href="#relation-to-diffusion">Relation to diffusion</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7.1</span><a href="#converting-between-predictions">Converting between predictions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.4.7.2</span><a href="#euler-on-the-linear-path-is-ddim">Euler on the linear path is DDIM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.4.8</span><a href="#likelihoods-and-other-uses">Likelihoods and other uses</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> generate by integrating a carefully derived stochastic process backwards. Flow matching gets the same kind of generator from a simpler idea: learn a velocity field that carries noise to data along chosen paths, by plain regression, and sample by integrating an ordinary differential equation. It gives a clean derivation, freedom to pick straight paths that need fewer sampling steps, and it is the training objective of Stable Diffusion 3 and many newer image, video and audio models.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></p> <h2 id="generating-by-following-a-velocity-field"><span class="nb-sec-num">7.4.1</span> Generating by following a velocity field</h2> <p>Picture every noise sample as a particle. A <strong>velocity field</strong> \(v(x, t)\) tells each particle at position \(x\) and time \(t\) which way to move and how fast. Start the particles at \(t = 0\) as samples from a simple distribution \(p_0 = \mathcal{N}(0, I)\), let each follow the ordinary differential equation</p> \[\frac{d x_t}{d t} = v(x_t, t)\] <p>until \(t = 1\), and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a <strong>continuous normalizing flow</strong> (CNF): a deterministic, invertible map from noise to data, defined by a neural network \(v_\theta\) and computed by an ODE solver. (Convention in this note: \(t = 0\) is noise and \(t = 1\) is data, as in the flow-matching papers; the <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> note runs time the other way.)</p> <p>CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. The log density along a trajectory obeys \(\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)\) (the divergence, the trace of the Jacobian of \(v\)), so evaluating the likelihood of one training example means solving an ODE and estimating traces at every solver step. That made training slow, and CNFs stayed niche. <strong>Flow matching</strong> (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model’s noise predictor.</p> <h2 id="probability-paths-and-the-continuity-equation"><span class="nb-sec-num">7.4.2</span> Probability paths and the continuity equation</h2> <p>As the particles move, their distribution changes: \(p_0\) is the noise, \(p_t\) is the cloud at time \(t\), \(p_1\) should be the data distribution \(q\). The family \((p_t)_{t \in [0,1]}\) is a <strong>probability path</strong>. A field \(v\) <strong>generates</strong> a path if moving particles along \(v\) turns \(p_0\) into exactly \(p_t\) at every \(t\). The condition is the <strong>continuity equation</strong>, conservation of probability mass:</p> \[\frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .\] <p>In one dimension it reads \(\partial_t p = -\partial_x (p v)\): the product \(p v\) is the flux of mass through the point \(x\), and the density in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.</p> <h2 id="the-flow-matching-objective"><span class="nb-sec-num">7.4.3</span> The flow matching objective</h2> <p>If we knew a field \(u_t(x)\) that generates a path from noise to data, we could fit the network to it:</p> \[L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .\] <p>But we do not: \(u_t\) depends on the whole unknown data distribution. The trick is to build the path out of pieces that are each simple.</p> <h3 id="conditional-paths"><span class="nb-sec-num">7.4.3.1</span> Conditional paths</h3> <p>Fix one data point \(x_1\) and choose a simple path from noise to that point. The most common choice is the straight line: draw \(x_0 \sim \mathcal{N}(0, I)\) and set</p> \[x_t = (1 - t) \, x_0 + t \, x_1 .\] <p>At time \(t\) this point is Gaussian, \(p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)\), sliding from the standard Gaussian at \(t = 0\) to a spike at \(x_1\) at \(t = 1\). The velocity of a particle on this path is constant,</p> \[\frac{d x_t}{d t} = x_1 - x_0 ,\] <p>and expressed as a field over positions (substituting \(x_0 = (x - t x_1)/(1 - t)\)) it is</p> \[u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} :\] <p>point from where you are toward \(x_1\), at the speed needed to arrive at \(t = 1\). (Lipman et al. keep a tiny final width \(\sigma_{\min}\), \(x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0\); with \(\sigma_{\min} = 0\) it is the line above, the rectified-flow path.)</p> <h3 id="the-marginal-path-and-field"><span class="nb-sec-num">7.4.3.2</span> The marginal path and field</h3> <p>Averaging the conditional paths over the data gives the <strong>marginal path</strong></p> \[p_t(x) = \int p_t(x \mid x_1) \, q(x_1) \, dx_1 ,\] <p>which is the noise at \(t = 0\) and the data distribution at \(t = 1\), what we want. Which field generates it? The natural guess is the average of the conditional fields, weighted by how likely each \(x_1\) is to have produced a particle at \(x\):</p> \[u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .\] <p>The guess is right. Each conditional pair satisfies its own continuity equation, \(\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)\). Then, step by step,</p> \[\partial_t p_t(x) = \int \partial_t p_t(x \mid x_1) \, q(x_1) \, dx_1\] \[= -\int \nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big) \, q(x_1) \, dx_1\] \[= -\nabla \cdot \int p_t(x \mid x_1) \, u_t(x \mid x_1) \, q(x_1) \, dx_1\] \[= -\nabla \cdot \big( p_t(x) \, u_t(x) \big),\] <p>where the last line uses the definition of \(u_t\) (multiply both sides of it by \(p_t(x)\)). So \(u_t\) generates the marginal path. It is still intractable, since it is a posterior average over the data, but now it is written as an expectation of something simple.</p> <h3 id="why-the-conditional-loss-has-the-same-gradient"><span class="nb-sec-num">7.4.3.3</span> Why the conditional loss has the same gradient</h3> <p>Define the <strong>conditional flow matching</strong> loss, which uses only quantities we can sample:</p> \[L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .\] <p>Claim: \(L_{\text{FM}}\) and \(L_{\text{CFM}}\) differ by a constant that does not depend on \(\theta\), so they have the same gradient. Expand both squares. Write \(v = v_\theta(x, t)\).</p> <p><strong>The model term.</strong> The term \(\lVert v \rVert^2\): in \(L_{\text{FM}}\) it is averaged over \(x \sim p_t\); in \(L_{\text{CFM}}\) over \(x_1 \sim q\) then \(x \sim p_t(\cdot \mid x_1)\), which is the same distribution of \(x\). Equal.</p> <p><strong>The cross term.</strong> In \(L_{\text{FM}}\), using the definition of \(u_t\):</p> \[\mathbb{E}_{x \sim p_t} \big[ v^\top u_t(x) \big] = \int p_t(x) \, v^\top \! \int u_t(x \mid x_1) \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 \, dx\] \[= \iint v^\top u_t(x \mid x_1) \, p_t(x \mid x_1) \, q(x_1) \, dx_1 \, dx = \mathbb{E}_{x_1, \, x} \big[ v^\top u_t(x \mid x_1) \big],\] <p>which is the cross term of \(L_{\text{CFM}}\). Equal.</p> <p><strong>The rest.</strong> The remaining terms, \(\lVert u_t(x) \rVert^2\) and \(\lVert u_t(x \mid x_1) \rVert^2\), do not involve \(\theta\).</p> <p>Hence \(\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}\). This is the familiar fact that squared-error regression on noisy targets learns their conditional mean (<a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a>, <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>): we regress on the conditional velocity of a random pair, and the minimizer is its average given \(x\), which is the marginal field. The same argument justifies the noise-prediction loss of diffusion models.</p> <h2 id="the-training-recipe"><span class="nb-sec-num">7.4.4</span> The training recipe</h2> <p>For the linear path the CFM target along the path is simply \(x_1 - x_0\). One training step:</p> <ol> <li>sample data \(x_1 \sim q\), noise \(x_0 \sim \mathcal{N}(0, I)\) and a time \(t \in [0, 1]\);</li> <li>form \(x_t = (1 - t) \, x_0 + t \, x_1\);</li> <li>take a gradient step on \(\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2\).</li> </ol> <p>That is the whole algorithm: no noise schedule to derive, no ELBO, no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling \(t\) from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.</p> <h2 id="a-one-dimensional-example"><span class="nb-sec-num">7.4.5</span> A one-dimensional example</h2> <p>Take the data to be two points, \(x_1 = -2\) or \(x_1 = +2\) with probability \(\tfrac12\) each, and the linear path. Here the marginal field can be computed exactly.</p> <p><strong>The posterior.</strong> Given \(x_1 = m\), the particle at time \(t\) is \(\mathcal{N}(t m, (1-t)^2)\). The log-ratio of the two likelihoods at position \(x\) is</p> \[\frac{(x + 2t)^2 - (x - 2t)^2}{2 (1 - t)^2} = \frac{8 x t}{2 (1 - t)^2} = \frac{4 x t}{(1 - t)^2},\] <p>so \(P(x_1 = 2 \mid x_t = x)\) is a sigmoid of this, and the posterior mean is</p> \[\hat{x}_1(x, t) = \mathbb{E}[x_1 \mid x_t = x] = 2 \tanh\!\Big( \frac{2 x t}{(1 - t)^2} \Big)\] <p>(using \(2 \sigma(z) - 1 = \tanh(z/2)\); see <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>).</p> <p><strong>The field.</strong> Averaging \(u_t(x \mid x_1) = (x_1 - x)/(1 - t)\) over the posterior,</p> \[u_t(x) = \frac{\hat{x}_1(x, t) - x}{1 - t} .\] <p>At every point the field aims at the posterior-mean destination. Early on (\(t\) small) the posterior is undecided and \(\hat{x}_1 \approx 0\); as \(t\) grows the tanh sharpens and each particle commits to the nearer point.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 320" width="560" role="img" aria-label="Flow matching on a toy one-dimensional problem: straight conditional paths from Gaussian noise to two data points cross, while the learned ODE trajectories curve and never cross"> <line class="ax" x1="70" y1="270" x2="430" y2="270"></line> <line class="ax" x1="70" y1="30" x2="70" y2="270"></line> <line class="grid" x1="70" y1="230.0" x2="430" y2="230.0"></line><text class="ts" x="62" y="234.0" text-anchor="end">−2</text> <line class="grid" x1="70" y1="150.0" x2="430" y2="150.0"></line><text class="ts" x="62" y="154.0" text-anchor="end">0</text> <line class="grid" x1="70" y1="70.0" x2="430" y2="70.0"></line><text class="ts" x="62" y="74.0" text-anchor="end">2</text> <text class="ts tc" x="70.0" y="286">t = 0</text> <text class="ts tc" x="250.0" y="286">t = 0.5</text> <text class="ts tc" x="430.0" y="286">t = 1</text> <text class="ts" x="62" y="20" text-anchor="end">x</text> <line class="cm dash" x1="70.0" y1="126.0" x2="430.0" y2="230.0"></line> <line class="cm dash" x1="70.0" y1="174.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="102.0" x2="430.0" y2="230.0"></line> <line class="cm dash" x1="70.0" y1="198.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="142.0" x2="430.0" y2="70.0"></line> <line class="cm dash" x1="70.0" y1="158.0" x2="430.0" y2="230.0"></line> <path class="c1 thick" d="M70.0,230.0 L83.3,227.3 L96.6,225.0 L110.0,223.3 L123.3,222.1 L136.6,221.4 L149.9,221.1 L163.2,221.1 L176.5,221.4 L189.9,221.8 L203.2,222.2 L216.5,222.7 L229.8,223.1 L243.1,223.6 L256.6,224.0 L270.0,224.5 L283.3,224.9 L296.6,225.4 L309.9,225.9 L323.2,226.3 L336.6,226.8 L349.9,227.2 L363.2,227.7 L376.5,228.2 L389.8,228.6 L403.1,229.1 L416.5,229.5 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,198.0 L83.3,196.4 L96.6,195.0 L110.0,194.0 L123.3,193.4 L136.6,193.1 L149.9,193.4 L163.2,194.0 L176.5,195.2 L189.9,196.6 L203.2,198.3 L216.5,200.1 L229.8,201.9 L243.1,203.8 L256.6,205.7 L270.0,207.6 L283.3,209.4 L296.6,211.3 L309.9,213.2 L323.2,215.0 L336.6,216.9 L349.9,218.8 L363.2,220.6 L376.5,222.5 L389.8,224.4 L403.1,226.2 L416.5,228.1 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,174.0 L83.3,173.2 L96.6,172.5 L110.0,172.0 L123.3,171.7 L136.6,171.7 L149.9,171.9 L163.2,172.5 L176.5,173.6 L189.9,175.1 L203.2,177.3 L216.5,179.9 L229.8,182.9 L243.1,186.0 L256.6,189.1 L270.0,192.3 L283.3,195.4 L296.6,198.5 L309.9,201.7 L323.2,204.8 L336.6,208.0 L349.9,211.1 L363.2,214.2 L376.5,217.4 L389.8,220.5 L403.1,223.7 L416.5,226.8 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,158.0 L83.3,157.7 L96.6,157.5 L110.0,157.3 L123.3,157.2 L136.6,157.2 L149.9,157.3 L163.2,157.6 L176.5,158.0 L189.9,158.7 L203.2,159.9 L216.5,161.7 L229.8,164.4 L243.1,168.0 L256.6,172.2 L270.0,176.6 L283.3,181.1 L296.6,185.5 L309.9,190.0 L323.2,194.4 L336.6,198.8 L349.9,203.3 L363.2,207.7 L376.5,212.2 L389.8,216.6 L403.1,221.0 L416.5,225.5 L430.0,230.0"></path> <path class="c1 thick" d="M70.0,142.0 L83.3,142.3 L96.6,142.5 L110.0,142.7 L123.3,142.8 L136.6,142.8 L149.9,142.7 L163.2,142.4 L176.5,142.0 L189.9,141.3 L203.2,140.1 L216.5,138.3 L229.8,135.6 L243.1,132.0 L256.6,127.8 L270.0,123.4 L283.3,118.9 L296.6,114.5 L309.9,110.0 L323.2,105.6 L336.6,101.2 L349.9,96.7 L363.2,92.3 L376.5,87.8 L389.8,83.4 L403.1,79.0 L416.5,74.5 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,126.0 L83.3,126.8 L96.6,127.5 L110.0,128.0 L123.3,128.3 L136.6,128.3 L149.9,128.1 L163.2,127.5 L176.5,126.4 L189.9,124.9 L203.2,122.7 L216.5,120.1 L229.8,117.1 L243.1,114.0 L256.6,110.9 L270.0,107.7 L283.3,104.6 L296.6,101.5 L309.9,98.3 L323.2,95.2 L336.6,92.0 L349.9,88.9 L363.2,85.8 L376.5,82.6 L389.8,79.5 L403.1,76.3 L416.5,73.2 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,102.0 L83.3,103.6 L96.6,105.0 L110.0,106.0 L123.3,106.6 L136.6,106.9 L149.9,106.6 L163.2,106.0 L176.5,104.8 L189.9,103.4 L203.2,101.7 L216.5,99.9 L229.8,98.1 L243.1,96.2 L256.6,94.3 L270.0,92.4 L283.3,90.6 L296.6,88.7 L309.9,86.8 L323.2,85.0 L336.6,83.1 L349.9,81.2 L363.2,79.4 L376.5,77.5 L389.8,75.6 L403.1,73.8 L416.5,71.9 L430.0,70.0"></path> <path class="c1 thick" d="M70.0,70.0 L83.3,72.7 L96.6,75.0 L110.0,76.7 L123.3,77.9 L136.6,78.6 L149.9,78.9 L163.2,78.9 L176.5,78.6 L189.9,78.2 L203.2,77.8 L216.5,77.3 L229.8,76.9 L243.1,76.4 L256.6,76.0 L270.0,75.5 L283.3,75.1 L296.6,74.6 L309.9,74.1 L323.2,73.7 L336.6,73.2 L349.9,72.8 L363.2,72.3 L376.5,71.8 L389.8,71.4 L403.1,70.9 L416.5,70.5 L430.0,70.0"></path> <polyline class="c2 thick" fill="none" points="70.0,130.0 250.0,140.0 430.0,89.1"></polyline> <circle class="f2" cx="70.0" cy="130.0" r="4"></circle> <circle class="f2" cx="250.0" cy="140.0" r="4"></circle> <circle class="f2" cx="430.0" cy="89.1" r="4"></circle> <line class="c1 thick" x1="445" y1="140" x2="470" y2="140"></line><text class="ts" x="476" y="144">ODE paths</text> <line class="cm dash" x1="445" y1="162" x2="470" y2="162"></line><text class="ts" x="476" y="166">conditional</text><text class="ts" x="476" y="178">paths x₀→x₁</text> <line class="c2 thick" x1="445" y1="200" x2="470" y2="200"></line><text class="ts" x="476" y="204">Euler, 2 steps</text> <text class="ts" x="445" y="74.0">data x₁ = +2</text> <text class="ts" x="445" y="234.0">data x₁ = −2</text> <text class="ts tc" x="70.0" y="300">noise</text><text class="ts tc" x="430.0" y="300">data</text> </svg> <figcaption>Figure 1. Noise x₀ ~ N(0, 1) (left) is carried to two data points ±2 (right) on the linear path. Dashed: conditional paths, straight lines that cross each other. Blue: trajectories of the learned marginal field, computed exactly for this toy; they bend and never cross, so each noise value has one destination. Orange: two Euler steps from x₀ = 0.5 land at 1.52, not at 2.</figcaption> </figure> <p>Figure 1 shows the key geometric fact. The <strong>conditional</strong> paths are straight but cross each other: noise at \(x_0 = 0.6\) might be paired with \(-2\) and noise at \(-0.6\) with \(+2\). The <strong>marginal</strong> trajectories cannot cross, because an ODE gives each point one velocity; where conditional lines cross, the field averages them, and the trajectories bend. Noise above 0 goes to \(+2\), noise below 0 to \(-2\), and each half of the Gaussian is squeezed onto its point.</p> <p><strong>Sampling with few steps.</strong> Integrate from \(x_0 = 0.5\) with Euler steps \(x \leftarrow x + h \, u_t(x)\).</p> <ul> <li>One step (\(h = 1\)): at \(t = 0\), \(\hat{x}_1 = 0\), so \(u_0(0.5) = -0.5\) and \(x_1 = 0.5 - 0.5 = 0\). Every starting point lands on \(0\), the <em>mean</em> of the data, which is not a data point at all. This is the one-step failure of any such model: the first velocity points at the average, a blurry image in the image case.</li> <li>Two steps (\(h = 0.5\)): first \(x = 0.5 + 0.5 \cdot (-0.5) = 0.25\) at \(t = 0.5\). There \(\hat{x}_1 = 2 \tanh(2 \cdot 0.25 \cdot 0.5 / 0.25) = 2 \tanh(1) = 1.523\), so \(u = (1.523 - 0.25)/0.5 = 2.546\) and \(x = 0.25 + 0.5 \cdot 2.546 = 1.523\).</li> <li>Four steps: 2.000 (to three decimals), as does the exact ODE solution.</li> </ul> <p>Notice that the last Euler step always lands on \(\hat{x}_1\) at the last time visited: a step of size \(1 - t\) along \((\hat{x}_1 - x)/(1 - t)\) jumps exactly to the predicted destination. Sampling is a sequence of “predict the destination, move part of the way, predict again”.</p> <h2 id="straight-paths-and-fewer-steps"><span class="nb-sec-num">7.4.6</span> Straight paths and fewer steps</h2> <p>The Euler error comes entirely from curvature. If every marginal trajectory were a straight line traversed at constant speed, one Euler step would be exact, and the model could generate in a single network evaluation. The linear conditional path makes <em>conditional</em> trajectories straight, but, as the example shows, the marginal ones bend wherever conditional paths cross. Two ideas reduce the crossing.</p> <p><strong>Reflow</strong> (rectified flow, Liu et al.). Train a flow, then sample many pairs \((x_0, \Phi(x_0))\) where \(\Phi\) is the trained ODE map from noise to data. These pairs come from non-crossing trajectories, so the straight lines between them cross much less than random pairs. Retrain on these pairs with the same linear-path loss. The new flow has straighter trajectories, and repeating the procedure straightens it further; Liu et al. show that reflow never increases the transport cost for any convex cost. A straightened flow can then be distilled into a one-step generator (<a class="wikilink" href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a>).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy"> <figcaption>Figure 2. Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross. (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle). (c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and (d) the flow retrained on them is straight, so a single Euler step lands on the data. <span class="nb-credit">Source: Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003" rel="external nofollow noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Better couplings.</strong> Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.</p> <p>In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun’s method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.</p> <h2 id="relation-to-diffusion"><span class="nb-sec-num">7.4.7</span> Relation to diffusion</h2> <p>Flow matching works for any conditional path, not only straight lines. The general <strong>Gaussian path</strong> is</p> \[x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),\] <p>with \(\alpha_0 = 0, \sigma_0 = 1\) (noise) and \(\alpha_1 = 1, \sigma_1 \approx 0\) (data), and its conditional velocity target is \(\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0\). The linear path is \(\alpha_t = t\), \(\sigma_t = 1 - t\). The variance-preserving path of a DDPM, \(\alpha_t^2 + \sigma_t^2 = 1\) (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': six coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': six straight coloured lines run from the same starting points to the dot." width="480" loading="lazy"> <figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed. <span class="nb-credit">Source: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747" rel="external nofollow noopener" target="_blank">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption> </figure> <h3 id="converting-between-predictions"><span class="nb-sec-num">7.4.7.1</span> Converting between predictions</h3> <p>On the linear path, the velocity, the noise and the clean data determine each other given \(x_t\). From \(x_t = t x_1 + (1 - t) x_0\) and \(v = x_1 - x_0\):</p> \[\hat{x}_1 = x_t + (1 - t) \, v, \qquad \hat{x}_0 = x_t - t \, v .\] <p>(Check: \(x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1\).) So a velocity network is also a denoiser (\(\hat{x}_1\)) and a noise predictor (\(\hat{x}_0\), the \(\epsilon\) of diffusion). The losses differ only in weighting: since \(\hat{x}_0 - x_0 = -t \, (v_\theta - v)\), the velocity error equals the noise-prediction error divided by \(t\),</p> \[\lVert v_\theta - v \rVert^2 = \frac{1}{t^2} \lVert \hat{x}_0 - x_0 \rVert^2 = \frac{1}{(1 - t)^2} \lVert \hat{x}_1 - x_1 \rVert^2 .\] <h3 id="euler-on-the-linear-path-is-ddim"><span class="nb-sec-num">7.4.7.2</span> Euler on the linear path is DDIM</h3> <p>Take one Euler step from \(t\) to a later time \(s\), with the network’s velocity \(v = \hat{x}_1 - \hat{x}_0\). Using \(x_t = t \hat{x}_1 + (1 - t) \hat{x}_0\) (which holds by the definitions above),</p> \[x_s = x_t + (s - t) \, v\] \[= t \hat{x}_1 + (1 - t) \hat{x}_0 + (s - t)(\hat{x}_1 - \hat{x}_0)\] \[= s \, \hat{x}_1 + (1 - s) \, \hat{x}_0 .\] <p>The Euler step predicts the clean sample and the noise, then re-mixes them at the new noise level with the <em>same</em> noise. That is exactly the deterministic DDIM update of <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>, written for the linear path. DDIM’s surprising few-step quality is Euler integration of a flow, and straighter paths make that integration more accurate.</p> <h2 id="likelihoods-and-other-uses"><span class="nb-sec-num">7.4.8</span> Likelihoods and other uses</h2> <p>Because the sampler is an invertible ODE, a flow-matching model also gives exact log-likelihoods through the change-of-variables formula above (integrate the divergence of \(v_\theta\) along the trajectory), which GANs cannot and diffusion models can only through their probability-flow ODE. The framework does not need Gaussian noise at \(t = 0\) either: any source distribution and any coupling with the data work, so the same recipe learns maps between two data distributions (image-to-image translation, or moving cell-state distributions in biology), and it extends to data on manifolds and to discrete tokens. Like diffusion models, flow models can also be fine-tuned toward a reward by treating the sampling trajectory as a sequence of actions (<a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a>).</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Lipman et al., <a href="https://arxiv.org/abs/2210.02747" rel="external nofollow noopener" target="_blank">Flow Matching for Generative Modeling</a>: the FM and CFM objectives, the equal-gradient theorem and Gaussian paths.</li> <li>Liu, Gong and Liu, <a href="https://arxiv.org/abs/2209.03003" rel="external nofollow noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>: the linear path, reflow and its straightening.</li> <li>Chen et al., <a href="https://arxiv.org/abs/1806.07366" rel="external nofollow noopener" target="_blank">Neural Ordinary Differential Equations</a>: continuous normalizing flows and the instantaneous change of variables.</li> <li>Lipman et al., “Flow Matching Guide and Code” (2024): a long tutorial with derivations and a reference implementation.</li> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models</a>: the notes on normalizing flows, the starting point for continuous flows.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 2, the chapters on normalizing flows and diffusion models.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/diffusion-models/"><span>← previous</span>Diffusion Models</a> <a class="nb-next" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/"><span>next →</span>Markov Decision Processes</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

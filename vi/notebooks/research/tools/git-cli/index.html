@@ -1,0 +1,1553 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Git trên dòng lệnh · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Git trên dòng lệnh · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/tools/git-cli/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Git trên dòng lệnh · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/tools/git-cli/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Git trên dòng lệnh",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/tools/git-cli/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/tools/git-cli/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/tools/git-cli/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/tools/git-cli/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/tools">Trình soạn thảo và công cụ</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.5.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Git trên dòng lệnh</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/tools/git-cli/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/tools/git-cli/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#tools</span><span class="nb-tag">#git</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.1</span><a href="#the-model-snapshots-not-diffs">Mô hình: snapshot, không phải diff</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.2</span><a href="#three-places-your-changes-live">Ba nơi chứa thay đổi của bạn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.3</span><a href="#starting-and-committing">Khởi tạo và commit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.4</span><a href="#reading-the-history-and-diffs">Đọc lịch sử và diff</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.5</span><a href="#branches">Branch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.6</span><a href="#merge-and-rebase">Merge và rebase</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.7</span><a href="#remotes-fetch-pull-push">Remote: fetch, pull, push</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.8</span><a href="#undoing-things-safely">Hoàn tác một cách an toàn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.2.8.1</span><a href="#the-reflog-the-safety-net">Reflog: tấm lưới an toàn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.2.8.2</span><a href="#stash-put-changes-aside-for-a-moment">Stash: tạm cất thay đổi sang một bên</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.9</span><a href="#what-not-to-commit-gitignore-for-ml-projects">Những gì không nên commit: .gitignore cho dự án ML</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.10</span><a href="#a-research-workflow">Một quy trình làm nghiên cứu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.2.11</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một kết quả không tái lập được thì chưa phải là kết quả. Git ghi lại chính xác code nào đã tạo ra mỗi lần chạy, cho bạn thử một ý tưởng trên một branch mà không làm hỏng phiên bản đang chạy tốt, và lấy lại code của thứ Ba tuần trước khi thay đổi hôm nay làm accuracy tụt xuống. Phần lớn mọi người chỉ dùng năm lệnh Git và ngại những lệnh còn lại. Những lệnh còn lại sẽ hết đáng sợ khi bạn thấy mô hình đơn giản bên dưới: các ảnh chụp (snapshot), các con trỏ tới snapshot, và một vùng đệm (staging area) ở giữa.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a> · <a class="wikilink" href="/vi/notebooks/research/tools/vim/">Vim</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></p> <h2 id="the-model-snapshots-not-diffs"><span class="nb-sec-num">5.2.1</span> Mô hình: snapshot, không phải diff</h2> <p>Git dễ gây rối nếu bạn nghĩ nó là một danh sách các thay đổi. Thực ra nó đơn giản hơn thế. Một repository (kho chứa) Git là một cơ sở dữ liệu nhỏ nằm trong thư mục ẩn <code class="language-plaintext highlighter-rouge">.git</code> của dự án, và nó lưu ba loại đối tượng:</p> <ul> <li>Một <strong>commit</strong> là ảnh chụp (snapshot) của mọi file được theo dõi trong dự án tại một thời điểm, kèm một ít thông tin mô tả: tác giả, thời gian, một lời nhắn, và ID của commit <strong>cha</strong> (parent), tức snapshot mà nó được tạo ra từ đó. Git chỉ lưu mỗi file không đổi đúng một lần, nên snapshot của một dự án lớn vẫn rẻ.</li> <li>Mỗi commit được đặt tên bằng một <strong>hash</strong>: một ID hệ thập lục phân dài 40 ký tự, ví dụ <code class="language-plaintext highlighter-rouge">3f9a1c2…</code>, được tính từ nội dung của commit và hash của commit cha. Nếu bất cứ thứ gì trong lịch sử thay đổi, mọi hash phía sau cũng thay đổi theo. Vì thế hash là một dấu vân tay đáng tin cậy cho “đúng đoạn code này”, và đó chính là tính chất ta sẽ dùng để làm cho thí nghiệm tái lập được. Thường thì 7 ký tự đầu là đủ để gọi tên một commit.</li> <li>Một <strong>branch</strong> chỉ là một cái tên trỏ tới một commit. <code class="language-plaintext highlighter-rouge">main</code> không phải là cái hộp chứa các commit; nó là một mẩu giấy nhớ dán lên commit mới nhất của nhánh công việc đó. Khi bạn commit trên một branch, commit mới nhận đầu nhánh cũ làm cha, và mẩu giấy nhớ được dời lên commit mới.</li> </ul> <p>Hình 1 so sánh hai cách mà một hệ thống quản lý phiên bản có thể lưu lịch sử.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/git-cli-deltas-vs-snapshots.png" alt="Hai sơ đồ về năm phiên bản của một dự án gồm các file A, B và C, xếp dọc theo một mũi tên thời gian. Trên (a): mỗi file có chuỗi thay đổi riêng, delta 1, delta 2, chỉ gắn vào những phiên bản mà file đó thay đổi. Dưới (b): mỗi phiên bản là một cột liệt kê cả ba file; những file không đổi so với phiên bản trước được vẽ viền nét đứt, nghĩa là một liên kết tới bản sao đã lưu chứ không phải một bản mới." width="600" loading="lazy"> <figcaption>Hình 1. Hai cách ghi lại lịch sử. (a) Lưu mỗi file thành một chuỗi thay đổi (delta), mô hình của các hệ thống cũ như Subversion: muốn dựng lại phiên bản 5 thì phải áp lại lần lượt các delta. (b) Mô hình của Git: mỗi phiên bản là một snapshot đầy đủ của dự án, và file không thay đổi (nét đứt) không được lưu lại lần nữa mà trỏ tới bản sao giống hệt đã có trong cơ sở dữ liệu. <span class="nb-credit">Nguồn: Scott Chacon và Ben Straub, <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F" rel="external nofollow noopener" target="_blank">Pro Git</a> (bản 2), Mục 1.3, Hình 4 và 5 (xếp chồng). CC BY-NC-SA 3.0.</span></figcaption> </figure> <p>Vì mỗi commit trỏ tới cha của nó, các commit tạo thành một đồ thị chỉ lớn thêm chứ không bớt: một <em>đồ thị có hướng không chu trình</em> (directed acyclic graph, DAG). Một branch tách ra tạo một ngã rẽ trong đồ thị, còn một lần merge nối hai nhánh lại bằng một commit có hai cha. <strong>HEAD</strong> là thêm một con trỏ nữa: nó cho biết bạn đang đứng ở branch nào (và do đó ở commit nào). Hình 2 cho thấy một lịch sử nhỏ.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 200" width="560" role="img" aria-label="Một đồ thị commit: main có các commit A tới D, branch exp-lr tách ra sau B với các commit E và F, HEAD trỏ tới exp-lr, và một tag đánh dấu C"> <line class="cm" x1="125.0" y1="70.0" x2="73.0" y2="70.0"></line> <polygon class="t" fill-opacity="0.45" points="65.0,70.0 73.0,66.0 73.0,74.0"></polygon> <line class="cm" x1="215.0" y1="70.0" x2="163.0" y2="70.0"></line> <polygon class="t" fill-opacity="0.45" points="155.0,70.0 163.0,66.0 163.0,74.0"></polygon> <line class="cm" x1="305.0" y1="70.0" x2="253.0" y2="70.0"></line> <polygon class="t" fill-opacity="0.45" points="245.0,70.0 253.0,66.0 253.0,74.0"></polygon> <line class="cm" x1="218.8" y1="140.0" x2="157.2" y2="85.3"></line> <polygon class="t" fill-opacity="0.45" points="151.2,80.0 159.8,82.3 154.5,88.3"></polygon> <line class="cm" x1="305.0" y1="150.0" x2="253.0" y2="150.0"></line> <polygon class="t" fill-opacity="0.45" points="245.0,150.0 253.0,146.0 253.0,154.0"></polygon> <circle class="f1" cx="50" cy="70" r="15" fill-opacity="0.3"></circle><circle class="c1" cx="50" cy="70" r="15"></circle><text class="tb tc" x="50" y="75">A</text> <circle class="f1" cx="140" cy="70" r="15" fill-opacity="0.3"></circle><circle class="c1" cx="140" cy="70" r="15"></circle><text class="tb tc" x="140" y="75">B</text> <circle class="f1" cx="230" cy="70" r="15" fill-opacity="0.3"></circle><circle class="c1" cx="230" cy="70" r="15"></circle><text class="tb tc" x="230" y="75">C</text> <circle class="f1" cx="320" cy="70" r="15" fill-opacity="0.3"></circle><circle class="c1" cx="320" cy="70" r="15"></circle><text class="tb tc" x="320" y="75">D</text> <circle class="f3" cx="230" cy="150" r="15" fill-opacity="0.3"></circle><circle class="c3" cx="230" cy="150" r="15"></circle><text class="tb tc" x="230" y="155">E</text> <circle class="f3" cx="320" cy="150" r="15" fill-opacity="0.3"></circle><circle class="c3" cx="320" cy="150" r="15"></circle><text class="tb tc" x="320" y="155">F</text> <rect class="fb" x="380" y="58" width="64" height="24" rx="4"></rect><rect class="c1" x="380" y="58" width="64" height="24" rx="4"></rect><text class="t tc" x="412" y="75">main</text> <line class="cm" x1="380.0" y1="70.0" x2="343.0" y2="70.0"></line> <polygon class="t" fill-opacity="0.45" points="335.0,70.0 343.0,66.0 343.0,74.0"></polygon> <rect class="fb" x="380" y="138" width="64" height="24" rx="4"></rect><rect class="c3" x="380" y="138" width="64" height="24" rx="4"></rect><text class="t tc" x="412" y="155">exp-lr</text> <line class="cm" x1="380.0" y1="150.0" x2="343.0" y2="150.0"></line> <polygon class="t" fill-opacity="0.45" points="335.0,150.0 343.0,146.0 343.0,154.0"></polygon> <rect class="fb" x="484" y="138" width="64" height="24" rx="4"></rect><rect class="c2" x="484" y="138" width="64" height="24" rx="4"></rect><text class="t tc" x="516" y="155">HEAD</text> <line class="cm" x1="484.0" y1="150.0" x2="452.0" y2="150.0"></line> <polygon class="t" fill-opacity="0.45" points="444.0,150.0 452.0,146.0 452.0,154.0"></polygon> <line class="cm dash" x1="230" y1="86" x2="230" y2="93"></line><text class="ts tc" x="230" y="106">tag: paper-v1</text> <text class="ts" x="20" y="25">Mỗi commit trỏ tới commit cha; branch hay tag chỉ là tên gọi của một commit.</text> </svg> <figcaption>Hình 2. Một đồ thị commit. Các mũi tên đi từ mỗi commit tới commit cha của nó. <code>main</code> trỏ tới D; branch <code>exp-lr</code> tách ra sau B và trỏ tới F; HEAD cho biết ta đang ở <code>exp-lr</code>, nên commit tiếp theo sẽ là con của F và <code>exp-lr</code> sẽ dời lên commit đó. Tag <code>paper-v1</code> là một con trỏ không bao giờ di chuyển, ở đây đánh dấu commit đứng sau các con số trong một bài báo.</figcaption> </figure> <p>Gần như mọi lệnh Git đều thuộc một trong ba loại: tạo một commit mới, di chuyển một con trỏ (một branch hoặc HEAD), hoặc chép file qua lại giữa một commit và thư mục của bạn. Nhớ điều đó thì bạn sẽ dễ đoán được các lệnh bên dưới làm gì.</p> <h2 id="three-places-your-changes-live"><span class="nb-sec-num">5.2.2</span> Ba nơi chứa thay đổi của bạn</h2> <p>Giữa các file của bạn và lịch sử có một bước trung gian, gọi là <strong>staging area</strong> (còn gọi là <strong>index</strong>). Nó chứa những gì <em>commit tiếp theo</em> sẽ có. Vì vậy một thay đổi đi qua ba nơi, như Hình 3:</p> <ol> <li> <strong>Working tree</strong>: các file bình thường trong thư mục của bạn, nơi bạn chỉnh sửa.</li> <li> <strong>Staging area</strong>: bạn chép thay đổi vào đây bằng <code class="language-plaintext highlighter-rouge">git add</code>.</li> <li> <strong>Repository</strong>: <code class="language-plaintext highlighter-rouge">git commit</code> biến nội dung staging area thành một commit mới.</li> </ol> <figure class="nb-fig"> <svg viewbox="0 0 620 175" width="620" role="img" aria-label="Working tree, staging area và repository, với git add, git commit và git restore chuyển thay đổi qua lại giữa chúng"> <rect class="fm" x="10" y="40" width="160" height="70" rx="6"></rect> <rect class="c1" x="10" y="40" width="160" height="70" rx="6"></rect> <text class="tb tc" x="90" y="61">Working tree</text> <text class="ts tc" x="90" y="77">các file trên đĩa,</text> <text class="ts tc" x="90" y="90">nơi bạn chỉnh sửa</text> <rect class="fm" x="230" y="40" width="160" height="70" rx="6"></rect> <rect class="c2" x="230" y="40" width="160" height="70" rx="6"></rect> <text class="tb tc" x="310" y="61">Staging area</text> <text class="ts tc" x="310" y="77">(index): những gì</text> <text class="ts tc" x="310" y="90">commit tới sẽ chứa</text> <rect class="fm" x="450" y="40" width="160" height="70" rx="6"></rect> <rect class="c3" x="450" y="40" width="160" height="70" rx="6"></rect> <text class="tb tc" x="530" y="61">Repository</text> <text class="ts tc" x="530" y="77">(.git): mọi commit,</text> <text class="ts tc" x="530" y="90">giữ lại lâu dài</text> <line class="c1" x1="170.0" y1="58.0" x2="222.0" y2="58.0"></line> <polygon class="f1" points="230.0,58.0 222.0,62.0 222.0,54.0"></polygon> <text class="ts tc" x="200" y="51">add</text> <line class="c2" x1="390.0" y1="58.0" x2="442.0" y2="58.0"></line> <polygon class="f2" points="450.0,58.0 442.0,62.0 442.0,54.0"></polygon> <text class="ts tc" x="420" y="51">commit</text> <line class="cm" x1="230.0" y1="94.0" x2="178.0" y2="94.0"></line> <polygon class="t" fill-opacity="0.45" points="170.0,94.0 178.0,90.0 178.0,98.0"></polygon> <line class="cm" x1="450.0" y1="94.0" x2="398.0" y2="94.0"></line> <polygon class="t" fill-opacity="0.45" points="390.0,94.0 398.0,90.0 398.0,98.0"></polygon> <text class="ts tc" x="200" y="132">git restore f</text><text class="ts tc" x="200" y="146">(bỏ hẳn chỉnh sửa)</text> <text class="ts tc" x="420" y="132">git restore --staged f</text><text class="ts tc" x="420" y="146">(bỏ stage, giữ sửa)</text> <text class="ts tc" x="310" y="20">git diff so trái với giữa; git diff --staged so giữa với phải</text> </svg> <figcaption>Hình 3. Working tree, staging area và repository. <code>git add</code> chép một thay đổi vào staging area, còn <code>git commit</code> lưu staging area thành một snapshot mới. Theo chiều ngược lại, <code>git restore --staged</code> đưa file ra khỏi staging area (chỉnh sửa của bạn vẫn còn), còn <code>git restore</code> không kèm gì thì ghi đè file trên đĩa bằng phiên bản trong staging area và vứt bỏ chỉnh sửa của bạn.</figcaption> </figure> <p>Vậy cần staging area để làm gì? Nó giúp mỗi commit chứa đúng một ý. Sau một ngày làm việc, thư mục của bạn có thể có cùng lúc một bản sửa bug, một kiểu augmentation mới và vài dòng in ra để debug. Bạn stage và commit riêng bản sửa bug, rồi tới augmentation, và để các dòng in ra bên ngoài. Về sau, khi lục lịch sử để tìm “bản sửa được đưa vào lúc nào”, bạn sẽ có đúng một commit gọn gàng để tìm và, nếu cần, để hoàn tác.</p> <h2 id="starting-and-committing"><span class="nb-sec-num">5.2.3</span> Khởi tạo và commit</h2> <p>Hãy cho Git biết bạn là ai, mỗi máy làm một lần. Mọi commit đều ghi lại tên và email này:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git config <span class="nt">--global</span> user.name  <span class="s2">"Alice Example"</span>
+git config <span class="nt">--global</span> user.email <span class="s2">"alice@example.com"</span>
+git config <span class="nt">--global</span> init.defaultBranch main    <span class="c"># đặt tên branch đầu tiên là "main" trong các repository mới</span>
+git config <span class="nt">--global</span> core.editor vim            <span class="c"># trình soạn thảo cho lời nhắn commit (xem bài Vim)</span>
+</code></pre></div></div> <p>Tạo một repository mới, hoặc chép một repository có sẵn:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git init                                       <span class="c"># biến thư mục hiện tại thành repository (tạo .git/)</span>
+git clone git@github.com:alice/my-project.git     <span class="c"># hoặc: tải một repository cùng toàn bộ lịch sử của nó</span>
+<span class="nb">cd </span>my-project
+</code></pre></div></div> <p>Vòng lặp hằng ngày là status, add, commit. Hãy chạy <code class="language-plaintext highlighter-rouge">git status</code> liên tục: nó cho biết bạn đang ở branch nào, cái gì đã được stage, cái gì đã sửa nhưng chưa stage, và những file nào Git chưa theo dõi.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status                     <span class="c"># tôi đang ở đâu, cái gì đã thay đổi?</span>
+git add train.py               <span class="c"># stage một file</span>
+git add src/                   <span class="c"># stage mọi thay đổi bên trong src/</span>
+git add <span class="nt">-p</span>                     <span class="c"># duyệt từng đoạn thay đổi (hunk), trả lời y/n: chỉ stage những gì đi cùng nhau</span>
+git commit <span class="nt">-m</span> <span class="s2">"Fix off-by-one in patch sampler"</span>    <span class="c"># commit những gì đã stage, kèm lời nhắn</span>
+git commit                     <span class="c"># không có -m: Git mở trình soạn thảo để bạn viết lời nhắn dài hơn</span>
+</code></pre></div></div> <p>Tránh dùng <code class="language-plaintext highlighter-rouge">git add .</code> và <code class="language-plaintext highlighter-rouge">git commit -a</code> cho tới khi file <code class="language-plaintext highlighter-rouge">.gitignore</code> của bạn đã ổn (xem bên dưới): hai lệnh đó stage mọi thứ, kể cả cái checkpoint 2 GB mà bạn quên là đang nằm trong thư mục.</p> <p>Một lời nhắn commit tốt có dòng đầu ngắn (khoảng 50 ký tự) nói commit đó làm gì, viết ở thể mệnh lệnh (“Add focal loss”, chứ không phải “added stuff”), sau đó là một dòng trống và, nếu cần, một đoạn giải thích <em>vì sao</em>. Chính phần “vì sao” là thứ bạn sẽ cần sau sáu tháng.</p> <h2 id="reading-the-history-and-diffs"><span class="nb-sec-num">5.2.4</span> Đọc lịch sử và diff</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git log <span class="nt">--oneline</span>                     <span class="c"># mỗi commit một dòng: hash rút gọn và lời nhắn</span>
+git log <span class="nt">--oneline</span> <span class="nt">--graph</span> <span class="nt">--all</span>       <span class="c"># đồ thị commit của mọi branch, vẽ bằng chữ (giống Hình 2)</span>
+git log <span class="nt">-p</span> <span class="nt">--</span> src/model.py            <span class="c"># mọi thay đổi từng có trên một file, kèm diff</span>
+git show 3f9a1c2                      <span class="c"># một commit: lời nhắn và các thay đổi của nó</span>
+git blame src/model.py                <span class="c"># ai sửa mỗi dòng gần nhất, và trong commit nào</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">git diff</code> trả lời câu hỏi “cái gì đã thay đổi?”, và nó trả lời câu hỏi nào còn tùy vào tham số, theo ba nơi trong Hình 3:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git diff                  <span class="c"># working tree so với staging area: những sửa đổi bạn CHƯA stage</span>
+git diff <span class="nt">--staged</span>         <span class="c"># staging area so với commit cuối: những gì commit tiếp theo sẽ chứa</span>
+git diff HEAD             <span class="c"># working tree so với commit cuối: mọi thứ kể từ lần commit gần nhất</span>
+git diff main exp-lr      <span class="c"># giữa hai branch (hoặc hai commit bất kỳ)</span>
+git diff <span class="nt">--stat</span> main      <span class="c"># chỉ tóm tắt: những file nào thay đổi và bao nhiêu dòng</span>
+</code></pre></div></div> <p>Một nhầm lẫn thường gặp: bạn <code class="language-plaintext highlighter-rouge">git add</code> một file và <code class="language-plaintext highlighter-rouge">git diff</code> bỗng không hiện gì nữa. Thay đổi không biến mất; nó đã chuyển vào staging area, và <code class="language-plaintext highlighter-rouge">git diff --staged</code> sẽ hiện nó ra.</p> <h2 id="branches"><span class="nb-sec-num">5.2.5</span> Branch</h2> <p>Một branch gần như không tốn gì (nó là một file 41 byte chứa một hash), nên hãy dùng một branch cho mỗi thí nghiệm hay mỗi tính năng:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch <span class="nt">-c</span> exp-focal-loss     <span class="c"># tạo branch tại commit hiện tại và chuyển sang nó</span>
+git branch                       <span class="c"># liệt kê các branch cục bộ; dấu * đánh dấu branch hiện tại</span>
+git switch main                  <span class="c"># quay về main: Git ghi lại working tree theo snapshot của main</span>
+git branch <span class="nt">-d</span> exp-focal-loss     <span class="c"># xóa một branch đã merge (-D để ép xóa; các commit có thể bị mất)</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">git switch</code> và <code class="language-plaintext highlighter-rouge">git restore</code> (Git 2.23, năm 2019) chia nhau công việc của lệnh đa năng cũ hơn là <code class="language-plaintext highlighter-rouge">git checkout</code>, lệnh mà bạn vẫn sẽ thấy trong các bài hướng dẫn: <code class="language-plaintext highlighter-rouge">git checkout -b name</code> tương đương <code class="language-plaintext highlighter-rouge">git switch -c name</code>, và <code class="language-plaintext highlighter-rouge">git checkout -- file</code> tương đương <code class="language-plaintext highlighter-rouge">git restore file</code>.</p> <p>Nếu bạn chuyển branch khi còn thay đổi chưa commit, Git sẽ mang chúng theo khi có thể, và từ chối nếu việc chuyển branch sẽ ghi đè lên chúng. Khi đó, hoặc commit chúng, hoặc tạm cất chúng đi bằng <code class="language-plaintext highlighter-rouge">git stash</code> (xem bên dưới).</p> <p><strong>Đừng chuyển branch khi một job đang chạy.</strong> Python đọc file nguồn của bạn lúc import, và có những đoạn code được import muộn: một module chỉ được nạp lúc đánh giá, hay các tiến trình worker của data loader import lại code của bạn khi chúng khởi động. Nếu bạn <code class="language-plaintext highlighter-rouge">git switch</code> trong lúc một lần chạy kéo dài ba ngày đang diễn ra, những lần import muộn đó sẽ đọc code của branch <em>kia</em>. Thói quen an toàn là dùng một thư mục làm việc thứ hai cho cùng repository:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git worktree add ../my-project-exp exp-focal-loss    <span class="c"># một thư mục thứ hai đang ở branch exp-focal-loss</span>
+<span class="nb">cd</span> ../my-project-exp <span class="o">&amp;&amp;</span> python train.py ...          <span class="c"># chạy ở đó; tiếp tục sửa main trong thư mục thứ nhất</span>
+git worktree remove ../my-project-exp                <span class="c"># khi thí nghiệm đã xong</span>
+</code></pre></div></div> <h2 id="merge-and-rebase"><span class="nb-sec-num">5.2.6</span> Merge và rebase</h2> <p>Khi một branch thí nghiệm chạy tốt, các commit của nó cần được đưa vào <code class="language-plaintext highlighter-rouge">main</code>. Có hai cách, và khác biệt chỉ nằm ở hình dạng của đồ thị.</p> <p><strong>Merge</strong> nối hai lịch sử bằng một commit mới có hai cha:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git merge exp-lr            <span class="c"># tạo một merge commit có hai cha là D và F (Hình 2)</span>
+</code></pre></div></div> <p>Nếu <code class="language-plaintext highlighter-rouge">main</code> chưa di chuyển kể từ lúc branch tách ra thì không có gì để nối: Git chỉ việc dời con trỏ <code class="language-plaintext highlighter-rouge">main</code> lên đầu branch. Đây gọi là <strong>fast-forward</strong>, và không có merge commit nào được tạo ra.</p> <p><strong>Rebase</strong> áp lại các commit của branch bạn lên trên một commit khác, như thể bạn bắt đầu branch đó muộn hơn:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch exp-lr
+git rebase main             <span class="c"># E và F được tạo lại thành E' và F' nằm trên D: thành một đường thẳng</span>
+</code></pre></div></div> <p>Rebase tạo ra các commit mới (với hash mới, vì cha của chúng đã đổi) và bỏ lại các commit cũ. Kết quả là một lịch sử gọn gàng, thẳng hàng, nhưng có một quy tắc vàng: <strong>không bao giờ rebase những commit mà người khác đã có</strong>, tức là những commit bạn đã push lên một branch dùng chung. Bản sao của họ vẫn trỏ tới các commit cũ, và hai lịch sử sẽ tách rời nhau. Hãy thoải mái rebase phần việc chưa push của riêng bạn; còn thứ gì đã dùng chung thì merge.</p> <p>Hình 4 đặt hai kết quả cạnh nhau cho một branch <code class="language-plaintext highlighter-rouge">experiment</code> tách ra tại C2 trong khi <code class="language-plaintext highlighter-rouge">master</code> có thêm C3.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/git-cli-merge-vs-rebase.png" alt="Hai đồ thị commit với các commit C0, C1, C2 nằm trên một đường, rồi C3 trên nhánh master và C4 trên một branch tên experiment, cả hai đều là con của C2. Trên (a): một commit mới C5 có hai cha là C3 và C4, và master trỏ tới C5. Dưới (b): C4 bị tô xám; một commit mới C4-phẩy nằm sau C3 trên một đường thẳng, experiment trỏ tới C4-phẩy và master vẫn trỏ tới C3." width="600" loading="lazy"> <figcaption>Hình 4. Cùng một lịch sử đã rẽ nhánh, được gộp lại theo hai cách. (a) Merge: một commit mới C5 có hai cha là C3 và C4; chỗ rẽ nhánh vẫn hiện rõ trên đồ thị. (b) Rebase: thay đổi của C4 được áp lại lên trên C3 thành một commit mới C4′ với hash mới, tạo thành một đường thẳng; C4 cũ (màu xám) bị bỏ lại, và một lần fast-forward <code>master</code> lên C4′ là xong việc. <span class="nb-credit">Nguồn: Scott Chacon và Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing" rel="external nofollow noopener" target="_blank">Pro Git</a> (bản 2), Mục 3.6, Hình 28 và 29 (xếp chồng). CC BY-NC-SA 3.0.</span></figcaption> </figure> <p><strong>Xung đột (conflict).</strong> Nếu cả hai bên cùng sửa những dòng giống nhau, Git dừng lại và đánh dấu trong file:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+lr = 3e-4
+=======
+lr = 1e-3
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; exp-lr
+</code></pre></div></div> <p>Phần phía trên <code class="language-plaintext highlighter-rouge">=======</code> là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Hãy sửa file thành phiên bản bạn muốn, xóa ba dòng đánh dấu, rồi <code class="language-plaintext highlighter-rouge">git add</code> file đó và chạy <code class="language-plaintext highlighter-rouge">git commit</code> (nếu đang merge) hoặc <code class="language-plaintext highlighter-rouge">git rebase --continue</code> (nếu đang rebase). Nếu bị rối, <code class="language-plaintext highlighter-rouge">git merge --abort</code> hoặc <code class="language-plaintext highlighter-rouge">git rebase --abort</code> sẽ đưa mọi thứ về đúng như trước khi bạn bắt đầu.</p> <h2 id="remotes-fetch-pull-push"><span class="nb-sec-num">5.2.7</span> Remote: fetch, pull, push</h2> <p>Một <strong>remote</strong> là một bản sao khác của repository, thường nằm trên GitHub hoặc GitLab, mặc định có tên <code class="language-plaintext highlighter-rouge">origin</code>. Git giữ các <em>remote-tracking branch</em> chỉ-đọc như <code class="language-plaintext highlighter-rouge">origin/main</code>, ghi lại vị trí các branch của remote vào lần cuối bạn liên lạc với nó.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote <span class="nt">-v</span>                    <span class="c"># có những remote nào, và URL của chúng</span>
+git fetch                        <span class="c"># tải các commit mới về; cập nhật origin/main, không bao giờ đụng vào file của bạn</span>
+git log <span class="nt">--oneline</span> main..origin/main    <span class="c"># các commit trên remote mà bạn chưa có</span>
+git pull                         <span class="c"># fetch, rồi merge origin/main vào branch của bạn</span>
+git pull <span class="nt">--rebase</span>                <span class="c"># fetch, rồi rebase các commit chưa push của bạn lên trên thay vì merge</span>
+git push                         <span class="c"># đẩy commit của bạn lên và dời branch trên remote tới trước</span>
+git push <span class="nt">-u</span> origin exp-lr        <span class="c"># lần push đầu của một branch mới: -u ghi nhớ origin/exp-lr là "upstream" của nó</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">git pull</code> gồm hai bước, fetch và merge, và tách riêng hai bước khi làm trên server là một thói quen tốt: <code class="language-plaintext highlighter-rouge">git fetch</code>, xem những gì vừa về, rồi mới merge. Các phiên bản Git gần đây yêu cầu bạn chọn <code class="language-plaintext highlighter-rouge">pull</code> sẽ làm gì khi hai lịch sử đã rẽ nhánh; <code class="language-plaintext highlighter-rouge">git config --global pull.ff only</code> là một lựa chọn an toàn, vì nó từ chối merge nếu không phải fast-forward và để bạn tự quyết định.</p> <p>Nếu <code class="language-plaintext highlighter-rouge">git push</code> bị từ chối với thông báo “Updates were rejected because the remote contains work that you do not have”, nghĩa là ai đó (có thể chính bạn, từ laptop) đã push trước. Hãy pull, rồi push lại. Đừng vội dùng <code class="language-plaintext highlighter-rouge">git push --force</code>: lệnh này thay branch trên remote bằng branch của bạn và xóa các commit khác ở đó. Nếu thật sự phải ghi đè (ví dụ sau khi rebase branch của riêng bạn), hãy dùng <code class="language-plaintext highlighter-rouge">git push --force-with-lease</code>, lệnh này sẽ từ chối nếu remote có commit bạn chưa thấy.</p> <p>GitHub không còn chấp nhận mật khẩu tài khoản cho Git qua HTTPS. Hãy dùng SSH key (<a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a>) với URL dạng <code class="language-plaintext highlighter-rouge">git@github.com:...</code>, hoặc một personal access token.</p> <h2 id="undoing-things-safely"><span class="nb-sec-num">5.2.8</span> Hoàn tác một cách an toàn</h2> <p>Git hoàn tác được gần như mọi thứ đã được commit. Nó không thể hoàn tác những gì chưa bao giờ được commit. Mỗi lệnh hoàn tác dưới đây an toàn hay nguy hiểm đều theo đúng quy tắc đó.</p> <table> <thead> <tr> <th>tình huống</th> <th>lệnh</th> <th>tác dụng</th> </tr> </thead> <tbody> <tr> <td>bỏ stage một file, giữ chỉnh sửa</td> <td><code class="language-plaintext highlighter-rouge">git restore --staged f</code></td> <td>an toàn: staging area chép f từ commit cuối</td> </tr> <tr> <td>vứt bỏ chỉnh sửa trên một file</td> <td><code class="language-plaintext highlighter-rouge">git restore f</code></td> <td> <strong>phá hủy</strong>: chỉnh sửa chưa commit trên f mất vĩnh viễn</td> </tr> <tr> <td>sửa lời nhắn của commit cuối hoặc thêm một file bị quên</td> <td><code class="language-plaintext highlighter-rouge">git commit --amend</code></td> <td>thay thế commit cuối; chỉ dùng trước khi push</td> </tr> <tr> <td>hoàn tác một commit đã push</td> <td><code class="language-plaintext highlighter-rouge">git revert 3f9a1c2</code></td> <td>an toàn: thêm một commit mới làm điều ngược lại</td> </tr> <tr> <td>lùi branch về trước, giữ thay đổi ở trạng thái đã stage</td> <td><code class="language-plaintext highlighter-rouge">git reset --soft HEAD~1</code></td> <td>an toàn: hủy commit, thay đổi vẫn được stage</td> </tr> <tr> <td>lùi branch về trước, giữ thay đổi trong file</td> <td><code class="language-plaintext highlighter-rouge">git reset HEAD~1</code></td> <td>an toàn: chế độ mặc định, <code class="language-plaintext highlighter-rouge">--mixed</code> </td> </tr> <tr> <td>lùi branch về trước và xóa mọi thay đổi</td> <td><code class="language-plaintext highlighter-rouge">git reset --hard HEAD~1</code></td> <td> <strong>phá hủy</strong> với phần việc chưa commit</td> </tr> </tbody> </table> <p><code class="language-plaintext highlighter-rouge">HEAD~1</code> nghĩa là “cha của commit hiện tại” (<code class="language-plaintext highlighter-rouge">HEAD~3</code> lùi lại ba commit). Cả ba chế độ của <code class="language-plaintext highlighter-rouge">reset</code> đều dời con trỏ của branch hiện tại tới một commit khác; chúng chỉ khác nhau ở chỗ làm cho bao nhiêu phần còn lại khớp theo commit đó:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">--soft</code> chỉ dời con trỏ branch. Staging area và các file của bạn giữ nội dung mới hơn, nên trông như thể bạn vừa stage lại mọi thứ.</li> <li> <code class="language-plaintext highlighter-rouge">--mixed</code> (mặc định) đặt lại cả staging area. Các file của bạn vẫn giữ thay đổi, ở trạng thái chưa stage.</li> <li> <code class="language-plaintext highlighter-rouge">--hard</code> ghi đè luôn cả working tree. <strong>Mọi thay đổi chưa commit trong bất kỳ file được theo dõi nào sẽ bị xóa mà không hỏi lại, và Git không khôi phục được.</strong> Trước khi gõ lệnh này, hãy chạy <code class="language-plaintext highlighter-rouge">git status</code>, và nếu có gì đáng giữ thì <code class="language-plaintext highlighter-rouge">git stash</code> hoặc commit nó vào một branch tạm trước.</li> </ul> <p><code class="language-plaintext highlighter-rouge">git clean -fd</code> xóa các file và thư mục chưa được theo dõi (những thứ Git chưa từng thấy, như các script mới mà bạn chưa add). Việc này cũng không khôi phục được. Hãy chạy <code class="language-plaintext highlighter-rouge">git clean -n</code> trước: lệnh này chỉ liệt kê những gì sẽ bị xóa.</p> <h3 id="the-reflog-the-safety-net"><span class="nb-sec-num">5.2.8.1</span> Reflog: tấm lưới an toàn</h3> <p>Giả sử bạn đã chạy <code class="language-plaintext highlighter-rouge">git reset --hard HEAD~3</code> rồi mới nhận ra ba commit đó vẫn cần. Chúng chưa mất đâu. Git giữ một nhật ký mọi vị trí mà HEAD từng đứng, gọi là <strong>reflog</strong>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git reflog                       <span class="c"># mọi chỗ HEAD từng đứng, mới nhất trước, ví dụ  a1b2c3d HEAD@{1}: commit: Add focal loss</span>
+git switch <span class="nt">-c</span> rescue a1b2c3d     <span class="c"># tạo một branch tại commit bị mất: nó đã trở lại</span>
+git reset <span class="nt">--hard</span> a1b2c3d         <span class="c"># hoặc dời branch hiện tại về đó</span>
+</code></pre></div></div> <p>Các commit không có branch nào trỏ tới vẫn nằm trong cơ sở dữ liệu và trong reflog một thời gian (mặc định khoảng 30 ngày với commit không còn truy cập được, 90 ngày với phần còn lại) trước khi bộ dọn rác (garbage collection) xóa chúng. Vì vậy quy tắc thực tế là: <strong>commit thường xuyên, kể cả phần việc còn dang dở và lộn xộn</strong>. Một trạng thái đã commit gần như luôn tìm lại được; trạng thái chưa commit thì không.</p> <h3 id="stash-put-changes-aside-for-a-moment"><span class="nb-sec-num">5.2.8.2</span> Stash: tạm cất thay đổi sang một bên</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash                 <span class="c"># cất các thay đổi chưa commit trên file được theo dõi và dọn sạch working tree</span>
+git stash <span class="nt">-u</span>              <span class="c"># như trên, kể cả các file chưa được theo dõi</span>
+git stash list            <span class="c"># các stash đã cất</span>
+git stash pop             <span class="c"># áp lại stash mới nhất rồi bỏ nó đi (nếu có xung đột, stash được giữ lại)</span>
+</code></pre></div></div> <p>Cách dùng điển hình: bạn đang sửa dở một thay đổi và cần chạy bản <code class="language-plaintext highlighter-rouge">main</code> sạch để kiểm tra một con số. Stash, chuyển branch, chạy, chuyển về, pop. Stash rất dễ bị quên; với việc gì kéo dài hơn một giờ, một commit trên một branch sẽ rõ ràng hơn.</p> <h2 id="what-not-to-commit-gitignore-for-ml-projects"><span class="nb-sec-num">5.2.9</span> Những gì không nên commit: .gitignore cho dự án ML</h2> <p>Git được thiết kế cho các file văn bản thay đổi bằng những diff nhỏ. Dữ liệu và trọng số mô hình phá vỡ điều đó theo hai cách. Chúng lớn, và mọi phiên bản đều được lưu <em>vĩnh viễn</em>: xóa một checkpoint 2 GB ở commit tiếp theo không làm repository nhỏ lại, vì commit cũ vẫn chứa nó, và ai clone dự án cũng phải tải nó về. Các dịch vụ lưu trữ cũng có giới hạn; GitHub từ chối các file lớn hơn 100 MB.</p> <p>File <code class="language-plaintext highlighter-rouge">.gitignore</code> ở thư mục gốc của repository liệt kê các mẫu (pattern) mà Git không bao giờ được theo dõi. Một điểm khởi đầu cho dự án deep learning:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># .gitignore</span>
+<span class="c"># dữ liệu và output: để chúng bên ngoài Git, hoặc trên bộ lưu trữ dùng chung</span>
+data/
+outputs/
+checkpoints/
+<span class="k">*</span>.pt
+<span class="k">*</span>.pth
+<span class="k">*</span>.ckpt
+<span class="k">*</span>.safetensors
+<span class="k">*</span>.h5
+<span class="k">*</span>.npy
+<span class="c"># công cụ theo dõi thí nghiệm và log</span>
+wandb/
+runs/
+lightning_logs/
+<span class="c"># Python và notebook</span>
+__pycache__/
+<span class="k">*</span>.pyc
+.ipynb_checkpoints/
+.venv/
+<span class="c"># thông tin bí mật</span>
+.env
+<span class="k">*</span>.key
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">git check-ignore -v path/to/file</code> cho bạn biết dòng nào của file ignore nào đang khớp, rất tiện khi một file bị bỏ qua một cách khó hiểu. Việc ignore chỉ ảnh hưởng đến các file chưa được theo dõi: nếu một file đã được commit, hãy thêm nó vào <code class="language-plaintext highlighter-rouge">.gitignore</code> rồi chạy <code class="language-plaintext highlighter-rouge">git rm --cached file</code> để ngừng theo dõi nó (file trên đĩa vẫn còn).</p> <p>Làm gì với những thứ bạn đã ignore:</p> <ul> <li> <strong>Dữ liệu</strong>: ghi lại trong repository nơi dữ liệu nằm và cách nó được tạo ra (một script, một đường dẫn trên bộ lưu trữ dùng chung, một checksum), chứ không lưu chính dữ liệu. Với những tập dữ liệu nhiều gigabyte, đây là lựa chọn duy nhất.</li> <li> <strong>File lớn cần quản lý phiên bản</strong>: Git LFS lưu file lớn bên ngoài repository và chỉ giữ các file con trỏ nhỏ bên trong; DVC (Data Version Control) quản lý phiên bản tập dữ liệu và pipeline song song với Git. Cả hai đều đáng xem khi bạn cần nhiều phiên bản của dữ liệu, chứ không chỉ một đường dẫn.</li> <li> <strong>Thông tin bí mật</strong> (API key, <code class="language-plaintext highlighter-rouge">WANDB_API_KEY</code>, thông tin đăng nhập cloud): giữ chúng trong một file <code class="language-plaintext highlighter-rouge">.env</code> đã được ignore hoặc trong biến môi trường (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a>). Nếu một thông tin bí mật từng bị push lên, hãy coi như nó đã bị lộ: thu hồi và thay nó <em>trước tiên</em>. Xóa nó trong một commit mới không gỡ nó khỏi lịch sử, và viết lại lịch sử (bằng công cụ như <code class="language-plaintext highlighter-rouge">git filter-repo</code>) cũng không với tới những bản sao mà người khác và các dịch vụ khác đã có.</li> <li> <strong>Notebook</strong>: file <code class="language-plaintext highlighter-rouge">.ipynb</code> lưu cả output, kể cả hình ảnh, bên trong JSON, nên diff rất rối và file cứ phình to. Hãy xóa output trước khi commit, hoặc dùng công cụ như <code class="language-plaintext highlighter-rouge">nbstripout</code> để làm việc này tự động.</li> </ul> <h2 id="a-research-workflow"><span class="nb-sec-num">5.2.10</span> Một quy trình làm nghiên cứu</h2> <p>Git sẽ trở thành cuốn sổ ghi chép thí nghiệm nếu bạn giữ vài thói quen. Không thói quen nào mất quá một phút.</p> <p><strong>Mỗi thí nghiệm một branch.</strong> Bắt đầu mỗi ý tưởng từ <code class="language-plaintext highlighter-rouge">main</code> bằng <code class="language-plaintext highlighter-rouge">git switch -c exp/focal-loss</code>. Commit dần trong lúc làm, với lời nhắn nói rõ bạn đã thử gì. Nếu ý tưởng hiệu quả, merge nó vào <code class="language-plaintext highlighter-rouge">main</code>; nếu không, giữ branch lại làm hồ sơ, hoặc xóa nó.</p> <p><strong>Ghi lại commit trong mỗi lần chạy.</strong> Khi bắt đầu huấn luyện, hãy lưu chính xác hash của commit và việc có thay đổi chưa commit hay không, đặt cạnh config và các metric của lần chạy đó:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git rev-parse HEAD                  <span class="c"># hash đầy đủ của commit đang được checkout</span>
+git rev-parse <span class="nt">--short</span> HEAD          <span class="c"># bản rút gọn 7 ký tự</span>
+git describe <span class="nt">--always</span> <span class="nt">--dirty</span>       <span class="c"># hash rút gọn, thêm đuôi "-dirty" nếu có thay đổi chưa commit</span>
+git status <span class="nt">--porcelain</span>              <span class="c"># không in gì nếu working tree sạch (dễ kiểm tra trong script)</span>
+</code></pre></div></div> <p>Trong Python, cũng làm được như vậy với vài dòng, ghi vào log hoặc config của lần chạy:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">subprocess</span>
+
+<span class="k">def</span> <span class="nf">git_state</span><span class="p">():</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="k">lambda</span> <span class="o">*</span><span class="n">a</span><span class="p">:</span> <span class="n">subprocess</span><span class="p">.</span><span class="nf">check_output</span><span class="p">([</span><span class="sh">"</span><span class="s">git</span><span class="sh">"</span><span class="p">,</span> <span class="o">*</span><span class="n">a</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="nf">strip</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span><span class="sh">"</span><span class="s">commit</span><span class="sh">"</span><span class="p">:</span> <span class="nf">run</span><span class="p">(</span><span class="sh">"</span><span class="s">rev-parse</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">HEAD</span><span class="sh">"</span><span class="p">),</span>
+            <span class="sh">"</span><span class="s">dirty</span><span class="sh">"</span><span class="p">:</span> <span class="nf">run</span><span class="p">(</span><span class="sh">"</span><span class="s">status</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">--porcelain</span><span class="sh">"</span><span class="p">)</span> <span class="o">!=</span> <span class="sh">""</span><span class="p">}</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="nf">git_state</span><span class="p">())</span>   <span class="c1"># ví dụ {'commit': '3f9a1c2e...', 'dirty': False}
+</span></code></pre></div></div> <p>Một lần chạy “dirty” không thể tái lập chỉ từ hash, vì hash không bao gồm những chỉnh sửa chưa commit. Vậy nên hoặc commit trước khi chạy (một commit tạm cho phần việc dang dở cũng được), hoặc lưu thêm output của <code class="language-plaintext highlighter-rouge">git diff HEAD</code> vào thư mục của lần chạy. Các công cụ theo dõi thí nghiệm như Weights &amp; Biases có thể tự ghi lại commit, nhưng tự log nó cũng chẳng tốn gì. Nhiều tháng sau, <code class="language-plaintext highlighter-rouge">git switch --detach 3f9a1c2</code> (hoặc một branch mới tại hash đó) sẽ đưa về đúng code của lần chạy ấy. Detached HEAD chỉ có nghĩa là HEAD trỏ thẳng vào một commit thay vì vào một branch; hãy tạo một branch nếu bạn muốn commit tiếp từ đó.</p> <p><strong>Gắn tag cho các commit đứng sau những kết quả đã báo cáo.</strong> Khi một bảng số liệu được đưa vào bài báo, hãy gắn tag cho commit đó:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git tag <span class="nt">-a</span> paper-v1-table2 <span class="nt">-m</span> <span class="s2">"Numbers in Table 2 of the MICCAI submission"</span>
+git push origin paper-v1-table2      <span class="c"># git push thông thường không đẩy tag lên</span>
+git tag                              <span class="c"># liệt kê các tag</span>
+</code></pre></div></div> <p>Khi reviewer yêu cầu thêm một ablation, bạn có thể bắt đầu từ đúng đoạn code đó, chứ không phải từ <code class="language-plaintext highlighter-rouge">main</code> của hôm nay. Thói quen này đi đôi với các thói quen báo cáo trong <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a>: seed, config và commit gộp lại làm cho một lần chạy lặp lại được.</p> <p><strong>Tìm commit đã làm hỏng một thứ gì đó.</strong> Nếu validation accuracy ba tuần trước là 0.91 mà giờ chỉ còn 0.86, và ở giữa có bốn mươi commit, <code class="language-plaintext highlighter-rouge">git bisect</code> sẽ tìm ra thủ phạm bằng tìm kiếm nhị phân, chỉ với khoảng sáu lần chạy thử (\(\lceil \log_2 40 \rceil = 6\)) thay vì bốn mươi:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git bisect start
+git bisect bad                   <span class="c"># commit hiện tại là commit hỏng</span>
+git bisect good paper-v1-table2  <span class="c"># commit này từng tốt</span>
+<span class="c"># Git checkout một commit ở giữa; kiểm tra nó (một lần eval ngắn), rồi báo cho Git:</span>
+git bisect good                  <span class="c"># hoặc: git bisect bad</span>
+<span class="c"># ... lặp lại cho tới khi Git in ra "&lt;hash&gt; is the first bad commit"</span>
+git bisect reset                 <span class="c"># quay về chỗ bạn đã bắt đầu</span>
+</code></pre></div></div> <p>Bài kiểm tra nên nhanh và tất định (deterministic: seed cố định, một tập đánh giá nhỏ cố định); nếu không, nhiễu giữa các lần chạy có thể dẫn việc tìm kiếm đi sai hướng.</p> <p><strong>Đồng bộ bản trên server thông qua remote.</strong> Sửa trên laptop, commit, push; trên server thì <code class="language-plaintext highlighter-rouge">git pull</code>. Tránh sửa cùng một branch ở hai nơi mà không push, và tránh chép code bằng <code class="language-plaintext highlighter-rouge">scp</code> vòng qua Git: bạn sẽ mất dấu phiên bản nào đã chạy ở đâu. Nếu bạn sửa nhanh gì đó trên server, hãy commit ngay ở đó và push lên, để nó không bị mất khi thư mục scratch bị xóa sạch.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">5.2.11</span> Tóm tắt nhanh</h2> <p>Các lệnh dưới đây bao quát gần như mọi việc dùng Git hằng ngày; lệnh nào ghi là phá hủy thì có thể làm mất phần việc chưa commit.</p> <table> <thead> <tr> <th>lệnh</th> <th>ý nghĩa</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">git status</code></td> <td>branch, thay đổi đã stage và chưa stage, file chưa được theo dõi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git add -p</code></td> <td>stage từng đoạn thay đổi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git commit -m "msg"</code></td> <td>lưu snapshot đã stage thành một commit</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git log --oneline --graph --all</code></td> <td>đồ thị commit của mọi branch</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">git diff</code> / <code class="language-plaintext highlighter-rouge">git diff --staged</code> </td> <td>thay đổi chưa stage / thay đổi đã stage</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git switch -c name</code></td> <td>tạo một branch và chuyển sang nó</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git switch name</code></td> <td>chuyển sang một branch đã có</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git merge name</code></td> <td>nối một branch vào branch hiện tại</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git rebase main</code></td> <td>áp lại các commit chưa push của bạn lên trên main</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">git fetch</code> rồi <code class="language-plaintext highlighter-rouge">git pull</code> </td> <td>tải các commit mới / tải về và merge chúng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git push -u origin name</code></td> <td>lần push đầu tiên của một branch mới</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git restore --staged f</code></td> <td>bỏ stage f, giữ chỉnh sửa</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git restore f</code></td> <td>vứt bỏ chỉnh sửa trên f (phá hủy)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git revert hash</code></td> <td>hoàn tác một commit đã push bằng một commit mới</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git reset --hard hash</code></td> <td>dời branch và xóa phần việc chưa commit (phá hủy)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git reflog</code></td> <td>mọi vị trí gần đây của HEAD: tìm lại commit bị mất</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">git stash</code> / <code class="language-plaintext highlighter-rouge">git stash pop</code> </td> <td>tạm cất thay đổi / lấy chúng ra lại</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git rev-parse --short HEAD</code></td> <td>hash của commit hiện tại, để ghi vào log lần chạy</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git tag -a name -m "msg"</code></td> <td>đánh dấu một commit, ví dụ code đứng sau một bảng trong bài báo</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">git bisect start</code></td> <td>tìm kiếm nhị phân commit đã làm hỏng một thứ gì đó</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://git-scm.com/book" rel="external nofollow noopener" target="_blank">Pro Git</a> của Scott Chacon và Ben Straub, đọc miễn phí trên mạng: chương 2 (cơ bản), chương 3 (branch, gồm cả rebase) và mục 7.7 (“Reset Demystified”, phần giải thích rõ ràng nhất về ba chế độ của reset).</li> <li> <a href="https://missing.csail.mit.edu/2020/version-control/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education, “Version Control (Git)”</a>: mô hình dữ liệu của Git (blob, tree, commit, reference) trước, rồi mới tới các lệnh, giống như bài này.</li> <li> <a href="https://git-scm.com/docs" rel="external nofollow noopener" target="_blank">Git reference manual</a>: tài liệu của mọi lệnh; cũng các trang đó có thể đọc offline bằng <code class="language-plaintext highlighter-rouge">git help &lt;command&gt;</code>, ví dụ <code class="language-plaintext highlighter-rouge">git help reset</code>.</li> <li> <a href="https://git-scm.com/docs/gitignore" rel="external nofollow noopener" target="_blank">gitignore documentation</a>: các quy tắc viết mẫu (<code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">**</code> và <code class="language-plaintext highlighter-rouge">!</code> nghĩa là gì), cùng bộ sưu tập mẫu <code class="language-plaintext highlighter-rouge">.gitignore</code> <a href="https://github.com/github/gitignore" rel="external nofollow noopener" target="_blank">github/gitignore</a> (mẫu cho Python là một nền tốt để bắt đầu).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></li> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/tools/vim/"><span>← bài trước</span>Vim</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

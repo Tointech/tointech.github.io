@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Support Vector Machines · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Support Vector Machines · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/support-vector-machines/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Support Vector Machines · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Support Vector Machines · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Support Vector Machines · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/support-vector-machines/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Support Vector Machines · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/supervised/support-vector-machines/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Support Vector Machines</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/support-vector-machines/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/support-vector-machines/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#classification</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.1</span><a href="#which-separating-line">Which separating line?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2</span><a href="#the-hard-margin-svm">The hard-margin SVM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.1</span><a href="#distance-to-the-hyperplane">Distance to the hyperplane</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.2</span><a href="#fixing-the-scale">Fixing the scale</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.3</span><a href="#margin-and-support-vectors-by-hand">Margin and support vectors by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.3</span><a href="#the-soft-margin-and-the-hinge-loss">The soft margin and the hinge loss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4</span><a href="#the-dual-problem">The dual problem</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4.1</span><a href="#deriving-it">Deriving it</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4.2</span><a href="#what-the-dual-says">What the dual says</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.5</span><a href="#the-kernel-trick">The kernel trick</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.6</span><a href="#strengths-costs-and-where-svms-stand">Strengths, costs and where SVMs stand</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Among all lines that separate two classes, the SVM picks the one with the widest margin, which tends to generalize well; with the kernel trick it draws non-linear boundaries while still solving a convex problem. It was the state of the art before deep learning and is still the cleanest example of margins, duality and kernels.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a> · <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange Multipliers</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="which-separating-line"><span class="nb-sec-num">2.5.1</span> Which separating line?</h2> <p>When two classes can be separated by a line, infinitely many lines do it. <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> picks one by maximum likelihood; the perceptron stops at whichever it finds first. The <strong>support vector machine</strong> asks a geometric question instead: which line stays as far as possible from the nearest training points on both sides? A line that just grazes a training point will misclassify a test point that lands slightly beyond it; a line with a wide empty corridor around it tolerates more noise. That corridor is the <strong>margin</strong>, and the SVM maximizes it.</p> <p>Labels are \(y_i \in \{-1, +1\}\), and the classifier is \(\hat y = \operatorname{sign}(w^\top x + b)\) for a weight vector \(w\) and bias \(b\).</p> <h2 id="the-hard-margin-svm"><span class="nb-sec-num">2.5.2</span> The hard-margin SVM</h2> <h3 id="distance-to-the-hyperplane"><span class="nb-sec-num">2.5.2.1</span> Distance to the hyperplane</h3> <p>The decision boundary is the hyperplane \(w^\top x + b = 0\), and \(w\) is perpendicular to it (for two points \(x, x'\) on it, \(w^\top (x - x') = 0\)). To find the distance from a point \(x_i\) to the boundary, walk from \(x_i\) along the unit normal \(w / \lVert w \rVert\) until you hit the plane: \(x_i - \gamma\, w / \lVert w \rVert\) must satisfy the plane’s equation,</p> \[w^\top \Big(x_i - \gamma \frac{w}{\lVert w \rVert}\Big) + b = 0 \quad\Rightarrow\quad w^\top x_i + b - \gamma \lVert w \rVert = 0 \quad\Rightarrow\quad \gamma = \frac{w^\top x_i + b}{\lVert w \rVert} .\] <p>Multiplying by the label gives a quantity that is positive exactly when \(x_i\) is on the correct side:</p> \[\gamma_i = \frac{y_i\,(w^\top x_i + b)}{\lVert w \rVert} ,\] <p>the <strong>geometric margin</strong> of point \(i\). The margin of the classifier is the smallest one, \(\min_i \gamma_i\).</p> <h3 id="fixing-the-scale"><span class="nb-sec-num">2.5.2.2</span> Fixing the scale</h3> <p>\((w, b)\) and \((c\,w, c\,b)\) for any \(c &gt; 0\) describe the same hyperplane, so we may choose the scale. Choose it so that the closest points satisfy \(y_i (w^\top x_i + b) = 1\). Then every point has \(y_i (w^\top x_i + b) \ge 1\), the margin is \(1 / \lVert w \rVert\) on each side, and the corridor between the two <strong>margin hyperplanes</strong> \(w^\top x + b = \pm 1\) is \(2 / \lVert w \rVert\) wide. Maximizing \(2 / \lVert w \rVert\) is the same as minimizing \(\lVert w \rVert^2\), which is smooth and convex:</p> \[\min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .\] <p>This is a quadratic program: a convex quadratic objective with linear constraints, so it has one global optimum and reliable solvers (<a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a>). The training points whose constraint is tight, \(y_i (w^\top x_i + b) = 1\), lie on the margin hyperplanes and are the <strong>support vectors</strong>.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 290" width="600" role="img" aria-label="Left: a maximum-margin separating line with its two margin lines and three circled support vectors. Right: zero-one, hinge and logistic losses as functions of the margin"> <line class="ax" x1="40" y1="250" x2="268" y2="250"></line><line class="ax" x1="40" y1="250" x2="40" y2="22"></line> <line class="c3 thick" x1="40.0" y1="60.0" x2="230.0" y2="250.0"></line> <line class="cm dash" x1="40.0" y1="98.0" x2="192.0" y2="250.0"></line> <line class="cm dash" x1="40.0" y1="22.0" x2="268.0" y2="250.0"></line> <circle class="f1" cx="78.0" cy="136.0" r="4.5"></circle> <circle class="f1" cx="154.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="40.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="78.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="40.0" cy="155.0" r="4.5"></circle> <circle class="f1" cx="116.0" cy="231.0" r="4.5"></circle> <rect class="f2" x="149.5" y="131.5" width="9" height="9"></rect> <rect class="f2" x="187.5" y="131.5" width="9" height="9"></rect> <rect class="f2" x="149.5" y="74.5" width="9" height="9"></rect> <rect class="f2" x="225.5" y="169.5" width="9" height="9"></rect> <rect class="f2" x="206.5" y="74.5" width="9" height="9"></rect> <circle class="ax" cx="78.0" cy="136.0" r="10"></circle> <circle class="ax" cx="154.0" cy="212.0" r="10"></circle> <circle class="ax" cx="154.0" cy="136.0" r="10"></circle> <line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"></line> <text class="ts" x="139" y="170">2/‖w‖ = 1.41</text> <text class="ts" x="232" y="240">wᵀx + b = 0</text> <text class="ts" x="46" y="41">circled: support vectors</text> <text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text> <line class="ax" x1="340" y1="250" x2="580" y2="250"></line><line class="ax" x1="412" y1="250" x2="412" y2="52"></line> <path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"></path> <path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"></path> <path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"></path> <text class="ts tc" x="364" y="265">-1</text> <text class="ts tc" x="412" y="265">0</text> <text class="ts tc" x="460" y="265">1</text> <text class="ts tc" x="508" y="265">2</text> <text class="ts tc" x="556" y="265">3</text> <text class="ts" x="400" y="199">1</text> <text class="ts" x="400" y="144">2</text> <text class="ts tc" x="460" y="282">margin m = y·f(x)</text> <text class="ts" x="458" y="129">hinge max(0, 1 − m)</text> <text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text> <text class="ts" x="458" y="162">0–1 loss (dashed)</text> <line class="c1 thick" x1="438" y1="126" x2="453" y2="126"></line> <line class="c2 thick" x1="438" y1="143" x2="453" y2="143"></line> </svg> <figcaption>Figure 1. Left: the maximum-margin line x₁ + x₂ = 5 (green) for the blue (−1) and orange (+1) points, with the margin lines x₁ + x₂ = 4 and 6 (dashed). Only the three circled support vectors touch the margin; moving any other point (without crossing a dashed line) does not change the solution. Right: losses as a function of the margin m = y·f(x). The hinge loss (blue) is exactly zero once m ≥ 1; the logistic loss (orange, in bits so it equals 1 at m = 0) is never zero. Both are convex upper bounds on the 0–1 loss (dashed).</figcaption> </figure> <h3 id="margin-and-support-vectors-by-hand"><span class="nb-sec-num">2.5.2.3</span> Margin and support vectors by hand</h3> <p>Figure 1 uses the 11 points listed below, with the solution \(w = (1, 1)\), \(b = -5\). Check it. The functional margin of a point is \(y_i (x_{i1} + x_{i2} - 5)\):</p> <ul> <li>negatives \((1, 3)\) and \((3, 1)\): \(-1 \times (4 - 5) = 1\); positive \((3, 3)\): \(+1 \times (6 - 5) = 1\). Tight: these are the support vectors.</li> <li>the other negatives, \((0, 1), (1, 1), (0, 2.5), (2, 0.5)\): margins \(4, 3, 2.5, 2.5\);</li> <li>the other positives, \((4, 3), (3, 4.5), (5, 2), (4.5, 4.5)\): margins \(2, 2.5, 2, 4\).</li> </ul> <p>Every constraint holds, three with equality. \(\lVert w \rVert = \sqrt 2\), so the corridor is \(2/\sqrt 2 = 1.41\) wide: the distance between the lines \(x_1 + x_2 = 4\) and \(x_1 + x_2 = 6\). That this \(w\) is the optimum, not just feasible, is confirmed by the dual below.</p> <h2 id="the-soft-margin-and-the-hinge-loss"><span class="nb-sec-num">2.5.3</span> The soft margin and the hinge loss</h2> <p>Real data are rarely separable, and even when they are, one outlier can force a terrible narrow margin. The <strong>soft-margin</strong> SVM lets point \(i\) violate its constraint by a <strong>slack</strong> \(\xi_i \ge 0\), at a price:</p> \[\min_{w, b, \xi}\ \tfrac12 \lVert w \rVert^2 + C \sum_{i=1}^n \xi_i \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1 - \xi_i, \quad \xi_i \ge 0 .\] <p>\(0 &lt; \xi_i \le 1\) means inside the corridor but still on the right side; \(\xi_i &gt; 1\) means misclassified. \(C &gt; 0\) sets the price of violations: large \(C\) approaches the hard margin, small \(C\) accepts many violations for a wider margin.</p> <p>At the optimum each slack is as small as its constraints allow, \(\xi_i = \max\big(0,\ 1 - y_i (w^\top x_i + b)\big)\). Substituting this and dividing by \(Cn\) gives an unconstrained problem:</p> \[\min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .\] <p>So the SVM is a linear model trained with the <strong>hinge loss</strong> and an L2 penalty (<a class="wikilink" href="/notebooks/ml/foundations/regularization/">Regularization</a>), and could be trained with <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">SGD</a> like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes \(\log(1 + e^{-y f(x)})\) plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin \(m = y f(x)\). Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss. The difference is on the right: the hinge loss is <em>exactly</em> zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.</p> <p>Figure 2 shows what \(C\) does on real, overlapping data, and (looking ahead to <a href="#the-kernel-trick">the kernel trick</a>) what the same machinery does with a Gaussian kernel.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f=0 as a solid line, the margin lines f=±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C=0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C=100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and 53 support vectors lie along it." loading="lazy"> <figcaption>Figure 2. Soft-margin SVMs on Palmer penguins, features standardized before fitting. (a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled). (b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial. (c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM. <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption> </figure> <h2 id="the-dual-problem"><span class="nb-sec-num">2.5.4</span> The dual problem</h2> <h3 id="deriving-it"><span class="nb-sec-num">2.5.4.1</span> Deriving it</h3> <p>The constrained problem is solved with <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange Multipliers</a>. Take the hard margin for clarity. Introduce one multiplier \(\alpha_i \ge 0\) per constraint, written as \(1 - y_i (w^\top x_i + b) \le 0\):</p> \[\mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .\] <p>Minimize over \(w\) and \(b\) by setting the gradients to zero:</p> \[\nabla_w \mathcal{L} = w - \sum_i \alpha_i y_i x_i = 0 \quad\Rightarrow\quad w = \sum_i \alpha_i y_i x_i ,\] \[\frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .\] <p>Substitute \(w\) back. The first term becomes \(\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j\), the term with \(w\) in the sum becomes \(-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j\), the term with \(b\) vanishes because \(\sum_i \alpha_i y_i = 0\), and \(\sum_i \alpha_i\) remains. The <strong>dual problem</strong> is</p> \[\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .\] <p>For the soft margin the only change is the box \(0 \le \alpha_i \le C\). The problem is convex and satisfies the usual regularity conditions, so the primal and dual optima are equal (strong duality).</p> <h3 id="what-the-dual-says"><span class="nb-sec-num">2.5.4.2</span> What the dual says</h3> <p><strong>Support vectors.</strong> The optimality (KKT) conditions include complementary slackness: \(\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0\). A point strictly outside the margin has a positive bracket, so its \(\alpha_i = 0\). Only points on the margin (and, with a soft margin, inside it or misclassified) can have \(\alpha_i &gt; 0\). Since \(w = \sum_i \alpha_i y_i x_i\), the solution is a combination of the support vectors alone; delete every other training point and refit, and nothing changes.</p> <p><strong>Checking Figure 1.</strong> The support vectors are \((3, 3)\) with \(y = +1\), and \((1, 3)\), \((3, 1)\) with \(y = -1\). Try \(\alpha = (1, 0.5, 0.5)\) in that order. The constraint holds: \(1 - 0.5 - 0.5 = 0\). And</p> \[w = 1 \cdot (3, 3) - 0.5 \cdot (1, 3) - 0.5 \cdot (3, 1) = (3 - 0.5 - 1.5,\ 3 - 1.5 - 0.5) = (1, 1) .\] <p>The dual objective is \(\sum_i \alpha_i - \tfrac12 \lVert w \rVert^2 = 2 - 1 = 1\), equal to the primal objective \(\tfrac12 \lVert w \rVert^2 = 1\). A feasible primal and a feasible dual with the same value are both optimal, so \(w = (1, 1)\), \(b = -5\) is the maximum-margin solution.</p> <p><strong>Only dot products.</strong> The data enter the dual only through the dot products \(x_i^\top x_j\), and the prediction for a new point is</p> \[f(x) = w^\top x + b = \sum_i \alpha_i y_i\, x_i^\top x + b ,\] <p>again only dot products, now between the query and the support vectors. That observation is the door to the kernel trick.</p> <h2 id="the-kernel-trick"><span class="nb-sec-num">2.5.5</span> The kernel trick</h2> <p>A linear boundary is often not enough. The classic fix is a feature map \(\phi(x)\) into a richer space, followed by a linear classifier there. For 2D inputs, \(\phi(x) = (x_1^2, \sqrt 2\, x_1 x_2, x_2^2)\) turns circles and ellipses centred at the origin into planes. But the dual only needs dot products, and for this map</p> \[\phi(x)^\top \phi(z) = x_1^2 z_1^2 + 2 x_1 x_2 z_1 z_2 + x_2^2 z_2^2 = (x_1 z_1 + x_2 z_2)^2 = (x^\top z)^2 .\] <p>Check with \(x = (1, 2)\), \(z = (3, 1)\): \(x^\top z = 5\), so \((x^\top z)^2 = 25\); and \(\phi(x) = (1, 2\sqrt 2, 4)\), \(\phi(z) = (9, 3\sqrt 2, 1)\), whose dot product is \(9 + 12 + 4 = 25\).</p> <p>So we never need \(\phi\) itself: replace every \(x_i^\top x_j\) in the dual and in \(f(x)\) by a <strong>kernel</strong> \(K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)\). The polynomial kernel \((x^\top z + c)^p\) corresponds to all monomials up to degree \(p\), a feature space whose dimension grows combinatorially, at the cost of one dot product. The <strong>RBF</strong> (Gaussian) kernel</p> \[K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)\] <p>corresponds to an infinite-dimensional feature space. With it, \(f(x) = \sum_i \alpha_i y_i K(x_i, x) + b\) is a weighted sum of Gaussian bumps centred on the support vectors: a smooth, flexible boundary. \(\gamma\) sets the bump width (large \(\gamma\): narrow bumps, wiggly boundary, high variance), and together with \(C\) it is tuned by cross-validation (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>).</p> <p>Which functions are valid kernels? Exactly those for which every Gram matrix \([K(x_i, x_j)]_{ij}\) is symmetric positive semidefinite (Mercer’s condition). That guarantees a feature space exists and that the dual stays a convex problem.</p> <p>The trick is not specific to SVMs. Any algorithm that touches data only through dot products can be kernelized: ridge regression, PCA, k-means. Gaussian processes are built on the same objects.</p> <h2 id="strengths-costs-and-where-svms-stand"><span class="nb-sec-num">2.5.6</span> Strengths, costs and where SVMs stand</h2> <p>The SVM optimization is convex, so there are no local minima and no initialization to worry about, and margin maximization works well with few examples and many features. Text classification with bag-of-words features was a long-time stronghold, and with a good kernel SVMs were the leading method on many benchmarks in the 2000s.</p> <p>The cost is the kernel matrix: \(n^2\) entries to store and, for standard solvers, between roughly \(n^2\) and \(n^3\) operations to train. At \(n = 100{,}000\) the Gram matrix alone has \(10^{10}\) entries. And the kernel is fixed by hand before training, while <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> learn their feature map \(\phi\) from the data and train with SGD in time linear in \(n\). On large datasets of images, audio and text, learned features won. A neural network’s last layer is still a linear classifier on learned features, and some are even trained with a hinge loss; the margin idea survives inside metric learning and <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a>, whose losses ask that matching pairs score higher than non-matching ones by some margin.</p> <p>For more than two classes, the usual approaches combine binary SVMs: <strong>one-vs-rest</strong> trains one classifier per class against all others and predicts the class with the largest \(f(x)\).</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the chapters on kernel methods and support vector machines.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 12 “Classification with Support Vector Machines”.</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 9 “Support Vector Machines”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/calculus/constrained-optimization/">Constrained Optimization and Lagrange Multipliers</a></li> <li><a href="/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/k-nearest-neighbors/"><span>← previous</span>k-Nearest Neighbors</a> <a class="nb-next" href="/notebooks/ml/supervised/decision-trees/"><span>next →</span>Decision Trees and Ensembles</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/supervised/support-vector-machines/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/supervised/support-vector-machines/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/supervised/support-vector-machines/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Support Vector Machines</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/support-vector-machines/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/support-vector-machines/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#classification</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.1</span><a href="#which-separating-line">Which separating line?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2</span><a href="#the-hard-margin-svm">The hard-margin SVM</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.1</span><a href="#distance-to-the-hyperplane">Distance to the hyperplane</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.2</span><a href="#fixing-the-scale">Fixing the scale</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.2.3</span><a href="#margin-and-support-vectors-by-hand">Margin and support vectors by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.3</span><a href="#the-soft-margin-and-the-hinge-loss">The soft margin and the hinge loss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4</span><a href="#the-dual-problem">The dual problem</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4.1</span><a href="#deriving-it">Deriving it</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.5.4.2</span><a href="#what-the-dual-says">What the dual says</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.5</span><a href="#the-kernel-trick">The kernel trick</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.5.6</span><a href="#strengths-costs-and-where-svms-stand">Strengths, costs and where SVMs stand</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Among all lines that separate two classes, the SVM picks the one with the widest margin, which tends to generalize well; with the kernel trick it draws non-linear boundaries while still solving a convex problem. It was the state of the art before deep learning and is still the cleanest example of margins, duality and kernels.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a> · <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange Multipliers</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="which-separating-line"><span class="nb-sec-num">2.5.1</span> Which separating line?</h2> <p>When two classes can be separated by a line, infinitely many lines do it. <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> picks one by maximum likelihood; the perceptron stops at whichever it finds first. The <strong>support vector machine</strong> asks a geometric question instead: which line stays as far as possible from the nearest training points on both sides? A line that just grazes a training point will misclassify a test point that lands slightly beyond it; a line with a wide empty corridor around it tolerates more noise. That corridor is the <strong>margin</strong>, and the SVM maximizes it.</p> <p>Labels are \(y_i \in \{-1, +1\}\), and the classifier is \(\hat y = \operatorname{sign}(w^\top x + b)\) for a weight vector \(w\) and bias \(b\).</p> <h2 id="the-hard-margin-svm"><span class="nb-sec-num">2.5.2</span> The hard-margin SVM</h2> <h3 id="distance-to-the-hyperplane"><span class="nb-sec-num">2.5.2.1</span> Distance to the hyperplane</h3> <p>The decision boundary is the hyperplane \(w^\top x + b = 0\), and \(w\) is perpendicular to it (for two points \(x, x'\) on it, \(w^\top (x - x') = 0\)). To find the distance from a point \(x_i\) to the boundary, walk from \(x_i\) along the unit normal \(w / \lVert w \rVert\) until you hit the plane: \(x_i - \gamma\, w / \lVert w \rVert\) must satisfy the plane’s equation,</p> \[w^\top \Big(x_i - \gamma \frac{w}{\lVert w \rVert}\Big) + b = 0 \quad\Rightarrow\quad w^\top x_i + b - \gamma \lVert w \rVert = 0 \quad\Rightarrow\quad \gamma = \frac{w^\top x_i + b}{\lVert w \rVert} .\] <p>Multiplying by the label gives a quantity that is positive exactly when \(x_i\) is on the correct side:</p> \[\gamma_i = \frac{y_i\,(w^\top x_i + b)}{\lVert w \rVert} ,\] <p>the <strong>geometric margin</strong> of point \(i\). The margin of the classifier is the smallest one, \(\min_i \gamma_i\).</p> <h3 id="fixing-the-scale"><span class="nb-sec-num">2.5.2.2</span> Fixing the scale</h3> <p>\((w, b)\) and \((c\,w, c\,b)\) for any \(c &gt; 0\) describe the same hyperplane, so we may choose the scale. Choose it so that the closest points satisfy \(y_i (w^\top x_i + b) = 1\). Then every point has \(y_i (w^\top x_i + b) \ge 1\), the margin is \(1 / \lVert w \rVert\) on each side, and the corridor between the two <strong>margin hyperplanes</strong> \(w^\top x + b = \pm 1\) is \(2 / \lVert w \rVert\) wide. Maximizing \(2 / \lVert w \rVert\) is the same as minimizing \(\lVert w \rVert^2\), which is smooth and convex:</p> \[\min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .\] <p>This is a quadratic program: a convex quadratic objective with linear constraints, so it has one global optimum and reliable solvers (<a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a>). The training points whose constraint is tight, \(y_i (w^\top x_i + b) = 1\), lie on the margin hyperplanes and are the <strong>support vectors</strong>.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 290" width="600" role="img" aria-label="Left: a maximum-margin separating line with its two margin lines and three circled support vectors. Right: zero-one, hinge and logistic losses as functions of the margin"> <line class="ax" x1="40" y1="250" x2="268" y2="250"></line><line class="ax" x1="40" y1="250" x2="40" y2="22"></line> <line class="c3 thick" x1="40.0" y1="60.0" x2="230.0" y2="250.0"></line> <line class="cm dash" x1="40.0" y1="98.0" x2="192.0" y2="250.0"></line> <line class="cm dash" x1="40.0" y1="22.0" x2="268.0" y2="250.0"></line> <circle class="f1" cx="78.0" cy="136.0" r="4.5"></circle> <circle class="f1" cx="154.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="40.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="78.0" cy="212.0" r="4.5"></circle> <circle class="f1" cx="40.0" cy="155.0" r="4.5"></circle> <circle class="f1" cx="116.0" cy="231.0" r="4.5"></circle> <rect class="f2" x="149.5" y="131.5" width="9" height="9"></rect> <rect class="f2" x="187.5" y="131.5" width="9" height="9"></rect> <rect class="f2" x="149.5" y="74.5" width="9" height="9"></rect> <rect class="f2" x="225.5" y="169.5" width="9" height="9"></rect> <rect class="f2" x="206.5" y="74.5" width="9" height="9"></rect> <circle class="ax" cx="78.0" cy="136.0" r="10"></circle> <circle class="ax" cx="154.0" cy="212.0" r="10"></circle> <circle class="ax" cx="154.0" cy="136.0" r="10"></circle> <line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"></line> <text class="ts" x="139" y="170">2/‖w‖ = 1.41</text> <text class="ts" x="232" y="240">wᵀx + b = 0</text> <text class="ts" x="46" y="41">circled: support vectors</text> <text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text> <line class="ax" x1="340" y1="250" x2="580" y2="250"></line><line class="ax" x1="412" y1="250" x2="412" y2="52"></line> <path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"></path> <path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"></path> <path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"></path> <text class="ts tc" x="364" y="265">-1</text> <text class="ts tc" x="412" y="265">0</text> <text class="ts tc" x="460" y="265">1</text> <text class="ts tc" x="508" y="265">2</text> <text class="ts tc" x="556" y="265">3</text> <text class="ts" x="400" y="199">1</text> <text class="ts" x="400" y="144">2</text> <text class="ts tc" x="460" y="282">margin m = y·f(x)</text> <text class="ts" x="458" y="129">hinge max(0, 1 − m)</text> <text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text> <text class="ts" x="458" y="162">0–1 loss (dashed)</text> <line class="c1 thick" x1="438" y1="126" x2="453" y2="126"></line> <line class="c2 thick" x1="438" y1="143" x2="453" y2="143"></line> </svg> <figcaption>Figure 1. Left: the maximum-margin line x₁ + x₂ = 5 (green) for the blue (−1) and orange (+1) points, with the margin lines x₁ + x₂ = 4 and 6 (dashed). Only the three circled support vectors touch the margin; moving any other point (without crossing a dashed line) does not change the solution. Right: losses as a function of the margin m = y·f(x). The hinge loss (blue) is exactly zero once m ≥ 1; the logistic loss (orange, in bits so it equals 1 at m = 0) is never zero. Both are convex upper bounds on the 0–1 loss (dashed).</figcaption> </figure> <h3 id="margin-and-support-vectors-by-hand"><span class="nb-sec-num">2.5.2.3</span> Margin and support vectors by hand</h3> <p>Figure 1 uses the 11 points listed below, with the solution \(w = (1, 1)\), \(b = -5\). Check it. The functional margin of a point is \(y_i (x_{i1} + x_{i2} - 5)\):</p> <ul> <li>negatives \((1, 3)\) and \((3, 1)\): \(-1 \times (4 - 5) = 1\); positive \((3, 3)\): \(+1 \times (6 - 5) = 1\). Tight: these are the support vectors.</li> <li>the other negatives, \((0, 1), (1, 1), (0, 2.5), (2, 0.5)\): margins \(4, 3, 2.5, 2.5\);</li> <li>the other positives, \((4, 3), (3, 4.5), (5, 2), (4.5, 4.5)\): margins \(2, 2.5, 2, 4\).</li> </ul> <p>Every constraint holds, three with equality. \(\lVert w \rVert = \sqrt 2\), so the corridor is \(2/\sqrt 2 = 1.41\) wide: the distance between the lines \(x_1 + x_2 = 4\) and \(x_1 + x_2 = 6\). That this \(w\) is the optimum, not just feasible, is confirmed by the dual below.</p> <h2 id="the-soft-margin-and-the-hinge-loss"><span class="nb-sec-num">2.5.3</span> The soft margin and the hinge loss</h2> <p>Real data are rarely separable, and even when they are, one outlier can force a terrible narrow margin. The <strong>soft-margin</strong> SVM lets point \(i\) violate its constraint by a <strong>slack</strong> \(\xi_i \ge 0\), at a price:</p> \[\min_{w, b, \xi}\ \tfrac12 \lVert w \rVert^2 + C \sum_{i=1}^n \xi_i \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1 - \xi_i, \quad \xi_i \ge 0 .\] <p>\(0 &lt; \xi_i \le 1\) means inside the corridor but still on the right side; \(\xi_i &gt; 1\) means misclassified. \(C &gt; 0\) sets the price of violations: large \(C\) approaches the hard margin, small \(C\) accepts many violations for a wider margin.</p> <p>At the optimum each slack is as small as its constraints allow, \(\xi_i = \max\big(0,\ 1 - y_i (w^\top x_i + b)\big)\). Substituting this and dividing by \(Cn\) gives an unconstrained problem:</p> \[\min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .\] <p>So the SVM is a linear model trained with the <strong>hinge loss</strong> and an L2 penalty (<a class="wikilink" href="/notebooks/ml/foundations/regularization/">Regularization</a>), and could be trained with <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">SGD</a> like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes \(\log(1 + e^{-y f(x)})\) plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin \(m = y f(x)\). Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss. The difference is on the right: the hinge loss is <em>exactly</em> zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.</p> <p>Figure 2 shows what \(C\) does on real, overlapping data, and (looking ahead to <a href="#the-kernel-trick">the kernel trick</a>) what the same machinery does with a Gaussian kernel.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f=0 as a solid line, the margin lines f=±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C=0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C=100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and 53 support vectors lie along it." loading="lazy"> <figcaption>Figure 2. Soft-margin SVMs on Palmer penguins, features standardized before fitting. (a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled). (b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial. (c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM. <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption> </figure> <h2 id="the-dual-problem"><span class="nb-sec-num">2.5.4</span> The dual problem</h2> <h3 id="deriving-it"><span class="nb-sec-num">2.5.4.1</span> Deriving it</h3> <p>The constrained problem is solved with <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange Multipliers</a>. Take the hard margin for clarity. Introduce one multiplier \(\alpha_i \ge 0\) per constraint, written as \(1 - y_i (w^\top x_i + b) \le 0\):</p> \[\mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .\] <p>Minimize over \(w\) and \(b\) by setting the gradients to zero:</p> \[\nabla_w \mathcal{L} = w - \sum_i \alpha_i y_i x_i = 0 \quad\Rightarrow\quad w = \sum_i \alpha_i y_i x_i ,\] \[\frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .\] <p>Substitute \(w\) back. The first term becomes \(\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j\), the term with \(w\) in the sum becomes \(-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j\), the term with \(b\) vanishes because \(\sum_i \alpha_i y_i = 0\), and \(\sum_i \alpha_i\) remains. The <strong>dual problem</strong> is</p> \[\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .\] <p>For the soft margin the only change is the box \(0 \le \alpha_i \le C\). The problem is convex and satisfies the usual regularity conditions, so the primal and dual optima are equal (strong duality).</p> <h3 id="what-the-dual-says"><span class="nb-sec-num">2.5.4.2</span> What the dual says</h3> <p><strong>Support vectors.</strong> The optimality (KKT) conditions include complementary slackness: \(\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0\). A point strictly outside the margin has a positive bracket, so its \(\alpha_i = 0\). Only points on the margin (and, with a soft margin, inside it or misclassified) can have \(\alpha_i &gt; 0\). Since \(w = \sum_i \alpha_i y_i x_i\), the solution is a combination of the support vectors alone; delete every other training point and refit, and nothing changes.</p> <p><strong>Checking Figure 1.</strong> The support vectors are \((3, 3)\) with \(y = +1\), and \((1, 3)\), \((3, 1)\) with \(y = -1\). Try \(\alpha = (1, 0.5, 0.5)\) in that order. The constraint holds: \(1 - 0.5 - 0.5 = 0\). And</p> \[w = 1 \cdot (3, 3) - 0.5 \cdot (1, 3) - 0.5 \cdot (3, 1) = (3 - 0.5 - 1.5,\ 3 - 1.5 - 0.5) = (1, 1) .\] <p>The dual objective is \(\sum_i \alpha_i - \tfrac12 \lVert w \rVert^2 = 2 - 1 = 1\), equal to the primal objective \(\tfrac12 \lVert w \rVert^2 = 1\). A feasible primal and a feasible dual with the same value are both optimal, so \(w = (1, 1)\), \(b = -5\) is the maximum-margin solution.</p> <p><strong>Only dot products.</strong> The data enter the dual only through the dot products \(x_i^\top x_j\), and the prediction for a new point is</p> \[f(x) = w^\top x + b = \sum_i \alpha_i y_i\, x_i^\top x + b ,\] <p>again only dot products, now between the query and the support vectors. That observation is the door to the kernel trick.</p> <h2 id="the-kernel-trick"><span class="nb-sec-num">2.5.5</span> The kernel trick</h2> <p>A linear boundary is often not enough. The classic fix is a feature map \(\phi(x)\) into a richer space, followed by a linear classifier there. For 2D inputs, \(\phi(x) = (x_1^2, \sqrt 2\, x_1 x_2, x_2^2)\) turns circles and ellipses centred at the origin into planes. But the dual only needs dot products, and for this map</p> \[\phi(x)^\top \phi(z) = x_1^2 z_1^2 + 2 x_1 x_2 z_1 z_2 + x_2^2 z_2^2 = (x_1 z_1 + x_2 z_2)^2 = (x^\top z)^2 .\] <p>Check with \(x = (1, 2)\), \(z = (3, 1)\): \(x^\top z = 5\), so \((x^\top z)^2 = 25\); and \(\phi(x) = (1, 2\sqrt 2, 4)\), \(\phi(z) = (9, 3\sqrt 2, 1)\), whose dot product is \(9 + 12 + 4 = 25\).</p> <p>So we never need \(\phi\) itself: replace every \(x_i^\top x_j\) in the dual and in \(f(x)\) by a <strong>kernel</strong> \(K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)\). The polynomial kernel \((x^\top z + c)^p\) corresponds to all monomials up to degree \(p\), a feature space whose dimension grows combinatorially, at the cost of one dot product. The <strong>RBF</strong> (Gaussian) kernel</p> \[K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)\] <p>corresponds to an infinite-dimensional feature space. With it, \(f(x) = \sum_i \alpha_i y_i K(x_i, x) + b\) is a weighted sum of Gaussian bumps centred on the support vectors: a smooth, flexible boundary. \(\gamma\) sets the bump width (large \(\gamma\): narrow bumps, wiggly boundary, high variance), and together with \(C\) it is tuned by cross-validation (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>).</p> <p>Which functions are valid kernels? Exactly those for which every Gram matrix \([K(x_i, x_j)]_{ij}\) is symmetric positive semidefinite (Mercer’s condition). That guarantees a feature space exists and that the dual stays a convex problem.</p> <p>The trick is not specific to SVMs. Any algorithm that touches data only through dot products can be kernelized: ridge regression, PCA, k-means. Gaussian processes are built on the same objects.</p> <h2 id="strengths-costs-and-where-svms-stand"><span class="nb-sec-num">2.5.6</span> Strengths, costs and where SVMs stand</h2> <p>The SVM optimization is convex, so there are no local minima and no initialization to worry about, and margin maximization works well with few examples and many features. Text classification with bag-of-words features was a long-time stronghold, and with a good kernel SVMs were the leading method on many benchmarks in the 2000s.</p> <p>The cost is the kernel matrix: \(n^2\) entries to store and, for standard solvers, between roughly \(n^2\) and \(n^3\) operations to train. At \(n = 100{,}000\) the Gram matrix alone has \(10^{10}\) entries. And the kernel is fixed by hand before training, while <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> learn their feature map \(\phi\) from the data and train with SGD in time linear in \(n\). On large datasets of images, audio and text, learned features won. A neural network’s last layer is still a linear classifier on learned features, and some are even trained with a hinge loss; the margin idea survives inside metric learning and <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a>, whose losses ask that matching pairs score higher than non-matching ones by some margin.</p> <p>For more than two classes, the usual approaches combine binary SVMs: <strong>one-vs-rest</strong> trains one classifier per class against all others and predicts the class with the largest \(f(x)\).</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the chapters on kernel methods and support vector machines.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 12 “Classification with Support Vector Machines”.</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 9 “Support Vector Machines”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/calculus/constrained-optimization/">Constrained Optimization and Lagrange Multipliers</a></li> <li><a href="/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/k-nearest-neighbors/"><span>← previous</span>k-Nearest Neighbors</a> <a class="nb-next" href="/notebooks/ml/supervised/decision-trees/"><span>next →</span>Decision Trees and Ensembles</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

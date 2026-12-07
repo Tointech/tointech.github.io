@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Quantization · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Quantization · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/numbers/quantization/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Quantization · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Quantization · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Quantization · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/numbers/quantization/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Quantization · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/numbers/quantization/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.1.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Quantization</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/numbers/quantization/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/numbers/quantization/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.1</span><a href="#rounding-onto-a-ruler-with-few-marks">Rounding onto a ruler with few marks</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2</span><a href="#scale-and-zero-point">Scale and zero-point</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.1</span><a href="#symmetric-absmax-quantization">Symmetric (absmax) quantization</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.2</span><a href="#int8-absmax-on-four-weights-by-hand">int8 absmax on four weights, by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.3</span><a href="#asymmetric-quantization-when-the-range-is-lopsided">Asymmetric quantization: when the range is lopsided</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.3</span><a href="#how-large-is-the-error">How large is the error?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.4</span><a href="#granularity-per-tensor-per-channel-per-group">Granularity: per-tensor, per-channel, per-group</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.5</span><a href="#weight-only-versus-weights-and-activations">Weight-only versus weights and activations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.6</span><a href="#why-outliers-hurt-and-the-fixes">Why outliers hurt, and the fixes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.7</span><a href="#a-7b-model-in-16-8-and-4-bits">A 7B model in 16, 8 and 4 bits</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.8</span><a href="#post-training-quantization-or-quantization-aware-training">Post-training quantization or quantization-aware training</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> When a language model generates text one token at a time, the GPU spends most of its time <em>reading weights from memory</em>, not multiplying. Storing weights in 8 or 4 bits instead of 16 cuts that traffic and the memory footprint by 2–4×: a 70B model drops from about 140 GB in bf16 to about 36 GB in 4-bit, small enough for one 80 GB GPU. Quantization is how most open models are actually served and run on laptops.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> · <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="rounding-onto-a-ruler-with-few-marks"><span class="nb-sec-num">1.4.1</span> Rounding onto a ruler with few marks</h2> <p>Quantization is <strong>rounding onto a ruler with few marks</strong>. An int8 ruler has 256 marks, int4 only 16. You choose where the ruler sits (its scale, and possibly an offset) so that it covers the values you care about, then snap every number to its nearest mark. You store the small integer plus one shared scale per tensor, row or group.</p> <p>Neural network weights are mostly small and bell-shaped, so a well-placed ruler loses little. The enemy is <strong>outliers</strong>: one huge value stretches the ruler so much that all the ordinary values fall onto the same few marks (try the outlier switch in the widget below).</p> <h2 id="scale-and-zero-point"><span class="nb-sec-num">1.4.2</span> Scale and zero-point</h2> <p>The general recipe maps a real number \(x\) to a \(b\)-bit integer \(q\) with a <strong>scale</strong> \(s &gt; 0\) (the real-valued width of one step of the ruler) and an integer <strong>zero-point</strong> \(z\) (the integer that stands for the real number 0):</p> \[q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .\] <p>Read it left to right: divide by the step size to count steps, round to a whole number of steps, shift by \(z\), and clip to the integers that fit in \(b\) bits. Dequantizing undoes the shift and the division. Only the rounding and the clipping lose information.</p> <h3 id="symmetric-absmax-quantization"><span class="nb-sec-num">1.4.2.1</span> Symmetric (absmax) quantization</h3> <p>If the values are roughly centred on 0, as weights are, set \(z = 0\) and make the ruler symmetric. The largest magnitude must land on the last level \(2^{b-1} - 1\), so</p> \[s = \frac{\max_i \lvert x_i \rvert}{2^{b-1} - 1} ,\] <p>and int8 uses levels \(-127 \dots 127\), int4 uses \(-7 \dots 7\). (The extra level \(-128\) or \(-8\) is left unused, so that the grid is symmetric and 0 sits exactly in the middle.) This is the scheme of the worked example and the widget below.</p> <h3 id="int8-absmax-on-four-weights-by-hand"><span class="nb-sec-num">1.4.2.2</span> int8 absmax on four weights, by hand</h3> <p>Take four weights \(x = (0.513,\ -1.309,\ 0.047,\ 2.54)\):</p> <ol> <li>Scale: \(s = 2.54 / 127 = 0.02\).</li> <li>Divide and round: \(x/s = (25.65,\ -65.45,\ 2.35,\ 127) \to q = (26,\ -65,\ 2,\ 127)\), stored as int8.</li> <li>Dequantize: \(\hat{x} = s\,q = (0.52,\ -1.30,\ 0.04,\ 2.54)\).</li> <li>Errors \(x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)\), all within \(s/2 = 0.01\).</li> </ol> <figure class="nb-fig"> <div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div> <figcaption>Try it: a bell-shaped weight vector quantised with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption> </figure> <h3 id="asymmetric-quantization-when-the-range-is-lopsided"><span class="nb-sec-num">1.4.2.3</span> Asymmetric quantization: when the range is lopsided</h3> <p>Symmetric scaling wastes levels when the values are not centred. Suppose a tensor ranges over \([-0.3,\ 1.0]\), as mostly-positive activations after a nonlinearity might. Absmax int8 gives \(s = 1.0/127 = 0.00787\), and the values only use the levels from \(-38\) to \(127\): about 35% of the ruler is never used.</p> <p>Asymmetric quantization fits the ruler to \([x_{\min}, x_{\max}]\) instead. With unsigned levels \(0 \dots 2^b - 1\):</p> \[s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \qquad z = \mathrm{round}\!\left(-\frac{x_{\min}}{s}\right) .\] <p>For the example: \(s = 1.3/255 = 0.00510\) (a 1.54× finer step) and \(z = \mathrm{round}(58.85) = 59\). Check the ends: \(-0.3 \mapsto -59 + 59 = 0\) and \(1.0 \mapsto 196 + 59 = 255\).</p> <p>The zero-point is an <em>integer</em> on purpose: then the real number 0 maps to \(q = z\) and back to exactly 0. Zeros are everywhere (padding, ReLU outputs, masked entries), and they must not turn into small nonzero values.</p> <p>The price is extra arithmetic. In a dot product, \(\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)\) expands into the integer product plus cross terms with \(z\). So in practice weights are usually symmetric and only activations sometimes get a zero-point.</p> <h2 id="how-large-is-the-error"><span class="nb-sec-num">1.4.3</span> How large is the error?</h2> <p>Inside the range, rounding moves each value by at most half a step: \(\lvert x - \hat{x} \rvert \le s/2\). If the rounding error is spread evenly over \([-s/2, s/2]\), its mean square is</p> \[\mathbb{E}\big[(x - \hat x)^2\big] = \frac{1}{s} \int_{-s/2}^{s/2} e^2 \, de = \frac{s^2}{12} .\] <p>Each extra bit doubles the number of levels, halves \(s\) and divides the mean squared error by 4. Going from int8 to int4 makes the step \(127/7 \approx 18\) times larger, about 330 times the mean squared error. Values outside the range are clipped instead, and their error can be much larger. Choosing the range is a trade between rounding error (wide range) and clipping error (narrow range); calibration methods pick it from sample data.</p> <p>Integer grids are evenly spaced. fp8 (E4M3) and 4-bit float formats are the alternative: their levels are spaced logarithmically, like all <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">floats</a>, dense near 0 where most weights are and sparse in the tails.</p> <h2 id="granularity-per-tensor-per-channel-per-group"><span class="nb-sec-num">1.4.4</span> Granularity: per-tensor, per-channel, per-group</h2> <p>The step \(s\) is set by the largest value that shares it, so the fewer values share a scale, the smaller the step. But more scales cost memory and arithmetic. The options for a weight matrix \(W\) with \(y_j = \sum_i W_{ji} x_i\):</p> <p><strong>Per-tensor:</strong> one scale for the whole matrix. Cheapest, least accurate.</p> <p><strong>Per-output-channel:</strong> one scale \(s_j\) per row. This one is almost free, because the scale factors out of the sum:</p> \[y_j \approx \sum_i s_j\, q_{ji}\, x_i = s_j \sum_i q_{ji}\, x_i .\] <p>That is one multiplication per output, after the dot product. A scale per <em>input</em> channel would not factor out like this, since every term in the sum would have its own scale.</p> <p><strong>Per-group:</strong> one scale per block of e.g. 128 consecutive weights along a row. The scale changes inside the sum, so the kernel multiplies each group’s partial sum by its scale (or dequantizes the weights to bf16 first). This is the standard for 4-bit, where per-channel scales lose too much. An fp16 scale per 128 weights costs \(16/128 = 0.125\) extra bits per weight.</p> <h2 id="weight-only-versus-weights-and-activations"><span class="nb-sec-num">1.4.5</span> Weight-only versus weights and activations</h2> <p><strong>Weight-only</strong> (e.g. W4A16: int4 weights, bf16 activations). The weights are dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in FLOPs, but the bytes read from HBM shrink 4×. That is exactly what helps memory-bound decoding at small batch (<a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a>); at large batch the dequantization is extra work and the gain fades.</p> <p><strong>Weights and activations</strong> (W8A8, int8 or fp8). With per-channel weight scales \(s_j\) and a per-token activation scale \(s_t\), both scales factor out:</p> \[y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .\] <p>The sum is a pure integer dot product, accumulated in int32 on integer <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Cores</a> at roughly twice the bf16 rate, and rescaled once. This helps compute-bound work such as prefill and large-batch serving. The hard part is the activations, because of outliers (next section).</p> <h2 id="why-outliers-hurt-and-the-fixes"><span class="nb-sec-num">1.4.6</span> Why outliers hurt, and the fixes</h2> <p>An outlier inflates \(s\) for every value sharing its scale. Append one outlier, \(25.4\), to the four weights above. Then \(s = 25.4/127 = 0.2\), \(q = (3,\ -7,\ 0,\ 13,\ 127)\) and \(\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)\). Errors grow tenfold (up to \(0.09\)), and the small weight \(0.047\) becomes exactly 0. With smaller groups that put the outlier in a group of its own, the other four weights would keep their step of 0.02; the other fixes are below.</p> <p>Large Transformers have a worse version in their <em>activations</em>: beyond a few billion parameters, a handful of hidden dimensions carry values far larger than all the others, in most tokens and most layers (LLM.int8()). A per-token int8 scale then has to cover those few channels, and the ordinary channels get only a few levels.</p> <p>The effect on accuracy is abrupt (Figure 1). Plain 8-bit quantization of OPT models matches 16 bits up to 2.7B parameters, then collapses once the outlier dimensions appear at 6.7B.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Line plot of mean zero-shot accuracy against OPT model size from 125M to 175B parameters. The 16-bit baseline and LLM.int8() rise together from 0.45 to about 0.77. The 8-bit baseline follows them up to 2.7B, then drops to 0.45 at 6.7B and to about 0.32 from 13B on. A vertical line at 6.7B is labelled emergence of outlier features." width="540" loading="lazy"> <figcaption>Figure 1. Mean zero-shot accuracy of OPT models on four benchmarks against model size. A standard 8-bit method (orange) keeps up with 16 bits (green) for small models and breaks down from 6.7B parameters, where outlier features emerge; LLM.int8() (blue), which keeps the outlier dimensions in fp16, stays on the 16-bit curve at every size. <span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <p>The main fixes:</p> <ul> <li> <strong>Keep outliers apart.</strong> LLM.int8() does the few outlier dimensions in fp16 and the rest in int8.</li> <li> <strong>Move the difficulty from activations to weights.</strong> For any positive vector \(c\), \(XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)\) exactly. Dividing the outlier channels of \(X\) by large \(c_i\) and multiplying the matching rows of \(W\) by them flattens the activations, and weights (with per-channel scales) absorb it easily. This is the idea of SmoothQuant.</li> <li> <strong>Rotate.</strong> Multiplying by an orthogonal matrix \(R\) and its transpose, \(XW = (XR)(R^\top W)\), spreads one large channel over many, so no single value dominates.</li> <li> <strong>Compensate the rounding.</strong> For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.</li> </ul> <p>Figure 2 shows the first fix, LLM.int8()’s split of one matrix multiplication into an int8 part and a small fp16 part.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Schematic of LLM.int8(). An fp16 input X with two outlier columns highlighted in yellow and a weight matrix W with the matching two rows highlighted are split in two paths. The top path, 8-bit vector-wise quantization, takes the regular columns, finds absmax constants per row of X and per column of W, quantizes to int8, does an int8 matmul to int32, and dequantizes. The bottom path, 16-bit decomposition, takes the outlier columns of X and rows of W and multiplies them in fp16. The two fp16 outputs are added." width="680" loading="lazy"> <figcaption>Figure 2. LLM.int8() on a toy matrix product XW. The columns of X that contain outliers (yellow, values such as 45 and −83) and the matching rows of W are taken out and multiplied in fp16 (bottom). The remaining regular values (blue) are quantized with one absmax scale per row of X (C<sub>x</sub>) and per column of W (C<sub>w</sub>), multiplied in int8 with int32 accumulation, and rescaled by C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (top). The sum of the two parts is the output; since outliers live in only a few channels, almost all the work stays in int8. <span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h2 id="a-7b-model-in-16-8-and-4-bits"><span class="nb-sec-num">1.4.7</span> A 7B model in 16, 8 and 4 bits</h2> <p>Weight memory of a 7B-parameter model:</p> <table> <thead> <tr> <th>format</th> <th>bits per weight</th> <th>weights</th> </tr> </thead> <tbody> <tr> <td>bf16</td> <td>16</td> <td>14 GB</td> </tr> <tr> <td>int8</td> <td>8</td> <td>7 GB</td> </tr> <tr> <td>int4, group 128, fp16 scales</td> <td>4.125</td> <td>3.6 GB</td> </tr> </tbody> </table> <p>At batch size 1, generating each token reads every weight once. On an A100 80GB with roughly 2.0 TB/s of memory bandwidth, that is at least \(14 \text{ GB} / 2.0 \text{ TB/s} = 7\) ms per token in bf16, but about \(1.8\) ms in 4-bit — up to ~4× faster, before counting the <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>.</p> <p><a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> quantization (int8 or fp8 keys and values) shrinks the other big memory consumer in long-context serving.</p> <h2 id="post-training-quantization-or-quantization-aware-training"><span class="nb-sec-num">1.4.8</span> Post-training quantization or quantization-aware training</h2> <p><em>Post-training quantization</em> (PTQ) quantizes a trained model, often with a small calibration set to choose ranges. It is cheap and is how most open LLMs are quantized. <em>Quantization-aware training</em> (QAT) simulates the rounding in the forward pass during training (passing gradients straight through the rounding), so the model learns weights that tolerate it. It costs a training run and works better at very low bit widths.</p> <p>Whatever the method, judge it by more than perplexity. Small perplexity changes can hide larger drops on reasoning, math or long-context tasks; evaluate on what you care about.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8() (Dettmers et al.)</a>: absmax/zero-point quantization explained clearly, and why outlier features break naive int8 in large Transformers.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: why inference is memory-bound and how int8 weights change the latency/cost trade-off.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the inference chapter’s arithmetic for memory-bound decoding and the effect of smaller weights.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/numbers/mixed-precision/"><span>← previous</span>Mixed-Precision Training</a> <a class="nb-next" href="/notebooks/systems/hardware/gpu-architecture/"><span>next →</span>How a GPU Works</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/numbers/quantization/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/systems/numbers/quantization/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.1.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Quantization</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/numbers/quantization/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/numbers/quantization/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.1</span><a href="#rounding-onto-a-ruler-with-few-marks">Rounding onto a ruler with few marks</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2</span><a href="#scale-and-zero-point">Scale and zero-point</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.1</span><a href="#symmetric-absmax-quantization">Symmetric (absmax) quantization</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.2</span><a href="#int8-absmax-on-four-weights-by-hand">int8 absmax on four weights, by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.3</span><a href="#asymmetric-quantization-when-the-range-is-lopsided">Asymmetric quantization: when the range is lopsided</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.3</span><a href="#how-large-is-the-error">How large is the error?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.4</span><a href="#granularity-per-tensor-per-channel-per-group">Granularity: per-tensor, per-channel, per-group</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.5</span><a href="#weight-only-versus-weights-and-activations">Weight-only versus weights and activations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.6</span><a href="#why-outliers-hurt-and-the-fixes">Why outliers hurt, and the fixes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.7</span><a href="#a-7b-model-in-16-8-and-4-bits">A 7B model in 16, 8 and 4 bits</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.8</span><a href="#post-training-quantization-or-quantization-aware-training">Post-training quantization or quantization-aware training</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> When a language model generates text one token at a time, the GPU spends most of its time <em>reading weights from memory</em>, not multiplying. Storing weights in 8 or 4 bits instead of 16 cuts that traffic and the memory footprint by 2–4×: a 70B model drops from about 140 GB in bf16 to about 36 GB in 4-bit, small enough for one 80 GB GPU. Quantization is how most open models are actually served and run on laptops.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> · <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="rounding-onto-a-ruler-with-few-marks"><span class="nb-sec-num">1.4.1</span> Rounding onto a ruler with few marks</h2> <p>Quantization is <strong>rounding onto a ruler with few marks</strong>. An int8 ruler has 256 marks, int4 only 16. You choose where the ruler sits (its scale, and possibly an offset) so that it covers the values you care about, then snap every number to its nearest mark. You store the small integer plus one shared scale per tensor, row or group.</p> <p>Neural network weights are mostly small and bell-shaped, so a well-placed ruler loses little. The enemy is <strong>outliers</strong>: one huge value stretches the ruler so much that all the ordinary values fall onto the same few marks (try the outlier switch in the widget below).</p> <h2 id="scale-and-zero-point"><span class="nb-sec-num">1.4.2</span> Scale and zero-point</h2> <p>The general recipe maps a real number \(x\) to a \(b\)-bit integer \(q\) with a <strong>scale</strong> \(s &gt; 0\) (the real-valued width of one step of the ruler) and an integer <strong>zero-point</strong> \(z\) (the integer that stands for the real number 0):</p> \[q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .\] <p>Read it left to right: divide by the step size to count steps, round to a whole number of steps, shift by \(z\), and clip to the integers that fit in \(b\) bits. Dequantizing undoes the shift and the division. Only the rounding and the clipping lose information.</p> <h3 id="symmetric-absmax-quantization"><span class="nb-sec-num">1.4.2.1</span> Symmetric (absmax) quantization</h3> <p>If the values are roughly centred on 0, as weights are, set \(z = 0\) and make the ruler symmetric. The largest magnitude must land on the last level \(2^{b-1} - 1\), so</p> \[s = \frac{\max_i \lvert x_i \rvert}{2^{b-1} - 1} ,\] <p>and int8 uses levels \(-127 \dots 127\), int4 uses \(-7 \dots 7\). (The extra level \(-128\) or \(-8\) is left unused, so that the grid is symmetric and 0 sits exactly in the middle.) This is the scheme of the worked example and the widget below.</p> <h3 id="int8-absmax-on-four-weights-by-hand"><span class="nb-sec-num">1.4.2.2</span> int8 absmax on four weights, by hand</h3> <p>Take four weights \(x = (0.513,\ -1.309,\ 0.047,\ 2.54)\):</p> <ol> <li>Scale: \(s = 2.54 / 127 = 0.02\).</li> <li>Divide and round: \(x/s = (25.65,\ -65.45,\ 2.35,\ 127) \to q = (26,\ -65,\ 2,\ 127)\), stored as int8.</li> <li>Dequantize: \(\hat{x} = s\,q = (0.52,\ -1.30,\ 0.04,\ 2.54)\).</li> <li>Errors \(x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)\), all within \(s/2 = 0.01\).</li> </ol> <figure class="nb-fig"> <div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div> <figcaption>Try it: a bell-shaped weight vector quantised with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption> </figure> <h3 id="asymmetric-quantization-when-the-range-is-lopsided"><span class="nb-sec-num">1.4.2.3</span> Asymmetric quantization: when the range is lopsided</h3> <p>Symmetric scaling wastes levels when the values are not centred. Suppose a tensor ranges over \([-0.3,\ 1.0]\), as mostly-positive activations after a nonlinearity might. Absmax int8 gives \(s = 1.0/127 = 0.00787\), and the values only use the levels from \(-38\) to \(127\): about 35% of the ruler is never used.</p> <p>Asymmetric quantization fits the ruler to \([x_{\min}, x_{\max}]\) instead. With unsigned levels \(0 \dots 2^b - 1\):</p> \[s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \qquad z = \mathrm{round}\!\left(-\frac{x_{\min}}{s}\right) .\] <p>For the example: \(s = 1.3/255 = 0.00510\) (a 1.54× finer step) and \(z = \mathrm{round}(58.85) = 59\). Check the ends: \(-0.3 \mapsto -59 + 59 = 0\) and \(1.0 \mapsto 196 + 59 = 255\).</p> <p>The zero-point is an <em>integer</em> on purpose: then the real number 0 maps to \(q = z\) and back to exactly 0. Zeros are everywhere (padding, ReLU outputs, masked entries), and they must not turn into small nonzero values.</p> <p>The price is extra arithmetic. In a dot product, \(\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)\) expands into the integer product plus cross terms with \(z\). So in practice weights are usually symmetric and only activations sometimes get a zero-point.</p> <h2 id="how-large-is-the-error"><span class="nb-sec-num">1.4.3</span> How large is the error?</h2> <p>Inside the range, rounding moves each value by at most half a step: \(\lvert x - \hat{x} \rvert \le s/2\). If the rounding error is spread evenly over \([-s/2, s/2]\), its mean square is</p> \[\mathbb{E}\big[(x - \hat x)^2\big] = \frac{1}{s} \int_{-s/2}^{s/2} e^2 \, de = \frac{s^2}{12} .\] <p>Each extra bit doubles the number of levels, halves \(s\) and divides the mean squared error by 4. Going from int8 to int4 makes the step \(127/7 \approx 18\) times larger, about 330 times the mean squared error. Values outside the range are clipped instead, and their error can be much larger. Choosing the range is a trade between rounding error (wide range) and clipping error (narrow range); calibration methods pick it from sample data.</p> <p>Integer grids are evenly spaced. fp8 (E4M3) and 4-bit float formats are the alternative: their levels are spaced logarithmically, like all <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">floats</a>, dense near 0 where most weights are and sparse in the tails.</p> <h2 id="granularity-per-tensor-per-channel-per-group"><span class="nb-sec-num">1.4.4</span> Granularity: per-tensor, per-channel, per-group</h2> <p>The step \(s\) is set by the largest value that shares it, so the fewer values share a scale, the smaller the step. But more scales cost memory and arithmetic. The options for a weight matrix \(W\) with \(y_j = \sum_i W_{ji} x_i\):</p> <p><strong>Per-tensor:</strong> one scale for the whole matrix. Cheapest, least accurate.</p> <p><strong>Per-output-channel:</strong> one scale \(s_j\) per row. This one is almost free, because the scale factors out of the sum:</p> \[y_j \approx \sum_i s_j\, q_{ji}\, x_i = s_j \sum_i q_{ji}\, x_i .\] <p>That is one multiplication per output, after the dot product. A scale per <em>input</em> channel would not factor out like this, since every term in the sum would have its own scale.</p> <p><strong>Per-group:</strong> one scale per block of e.g. 128 consecutive weights along a row. The scale changes inside the sum, so the kernel multiplies each group’s partial sum by its scale (or dequantizes the weights to bf16 first). This is the standard for 4-bit, where per-channel scales lose too much. An fp16 scale per 128 weights costs \(16/128 = 0.125\) extra bits per weight.</p> <h2 id="weight-only-versus-weights-and-activations"><span class="nb-sec-num">1.4.5</span> Weight-only versus weights and activations</h2> <p><strong>Weight-only</strong> (e.g. W4A16: int4 weights, bf16 activations). The weights are dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in FLOPs, but the bytes read from HBM shrink 4×. That is exactly what helps memory-bound decoding at small batch (<a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Roofline Model</a>); at large batch the dequantization is extra work and the gain fades.</p> <p><strong>Weights and activations</strong> (W8A8, int8 or fp8). With per-channel weight scales \(s_j\) and a per-token activation scale \(s_t\), both scales factor out:</p> \[y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .\] <p>The sum is a pure integer dot product, accumulated in int32 on integer <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Cores</a> at roughly twice the bf16 rate, and rescaled once. This helps compute-bound work such as prefill and large-batch serving. The hard part is the activations, because of outliers (next section).</p> <h2 id="why-outliers-hurt-and-the-fixes"><span class="nb-sec-num">1.4.6</span> Why outliers hurt, and the fixes</h2> <p>An outlier inflates \(s\) for every value sharing its scale. Append one outlier, \(25.4\), to the four weights above. Then \(s = 25.4/127 = 0.2\), \(q = (3,\ -7,\ 0,\ 13,\ 127)\) and \(\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)\). Errors grow tenfold (up to \(0.09\)), and the small weight \(0.047\) becomes exactly 0. With smaller groups that put the outlier in a group of its own, the other four weights would keep their step of 0.02; the other fixes are below.</p> <p>Large Transformers have a worse version in their <em>activations</em>: beyond a few billion parameters, a handful of hidden dimensions carry values far larger than all the others, in most tokens and most layers (LLM.int8()). A per-token int8 scale then has to cover those few channels, and the ordinary channels get only a few levels.</p> <p>The effect on accuracy is abrupt (Figure 1). Plain 8-bit quantization of OPT models matches 16 bits up to 2.7B parameters, then collapses once the outlier dimensions appear at 6.7B.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Line plot of mean zero-shot accuracy against OPT model size from 125M to 175B parameters. The 16-bit baseline and LLM.int8() rise together from 0.45 to about 0.77. The 8-bit baseline follows them up to 2.7B, then drops to 0.45 at 6.7B and to about 0.32 from 13B on. A vertical line at 6.7B is labelled emergence of outlier features." width="540" loading="lazy"> <figcaption>Figure 1. Mean zero-shot accuracy of OPT models on four benchmarks against model size. A standard 8-bit method (orange) keeps up with 16 bits (green) for small models and breaks down from 6.7B parameters, where outlier features emerge; LLM.int8() (blue), which keeps the outlier dimensions in fp16, stays on the 16-bit curve at every size. <span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <p>The main fixes:</p> <ul> <li> <strong>Keep outliers apart.</strong> LLM.int8() does the few outlier dimensions in fp16 and the rest in int8.</li> <li> <strong>Move the difficulty from activations to weights.</strong> For any positive vector \(c\), \(XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)\) exactly. Dividing the outlier channels of \(X\) by large \(c_i\) and multiplying the matching rows of \(W\) by them flattens the activations, and weights (with per-channel scales) absorb it easily. This is the idea of SmoothQuant.</li> <li> <strong>Rotate.</strong> Multiplying by an orthogonal matrix \(R\) and its transpose, \(XW = (XR)(R^\top W)\), spreads one large channel over many, so no single value dominates.</li> <li> <strong>Compensate the rounding.</strong> For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.</li> </ul> <p>Figure 2 shows the first fix, LLM.int8()’s split of one matrix multiplication into an int8 part and a small fp16 part.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Schematic of LLM.int8(). An fp16 input X with two outlier columns highlighted in yellow and a weight matrix W with the matching two rows highlighted are split in two paths. The top path, 8-bit vector-wise quantization, takes the regular columns, finds absmax constants per row of X and per column of W, quantizes to int8, does an int8 matmul to int32, and dequantizes. The bottom path, 16-bit decomposition, takes the outlier columns of X and rows of W and multiplies them in fp16. The two fp16 outputs are added." width="680" loading="lazy"> <figcaption>Figure 2. LLM.int8() on a toy matrix product XW. The columns of X that contain outliers (yellow, values such as 45 and −83) and the matching rows of W are taken out and multiplied in fp16 (bottom). The remaining regular values (blue) are quantized with one absmax scale per row of X (C<sub>x</sub>) and per column of W (C<sub>w</sub>), multiplied in int8 with int32 accumulation, and rescaled by C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (top). The sum of the two parts is the output; since outliers live in only a few channels, almost all the work stays in int8. <span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h2 id="a-7b-model-in-16-8-and-4-bits"><span class="nb-sec-num">1.4.7</span> A 7B model in 16, 8 and 4 bits</h2> <p>Weight memory of a 7B-parameter model:</p> <table> <thead> <tr> <th>format</th> <th>bits per weight</th> <th>weights</th> </tr> </thead> <tbody> <tr> <td>bf16</td> <td>16</td> <td>14 GB</td> </tr> <tr> <td>int8</td> <td>8</td> <td>7 GB</td> </tr> <tr> <td>int4, group 128, fp16 scales</td> <td>4.125</td> <td>3.6 GB</td> </tr> </tbody> </table> <p>At batch size 1, generating each token reads every weight once. On an A100 80GB with roughly 2.0 TB/s of memory bandwidth, that is at least \(14 \text{ GB} / 2.0 \text{ TB/s} = 7\) ms per token in bf16, but about \(1.8\) ms in 4-bit — up to ~4× faster, before counting the <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>.</p> <p><a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> quantization (int8 or fp8 keys and values) shrinks the other big memory consumer in long-context serving.</p> <h2 id="post-training-quantization-or-quantization-aware-training"><span class="nb-sec-num">1.4.8</span> Post-training quantization or quantization-aware training</h2> <p><em>Post-training quantization</em> (PTQ) quantizes a trained model, often with a small calibration set to choose ranges. It is cheap and is how most open LLMs are quantized. <em>Quantization-aware training</em> (QAT) simulates the rounding in the forward pass during training (passing gradients straight through the rounding), so the model learns weights that tolerate it. It costs a training run and works better at very low bit widths.</p> <p>Whatever the method, judge it by more than perplexity. Small perplexity changes can hide larger drops on reasoning, math or long-context tasks; evaluate on what you care about.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8() (Dettmers et al.)</a>: absmax/zero-point quantization explained clearly, and why outlier features break naive int8 in large Transformers.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: why inference is memory-bound and how int8 weights change the latency/cost trade-off.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the inference chapter’s arithmetic for memory-bound decoding and the effect of smaller weights.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/numbers/mixed-precision/"><span>← previous</span>Mixed-Precision Training</a> <a class="nb-next" href="/notebooks/systems/hardware/gpu-architecture/"><span>next →</span>How a GPU Works</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

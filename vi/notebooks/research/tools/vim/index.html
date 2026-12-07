@@ -1,0 +1,1529 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Vim · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Vim · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/tools/vim/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Vim · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/tools/vim/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Vim",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/tools/vim/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/tools/vim/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/tools/vim/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/tools/vim/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/tools">Trình soạn thảo và công cụ</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.5.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Vim</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/tools/vim/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/tools/vim/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#tools</span><span class="nb-tag">#vim</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.1</span><a href="#why-an-editor-in-the-terminal">Vì sao cần một trình soạn thảo trong terminal</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.2</span><a href="#surviving-open-edit-save-quit">Sống sót: mở, sửa, lưu, thoát</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.3</span><a href="#modes-why-vim-has-them">Các chế độ: vì sao Vim có chúng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.4</span><a href="#moving-around-motions">Di chuyển: các motion</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5</span><a href="#the-grammar-operator--count--motion">Ngữ pháp: operator + số đếm + motion</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.1</span><a href="#text-objects-edit-the-thing-not-the-distance">Text object: sửa cả một thứ, không phải một khoảng cách</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.2</span><a href="#undo-redo-and-the-dot">Undo, redo và dấu chấm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.3</span><a href="#visual-mode">Chế độ Visual</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.6</span><a href="#search-and-replace">Tìm và thay thế</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.7</span><a href="#registers-and-the-clipboard">Register và clipboard</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.8</span><a href="#files-buffers-windows-and-tabs">File, buffer, window và tab</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.9</span><a href="#recording-a-macro">Ghi một macro</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.10</span><a href="#a-minimal-vimrc">Một file vimrc tối giản</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.11</span><a href="#how-to-learn-it-and-where-else-it-lives">Học thế nào, và Vim còn có ở đâu nữa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.12</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Sớm hay muộn bạn cũng sẽ phải sửa một file trên một server không có trình soạn thảo đồ họa: một file cấu hình trong <code class="language-plaintext highlighter-rouge">/etc</code>, một script huấn luyện trên một compute node, hay lời nhắn mà <code class="language-plaintext highlighter-rouge">git commit</code> mở ra cho bạn. Gần như máy Linux nào cũng có cài sẵn một bản <code class="language-plaintext highlighter-rouge">vi</code>, và trên nhiều máy, Vim chính là trình soạn thảo mà <code class="language-plaintext highlighter-rouge">git</code> mở ra. Chỉ cần mười phút học Vim là bạn có thể vào và ra khỏi bất kỳ file nào một cách an toàn. Vài tuần luyện tập sẽ biến “ngôn ngữ soạn thảo” nhỏ gọn của nó thành cách nhanh nhất để sửa code qua SSH.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></p> <h2 id="why-an-editor-in-the-terminal"><span class="nb-sec-num">5.1.1</span> Vì sao cần một trình soạn thảo trong terminal</h2> <p>Qua SSH, bạn chỉ có một terminal: một lưới ký tự và một bàn phím. Không có cửa sổ nào để mở bằng chuột. Bạn có ba lựa chọn: sửa trên laptop rồi chép file sang (chậm, và dễ bị lệch phiên bản), dùng một công cụ sửa từ xa như VS Code Remote-SSH (rất tốt khi chạy được, nhưng nó cần một tiến trình server trên máy từ xa và thường bị chặn trên các compute node), hoặc dùng một trình soạn thảo chạy <em>ngay bên trong</em> terminal. Vim là lựa chọn tiêu chuẩn cho cách cuối cùng này.</p> <ul> <li> <code class="language-plaintext highlighter-rouge">vi</code> được Bill Joy viết năm 1976. Nó là một phần của chuẩn POSIX, nên gần như hệ Unix nào cũng có một phiên bản của nó.</li> <li>Vim (“Vi IMproved”, Bram Moolenaar, 1991) là thứ bạn thường nhận được khi gõ <code class="language-plaintext highlighter-rouge">vi</code> hoặc <code class="language-plaintext highlighter-rouge">vim</code> trên Linux ngày nay.</li> <li>Neovim (2014) là một nhánh (fork) hiện đại của Vim, có cùng các phím, cấu hình mặc định tốt hơn và hỗ trợ viết script bằng Lua. Mọi thứ trong bài này đều dùng được trên cả hai.</li> </ul> <p>Trên một server Ubuntu mới cài, <code class="language-plaintext highlighter-rouge">vi</code> có thể là một bản rút gọn tên là vim-tiny (không tô màu cú pháp, undo hạn chế). Nếu bạn có quyền admin, <code class="language-plaintext highlighter-rouge">sudo apt install vim</code> sẽ cho bạn bản đầy đủ; nếu không, hãy nhờ admin, hoặc cứ dùng bản đang có, vì các phím cốt lõi vẫn giống nhau.</p> <p>Lý do thứ hai để học Vim là tốc độ. Phần lớn trình soạn thảo được thiết kế xoay quanh việc gõ chữ. Vim được thiết kế xoay quanh việc <em>sửa</em> văn bản đã có sẵn, mà đó lại là phần lớn công việc của lập trình viên. Thay vì bôi đen văn bản bằng chuột, bạn mô tả thay đổi bằng vài phím: <code class="language-plaintext highlighter-rouge">ci"</code> nghĩa là “sửa phần bên trong dấu ngoặc kép”, <code class="language-plaintext highlighter-rouge">dap</code> nghĩa là “xóa một đoạn”. Ý tưởng đó, một ngôn ngữ nhỏ để mô tả các thao tác sửa, là thứ khiến Vim đáng để bỏ công học, và cũng là chủ đề chính của bài này.</p> <h2 id="surviving-open-edit-save-quit"><span class="nb-sec-num">5.1.2</span> Sống sót: mở, sửa, lưu, thoát</h2> <p>Hãy bắt đầu với năm điều giúp bạn thoát khỏi rắc rối. Mở một file:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim train.py          <span class="c"># mở (hoặc tạo) train.py</span>
+vim +42 train.py      <span class="c"># mở và đặt con trỏ ở dòng 42 (tiện khi có số dòng từ một traceback)</span>
+view config.yaml      <span class="c"># mở ở chế độ chỉ đọc, để bạn không lỡ tay sửa nó</span>
+</code></pre></div></div> <p>Bạn sẽ ở <strong>chế độ Normal</strong> (Normal mode), nơi mỗi phím là một lệnh chứ không phải là chữ. Đó là lý do lần đầu gõ vào Vim, mọi thứ diễn ra rất lạ: <code class="language-plaintext highlighter-rouge">d</code>, <code class="language-plaintext highlighter-rouge">x</code> và <code class="language-plaintext highlighter-rouge">u</code> xóa và undo thay vì hiện lên màn hình. Để gõ chữ:</p> <ol> <li>Nhấn <code class="language-plaintext highlighter-rouge">i</code>. Dòng dưới cùng hiện <code class="language-plaintext highlighter-rouge">-- INSERT --</code>. Lúc này các phím sẽ chèn chữ vào.</li> <li>Nhấn <code class="language-plaintext highlighter-rouge">Esc</code> để quay về chế độ Normal. Khi không chắc chắn, cứ nhấn <code class="language-plaintext highlighter-rouge">Esc</code>. Nhấn hai lần cũng không sao.</li> <li>Gõ <code class="language-plaintext highlighter-rouge">:w</code> rồi Enter để ghi (lưu). Dấu <code class="language-plaintext highlighter-rouge">:</code> mở một dòng lệnh ở cuối màn hình.</li> <li>Gõ <code class="language-plaintext highlighter-rouge">:q</code> rồi Enter để thoát. <code class="language-plaintext highlighter-rouge">:wq</code> (hoặc <code class="language-plaintext highlighter-rouge">:x</code>, hoặc <code class="language-plaintext highlighter-rouge">ZZ</code>) lưu rồi thoát.</li> <li>Gõ <code class="language-plaintext highlighter-rouge">:q!</code> rồi Enter để thoát và bỏ hết các thay đổi. Hãy dùng nó mỗi khi bạn bị lạc.</li> </ol> <p>Nếu Vim không chịu thoát và báo <code class="language-plaintext highlighter-rouge">E37: No write since last change</code>, nghĩa là bạn còn chỉnh sửa chưa lưu: chọn <code class="language-plaintext highlighter-rouge">:wq</code> hoặc <code class="language-plaintext highlighter-rouge">:q!</code>. Nếu bạn đã mở nhiều file, <code class="language-plaintext highlighter-rouge">:qa!</code> thoát tất cả.</p> <p>Hai cái bẫy chẳng liên quan gì đến các chế độ của Vim:</p> <ul> <li> <strong>Màn hình bị đơ.</strong> Nếu bạn nhấn <code class="language-plaintext highlighter-rouge">Ctrl-s</code> theo thói quen, nhiều terminal sẽ ngừng hiển thị output (một tính năng điều khiển luồng cũ gọi là XOFF). Không có gì hỏng cả: nhấn <code class="language-plaintext highlighter-rouge">Ctrl-q</code> để tiếp tục.</li> <li> <strong>Cảnh báo swap file.</strong> Vim giữ các thay đổi chưa lưu trong một swap file ẩn (<code class="language-plaintext highlighter-rouge">.train.py.swp</code>). Nếu bạn mở một file và thấy <code class="language-plaintext highlighter-rouge">E325: ATTENTION Found a swap file</code>, thì hoặc file đó đang được mở trong một Vim khác (có thể trong một cửa sổ tmux bị bỏ quên, xem <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a>), hoặc một phiên làm việc trước đã bị sập. Nhấn <code class="language-plaintext highlighter-rouge">q</code> để thoát rồi đi tìm cái Vim kia, hoặc <code class="language-plaintext highlighter-rouge">r</code> để khôi phục các thay đổi chưa lưu. Vim chỉ đưa ra lựa chọn <code class="language-plaintext highlighter-rouge">d</code> để xóa swap file khi tiến trình đã tạo ra nó không còn nữa. Đừng chọn bừa “Edit anyway” trong một dự án dùng chung: hai trình soạn thảo trên một file nghĩa là lần lưu của người này sẽ lặng lẽ ghi đè lên lần lưu của người kia.</li> </ul> <h2 id="modes-why-vim-has-them"><span class="nb-sec-num">5.1.3</span> Các chế độ: vì sao Vim có chúng</h2> <p>Một trình soạn thảo thông thường chỉ có một chế độ: phím nào cũng gõ ra một ký tự, còn các lệnh thì cần phím bổ trợ (<code class="language-plaintext highlighter-rouge">Ctrl-Shift-K</code>) hoặc chuột. Vim dành cả bàn phím cho các lệnh trong chế độ Normal, nên những thao tác hay dùng nhất chỉ là một phím đơn, không cần Shift: <code class="language-plaintext highlighter-rouge">w</code> nhảy một từ, <code class="language-plaintext highlighter-rouge">x</code> xóa một ký tự, <code class="language-plaintext highlighter-rouge">.</code> lặp lại thay đổi vừa rồi. Bạn gõ chữ trong những đợt ngắn, rồi quay về chế độ Normal để di chuyển và sửa. Hình 1 cho thấy bốn chế độ bạn sẽ dùng.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 265" width="560" role="img" aria-label="Các chế độ của Vim: Normal ở giữa, Insert, Visual và Command-line xung quanh, cùng các phím để chuyển qua lại giữa chúng"> <rect class="fm" x="10" y="80" width="120" height="50" rx="6"></rect> <rect class="c2" x="10" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="70" y="101">Insert</text> <text class="ts tc" x="70" y="117">gõ chữ</text> <rect class="fm" x="220" y="80" width="120" height="50" rx="6"></rect> <rect class="c1" x="220" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="280" y="101">Normal</text> <text class="ts tc" x="280" y="117">di chuyển, xóa, chép</text> <rect class="fm" x="430" y="80" width="120" height="50" rx="6"></rect> <rect class="c3" x="430" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="490" y="101">Visual</text> <text class="ts tc" x="490" y="117">chọn rồi thao tác</text> <rect class="fm" x="190" y="200" width="180" height="50" rx="6"></rect> <rect class="cm" x="190" y="200" width="180" height="50" rx="6"></rect> <text class="tb tc" x="280" y="221">Command-line</text> <text class="ts tc" x="280" y="237">:w :q :%s /search</text> <line class="c1" x1="220.0" y1="96.0" x2="138.0" y2="96.0"></line> <polygon class="f1" points="130.0,96.0 138.0,92.0 138.0,100.0"></polygon> <text class="ts tc" x="175" y="89">i a A o</text> <line class="c2" x1="130.0" y1="116.0" x2="212.0" y2="116.0"></line> <polygon class="f2" points="220.0,116.0 212.0,120.0 212.0,112.0"></polygon> <text class="ts tc" x="175" y="133">Esc</text> <line class="c1" x1="340.0" y1="96.0" x2="422.0" y2="96.0"></line> <polygon class="f1" points="430.0,96.0 422.0,100.0 422.0,92.0"></polygon> <text class="ts tc" x="385" y="89">v V Ctrl-v</text> <line class="c3" x1="430.0" y1="116.0" x2="348.0" y2="116.0"></line> <polygon class="f3" points="340.0,116.0 348.0,112.0 348.0,120.0"></polygon> <text class="ts tc" x="385" y="133">Esc, hoặc d y c</text> <line class="c1" x1="265.0" y1="130.0" x2="265.0" y2="192.0"></line> <polygon class="f1" points="265.0,200.0 261.0,192.0 269.0,192.0"></polygon> <text class="ts" x="257" y="170" text-anchor="end">: / ?</text> <line class="cm" x1="295.0" y1="200.0" x2="295.0" y2="138.0"></line> <polygon class="t" fill-opacity="0.45" points="295.0,130.0 299.0,138.0 291.0,138.0"></polygon> <text class="ts" x="303" y="170">Enter hoặc Esc</text> <text class="ts tc" x="280" y="40">Bạn bắt đầu ở chế độ Normal, và mọi chế độ khác đều quay về đó.</text> </svg> <figcaption>Hình 1. Các chế độ chính của Vim. Chế độ Normal là "nhà": chế độ Insert để gõ chữ, chế độ Visual để chọn một vùng trước khi thao tác trên nó, còn Command-line (dòng lệnh) dành cho các lệnh ex (<code>:w</code>, <code>:%s</code>) và tìm kiếm. <code>Esc</code> luôn đưa bạn về nhà.</figcaption> </figure> <p>Các cách thông dụng để vào chế độ Insert chỉ khác nhau ở chỗ con trỏ được đặt ở đâu trước:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>i    insert before the cursor          a    append after the cursor
+I    insert at the first non-blank     A    append at the end of the line
+o    open a new line below             O    open a new line above
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">i</code> chèn trước con trỏ, <code class="language-plaintext highlighter-rouge">a</code> chèn sau con trỏ; <code class="language-plaintext highlighter-rouge">I</code> chèn ở ký tự khác trắng đầu tiên của dòng, <code class="language-plaintext highlighter-rouge">A</code> chèn ở cuối dòng; <code class="language-plaintext highlighter-rouge">o</code> mở một dòng mới bên dưới, <code class="language-plaintext highlighter-rouge">O</code> mở một dòng mới bên trên. Nên học ngay <code class="language-plaintext highlighter-rouge">A</code> và <code class="language-plaintext highlighter-rouge">o</code>: “thêm gì đó vào cuối dòng này” và “thêm một dòng sau dòng này” là những thao tác sửa hay gặp nhất khi viết code.</p> <h2 id="moving-around-motions"><span class="nb-sec-num">5.1.4</span> Di chuyển: các motion</h2> <p>Trong chế độ Normal, con trỏ di chuyển bằng các <em>motion</em>. Những motion nên học trước tiên:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>h j k l        left, down, up, right (the arrow keys also work)
+w  b  e        next word start, back to a word start, end of the word
+W  B  E        the same, but a "WORD" is anything between spaces (x.shape[0] is one WORD)
+0  ^  $        start of line, first non-blank character, end of line
+gg  G          first line, last line;  42G  goes to line 42
+f(  t(         jump onto / just before the next "(" on this line;  ;  repeats the jump
+%              jump to the matching bracket: ( ) [ ] { }
+/loss          search forward for "loss";  n  next match,  N  previous;  ?  searches backward
+*              search for the word under the cursor
+Ctrl-d Ctrl-u  half a page down / up
+</code></pre></div></div> <p>Nói ngắn gọn: <code class="language-plaintext highlighter-rouge">h j k l</code> là trái, xuống, lên, phải (phím mũi tên cũng dùng được); <code class="language-plaintext highlighter-rouge">w b e</code> nhảy tới đầu từ kế tiếp, lùi về đầu từ, tới cuối từ; <code class="language-plaintext highlighter-rouge">W B E</code> cũng vậy nhưng tính theo “WORD”, tức mọi thứ nằm giữa hai dấu cách; <code class="language-plaintext highlighter-rouge">0 ^ $</code> là đầu dòng, ký tự khác trắng đầu tiên, cuối dòng; <code class="language-plaintext highlighter-rouge">gg G</code> là dòng đầu, dòng cuối, còn <code class="language-plaintext highlighter-rouge">42G</code> tới dòng 42; <code class="language-plaintext highlighter-rouge">f(</code> nhảy lên, <code class="language-plaintext highlighter-rouge">t(</code> nhảy tới ngay trước dấu “(“ kế tiếp trên dòng, và <code class="language-plaintext highlighter-rouge">;</code> lặp lại cú nhảy; <code class="language-plaintext highlighter-rouge">%</code> nhảy tới dấu ngoặc tương ứng; <code class="language-plaintext highlighter-rouge">/loss</code> tìm “loss” về phía trước, <code class="language-plaintext highlighter-rouge">n</code> tới kết quả kế tiếp, <code class="language-plaintext highlighter-rouge">N</code> về kết quả trước, còn <code class="language-plaintext highlighter-rouge">?</code> tìm ngược lại; <code class="language-plaintext highlighter-rouge">*</code> tìm từ đang nằm dưới con trỏ; <code class="language-plaintext highlighter-rouge">Ctrl-d Ctrl-u</code> cuộn xuống / lên nửa trang.</p> <p>Vì sao lại là <code class="language-plaintext highlighter-rouge">hjkl</code>? Terminal của Bill Joy, chiếc ADM-3A, in các mũi tên lên chính những phím đó. Chúng được giữ lại vì nằm ngay dưới tay phải của bạn: bạn không bao giờ phải rời hàng phím cơ sở. Bạn không bắt buộc phải dùng chúng; phím mũi tên vẫn chạy. Nhưng tốc độ thật sự nằm ở các motion theo từ và theo tìm kiếm. Muốn tới <code class="language-plaintext highlighter-rouge">learning_rate</code> ở ba dòng phía dưới, bạn chỉ cần gõ <code class="language-plaintext highlighter-rouge">/lea</code> và Enter, chứ không phải nhấn mũi tên hai mươi lần.</p> <p>Với <code class="language-plaintext highlighter-rouge">w</code>, <code class="language-plaintext highlighter-rouge">b</code> và <code class="language-plaintext highlighter-rouge">e</code>, thế nào được tính là một “từ”? Một chuỗi liên tiếp các chữ cái, chữ số và dấu gạch dưới, hoặc một chuỗi liên tiếp các ký tự khác trắng còn lại. Vì vậy <code class="language-plaintext highlighter-rouge">model.train()</code> gồm bốn từ: <code class="language-plaintext highlighter-rouge">model</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">train</code>, <code class="language-plaintext highlighter-rouge">()</code>. Một dòng trống cũng được tính là một từ. Các phiên bản viết hoa (<code class="language-plaintext highlighter-rouge">W</code>, <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">E</code>) coi mọi thứ giữa hai dấu cách là một WORD, và trong code đó thường là điều bạn muốn.</p> <p>Motion nào cũng nhận một <strong>số đếm</strong> (count): <code class="language-plaintext highlighter-rouge">5j</code> đi xuống năm dòng, <code class="language-plaintext highlighter-rouge">3w</code> đi ba từ. Với <code class="language-plaintext highlighter-rouge">:set relativenumber</code> (có trong file vimrc bên dưới), lề trái hiện khoảng cách từ mỗi dòng tới con trỏ, nên bạn đọc được ngay số đếm trên màn hình.</p> <p>Motion tiết kiệm được bao nhiêu? Hình 2 đếm thử trên một file thật: số phím ít nhất để đưa con trỏ tới một từ đích, khi có và khi không dùng motion.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/vim-keystrokes.png" alt="Hai panel. a: phân phối tích lũy của số phím cần cho 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, trong một script huấn luyện Python dài 336 dòng. Có motion, mọi lần di chuyển mất từ 1 đến 7 phím và trung vị là 4; chỉ dùng h j k l, mỗi lần mất từ 2 đến 141 phím và trung vị là 32. b: số phím trung vị theo số dòng giữa con trỏ và đích: với h j k l, trung vị tăng từ 9 khi cùng dòng lên khoảng 48 khi cách 26 đến 30 dòng; với motion, nó luôn nằm trong khoảng 2 đến 5." loading="lazy"> <figcaption>Hình 2. Số phím cần để tới một từ, tính trên <code>train.py</code> của nanoGPT (336 dòng Python). Với 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, một thuật toán tìm đường ngắn nhất trên mọi vị trí con trỏ tìm ra số phím ít nhất, mỗi phím được tính một lần. (a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 32 phím và cứ mười lần thì có một lần mất hơn 71 phím. Thêm số đếm (<code>12j</code>, <code>3w</code>), các motion theo từ, <code>0 ^ $</code> và <code>f</code>/<code>t</code> đưa trung vị xuống 4 và những lần tệ nhất chỉ còn 7. (b) Số phím mũi tên tăng theo khoảng cách, từ 9 phím khi cùng dòng tới khoảng 48 khi cách 26 đến 30 dòng; với motion, nó chỉ ở mức 2 đến 5, vì có số đếm thì nhảy 20 dòng (<code>20j</code>, 3 phím) cũng rẻ gần bằng nhảy 2 dòng. Tìm kiếm bằng <code>/</code> chỉ ngắn hơn nữa ở 8% số lần di chuyển này; nó có lợi với những đích mà bạn gọi được tên nhưng khó đếm tới. Mô hình đã được đơn giản hóa (không có <code>H M L</code>, <code>gg</code>, mark hay motion theo WORD), nên trong thực tế số phím khi dùng motion còn có thể thấp hơn. <span class="nb-credit">Dữ liệu: train.py từ nanoGPT của Karpathy (2022, giấy phép MIT). Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption> </figure> <figure class="nb-fig"> <div class="nb-widget" data-widget="vim-motions" data-config="{}"></div> <figcaption>Thử xem: bấm vào đoạn văn bản (hoặc dùng Tab để tới đó) rồi gõ phím Vim; ô này chỉ nhận phím khi đang được chọn. Di chuyển bằng w, b, e, 0 và $, rồi thử 3w, dw, d2w, cw (gõ một từ, rồi Esc), x, dd, u để undo, Ctrl-r để redo, và . để lặp lại thay đổi vừa rồi. Dòng bên dưới ghi tên từng lệnh theo cách Vim hiểu nó. Trên điện thoại, các nút bấm gửi đúng những phím đó.</figcaption> </figure> <h2 id="the-grammar-operator--count--motion"><span class="nb-sec-num">5.1.5</span> Ngữ pháp: operator + số đếm + motion</h2> <p>Đây là ý tưởng làm nên sự khác biệt của Vim. Các lệnh sửa được ghép lại giống như những câu ngắn:</p> \[\text{operator} \; + \; \text{count} \; + \; \text{motion or text object}\] <p>Operator (toán tử) là động từ. Motion cho biết động từ đó tác động xa tới đâu. Các operator thông dụng:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>d    delete (the text goes into a register, so it is really "cut")
+c    change: delete, then enter Insert mode
+y    yank (copy)
+&gt;    indent          &lt;    unindent          =    re-indent
+gU   uppercase       gu   lowercase
+</code></pre></div></div> <p>Tức là: <code class="language-plaintext highlighter-rouge">d</code> xóa (văn bản bị xóa được đưa vào một register, nên thực chất là “cắt”); <code class="language-plaintext highlighter-rouge">c</code> sửa, nghĩa là xóa rồi vào chế độ Insert; <code class="language-plaintext highlighter-rouge">y</code> là yank (chép); <code class="language-plaintext highlighter-rouge">&gt;</code> thụt lề, <code class="language-plaintext highlighter-rouge">&lt;</code> bỏ thụt lề, <code class="language-plaintext highlighter-rouge">=</code> căn lại thụt lề; <code class="language-plaintext highlighter-rouge">gU</code> đổi thành chữ hoa, <code class="language-plaintext highlighter-rouge">gu</code> đổi thành chữ thường.</p> <p>Ghép bất kỳ operator nào với bất kỳ motion nào:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dw     delete to the start of the next word
+d2w    delete two words (2dw is the same)
+d$     delete to the end of the line (D is short for it)
+cw     change to the end of the word, then type the replacement
+dt)    delete up to, but not including, the next ")"
+y3j    copy this line and the three below
+&gt;G     indent from here to the end of the file
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">dw</code> xóa tới đầu từ kế tiếp; <code class="language-plaintext highlighter-rouge">d2w</code> xóa hai từ (<code class="language-plaintext highlighter-rouge">2dw</code> cũng vậy); <code class="language-plaintext highlighter-rouge">d$</code> xóa tới cuối dòng (<code class="language-plaintext highlighter-rouge">D</code> là cách viết tắt); <code class="language-plaintext highlighter-rouge">cw</code> sửa tới cuối từ rồi gõ nội dung thay thế; <code class="language-plaintext highlighter-rouge">dt)</code> xóa tới ngay trước dấu “)” kế tiếp (không xóa dấu đó); <code class="language-plaintext highlighter-rouge">y3j</code> chép dòng hiện tại và ba dòng bên dưới; <code class="language-plaintext highlighter-rouge">&gt;G</code> thụt lề từ đây tới cuối file.</p> <p>Một operator gõ hai lần sẽ tác động lên cả dòng: <code class="language-plaintext highlighter-rouge">dd</code> xóa dòng, <code class="language-plaintext highlighter-rouge">yy</code> chép dòng, <code class="language-plaintext highlighter-rouge">cc</code> sửa dòng, <code class="language-plaintext highlighter-rouge">&gt;&gt;</code> thụt lề dòng, còn <code class="language-plaintext highlighter-rouge">3dd</code> xóa ba dòng. <code class="language-plaintext highlighter-rouge">x</code> xóa ký tự dưới con trỏ, và <code class="language-plaintext highlighter-rouge">p</code> đặt (dán) thứ bạn vừa xóa hoặc yank vào sau con trỏ (<code class="language-plaintext highlighter-rouge">P</code> thì dán vào trước). Vậy <code class="language-plaintext highlighter-rouge">ddp</code> đổi chỗ hai dòng, còn <code class="language-plaintext highlighter-rouge">xp</code> đổi chỗ hai ký tự.</p> <p>Cái lợi là mỗi khi học thêm một motion mới, bạn có ngay một lệnh mới cho <em>mọi</em> operator. Học <code class="language-plaintext highlighter-rouge">}</code> (nhảy tới dòng trống kế tiếp) là bạn có luôn <code class="language-plaintext highlighter-rouge">d}</code>, <code class="language-plaintext highlighter-rouge">y}</code>, <code class="language-plaintext highlighter-rouge">c}</code> và <code class="language-plaintext highlighter-rouge">&gt;}</code> mà không tốn thêm công. Đó là lý do người dùng Vim nói rằng họ “nói” Vim, chứ không phải học thuộc phím tắt.</p> <h3 id="text-objects-edit-the-thing-not-the-distance"><span class="nb-sec-num">5.1.5.1</span> Text object: sửa cả một thứ, không phải một khoảng cách</h3> <p>Motion đo từ vị trí con trỏ. <strong>Text object</strong> chọn cả một “thứ” bao quanh con trỏ, dù con trỏ đang nằm ở đâu bên trong nó. Chúng chỉ dùng được sau một operator (hoặc trong chế độ Visual). <code class="language-plaintext highlighter-rouge">i</code> nghĩa là “inner” (phần nội dung bên trong), <code class="language-plaintext highlighter-rouge">a</code> nghĩa là “a” (nội dung cộng với dấu ngoặc kép, ngoặc đơn hoặc khoảng trắng bao quanh):</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iw  aw     a word (aw includes the space after it)
+i"  a"     inside / around double quotes;  also i'  i`
+i(  a(     inside / around parentheses;  also i[  i{  i&lt;   (ib = i(, iB = i{)
+ip  ap     a paragraph: lines up to the next blank line
+it  at     inside / around an HTML or XML tag
+</code></pre></div></div> <p>Cụ thể: <code class="language-plaintext highlighter-rouge">iw aw</code> là một từ (<code class="language-plaintext highlighter-rouge">aw</code> tính cả khoảng trắng phía sau); <code class="language-plaintext highlighter-rouge">i" a"</code> là bên trong / bao quanh dấu ngoặc kép, tương tự có <code class="language-plaintext highlighter-rouge">i'</code> và <code class="language-plaintext highlighter-rouge">i`</code>; <code class="language-plaintext highlighter-rouge">i( a(</code> là bên trong / bao quanh dấu ngoặc đơn, tương tự có <code class="language-plaintext highlighter-rouge">i[</code>, <code class="language-plaintext highlighter-rouge">i{</code>, <code class="language-plaintext highlighter-rouge">i&lt;</code>; <code class="language-plaintext highlighter-rouge">ip ap</code> là một đoạn, tức các dòng cho tới dòng trống kế tiếp; <code class="language-plaintext highlighter-rouge">it at</code> là bên trong / bao quanh một thẻ HTML hoặc XML.</p> <p>Giả sử con trỏ đang ở đâu đó bên trong <code class="language-plaintext highlighter-rouge">optimizer = AdamW(params, lr=3e-4)</code>. Khi đó <code class="language-plaintext highlighter-rouge">ci(</code> xóa <code class="language-plaintext highlighter-rouge">params, lr=3e-4</code> và đưa bạn vào chế độ Insert, ngay giữa hai dấu ngoặc. <code class="language-plaintext highlighter-rouge">di"</code> làm rỗng một chuỗi, <code class="language-plaintext highlighter-rouge">yap</code> chép một đoạn (ví dụ một hàm được ngăn cách bằng các dòng trống), còn <code class="language-plaintext highlighter-rouge">dap</code> xóa đoạn đó. Bạn không bao giờ cần di chuyển tới đầu của “thứ” đó trước.</p> <h3 id="undo-redo-and-the-dot"><span class="nb-sec-num">5.1.5.2</span> Undo, redo và dấu chấm</h3> <ul> <li> <code class="language-plaintext highlighter-rouge">u</code> hoàn tác thay đổi vừa rồi; nhấn tiếp để lùi xa hơn. <code class="language-plaintext highlighter-rouge">Ctrl-r</code> làm lại (redo).</li> <li>Cả một lượt gõ trong chế độ Insert (từ <code class="language-plaintext highlighter-rouge">i</code> tới <code class="language-plaintext highlighter-rouge">Esc</code>) là một thay đổi, nên chỉ một lần <code class="language-plaintext highlighter-rouge">u</code> là xóa hết lượt đó.</li> <li> <code class="language-plaintext highlighter-rouge">.</code> lặp lại thay đổi vừa rồi tại vị trí con trỏ.</li> </ul> <p>Dấu chấm là phím mạnh nhất trong Vim, và chính ngữ pháp ở trên làm cho nó hữu ích: vì <code class="language-plaintext highlighter-rouge">cw</code> + <code class="language-plaintext highlighter-rouge">new_name</code> + <code class="language-plaintext highlighter-rouge">Esc</code> là một thay đổi, nên <code class="language-plaintext highlighter-rouge">.</code> có thể phát lại nó. Một cách kinh điển để đổi tên một biến ở vài chỗ: tìm nó bằng <code class="language-plaintext highlighter-rouge">/old_name</code>, gõ <code class="language-plaintext highlighter-rouge">cw new_name</code> rồi <code class="language-plaintext highlighter-rouge">Esc</code>, sau đó nhấn <code class="language-plaintext highlighter-rouge">n</code> để nhảy tới chỗ khớp tiếp theo và <code class="language-plaintext highlighter-rouge">.</code> để lặp lại thay đổi. Gặp chỗ nào muốn giữ nguyên thì nhấn thêm <code class="language-plaintext highlighter-rouge">n</code> để bỏ qua.</p> <h3 id="visual-mode"><span class="nb-sec-num">5.1.5.3</span> Chế độ Visual</h3> <p>Khi bạn muốn nhìn thấy trước thứ mình sắp sửa, hãy chọn trước. <code class="language-plaintext highlighter-rouge">v</code> bắt đầu chọn theo ký tự, <code class="language-plaintext highlighter-rouge">V</code> chọn theo dòng, còn <code class="language-plaintext highlighter-rouge">Ctrl-v</code> chọn một <em>khối</em> hình chữ nhật. Mở rộng vùng chọn bằng bất kỳ motion nào, rồi áp một operator: <code class="language-plaintext highlighter-rouge">d</code>, <code class="language-plaintext highlighter-rouge">y</code>, <code class="language-plaintext highlighter-rouge">c</code>, <code class="language-plaintext highlighter-rouge">&gt;</code>, <code class="language-plaintext highlighter-rouge">gU</code>.</p> <p>Chế độ khối rất tiện khi làm việc với cột. Để comment năm dòng Python:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ctrl-v     start a block selection on the first line
+4j         extend it down four lines (the block is one column wide)
+I          insert before the block
+#          type the comment character and a space
+Esc        Vim copies what you typed onto every selected line
+</code></pre></div></div> <p>Từng bước: <code class="language-plaintext highlighter-rouge">Ctrl-v</code> bắt đầu chọn khối ở dòng đầu tiên; <code class="language-plaintext highlighter-rouge">4j</code> kéo khối xuống thêm bốn dòng (khối rộng một cột); <code class="language-plaintext highlighter-rouge">I</code> chèn vào trước khối; gõ <code class="language-plaintext highlighter-rouge">#</code> cùng một dấu cách; <code class="language-plaintext highlighter-rouge">Esc</code> để Vim chép những gì bạn vừa gõ lên mọi dòng đã chọn.</p> <p><code class="language-plaintext highlighter-rouge">gv</code> chọn lại vùng chọn gần nhất, nên sau khi thụt lề một khối bằng <code class="language-plaintext highlighter-rouge">&gt;</code>, bạn có thể gõ <code class="language-plaintext highlighter-rouge">gv&gt;</code> để thụt lề thêm lần nữa.</p> <h2 id="search-and-replace"><span class="nb-sec-num">5.1.6</span> Tìm và thay thế</h2> <p>Lệnh <code class="language-plaintext highlighter-rouge">:s</code> của Vim chính là lệnh thay thế của sed (xem <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a>) chạy bên trong trình soạn thảo:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:s/old/new/          replace the first "old" on the current line
+:s/old/new/g         every "old" on the current line (g = global within the line)
+:%s/old/new/g        every line in the file (% = the range "all lines")
+:%s/old/new/gc       the same, but ask y/n at each match (c = confirm)
+:10,20s/old/new/g    only lines 10 to 20
+:%s/\&lt;lr\&gt;/learning_rate/g    whole word only: \&lt; and \&gt; match word boundaries
+</code></pre></div></div> <p>Lần lượt: thay chữ “old” đầu tiên trên dòng hiện tại; thay mọi chữ “old” trên dòng hiện tại (<code class="language-plaintext highlighter-rouge">g</code> = toàn bộ trong dòng); thay trên mọi dòng của file (<code class="language-plaintext highlighter-rouge">%</code> là phạm vi “tất cả các dòng”); như trên nhưng hỏi y/n ở từng chỗ khớp (<code class="language-plaintext highlighter-rouge">c</code> = confirm, xác nhận); chỉ thay từ dòng 10 tới 20; chỉ thay khi khớp nguyên từ, vì <code class="language-plaintext highlighter-rouge">\&lt;</code> và <code class="language-plaintext highlighter-rouge">\&gt;</code> khớp với ranh giới của từ.</p> <p>Dạng <code class="language-plaintext highlighter-rouge">/gc</code> là thói quen an toàn khi sửa code: nó cho bạn xem từng chỗ khớp trong ngữ cảnh trước khi thay, nhờ vậy <code class="language-plaintext highlighter-rouge">lr</code> bên trong <code class="language-plaintext highlighter-rouge">clr_scheduler</code> được giữ nguyên. Nếu bạn chọn các dòng trong chế độ Visual trước rồi mới nhấn <code class="language-plaintext highlighter-rouge">:</code>, Vim sẽ tự điền phạm vi <code class="language-plaintext highlighter-rouge">:'&lt;,'&gt;</code>, nên lệnh thay thế chỉ áp dụng cho vùng chọn. Sau khi tìm kiếm, <code class="language-plaintext highlighter-rouge">:noh</code> tắt phần tô sáng các chỗ khớp.</p> <p>Mẫu tìm kiếm là biểu thức chính quy (regular expression) theo kiểu riêng của Vim: <code class="language-plaintext highlighter-rouge">.</code> <code class="language-plaintext highlighter-rouge">*</code> <code class="language-plaintext highlighter-rouge">^</code> <code class="language-plaintext highlighter-rouge">$</code> hoạt động như bình thường, nhưng <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">?</code> và dấu ngoặc nhóm cần thêm dấu gạch chéo ngược. Mở đầu mẫu bằng <code class="language-plaintext highlighter-rouge">\v</code> (“very magic”) sẽ làm nó hoạt động giống regex mở rộng mà bạn đã biết từ <code class="language-plaintext highlighter-rouge">grep -E</code>.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"cwd":"/home/alice/projects/vit","tasks":[{"prompt":"Mở config.yaml bằng vim.","hint":"vim config.yaml (vi config.yaml cũng được)","check":{"type":"editor_open","path":"/home/alice/projects/vit/config.yaml"}},{"prompt":"Đổi lr từ 3e-4 thành 1e-4, rồi lưu bằng :w (vẫn ở lại trong trình soạn thảo).","hint":"/3e rồi Enter đưa con trỏ tới chữ số 3 của 3e-4; r1 thay nó bằng số 1. Sau đó gõ :w và nhấn Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"3e-4"}]},{"prompt":"Xóa dòng debug: true bằng dd rồi lưu.","hint":"G nhảy tới dòng cuối (debug: true), dd xóa dòng đó, rồi :w và Enter.","check":[{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"debug"},{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"}]},{"prompt":"Sửa một chỗ bất kỳ (x xóa một ký tự), thử :q, rồi thoát mà không lưu.","hint":"x, rồi :q và Enter: Vim từ chối với lỗi E37 vì buffer đã thay đổi. :q! và Enter sẽ thoát và bỏ thay đổi đó.","check":[{"type":"editor_closed"},{"type":"vim_ex","regex":"^q!$"}]},{"prompt":"Mở lại config.yaml, đổi tên batch_size thành bs bằng :%s, rồi lưu và thoát.","hint":"vim config.yaml, rồi :%s/batch_size/bs/g và Enter, sau đó :wq và Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"bs: 128"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"batch_size"},{"type":"editor_closed"}]},{"prompt":"Quay lại shell, in file ra để kiểm tra cả ba chỗ đã sửa.","hint":"cat config.yaml","check":[{"type":"command_matches","regex":"^\\s*cat\\s+.*config\\.yaml"},{"type":"output_contains","text":"lr: 1e-4"},{"type":"output_contains","text":"bs: 128"},{"type":"output_not_contains","text":"debug"}]}]}'></div> <figcaption>Thử xem: một shell luyện tập có kèm một Vim thu nhỏ. Làm lần lượt các nhiệm vụ trên config.yaml: mở file, sửa, lưu bằng :w, bị từ chối rồi ép thoát, thay thế bằng :%s, rồi cat kết quả. Phím chỉ được gửi tới trình soạn thảo khi nó đang được chọn (bấm vào nó); Esc vẫn ở lại trong trình soạn thảo. Dòng bên dưới ghi tên từng lệnh Vim khi nó chạy, và trên điện thoại, các nút bấm gửi Esc, :, các phím mũi tên, i, dd và u.</figcaption> </figure> <h2 id="registers-and-the-clipboard"><span class="nb-sec-num">5.1.7</span> Register và clipboard</h2> <p>Mọi lần xóa và yank đều đi vào một <strong>register</strong>, tên Vim gọi một ô clipboard. Có nhiều loại register:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>""        the unnamed register: what p pastes by default
+"0        the last yank (deletes do not overwrite it)
+"1 .. "9  the last nine line-wise deletes, newest first
+"a .. "z  named registers you fill on purpose:  "ayy  copies a line into a,  "ap  pastes it
+"_        the black hole: "_dd deletes without touching any register
+"+  "*    the system clipboard (only in a Vim built with clipboard support)
+:reg      shows what every register holds
+</code></pre></div></div> <p>Nghĩa là: <code class="language-plaintext highlighter-rouge">""</code> là register không tên, thứ mà <code class="language-plaintext highlighter-rouge">p</code> dán ra theo mặc định; <code class="language-plaintext highlighter-rouge">"0</code> là lần yank gần nhất (các lần xóa không ghi đè lên nó); <code class="language-plaintext highlighter-rouge">"1</code> tới <code class="language-plaintext highlighter-rouge">"9</code> là chín lần xóa theo dòng gần nhất, mới nhất trước; <code class="language-plaintext highlighter-rouge">"a</code> tới <code class="language-plaintext highlighter-rouge">"z</code> là các register có tên mà bạn chủ động ghi vào, ví dụ <code class="language-plaintext highlighter-rouge">"ayy</code> chép một dòng vào <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">"ap</code> dán nó ra; <code class="language-plaintext highlighter-rouge">"_</code> là “hố đen”: <code class="language-plaintext highlighter-rouge">"_dd</code> xóa mà không động tới register nào; <code class="language-plaintext highlighter-rouge">"+</code> và <code class="language-plaintext highlighter-rouge">"*</code> là clipboard của hệ thống (chỉ có ở bản Vim được build kèm hỗ trợ clipboard); <code class="language-plaintext highlighter-rouge">:reg</code> cho xem nội dung của mọi register.</p> <p>Tình huống bất ngờ hay gặp: bạn yank một dòng, xóa một dòng khác, nhấn <code class="language-plaintext highlighter-rouge">p</code>, và nhận được dòng vừa xóa. Lần xóa đã ghi đè lên register không tên. Thứ bạn yank vẫn nằm trong <code class="language-plaintext highlighter-rouge">"0</code>, nên <code class="language-plaintext highlighter-rouge">"0p</code> sẽ dán nó ra.</p> <p><strong>Clipboard qua SSH</strong> là một nỗi bực mình thường gặp, và lý do rất đơn giản: register <code class="language-plaintext highlighter-rouge">"+</code> làm việc với clipboard của máy mà Vim đang chạy trên đó. Qua SSH thì đó là server, một máy không có màn hình và không có clipboard. Hãy chạy <code class="language-plaintext highlighter-rouge">vim --version</code> và tìm <code class="language-plaintext highlighter-rouge">+clipboard</code> hoặc <code class="language-plaintext highlighter-rouge">-clipboard</code>; trên server, tính năng này thường không có, hoặc có nhưng vô dụng. Những cách dùng được:</p> <ul> <li> <strong>Chọn bằng terminal.</strong> Trình giả lập terminal (terminal emulator) trên laptop của bạn chép được mọi thứ đang hiện trên màn hình. Nếu Vim đang bật hỗ trợ chuột, hãy giữ <code class="language-plaintext highlighter-rouge">Shift</code> (trên macOS thường là <code class="language-plaintext highlighter-rouge">Option</code>) trong lúc chọn để terminal, chứ không phải Vim, xử lý chuột. Hãy tắt số dòng trước (<code class="language-plaintext highlighter-rouge">:set nonu nornu</code>) để chúng không bị chép theo.</li> <li> <strong>OSC 52.</strong> Nhiều terminal hiện đại chấp nhận một chuỗi escape đặc biệt cho phép một chương trình ở máy từ xa ghi vào clipboard <em>cục bộ</em> của bạn. Neovim từ bản 0.10 trở đi tự động dùng cách này khi không có clipboard nào khác; với Vim thì có vài plugin nhỏ. tmux cũng có thể chuyển tiếp chuỗi này.</li> <li> <strong>Dán vào.</strong> Khi bạn dán một khối code vào chế độ Insert, các bản Vim cũ sẽ tự thụt lề lại từng dòng và code cứ trôi dần sang phải. Vim và Neovim gần đây nhận ra được thao tác dán từ terminal (bracketed paste) và tránh được chuyện này. Nếu vẫn thấy code bị xếp thành hình bậc thang, hãy chạy <code class="language-plaintext highlighter-rouge">:set paste</code> trước khi dán và <code class="language-plaintext highlighter-rouge">:set nopaste</code> sau đó.</li> </ul> <h2 id="files-buffers-windows-and-tabs"><span class="nb-sec-num">5.1.8</span> File, buffer, window và tab</h2> <p>Bạn có thể làm việc với nhiều file trong cùng một phiên Vim, đỡ phải khởi động lại Vim qua SSH. Các thuật ngữ ở đây có nghĩa rất chính xác:</p> <ul> <li> <strong>Buffer</strong> là một file đã được nạp vào bộ nhớ. <code class="language-plaintext highlighter-rouge">:e utils.py</code> mở một file (Tab để tự hoàn thành tên); <code class="language-plaintext highlighter-rouge">:ls</code> liệt kê các buffer; <code class="language-plaintext highlighter-rouge">:b 2</code> hoặc <code class="language-plaintext highlighter-rouge">:b util</code> chuyển sang một buffer; <code class="language-plaintext highlighter-rouge">:bn</code> và <code class="language-plaintext highlighter-rouge">:bp</code> đi vòng qua lần lượt.</li> <li> <strong>Window</strong> (cửa sổ) là một khung nhìn vào một buffer. <code class="language-plaintext highlighter-rouge">:sp file</code> chia màn hình theo chiều ngang, <code class="language-plaintext highlighter-rouge">:vsp file</code> theo chiều dọc. <code class="language-plaintext highlighter-rouge">Ctrl-w</code> rồi <code class="language-plaintext highlighter-rouge">h</code>, <code class="language-plaintext highlighter-rouge">j</code>, <code class="language-plaintext highlighter-rouge">k</code> hoặc <code class="language-plaintext highlighter-rouge">l</code> để di chuyển giữa các window; <code class="language-plaintext highlighter-rouge">Ctrl-w w</code> đi vòng qua lần lượt; <code class="language-plaintext highlighter-rouge">:q</code> đóng window hiện tại. Hai window có thể hiển thị hai phần khác nhau của cùng một file dài.</li> <li> <strong>Tab page</strong> là một bố cục gồm nhiều window: <code class="language-plaintext highlighter-rouge">:tabnew file</code>, rồi <code class="language-plaintext highlighter-rouge">gt</code> và <code class="language-plaintext highlighter-rouge">gT</code> để chuyển qua lại. Trong Vim, một tab là một không gian làm việc, không phải mỗi file một tab, và điều này hay làm người quen trình soạn thảo khác bất ngờ.</li> </ul> <p>Một vài lệnh nối Vim với shell:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:!python train.py --dry-run     run a shell command, see its output, return to Vim
+:r !date                         read a command's output into the file below the cursor
+:w                               write first: the shell sees the file on disk, not Vim's buffer
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">:!lệnh</code> chạy một lệnh shell, cho bạn xem output rồi quay lại Vim; <code class="language-plaintext highlighter-rouge">:r !date</code> đọc output của một lệnh vào file, ngay dưới con trỏ; và nhớ <code class="language-plaintext highlighter-rouge">:w</code> trước: shell nhìn thấy file trên đĩa, chứ không phải buffer của Vim.</p> <p>Để so sánh hai file cấu hình cạnh nhau, chạy <code class="language-plaintext highlighter-rouge">vimdiff a.yaml b.yaml</code> (hoặc <code class="language-plaintext highlighter-rouge">vim -d a.yaml b.yaml</code>). <code class="language-plaintext highlighter-rouge">]c</code> và <code class="language-plaintext highlighter-rouge">[c</code> nhảy qua lại giữa các chỗ khác nhau.</p> <p>Sửa một file thuộc về root như <code class="language-plaintext highlighter-rouge">/etc/hosts</code>: thay vì chạy cả trình soạn thảo dưới quyền root bằng <code class="language-plaintext highlighter-rouge">sudo vim</code>, việc này sẽ chạy luôn các plugin và vimrc của bạn dưới quyền root, hãy dùng <code class="language-plaintext highlighter-rouge">sudoedit /etc/hosts</code>. Lệnh này chép file ra, mở bản sao bằng trình soạn thảo của bạn dưới chính người dùng của bạn, và chỉ ghi ngược lại bằng quyền root khi bạn thoát. Đặt <code class="language-plaintext highlighter-rouge">export EDITOR=vim</code> trong <code class="language-plaintext highlighter-rouge">~/.bashrc</code> để <code class="language-plaintext highlighter-rouge">sudoedit</code>, <code class="language-plaintext highlighter-rouge">git commit</code> và <code class="language-plaintext highlighter-rouge">crontab -e</code> đều chọn Vim (xem <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a>).</p> <h2 id="recording-a-macro"><span class="nb-sec-num">5.1.9</span> Ghi một macro</h2> <p>Khi cùng một thao tác sửa phải làm trên nhiều dòng và <code class="language-plaintext highlighter-rouge">.</code> không đủ (vì thao tác có nhiều bước), hãy ghi nó lại. <code class="language-plaintext highlighter-rouge">qa</code> bắt đầu ghi vào register <code class="language-plaintext highlighter-rouge">a</code> (dòng trạng thái hiện <code class="language-plaintext highlighter-rouge">recording @a</code>), bạn thực hiện thao tác một lần, rồi <code class="language-plaintext highlighter-rouge">q</code> để dừng. <code class="language-plaintext highlighter-rouge">@a</code> phát lại nó, <code class="language-plaintext highlighter-rouge">@@</code> phát lại macro vừa dùng, còn <code class="language-plaintext highlighter-rouge">10@a</code> phát lại mười lần. Mẹo là kết thúc lần ghi bằng việc di chuyển tới chỗ cần sửa tiếp theo (ví dụ <code class="language-plaintext highlighter-rouge">j0</code>), để mỗi lần phát lại sẽ chuẩn bị sẵn cho lần sau.</p> <p>Nếu bạn thấy <code class="language-plaintext highlighter-rouge">recording</code> ở dòng trạng thái mà không hề định ghi, tức là bạn đã lỡ nhấn <code class="language-plaintext highlighter-rouge">q</code>: nhấn <code class="language-plaintext highlighter-rouge">q</code> lần nữa để dừng. Tương tự, <code class="language-plaintext highlighter-rouge">q:</code> mở một “command-line window” liệt kê các lệnh cũ; <code class="language-plaintext highlighter-rouge">:q</code> để đóng nó.</p> <h2 id="a-minimal-vimrc"><span class="nb-sec-num">5.1.10</span> Một file vimrc tối giản</h2> <p>Vim đọc <code class="language-plaintext highlighter-rouge">~/.vimrc</code> khi khởi động (Neovim đọc <code class="language-plaintext highlighter-rouge">~/.config/nvim/init.vim</code> hoặc <code class="language-plaintext highlighter-rouge">init.lua</code>). Cấu hình mặc định khá dè dặt, và chỉ chục dòng là đủ để Vim dễ chịu hơn nhiều khi viết Python. Hãy đặt đoạn này vào <code class="language-plaintext highlighter-rouge">~/.vimrc</code> trên mọi server bạn dùng; nó chỉ là một file nhỏ, chép đi bằng <code class="language-plaintext highlighter-rouge">scp</code> hoặc giữ trong một repository Git chứa dotfile (<a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a>).</p> <div class="language-vim highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">" ~/.vimrc: a small, safe starting point</span>
+<span class="k">set</span> <span class="nb">nocompatible</span>              " Vim behaviour<span class="p">,</span> not <span class="m">1976</span> <span class="k">vi</span> behaviour
+<span class="nb">syntax</span> <span class="k">on</span>                     " <span class="nb">syntax</span> colours
+<span class="k">filetype</span> plugin <span class="nb">indent</span> <span class="k">on</span>     " per<span class="p">-</span><span class="k">language</span> settings <span class="nb">and</span> indentation
+
+<span class="k">set</span> <span class="k">number</span> <span class="nb">relativenumber</span>     " <span class="nb">line</span> numbers; others shown relative <span class="k">to</span> the <span class="nb">cursor</span> <span class="p">(</span><span class="k">for</span> counts like <span class="m">5</span><span class="k">j</span><span class="p">)</span>
+<span class="k">set</span> <span class="nb">ruler</span> <span class="nb">showcmd</span>             " <span class="nb">cursor</span> position<span class="p">,</span> <span class="nb">and</span> the <span class="nb">keys</span> of <span class="k">a</span> half<span class="p">-</span>typed command
+<span class="k">set</span> <span class="nb">scrolloff</span><span class="p">=</span><span class="m">5</span>               " keep <span class="m">5</span> <span class="nb">lines</span> visible above <span class="nb">and</span> below the <span class="nb">cursor</span>
+
+<span class="k">set</span> <span class="nb">ignorecase</span> <span class="nb">smartcase</span>      " <span class="nb">search</span> ignores case<span class="p">,</span> unless the pattern <span class="nb">has</span> <span class="k">a</span> capital
+<span class="k">set</span> <span class="nb">incsearch</span> <span class="nb">hlsearch</span>        " show matches <span class="k">while</span> typing; <span class="nb">highlight</span> them <span class="p">(</span>clear with <span class="p">:</span><span class="k">noh</span><span class="p">)</span>
+
+<span class="k">set</span> <span class="nb">expandtab</span>                 " Tab inserts spaces<span class="p">:</span> Python's style guide asks <span class="k">for</span> <span class="m">4</span> spaces
+<span class="k">set</span> <span class="nb">tabstop</span><span class="p">=</span><span class="m">4</span> <span class="nb">shiftwidth</span><span class="p">=</span><span class="m">4</span> <span class="nb">softtabstop</span><span class="p">=</span><span class="m">4</span>
+<span class="k">set</span> <span class="nb">autoindent</span>                " <span class="k">a</span> <span class="k">new</span> <span class="nb">line</span> keeps the indentation of the <span class="k">previous</span> one
+
+<span class="k">set</span> <span class="nb">backspace</span><span class="p">=</span><span class="nb">indent</span><span class="p">,</span><span class="nb">eol</span><span class="p">,</span>start  " Backspace can <span class="k">delete</span> anything <span class="k">in</span> Insert <span class="k">mode</span>
+<span class="k">set</span> <span class="nb">wildmenu</span>                  " <span class="k">a</span> menu <span class="k">for</span> Tab completion of <span class="p">:</span><span class="k">e</span> filenames <span class="nb">and</span> commands
+<span class="k">set</span> <span class="nb">hidden</span>                    " allow switching <span class="k">buffers</span> without saving <span class="k">first</span>
+<span class="k">set</span> <span class="nb">mouse</span><span class="p">=</span><span class="k">a</span>                   " optional<span class="p">:</span> click <span class="k">to</span> <span class="k">move</span><span class="p">,</span> <span class="nb">scroll</span> with the wheel <span class="p">(</span>Shift<span class="p">-</span>select <span class="k">to</span> <span class="k">copy</span><span class="p">)</span>
+</code></pre></div></div> <p>Trong file vimrc, dấu ngoặc kép mở đầu một comment. Mỗi dòng <code class="language-plaintext highlighter-rouge">set</code> là một lệnh bình thường, nên bạn có thể thử từng dòng trong Vim đang chạy trước (<code class="language-plaintext highlighter-rouge">:set relativenumber</code>) và giữ lại nếu thấy thích. <code class="language-plaintext highlighter-rouge">:set tabstop?</code> cho xem giá trị hiện tại của một tùy chọn, còn <code class="language-plaintext highlighter-rouge">:help 'tabstop'</code> giải thích nó. Đừng vội thêm plugin khi chưa nắm các lệnh có sẵn; một trình quản lý plugin cộng hai mươi plugin sẽ khiến server mới nào cũng có cảm giác như bị hỏng.</p> <p>Vì sao <code class="language-plaintext highlighter-rouge">expandtab</code> đặc biệt quan trọng với Python: Python 3 từ chối code trộn tab với dấu cách theo kiểu làm thụt lề trở nên mơ hồ (<code class="language-plaintext highlighter-rouge">TabError: inconsistent use of tabs and spaces</code>), và một tab trông như 4 hay 8 dấu cách là tùy vào ai hiển thị nó. Với <code class="language-plaintext highlighter-rouge">expandtab</code>, mọi lần thụt lề đều chỉ là dấu cách. Để tìm các tab lạc trong một file, tìm bằng <code class="language-plaintext highlighter-rouge">/\t</code>; <code class="language-plaintext highlighter-rouge">:retab</code> chuyển các tab có sẵn theo thiết lập hiện tại.</p> <h2 id="how-to-learn-it-and-where-else-it-lives"><span class="nb-sec-num">5.1.11</span> Học thế nào, và Vim còn có ở đâu nữa</h2> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">vimtutor</code>.</strong> Chạy <code class="language-plaintext highlighter-rouge">vimtutor</code> trong terminal. Đó là một bài học tương tác 30 phút ngay bên trong Vim, có sẵn trong mọi bản cài Vim đầy đủ (Neovim có <code class="language-plaintext highlighter-rouge">:Tutor</code>). Làm một lần, rồi làm lại một tuần sau.</li> <li> <strong>Dùng nó cho việc nhỏ trước.</strong> Lời nhắn commit, sửa file cấu hình, sửa nhanh trên server. Giữ trình soạn thảo quen thuộc cho các việc lớn cho tới khi Vim trở nên tự nhiên.</li> <li> <strong>Mỗi tuần học một thứ mới.</strong> Một motion (<code class="language-plaintext highlighter-rouge">f</code>, <code class="language-plaintext highlighter-rouge">%</code>), một text object (<code class="language-plaintext highlighter-rouge">ci(</code>), phím dấu chấm. Nhờ có ngữ pháp, mỗi thứ mới học lại nhân lên với những gì bạn đã biết.</li> <li> <strong>Chế độ Vim ở nơi khác.</strong> Một khi các motion đã thành phản xạ, bạn có thể mang chúng đi khắp nơi: VS Code có extension VSCodeVim (và một extension chạy bằng Neovim), các IDE của JetBrains có IdeaVim, còn JupyterLab, Obsidian và nhiều trình duyệt có extension dùng phím Vim. Bản thân Bash cũng có chế độ vi (<code class="language-plaintext highlighter-rouge">set -o vi</code> trong <code class="language-plaintext highlighter-rouge">~/.bashrc</code>): nhấn <code class="language-plaintext highlighter-rouge">Esc</code> trên dòng lệnh và sửa nó bằng motion của Vim. Còn <code class="language-plaintext highlighter-rouge">less</code>, <code class="language-plaintext highlighter-rouge">man</code> và <code class="language-plaintext highlighter-rouge">htop</code> vốn đã dùng <code class="language-plaintext highlighter-rouge">j</code>, <code class="language-plaintext highlighter-rouge">k</code>, <code class="language-plaintext highlighter-rouge">/</code> và <code class="language-plaintext highlighter-rouge">n</code>, như bạn đã thấy trong <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a>.</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">5.1.12</span> Tóm tắt nhanh</h2> <p>Các lệnh dưới đây bao quát gần như mọi thao tác sửa hằng ngày; năm dòng đầu là bộ đồ nghề sống sót.</p> <table> <thead> <tr> <th>phím</th> <th>ý nghĩa</th> </tr> </thead> <tbody> <tr> <td> <code class="language-plaintext highlighter-rouge">i</code> / <code class="language-plaintext highlighter-rouge">Esc</code> </td> <td>vào chế độ Insert / quay về chế độ Normal</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:w</code> / <code class="language-plaintext highlighter-rouge">:q</code> / <code class="language-plaintext highlighter-rouge">:wq</code> / <code class="language-plaintext highlighter-rouge">:q!</code> </td> <td>lưu / thoát / lưu rồi thoát / thoát không lưu</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">u</code> / <code class="language-plaintext highlighter-rouge">Ctrl-r</code> </td> <td>undo / redo</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">.</code></td> <td>lặp lại thay đổi vừa rồi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">h j k l</code></td> <td>trái, xuống, lên, phải</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">w b e</code></td> <td>từ kế tiếp, lùi một từ, cuối từ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">0 ^ $</code></td> <td>đầu dòng, ký tự khác trắng đầu tiên, cuối dòng</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">gg</code> / <code class="language-plaintext highlighter-rouge">G</code> / <code class="language-plaintext highlighter-rouge">42G</code> </td> <td>dòng đầu / dòng cuối / dòng 42</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">/text</code> rồi <code class="language-plaintext highlighter-rouge">n N</code> </td> <td>tìm về phía trước, chỗ khớp kế tiếp và trước đó</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">f(</code> / <code class="language-plaintext highlighter-rouge">%</code> </td> <td>nhảy tới dấu “(“ kế tiếp trên dòng / tới dấu ngoặc tương ứng</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">x</code> / <code class="language-plaintext highlighter-rouge">dd</code> / <code class="language-plaintext highlighter-rouge">D</code> </td> <td>xóa một ký tự / một dòng / tới cuối dòng</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">dw</code> / <code class="language-plaintext highlighter-rouge">cw</code> / <code class="language-plaintext highlighter-rouge">d2w</code> </td> <td>xóa một từ / sửa một từ / xóa hai từ</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">ci(</code> / <code class="language-plaintext highlighter-rouge">di"</code> / <code class="language-plaintext highlighter-rouge">dap</code> </td> <td>sửa bên trong ngoặc / làm rỗng một chuỗi / xóa một đoạn</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">yy</code> / <code class="language-plaintext highlighter-rouge">p</code> / <code class="language-plaintext highlighter-rouge">P</code> </td> <td>chép một dòng / dán sau / dán trước</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">o</code> / <code class="language-plaintext highlighter-rouge">A</code> </td> <td>mở một dòng bên dưới / thêm vào cuối dòng</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">v</code> / <code class="language-plaintext highlighter-rouge">V</code> / <code class="language-plaintext highlighter-rouge">Ctrl-v</code> </td> <td>chọn theo ký tự / theo dòng / theo khối</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">&gt;&gt;</code> / <code class="language-plaintext highlighter-rouge">&lt;&lt;</code> </td> <td>thụt lề / bỏ thụt lề một dòng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">:%s/old/new/gc</code></td> <td>thay thế ở mọi chỗ, xác nhận từng chỗ khớp</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:e file</code> / <code class="language-plaintext highlighter-rouge">:ls</code> / <code class="language-plaintext highlighter-rouge">:b N</code> </td> <td>mở một file / liệt kê buffer / chuyển sang buffer N</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:sp</code> / <code class="language-plaintext highlighter-rouge">:vsp</code> / <code class="language-plaintext highlighter-rouge">Ctrl-w w</code> </td> <td>chia ngang / chia dọc / window kế tiếp</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <code class="language-plaintext highlighter-rouge">vimtutor</code> (có sẵn): bài học tương tác 30 phút. Trong Vim, <code class="language-plaintext highlighter-rouge">:help user-manual</code> mở toàn bộ sách hướng dẫn sử dụng; các chương đầu đi theo đúng lộ trình của bài này.</li> <li> <a href="https://missing.csail.mit.edu/2020/editors/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education, “Editors (Vim)”</a>: bài giảng của MIT về các chế độ của Vim, ngôn ngữ soạn thảo và cách tùy biến, có kèm bài tập.</li> <li> <a href="https://www.vim.org/" rel="external nofollow noopener" target="_blank">Vim</a> và <a href="https://neovim.io/" rel="external nofollow noopener" target="_blank">Neovim</a>: các trang chính thức, có tài liệu và bản tải về.</li> <li>Drew Neil, <em>Practical Vim</em>: một cuốn sách gồm các “công thức” ngắn, dạy đặc biệt tốt ngữ pháp operator + motion và lệnh dấu chấm.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/gpu-server/slurm/"><span>← bài trước</span>Bộ lập lịch job và Slurm</a> <a class="nb-next" href="/vi/notebooks/research/tools/git-cli/"><span>bài sau →</span>Git trên dòng lệnh</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

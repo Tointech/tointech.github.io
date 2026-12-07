@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>k-Nearest Neighbors · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="k-Nearest Neighbors · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/k-nearest-neighbors/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="k-Nearest Neighbors · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>k-Nearest Neighbors · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="k-Nearest Neighbors · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/k-nearest-neighbors/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="k-Nearest Neighbors · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/supervised/k-nearest-neighbors/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">k-Nearest Neighbors</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/k-nearest-neighbors/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/k-nearest-neighbors/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#geometry</span> </p> <p class="nb-index-tags"> <a class="nb-index-tag" href="/notebooks/math/linear-algebra/distance-measures/" title="This note is part of the Distance Measures index"><i class="fa-solid fa-book-open fa-xs"></i> Distance Measures</a> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1</span><a href="#predict-what-your-neighbours-say">Predict what your neighbours say</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2</span><a href="#classifying-one-point-by-hand">Classifying one point by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3</span><a href="#k-is-a-capacity-knob">k is a capacity knob</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.1</span><a href="#the-bias-variance-trade-off-in-one-formula">The bias-variance trade-off in one formula</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.2</span><a href="#how-good-can-it-get">How good can it get?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4</span><a href="#the-distance-is-the-model">The distance is the model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.1</span><a href="#the-curse-of-dimensionality">The curse of dimensionality</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5</span><a href="#cost-and-approximate-search">Cost and approximate search</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> kNN is the simplest learner there is: no training, just “predict what your closest examples say”. It is a strong baseline, the core of retrieval over <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a>, and a clean illustration of the bias-variance trade-off through a single knob \(k\).</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a></p> <h2 id="predict-what-your-neighbours-say"><span class="nb-sec-num">2.4.1</span> Predict what your neighbours say</h2> <p>To guess the price of a flat, look at the flats most like it (same district, similar size) and take their average price. To guess whether an email is spam, find the most similar emails you have already labelled and go with the majority. That is the whole <strong>k-nearest-neighbours</strong> rule:</p> <ol> <li>Given a query \(x\), compute its distance to every training point \(x_1, \dots, x_n\).</li> <li>Keep the \(k\) closest; call this set \(N_k(x)\).</li> <li>Classification: predict the majority label in \(N_k(x)\). Regression: predict the average of their targets,</li> </ol> \[\hat f(x) = \frac{1}{k} \sum_{i \in N_k(x)} y_i .\] <p>There is no training phase: the “model” is the training set itself, which is why kNN is called a <strong>non-parametric</strong>, <strong>instance-based</strong> or <strong>lazy</strong> method. All the work happens at query time. The class fractions in the neighbourhood also give a probability estimate, \(\hat p(c \mid x) = \frac{1}{k} \sum_{i \in N_k(x)} [y_i = c]\), where \([\cdot]\) is 1 when the condition holds: kNN is a local estimate of the conditional distribution, and the vote picks its most likely class.</p> <h2 id="classifying-one-point-by-hand"><span class="nb-sec-num">2.4.2</span> Classifying one point by hand</h2> <p>Query \(q = (2, 2)\), five labelled points, Euclidean distance (<a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a>):</p> <table> <thead> <tr> <th>point</th> <th>label</th> <th>distance to \(q\)</th> </tr> </thead> <tbody> <tr> <td>(2, 3)</td> <td>orange</td> <td>\(1\)</td> </tr> <tr> <td>(1, 1)</td> <td>blue</td> <td>\(\sqrt 2 = 1.414\)</td> </tr> <tr> <td>(3, 1)</td> <td>blue</td> <td>\(\sqrt 2 = 1.414\)</td> </tr> <tr> <td>(4, 3)</td> <td>orange</td> <td>\(\sqrt 5 = 2.236\)</td> </tr> <tr> <td>(2, 5)</td> <td>orange</td> <td>\(3\)</td> </tr> </tbody> </table> <ul> <li>\(k = 1\): the nearest point is orange, so predict <strong>orange</strong>.</li> <li>\(k = 3\): one orange, two blue: predict <strong>blue</strong>.</li> <li>\(k = 5\): three orange, two blue: predict <strong>orange</strong>.</li> </ul> <p>The answer flips twice as \(k\) grows, which is the first lesson: \(k\) is not a detail. A common refinement weights each vote by \(1/d\), so closer neighbours count more. With \(k = 5\): orange gets \(1 + 1/2.236 + 1/3 = 1.78\) and blue \(2 / 1.414 = 1.41\), still orange; with \(k = 3\), orange gets \(1\) against blue’s \(1.41\), still blue. Weighting also breaks ties, which plain voting with an even \(k\) (or more than two classes) can produce.</p> <h2 id="k-is-a-capacity-knob"><span class="nb-sec-num">2.4.3</span> k is a capacity knob</h2> <p>With \(k = 1\), every training point is its own nearest neighbour, so the training error is zero whatever the data (unless identical inputs carry different labels). The decision boundary follows every noisy point and draws small islands around mislabelled ones: high variance. With \(k = n\), every query gets the same answer, the overall majority class: maximal bias. In between, larger \(k\) averages over a wider neighbourhood and gives smoother boundaries. A useful rule of thumb: the fit behaves as if it had about \(n/k\) parameters (one per “neighbourhood”), so increasing \(k\) lowers capacity.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="knn" data-config='{"k":5,"metric":"euclidean","regions":true,"layout":"blobs"}'></div> <figcaption>Figure 1. Try it: click anywhere to classify that point by a vote of its k nearest neighbours (lines). With k = 1 the coloured decision regions are jagged islands around single points (high variance); slide k up to 15 and they become smooth (higher bias). Change the distance measure and the regions change shape too.</figcaption> </figure> <h3 id="the-bias-variance-trade-off-in-one-formula"><span class="nb-sec-num">2.4.3.1</span> The bias-variance trade-off in one formula</h3> <p>kNN regression makes the trade-off of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> explicit. Let \(y_i = f(x_i) + \varepsilon_i\) with independent noise of variance \(\sigma^2\), and treat the training inputs as fixed. The prediction at \(x\) averages \(k\) noisy targets, so</p> \[\operatorname{Var}[\hat f(x)] = \frac{1}{k^2} \sum_{i \in N_k(x)} \operatorname{Var}[\varepsilon_i] = \frac{1}{k^2} \cdot k \sigma^2 = \frac{\sigma^2}{k},\] \[\text{bias}(x) = \mathbb{E}[\hat f(x)] - f(x) = \frac{1}{k} \sum_{i \in N_k(x)} f(x_i) - f(x) .\] <p>The variance falls as \(1/k\). The bias grows with \(k\) because the \(k\)-th neighbour is farther away, so the average includes values of \(f\) from places where it differs from \(f(x)\). With \(k = 1\) the variance is \(\sigma^2\), as large as the noise itself. The best \(k\) balances the two, and like every capacity setting it is chosen on validation data, typically by cross-validation over a grid such as \(k \in \{1, 3, 5, 11, 21, 51\}\) (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Cross-Validation</a>). Odd values avoid ties in two-class problems.</p> <h3 id="how-good-can-it-get"><span class="nb-sec-num">2.4.3.2</span> How good can it get?</h3> <p>kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of \(x\) gets arbitrarily close to \(x\), so its label becomes a sample from (almost) the same conditional distribution \(p(y \mid x)\). A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most <strong>twice</strong> the Bayes error, the error of the best possible classifier. And if \(k\) grows with \(n\) while \(k/n \to 0\), the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how fast they kick in depends on the dimension, and that is the catch.</p> <h2 id="the-distance-is-the-model"><span class="nb-sec-num">2.4.4</span> The distance is the model</h2> <p>kNN has no weights to learn; everything it knows about similarity is in the distance function. So the choice of <a class="wikilink" href="/notebooks/math/linear-algebra/distance-measures/">distance</a> and of feature representation is the modelling decision.</p> <p><strong>Scale the features.</strong> With raw features, the one with the largest numerical range dominates the Euclidean distance. Income in dollars (differences of thousands) drowns out age in years (differences of tens), so “nearest” means “similar income”, whatever else differs. Standardize each feature to mean 0 and variance 1 first, using statistics computed on the training data only. Trees do not care about scale; kNN cares about nothing else.</p> <p><strong>Pick the geometry.</strong> Euclidean distance compares positions; <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">cosine distance</a> compares only directions and ignores length, which is usually right for text and for learned <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> (a long document and a short one on the same topic should be neighbours). Changing the metric in Figure 1 changes the regions.</p> <p><strong>Irrelevant features hurt.</strong> Every feature contributes to the distance whether or not it predicts the label. Add 20 pure-noise features and the true signal is a small part of each distance, so the neighbours become nearly random. Feature selection, or learning a representation in which distance means something, is what makes kNN work in practice.</p> <p>Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that images close on the page are close in L2 distance between their pixel values. The neighbourhoods follow overall colour and background (blue skies, green grass, dark scenes), not the object class, so a pixel-space kNN classifier mostly votes on background.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/k-nearest-neighbors-cifar10-pixel-tsne.jpg" alt="Several hundred small CIFAR-10 thumbnails (cars, trucks, ships, planes, horses, dogs, cats, birds, frogs) arranged in a two-dimensional cloud on a black background. Images with similar colours sit together: bright and sky-blue images in one area, green outdoor scenes in another, dark images in another, with different object classes mixed within each area." width="640" loading="lazy"> <figcaption>Figure 2. CIFAR-10 images embedded in two dimensions with t-SNE so that nearby images are close in L2 pixel distance. Look within any small patch: it mixes cars, animals and planes that share a colour scheme or background, which is exactly what a kNN classifier on raw pixels would treat as "similar". <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/classification/" rel="external nofollow noopener" target="_blank">CS231n: Image Classification</a>, "k-Nearest Neighbor Classifier". MIT.</span></figcaption> </figure> <h3 id="the-curse-of-dimensionality"><span class="nb-sec-num">2.4.4.1</span> The curse of dimensionality</h3> <p>In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube \([0, 1]^d\). To capture a fraction \(r\) of the data, a smaller cube needs volume \(r\), so edge length \(r^{1/d}\). For 1% of the data (\(r = 0.01\)): edge 0.1 in \(d = 2\), but \(0.01^{1/10} = 0.63\) in \(d = 10\) and \(0.01^{1/100} = 0.95\) in \(d = 100\). The “neighbourhood” of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.</p> <p>Distances also <strong>concentrate</strong>: they become nearly equal. With 1,000 uniform points and a random query (a quick simulation), the ratio of the farthest to the nearest distance is about 136 in \(d = 2\), 4.5 in \(d = 10\), 1.4 in \(d = 100\) and 1.1 in \(d = 1000\). When the nearest point is barely nearer than the farthest, “nearest” carries little information. The reason: the squared distance is a sum of \(d\) independent terms, its mean grows like \(d\) and its spread only like \(\sqrt d\).</p> <p>Real data escape the curse when they lie near a low-dimensional structure. Images have millions of pixels but natural images occupy a tiny, structured part of that space. This is why kNN on raw pixels is weak (the CS231n notes show it on CIFAR-10) while kNN on the <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> of a good network is strong: the network maps inputs to a space where distance tracks meaning.</p> <h2 id="cost-and-approximate-search"><span class="nb-sec-num">2.4.5</span> Cost and approximate search</h2> <p>Training costs nothing; prediction costs a lot. Brute force computes \(n\) distances in \(d\) dimensions, \(O(nd)\) per query, and must store all \(n\) points. A million 768-dimensional embeddings in float32 take \(10^6 \times 768 \times 4\) bytes \(\approx 3.1\) GB, and one query takes 768 million multiply-adds. Fine for one query on a GPU, too slow for thousands of queries per second.</p> <p>Exact speedups exist for low dimensions: <strong>k-d trees</strong> and ball trees prune whole regions that cannot contain a closer point, giving roughly logarithmic query time for \(d\) up to about 10 to 20; beyond that the pruning fails (the curse again) and they degrade to brute force. For high-dimensional vectors, practice uses <strong>approximate nearest-neighbour</strong> (ANN) search, which returns most of the true neighbours much faster:</p> <ul> <li> <strong>Inverted file (IVF)</strong>: cluster the database with <a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-means</a>; at query time, search only the points in the few clusters whose centres are nearest to the query.</li> <li> <strong>Product quantization</strong>: compress each vector into a short code by quantizing chunks of it against small codebooks (k-means again), so distances can be approximated from table lookups and the whole database fits in memory.</li> <li> <strong>Graph indexes (HNSW)</strong>: link each point to some of its neighbours, and answer a query by greedily walking the graph toward it.</li> </ul> <p>Libraries such as FAISS implement these; vector databases are built on them. This is how <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> finds the passages most similar to a question among millions: a kNN query with cosine similarity over embeddings. The trade-off is measured as <strong>recall@k</strong>, the fraction of the true \(k\) nearest neighbours the index returns, against queries per second.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs231n.github.io/classification/" rel="external nofollow noopener" target="_blank">CS231n notes: Image Classification</a>: nearest neighbour and kNN classifiers, with validation for choosing \(k\).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 2, section 2.2.3 (the classification setting, K-nearest neighbors).</li> <li> <a href="https://hastie.su.domains/ElemStatLearn/" rel="external nofollow noopener" target="_blank">The Elements of Statistical Learning</a>, ch. 13 “Prototype Methods and Nearest-Neighbors”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/softmax/"><span>← previous</span>Softmax</a> <a class="nb-next" href="/notebooks/ml/supervised/support-vector-machines/"><span>next →</span>Support Vector Machines</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/supervised/k-nearest-neighbors/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/supervised/k-nearest-neighbors/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/supervised/k-nearest-neighbors/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">k-Nearest Neighbors</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/k-nearest-neighbors/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/k-nearest-neighbors/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#geometry</span> </p> <p class="nb-index-tags"> <a class="nb-index-tag" href="/notebooks/math/linear-algebra/distance-measures/" title="This note is part of the Distance Measures index"><i class="fa-solid fa-book-open fa-xs"></i> Distance Measures</a> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1</span><a href="#predict-what-your-neighbours-say">Predict what your neighbours say</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2</span><a href="#classifying-one-point-by-hand">Classifying one point by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3</span><a href="#k-is-a-capacity-knob">k is a capacity knob</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.1</span><a href="#the-bias-variance-trade-off-in-one-formula">The bias-variance trade-off in one formula</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.2</span><a href="#how-good-can-it-get">How good can it get?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4</span><a href="#the-distance-is-the-model">The distance is the model</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4.1</span><a href="#the-curse-of-dimensionality">The curse of dimensionality</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5</span><a href="#cost-and-approximate-search">Cost and approximate search</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> kNN is the simplest learner there is: no training, just “predict what your closest examples say”. It is a strong baseline, the core of retrieval over <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a>, and a clean illustration of the bias-variance trade-off through a single knob \(k\).</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a></p> <h2 id="predict-what-your-neighbours-say"><span class="nb-sec-num">2.4.1</span> Predict what your neighbours say</h2> <p>To guess the price of a flat, look at the flats most like it (same district, similar size) and take their average price. To guess whether an email is spam, find the most similar emails you have already labelled and go with the majority. That is the whole <strong>k-nearest-neighbours</strong> rule:</p> <ol> <li>Given a query \(x\), compute its distance to every training point \(x_1, \dots, x_n\).</li> <li>Keep the \(k\) closest; call this set \(N_k(x)\).</li> <li>Classification: predict the majority label in \(N_k(x)\). Regression: predict the average of their targets,</li> </ol> \[\hat f(x) = \frac{1}{k} \sum_{i \in N_k(x)} y_i .\] <p>There is no training phase: the “model” is the training set itself, which is why kNN is called a <strong>non-parametric</strong>, <strong>instance-based</strong> or <strong>lazy</strong> method. All the work happens at query time. The class fractions in the neighbourhood also give a probability estimate, \(\hat p(c \mid x) = \frac{1}{k} \sum_{i \in N_k(x)} [y_i = c]\), where \([\cdot]\) is 1 when the condition holds: kNN is a local estimate of the conditional distribution, and the vote picks its most likely class.</p> <h2 id="classifying-one-point-by-hand"><span class="nb-sec-num">2.4.2</span> Classifying one point by hand</h2> <p>Query \(q = (2, 2)\), five labelled points, Euclidean distance (<a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a>):</p> <table> <thead> <tr> <th>point</th> <th>label</th> <th>distance to \(q\)</th> </tr> </thead> <tbody> <tr> <td>(2, 3)</td> <td>orange</td> <td>\(1\)</td> </tr> <tr> <td>(1, 1)</td> <td>blue</td> <td>\(\sqrt 2 = 1.414\)</td> </tr> <tr> <td>(3, 1)</td> <td>blue</td> <td>\(\sqrt 2 = 1.414\)</td> </tr> <tr> <td>(4, 3)</td> <td>orange</td> <td>\(\sqrt 5 = 2.236\)</td> </tr> <tr> <td>(2, 5)</td> <td>orange</td> <td>\(3\)</td> </tr> </tbody> </table> <ul> <li>\(k = 1\): the nearest point is orange, so predict <strong>orange</strong>.</li> <li>\(k = 3\): one orange, two blue: predict <strong>blue</strong>.</li> <li>\(k = 5\): three orange, two blue: predict <strong>orange</strong>.</li> </ul> <p>The answer flips twice as \(k\) grows, which is the first lesson: \(k\) is not a detail. A common refinement weights each vote by \(1/d\), so closer neighbours count more. With \(k = 5\): orange gets \(1 + 1/2.236 + 1/3 = 1.78\) and blue \(2 / 1.414 = 1.41\), still orange; with \(k = 3\), orange gets \(1\) against blue’s \(1.41\), still blue. Weighting also breaks ties, which plain voting with an even \(k\) (or more than two classes) can produce.</p> <h2 id="k-is-a-capacity-knob"><span class="nb-sec-num">2.4.3</span> k is a capacity knob</h2> <p>With \(k = 1\), every training point is its own nearest neighbour, so the training error is zero whatever the data (unless identical inputs carry different labels). The decision boundary follows every noisy point and draws small islands around mislabelled ones: high variance. With \(k = n\), every query gets the same answer, the overall majority class: maximal bias. In between, larger \(k\) averages over a wider neighbourhood and gives smoother boundaries. A useful rule of thumb: the fit behaves as if it had about \(n/k\) parameters (one per “neighbourhood”), so increasing \(k\) lowers capacity.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="knn" data-config='{"k":5,"metric":"euclidean","regions":true,"layout":"blobs"}'></div> <figcaption>Figure 1. Try it: click anywhere to classify that point by a vote of its k nearest neighbours (lines). With k = 1 the coloured decision regions are jagged islands around single points (high variance); slide k up to 15 and they become smooth (higher bias). Change the distance measure and the regions change shape too.</figcaption> </figure> <h3 id="the-bias-variance-trade-off-in-one-formula"><span class="nb-sec-num">2.4.3.1</span> The bias-variance trade-off in one formula</h3> <p>kNN regression makes the trade-off of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> explicit. Let \(y_i = f(x_i) + \varepsilon_i\) with independent noise of variance \(\sigma^2\), and treat the training inputs as fixed. The prediction at \(x\) averages \(k\) noisy targets, so</p> \[\operatorname{Var}[\hat f(x)] = \frac{1}{k^2} \sum_{i \in N_k(x)} \operatorname{Var}[\varepsilon_i] = \frac{1}{k^2} \cdot k \sigma^2 = \frac{\sigma^2}{k},\] \[\text{bias}(x) = \mathbb{E}[\hat f(x)] - f(x) = \frac{1}{k} \sum_{i \in N_k(x)} f(x_i) - f(x) .\] <p>The variance falls as \(1/k\). The bias grows with \(k\) because the \(k\)-th neighbour is farther away, so the average includes values of \(f\) from places where it differs from \(f(x)\). With \(k = 1\) the variance is \(\sigma^2\), as large as the noise itself. The best \(k\) balances the two, and like every capacity setting it is chosen on validation data, typically by cross-validation over a grid such as \(k \in \{1, 3, 5, 11, 21, 51\}\) (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Cross-Validation</a>). Odd values avoid ties in two-class problems.</p> <h3 id="how-good-can-it-get"><span class="nb-sec-num">2.4.3.2</span> How good can it get?</h3> <p>kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of \(x\) gets arbitrarily close to \(x\), so its label becomes a sample from (almost) the same conditional distribution \(p(y \mid x)\). A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most <strong>twice</strong> the Bayes error, the error of the best possible classifier. And if \(k\) grows with \(n\) while \(k/n \to 0\), the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how fast they kick in depends on the dimension, and that is the catch.</p> <h2 id="the-distance-is-the-model"><span class="nb-sec-num">2.4.4</span> The distance is the model</h2> <p>kNN has no weights to learn; everything it knows about similarity is in the distance function. So the choice of <a class="wikilink" href="/notebooks/math/linear-algebra/distance-measures/">distance</a> and of feature representation is the modelling decision.</p> <p><strong>Scale the features.</strong> With raw features, the one with the largest numerical range dominates the Euclidean distance. Income in dollars (differences of thousands) drowns out age in years (differences of tens), so “nearest” means “similar income”, whatever else differs. Standardize each feature to mean 0 and variance 1 first, using statistics computed on the training data only. Trees do not care about scale; kNN cares about nothing else.</p> <p><strong>Pick the geometry.</strong> Euclidean distance compares positions; <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">cosine distance</a> compares only directions and ignores length, which is usually right for text and for learned <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> (a long document and a short one on the same topic should be neighbours). Changing the metric in Figure 1 changes the regions.</p> <p><strong>Irrelevant features hurt.</strong> Every feature contributes to the distance whether or not it predicts the label. Add 20 pure-noise features and the true signal is a small part of each distance, so the neighbours become nearly random. Feature selection, or learning a representation in which distance means something, is what makes kNN work in practice.</p> <p>Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that images close on the page are close in L2 distance between their pixel values. The neighbourhoods follow overall colour and background (blue skies, green grass, dark scenes), not the object class, so a pixel-space kNN classifier mostly votes on background.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/k-nearest-neighbors-cifar10-pixel-tsne.jpg" alt="Several hundred small CIFAR-10 thumbnails (cars, trucks, ships, planes, horses, dogs, cats, birds, frogs) arranged in a two-dimensional cloud on a black background. Images with similar colours sit together: bright and sky-blue images in one area, green outdoor scenes in another, dark images in another, with different object classes mixed within each area." width="640" loading="lazy"> <figcaption>Figure 2. CIFAR-10 images embedded in two dimensions with t-SNE so that nearby images are close in L2 pixel distance. Look within any small patch: it mixes cars, animals and planes that share a colour scheme or background, which is exactly what a kNN classifier on raw pixels would treat as "similar". <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/classification/" rel="external nofollow noopener" target="_blank">CS231n: Image Classification</a>, "k-Nearest Neighbor Classifier". MIT.</span></figcaption> </figure> <h3 id="the-curse-of-dimensionality"><span class="nb-sec-num">2.4.4.1</span> The curse of dimensionality</h3> <p>In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube \([0, 1]^d\). To capture a fraction \(r\) of the data, a smaller cube needs volume \(r\), so edge length \(r^{1/d}\). For 1% of the data (\(r = 0.01\)): edge 0.1 in \(d = 2\), but \(0.01^{1/10} = 0.63\) in \(d = 10\) and \(0.01^{1/100} = 0.95\) in \(d = 100\). The “neighbourhood” of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.</p> <p>Distances also <strong>concentrate</strong>: they become nearly equal. With 1,000 uniform points and a random query (a quick simulation), the ratio of the farthest to the nearest distance is about 136 in \(d = 2\), 4.5 in \(d = 10\), 1.4 in \(d = 100\) and 1.1 in \(d = 1000\). When the nearest point is barely nearer than the farthest, “nearest” carries little information. The reason: the squared distance is a sum of \(d\) independent terms, its mean grows like \(d\) and its spread only like \(\sqrt d\).</p> <p>Real data escape the curse when they lie near a low-dimensional structure. Images have millions of pixels but natural images occupy a tiny, structured part of that space. This is why kNN on raw pixels is weak (the CS231n notes show it on CIFAR-10) while kNN on the <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> of a good network is strong: the network maps inputs to a space where distance tracks meaning.</p> <h2 id="cost-and-approximate-search"><span class="nb-sec-num">2.4.5</span> Cost and approximate search</h2> <p>Training costs nothing; prediction costs a lot. Brute force computes \(n\) distances in \(d\) dimensions, \(O(nd)\) per query, and must store all \(n\) points. A million 768-dimensional embeddings in float32 take \(10^6 \times 768 \times 4\) bytes \(\approx 3.1\) GB, and one query takes 768 million multiply-adds. Fine for one query on a GPU, too slow for thousands of queries per second.</p> <p>Exact speedups exist for low dimensions: <strong>k-d trees</strong> and ball trees prune whole regions that cannot contain a closer point, giving roughly logarithmic query time for \(d\) up to about 10 to 20; beyond that the pruning fails (the curse again) and they degrade to brute force. For high-dimensional vectors, practice uses <strong>approximate nearest-neighbour</strong> (ANN) search, which returns most of the true neighbours much faster:</p> <ul> <li> <strong>Inverted file (IVF)</strong>: cluster the database with <a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-means</a>; at query time, search only the points in the few clusters whose centres are nearest to the query.</li> <li> <strong>Product quantization</strong>: compress each vector into a short code by quantizing chunks of it against small codebooks (k-means again), so distances can be approximated from table lookups and the whole database fits in memory.</li> <li> <strong>Graph indexes (HNSW)</strong>: link each point to some of its neighbours, and answer a query by greedily walking the graph toward it.</li> </ul> <p>Libraries such as FAISS implement these; vector databases are built on them. This is how <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> finds the passages most similar to a question among millions: a kNN query with cosine similarity over embeddings. The trade-off is measured as <strong>recall@k</strong>, the fraction of the true \(k\) nearest neighbours the index returns, against queries per second.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs231n.github.io/classification/" rel="external nofollow noopener" target="_blank">CS231n notes: Image Classification</a>: nearest neighbour and kNN classifiers, with validation for choosing \(k\).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 2, section 2.2.3 (the classification setting, K-nearest neighbors).</li> <li> <a href="https://hastie.su.domains/ElemStatLearn/" rel="external nofollow noopener" target="_blank">The Elements of Statistical Learning</a>, ch. 13 “Prototype Methods and Nearest-Neighbors”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/softmax/"><span>← previous</span>Softmax</a> <a class="nb-next" href="/notebooks/ml/supervised/support-vector-machines/"><span>next →</span>Support Vector Machines</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

@@ -1,0 +1,1563 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Pipe và xử lý văn bản · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Pipe và xử lý văn bản · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/linux/pipes-text/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Pipe và xử lý văn bản · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/linux/pipes-text/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Pipe và xử lý văn bản",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/linux/pipes-text/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/linux/pipes-text/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/linux/pipes-text/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/linux/pipes-text/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/linux">Linux và dòng lệnh</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.3.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Pipe và xử lý văn bản</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/linux/pipes-text/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/linux/pipes-text/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#linux</span><span class="nb-tag">#shell</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.1</span><a href="#three-streams-stdin-stdout-stderr">Ba luồng: stdin, stdout, stderr</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2</span><a href="#redirection-sending-a-stream-to-a-file">Chuyển hướng: gửi một luồng vào file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3</span><a href="#pipes-connecting-programs">Pipe: nối các chương trình với nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3.1</span><a href="#the-unix-philosophy">Triết lý Unix</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3.2</span><a href="#tee-watch-and-save-at-the-same-time">tee: vừa xem vừa lưu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3.3</span><a href="#output-buffering-why-the-log-is-empty">Bộ đệm output: vì sao log trống trơn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.4</span><a href="#reading-files-and-following-logs">Đọc file và theo dõi log</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5</span><a href="#grep-finding-lines">grep: tìm dòng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.6</span><a href="#sorting-counting-and-cutting-columns">Sắp xếp, đếm và cắt cột</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.7</span><a href="#sed-editing-a-stream">sed: sửa một luồng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.8</span><a href="#awk-columns-and-arithmetic">awk: cột và phép tính</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.9</span><a href="#worked-examples-on-the-training-log">Ví dụ thực hành trên log huấn luyện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.10</span><a href="#xargs-and-parallel-from-lines-to-arguments">xargs và parallel: từ dòng thành đối số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.11</span><a href="#jq-json-logs">jq: log dạng JSON</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.12</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một lần chạy huấn luyện sinh ra rất nhiều văn bản: log, chỉ số, file cấu hình, thông báo lỗi. Phần lớn câu hỏi bạn đặt ra về một lần chạy (“loss có bị NaN không?”, “epoch nào có validation accuracy tốt nhất?”, “trong 40 lần chạy của tôi, lần nào bị crash?”) đều có thể trả lời bằng một dòng lệnh trong terminal, trong vài giây, mà không cần mở notebook hay chép file về laptop. Bí quyết nằm ở một ý tưởng duy nhất: mỗi chương trình đọc vào một luồng văn bản và ghi ra một luồng khác, và shell có thể nối đầu ra của chương trình này vào đầu vào của chương trình kế tiếp.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a></p> <p>Mọi ví dụ trong bài đều dùng chung một file log huấn luyện nhỏ, để bạn tự kiểm tra được từng kết quả. Hãy tạo nó trên bất kỳ máy Linux nào bằng cách dán khối lệnh sau (lệnh <code class="language-plaintext highlighter-rouge">cat</code> ghi mọi thứ cho tới dòng <code class="language-plaintext highlighter-rouge">EOF</code> vào file):</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> train.log <span class="o">&lt;&lt;</span><span class="sh">'</span><span class="no">EOF</span><span class="sh">'
+[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 lr=3.0e-04
+[2026-12-06 10:01:14] train epoch=1 step=200 loss=2.1135 lr=3.0e-04
+[2026-12-06 10:01:51] train epoch=1 step=300 loss=1.8403 lr=3.0e-04
+[2026-12-06 10:02:28] train epoch=1 step=400 loss=1.6164 lr=3.0e-04
+[2026-12-06 10:02:48] val epoch=1 loss=0.9820 acc=0.6412
+[2026-12-06 10:03:25] train epoch=2 step=500 loss=1.4503 lr=3.0e-04
+[2026-12-06 10:04:02] train epoch=2 step=600 loss=1.2904 lr=3.0e-04
+[2026-12-06 10:04:39] train epoch=2 step=700 loss=1.1833 lr=3.0e-04
+[2026-12-06 10:05:16] train epoch=2 step=800 loss=1.0445 lr=3.0e-04
+[2026-12-06 10:05:36] val epoch=2 loss=0.7714 acc=0.7290
+[2026-12-06 10:06:13] train epoch=3 step=900 loss=0.9618 lr=3.0e-04
+[2026-12-06 10:06:50] train epoch=3 step=1000 loss=0.8894 lr=3.0e-04
+[2026-12-06 10:07:27] train epoch=3 step=1100 loss=nan lr=3.0e-04
+[2026-12-06 10:08:04] train epoch=3 step=1200 loss=0.7616 lr=3.0e-04
+[2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521
+[2026-12-06 10:09:01] train epoch=4 step=1300 loss=0.7004 lr=3.0e-04
+[2026-12-06 10:09:38] train epoch=4 step=1400 loss=0.6884 lr=3.0e-04
+[2026-12-06 10:10:15] train epoch=4 step=1500 loss=0.6459 lr=3.0e-04
+[2026-12-06 10:10:52] train epoch=4 step=1600 loss=0.5948 lr=3.0e-04
+[2026-12-06 10:11:12] val epoch=4 loss=0.7102 acc=0.7488
+</span><span class="no">EOF
+</span></code></pre></div></div> <p>Đây là kiểu log mà một lần chạy mixed precision có thể ghi ra: cứ 100 step có một dòng train, mỗi epoch có một dòng validation, và có một step mà loss trở thành <code class="language-plaintext highlighter-rouge">nan</code>.</p> <h2 id="three-streams-stdin-stdout-stderr"><span class="nb-sec-num">3.2.1</span> Ba luồng: stdin, stdout, stderr</h2> <p>Mỗi tiến trình khi khởi động đều có sẵn ba <strong>file descriptor</strong> đang mở. File descriptor chỉ là một số nguyên nhỏ mà chương trình dùng để nói “cái thứ đang mở này” khi đọc hoặc ghi; kernel giữ một bảng ánh xạ mỗi số tới một file thật, một terminal, một pipe hay một kết nối mạng. Theo quy ước:</p> <table> <thead> <tr> <th>fd</th> <th>Tên</th> <th>Mặc định trong shell tương tác</th> </tr> </thead> <tbody> <tr> <td>0</td> <td>đầu vào chuẩn (stdin)</td> <td>bàn phím của bạn, thông qua TTY</td> </tr> <tr> <td>1</td> <td>đầu ra chuẩn (stdout)</td> <td>terminal</td> </tr> <tr> <td>2</td> <td>lỗi chuẩn (stderr)</td> <td>cũng là terminal</td> </tr> </tbody> </table> <p>Chương trình không biết, và cũng không cần biết, đằng sau các con số này là gì. <code class="language-plaintext highlighter-rouge">print()</code> trong Python ghi vào fd 1; traceback đi vào fd 2. Vì cả hai mặc định đều là terminal nên trên màn hình chúng trông như nhau, nhưng thực ra đó là hai luồng riêng, và shell có thể gửi mỗi luồng đi một nơi khác. Nhờ vậy mới có chuyện “lỗi hiện ra màn hình, dữ liệu ghi vào file”.</p> <p>Bạn có thể xem bảng này của bất kỳ tiến trình nào trong <code class="language-plaintext highlighter-rouge">/proc</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /proc/self/fd    <span class="c"># các fd của chính tiến trình ls này: 0, 1, 2 trỏ tới /dev/pts/N (TTY của bạn)</span>
+</code></pre></div></div> <h2 id="redirection-sending-a-stream-to-a-file"><span class="nb-sec-num">3.2.2</span> Chuyển hướng: gửi một luồng vào file</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python train.py <span class="o">&gt;</span> out.log           <span class="c"># stdout vào out.log (file bị xóa trắng trước!)</span>
+python train.py <span class="o">&gt;&gt;</span> out.log          <span class="c"># stdout ghi nối vào cuối out.log</span>
+python train.py 2&gt; err.log          <span class="c"># stderr vào err.log</span>
+python train.py <span class="o">&gt;</span> out.log 2&gt;&amp;1      <span class="c"># stdout vào out.log, rồi stderr đi theo nơi stdout đang trỏ tới</span>
+python train.py &amp;&gt; all.log          <span class="c"># cách viết tắt của bash cho dòng trên</span>
+python eval.py &lt; inputs.txt         <span class="c"># stdin đọc từ một file</span>
+python train.py <span class="o">&gt;</span> /dev/null 2&gt;&amp;1    <span class="c"># vứt bỏ mọi thứ</span>
+</code></pre></div></div> <p>Có hai chi tiết mà ai cũng từng vấp phải.</p> <p><strong><code class="language-plaintext highlighter-rouge">&gt;</code> xóa trắng file trước khi lệnh chạy.</strong> <code class="language-plaintext highlighter-rouge">sort data.txt &gt; data.txt</code> không sắp xếp file tại chỗ: shell cắt <code class="language-plaintext highlighter-rouge">data.txt</code> về 0 byte, rồi mới khởi động <code class="language-plaintext highlighter-rouge">sort</code>, và <code class="language-plaintext highlighter-rouge">sort</code> đọc một file rỗng. Hãy ghi ra một file mới rồi đổi tên, hoặc dùng tùy chọn sửa tại chỗ của chính công cụ đó. Thêm <code class="language-plaintext highlighter-rouge">set -o noclobber</code> vào <code class="language-plaintext highlighter-rouge">~/.bashrc</code> sẽ khiến <code class="language-plaintext highlighter-rouge">&gt;</code> từ chối ghi đè lên file đã có.</p> <p><strong><code class="language-plaintext highlighter-rouge">2&gt;&amp;1</code> nghĩa là “cho fd 2 trỏ tới đúng nơi fd 1 đang trỏ tới ngay lúc này”, và shell xử lý các chuyển hướng từ trái sang phải.</strong> Vì vậy thứ tự rất quan trọng:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cmd <span class="o">&gt;</span> log 2&gt;&amp;1   <span class="c"># 1 -&gt; log, rồi 2 -&gt; (nơi 1 đang trỏ) = log.       Cả hai đều vào file.</span>
+cmd 2&gt;&amp;1 <span class="o">&gt;</span> log   <span class="c"># 2 -&gt; (nơi 1 đang trỏ) = terminal, rồi 1 -&gt; log.  Lỗi vẫn hiện trên màn hình.</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">/dev/null</code> là một thiết bị nhận mọi thứ ghi vào rồi vứt đi, và khi đọc thì trả về hết file (end-of-file) ngay. Đây là chỗ chuẩn để gửi những output bạn không cần.</p> <h2 id="pipes-connecting-programs"><span class="nb-sec-num">3.2.3</span> Pipe: nối các chương trình với nhau</h2> <p>Pipe (ống), viết bằng một dấu gạch đứng giữa hai lệnh, nối stdout của tiến trình này vào stdin của tiến trình kế tiếp:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="s1">' val '</span> train.log | <span class="nb">wc</span> <span class="nt">-l</span>     <span class="c"># đếm số dòng validation: in ra 4</span>
+</code></pre></div></div> <p>Shell khởi động cả hai chương trình cùng lúc và tạo một <strong>pipe</strong>, tức một bộ đệm nhỏ trong kernel (mặc định 64 KiB trên Linux). <code class="language-plaintext highlighter-rouge">grep</code> ghi vào đó; <code class="language-plaintext highlighter-rouge">wc</code> đọc ra từ đó. Nếu <code class="language-plaintext highlighter-rouge">wc</code> chậm, bộ đệm đầy và <code class="language-plaintext highlighter-rouge">grep</code> phải tạm dừng cho tới khi có chỗ trống; nếu <code class="language-plaintext highlighter-rouge">grep</code> chậm, <code class="language-plaintext highlighter-rouge">wc</code> phải chờ. Không có gì được ghi xuống đĩa, và một pipeline chạy trên file 50 GB gần như không tốn bộ nhớ, vì mỗi chương trình chỉ giữ vài dòng tại một thời điểm (Hình 1).</p> <figure class="nb-fig"> <svg viewbox="0 0 600 170" width="600" role="img" aria-label="Một pipeline: train.log đi vào grep, stdout của grep đi qua một pipe tới wc; stderr của cả hai đi ra terminal"> <rect class="fm" x="10" y="45" width="90" height="40" rx="5"></rect> <text class="t tc" x="55" y="70">train.log</text> <rect class="fb" x="160" y="40" width="120" height="50" rx="6"></rect> <rect class="c1" x="160" y="40" width="120" height="50" rx="6"></rect> <text class="t tc" x="220" y="62">grep ' val '</text> <text class="ts tc" x="220" y="79">tiến trình 1</text> <rect class="fb" x="390" y="40" width="100" height="50" rx="6"></rect> <rect class="c1" x="390" y="40" width="100" height="50" rx="6"></rect> <text class="t tc" x="440" y="62">wc -l</text> <text class="ts tc" x="440" y="79">tiến trình 2</text> <line class="c3 thick" x1="100" y1="65" x2="160" y2="65"></line> <text class="ts tc" x="130" y="58">fd 0</text> <rect class="f3" fill-opacity="0.25" x="300" y="55" width="70" height="20" rx="3"></rect> <text class="ts tc" x="335" y="69">pipe buffer</text> <line class="c3 thick" x1="280" y1="65" x2="300" y2="65"></line> <line class="c3 thick" x1="370" y1="65" x2="390" y2="65"></line> <text class="ts tc" x="290" y="50">fd 1</text> <text class="ts tc" x="380" y="50">fd 0</text> <line class="c3 thick" x1="490" y1="65" x2="530" y2="65"></line> <rect class="fm" x="530" y="45" width="60" height="40" rx="5"></rect> <text class="t tc" x="560" y="70">TTY</text> <line class="c2 dash" x1="220" y1="90" x2="220" y2="135"></line> <line class="c2 dash" x1="440" y1="90" x2="440" y2="135"></line> <line class="c2 dash" x1="220" y1="135" x2="560" y2="135"></line> <line class="c2 dash" x1="560" y1="135" x2="560" y2="85"></line> <text class="ts" x="250" y="155">fd 2 (stderr) của cả hai tiến trình vẫn đi ra terminal</text> </svg> <figcaption>Hình 1. Một pipeline hai chặng. Màu xanh lá: đường đi của dữ liệu qua stdin (fd 0), stdout (fd 1) và bộ đệm pipe của kernel. Màu cam: stderr không đi qua pipe, nên thông báo lỗi từ bất kỳ chặng nào vẫn hiện lên màn hình của bạn.</figcaption> </figure> <p>Vì stderr không nằm trong pipe, khi bạn pipe <code class="language-plaintext highlighter-rouge">python train.py</code> vào <code class="language-plaintext highlighter-rouge">grep loss</code>, traceback vẫn hiện trên màn hình nhưng <code class="language-plaintext highlighter-rouge">grep</code> không nhìn thấy chúng. Muốn pipe cả hai luồng, hãy chuyển hướng stderr vào stdout trước:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python train.py 2&gt;&amp;1 | <span class="nb">grep </span>loss    <span class="c"># giờ traceback cũng đi qua grep</span>
+python train.py |&amp; <span class="nb">grep </span>loss        <span class="c"># cách viết tắt của bash cho cùng việc đó</span>
+</code></pre></div></div> <h3 id="the-unix-philosophy"><span class="nb-sec-num">3.2.3.1</span> Triết lý Unix</h3> <p>Mỗi công cụ dưới đây chỉ làm một việc nhỏ trên các dòng văn bản: chọn dòng (<code class="language-plaintext highlighter-rouge">grep</code>), cắt cột (<code class="language-plaintext highlighter-rouge">cut</code>, <code class="language-plaintext highlighter-rouge">awk</code>), viết lại (<code class="language-plaintext highlighter-rouge">sed</code>), sắp xếp, đếm. Không công cụ nào biết gì về log huấn luyện. Nhưng khi ghép lại bằng pipe, chúng trả lời được những câu hỏi mà tác giả của chúng chưa từng nghĩ tới. Thói quen nên tập là làm từng bước: viết chặng đầu tiên, xem output, pipe vào <code class="language-plaintext highlighter-rouge">head</code> cho ngắn gọn, thêm chặng tiếp theo, rồi lặp lại. Bấm phím mũi tên lên và viết nối vào dòng cũ; đừng cố viết cả pipeline một lần.</p> <h3 id="tee-watch-and-save-at-the-same-time"><span class="nb-sec-num">3.2.3.2</span> tee: vừa xem vừa lưu</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python train.py 2&gt;&amp;1 | <span class="nb">tee </span>train.log        <span class="c"># hiện output trên màn hình VÀ ghi vào train.log</span>
+python train.py 2&gt;&amp;1 | <span class="nb">tee</span> <span class="nt">-a</span> train.log     <span class="c"># ghi nối vào cuối thay vì ghi đè</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">tee</code> sao chép stdin của nó ra stdout và vào một file, giống một khớp nối chữ T trên đường ống. Đây là cách chuẩn để giữ log của một lần chạy tương tác trong <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a>.</p> <h3 id="output-buffering-why-the-log-is-empty"><span class="nb-sec-num">3.2.3.3</span> Bộ đệm output: vì sao log trống trơn</h3> <p>Bạn chạy <code class="language-plaintext highlighter-rouge">python train.py &gt; train.log</code> và <code class="language-plaintext highlighter-rouge">tail -f train.log</code> không hiện gì suốt mấy phút. Chương trình vẫn chạy bình thường. Khi stdout là terminal, Python đẩy output ra (flush) sau mỗi dòng; khi stdout là file hoặc pipe, Python gom output vào một bộ đệm (vài kilobyte) rồi ghi theo từng cục. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn. Sửa bằng một trong các cách sau:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-u</span> train.py <span class="o">&gt;</span> train.log              <span class="c"># -u: stdout và stderr không dùng bộ đệm</span>
+<span class="nv">PYTHONUNBUFFERED</span><span class="o">=</span>1 python train.py <span class="o">&gt;</span> train.log
+</code></pre></div></div> <p>hoặc dùng <code class="language-plaintext highlighter-rouge">print(..., flush=True)</code> trong code. Thanh tiến độ của <code class="language-plaintext highlighter-rouge">tqdm</code> ghi vào stderr, mà Python không đệm stderr. Vấn đề này cũng xuất hiện ở giữa một pipeline, vì <code class="language-plaintext highlighter-rouge">grep</code> cũng dùng bộ đệm khi output của nó là một pipe:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> train.log | <span class="nb">grep </span>val | <span class="nb">cut</span> <span class="nt">-c1-40</span>                   <span class="c"># có thể không in gì trong một lúc lâu</span>
+<span class="nb">tail</span> <span class="nt">-f</span> train.log | <span class="nb">grep</span> <span class="nt">--line-buffered</span> val | <span class="nb">cut</span> <span class="nt">-c1-40</span>   <span class="c"># in từng dòng val ngay khi nó tới</span>
+</code></pre></div></div> <h2 id="reading-files-and-following-logs"><span class="nb-sec-num">3.2.4</span> Đọc file và theo dõi log</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>less train.log        <span class="c"># xem file từng trang; less không nạp cả file nên dùng tốt với log rất lớn</span>
+<span class="nb">head</span> <span class="nt">-n</span> 5 train.log   <span class="c"># 5 dòng đầu</span>
+<span class="nb">tail</span> <span class="nt">-n</span> 5 train.log   <span class="c"># 5 dòng cuối</span>
+<span class="nb">tail</span> <span class="nt">-f</span> train.log     <span class="c"># in phần cuối và tiếp tục in các dòng mới khi chúng được ghi; Ctrl-C để dừng</span>
+<span class="nb">tail</span> <span class="nt">-F</span> train.log     <span class="c"># như -f, nhưng vẫn chạy tiếp khi file bị xóa rồi tạo lại (xoay vòng log, khởi động lại)</span>
+<span class="nb">wc</span> <span class="nt">-l</span> train.log       <span class="c"># số dòng: 20 train.log</span>
+</code></pre></div></div> <p>Trong <code class="language-plaintext highlighter-rouge">less</code>: Space và <code class="language-plaintext highlighter-rouge">b</code> để lật trang xuống và lên, <code class="language-plaintext highlighter-rouge">g</code> và <code class="language-plaintext highlighter-rouge">G</code> nhảy về đầu và cuối file, <code class="language-plaintext highlighter-rouge">/nan</code> tìm xuôi (rồi <code class="language-plaintext highlighter-rouge">n</code> tới kết quả tiếp theo, <code class="language-plaintext highlighter-rouge">N</code> về kết quả trước), <code class="language-plaintext highlighter-rouge">F</code> chuyển sang chế độ theo dõi giống <code class="language-plaintext highlighter-rouge">tail -f</code> (Ctrl-C để quay lại xem từng trang như thường), và <code class="language-plaintext highlighter-rouge">q</code> để thoát. <code class="language-plaintext highlighter-rouge">less -S</code> không cho dòng dài tự xuống dòng, tiện khi xem các file CSV có nhiều cột. Đừng <code class="language-plaintext highlighter-rouge">cat</code> một file log 2 GB ra terminal: terminal sẽ mất mấy phút để vẽ ra những dòng chữ bạn không thể đọc kịp.</p> <h2 id="grep-finding-lines"><span class="nb-sec-num">3.2.5</span> grep: tìm dòng</h2> <p><code class="language-plaintext highlighter-rouge">grep PATTERN FILE...</code> in ra mọi dòng khớp với một mẫu (pattern).</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep </span>nan train.log              <span class="c"># các dòng chứa "nan"</span>
+<span class="nb">grep</span> <span class="nt">-n</span> <span class="s1">'loss=nan'</span> train.log    <span class="c"># kèm số dòng: 13:[2026-12-06 10:07:27] train epoch=3 ...</span>
+<span class="nb">grep</span> <span class="nt">-c</span> <span class="s1">'loss=nan'</span> train.log    <span class="c"># đếm số dòng khớp: 1</span>
+<span class="nb">grep</span> <span class="nt">-i</span> error <span class="k">*</span>.log             <span class="c"># không phân biệt hoa thường, trên nhiều file (mỗi dòng có tên file đứng trước)</span>
+<span class="nb">grep</span> <span class="nt">-v</span> <span class="s1">' train '</span> train.log     <span class="c"># đảo ngược: các dòng KHÔNG khớp (ở đây là 4 dòng val)</span>
+<span class="nb">grep</span> <span class="nt">-r</span> <span class="s1">'lr:'</span> configs/          <span class="c"># tìm đệ quy trong cả thư mục</span>
+<span class="nb">grep</span> <span class="nt">-rl</span> <span class="s1">'loss=nan'</span> runs/       <span class="c"># chỉ in tên các file có chứa dòng khớp</span>
+<span class="nb">grep</span> <span class="nt">-w</span> step train.log          <span class="c"># chỉ khớp nguyên từ: "step" nhưng không khớp "steps"</span>
+<span class="nb">grep</span> <span class="nt">-A</span> 3 Traceback err.log     <span class="c"># mỗi dòng khớp kèm 3 dòng phía sau (After; -B phía trước, -C cả hai)</span>
+<span class="nb">grep</span> <span class="nt">-o</span> <span class="s1">'acc=[0-9.]*'</span> train.log <span class="c"># chỉ in phần khớp, mỗi phần một dòng</span>
+</code></pre></div></div> <p>Mẫu ở đây là một <strong>biểu thức chính quy</strong> (regular expression, regex): một ngôn ngữ nhỏ để mô tả văn bản. Những thành phần bạn cần nhiều nhất:</p> <table> <thead> <tr> <th>Mẫu</th> <th>Khớp với</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">.</code></td> <td>một ký tự bất kỳ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">*</code></td> <td>phần tử đứng trước, lặp lại từ 0 lần trở lên (<code class="language-plaintext highlighter-rouge">a*</code>)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">^</code> / <code class="language-plaintext highlighter-rouge">$</code> ở hai đầu</td> <td>đầu / cuối dòng (<code class="language-plaintext highlighter-rouge">^\[2026</code> là các dòng bắt đầu bằng ngày tháng)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">[0-9]</code>, <code class="language-plaintext highlighter-rouge">[a-z_]</code>, <code class="language-plaintext highlighter-rouge">[^ ]</code> </td> <td>một ký tự trong một tập; <code class="language-plaintext highlighter-rouge">^</code> nằm trong ngoặc vuông nghĩa là phủ định tập đó</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">?</code>, <code class="language-plaintext highlighter-rouge">{2,4}</code> </td> <td>một lần trở lên, có hoặc không, từ 2 đến 4 lần (regex mở rộng, dùng <code class="language-plaintext highlighter-rouge">grep -E</code>)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">\.</code></td> <td>đúng một dấu chấm</td> </tr> </tbody> </table> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'loss=(nan|inf)'</span> train.log     <span class="c"># dấu gạch đứng trong ( ) nghĩa là "hoặc": loss bằng NaN hoặc vô cùng</span>
+<span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'step=[0-9]+000 '</span> train.log    <span class="c"># các step 1000, 2000, ...</span>
+<span class="nb">grep</span> <span class="nt">-F</span> <span class="s1">'[2026-12-06 10:0'</span> train.log   <span class="c"># -F: chuỗi cố định, không phải regex; [ và . được hiểu đúng như ký tự</span>
+</code></pre></div></div> <p>Luôn đặt mẫu trong dấu nháy đơn, để shell không tự khai triển các ký tự <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">$</code> hay <code class="language-plaintext highlighter-rouge">[</code> trong đó trước.</p> <p><strong>ripgrep</strong> (<code class="language-plaintext highlighter-rouge">rg</code>, không bắt buộc, trên Ubuntu là gói <code class="language-plaintext highlighter-rouge">ripgrep</code>) là bản thay thế hiện đại cho <code class="language-plaintext highlighter-rouge">grep -r</code>. Nó mặc định tìm đệ quy, bỏ qua các file liệt kê trong <code class="language-plaintext highlighter-rouge">.gitignore</code> và các file nhị phân, dùng tất cả các lõi CPU, và nhanh hơn nhiều trên một codebase lớn: <code class="language-plaintext highlighter-rouge">rg 'def forward'</code> trong một dự án cho kết quả tức thì. Hãy giữ <code class="language-plaintext highlighter-rouge">grep</code> thường cho pipe và script, vì nó luôn được cài sẵn.</p> <h2 id="sorting-counting-and-cutting-columns"><span class="nb-sec-num">3.2.6</span> Sắp xếp, đếm và cắt cột</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="s1">'{print $3}'</span> train.log | <span class="nb">sort</span> | <span class="nb">uniq</span> <span class="nt">-c</span>     <span class="c"># mỗi loại có bao nhiêu dòng</span>
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>     16 train
+      4 val
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">uniq</code> loại bỏ các dòng trùng nhau <em>nằm liền kề</em>, vì thế nó gần như luôn đi sau <code class="language-plaintext highlighter-rouge">sort</code>; <code class="language-plaintext highlighter-rouge">uniq -c</code> thêm số lần xuất hiện vào đầu mỗi dòng. Kết thúc một pipeline bằng <code class="language-plaintext highlighter-rouge">sort</code>, <code class="language-plaintext highlighter-rouge">uniq -c</code> và <code class="language-plaintext highlighter-rouge">sort -rn</code> (đếm, rồi sắp theo số đếm, lớn nhất lên đầu) chính là phiên bản dòng lệnh của biểu đồ tần suất (histogram), và dùng được cho mọi thứ: thông báo lỗi, mỗi job chạy trên GPU nào, các nhãn trong một file CSV.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sort</span> <span class="nt">-n</span> file              <span class="c"># sắp theo giá trị số (nếu không, "10" sẽ đứng trước "9")</span>
+<span class="nb">sort</span> <span class="nt">-rn</span> file             <span class="c"># theo số, lớn nhất lên đầu</span>
+<span class="nb">sort</span> <span class="nt">-t</span>, <span class="nt">-k3</span> <span class="nt">-n</span> data.csv  <span class="c"># tách trường theo dấu phẩy, sắp theo trường 3 dạng số</span>
+<span class="nb">sort</span> <span class="nt">-h</span> sizes.txt         <span class="c"># kích thước dạng dễ đọc: 512K &lt; 3M &lt; 2G (dùng sau du -sh)</span>
+<span class="nb">sort</span> <span class="nt">-u</span> file              <span class="c"># sắp xếp và bỏ các dòng trùng</span>
+<span class="nb">cut</span> <span class="nt">-d</span>, <span class="nt">-f1</span>,3 data.csv    <span class="c"># trường 1 và 3 của một file phân tách bằng dấu phẩy</span>
+<span class="nb">cut</span> <span class="nt">-d</span><span class="s1">' '</span> <span class="nt">-f3</span> train.log   <span class="c"># trường thứ ba, phân tách bằng dấu cách: train, train, ..., val</span>
+column <span class="nt">-t</span> <span class="nt">-s</span>, data.csv    <span class="c"># căn một file CSV thành các cột dễ đọc</span>
+<span class="nb">wc</span> <span class="nt">-l</span>                     <span class="c"># đếm dòng (-w đếm từ, -c đếm byte)</span>
+<span class="nb">tr</span> <span class="s1">','</span> <span class="s1">'\t'</span> &lt; a.csv       <span class="c"># thay ký tự: dấu phẩy thành tab</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">cut</code> tách theo đúng một ký tự phân cách, nên một chuỗi nhiều dấu cách liên tiếp sẽ làm nó rối; <code class="language-plaintext highlighter-rouge">awk</code> (bên dưới) tách theo bất kỳ chuỗi khoảng trắng nào, và thường là lựa chọn tốt hơn cho log.</p> <p>Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiều so với một file log đồ chơi. Hình 2 chạy một phép đếm từ (<code class="language-plaintext highlighter-rouge">tr -cs 'A-Za-z' '\n' | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn</code>) trên văn bản thật và đo thời gian cùng bộ nhớ tăng thế nào theo kích thước đầu vào, đặt cạnh một chương trình awk một dòng và một script Python làm cùng việc.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Ba panel. a: biểu đồ cột ngang của mười hai từ xuất hiện nhiều nhất trong tiny-shakespeare theo kết quả đếm của pipeline, đứng đầu là the (6,287), and, i và to; tổng 208,503 từ, 11,455 từ khác nhau. b: đồ thị log-log của thời gian chạy theo kích thước đầu vào từ 5.6 đến 178 MB; pipeline dùng sort và Python cùng tăng lên khoảng 14 và 12 giây, awk lên 6 giây, còn grep -c, vốn chỉ đọc file, mất 0.3 giây. c: đồ thị log-log của bộ nhớ đỉnh theo kích thước đầu vào; awk và grep giữ quanh 3 MiB, pipeline quanh 8 MiB và Python quanh 12 MiB ở mọi kích thước, trong khi sort khi được đưa một file chứa các từ (nét đứt) tăng từ khoảng 100 MiB lên 3,200 MiB." loading="lazy"> <figcaption>Hình 2. Đếm từ trên tiny-shakespeare, lặp lại từ 5 đến 160 lần (5.6 đến 178 MB), đo trên CPU của máy chủ với 4 lõi và file đã nằm sẵn trong page cache. (a) Kết quả pipeline in ra với văn bản gốc 1.1 MB: chính là histogram trên dòng lệnh. (b) Cả ba cách đều tăng tuyến tính theo đầu vào; ở 178 MB, pipeline mất 14.2 s, script Python dùng <code>collections.Counter</code> mất 12.4 s và chương trình awk một dòng mất 6.0 s, vì awk đếm bằng bảng băm (hash table) và không bao giờ phải sắp xếp 33 triệu từ. Chỉ đọc file (<code>grep -c</code>) mất 0.3 s, nên chính khối lượng tính toán, chứ không phải ổ đĩa, quyết định tốc độ. (c) Bộ nhớ đỉnh của tiến trình lớn nhất. Các công cụ xử lý theo luồng giữ mức bộ nhớ không đổi. <code>sort</code> là chặng duy nhất phải nhìn thấy toàn bộ đầu vào trước khi in ra bất cứ thứ gì: khi đọc từ pipe, nó giữ khoảng 8 MiB và ghi 329 MB file tạm, còn khi nhận cùng các từ đó dưới dạng file, nó đặt bộ đệm theo kích thước file và lên tới 3.2 GB. Cả hai đều ổn trên một server lớn; trên máy nhỏ hoặc khi <code>/tmp</code> đã đầy, <code>sort -S</code> (kích thước bộ đệm) và <code>-T</code> (thư mục tạm) giúp đặt giới hạn. <span class="nb-credit">Dữ liệu: tiny-shakespeare từ repository char-rnn của Karpathy (2015, giấy phép MIT), văn bản các vở kịch của Shakespeare (phạm vi công cộng). Hình vẽ riêng cho sổ tay này (đo trên CPU của máy chủ).</span></figcaption> </figure> <h2 id="sed-editing-a-stream"><span class="nb-sec-num">3.2.7</span> sed: sửa một luồng</h2> <p><code class="language-plaintext highlighter-rouge">sed</code> áp các lệnh chỉnh sửa lên từng dòng khi dòng đó đi qua. Gần như mọi cách dùng hằng ngày đều là lệnh thay thế <code class="language-plaintext highlighter-rouge">s/old/new/</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="s1">'s/val/VAL/'</span> train.log           <span class="c"># thay chỗ khớp đầu tiên trên mỗi dòng</span>
+<span class="nb">sed</span> <span class="s1">'s/=/ /g'</span> train.log              <span class="c"># g: thay mọi chỗ khớp trên dòng</span>
+<span class="nb">sed</span> <span class="nt">-E</span> <span class="s1">'s/[a-z_]+=//g'</span> train.log     <span class="c"># xóa mọi "key=": chỉ giữ lại các giá trị</span>
+<span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'10,15p'</span> train.log            <span class="c"># chỉ in dòng 10 đến 15 (-n: không in gì trừ khi được yêu cầu)</span>
+<span class="nb">sed</span> <span class="s1">'/^#/d'</span> config.txt               <span class="c"># xóa các dòng chú thích</span>
+<span class="nb">sed</span> <span class="s1">'s#/old/path#/new/path#g'</span> f.sh   <span class="c"># ký tự nào cũng làm dấu phân cách được; dùng # để khỏi phải escape /</span>
+</code></pre></div></div> <p>Dòng thứ ba biến <code class="language-plaintext highlighter-rouge">[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 lr=3.0e-04</code> thành <code class="language-plaintext highlighter-rouge">[2026-12-06 10:00:37] train 1 100 2.4176 3.0e-04</code>, một bảng phân tách bằng khoảng trắng, sẵn sàng cho các công cụ khác.</p> <p><code class="language-plaintext highlighter-rouge">sed -i</code> sửa file <strong>tại chỗ</strong>, và đây là thao tác phá hủy: một mẫu sai sẽ thay đổi file và không có cách hoàn tác. Hãy chạy lệnh không có <code class="language-plaintext highlighter-rouge">-i</code> trước và đọc output, hoặc để <code class="language-plaintext highlighter-rouge">sed</code> giữ một bản sao lưu bằng <code class="language-plaintext highlighter-rouge">sed -i.bak 's/lr: 3e-4/lr: 1e-4/' config.yaml</code> (bản gốc được lưu thành <code class="language-plaintext highlighter-rouge">config.yaml.bak</code>). Trên macOS, <code class="language-plaintext highlighter-rouge">sed</code> của BSD bắt buộc phải có một đối số sau <code class="language-plaintext highlighter-rouge">-i</code>: <code class="language-plaintext highlighter-rouge">sed -i '' 's/a/b/' file</code>.</p> <h2 id="awk-columns-and-arithmetic"><span class="nb-sec-num">3.2.8</span> awk: cột và phép tính</h2> <p><code class="language-plaintext highlighter-rouge">awk</code> đọc đầu vào từng dòng một, tách mỗi dòng thành các trường theo khoảng trắng (<code class="language-plaintext highlighter-rouge">$1</code>, <code class="language-plaintext highlighter-rouge">$2</code>, …, trong đó <code class="language-plaintext highlighter-rouge">$NF</code> là trường cuối và <code class="language-plaintext highlighter-rouge">$0</code> là cả dòng) rồi chạy một chương trình nhỏ trên mỗi dòng. Một chương trình là danh sách các cặp <code class="language-plaintext highlighter-rouge">condition { action }</code>; khối <code class="language-plaintext highlighter-rouge">END { }</code> chạy sau dòng cuối cùng. Hãy viết chương trình awk trong dấu nháy đơn, vì <code class="language-plaintext highlighter-rouge">$3</code> với awk là “trường 3”, còn với shell lại là “đối số thứ ba”.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="s1">'{print $3}'</span> train.log                         <span class="c"># trường 3: train hoặc val</span>
+<span class="nb">awk</span> <span class="s1">'$3 == "val" {print $4, $6}'</span> train.log         <span class="c"># epoch và acc của mọi dòng val</span>
+<span class="nb">awk</span> <span class="nt">-F</span>, <span class="s1">'$2 &gt; 0.9 {print $1}'</span> preds.csv            <span class="c"># -F đặt ký tự phân cách: CSV, cột 2 lớn hơn 0.9</span>
+<span class="nb">awk</span> <span class="s1">'NR % 100 == 0'</span> big.log                        <span class="c"># NR là số thứ tự dòng: cứ 100 dòng lấy một</span>
+</code></pre></div></div> <p>Trong log của chúng ta, trường 6 chứa <code class="language-plaintext highlighter-rouge">loss=2.4176</code> ở dòng train và <code class="language-plaintext highlighter-rouge">acc=0.6412</code> ở dòng val. <code class="language-plaintext highlighter-rouge">split(s, a, "=")</code> tách một chuỗi thành một mảng, nên <code class="language-plaintext highlighter-rouge">a[2]</code> là con số đứng sau dấu <code class="language-plaintext highlighter-rouge">=</code>.</p> <h2 id="worked-examples-on-the-training-log"><span class="nb-sec-num">3.2.9</span> Ví dụ thực hành trên log huấn luyện</h2> <p><strong>Trích đường cong loss</strong> dưới dạng step và loss, sẵn sàng để vẽ đồ thị:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="s1">'$3 == "train" { split($5, s, "="); split($6, l, "="); print s[2], l[2] }'</span> train.log <span class="o">&gt;</span> loss.txt
+<span class="nb">head</span> <span class="nt">-3</span> loss.txt
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100 2.4176
+200 2.1135
+300 1.8403
+</code></pre></div></div> <p>Một file văn bản hai cột như thế này nạp được bằng một dòng NumPy (<code class="language-plaintext highlighter-rouge">np.loadtxt("loss.txt")</code>), hoặc vẽ ngay trong terminal bằng các công cụ không bắt buộc như <code class="language-plaintext highlighter-rouge">gnuplot</code>.</p> <p><strong>Đếm và tìm vị trí các loss NaN:</strong></p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-c</span> <span class="s1">'loss=nan'</span> train.log      <span class="c"># 1</span>
+<span class="nb">grep</span> <span class="nt">-n</span> <span class="s1">'loss=nan'</span> train.log      <span class="c"># 13:[2026-12-06 10:07:27] train epoch=3 step=1100 loss=nan lr=3.0e-04</span>
+</code></pre></div></div> <p>Một step NaN đơn lẻ không lặp lại là chuyện thường gặp khi huấn luyện fp16 với gradient scaler, vốn bỏ qua những step có gradient bị tràn số; còn một lần chạy mà NaN xuất hiện rồi mọi dòng sau đó đều là NaN thì đã phân kỳ (<a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a> và <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> giải thích cả hai trường hợp).</p> <p><strong>Tìm validation accuracy tốt nhất và epoch tương ứng.</strong> Có hai cách, cả hai đều in ra dòng của epoch 3:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="s1">' val '</span> train.log | <span class="nb">sort</span> <span class="nt">-t</span><span class="o">=</span> <span class="nt">-k4</span> <span class="nt">-n</span> <span class="nt">-r</span> | <span class="nb">head</span> <span class="nt">-1</span>
+<span class="nb">awk</span> <span class="s1">'$3 == "val" { split($6, a, "="); if (a[2] &gt; best) { best = a[2]; line = $0 } } END { print line }'</span> train.log
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521
+</code></pre></div></div> <p>Cách dùng <code class="language-plaintext highlighter-rouge">sort</code> tách mỗi dòng tại các dấu <code class="language-plaintext highlighter-rouge">=</code> (<code class="language-plaintext highlighter-rouge">-t=</code>), nên trường thứ tư là accuracy, rồi sắp theo giá trị số, lớn nhất lên đầu. Cách dùng <code class="language-plaintext highlighter-rouge">awk</code> giữ một giá trị lớn nhất cập nhật dần. Lưu ý rằng epoch cuối (0.7488) không phải epoch tốt nhất: nếu bạn đánh giá checkpoint cuối cùng, bạn không báo cáo mô hình được chọn theo tập validation.</p> <p><strong>Loss huấn luyện trung bình, bỏ qua NaN:</strong></p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="s1">'$3 == "train" &amp;&amp; $6 != "loss=nan" { split($6, kv, "="); s += kv[2]; n++ }
+     END { printf "mean train loss %.4f over %d steps\n", s / n, n }'</span> train.log
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mean train loss 1.2132 over 15 steps
+</code></pre></div></div> <p>Việc loại NaN một cách tường minh là cần thiết: tùy phiên bản awk, chuỗi <code class="language-plaintext highlighter-rouge">nan</code> được đọc thành 0 hoặc thành NaN, và trường hợp nào thì giá trị trung bình cũng sai.</p> <p><strong>Tóm tắt nhiều lần chạy cùng lúc.</strong> Với mỗi lần chạy một thư mục (<code class="language-plaintext highlighter-rouge">runs/seed0/train.log</code>, <code class="language-plaintext highlighter-rouge">runs/seed1/train.log</code>, …):</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for </span>f <span class="k">in </span>runs/<span class="k">*</span>/train.log<span class="p">;</span> <span class="k">do
+  </span><span class="nb">printf</span> <span class="s1">'%s '</span> <span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>                                       <span class="c"># tên file, không xuống dòng</span>
+  <span class="nb">grep</span> <span class="s1">' val '</span> <span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span> | <span class="nb">sort</span> <span class="nt">-t</span><span class="o">=</span> <span class="nt">-k4</span> <span class="nt">-n</span> <span class="nt">-r</span> | <span class="nb">head</span> <span class="nt">-1</span>        <span class="c"># dòng val tốt nhất của file đó</span>
+<span class="k">done
+</span><span class="nb">grep</span> <span class="nt">-L</span> <span class="s1">' val epoch=4 '</span> runs/<span class="k">*</span>/train.log                  <span class="c"># -L: các lần chạy chưa bao giờ tới epoch 4 (bị crash?)</span>
+</code></pre></div></div> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"files":{"~/projects/vit/logs/train.log":"[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 lr=3.0e-04\n[2026-12-06 10:01:14] train epoch=1 step=200 loss=2.1135 lr=3.0e-04\n[2026-12-06 10:01:51] train epoch=1 step=300 loss=1.8403 lr=3.0e-04\n[2026-12-06 10:02:28] train epoch=1 step=400 loss=1.6164 lr=3.0e-04\n[2026-12-06 10:02:48] val epoch=1 loss=0.9820 acc=0.6412\n[2026-12-06 10:03:25] train epoch=2 step=500 loss=1.4503 lr=3.0e-04\n[2026-12-06 10:04:02] train epoch=2 step=600 loss=1.2904 lr=3.0e-04\n[2026-12-06 10:04:39] train epoch=2 step=700 loss=1.1833 lr=3.0e-04\n[2026-12-06 10:05:16] train epoch=2 step=800 loss=1.0445 lr=3.0e-04\n[2026-12-06 10:05:36] val epoch=2 loss=0.7714 acc=0.7290\n[2026-12-06 10:06:13] train epoch=3 step=900 loss=0.9618 lr=3.0e-04\n[2026-12-06 10:06:50] train epoch=3 step=1000 loss=0.8894 lr=3.0e-04\n[2026-12-06 10:07:27] train epoch=3 step=1100 loss=nan lr=3.0e-04\n[2026-12-06 10:08:04] train epoch=3 step=1200 loss=0.7616 lr=3.0e-04\n[2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521\n[2026-12-06 10:09:01] train epoch=4 step=1300 loss=0.7004 lr=3.0e-04\n[2026-12-06 10:09:38] train epoch=4 step=1400 loss=0.6884 lr=3.0e-04\n[2026-12-06 10:10:15] train epoch=4 step=1500 loss=0.6459 lr=3.0e-04\n[2026-12-06 10:10:52] train epoch=4 step=1600 loss=0.5948 lr=3.0e-04\n[2026-12-06 10:11:12] val epoch=4 loss=0.7102 acc=0.7488\n"},"cwd":"~/projects/vit/logs","tasks":[{"prompt":"Hiện 5 dòng cuối của train.log.","hint":"tail -n 5 train.log","check":[{"type":"command_matches","regex":"^\\s*tail\\b"},{"type":"output_contains","text":"acc=0.7488"},{"type":"output_not_contains","text":"step=1200 "}]},{"prompt":"In dòng có NaN kèm số thứ tự dòng của nó.","hint":"grep -n nan train.log","check":{"type":"output_contains","text":"13:[2026-12-06 10:07:27]"}},{"prompt":"Chỉ trích cột loss của các dòng train.","hint":"grep train train.log | cut -d\" \" -f6 (trường thứ 6, các trường tách nhau bởi dấu cách)","check":[{"type":"command_matches","regex":"(cut|awk)"},{"type":"output_contains","text":"2.4176"},{"type":"output_not_contains","text":"epoch="}]},{"prompt":"Chỉ in dòng validation có accuracy tốt nhất.","hint":"grep \" val \" train.log | sort -t= -k4 -n -r | head -1","check":[{"type":"command_matches","regex":"sort"},{"type":"output_contains","text":"acc=0.7521"},{"type":"output_not_contains","text":"acc=0.7488"}]},{"prompt":"Đếm số dòng validation.","hint":"grep \" val \" train.log | wc -l, hoặc grep -c \" val \" train.log","check":[{"type":"command_matches","regex":"(wc\\s+-l|grep\\s+-c)"},{"type":"output_contains","text":"4"}]}]}'></div> <figcaption>Thử xem: file log ở trên trong một shell luyện tập. Hãy giải các bài tập bằng grep, cut, sort, head, tail, wc hoặc awk; phím mũi tên lên gọi lại dòng lệnh vừa gõ để bạn sửa tiếp.</figcaption> </figure> <h2 id="xargs-and-parallel-from-lines-to-arguments"><span class="nb-sec-num">3.2.10</span> xargs và parallel: từ dòng thành đối số</h2> <p>Có những chương trình không đọc stdin; chúng muốn nhận tên file qua đối số. <code class="language-plaintext highlighter-rouge">xargs</code> đọc các dòng (hoặc các từ) từ stdin và gắn chúng vào cuối một lệnh:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find runs <span class="nt">-name</span> train.log | xargs <span class="nb">grep</span> <span class="nt">-l</span> <span class="s1">'loss=nan'</span>      <span class="c"># log nào có chứa NaN</span>
+find runs <span class="nt">-name</span> <span class="s1">'*.log'</span> <span class="nt">-print0</span> | xargs <span class="nt">-0</span> <span class="nb">grep</span> <span class="nt">-l</span> nan    <span class="c"># -print0/-0: an toàn khi tên file có dấu cách</span>
+find videos <span class="nt">-name</span> <span class="s1">'*.mp4'</span> <span class="nt">-print0</span> | xargs <span class="nt">-0</span> <span class="nt">-n</span> 1 <span class="nt">-P</span> 8 python extract_frames.py   <span class="c"># mỗi lần 8 video</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">-n 1</code> truyền một file cho mỗi lệnh, còn <code class="language-plaintext highlighter-rouge">-P 8</code> chạy song song tối đa 8 lệnh, một cách rẻ tiền để tận dụng mọi lõi CPU cho việc tiền xử lý (trên server dùng chung, hãy chọn con số thấp hơn hẳn số lõi; xem <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a>). <strong>GNU parallel</strong> (không bắt buộc, gói <code class="language-plaintext highlighter-rouge">parallel</code>) làm việc tương tự nhưng kiểm soát được nhiều hơn, ví dụ <code class="language-plaintext highlighter-rouge">parallel -j 8 python extract_frames.py ::: videos/*.mp4</code>, và giữ cho output của các job khác nhau không bị trộn lẫn.</p> <h2 id="jq-json-logs"><span class="nb-sec-num">3.2.11</span> jq: log dạng JSON</h2> <p>Nhiều logger ghi ra <strong>JSON lines</strong> (JSONL): mỗi dòng một đối tượng JSON, ví dụ <code class="language-plaintext highlighter-rouge">{"split": "val", "epoch": 3, "loss": 0.7031, "acc": 0.7521}</code>. <code class="language-plaintext highlighter-rouge">jq</code> (không bắt buộc, gói <code class="language-plaintext highlighter-rouge">jq</code>) đóng vai <code class="language-plaintext highlighter-rouge">grep</code>, <code class="language-plaintext highlighter-rouge">cut</code> và <code class="language-plaintext highlighter-rouge">awk</code> cho JSON.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jq <span class="nt">-c</span> <span class="s1">'select(.split == "val")'</span> metrics.jsonl                   <span class="c"># các bản ghi val, mỗi bản ghi một dòng (-c gọn)</span>
+jq <span class="nt">-r</span> <span class="s1">'select(.split == "val") | "\(.epoch) \(.acc)"'</span> metrics.jsonl   <span class="c"># epoch và acc dạng văn bản thường (-r raw)</span>
+jq <span class="nt">-s</span> <span class="s1">'map(select(.split == "val")) | max_by(.acc)'</span> metrics.jsonl     <span class="c"># -s: đọc mọi dòng vào một mảng</span>
+jq <span class="s1">'.'</span> config.json                                              <span class="c"># in đẹp bất kỳ file JSON nào</span>
+</code></pre></div></div> <p>Trên cùng dữ liệu với log dạng văn bản, lệnh thứ ba in ra bản ghi của epoch 3. Phân tích JSON chắc chắn hơn tách văn bản: các trường có thể đổi thứ tự hoặc được thêm vào mà không làm hỏng các lệnh một dòng của bạn. Có một cái bẫy: <code class="language-plaintext highlighter-rouge">json.dumps</code> của Python ghi NaN thành <code class="language-plaintext highlighter-rouge">NaN</code> trần, vốn không phải JSON hợp lệ và bị các parser nghiêm ngặt từ chối; thay vào đó, hãy ghi <code class="language-plaintext highlighter-rouge">null</code> (hoặc một chuỗi).</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.2.12</span> Tóm tắt nhanh</h2> <p>Các lệnh trong bài, gom lại một chỗ.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td> <code class="language-plaintext highlighter-rouge">cmd &gt; f</code>, <code class="language-plaintext highlighter-rouge">cmd &gt;&gt; f</code> </td> <td>stdout vào file (ghi đè, ghi nối)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cmd &gt; f 2&gt;&amp;1</code></td> <td>stdout và stderr vào cùng một file (thứ tự quan trọng)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cmd 2&gt; /dev/null</code></td> <td>bỏ đi các thông báo lỗi</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">a pipe b</code> (viết bằng dấu gạch đứng)</td> <td>stdout của <code class="language-plaintext highlighter-rouge">a</code> trở thành stdin của <code class="language-plaintext highlighter-rouge">b</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cmd 2&gt;&amp;1 pipe tee log</code></td> <td>vừa hiện output vừa lưu lại</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">python -u train.py</code></td> <td>output không qua bộ đệm, nên log hiện ra ngay</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">less f</code> (rồi <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">n</code>, <code class="language-plaintext highlighter-rouge">F</code>, <code class="language-plaintext highlighter-rouge">q</code>)</td> <td>xem từng trang và tìm trong file</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">tail -f log</code>, <code class="language-plaintext highlighter-rouge">tail -F log</code> </td> <td>theo dõi một log đang dài ra</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">grep -n -i pat f</code></td> <td>các dòng khớp, kèm số dòng, không phân biệt hoa thường</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">grep -rl pat dir</code></td> <td>các file trong <code class="language-plaintext highlighter-rouge">dir</code> có chứa <code class="language-plaintext highlighter-rouge">pat</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">grep -E 'step=[0-9]+'</code></td> <td>biểu thức chính quy mở rộng</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">sort -n</code>, <code class="language-plaintext highlighter-rouge">sort -rn</code>, <code class="language-plaintext highlighter-rouge">sort -h</code> </td> <td>theo số, theo số giảm dần, theo kích thước dễ đọc</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sort pipe uniq -c pipe sort -rn</code></td> <td>đếm số lần xuất hiện, nhiều nhất lên đầu</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cut -d, -f2</code></td> <td>trường 2 của một file CSV</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sed 's/a/b/g'</code></td> <td>thay văn bản trong một luồng (<code class="language-plaintext highlighter-rouge">-i.bak</code> để sửa tại chỗ kèm bản sao lưu)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">awk '{print $3}'</code></td> <td>in một cột phân tách bằng khoảng trắng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">awk '{s += $2} END {print s / NR}'</code></td> <td>trung bình của cột 2</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">xargs -0 -P 8 -n 1 cmd</code></td> <td>chạy <code class="language-plaintext highlighter-rouge">cmd</code> trên từng đầu vào, mỗi lần 8 lệnh</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">jq -c 'select(.split == "val")'</code></td> <td>lọc các dòng JSON</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: bài giảng “Data Wrangling” làm đúng kiểu phân tích log này bằng <code class="language-plaintext highlighter-rouge">grep</code>, <code class="language-plaintext highlighter-rouge">sed</code>, <code class="language-plaintext highlighter-rouge">awk</code>, <code class="language-plaintext highlighter-rouge">sort</code> và <code class="language-plaintext highlighter-rouge">uniq</code>.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: các chương về chuyển hướng, biểu thức chính quy và xử lý văn bản (Phần 3 của cuốn sách).</li> <li> <code class="language-plaintext highlighter-rouge">man 7 regex</code> cho cú pháp biểu thức chính quy, và tài liệu GNU awk (<code class="language-plaintext highlighter-rouge">info gawk</code>, hoặc <code class="language-plaintext highlighter-rouge">man awk</code> cho bản awk trên máy bạn) cho các hàm có sẵn của awk.</li> <li>Tài liệu hướng dẫn của jq, mở từ trang chủ dự án jq (jqlang.github.io/jq), có rất nhiều ví dụ về bộ lọc (filter).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/linux/shell-filesystem/"><span>← bài trước</span>Shell và hệ thống file</a> <a class="nb-next" href="/vi/notebooks/research/linux/processes/"><span>bài sau →</span>Tiến trình và tài nguyên</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

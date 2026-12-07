@@ -1,0 +1,1567 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Bộ lập lịch job và Slurm · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Bộ lập lịch job và Slurm · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/slurm/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Bộ lập lịch job và Slurm · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/gpu-server/slurm/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Bộ lập lịch job và Slurm",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/gpu-server/slurm/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/slurm/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/slurm/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/slurm/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/gpu-server">Làm việc trên server GPU</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.4.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Bộ lập lịch job và Slurm</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/slurm/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/slurm/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#slurm</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.1</span><a href="#why-clusters-use-a-scheduler">Vì sao cluster cần bộ lập lịch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.2</span><a href="#the-pieces-of-a-slurm-cluster">Các thành phần của một cluster Slurm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.3</span><a href="#looking-around-sinfo-squeue-sacct">Nhìn quanh: sinfo, squeue, sacct</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.4</span><a href="#writing-an-sbatch-script">Viết một script sbatch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.5.4.1</span><a href="#choosing-the-numbers">Chọn các con số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.5</span><a href="#job-arrays-for-seeds-and-sweeps">Job array cho nhiều seed và các đợt quét</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.6</span><a href="#interactive-sessions-with-srun">Phiên tương tác với srun</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.7</span><a href="#multi-node-training-with-torchrun">Huấn luyện nhiều node với torchrun</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.8</span><a href="#time-limits-checkpoint-and-requeue">Giới hạn thời gian: checkpoint và requeue</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.9</span><a href="#being-a-good-citizen-on-a-shared-cluster">Làm người dùng tử tế trên cluster dùng chung</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.10</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Trên cluster của trường đại học hay công ty, hàng trăm người dùng chung vài trăm GPU. Bạn không đăng nhập vào một máy GPU rồi chạy Python; bạn mô tả job (bao nhiêu GPU, bao nhiêu CPU, bao nhiêu bộ nhớ, chạy trong bao lâu) và một bộ lập lịch (scheduler) quyết định job chạy khi nào và ở đâu. Slurm là bộ lập lịch trên hầu hết các cluster học thuật. Nắm vững nó thì job của bạn bắt đầu sớm hơn, một đợt quét 50 lần chạy chỉ cần một lệnh, huấn luyện nhiều node khởi động đúng cách, và giới hạn thời gian 24 giờ không còn giết chết một lần chạy kéo dài 3 ngày.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Tinh chỉnh siêu tham số</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a> · <a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></p> <h2 id="why-clusters-use-a-scheduler"><span class="nb-sec-num">4.5.1</span> Vì sao cluster cần bộ lập lịch</h2> <p>Hãy hình dung một server của phòng lab có 8 GPU và năm sinh viên, không có quy tắc nào. Hai bạn cùng lúc chạy job trên GPU 0 và cả hai đều hết bộ nhớ. Một bạn khởi động 8 lần chạy vào chiều thứ Sáu và chiếm mọi GPU suốt cuối tuần. Job của ai đó đang dùng GPU 3 trong khi <code class="language-plaintext highlighter-rouge">nvidia-smi</code> lại hiện GPU đó trống, vì job đang ở giữa hai epoch. Trên một cluster có hàng trăm người dùng thì cách này hoàn toàn không chạy nổi.</p> <p><strong>Bộ lập lịch</strong> thay cảnh “ai nhanh thì được” bằng một hàng đợi:</p> <ul> <li> <strong>Đặt chỗ.</strong> Mỗi job khai báo nó cần gì. Trong lúc job chạy, các GPU, nhân CPU và bộ nhớ đó chỉ thuộc về riêng nó. Slurm bắt buộc điều này: job của bạn chỉ thấy các GPU của chính nó (Slurm đặt <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code>, và trên đa số cluster thì cgroup của Linux giấu các GPU còn lại), còn job nào dùng quá bộ nhớ đã xin sẽ bị giết, thay vì làm chậm các job bên cạnh.</li> <li> <strong>Xếp hàng.</strong> Nếu tài nguyên đang bận, job sẽ chờ chứ không thất bại. Bạn có thể gửi job lúc nửa đêm rồi đi ngủ.</li> <li> <strong>Chia sẻ công bằng</strong> (fair share). Độ ưu tiên giảm với những người dùng và nhóm gần đây đã dùng nhiều, và tăng với những ai chưa dùng, nên không ai độc chiếm cluster được lâu.</li> <li> <strong>Giới hạn.</strong> Mỗi partition có thời gian chạy tối đa (thường từ 24 đến 72 giờ) để hàng đợi luôn di chuyển, cộng thêm hạn mức cho mỗi người dùng về số GPU hay số job đang chạy.</li> </ul> <p>Cái giá phải trả là bạn phải nói trước mình cần gì, và phải chờ trong hàng đợi. Phần còn lại của bài này nói về cách trả cái giá đó một cách khôn ngoan.</p> <h2 id="the-pieces-of-a-slurm-cluster"><span class="nb-sec-num">4.5.2</span> Các thành phần của một cluster Slurm</h2> <figure class="nb-fig"> <svg viewbox="0 0 640 270" width="640" role="img" aria-label="Một cluster Slurm: người dùng đăng nhập vào login node, gửi job vào hàng đợi của controller, và controller khởi chạy chúng trên các compute node thuộc các partition"> <defs><marker id="slurm-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"></path></marker></defs> <rect class="fm" x="20" y="40" width="130" height="90" rx="6"></rect><rect class="c1" x="20" y="40" width="130" height="90" rx="6"></rect> <text class="tb tc" x="85" y="62">login node</text> <text class="ts tc" x="85" y="82">sửa, git, sbatch,</text> <text class="ts tc" x="85" y="98">squeue; không train</text> <text class="ts tc" x="85" y="114">ssh từ laptop của bạn</text> <rect class="fm" x="200" y="40" width="160" height="150" rx="6"></rect><rect class="cm" x="200" y="40" width="160" height="150" rx="6"></rect> <text class="tb tc" x="280" y="62">controller (slurmctld)</text> <text class="ts tc" x="280" y="80">hàng đợi theo ưu tiên</text> <rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="103">101 alice gpu:2 PD</text> <rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="125">102 bob gpu:8 PD</text> <rect class="f3" x="215" y="134" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="147">97 carol gpu:4 R</text> <rect class="f3" x="215" y="156" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="169">99 alice gpu:1 R</text> <line class="c1 thick" x1="150" y1="85" x2="198" y2="85" marker-end="url(#slurm-arrow)"></line> <text class="ts tc" x="174" y="76">sbatch</text> <rect class="fm" x="410" y="20" width="210" height="110" rx="6"></rect><rect class="c3" x="410" y="20" width="210" height="110" rx="6"></rect> <text class="tb" x="420" y="38">partition gpu (tối đa 24 h)</text> <rect class="fb" x="420" y="48" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="48" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="62">gpu01 8 GPU</text><text class="ts tc" x="465" y="76">job 97 + trống</text> <rect class="fb" x="520" y="48" width="90" height="34" rx="4"></rect><rect class="cm" x="520" y="48" width="90" height="34" rx="4"></rect><text class="ts tc" x="565" y="62">gpu02 8 GPU</text><text class="ts tc" x="565" y="76">job 99 + trống</text> <rect class="fb" x="420" y="88" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="88" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="102">gpu03 8 GPU</text><text class="ts tc" x="465" y="116">down</text> <rect class="fb" x="520" y="88" width="90" height="34" rx="4"></rect><rect class="cm" x="520" y="88" width="90" height="34" rx="4"></rect><text class="ts tc" x="565" y="102">gpu04 8 GPU</text><text class="ts tc" x="565" y="116">idle</text> <rect class="fm" x="410" y="150" width="210" height="70" rx="6"></rect><rect class="c3" x="410" y="150" width="210" height="70" rx="6"></rect> <text class="tb" x="420" y="168">partition debug (tối đa 1 h)</text> <rect class="fb" x="420" y="178" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="178" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="199">dbg01 2 GPU</text> <line class="c1 thick" x1="360" y1="100" x2="408" y2="80" marker-end="url(#slurm-arrow)"></line> <line class="c1 thick" x1="360" y1="150" x2="408" y2="180" marker-end="url(#slurm-arrow)"></line> <text class="ts tc" x="384" y="140">khởi chạy</text> <text class="ts" x="20" y="240">PD = pending (đang chờ trong hàng đợi), R = running (đang chạy).</text> <text class="ts" x="20" y="256">Controller khởi chạy một job khi tài nguyên nó cần đã trống và không có job ưu tiên cao hơn nào đang chờ chúng.</text> </svg> <figcaption>Hình 1. Bạn làm việc trên login node và gửi job; controller giữ một hàng đợi theo độ ưu tiên và khởi chạy mỗi job trên các compute node của partition mà job đó yêu cầu, giữ chỗ đúng số GPU, nhân CPU và bộ nhớ đã xin.</figcaption> </figure> <p>Các thuật ngữ:</p> <ul> <li> <strong>Login node</strong>: máy bạn SSH vào (<a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a>). Mọi người dùng chung máy này. Ở đây bạn sửa code, chạy git, gửi job, xem log. Đừng bao giờ huấn luyện hay tiền xử lý dữ liệu lớn ở đây: việc đó làm chậm tất cả những người dùng khác, và quản trị viên sẽ giết các tiến trình (process) như vậy.</li> <li> <strong>Compute node</strong>: các máy có GPU (<code class="language-plaintext highlighter-rouge">gpu01</code>, <code class="language-plaintext highlighter-rouge">gpu02</code>, …). Bình thường bạn chỉ tới được chúng thông qua Slurm.</li> <li> <strong>Partition</strong>: một nhóm node có tên, với các giới hạn riêng; thực chất nó chính là một hàng đợi, chỉ khác tên gọi. Tên thường gặp: <code class="language-plaintext highlighter-rouge">gpu</code>, <code class="language-plaintext highlighter-rouge">debug</code> (giới hạn thời gian ngắn, bắt đầu nhanh), <code class="language-plaintext highlighter-rouge">long</code>, hoặc mỗi loại GPU một partition (<code class="language-plaintext highlighter-rouge">a100</code>, <code class="language-plaintext highlighter-rouge">h100</code>).</li> <li> <strong>Job</strong>: một lần gửi, có một ID như <code class="language-plaintext highlighter-rouge">4815162</code>. Job giữ một <strong>allocation</strong> (phần tài nguyên được cấp): một tập node, GPU, nhân CPU và bộ nhớ trong một khoảng thời gian.</li> <li> <strong>Job step</strong>: mỗi lệnh <code class="language-plaintext highlighter-rouge">srun</code> bên trong một job là một step. Một job có thể chạy nhiều step nối tiếp nhau trên cùng một allocation.</li> <li> <strong>Task</strong>: một tiến trình được <code class="language-plaintext highlighter-rouge">srun</code> khởi chạy. Một job nhiều GPU thường chạy mỗi GPU một task, hoặc mỗi node một task.</li> <li> <strong>GRES</strong> (generic resource, tài nguyên tổng quát): cách Slurm đếm GPU. <code class="language-plaintext highlighter-rouge">--gres=gpu:2</code> xin hai GPU trên mỗi node; <code class="language-plaintext highlighter-rouge">--gres=gpu:a100:2</code> xin hai GPU thuộc một loại cụ thể (tên loại do cluster của bạn đặt).</li> <li> <strong>Account và QOS</strong>: ai bị tính phí cho phần sử dụng (thường là phòng lab của bạn), và một lớp chất lượng dịch vụ (quality of service) có giới hạn riêng. Tài liệu của cluster sẽ cho bạn biết phải khai báo những gì.</li> </ul> <h2 id="looking-around-sinfo-squeue-sacct"><span class="nb-sec-num">4.5.3</span> Nhìn quanh: sinfo, squeue, sacct</h2> <p>Trước khi gửi bất cứ thứ gì, hãy xem tình hình cluster:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sinfo                                  <span class="c"># các partition, giới hạn thời gian, trạng thái node (idle, mix, alloc, down, drain)</span>
+sinfo <span class="nt">-p</span> gpu <span class="nt">-N</span> <span class="nt">-o</span> <span class="s2">"%N %G %t %C"</span>       <span class="c"># từng node trong partition gpu: tên, GPU (GRES), trạng thái, CPU alloc/idle/other/total</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span>                        <span class="c"># các job của bạn</span>
+squeue <span class="nt">-p</span> gpu                          <span class="c"># job của mọi người trong partition gpu</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span> <span class="nt">--start</span>                <span class="c"># Slurm ước tính khi nào các job đang chờ của bạn sẽ bắt đầu</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">squeue</code> hiện các cột <code class="language-plaintext highlighter-rouge">JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)</code>. <code class="language-plaintext highlighter-rouge">ST</code> là trạng thái: <code class="language-plaintext highlighter-rouge">PD</code> đang chờ (pending), <code class="language-plaintext highlighter-rouge">R</code> đang chạy (running), <code class="language-plaintext highlighter-rouge">CG</code> đang kết thúc (completing). Với job đang chờ, cột cuối cho biết lý do nó phải chờ:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">(Priority)</code>: có các job khác đứng trước bạn trong hàng đợi.</li> <li> <code class="language-plaintext highlighter-rouge">(Resources)</code>: bạn là người kế tiếp, nhưng tài nguyên chưa trống.</li> <li> <code class="language-plaintext highlighter-rouge">(QOSMaxGRESPerUser)</code> hoặc các lý do tương tự có dạng <code class="language-plaintext highlighter-rouge">...Limit</code>: bạn đã chạm hạn mức của mỗi người dùng; job sẽ bắt đầu khi một job khác của bạn kết thúc.</li> <li> <code class="language-plaintext highlighter-rouge">(ReqNodeNotAvail)</code>: một node bạn yêu cầu đang hỏng hoặc đã được đặt trước, thường là để bảo trì.</li> </ul> <p>Sau khi job kết thúc, <code class="language-plaintext highlighter-rouge">squeue</code> quên nó; cơ sở dữ liệu kế toán (accounting) thì vẫn nhớ:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sacct <span class="nt">-j</span> 4815162 <span class="nt">--format</span><span class="o">=</span>JobID,JobName,State,Elapsed,MaxRSS,ExitCode   <span class="c"># chuyện gì đã xảy ra và job dùng bao nhiêu bộ nhớ</span>
+sacct <span class="nt">-u</span> <span class="nv">$USER</span> <span class="nt">-S</span> 2026-12-01 <span class="nt">--format</span><span class="o">=</span>JobID,JobName,State,Elapsed     <span class="c"># mọi job của bạn kể từ một ngày</span>
+seff 4815162                                                           <span class="c"># hiệu suất dùng CPU và bộ nhớ (nếu có cài)</span>
+scontrol show job 4815162                                              <span class="c"># mọi chi tiết của một job đang chờ hoặc đang chạy</span>
+scancel 4815162                                                        <span class="c"># hủy một job</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">State</code> cho biết job đã kết thúc thế nào: <code class="language-plaintext highlighter-rouge">COMPLETED</code> (mã thoát 0), <code class="language-plaintext highlighter-rouge">FAILED</code> (mã thoát khác 0, hãy đọc log), <code class="language-plaintext highlighter-rouge">TIMEOUT</code> (chạm giới hạn thời gian), <code class="language-plaintext highlighter-rouge">OUT_OF_MEMORY</code> (dùng quá <code class="language-plaintext highlighter-rouge">--mem</code>), <code class="language-plaintext highlighter-rouge">CANCELLED</code>, <code class="language-plaintext highlighter-rouge">NODE_FAIL</code>. <code class="language-plaintext highlighter-rouge">MaxRSS</code> là lượng bộ nhớ thường trú (resident memory) đỉnh, con số nên dùng để chọn <code class="language-plaintext highlighter-rouge">--mem</code> cho lần sau.</p> <p><code class="language-plaintext highlighter-rouge">scancel -u $USER</code> hủy <em>tất cả</em> job của bạn, cả đang chạy lẫn đang chờ, mà không hỏi xác nhận. Chỉ dùng khi bạn thật sự muốn vậy; muốn chỉ hủy các job đang chờ thì thêm <code class="language-plaintext highlighter-rouge">--state=PENDING</code>.</p> <h2 id="writing-an-sbatch-script"><span class="nb-sec-num">4.5.4</span> Viết một script sbatch</h2> <p>Một batch script là một bash script bình thường (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a>) với các dòng <code class="language-plaintext highlighter-rouge">#SBATCH</code> ở đầu. Với bash, các dòng này chỉ là chú thích; còn <code class="language-plaintext highlighter-rouge">sbatch</code> đọc chúng như các tùy chọn. Chúng phải nằm trước lệnh thật đầu tiên; các dòng <code class="language-plaintext highlighter-rouge">#SBATCH</code> nằm sau lệnh đó sẽ bị bỏ qua.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-base            # hiện trong squeue; là %x trong tên file bên dưới</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --nodes=1</span>
+<span class="c">#SBATCH --ntasks=1                     # một tiến trình (tự nó dùng cả hai GPU, hoặc khởi chạy torchrun)</span>
+<span class="c">#SBATCH --gres=gpu:2                   # hai GPU trên node này</span>
+<span class="c">#SBATCH --cpus-per-task=16             # số nhân CPU cho việc nạp dữ liệu</span>
+<span class="c">#SBATCH --mem=64G                      # RAM của host cho cả job trên node này (không phải bộ nhớ GPU)</span>
+<span class="c">#SBATCH --time=12:00:00                # giới hạn thời gian thực HH:MM:SS (D-HH:MM:SS nếu tính theo ngày)</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out        # %x = tên job, %j = ID job; stdout ghi vào đây</span>
+<span class="c">#SBATCH --error=logs/%x-%j.err         # stderr ghi vào đây (bỏ dòng này để gộp vào --output)</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail                      <span class="c"># dừng ở lỗi đầu tiên (giải thích trong bài về script)</span>
+
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate   <span class="c"># đúng môi trường bạn đã thử khi chạy tương tác</span>
+<span class="nb">cd</span> ~/projects/vit
+
+<span class="nb">echo</span> <span class="s2">"job </span><span class="nv">$SLURM_JOB_ID</span><span class="s2"> on </span><span class="si">$(</span><span class="nb">hostname</span><span class="si">)</span><span class="s2">, GPUs: </span><span class="nv">$CUDA_VISIBLE_DEVICES</span><span class="s2">"</span>
+<span class="nb">echo</span> <span class="s2">"git commit: </span><span class="si">$(</span>git rev-parse HEAD<span class="si">)</span><span class="s2">"</span>   <span class="c"># ghi lại chính xác code nào đã chạy</span>
+nvidia-smi                                  <span class="c"># ghi thông tin phần cứng vào log</span>
+
+python <span class="nt">-u</span> train.py <span class="nt">--config</span> configs/vit_base.yaml <span class="nt">--num-workers</span> <span class="s2">"</span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span>
+</code></pre></div></div> <p>Gửi nó từ login node rồi theo dõi:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> logs                   <span class="c"># Slurm KHÔNG tự tạo thư mục log; nếu thiếu, job sẽ thất bại mà không có log nào</span>
+sbatch train.sbatch             <span class="c"># in ra "Submitted batch job 4815162"</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span>                 <span class="c"># PD, rồi R</span>
+<span class="nb">tail</span> <span class="nt">-f</span> logs/vit-base-4815162.out
+</code></pre></div></div> <p>Job bắt đầu trong thư mục mà bạn gửi nó đi, với một bản sao các biến môi trường của bạn tại thời điểm gửi (theo mặc định). Tùy chọn trên dòng lệnh sẽ ghi đè các dòng <code class="language-plaintext highlighter-rouge">#SBATCH</code>: <code class="language-plaintext highlighter-rouge">sbatch --time=1:00:00 --partition=debug train.sbatch</code> là một lần chạy thử nhanh với chính script đó.</p> <h3 id="choosing-the-numbers"><span class="nb-sec-num">4.5.4.1</span> Chọn các con số</h3> <p>Mỗi yêu cầu là một sự đánh đổi giữa nhu cầu của job và việc nó được bắt đầu sớm đến đâu:</p> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">--gres=gpu:N</code></strong>: chỉ xin đúng số mà code thật sự dùng. Một job xin 8 GPU phải chờ đến khi có một node trống đủ 8; một job xin 1 GPU thường được chạy ngay. Hãy đo khả năng mở rộng trước (<a class="wikilink" href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a>): hai GPU mỗi cái dùng 60% thì tệ hơn cho mọi người so với một GPU dùng 100%.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--cpus-per-task</code></strong>: việc nạp dữ liệu chạy trên CPU. Điểm khởi đầu thường gặp là 4 đến 8 nhân mỗi GPU, và đặt <code class="language-plaintext highlighter-rouge">num_workers</code> của DataLoader bằng đúng con số đó. Đọc <code class="language-plaintext highlighter-rouge">SLURM_CPUS_PER_TASK</code> trong script như ở trên giúp hai con số này luôn khớp nhau. Nếu <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> cho thấy GPU được dùng ít, thêm nhân CPU là một trong những việc nên thử đầu tiên.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--mem</code></strong>: RAM của host trên mỗi node (dùng <code class="language-plaintext highlighter-rouge">--mem-per-cpu</code> nếu muốn tính theo từng nhân). Xem <code class="language-plaintext highlighter-rouge">MaxRSS</code> của lần chạy trước rồi cộng thêm khoảng 20%. Xin quá ít thì job chết với <code class="language-plaintext highlighter-rouge">OUT_OF_MEMORY</code>; xin quá nhiều thì job phải chờ một node có ngần ấy RAM trống. Lưu ý đây không phải bộ nhớ GPU; bộ nhớ GPU đi kèm với GPU.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--time</code></strong>: một ước lượng thực tế cộng thêm một khoảng dư, đừng bao giờ “xin tối đa cho chắc”. Lý do là <strong>backfill</strong>: khi bộ lập lịch đang giữ trống vài node cho một job lớn sẽ bắt đầu sau 3 giờ nữa, nó cho các job nhỏ hơn chạy trên những node đó ngay bây giờ, <em>nếu chúng hứa sẽ xong trong vòng 3 giờ</em>. Một job khai thật giới hạn 2 giờ sẽ được backfill và chạy ngay; cũng job đó mà khai giới hạn 72 giờ thì phải chờ đến lượt.</li> </ul> <p>Hình 2 cho thấy cả hai hiệu ứng trên một cluster mô phỏng nhỏ: backfill làm gì với hàng đợi, và xin thừa thời gian làm mất tác dụng của nó ra sao.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/slurm-backfill-simulation.png" alt="Ba panel. a và b: biểu đồ Gantt của cùng 60 job trên 16 GPU trong 80 giờ, mỗi GPU một hàng, mỗi job là một thanh có màu theo số GPU nó dùng (1, 2, 4, 8 hoặc 16). Với FIFO (a) có những khoảng trắng dài trong khi hàng đợi chờ một job lớn, job cuối kết thúc ở giờ thứ 78, thời gian chờ trung bình 22,9 giờ. Với backfill (b) các job nhỏ lấp vào các khoảng trống và mọi thứ xong ở giờ thứ 64, thời gian chờ trung bình 8,9 giờ. c: thời gian chờ trung bình theo phần trăm số job xin mức tối đa 72 giờ thay vì một giới hạn trung thực; FIFO giữ ở 20,5 giờ, backfill tăng từ 7,1 giờ ở 0% lên 17,4 giờ ở 100%, và với job 1 đến 2 GPU thì từ 4,8 lên 15,6 giờ." loading="lazy"> <figcaption>Hình 2. FIFO so với backfill trên một partition 16 GPU mô phỏng. Sáu mươi job đến ngẫu nhiên trong 36 giờ, xin từ 1 đến 16 GPU (phần lớn là 1 hoặc 2), chạy từ 15 phút đến 24 giờ (trung vị 3 giờ) và đặt <code>--time</code> bằng 1.3 lần thời gian chạy thật. (a) Vào trước, ra trước (FIFO) nghiêm ngặt: khi job ở đầu hàng đợi cần nhiều GPU hơn số đang trống, mọi job phía sau đều phải chờ, và GPU ngồi không (màu trắng). Thời gian chờ trung bình 22.9 h; job cuối kết thúc ở 78 h; GPU bận 63% thời gian. (b) Backfill trên cùng các job đó: bộ lập lịch vẫn giữ chỗ GPU cho job ở đầu hàng, nhưng cho các job phía sau chạy vào các khoảng trống khi giới hạn thời gian của chúng cho thấy chúng sẽ xong trước thời điểm đã giữ chỗ. Thời gian chờ trung bình 8.9 h; xong ở 64 h; GPU bận 75% thời gian. (c) Cùng phép so sánh, lấy trung bình trên 200 tổ hợp job ngẫu nhiên, khi ngày càng nhiều job xin mức tối đa 72 giờ của partition. Backfill chỉ tận dụng được một khoảng trống nếu giới hạn của job vừa với nó, nên thời gian chờ trung bình tăng từ 7.1 h (FIFO: 20.5 h) lên 17.4 h khi mọi job đều xin thừa, và thời gian chờ trung bình của các job 1 đến 2 GPU, chính là những job được backfill giúp nhiều nhất, tăng từ 4.8 h lên 15.6 h. <span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng với random seed cố định; một bộ lập lịch đơn giản hóa, không phải bản thân Slurm).</span></figcaption> </figure> <h2 id="job-arrays-for-seeds-and-sweeps"><span class="nb-sec-num">4.5.5</span> Job array cho nhiều seed và các đợt quét</h2> <p>Để chạy cùng một script với năm seed, hoặc trên một lưới các giá trị learning rate, hãy gửi một <strong>job array</strong> thay vì năm mươi job riêng lẻ. Mỗi phần tử là một job bình thường, có chỉ số riêng trong <code class="language-plaintext highlighter-rouge">SLURM_ARRAY_TASK_ID</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=lr-sweep</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --gres=gpu:1</span>
+<span class="c">#SBATCH --cpus-per-task=8</span>
+<span class="c">#SBATCH --mem=32G</span>
+<span class="c">#SBATCH --time=04:00:00</span>
+<span class="c">#SBATCH --array=0-8%4                  # 9 task, chỉ số 0..8, tối đa 4 task chạy cùng lúc</span>
+<span class="c">#SBATCH --output=logs/%x-%A_%a.out     # %A = ID của job array, %a = chỉ số task</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+<span class="nv">LRS</span><span class="o">=(</span>1e-4 3e-4 1e-3<span class="o">)</span>                   <span class="c"># mảng trong bash</span>
+<span class="nv">SEEDS</span><span class="o">=(</span>0 1 2<span class="o">)</span>
+<span class="nv">i</span><span class="o">=</span><span class="nv">$SLURM_ARRAY_TASK_ID</span>
+<span class="nv">LR</span><span class="o">=</span><span class="k">${</span><span class="nv">LRS</span><span class="p">[</span><span class="k">$((</span> i <span class="o">/</span> <span class="m">3</span> <span class="k">))</span><span class="p">]</span><span class="k">}</span>                <span class="c"># chỉ số 0..8 -&gt; chỉ số lr 0,0,0,1,1,1,2,2,2</span>
+<span class="nv">SEED</span><span class="o">=</span><span class="k">${</span><span class="nv">SEEDS</span><span class="p">[</span><span class="k">$((</span> i <span class="o">%</span> <span class="m">3</span> <span class="k">))</span><span class="p">]</span><span class="k">}</span>            <span class="c">#            -&gt; seed      0,1,2,0,1,2,0,1,2</span>
+
+python <span class="nt">-u</span> train.py <span class="nt">--lr</span> <span class="s2">"</span><span class="nv">$LR</span><span class="s2">"</span> <span class="nt">--seed</span> <span class="s2">"</span><span class="nv">$SEED</span><span class="s2">"</span> <span class="nt">--run-name</span> <span class="s2">"lr</span><span class="k">${</span><span class="nv">LR</span><span class="k">}</span><span class="s2">-s</span><span class="k">${</span><span class="nv">SEED</span><span class="k">}</span><span class="s2">"</span>
+</code></pre></div></div> <p>Hãy tự tính tay phép toán chỉ số một lần: task 5 có <code class="language-plaintext highlighter-rouge">5 / 3 = 1</code> (chia lấy phần nguyên) và <code class="language-plaintext highlighter-rouge">5 % 3 = 2</code>, nên nó chạy <code class="language-plaintext highlighter-rouge">lr=3e-4, seed=2</code>. Mỗi cặp (lr, seed) xuất hiện đúng một lần.</p> <p>Với một tập cấu hình không đều đặn, hãy ghi mỗi lần chạy một dòng tham số vào một file văn bản, rồi lấy dòng số <code class="language-plaintext highlighter-rouge">i + 1</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">ARGS</span><span class="o">=</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s2">"</span><span class="k">$((</span> SLURM_ARRAY_TASK_ID <span class="o">+</span> <span class="m">1</span> <span class="k">))</span><span class="s2">p"</span> sweep.txt<span class="si">)</span>   <span class="c"># dòng i+1 của sweep.txt</span>
+python <span class="nt">-u</span> train.py <span class="nv">$ARGS</span>                                       <span class="c"># cố ý không đặt trong dấu nháy: để tách thành các tham số riêng</span>
+</code></pre></div></div> <p>Phần <code class="language-plaintext highlighter-rouge">%4</code> là phần “lịch sự”: đợt quét không bao giờ chiếm quá 4 GPU, phần còn lại của array chờ trong hàng đợi. <code class="language-plaintext highlighter-rouge">scancel 4815170</code> hủy cả array; <code class="language-plaintext highlighter-rouge">scancel 4815170_3</code> chỉ hủy task 3. Chuyện seed, cần bao nhiêu lần chạy và so sánh chúng thế nào nằm trong bài <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a>; cách chọn lưới tìm kiếm nằm trong <a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Tinh chỉnh siêu tham số</a>.</p> <p>Các job cũng có thể phụ thuộc vào nhau: <code class="language-plaintext highlighter-rouge">sbatch --dependency=afterok:4815162 eval.sbatch</code> chỉ bắt đầu bước đánh giá sau khi job 4815162 hoàn tất thành công (<code class="language-plaintext highlighter-rouge">afterany</code> thì chờ job kết thúc theo bất kỳ cách nào, thành công hay không).</p> <h2 id="interactive-sessions-with-srun"><span class="nb-sec-num">4.5.6</span> Phiên tương tác với srun</h2> <p>Khi debug, bạn muốn có một shell trên node GPU chứ không phải một batch job:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>srun <span class="nt">--partition</span><span class="o">=</span>debug <span class="nt">--gres</span><span class="o">=</span>gpu:1 <span class="nt">--cpus-per-task</span><span class="o">=</span>8 <span class="nt">--mem</span><span class="o">=</span>32G <span class="nt">--time</span><span class="o">=</span>1:00:00 <span class="nt">--pty</span> bash
+<span class="c"># dấu nhắc đổi sang compute node; nvidia-smi hiện đúng một GPU của bạn</span>
+python train.py <span class="nt">--max-steps</span> 50        <span class="c"># thử nghiệm</span>
+<span class="nb">exit</span>                                  <span class="c"># trả lại allocation ngay lập tức</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">--pty</code> gắn một terminal vào để shell có thể tương tác. Allocation kéo dài đến khi bạn thoát hoặc hết thời gian, và nó bị tính vào phần fair share của bạn trong suốt thời gian đó, dù bạn có gõ phím hay không. Để một GPU tương tác ngồi không cả buổi chiều là cách lãng phí cluster phổ biến nhất. Hãy chạy <code class="language-plaintext highlighter-rouge">srun</code> bên trong tmux trên login node để rớt kết nối không làm mất phiên, và thoát ngay khi làm xong. (<code class="language-plaintext highlighter-rouge">salloc</code> là lệnh liên quan: nó cấp phát tài nguyên rồi cho bạn một shell trên login node, từ đó <code class="language-plaintext highlighter-rouge">srun</code> khởi chạy các step trên allocation.)</p> <p>Nhiều cluster còn cho phép SSH vào một compute node <em>khi bạn đang có job chạy trên đó</em>, rất tiện để chạy <code class="language-plaintext highlighter-rouge">nvidia-smi</code> hay <code class="language-plaintext highlighter-rouge">py-spy</code> bên cạnh một batch job. Quyền truy cập hết khi job kết thúc.</p> <h2 id="multi-node-training-with-torchrun"><span class="nb-sec-num">4.5.7</span> Huấn luyện nhiều node với torchrun</h2> <p>Huấn luyện phân tán (<a class="wikilink" href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a>, <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a>) cần mỗi GPU một tiến trình, và mỗi tiến trình phải biết tổng số tiến trình (world size), rank toàn cục của chính nó, rank cục bộ (local rank) trên node, và địa chỉ của một điểm hẹn (rendezvous) để gặp các tiến trình khác. Slurm biết hết những điều này; bạn chỉ cần chuyển chúng cho PyTorch. Cách làm thường gặp là chạy <strong>mỗi node một <code class="language-plaintext highlighter-rouge">torchrun</code></strong>, và mỗi <code class="language-plaintext highlighter-rouge">torchrun</code> khởi chạy mỗi GPU một tiến trình:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-large-2n</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --nodes=2</span>
+<span class="c">#SBATCH --ntasks-per-node=1            # mỗi node một launcher torchrun</span>
+<span class="c">#SBATCH --gres=gpu:8                   # 8 GPU trên mỗi node</span>
+<span class="c">#SBATCH --cpus-per-task=64             # mọi nhân CPU cho launcher và 8 worker của nó</span>
+<span class="c">#SBATCH --mem=0                        # trên nhiều cluster: toàn bộ bộ nhớ của node</span>
+<span class="c">#SBATCH --time=24:00:00</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+<span class="nv">HEAD</span><span class="o">=</span><span class="si">$(</span>scontrol show hostnames <span class="s2">"</span><span class="nv">$SLURM_JOB_NODELIST</span><span class="s2">"</span> | <span class="nb">head</span> <span class="nt">-n</span> 1<span class="si">)</span>   <span class="c"># node đầu tiên làm điểm hẹn</span>
+<span class="nb">export </span><span class="nv">NCCL_DEBUG</span><span class="o">=</span>WARN                                              <span class="c"># đổi thành INFO khi debug mạng</span>
+
+srun <span class="nt">--cpus-per-task</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span> torchrun <span class="se">\</span>
+    <span class="nt">--nnodes</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_NNODES</span><span class="s2">"</span> <span class="se">\</span>
+    <span class="nt">--nproc_per_node</span><span class="o">=</span>8 <span class="se">\</span>
+    <span class="nt">--rdzv_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span> <span class="se">\</span>
+    <span class="nt">--rdzv_backend</span><span class="o">=</span>c10d <span class="se">\</span>
+    <span class="nt">--rdzv_endpoint</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HEAD</span><span class="s2">:29500"</span> <span class="se">\</span>
+    train.py <span class="nt">--config</span> configs/vit_large.yaml
+</code></pre></div></div> <p>Từng phần làm gì:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">SLURM_JOB_NODELIST</code> là một danh sách nén kiểu <code class="language-plaintext highlighter-rouge">gpu[01-02]</code>; <code class="language-plaintext highlighter-rouge">scontrol show hostnames</code> khai triển nó ra mỗi dòng một tên, và <code class="language-plaintext highlighter-rouge">head -n 1</code> lấy tên đầu tiên.</li> <li> <code class="language-plaintext highlighter-rouge">srun</code> chạy lệnh một lần cho mỗi task, nên với <code class="language-plaintext highlighter-rouge">--ntasks-per-node=1</code> thì mỗi node chạy một lần. Tùy phiên bản Slurm, <code class="language-plaintext highlighter-rouge">srun</code> có thể không kế thừa <code class="language-plaintext highlighter-rouge">--cpus-per-task</code> từ batch script; truyền nó một cách tường minh thì luôn an toàn.</li> <li>Mỗi <code class="language-plaintext highlighter-rouge">torchrun</code> gặp các torchrun khác tại <code class="language-plaintext highlighter-rouge">HEAD:29500</code> (cổng trống nào cũng được), chúng thống nhất các rank, rồi mỗi torchrun khởi chạy 8 worker với <code class="language-plaintext highlighter-rouge">RANK</code>, <code class="language-plaintext highlighter-rouge">LOCAL_RANK</code> và <code class="language-plaintext highlighter-rouge">WORLD_SIZE</code> được đặt sẵn trong môi trường, để <code class="language-plaintext highlighter-rouge">torch.distributed.init_process_group()</code> đọc. Ở đây world size là 2 × 8 = 16.</li> </ul> <p>Cách thay thế là để Slurm khởi chạy mọi tiến trình: <code class="language-plaintext highlighter-rouge">--ntasks-per-node=8</code>, <code class="language-plaintext highlighter-rouge">--gpus-per-task=1</code> hoặc tương tự, <code class="language-plaintext highlighter-rouge">srun python train.py</code>, và trong Python đặt rank từ <code class="language-plaintext highlighter-rouge">SLURM_PROCID</code>, local rank từ <code class="language-plaintext highlighter-rouge">SLURM_LOCALID</code>, world size từ <code class="language-plaintext highlighter-rouge">SLURM_NTASKS</code>, cộng thêm <code class="language-plaintext highlighter-rouge">MASTER_ADDR</code> và <code class="language-plaintext highlighter-rouge">MASTER_PORT</code>. Các library như PyTorch Lightning tự nhận ra những biến này. Cả hai cách đều ổn; chỉ đừng trộn chúng với nhau (<code class="language-plaintext highlighter-rouge">srun</code> với 8 task mỗi node, mà task nào cũng chạy <code class="language-plaintext highlighter-rouge">torchrun --nproc_per_node=8</code>, sẽ khởi chạy 64 tiến trình trên mỗi node).</p> <p>Khi một job nhiều node bị treo lúc khởi động, nguyên nhân gần như luôn là mạng giữa các node chứ không phải mô hình của bạn: hãy đặt <code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code> rồi đọc xem NCCL đã chọn card mạng nào (xem <a class="wikilink" href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe và các kết nối giữa GPU</a>), và kiểm tra xem các node khác có phân giải được tên của node đầu tiên không.</p> <h2 id="time-limits-checkpoint-and-requeue"><span class="nb-sec-num">4.5.8</span> Giới hạn thời gian: checkpoint và requeue</h2> <p>Partition cho phép 24 giờ; lần chạy của bạn cần 70 giờ. Cách giải không bao giờ là xin ngoại lệ, mà là làm cho việc huấn luyện <strong>tiếp tục được</strong> (resumable) và để nó chạy thành một chuỗi job:</p> <ol> <li>Lưu một checkpoint (mô hình, optimizer, LR scheduler, bộ đếm bước, trạng thái RNG, vị trí của data loader) sau mỗi N phút. Ghi nó vào một file tạm rồi đổi tên đè lên file cũ, để một job bị giết giữa chừng lúc đang ghi không bao giờ để lại một checkpoint “mới nhất” bị hỏng: trên cùng một hệ thống file, đổi tên là thao tác nguyên tử (atomic).</li> <li>Khi khởi động, nếu đã có checkpoint thì nạp nó và chạy tiếp từ bước đã lưu. Như vậy chạy lại đúng lệnh đó luôn cho kết quả đúng, dù đó là lần khởi động đầu tiên hay lần thứ năm.</li> </ol> <p>Bạn mất bao nhiêu? Nếu job chết vào một thời điểm ngẫu nhiên, trung bình mất nửa khoảng cách giữa hai checkpoint; tối đa là một khoảng. Với checkpoint mỗi 30 phút, bạn mất tối đa 30 phút của một job 24 giờ, khoảng 2%.</p> <p>Bạn có thể tránh được cả phần mất mát đó: Slurm có thể báo trước cho job khi sắp hết giờ. <code class="language-plaintext highlighter-rouge">--signal=B:USR1@300</code> gửi tín hiệu SIGUSR1 tới batch script 300 giây trước khi hết thời gian. Script bắt tín hiệu, bảo Python lưu checkpoint, rồi đưa job trở lại hàng đợi bằng <code class="language-plaintext highlighter-rouge">scontrol requeue</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-long</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --gres=gpu:4</span>
+<span class="c">#SBATCH --cpus-per-task=32</span>
+<span class="c">#SBATCH --mem=128G</span>
+<span class="c">#SBATCH --time=24:00:00</span>
+<span class="c">#SBATCH --signal=B:USR1@300            # gửi SIGUSR1 tới batch shell 5 phút trước giới hạn</span>
+<span class="c">#SBATCH --requeue                      # cho phép đưa job này trở lại hàng đợi</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out</span>
+<span class="c">#SBATCH --open-mode=append             # tiếp tục ghi nối vào cùng file log sau khi requeue</span>
+
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+python <span class="nt">-u</span> train.py <span class="nt">--resume</span> auto &amp;     <span class="c"># chạy nền để shell có thể phản ứng với tín hiệu</span>
+<span class="nv">PID</span><span class="o">=</span><span class="nv">$!</span>
+
+on_usr1<span class="o">()</span> <span class="o">{</span>
+    <span class="nb">echo</span> <span class="s2">"time limit close: checkpoint and requeue"</span>
+    <span class="nb">kill</span> <span class="nt">-USR1</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>                  <span class="c"># train.py bắt SIGUSR1, lưu checkpoint, rồi thoát</span>
+    <span class="nb">wait</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>
+    scontrol requeue <span class="s2">"</span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span>   <span class="c"># cùng ID job đó quay lại hàng đợi</span>
+<span class="o">}</span>
+<span class="nb">trap </span>on_usr1 USR1
+
+<span class="nb">wait</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>                            <span class="c"># trả về sớm khi tín hiệu tới, rồi trap chạy</span>
+</code></pre></div></div> <p>Có hai chi tiết giúp cách này hoạt động. Thứ nhất, bash chỉ chạy trap giữa hai lệnh; nếu Python chạy ở tiền cảnh, trap sẽ phải chờ đến khi Python chạy xong, lúc đó đã quá muộn. Chạy Python ở chế độ nền và chặn ở <code class="language-plaintext highlighter-rouge">wait</code> cho phép tín hiệu ngắt lệnh wait ngay lập tức. Thứ hai, <code class="language-plaintext highlighter-rouge">train.py</code> phải tự xử lý SIGUSR1, ví dụ trong một callback <code class="language-plaintext highlighter-rouge">signal.signal(signal.SIGUSR1, handler)</code> đặt một cờ mà vòng lặp huấn luyện kiểm tra sau mỗi bước, rồi lưu checkpoint và thoát gọn gàng. Năm phút là khoảng dư để ghi một checkpoint lớn; hãy tăng lên với các mô hình lớn trên hệ thống file chậm.</p> <p>Nếu cluster của bạn không cho requeue, hãy nối chuỗi các job: <code class="language-plaintext highlighter-rouge">sbatch --dependency=afterany:&lt;previous job ID&gt; train.sbatch</code> gửi phần tiếp theo để nó bắt đầu khi phần trước kết thúc, và <code class="language-plaintext highlighter-rouge">--resume auto</code> sẽ nhặt checkpoint mới nhất.</p> <h2 id="being-a-good-citizen-on-a-shared-cluster"><span class="nb-sec-num">4.5.9</span> Làm người dùng tử tế trên cluster dùng chung</h2> <p>Phần lớn phép lịch sự trên cluster đều xuất phát từ một thực tế: mỗi tài nguyên bạn đang giữ là thứ mà người khác đang phải chờ:</p> <ul> <li> <strong>Không chạy gì nặng trên login node.</strong> Không huấn luyện, không chạy những lần <code class="language-plaintext highlighter-rouge">pip install</code> phải build lâu, không tiền xử lý cả một tập dữ liệu. Hãy dùng một job tương tác.</li> <li> <strong>Xin đúng những gì bạn dùng.</strong> Kiểm tra bằng <code class="language-plaintext highlighter-rouge">seff</code> hoặc <code class="language-plaintext highlighter-rouge">sacct</code> sau lần chạy đầu tiên, rồi thu nhỏ bộ nhớ, số nhân và thời gian về con số thực cộng một khoảng dư. Xin thừa không làm job của bạn nhanh hơn; nó chỉ khiến mọi người chờ lâu hơn, kể cả chính bạn.</li> <li> <strong>Thử nhỏ trước khi gửi lớn.</strong> Chạy một job ngắn trên partition <code class="language-plaintext highlighter-rouge">debug</code> với <code class="language-plaintext highlighter-rouge">--time=0:15:00</code> trước khi gửi một array 50 task, để một lỗi gõ nhầm lộ ra sau hai phút, thay vì lộ ra năm mươi lần sau nhiều giờ xếp hàng.</li> <li> <strong>Giới hạn số task chạy đồng thời của array</strong> bằng <code class="language-plaintext highlighter-rouge">%N</code>, và đừng gửi hàng nghìn job tí hon; hãy gom nhiều lần chạy ngắn vào một job.</li> <li> <strong>Để ý các hệ thống file.</strong> Thư mục home thường nhỏ và có sao lưu; hệ thống file scratch hay project thì lớn và không được sao lưu; các node thường có ổ đĩa cục bộ nhanh (đôi khi được cấp cho job dưới dạng <code class="language-plaintext highlighter-rouge">$TMPDIR</code> hoặc nằm trong <code class="language-plaintext highlighter-rouge">/scratch</code>). Với tập dữ liệu gồm nhiều file nhỏ, hãy chép nó vào ổ cục bộ khi job bắt đầu, thay vì đọc hàng triệu file qua hệ thống file mạng, việc làm chậm hệ thống đó với tất cả mọi người. Xóa những gì bạn không cần; tên gọi và chính sách mỗi nơi một khác, nên hãy đọc tài liệu của cluster bạn dùng.</li> <li> <strong>Trả lại phiên tương tác</strong> ngay khi bạn ngừng làm việc, và hủy những job bạn biết là đã hỏng.</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">4.5.10</span> Tóm tắt nhanh</h2> <p>Các lệnh dưới đây bao quát công việc hằng ngày với Slurm; thay 4815162 bằng ID job của bạn.</p> <table> <thead> <tr> <th>lệnh</th> <th>tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">sinfo</code></td> <td>các partition, giới hạn và trạng thái node</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">squeue -u $USER</code></td> <td>các job đang chờ và đang chạy của bạn, kèm lý do</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">squeue -u $USER --start</code></td> <td>thời điểm bắt đầu ước tính của các job đang chờ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch train.sbatch</code></td> <td>gửi một batch script</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch --partition=debug --time=0:15:00 train.sbatch</code></td> <td>chạy thử nhanh cùng script đó</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scancel 4815162</code></td> <td>hủy một job (hoặc cả một array)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scancel -u $USER --state=PENDING</code></td> <td>hủy mọi job đang chờ của bạn</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol show job 4815162</code></td> <td>toàn bộ chi tiết của một job</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sacct -j 4815162 --format=JobID,State,Elapsed,MaxRSS</code></td> <td>một job đã xong kết thúc thế nào và bộ nhớ đỉnh của nó</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">seff 4815162</code></td> <td>hiệu suất dùng CPU và bộ nhớ của một job đã xong</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">srun --gres=gpu:1 --time=1:00:00 --pty bash</code></td> <td>shell tương tác trên một node GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">#SBATCH --array=0-9%4</code></td> <td>10 task trong array, mỗi lúc 4 task; chỉ số nằm trong SLURM_ARRAY_TASK_ID</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch --dependency=afterok:4815162 eval.sbatch</code></td> <td>bắt đầu sau khi một job khác thành công</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol show hostnames "$SLURM_JOB_NODELIST"</code></td> <td>khai triển danh sách node của một job</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">#SBATCH --signal=B:USR1@300</code></td> <td>báo cho script 5 phút trước khi hết giờ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol requeue 4815162</code></td> <td>đưa một job trở lại hàng đợi</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://slurm.schedmd.com/" rel="external nofollow noopener" target="_blank">Slurm documentation</a>: “Quick Start User Guide” cho các khái niệm, và các trang man của <code class="language-plaintext highlighter-rouge">sbatch</code>, <code class="language-plaintext highlighter-rouge">srun</code>, <code class="language-plaintext highlighter-rouge">squeue</code> và <code class="language-plaintext highlighter-rouge">sacct</code>, liệt kê mọi tùy chọn và định dạng output dùng trong bài (trên cluster cũng có <code class="language-plaintext highlighter-rouge">man sbatch</code>).</li> <li> <a href="https://slurm.schedmd.com/job_array.html" rel="external nofollow noopener" target="_blank">Slurm job arrays</a>: cú pháp array, giới hạn số task đồng thời, mẫu tên file và cách hủy từng task riêng.</li> <li> <a href="https://pytorch.org/docs/stable/elastic/run.html" rel="external nofollow noopener" target="_blank">PyTorch: torchrun (Elastic Launch)</a>: các tùy chọn rendezvous và các biến môi trường mà mỗi worker nhận được.</li> <li>Hướng dẫn sử dụng của chính cluster bạn dùng: tên partition, account, loại GPU, đường dẫn scratch và chính sách mỗi nơi một khác, và đó là nguồn chính thức duy nhất cho những thông tin này.</li> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education</a>: bài giảng về viết shell script trình bày phần bash bạn cần cho batch script.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe và các kết nối giữa GPU</a></li> <li><a href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Tinh chỉnh siêu tham số</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/gpu-server/cuda-environments/"><span>← bài trước</span>CUDA, driver và môi trường Python</a> <a class="nb-next" href="/vi/notebooks/research/tools/vim/"><span>bài sau →</span>Vim</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Decision Trees and Ensembles · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Decision Trees and Ensembles · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/decision-trees/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Decision Trees and Ensembles · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Decision Trees and Ensembles · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Decision Trees and Ensembles · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/supervised/decision-trees/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Decision Trees and Ensembles · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/supervised/decision-trees/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Decision Trees and Ensembles</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/decision-trees/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/decision-trees/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.1</span><a href="#twenty-questions-about-the-input">Twenty questions about the input</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2</span><a href="#choosing-a-split-impurity">Choosing a split: impurity</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.1</span><a href="#information-gain-on-eight-examples">Information gain on eight examples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.2</span><a href="#why-not-just-count-mistakes">Why not just count mistakes?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.3</span><a href="#regression-trees">Regression trees</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3</span><a href="#deep-trees-overfit">Deep trees overfit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4</span><a href="#bagging-and-random-forests-averaging-away-variance">Bagging and random forests: averaging away variance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.1</span><a href="#why-correlation-limits-the-gain">Why correlation limits the gain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.2</span><a href="#out-of-bag-error">Out-of-bag error</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5</span><a href="#boosting-trees-added-up-one-correction-at-a-time">Boosting: trees added up, one correction at a time</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.1</span><a href="#a-boosting-step-by-hand">A boosting step by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.2</span><a href="#gradient-descent-in-function-space">Gradient descent in function space</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.6</span><a href="#reading-a-forest">Reading a forest</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Trees split the input space with simple yes/no questions, handle mixed feature types without scaling, and are easy to read. Averaged (random forests) or added up (gradient boosting), they remain the strongest off-the-shelf models for tabular data.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="twenty-questions-about-the-input"><span class="nb-sec-num">2.6.1</span> Twenty questions about the input</h2> <p>A doctor triaging a patient asks a few yes/no questions: “Is the temperature above 38 °C? If so, is the patient older than 65?” Each answer narrows the possibilities until a decision is obvious. A <strong>decision tree</strong> learns such a sequence of questions from data.</p> <p>Each internal node tests one feature against a threshold, \(x_j &lt; s\); each branch leads to another node or to a <strong>leaf</strong>. To predict, start at the root, follow the answers down to a leaf, and output what the training examples in that leaf say: the majority class for classification, the mean target for regression (a class-probability estimate is the fraction of each class in the leaf).</p> <p>Geometrically, each test cuts the current region of feature space with an axis-aligned line (a hyperplane in more dimensions), so a tree partitions the space into rectangles \(R_1, \dots, R_M\) and predicts a constant in each:</p> \[f(x) = \sum_{m=1}^{M} c_m \,[x \in R_m],\] <p>where \([x \in R_m]\) is 1 if \(x\) falls in region \(R_m\) and 0 otherwise, and \(c_m\) is the leaf’s prediction.</p> <figure class="nb-fig"> <svg viewbox="0 0 580 270" width="580" role="img" aria-label="A depth-2 decision tree and the four axis-aligned rectangles it carves out of a two-dimensional feature space"> <line class="ax" x1="140" y1="52" x2="70" y2="118"></line> <text class="ts" x="81" y="85">yes</text> <line class="ax" x1="140" y1="52" x2="210" y2="118"></line> <text class="ts" x="181" y="85">no</text> <line class="ax" x1="70" y1="144" x2="35" y2="208"></line> <text class="ts" x="28" y="176">yes</text> <line class="ax" x1="70" y1="144" x2="105" y2="208"></line> <text class="ts" x="94" y="176">no</text> <line class="ax" x1="210" y1="144" x2="175" y2="208"></line> <text class="ts" x="168" y="176">yes</text> <line class="ax" x1="210" y1="144" x2="245" y2="208"></line> <text class="ts" x="234" y="176">no</text> <rect class="fb" x="98" y="26" width="84" height="26" rx="5"></rect><rect class="cm" x="98" y="26" width="84" height="26" rx="5"></rect><text class="t tc" x="140" y="44">x₁ &lt; 3 ?</text> <rect class="fb" x="28" y="118" width="84" height="26" rx="5"></rect><rect class="cm" x="28" y="118" width="84" height="26" rx="5"></rect><text class="t tc" x="70" y="136">x₂ &lt; 2 ?</text> <rect class="fb" x="168" y="118" width="84" height="26" rx="5"></rect><rect class="cm" x="168" y="118" width="84" height="26" rx="5"></rect><text class="t tc" x="210" y="136">x₂ &lt; 4 ?</text> <rect class="f2" x="9" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="35" y="224">R1</text> <rect class="f1" x="79" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="105" y="224">R2</text> <rect class="f1" x="149" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="175" y="224">R3</text> <rect class="f2" x="219" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="245" y="224">R4</text> <rect class="f2" x="330" y="165" width="114" height="70" fill-opacity="0.15"></rect> <text class="tb tc" x="387" y="205">R1</text> <rect class="f1" x="330" y="25" width="114" height="140" fill-opacity="0.15"></rect> <text class="tb tc" x="387" y="100">R2</text> <rect class="f1" x="444" y="95" width="114" height="140" fill-opacity="0.15"></rect> <text class="tb tc" x="501" y="170">R3</text> <rect class="f2" x="444" y="25" width="114" height="70" fill-opacity="0.15"></rect> <text class="tb tc" x="501" y="65">R4</text> <circle class="f2" cx="357" cy="214" r="4"></circle> <circle class="f2" cx="391" cy="190" r="4"></circle> <circle class="f2" cx="421" cy="218" r="4"></circle> <circle class="f2" cx="482" cy="67" r="4"></circle> <circle class="f2" cx="531" cy="46" r="4"></circle> <circle class="f2" cx="509" cy="81" r="4"></circle> <circle class="f2" cx="364" cy="182" r="4"></circle> <circle class="f1" cx="360" cy="126" r="4"></circle> <circle class="f1" cx="402" cy="74" r="4"></circle> <circle class="f1" cx="425" cy="137" r="4"></circle> <circle class="f1" cx="376" cy="53" r="4"></circle> <circle class="f1" cx="474" cy="193" r="4"></circle> <circle class="f1" cx="524" cy="144" r="4"></circle> <circle class="f1" cx="497" cy="120" r="4"></circle> <circle class="f1" cx="539" cy="210" r="4"></circle> <circle class="f1" cx="414" cy="98" r="4"></circle> <line class="c3 thick" x1="444" y1="235" x2="444" y2="25"></line> <line class="c3" x1="330" y1="165" x2="444" y2="165"></line> <line class="c3" x1="444" y1="95" x2="558" y2="95"></line> <line class="ax" x1="330" y1="235" x2="558" y2="235"></line><line class="ax" x1="330" y1="235" x2="330" y2="25"></line> <text class="ts tc" x="330" y="249">0</text> <text class="ts" x="318" y="169">2</text> <text class="ts tc" x="444" y="249">3</text> <text class="ts" x="318" y="99">4</text> <text class="ts tc" x="558" y="249">6</text> <text class="ts" x="318" y="29">6</text> <text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="19">x₂</text> </svg> <figcaption>Figure 1. A depth-2 tree (left) and the partition it carves (right). The root's test x₁ &lt; 3 is the thick vertical line; each child then splits its own half at a different height of x₂. Four leaves, four rectangles, one constant prediction (orange or blue) in each. Every boundary is parallel to an axis.</figcaption> </figure> <p>Because a split only asks “is \(x_j\) below \(s\)?”, trees need no feature scaling: any monotone transformation of a feature (log, standardization, ranks) gives the same tree. They mix numerical and categorical features naturally, and a small tree can be read and checked by a person. The price of axis-aligned cuts: a diagonal boundary such as \(x_1 = x_2\) must be approximated by a staircase of many small rectangles.</p> <h2 id="choosing-a-split-impurity"><span class="nb-sec-num">2.6.2</span> Choosing a split: impurity</h2> <p>Finding the best tree of a given size is computationally intractable (the problem is NP-hard), so trees are grown <strong>greedily</strong>: at each node, try every feature \(j\) and every threshold \(s\), and keep the split that makes the two children as <strong>pure</strong> as possible. For a numerical feature only the midpoints between consecutive sorted values matter, so after sorting, all \(n - 1\) candidate thresholds can be scored in one pass.</p> <p>Purity is measured by an <strong>impurity</strong> function of the class proportions \(p_1, \dots, p_K\) in a node:</p> <ul> <li> <strong>Gini impurity</strong>: \(G = \sum_k p_k (1 - p_k) = 1 - \sum_k p_k^2\), the probability that two examples drawn at random from the node have different classes.</li> <li> <strong><a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a></strong>: \(H = -\sum_k p_k \log_2 p_k\), in bits.</li> </ul> <p>Both are 0 for a pure node and largest when the classes are evenly mixed (for two classes: \(G = 0.5\), \(H = 1\) bit). A split sends \(n_L\) of the node’s \(n\) examples left and \(n_R\) right, and the quality of the split is the <strong>impurity decrease</strong></p> \[\Delta = I(\text{parent}) - \frac{n_L}{n}\, I(\text{left}) - \frac{n_R}{n}\, I(\text{right}),\] <p>with \(I\) either \(G\) or \(H\). The children are weighted by their size, so a split cannot win by isolating one example. With entropy, \(\Delta\) is the <strong>information gain</strong>: the <a class="wikilink" href="/notebooks/math/information-theory/mutual-information/">mutual information</a> between the split and the label, the number of bits the answer tells you about the class.</p> <h3 id="information-gain-on-eight-examples"><span class="nb-sec-num">2.6.2.1</span> Information gain on eight examples</h3> <p>A node holds 8 examples, 4 positive and 4 negative, so \(G = 0.5\) and \(H = 1\) bit. Two candidate splits:</p> <ul> <li> <strong>Split A</strong> sends (3+, 1−) left and (1+, 3−) right.</li> <li> <strong>Split B</strong> sends (4+, 2−) left and (0+, 2−) right.</li> </ul> <p>Split A. Each child has proportions \((0.75, 0.25)\):</p> \[G = 1 - 0.75^2 - 0.25^2 = 0.375, \qquad H = -0.75 \log_2 0.75 - 0.25 \log_2 0.25 = 0.811 .\] <p>Both children have weight \(4/8\), so \(\Delta_G = 0.5 - 0.375 = 0.125\) and the information gain is \(1 - 0.811 = 0.189\) bits.</p> <p>Split B. The left child has proportions \((2/3, 1/3)\): \(G = 1 - 4/9 - 1/9 = 0.444\) and \(H = 0.918\) bits. The right child is pure: \(G = H = 0\). With weights \(6/8\) and \(2/8\):</p> \[\Delta_G = 0.5 - \tfrac{6}{8} \times 0.444 = 0.167, \qquad \text{gain} = 1 - \tfrac{6}{8} \times 0.918 = 0.311 \text{ bits}.\] <p>Split B wins under both criteria. In practice Gini and entropy almost always pick the same split; Gini is the default in many libraries because it needs no logarithm.</p> <h3 id="why-not-just-count-mistakes"><span class="nb-sec-num">2.6.2.2</span> Why not just count mistakes?</h3> <p>The obvious impurity is the <strong>misclassification rate</strong> \(1 - \max_k p_k\). On the example above it fails: Split A misclassifies \(1 + 1 = 2\) of 8 examples and Split B \(2 + 0 = 2\) of 8, the same 0.25, and the parent misclassifies 4 of 8, so both splits show the same decrease. Yet Split B is clearly more useful: it produces a pure leaf and leaves one node to refine further.</p> <p>The reason is curvature. The weighted child impurity is an average of \(I\) at the two children’s class proportions, whose weighted mean is the parent’s proportion. If \(I\) is linear between those points, as the misclassification rate is on each side of 0.5, the average equals the parent’s impurity and many splits look alike, or useless. Gini and entropy are <em>strictly concave</em>, so by Jensen’s inequality any split that changes the proportions at all lowers the weighted impurity, and splits that push proportions toward 0 or 1 are rewarded most.</p> <h3 id="regression-trees"><span class="nb-sec-num">2.6.2.3</span> Regression trees</h3> <p>For a real-valued target, the leaf predicts the mean \(\bar y\) of its examples, and the impurity is the squared error around it, \(\sum_{i \in \text{node}} (y_i - \bar y)^2\). The best split is the one that most reduces the total squared error of the two children: a <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">squared loss</a> minimized one split at a time.</p> <h2 id="deep-trees-overfit"><span class="nb-sec-num">2.6.3</span> Deep trees overfit</h2> <p>Keep splitting and every leaf eventually contains a single example (or identical ones): zero training error. Such a tree has memorized the noise. It is also unstable: change a few training points and the root split can change, and with it everything below. In the language of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>, deep trees have low bias and very high variance.</p> <p>Three standard controls, each a hyperparameter chosen on validation data (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>):</p> <ul> <li> <strong>Maximum depth</strong>: a tree of depth \(D\) has at most \(2^D\) leaves.</li> <li> <strong>Minimum leaf size</strong>: refuse splits that leave fewer than, say, 5 examples in a child.</li> <li> <strong>Cost-complexity pruning</strong>: grow a large tree \(T_0\), then choose the subtree \(T\) that minimizes</li> </ul> \[C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,\] <p>where \(\lvert T \rvert\) is the number of leaves and \(n_m\) the number of examples in leaf \(m\). This is <a class="wikilink" href="/notebooks/ml/foundations/regularization/">Regularization</a> again: a training loss plus a penalty on size, with \(\alpha\) trading the two. As \(\alpha\) grows, the best subtree shrinks through a nested sequence of prunings, and cross-validation picks \(\alpha\).</p> <p>Growing deep and then pruning works better than stopping early, because a split that looks useless on its own can enable a very useful split below it (an XOR pattern is the classic case: neither feature alone separates the classes, both together do).</p> <h2 id="bagging-and-random-forests-averaging-away-variance"><span class="nb-sec-num">2.6.4</span> Bagging and random forests: averaging away variance</h2> <p>Since a single deep tree has low bias and high variance, average many of them. If we had \(B\) independent training sets, averaging \(B\) trees would keep the bias and divide the variance by \(B\). We have only one training set, so <strong>bagging</strong> (bootstrap aggregating) fakes the others: draw \(B\) <strong>bootstrap samples</strong>, each \(n\) examples drawn with replacement from the \(n\) training examples; grow a deep, unpruned tree on each; predict by averaging (regression) or voting (classification).</p> <h3 id="why-correlation-limits-the-gain"><span class="nb-sec-num">2.6.4.1</span> Why correlation limits the gain</h3> <p>The bootstrapped trees are not independent: they are trained on overlapping data and tend to choose the same strong features at the top. Suppose each tree’s prediction at a point has variance \(\sigma^2\) and each pair of trees has correlation \(\rho\). The variance of the average \(\bar f = \frac{1}{B} \sum_b f_b\) is</p> \[\operatorname{Var}[\bar f] = \frac{1}{B^2} \Big( \sum_b \operatorname{Var}[f_b] + \sum_{b \ne b'} \operatorname{Cov}[f_b, f_{b'}] \Big)\] \[= \frac{1}{B^2} \big( B \sigma^2 + B(B - 1) \rho \sigma^2 \big)\] \[= \rho\, \sigma^2 + \frac{1 - \rho}{B}\, \sigma^2 .\] <p>The second term vanishes as \(B\) grows; the first does not. With \(\rho = 0.6\), even infinitely many trees only cut the variance to \(0.6\,\sigma^2\); with \(\rho = 0.3\), to \(0.3\,\sigma^2\). Adding trees never hurts (it does not cause overfitting) but quickly stops helping. To go further, lower \(\rho\).</p> <p><strong>Random forests</strong> lower it by injecting randomness into each split: at every node, only a random subset of \(m\) of the \(d\) features may be considered. Common defaults are \(m \approx \sqrt d\) for classification and \(m \approx d/3\) for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better.</p> <p>Figure 2 puts a single tree, a fully grown tree and a forest side by side on real data: telling three penguin species apart from two bill measurements.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Four panels on 342 Palmer penguins plotted by bill length (x) and bill depth (y), coloured by species: Adelie (orange), Chinstrap (pink), Gentoo (green). a: a depth-2 tree cuts the plane into four axis-aligned rectangles, three species regions, with training accuracy 0.94. b: a fully grown tree with 21 leaves carves thin vertical slivers and small notches around individual points, training accuracy 1.00. c: a random forest of 300 trees has a staircase-like boundary that follows the class borders more finely, training accuracy 1.00. d: accuracy against maximum tree depth from 1 to 12; training accuracy (blue) climbs to 1.00, held-out accuracy (red) levels off near 0.95 from depth 4 on, and a dashed line marks the forest's held-out accuracy of 0.96 above every single tree." loading="lazy"> <figcaption>Figure 2. Trees and a forest classifying 342 penguins by bill length and bill depth. (a) A depth-2 tree: four rectangles, already 94% right on the training data. (b) Grown until every leaf is pure, the tree reaches 100% training accuracy with 21 leaves, several of them thin slivers that exist only to capture one or two points. (c) A random forest of 300 bootstrapped trees (with two features, each split may consider only one, chosen at random): it also fits the training data perfectly, but its boundary is an average of many different staircases. (d) Accuracy against maximum depth, estimated by 5-fold cross-validation repeated 10 times. Training accuracy keeps rising to 1.00 while held-out accuracy stalls at about 0.95 (0.947 at depth 6, 0.946 fully grown); the forest reaches 0.958, better than any single tree. <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption> </figure> <h3 id="out-of-bag-error"><span class="nb-sec-num">2.6.4.2</span> Out-of-bag error</h3> <p>A bootstrap sample misses each given example with probability \((1 - 1/n)^n \approx e^{-1} \approx 0.368\). So every example is left out of about a third of the trees, and those trees can predict it as if it were validation data. Averaging these <strong>out-of-bag</strong> predictions over all examples gives an estimate of test error at no extra cost, without a separate validation set.</p> <h2 id="boosting-trees-added-up-one-correction-at-a-time"><span class="nb-sec-num">2.6.5</span> Boosting: trees added up, one correction at a time</h2> <p>Bagging grows big independent trees in parallel and averages them to cut variance. <strong>Boosting</strong> grows small trees <em>in sequence</em>, each one correcting the errors of the ensemble so far, to cut bias.</p> <p>Start from a constant, \(F_0(x) = \bar y\). At round \(m\), fit a small regression tree \(h_m\) (depth 1 to 6, say) to the current <strong>residuals</strong> \(r_i = y_i - F_{m-1}(x_i)\), then add a damped copy of it:</p> \[F_m(x) = F_{m-1}(x) + \nu\, h_m(x),\] <p>with a <strong>learning rate</strong> (shrinkage) \(\nu\) such as 0.1. Many small steps generalize better than a few big ones, at the cost of more rounds; the number of rounds is chosen by early stopping on validation data.</p> <h3 id="a-boosting-step-by-hand"><span class="nb-sec-num">2.6.5.1</span> A boosting step by hand</h3> <p>Four points \(x = 1, 2, 3, 4\) with targets \(y = (1, 2, 6, 7)\). Start with the mean, \(F_0 = 4\); the MSE is \((9 + 4 + 4 + 9)/4 = 6.5\).</p> <ol> <li>Residuals: \(r = (-3, -2, 2, 3)\).</li> <li>Fit a stump (a depth-1 tree) to the residuals. The best split is between \(x = 2\) and \(x = 3\), with leaf means \(-2.5\) and \(2.5\).</li> <li>Update with \(\nu = 0.5\): \(F_1 = 4 + 0.5 \times (-2.5, -2.5, 2.5, 2.5) = (2.75, 2.75, 5.25, 5.25)\).</li> <li>New residuals \((-1.75, -0.75, 0.75, 1.75)\), MSE \(= 1.81\). The next stump will split these again.</li> </ol> <h3 id="gradient-descent-in-function-space"><span class="nb-sec-num">2.6.5.2</span> Gradient descent in function space</h3> <p>Why residuals? For squared loss \(L = \frac12 (y_i - F(x_i))^2\), the residual is exactly the negative gradient of the loss with respect to the model’s prediction:</p> \[-\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i) = r_i .\] <p>So each round computes the negative gradient at every training point and moves the prediction a step of size \(\nu\) in that direction: this is <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a>, with the “parameters” being the \(n\) predicted values. The tree is needed because the step must be a function defined everywhere, not just at the training points: \(h_m\) is the best tree-shaped approximation of the negative gradient. <strong>Gradient boosting</strong> applies the recipe to any differentiable loss: for the logistic loss the “residuals” become \(y_i - \hat p_i\), label minus predicted probability, exactly the error signal of <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.</p> <p>Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, an L2 penalty on the leaf values, row and feature subsampling, and fast histogram-based split finding. On tabular data with heterogeneous features (business records, clinical variables, sensor summaries), gradient-boosted trees remain among the strongest and most reliable methods, often matching or beating <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a>, which win instead on images, audio and text, where the raw inputs are homogeneous and the structure is learned.</p> <h2 id="reading-a-forest"><span class="nb-sec-num">2.6.6</span> Reading a forest</h2> <p>A forest of 500 trees is no longer readable. Two common summaries: <strong>impurity-based importance</strong> adds up, for each feature, the impurity decrease of every split that used it; it is free but biased toward features with many distinct values, which offer more candidate thresholds. <strong>Permutation importance</strong> shuffles one feature’s column in the validation data and measures how much the score drops; it is slower and more honest, but it splits credit between correlated features, since the model can fall back on the copy.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 8 “Tree-Based Methods” (trees, bagging, random forests, boosting).</li> <li> <a href="https://hastie.su.domains/ElemStatLearn/" rel="external nofollow noopener" target="_blank">The Elements of Statistical Learning</a>, ch. 10 “Boosting and Additive Trees” and ch. 15 “Random Forests”.</li> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning" rel="external nofollow noopener" target="_blank">CS229 supervised learning cheatsheet</a>: the tree-based and ensemble methods section.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/support-vector-machines/"><span>← previous</span>Support Vector Machines</a> <a class="nb-next" href="/notebooks/ml/unsupervised/k-means/"><span>next →</span>k-Means Clustering</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/supervised/decision-trees/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/supervised/decision-trees/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/ml/supervised/decision-trees/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.2.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Decision Trees and Ensembles</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/supervised/decision-trees/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/supervised/decision-trees/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#supervised</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.1</span><a href="#twenty-questions-about-the-input">Twenty questions about the input</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2</span><a href="#choosing-a-split-impurity">Choosing a split: impurity</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.1</span><a href="#information-gain-on-eight-examples">Information gain on eight examples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.2</span><a href="#why-not-just-count-mistakes">Why not just count mistakes?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.2.3</span><a href="#regression-trees">Regression trees</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.3</span><a href="#deep-trees-overfit">Deep trees overfit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4</span><a href="#bagging-and-random-forests-averaging-away-variance">Bagging and random forests: averaging away variance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.1</span><a href="#why-correlation-limits-the-gain">Why correlation limits the gain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.4.2</span><a href="#out-of-bag-error">Out-of-bag error</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5</span><a href="#boosting-trees-added-up-one-correction-at-a-time">Boosting: trees added up, one correction at a time</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.1</span><a href="#a-boosting-step-by-hand">A boosting step by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.6.5.2</span><a href="#gradient-descent-in-function-space">Gradient descent in function space</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.6.6</span><a href="#reading-a-forest">Reading a forest</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Trees split the input space with simple yes/no questions, handle mixed feature types without scaling, and are easy to read. Averaged (random forests) or added up (gradient boosting), they remain the strongest off-the-shelf models for tabular data.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="twenty-questions-about-the-input"><span class="nb-sec-num">2.6.1</span> Twenty questions about the input</h2> <p>A doctor triaging a patient asks a few yes/no questions: “Is the temperature above 38 °C? If so, is the patient older than 65?” Each answer narrows the possibilities until a decision is obvious. A <strong>decision tree</strong> learns such a sequence of questions from data.</p> <p>Each internal node tests one feature against a threshold, \(x_j &lt; s\); each branch leads to another node or to a <strong>leaf</strong>. To predict, start at the root, follow the answers down to a leaf, and output what the training examples in that leaf say: the majority class for classification, the mean target for regression (a class-probability estimate is the fraction of each class in the leaf).</p> <p>Geometrically, each test cuts the current region of feature space with an axis-aligned line (a hyperplane in more dimensions), so a tree partitions the space into rectangles \(R_1, \dots, R_M\) and predicts a constant in each:</p> \[f(x) = \sum_{m=1}^{M} c_m \,[x \in R_m],\] <p>where \([x \in R_m]\) is 1 if \(x\) falls in region \(R_m\) and 0 otherwise, and \(c_m\) is the leaf’s prediction.</p> <figure class="nb-fig"> <svg viewbox="0 0 580 270" width="580" role="img" aria-label="A depth-2 decision tree and the four axis-aligned rectangles it carves out of a two-dimensional feature space"> <line class="ax" x1="140" y1="52" x2="70" y2="118"></line> <text class="ts" x="81" y="85">yes</text> <line class="ax" x1="140" y1="52" x2="210" y2="118"></line> <text class="ts" x="181" y="85">no</text> <line class="ax" x1="70" y1="144" x2="35" y2="208"></line> <text class="ts" x="28" y="176">yes</text> <line class="ax" x1="70" y1="144" x2="105" y2="208"></line> <text class="ts" x="94" y="176">no</text> <line class="ax" x1="210" y1="144" x2="175" y2="208"></line> <text class="ts" x="168" y="176">yes</text> <line class="ax" x1="210" y1="144" x2="245" y2="208"></line> <text class="ts" x="234" y="176">no</text> <rect class="fb" x="98" y="26" width="84" height="26" rx="5"></rect><rect class="cm" x="98" y="26" width="84" height="26" rx="5"></rect><text class="t tc" x="140" y="44">x₁ &lt; 3 ?</text> <rect class="fb" x="28" y="118" width="84" height="26" rx="5"></rect><rect class="cm" x="28" y="118" width="84" height="26" rx="5"></rect><text class="t tc" x="70" y="136">x₂ &lt; 2 ?</text> <rect class="fb" x="168" y="118" width="84" height="26" rx="5"></rect><rect class="cm" x="168" y="118" width="84" height="26" rx="5"></rect><text class="t tc" x="210" y="136">x₂ &lt; 4 ?</text> <rect class="f2" x="9" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="35" y="224">R1</text> <rect class="f1" x="79" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="105" y="224">R2</text> <rect class="f1" x="149" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="175" y="224">R3</text> <rect class="f2" x="219" y="207" width="52" height="24" rx="4" fill-opacity="0.8"></rect><text class="t tc" x="245" y="224">R4</text> <rect class="f2" x="330" y="165" width="114" height="70" fill-opacity="0.15"></rect> <text class="tb tc" x="387" y="205">R1</text> <rect class="f1" x="330" y="25" width="114" height="140" fill-opacity="0.15"></rect> <text class="tb tc" x="387" y="100">R2</text> <rect class="f1" x="444" y="95" width="114" height="140" fill-opacity="0.15"></rect> <text class="tb tc" x="501" y="170">R3</text> <rect class="f2" x="444" y="25" width="114" height="70" fill-opacity="0.15"></rect> <text class="tb tc" x="501" y="65">R4</text> <circle class="f2" cx="357" cy="214" r="4"></circle> <circle class="f2" cx="391" cy="190" r="4"></circle> <circle class="f2" cx="421" cy="218" r="4"></circle> <circle class="f2" cx="482" cy="67" r="4"></circle> <circle class="f2" cx="531" cy="46" r="4"></circle> <circle class="f2" cx="509" cy="81" r="4"></circle> <circle class="f2" cx="364" cy="182" r="4"></circle> <circle class="f1" cx="360" cy="126" r="4"></circle> <circle class="f1" cx="402" cy="74" r="4"></circle> <circle class="f1" cx="425" cy="137" r="4"></circle> <circle class="f1" cx="376" cy="53" r="4"></circle> <circle class="f1" cx="474" cy="193" r="4"></circle> <circle class="f1" cx="524" cy="144" r="4"></circle> <circle class="f1" cx="497" cy="120" r="4"></circle> <circle class="f1" cx="539" cy="210" r="4"></circle> <circle class="f1" cx="414" cy="98" r="4"></circle> <line class="c3 thick" x1="444" y1="235" x2="444" y2="25"></line> <line class="c3" x1="330" y1="165" x2="444" y2="165"></line> <line class="c3" x1="444" y1="95" x2="558" y2="95"></line> <line class="ax" x1="330" y1="235" x2="558" y2="235"></line><line class="ax" x1="330" y1="235" x2="330" y2="25"></line> <text class="ts tc" x="330" y="249">0</text> <text class="ts" x="318" y="169">2</text> <text class="ts tc" x="444" y="249">3</text> <text class="ts" x="318" y="99">4</text> <text class="ts tc" x="558" y="249">6</text> <text class="ts" x="318" y="29">6</text> <text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="19">x₂</text> </svg> <figcaption>Figure 1. A depth-2 tree (left) and the partition it carves (right). The root's test x₁ &lt; 3 is the thick vertical line; each child then splits its own half at a different height of x₂. Four leaves, four rectangles, one constant prediction (orange or blue) in each. Every boundary is parallel to an axis.</figcaption> </figure> <p>Because a split only asks “is \(x_j\) below \(s\)?”, trees need no feature scaling: any monotone transformation of a feature (log, standardization, ranks) gives the same tree. They mix numerical and categorical features naturally, and a small tree can be read and checked by a person. The price of axis-aligned cuts: a diagonal boundary such as \(x_1 = x_2\) must be approximated by a staircase of many small rectangles.</p> <h2 id="choosing-a-split-impurity"><span class="nb-sec-num">2.6.2</span> Choosing a split: impurity</h2> <p>Finding the best tree of a given size is computationally intractable (the problem is NP-hard), so trees are grown <strong>greedily</strong>: at each node, try every feature \(j\) and every threshold \(s\), and keep the split that makes the two children as <strong>pure</strong> as possible. For a numerical feature only the midpoints between consecutive sorted values matter, so after sorting, all \(n - 1\) candidate thresholds can be scored in one pass.</p> <p>Purity is measured by an <strong>impurity</strong> function of the class proportions \(p_1, \dots, p_K\) in a node:</p> <ul> <li> <strong>Gini impurity</strong>: \(G = \sum_k p_k (1 - p_k) = 1 - \sum_k p_k^2\), the probability that two examples drawn at random from the node have different classes.</li> <li> <strong><a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a></strong>: \(H = -\sum_k p_k \log_2 p_k\), in bits.</li> </ul> <p>Both are 0 for a pure node and largest when the classes are evenly mixed (for two classes: \(G = 0.5\), \(H = 1\) bit). A split sends \(n_L\) of the node’s \(n\) examples left and \(n_R\) right, and the quality of the split is the <strong>impurity decrease</strong></p> \[\Delta = I(\text{parent}) - \frac{n_L}{n}\, I(\text{left}) - \frac{n_R}{n}\, I(\text{right}),\] <p>with \(I\) either \(G\) or \(H\). The children are weighted by their size, so a split cannot win by isolating one example. With entropy, \(\Delta\) is the <strong>information gain</strong>: the <a class="wikilink" href="/notebooks/math/information-theory/mutual-information/">mutual information</a> between the split and the label, the number of bits the answer tells you about the class.</p> <h3 id="information-gain-on-eight-examples"><span class="nb-sec-num">2.6.2.1</span> Information gain on eight examples</h3> <p>A node holds 8 examples, 4 positive and 4 negative, so \(G = 0.5\) and \(H = 1\) bit. Two candidate splits:</p> <ul> <li> <strong>Split A</strong> sends (3+, 1−) left and (1+, 3−) right.</li> <li> <strong>Split B</strong> sends (4+, 2−) left and (0+, 2−) right.</li> </ul> <p>Split A. Each child has proportions \((0.75, 0.25)\):</p> \[G = 1 - 0.75^2 - 0.25^2 = 0.375, \qquad H = -0.75 \log_2 0.75 - 0.25 \log_2 0.25 = 0.811 .\] <p>Both children have weight \(4/8\), so \(\Delta_G = 0.5 - 0.375 = 0.125\) and the information gain is \(1 - 0.811 = 0.189\) bits.</p> <p>Split B. The left child has proportions \((2/3, 1/3)\): \(G = 1 - 4/9 - 1/9 = 0.444\) and \(H = 0.918\) bits. The right child is pure: \(G = H = 0\). With weights \(6/8\) and \(2/8\):</p> \[\Delta_G = 0.5 - \tfrac{6}{8} \times 0.444 = 0.167, \qquad \text{gain} = 1 - \tfrac{6}{8} \times 0.918 = 0.311 \text{ bits}.\] <p>Split B wins under both criteria. In practice Gini and entropy almost always pick the same split; Gini is the default in many libraries because it needs no logarithm.</p> <h3 id="why-not-just-count-mistakes"><span class="nb-sec-num">2.6.2.2</span> Why not just count mistakes?</h3> <p>The obvious impurity is the <strong>misclassification rate</strong> \(1 - \max_k p_k\). On the example above it fails: Split A misclassifies \(1 + 1 = 2\) of 8 examples and Split B \(2 + 0 = 2\) of 8, the same 0.25, and the parent misclassifies 4 of 8, so both splits show the same decrease. Yet Split B is clearly more useful: it produces a pure leaf and leaves one node to refine further.</p> <p>The reason is curvature. The weighted child impurity is an average of \(I\) at the two children’s class proportions, whose weighted mean is the parent’s proportion. If \(I\) is linear between those points, as the misclassification rate is on each side of 0.5, the average equals the parent’s impurity and many splits look alike, or useless. Gini and entropy are <em>strictly concave</em>, so by Jensen’s inequality any split that changes the proportions at all lowers the weighted impurity, and splits that push proportions toward 0 or 1 are rewarded most.</p> <h3 id="regression-trees"><span class="nb-sec-num">2.6.2.3</span> Regression trees</h3> <p>For a real-valued target, the leaf predicts the mean \(\bar y\) of its examples, and the impurity is the squared error around it, \(\sum_{i \in \text{node}} (y_i - \bar y)^2\). The best split is the one that most reduces the total squared error of the two children: a <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">squared loss</a> minimized one split at a time.</p> <h2 id="deep-trees-overfit"><span class="nb-sec-num">2.6.3</span> Deep trees overfit</h2> <p>Keep splitting and every leaf eventually contains a single example (or identical ones): zero training error. Such a tree has memorized the noise. It is also unstable: change a few training points and the root split can change, and with it everything below. In the language of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>, deep trees have low bias and very high variance.</p> <p>Three standard controls, each a hyperparameter chosen on validation data (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>):</p> <ul> <li> <strong>Maximum depth</strong>: a tree of depth \(D\) has at most \(2^D\) leaves.</li> <li> <strong>Minimum leaf size</strong>: refuse splits that leave fewer than, say, 5 examples in a child.</li> <li> <strong>Cost-complexity pruning</strong>: grow a large tree \(T_0\), then choose the subtree \(T\) that minimizes</li> </ul> \[C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,\] <p>where \(\lvert T \rvert\) is the number of leaves and \(n_m\) the number of examples in leaf \(m\). This is <a class="wikilink" href="/notebooks/ml/foundations/regularization/">Regularization</a> again: a training loss plus a penalty on size, with \(\alpha\) trading the two. As \(\alpha\) grows, the best subtree shrinks through a nested sequence of prunings, and cross-validation picks \(\alpha\).</p> <p>Growing deep and then pruning works better than stopping early, because a split that looks useless on its own can enable a very useful split below it (an XOR pattern is the classic case: neither feature alone separates the classes, both together do).</p> <h2 id="bagging-and-random-forests-averaging-away-variance"><span class="nb-sec-num">2.6.4</span> Bagging and random forests: averaging away variance</h2> <p>Since a single deep tree has low bias and high variance, average many of them. If we had \(B\) independent training sets, averaging \(B\) trees would keep the bias and divide the variance by \(B\). We have only one training set, so <strong>bagging</strong> (bootstrap aggregating) fakes the others: draw \(B\) <strong>bootstrap samples</strong>, each \(n\) examples drawn with replacement from the \(n\) training examples; grow a deep, unpruned tree on each; predict by averaging (regression) or voting (classification).</p> <h3 id="why-correlation-limits-the-gain"><span class="nb-sec-num">2.6.4.1</span> Why correlation limits the gain</h3> <p>The bootstrapped trees are not independent: they are trained on overlapping data and tend to choose the same strong features at the top. Suppose each tree’s prediction at a point has variance \(\sigma^2\) and each pair of trees has correlation \(\rho\). The variance of the average \(\bar f = \frac{1}{B} \sum_b f_b\) is</p> \[\operatorname{Var}[\bar f] = \frac{1}{B^2} \Big( \sum_b \operatorname{Var}[f_b] + \sum_{b \ne b'} \operatorname{Cov}[f_b, f_{b'}] \Big)\] \[= \frac{1}{B^2} \big( B \sigma^2 + B(B - 1) \rho \sigma^2 \big)\] \[= \rho\, \sigma^2 + \frac{1 - \rho}{B}\, \sigma^2 .\] <p>The second term vanishes as \(B\) grows; the first does not. With \(\rho = 0.6\), even infinitely many trees only cut the variance to \(0.6\,\sigma^2\); with \(\rho = 0.3\), to \(0.3\,\sigma^2\). Adding trees never hurts (it does not cause overfitting) but quickly stops helping. To go further, lower \(\rho\).</p> <p><strong>Random forests</strong> lower it by injecting randomness into each split: at every node, only a random subset of \(m\) of the \(d\) features may be considered. Common defaults are \(m \approx \sqrt d\) for classification and \(m \approx d/3\) for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better.</p> <p>Figure 2 puts a single tree, a fully grown tree and a forest side by side on real data: telling three penguin species apart from two bill measurements.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Four panels on 342 Palmer penguins plotted by bill length (x) and bill depth (y), coloured by species: Adelie (orange), Chinstrap (pink), Gentoo (green). a: a depth-2 tree cuts the plane into four axis-aligned rectangles, three species regions, with training accuracy 0.94. b: a fully grown tree with 21 leaves carves thin vertical slivers and small notches around individual points, training accuracy 1.00. c: a random forest of 300 trees has a staircase-like boundary that follows the class borders more finely, training accuracy 1.00. d: accuracy against maximum tree depth from 1 to 12; training accuracy (blue) climbs to 1.00, held-out accuracy (red) levels off near 0.95 from depth 4 on, and a dashed line marks the forest's held-out accuracy of 0.96 above every single tree." loading="lazy"> <figcaption>Figure 2. Trees and a forest classifying 342 penguins by bill length and bill depth. (a) A depth-2 tree: four rectangles, already 94% right on the training data. (b) Grown until every leaf is pure, the tree reaches 100% training accuracy with 21 leaves, several of them thin slivers that exist only to capture one or two points. (c) A random forest of 300 bootstrapped trees (with two features, each split may consider only one, chosen at random): it also fits the training data perfectly, but its boundary is an average of many different staircases. (d) Accuracy against maximum depth, estimated by 5-fold cross-validation repeated 10 times. Training accuracy keeps rising to 1.00 while held-out accuracy stalls at about 0.95 (0.947 at depth 6, 0.946 fully grown); the forest reaches 0.958, better than any single tree. <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption> </figure> <h3 id="out-of-bag-error"><span class="nb-sec-num">2.6.4.2</span> Out-of-bag error</h3> <p>A bootstrap sample misses each given example with probability \((1 - 1/n)^n \approx e^{-1} \approx 0.368\). So every example is left out of about a third of the trees, and those trees can predict it as if it were validation data. Averaging these <strong>out-of-bag</strong> predictions over all examples gives an estimate of test error at no extra cost, without a separate validation set.</p> <h2 id="boosting-trees-added-up-one-correction-at-a-time"><span class="nb-sec-num">2.6.5</span> Boosting: trees added up, one correction at a time</h2> <p>Bagging grows big independent trees in parallel and averages them to cut variance. <strong>Boosting</strong> grows small trees <em>in sequence</em>, each one correcting the errors of the ensemble so far, to cut bias.</p> <p>Start from a constant, \(F_0(x) = \bar y\). At round \(m\), fit a small regression tree \(h_m\) (depth 1 to 6, say) to the current <strong>residuals</strong> \(r_i = y_i - F_{m-1}(x_i)\), then add a damped copy of it:</p> \[F_m(x) = F_{m-1}(x) + \nu\, h_m(x),\] <p>with a <strong>learning rate</strong> (shrinkage) \(\nu\) such as 0.1. Many small steps generalize better than a few big ones, at the cost of more rounds; the number of rounds is chosen by early stopping on validation data.</p> <h3 id="a-boosting-step-by-hand"><span class="nb-sec-num">2.6.5.1</span> A boosting step by hand</h3> <p>Four points \(x = 1, 2, 3, 4\) with targets \(y = (1, 2, 6, 7)\). Start with the mean, \(F_0 = 4\); the MSE is \((9 + 4 + 4 + 9)/4 = 6.5\).</p> <ol> <li>Residuals: \(r = (-3, -2, 2, 3)\).</li> <li>Fit a stump (a depth-1 tree) to the residuals. The best split is between \(x = 2\) and \(x = 3\), with leaf means \(-2.5\) and \(2.5\).</li> <li>Update with \(\nu = 0.5\): \(F_1 = 4 + 0.5 \times (-2.5, -2.5, 2.5, 2.5) = (2.75, 2.75, 5.25, 5.25)\).</li> <li>New residuals \((-1.75, -0.75, 0.75, 1.75)\), MSE \(= 1.81\). The next stump will split these again.</li> </ol> <h3 id="gradient-descent-in-function-space"><span class="nb-sec-num">2.6.5.2</span> Gradient descent in function space</h3> <p>Why residuals? For squared loss \(L = \frac12 (y_i - F(x_i))^2\), the residual is exactly the negative gradient of the loss with respect to the model’s prediction:</p> \[-\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i) = r_i .\] <p>So each round computes the negative gradient at every training point and moves the prediction a step of size \(\nu\) in that direction: this is <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a>, with the “parameters” being the \(n\) predicted values. The tree is needed because the step must be a function defined everywhere, not just at the training points: \(h_m\) is the best tree-shaped approximation of the negative gradient. <strong>Gradient boosting</strong> applies the recipe to any differentiable loss: for the logistic loss the “residuals” become \(y_i - \hat p_i\), label minus predicted probability, exactly the error signal of <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.</p> <p>Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, an L2 penalty on the leaf values, row and feature subsampling, and fast histogram-based split finding. On tabular data with heterogeneous features (business records, clinical variables, sensor summaries), gradient-boosted trees remain among the strongest and most reliable methods, often matching or beating <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a>, which win instead on images, audio and text, where the raw inputs are homogeneous and the structure is learned.</p> <h2 id="reading-a-forest"><span class="nb-sec-num">2.6.6</span> Reading a forest</h2> <p>A forest of 500 trees is no longer readable. Two common summaries: <strong>impurity-based importance</strong> adds up, for each feature, the impurity decrease of every split that used it; it is free but biased toward features with many distinct values, which offer more candidate thresholds. <strong>Permutation importance</strong> shuffles one feature’s column in the validation data and measures how much the score drops; it is slower and more honest, but it splits credit between correlated features, since the model can fall back on the copy.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 8 “Tree-Based Methods” (trees, bagging, random forests, boosting).</li> <li> <a href="https://hastie.su.domains/ElemStatLearn/" rel="external nofollow noopener" target="_blank">The Elements of Statistical Learning</a>, ch. 10 “Boosting and Additive Trees” and ch. 15 “Random Forests”.</li> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning" rel="external nofollow noopener" target="_blank">CS229 supervised learning cheatsheet</a>: the tree-based and ensemble methods section.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/supervised/support-vector-machines/"><span>← previous</span>Support Vector Machines</a> <a class="nb-next" href="/notebooks/ml/unsupervised/k-means/"><span>next →</span>k-Means Clustering</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>

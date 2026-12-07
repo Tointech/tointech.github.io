@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Debugging Training · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Debugging Training · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/experiments/debugging-training/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Debugging Training · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Debugging Training · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Debugging Training · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/experiments/debugging-training/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en_US"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Debugging Training · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/experiments/debugging-training/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/experiments">Running experiments</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Debugging Training</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/experiments/debugging-training/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/experiments/debugging-training/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#experiments</span><span class="nb-tag">#debugging</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.1</span><a href="#why-training-bugs-are-silent">Why training bugs are silent</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2</span><a href="#look-at-what-the-model-actually-sees">Look at what the model actually sees</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3</span><a href="#the-loss-at-step-0-is-predictable">The loss at step 0 is predictable</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.1</span><a href="#starting-from-the-class-prior">Starting from the class prior</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4</span><a href="#overfit-a-single-batch">Overfit a single batch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4.1</span><a href="#checking-a-gradient-by-finite-differences">Checking a gradient by finite differences</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.5</span><a href="#signals-to-watch-during-a-run">Signals to watch during a run</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.6</span><a href="#learning-rate-too-low-too-high-diverging">Learning rate: too low, too high, diverging</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.7</span><a href="#nan-hunting">NaN hunting</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8</span><a href="#loss-spikes">Loss spikes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8.1</span><a href="#why-adam-can-take-a-huge-step">Why Adam can take a huge step</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8.2</span><a href="#what-to-do-about-spikes">What to do about spikes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.9</span><a href="#working-habits-that-prevent-bugs">Working habits that prevent bugs</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A buggy training run rarely crashes. It trains, the loss goes down, and the model is a few points worse than it should be, or quietly learns a shortcut. Most lost weeks in a research project come from bugs like these, not from bad ideas. A fixed order of cheap checks, plus a few signals watched during training, catches most of them before they cost a full run.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></p> <h2 id="why-training-bugs-are-silent"><span class="nb-sec-num">1.1.1</span> Why training bugs are silent</h2> <p>Ordinary code fails loudly: a wrong index throws an exception and a wrong formula gives a wrong number that a test catches. A neural network training loop is built to absorb errors. Gradient descent adjusts millions of parameters to lower whatever loss it is given, so the network works around most mistakes:</p> <ul> <li>If the inputs are normalised with the wrong mean, the first layer’s bias learns to compensate, partly.</li> <li>If a quarter of the labels are shuffled against their images, the model fits the other three quarters and reaches a lower accuracy.</li> <li>If the augmentation flips images but the task is left versus right, the model learns to ignore the cue it needed.</li> <li>If a language model’s causal mask is missing, every position can see the token it must predict, and the training loss falls fast and far. It looks like a great run.</li> </ul> <p>In each case the loss curve looks plausible. So you cannot debug by watching whether the loss goes down. You have to check <em>predictions you can make in advance</em>: what the loss should be at step 0, that a tiny dataset can be memorised, that a known baseline number is reproduced. A check that fails says exactly where to look. Figure 1 shows an order that works well, from the cheapest checks to the most expensive.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 260" width="640" role="img" aria-label="A debugging order for training runs: six checks from inspecting the data to scaling up"> <rect class="fm" x="20" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="20" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="110.0" y="50">1. Look at the data</text> <text class="ts tc" x="110.0" y="67">the exact tensors the</text> <text class="ts tc" x="110.0" y="81">model receives</text> <text class="ts tc" x="110.0" y="108">✗ mislabeled / misaligned</text> <text class="ts tc" x="110.0" y="121">/ mis-normalised inputs</text> <rect class="fm" x="230" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="230" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="320.0" y="50">2. Loss at step 0</text> <text class="ts tc" x="320.0" y="67">≈ ln C for C classes?</text> <text class="ts tc" x="320.0" y="81">(uniform prediction)</text> <text class="ts tc" x="320.0" y="108">✗ wrong init scale,</text> <text class="ts tc" x="320.0" y="121">wrong loss, double softmax</text> <rect class="fm" x="440" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="440" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="530.0" y="50">3. Overfit one batch</text> <text class="ts tc" x="530.0" y="67">loss → ~0 on 2–8</text> <text class="ts tc" x="530.0" y="81">examples, no aug/reg</text> <text class="ts tc" x="530.0" y="108">✗ a real bug: labels,</text> <text class="ts tc" x="530.0" y="121">loss, frozen or detached params</text> <rect class="fm" x="20" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="20" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="110.0" y="170">4. Match a baseline</text> <text class="ts tc" x="110.0" y="187">small model, known</text> <text class="ts tc" x="110.0" y="201">number to match</text> <text class="ts tc" x="110.0" y="228">✗ pipeline or eval</text> <text class="ts tc" x="110.0" y="241">differs from the reference</text> <rect class="fm" x="230" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="230" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="320.0" y="170">5. Watch the signals</text> <text class="ts tc" x="320.0" y="187">grad norm, update ratio,</text> <text class="ts tc" x="320.0" y="201">activations, val loss</text> <text class="ts tc" x="320.0" y="228">✗ LR, warmup,</text> <text class="ts tc" x="320.0" y="241">precision, bad batches</text> <rect class="fm" x="440" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="440" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="530.0" y="170">6. Scale up</text> <text class="ts tc" x="530.0" y="187">one change at a time,</text> <text class="ts tc" x="530.0" y="201">fixed seeds, logged</text> <text class="ts tc" x="530.0" y="228">✗ if it breaks, the</text> <text class="ts tc" x="530.0" y="241">last change did it</text> <line class="ax" x1="202" y1="61" x2="224" y2="61"></line> <polygon class="f1" points="228,61 220,57 220,65"></polygon> <line class="ax" x1="412" y1="61" x2="434" y2="61"></line> <polygon class="f1" points="438,61 430,57 430,65"></polygon> <line class="ax" x1="202" y1="181" x2="224" y2="181"></line> <polygon class="f1" points="228,181 220,177 220,185"></polygon> <line class="ax" x1="412" y1="181" x2="434" y2="181"></line> <polygon class="f1" points="438,181 430,177 430,185"></polygon> <path class="ax" d="M620,61 L632,61 L632,134 L8,134 L8,181 L14,181"></path> <polygon class="f1" points="18,181 10,177 10,185"></polygon> </svg> <figcaption>Figure 1. A debugging order, cheapest first. Each box is a prediction you can check; the line under it names what a failure usually means. Do not move on until the current check passes: a run at step 5 cannot tell you about a bug that step 3 would have found in a minute.</figcaption> </figure> <h2 id="look-at-what-the-model-actually-sees"><span class="nb-sec-num">1.1.2</span> Look at what the model actually sees</h2> <p>Most training bugs are data bugs, and the only reliable way to find them is to look at the data <em>at the point where it enters the model</em>: after loading, decoding, cropping, augmentation and normalisation, as the tensor passed to <code class="language-plaintext highlighter-rouge">forward</code>. Plotting files from disk does not count, because the bug is usually in the code between the disk and the model.</p> <p>Take one batch, undo the normalisation, and display every example with its label. Check:</p> <ul> <li> <strong>Labels match inputs.</strong> Shuffling the image list but not the label list, or sorting one of them, breaks the pairing. A related bug with weak labels: crops cut from a large image inherit the image’s label, so a crop of empty sky from a photo labelled “bird” is labelled “bird” (that is the setting <a class="wikilink" href="/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a> is built for).</li> <li> <strong>Value ranges.</strong> Images in [0, 255] where the model expects [0, 1]; mean and standard deviation from ImageNet applied to images already normalised; uint8 arithmetic that wraps around (200 + 100 = 44 in uint8); RGB versus BGR channel order.</li> <li> <strong>Augmentation keeps the label true.</strong> A random crop of a 512 × 512 photo down to 224 × 224 may cut out the small object that made the label positive. Colour jitter strong enough to turn a red traffic light green changes the label, and a horizontal flip does the same to a left-turn sign or a handwritten letter.</li> <li> <strong>Batches differ.</strong> A data loader that returns the same batch every step (a seed reset inside the worker, an iterator re-created in the loop) gives a training loss that drops to zero and a validation loss that never moves.</li> <li> <strong>Shapes are what you think.</strong> A tensor of shape (batch, 1) minus a tensor of shape (batch,) broadcasts to (batch, batch). A regression loss computed this way is still a number and still decreases.</li> </ul> <p>Also print a few summary statistics of the whole training set: the class frequencies, the range of every input feature, the number of exact duplicates. These come back in <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>.</p> <h2 id="the-loss-at-step-0-is-predictable"><span class="nb-sec-num">1.1.3</span> The loss at step 0 is predictable</h2> <p>Before training, the network knows nothing, so a well-initialised classifier should predict roughly the same distribution for every input. If its logits are all close to zero, softmax gives the uniform distribution \(p_k = 1/C\) over \(C\) classes, and the cross-entropy of every example is</p> \[\ell = -\log p_y = -\log \frac{1}{C} = \ln C.\] <p>So the first logged loss should be close to \(\ln C\):</p> <table> <thead> <tr> <th>task</th> <th>classes \(C\)</th> <th>expected initial loss</th> </tr> </thead> <tbody> <tr> <td>binary classification</td> <td>2</td> <td>0.693</td> </tr> <tr> <td>CIFAR-10</td> <td>10</td> <td>2.303</td> </tr> <tr> <td>ImageNet</td> <td>1,000</td> <td>6.908</td> </tr> <tr> <td>language model, 32,000-token vocabulary</td> <td>32,000</td> <td>10.37</td> </tr> <tr> <td>language model, 50,257-token vocabulary (GPT-2)</td> <td>50,257</td> <td>10.82</td> </tr> </tbody> </table> <p>What a mismatch means:</p> <ul> <li> <strong>Much higher than \(\ln C\)</strong> (say 15 for a 10-class problem): the initial logits are large, so the network is confidently wrong on most examples. The cause is an output layer initialised with too large a scale, or unnormalised inputs. Training will first spend many steps just shrinking the logits, the “hockey stick” at the start of the loss curve. Initialise the last layer small (or zero) and normalise inputs (see <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>).</li> <li> <strong>Much lower than \(\ln C\)</strong>: the model has information it should not have before any training, or the loss is not what you think (averaged over the wrong axis, computed on already-softmaxed outputs, masked tokens counted as correct).</li> <li> <strong>Stays at \(\ln C\) for a long time</strong>: nothing reaches the output. Labels may be random with respect to inputs, gradients may not flow (a <code class="language-plaintext highlighter-rouge">detach</code>, a frozen module, a learning rate of 0), or every ReLU may be dead.</li> </ul> <h3 id="starting-from-the-class-prior"><span class="nb-sec-num">1.1.3.1</span> Starting from the class prior</h3> <p>With imbalanced classes there is a better starting point than uniform. Suppose 1% of the images in a defect-inspection dataset show a defect. If the final layer’s bias is set so that the initial prediction equals the class frequencies \(\pi_k\), the expected loss is</p> \[\mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),\] <p>the <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> of the label distribution. For \(\pi = (0.99, 0.01)\) that is \(0.056\), against \(\ln 2 = 0.693\) for the uniform start. For a sigmoid output, the bias that gives \(p = 0.01\) is \(b = \ln\big(0.01 / 0.99\big) = -4.60\). Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilise everything else. The same check works for regression: a network that outputs about 0 at initialisation on standardised targets (mean 0, variance 1) should start with a mean squared error of about 1.</p> <h2 id="overfit-a-single-batch"><span class="nb-sec-num">1.1.4</span> Overfit a single batch</h2> <p>The most informative test in deep learning takes a few minutes. Take 2 to 8 training examples, switch off everything that fights memorisation (data augmentation, dropout, weight decay, label smoothing), and train on that one batch over and over. A network with millions of parameters must drive the training loss to essentially zero and predict every label correctly.</p> <p>If it cannot, there is a bug, and it is not a hyperparameter problem. The usual suspects:</p> <ul> <li>the labels are not the ones you think (step 1);</li> <li>the loss compares the wrong things: logits against one-hot vectors with the wrong loss function, a softmax applied twice, class indices off by one;</li> <li>some parameters are not in the optimizer, or are frozen, or the graph is cut by a <code class="language-plaintext highlighter-rouge">detach</code> or an in-place operation;</li> <li>the gradient is zeroed in the wrong place, or never zeroed, so it accumulates forever;</li> <li>the learning rate is far too small or far too large.</li> </ul> <p>Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorised, and the full set should give a training loss that falls steadily with a validation loss that follows it.</p> <p>A useful companion is the <strong>random-label test</strong>. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If validation accuracy is above chance on random labels, information leaks from training into validation (duplicates, the same user or patient on both sides). See <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> on leakage.</p> <h3 id="checking-a-gradient-by-finite-differences"><span class="nb-sec-num">1.1.4.1</span> Checking a gradient by finite differences</h3> <p>If you write a custom layer with its own backward pass, compare the analytic gradient with a numerical one. For a scalar function \(f\) and a small \(h\), the <strong>central difference</strong></p> \[\frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4)\] <p>has an error of order \(h^2\), while the one-sided difference \(\big(f(x+h) - f(x)\big)/h\) has an error of order \(h\). (Expand both \(f(x \pm h)\) by <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a>; the even-order terms cancel in the central difference.) For \(f = \tanh\) at \(x = 0.7\) with \(h = 10^{-4}\), the central difference has relative error \(3 \times 10^{-10}\) and the one-sided one \(6 \times 10^{-5}\). Compare with the <strong>relative error</strong> \(\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)\), in float64: around \(10^{-7}\) or smaller is right; \(10^{-2}\) means the backward pass is wrong. Check a few random coordinates of every parameter tensor, not just one.</p> <h2 id="signals-to-watch-during-a-run"><span class="nb-sec-num">1.1.5</span> Signals to watch during a run</h2> <p>Once the pipeline is right, the remaining problems are about optimisation: the learning rate, the warmup, precision. A few numbers, logged every few steps, show them before the loss does.</p> <p><strong>Training and validation loss.</strong> Mini-batch losses are noisy (<a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> explains why), so plot a moving average. Validation loss <em>below</em> training loss is common and harmless when dropout or augmentation is active during training only. A validation loss that is suddenly much better than the training loss, or a model that scores far above published results, is more often leakage than genius.</p> <p><strong>The global gradient norm.</strong> \(\lVert g \rVert = \big(\sum_i g_i^2\big)^{1/2}\) over all parameters. In a healthy run it settles into a band after warmup. Spikes in the gradient norm usually come a few steps before loss spikes, so they are an early warning. <strong>Gradient clipping</strong> caps it:</p> \[g \leftarrow g \cdot \min\Big(1, \frac{c}{\lVert g \rVert}\Big).\] <p>The direction is unchanged, only the length is capped at \(c\) (1.0 is a common choice for Transformers). Clipping is a seatbelt for rare bad batches; if it triggers on most steps, the learning rate is too high and clipping is hiding it.</p> <p><strong>The update-to-parameter ratio.</strong> For each weight tensor, \(\lVert \Delta\theta \rVert / \lVert \theta \rVert\) per step says how fast it is changing. The CS231n notes suggest a ratio of around \(10^{-3}\) as a rough rule of thumb: much smaller and the layer barely learns, much larger and it is being overwritten every few hundred steps. With <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a> the ratio is easy to predict. Adam’s step for coordinate \(i\) is \(\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)\), and when gradients are consistent \(\hat m_i / \sqrt{\hat v_i} \approx \pm 1\), so each coordinate moves by about \(\eta\). For a tensor with \(n\) entries,</p> \[\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)},\] <p>where \(\operatorname{rms}(\theta)\) is the root mean square of the entries. With \(\eta = 3 \times 10^{-4}\) and weights of RMS 0.02 this is 0.015 per step, an upper bound: noisy gradients make \(\lvert \hat m_i \rvert / \sqrt{\hat v_i}\) well below 1. The ratio is most useful <em>per layer</em>: one layer whose ratio is 100 times the others (often the embedding or the output layer) is where instability starts.</p> <p><strong>Activation statistics.</strong> The mean and standard deviation of each layer’s output, the fraction of ReLUs that are zero for the whole batch (“dead”), the fraction of tanh or sigmoid units saturated near ±1, the largest logit. <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> explains what healthy values look like: standard deviations of order 1 that do not grow or shrink with depth. In Transformers, watch the attention logits \(q^\top k / \sqrt{d}\) and the output logits: a steady upward drift is a known precursor of divergence.</p> <p><strong>Evaluation mode.</strong> A model that does well in training mode and badly in evaluation mode usually has a <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Batch Normalization</a> problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source’s lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalisation that does not depend on the batch (layer or group normalisation).</p> <h2 id="learning-rate-too-low-too-high-diverging"><span class="nb-sec-num">1.1.6</span> Learning rate: too low, too high, diverging</h2> <p>The learning rate causes more failed runs than any other setting. On a quadratic with curvature \(a\), <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> multiplies the error by \(1 - \eta a\) each step, so it diverges when \(\eta &gt; 2/a\). A network has many curvatures, and the largest one, \(\lambda_{\max}\) of the <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Hessian</a>, sets the limit \(\eta &lt; 2/\lambda_{\max}\). The symptoms in practice:</p> <ul> <li> <strong>Too low</strong>: the loss falls slowly and almost linearly, and still falls steeply when the run ends. Increasing \(\eta\) by 3 to 10 times would help.</li> <li> <strong>Slightly too high</strong>: the loss falls fast at first, then plateaus at a high value and is noisy. The iterate bounces across a valley instead of going down it.</li> <li> <strong>Far too high</strong>: the loss rises or becomes NaN within a few steps.</li> </ul> <p>Figure 2 sketches these shapes as loss curves, the form in which you will meet them in a real run.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/debugging-training-learning-rates.jpg" alt="Sketch of loss against epoch for four learning rates. Very high (yellow): the loss rises sharply after the first few steps. Low (blue): the loss falls almost linearly and is still decreasing at the end. High (green): the loss drops very fast and then flattens at a high plateau. Good (red): the loss falls quickly and keeps decreasing to the lowest value." width="400" loading="lazy"> <figcaption>Figure 2. Typical loss curves for different learning rates (a schematic, not a measured run). A low rate gives slow, nearly linear progress; a high rate drops fast and then stalls at a worse loss; a very high rate blows up; a good rate drops fast and keeps improving. <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/" rel="external nofollow noopener" target="_blank">CS231n: Neural Networks Part 3</a>, Stanford. MIT licence.</span></figcaption> </figure> <figure class="nb-fig"> <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.21,"momentum":0,"steps":30,"start":[-4,2.5]}'></div> <figcaption>Try it: the loss ½(x² + 10y²) has curvatures 1 and 10, so the stability limit is η &lt; 2/10 = 0.2. At η = 0.21 the steep direction (y) overshoots more each step and diverges, while the shallow direction (x) is still converging slowly. Lower η to 0.19: the y-coordinate now zig-zags but converges. The largest curvature sets the limit, and the smallest curvature then sets how slowly you make progress.</figcaption> </figure> <p>This is also why a run can diverge late. The sharpness \(\lambda_{\max}\) is not fixed during training; it can grow until it reaches the stability limit for the current \(\eta\). Warmup exists for the same reason at the start of training (see <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a>). How to choose \(\eta\) in the first place is the topic of <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a>.</p> <h2 id="nan-hunting"><span class="nb-sec-num">1.1.7</span> NaN hunting</h2> <p>A NaN (“not a number”) in the loss is not a gradual failure: one NaN in one parameter turns every later output into NaN. The first non-finite value is the one to find, because everything downstream is a consequence.</p> <p><strong>Where NaNs and infinities come from.</strong> From <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> and <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a>:</p> <ul> <li>\(\log 0\) gives \(-\infty\), and \(0 \cdot \infty\) or \(\infty - \infty\) gives NaN. Computing <code class="language-plaintext highlighter-rouge">log(softmax(z))</code> in two steps instead of log-softmax is the classic case.</li> <li>Dividing by a standard deviation that is 0, for example normalising a constant input (a blank white image) without an \(\epsilon\).</li> <li>\(\sqrt{x}\) of a slightly negative number caused by rounding, and its gradient \(1/(2\sqrt{x})\) at \(x = 0\).</li> <li>\(e^{x}\) overflow. fp16’s largest value is 65,504, so \(e^{x}\) overflows for \(x &gt; \ln 65504 = 11.09\); fp32 overflows above \(x \approx 88.7\). An attention logit of 12 in fp16 without the max shift is already infinite.</li> <li>A corrupted input: a truncated image file, a NaN in a metadata column, a sequence of length 0.</li> </ul> <p><strong>How to find it.</strong></p> <ol> <li>Make it reproducible. Fix all seeds and save the batch and the checkpoint from just before the failure. A NaN you can replay in a minute is easy to find.</li> <li>Check the inputs of that batch for non-finite values and absurd ranges first.</li> <li>Add forward hooks that assert every module’s output is finite, and run the batch. The first module that fails is where to look. PyTorch’s anomaly detection (<code class="language-plaintext highlighter-rouge">torch.autograd.set_detect_anomaly(True)</code>) does the same for the backward pass, at a large speed cost, so use it only while replaying.</li> <li>With fp16 <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, a dynamic loss scaler skips steps whose gradients contain infinities and lowers the scale. An occasional skipped step is normal. Many consecutive skips mean a real overflow in the forward pass, which no loss scale will fix; bf16, with fp32’s exponent range, avoids most of these.</li> </ol> <h2 id="loss-spikes"><span class="nb-sec-num">1.1.8</span> Loss spikes</h2> <p>Large runs, especially Transformer pretraining, show a characteristic failure: the loss is falling smoothly, then jumps up sharply within a few steps. Sometimes it recovers in a few hundred steps. Sometimes it never comes back to the old curve, or it diverges to NaN.</p> <p>Common causes, roughly in order of how often they are the answer:</p> <ul> <li> <strong>Learning rate at the edge of stability</strong>: the peak rate is too high, or the warmup too short.</li> <li> <strong>A bad batch</strong>: corrupted or extremely repetitive data, an unusually long sequence, one data source oversampled. If the spike happens at the same step in two runs with the same data order but different seeds, suspect the data.</li> <li> <strong>Growing logits</strong>: attention logits or output logits drifting upward until a softmax saturates and its gradients become huge or vanish.</li> <li> <strong>Adam’s stale second moment</strong>: explained below.</li> </ul> <h3 id="why-adam-can-take-a-huge-step"><span class="nb-sec-num">1.1.8.1</span> Why Adam can take a huge step</h3> <p>Adam divides by \(\sqrt{v}\), a running average of squared gradients with decay \(\beta_2\). Suppose a coordinate had small gradients for a long time and then suddenly gets a gradient \(k\) times larger, \(k = 100\), say from a rare token or a rare feature. Start from a steady state with gradient \(g_0\), so that \(m = g_0\) and \(v = g_0^2\), and apply one update with gradient \(100\, g_0\) (\(\beta_1 = 0.9\)):</p> \[m = 0.9\, g_0 + 0.1 \cdot 100\, g_0 = 10.9\, g_0,\] \[v = \beta_2\, g_0^2 + (1 - \beta_2)\, 10^4 g_0^2 .\] <p>For \(\beta_2 = 0.999\): \(v = (0.999 + 10)\, g_0^2 = 11.0\, g_0^2\), and the step is \(\eta\, m / \sqrt{v} = \eta \cdot 10.9 / 3.32 = 3.3\,\eta\), more than three times the normal step size of \(\eta\). For \(\beta_2 = 0.95\): \(v = (0.95 + 500)\, g_0^2 = 501\, g_0^2\), and the step is \(\eta \cdot 10.9 / 22.4 = 0.49\,\eta\). The shorter memory lets \(v\) catch up with the new gradient scale at once.</p> <p>In the extreme case of a coordinate whose gradient was zero for thousands of steps (\(m \approx 0\), \(v \approx 0\)), the first non-zero gradient gives a step of \(\eta (1 - \beta_1) / \sqrt{1 - \beta_2}\), which is \(3.2\,\eta\) for \(\beta_2 = 0.999\) and \(0.45\,\eta\) for \(\beta_2 = 0.95\). This is one reason large language models are commonly trained with \(\beta_2 = 0.95\) instead of the default 0.999.</p> <h3 id="what-to-do-about-spikes"><span class="nb-sec-num">1.1.8.2</span> What to do about spikes</h3> <ul> <li>Lower the peak learning rate, lengthen the warmup, and make sure gradient clipping is on.</li> <li>Lower \(\beta_2\) (0.95), and keep \(\epsilon\) from being far below the typical \(\sqrt{v}\), since a tiny denominator amplifies everything.</li> <li>Normalise queries and keys before the dot product (“QK-norm”) so attention logits cannot grow without bound.</li> <li>Add a small auxiliary <strong>z-loss</strong> \(\alpha \log^2 Z\), where \(Z = \sum_k e^{z_k}\) is the softmax normaliser of the output layer, so the logits stay near a fixed scale. PaLM used \(\alpha = 10^{-4}\).</li> <li>As a last resort, restart from a checkpoint a little before the spike and skip the batches around it. The PaLM report describes doing exactly this: restarting about 100 steps before a spike and skipping roughly 200 to 500 batches, after which the spike did not recur.</li> </ul> <p>Write down every spike, its step and what you changed. If spikes keep appearing at different steps after you skipped data, the data is not the cause.</p> <h2 id="working-habits-that-prevent-bugs"><span class="nb-sec-num">1.1.9</span> Working habits that prevent bugs</h2> <ul> <li> <strong>Change one thing at a time.</strong> If five changes go in together and the result is worse, you have learned nothing about any of them.</li> <li> <strong>Start from something that works.</strong> Reproduce a published or internal baseline on a small configuration before adding your idea. Your number should match within the seed-to-seed spread (<a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> explains how big that is). If it does not, the difference is in your pipeline, and it will contaminate every later comparison.</li> <li> <strong>Fix seeds and log everything</strong>: the code version, the config, the data version, the seed, the loss curves. Note that bitwise reproducibility on GPUs needs deterministic kernels, which are slower; seeds alone make runs <em>statistically</em> comparable, not identical.</li> <li> <strong>Make the small run fast.</strong> A configuration that trains in 5 minutes on one GPU lets you test 50 hypotheses in a day; one that takes a day lets you test one.</li> <li> <strong>Distrust results that are too good.</strong> A model that reaches 0.99 AUC on a task where experts disagree has probably found a shortcut: the device that captured the input, text burned into the image, a watermark, the same user or patient in both splits. <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> covers how to test for this.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs231n.github.io/neural-networks-3/" rel="external nofollow noopener" target="_blank">CS231n notes, Neural Networks Part 3</a>: gradient checks (relative error, central differences), sanity checks (loss at chance, overfitting a tiny subset) and “babysitting the learning process”, including the update-to-weight ratio.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: the makemore lecture “Activations &amp; Gradients, BatchNorm” works through the initial loss, saturated activations and update-to-data ratios on a real model.</li> <li> <a href="http://karpathy.github.io/2019/04/25/recipe/" rel="external nofollow noopener" target="_blank">Andrej Karpathy, A Recipe for Training Neural Networks</a>: the “become one with the data, then overfit, then regularize” procedure this note follows.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 11 “Practical Methodology”, section 11.5 on debugging strategies.</li> <li> <a href="https://arxiv.org/abs/2204.02311" rel="external nofollow noopener" target="_blank">Chowdhery et al., PaLM</a>: the training-instability paragraph (loss spikes, restarting and skipping batches) and the z-loss.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a></li> <li><a href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/scaling/inference-serving/"><span>← previous</span>Inference Serving</a> <a class="nb-next" href="/notebooks/research/experiments/hyperparameter-tuning/"><span>next →</span>Hyperparameter Tuning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/experiments/debugging-training/"><link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/experiments/debugging-training/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <span class="nb-lang-opt active" aria-current="true">EN</span> <a class="nb-lang-opt" href="/vi/notebooks/research/experiments/debugging-training/" hreflang="vi" lang="vi" title="Đọc bằng tiếng Việt" data-lang-switch>VI</a> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/experiments">Running experiments</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Debugging Training</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/experiments/debugging-training/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/experiments/debugging-training/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#experiments</span><span class="nb-tag">#debugging</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.1</span><a href="#why-training-bugs-are-silent">Why training bugs are silent</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2</span><a href="#look-at-what-the-model-actually-sees">Look at what the model actually sees</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3</span><a href="#the-loss-at-step-0-is-predictable">The loss at step 0 is predictable</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.1</span><a href="#starting-from-the-class-prior">Starting from the class prior</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4</span><a href="#overfit-a-single-batch">Overfit a single batch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4.1</span><a href="#checking-a-gradient-by-finite-differences">Checking a gradient by finite differences</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.5</span><a href="#signals-to-watch-during-a-run">Signals to watch during a run</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.6</span><a href="#learning-rate-too-low-too-high-diverging">Learning rate: too low, too high, diverging</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.7</span><a href="#nan-hunting">NaN hunting</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8</span><a href="#loss-spikes">Loss spikes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8.1</span><a href="#why-adam-can-take-a-huge-step">Why Adam can take a huge step</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.8.2</span><a href="#what-to-do-about-spikes">What to do about spikes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.9</span><a href="#working-habits-that-prevent-bugs">Working habits that prevent bugs</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A buggy training run rarely crashes. It trains, the loss goes down, and the model is a few points worse than it should be, or quietly learns a shortcut. Most lost weeks in a research project come from bugs like these, not from bad ideas. A fixed order of cheap checks, plus a few signals watched during training, catches most of them before they cost a full run.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></p> <h2 id="why-training-bugs-are-silent"><span class="nb-sec-num">1.1.1</span> Why training bugs are silent</h2> <p>Ordinary code fails loudly: a wrong index throws an exception and a wrong formula gives a wrong number that a test catches. A neural network training loop is built to absorb errors. Gradient descent adjusts millions of parameters to lower whatever loss it is given, so the network works around most mistakes:</p> <ul> <li>If the inputs are normalised with the wrong mean, the first layer’s bias learns to compensate, partly.</li> <li>If a quarter of the labels are shuffled against their images, the model fits the other three quarters and reaches a lower accuracy.</li> <li>If the augmentation flips images but the task is left versus right, the model learns to ignore the cue it needed.</li> <li>If a language model’s causal mask is missing, every position can see the token it must predict, and the training loss falls fast and far. It looks like a great run.</li> </ul> <p>In each case the loss curve looks plausible. So you cannot debug by watching whether the loss goes down. You have to check <em>predictions you can make in advance</em>: what the loss should be at step 0, that a tiny dataset can be memorised, that a known baseline number is reproduced. A check that fails says exactly where to look. Figure 1 shows an order that works well, from the cheapest checks to the most expensive.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 260" width="640" role="img" aria-label="A debugging order for training runs: six checks from inspecting the data to scaling up"> <rect class="fm" x="20" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="20" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="110.0" y="50">1. Look at the data</text> <text class="ts tc" x="110.0" y="67">the exact tensors the</text> <text class="ts tc" x="110.0" y="81">model receives</text> <text class="ts tc" x="110.0" y="108">✗ mislabeled / misaligned</text> <text class="ts tc" x="110.0" y="121">/ mis-normalised inputs</text> <rect class="fm" x="230" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="230" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="320.0" y="50">2. Loss at step 0</text> <text class="ts tc" x="320.0" y="67">≈ ln C for C classes?</text> <text class="ts tc" x="320.0" y="81">(uniform prediction)</text> <text class="ts tc" x="320.0" y="108">✗ wrong init scale,</text> <text class="ts tc" x="320.0" y="121">wrong loss, double softmax</text> <rect class="fm" x="440" y="30" width="180" height="62" rx="6"></rect> <rect class="c1" x="440" y="30" width="180" height="62" rx="6"></rect> <text class="tb tc" x="530.0" y="50">3. Overfit one batch</text> <text class="ts tc" x="530.0" y="67">loss → ~0 on 2–8</text> <text class="ts tc" x="530.0" y="81">examples, no aug/reg</text> <text class="ts tc" x="530.0" y="108">✗ a real bug: labels,</text> <text class="ts tc" x="530.0" y="121">loss, frozen or detached params</text> <rect class="fm" x="20" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="20" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="110.0" y="170">4. Match a baseline</text> <text class="ts tc" x="110.0" y="187">small model, known</text> <text class="ts tc" x="110.0" y="201">number to match</text> <text class="ts tc" x="110.0" y="228">✗ pipeline or eval</text> <text class="ts tc" x="110.0" y="241">differs from the reference</text> <rect class="fm" x="230" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="230" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="320.0" y="170">5. Watch the signals</text> <text class="ts tc" x="320.0" y="187">grad norm, update ratio,</text> <text class="ts tc" x="320.0" y="201">activations, val loss</text> <text class="ts tc" x="320.0" y="228">✗ LR, warmup,</text> <text class="ts tc" x="320.0" y="241">precision, bad batches</text> <rect class="fm" x="440" y="150" width="180" height="62" rx="6"></rect> <rect class="c1" x="440" y="150" width="180" height="62" rx="6"></rect> <text class="tb tc" x="530.0" y="170">6. Scale up</text> <text class="ts tc" x="530.0" y="187">one change at a time,</text> <text class="ts tc" x="530.0" y="201">fixed seeds, logged</text> <text class="ts tc" x="530.0" y="228">✗ if it breaks, the</text> <text class="ts tc" x="530.0" y="241">last change did it</text> <line class="ax" x1="202" y1="61" x2="224" y2="61"></line> <polygon class="f1" points="228,61 220,57 220,65"></polygon> <line class="ax" x1="412" y1="61" x2="434" y2="61"></line> <polygon class="f1" points="438,61 430,57 430,65"></polygon> <line class="ax" x1="202" y1="181" x2="224" y2="181"></line> <polygon class="f1" points="228,181 220,177 220,185"></polygon> <line class="ax" x1="412" y1="181" x2="434" y2="181"></line> <polygon class="f1" points="438,181 430,177 430,185"></polygon> <path class="ax" d="M620,61 L632,61 L632,134 L8,134 L8,181 L14,181"></path> <polygon class="f1" points="18,181 10,177 10,185"></polygon> </svg> <figcaption>Figure 1. A debugging order, cheapest first. Each box is a prediction you can check; the line under it names what a failure usually means. Do not move on until the current check passes: a run at step 5 cannot tell you about a bug that step 3 would have found in a minute.</figcaption> </figure> <h2 id="look-at-what-the-model-actually-sees"><span class="nb-sec-num">1.1.2</span> Look at what the model actually sees</h2> <p>Most training bugs are data bugs, and the only reliable way to find them is to look at the data <em>at the point where it enters the model</em>: after loading, decoding, cropping, augmentation and normalisation, as the tensor passed to <code class="language-plaintext highlighter-rouge">forward</code>. Plotting files from disk does not count, because the bug is usually in the code between the disk and the model.</p> <p>Take one batch, undo the normalisation, and display every example with its label. Check:</p> <ul> <li> <strong>Labels match inputs.</strong> Shuffling the image list but not the label list, or sorting one of them, breaks the pairing. A related bug with weak labels: crops cut from a large image inherit the image’s label, so a crop of empty sky from a photo labelled “bird” is labelled “bird” (that is the setting <a class="wikilink" href="/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a> is built for).</li> <li> <strong>Value ranges.</strong> Images in [0, 255] where the model expects [0, 1]; mean and standard deviation from ImageNet applied to images already normalised; uint8 arithmetic that wraps around (200 + 100 = 44 in uint8); RGB versus BGR channel order.</li> <li> <strong>Augmentation keeps the label true.</strong> A random crop of a 512 × 512 photo down to 224 × 224 may cut out the small object that made the label positive. Colour jitter strong enough to turn a red traffic light green changes the label, and a horizontal flip does the same to a left-turn sign or a handwritten letter.</li> <li> <strong>Batches differ.</strong> A data loader that returns the same batch every step (a seed reset inside the worker, an iterator re-created in the loop) gives a training loss that drops to zero and a validation loss that never moves.</li> <li> <strong>Shapes are what you think.</strong> A tensor of shape (batch, 1) minus a tensor of shape (batch,) broadcasts to (batch, batch). A regression loss computed this way is still a number and still decreases.</li> </ul> <p>Also print a few summary statistics of the whole training set: the class frequencies, the range of every input feature, the number of exact duplicates. These come back in <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>.</p> <h2 id="the-loss-at-step-0-is-predictable"><span class="nb-sec-num">1.1.3</span> The loss at step 0 is predictable</h2> <p>Before training, the network knows nothing, so a well-initialised classifier should predict roughly the same distribution for every input. If its logits are all close to zero, softmax gives the uniform distribution \(p_k = 1/C\) over \(C\) classes, and the cross-entropy of every example is</p> \[\ell = -\log p_y = -\log \frac{1}{C} = \ln C.\] <p>So the first logged loss should be close to \(\ln C\):</p> <table> <thead> <tr> <th>task</th> <th>classes \(C\)</th> <th>expected initial loss</th> </tr> </thead> <tbody> <tr> <td>binary classification</td> <td>2</td> <td>0.693</td> </tr> <tr> <td>CIFAR-10</td> <td>10</td> <td>2.303</td> </tr> <tr> <td>ImageNet</td> <td>1,000</td> <td>6.908</td> </tr> <tr> <td>language model, 32,000-token vocabulary</td> <td>32,000</td> <td>10.37</td> </tr> <tr> <td>language model, 50,257-token vocabulary (GPT-2)</td> <td>50,257</td> <td>10.82</td> </tr> </tbody> </table> <p>What a mismatch means:</p> <ul> <li> <strong>Much higher than \(\ln C\)</strong> (say 15 for a 10-class problem): the initial logits are large, so the network is confidently wrong on most examples. The cause is an output layer initialised with too large a scale, or unnormalised inputs. Training will first spend many steps just shrinking the logits, the “hockey stick” at the start of the loss curve. Initialise the last layer small (or zero) and normalise inputs (see <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>).</li> <li> <strong>Much lower than \(\ln C\)</strong>: the model has information it should not have before any training, or the loss is not what you think (averaged over the wrong axis, computed on already-softmaxed outputs, masked tokens counted as correct).</li> <li> <strong>Stays at \(\ln C\) for a long time</strong>: nothing reaches the output. Labels may be random with respect to inputs, gradients may not flow (a <code class="language-plaintext highlighter-rouge">detach</code>, a frozen module, a learning rate of 0), or every ReLU may be dead.</li> </ul> <h3 id="starting-from-the-class-prior"><span class="nb-sec-num">1.1.3.1</span> Starting from the class prior</h3> <p>With imbalanced classes there is a better starting point than uniform. Suppose 1% of the images in a defect-inspection dataset show a defect. If the final layer’s bias is set so that the initial prediction equals the class frequencies \(\pi_k\), the expected loss is</p> \[\mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),\] <p>the <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> of the label distribution. For \(\pi = (0.99, 0.01)\) that is \(0.056\), against \(\ln 2 = 0.693\) for the uniform start. For a sigmoid output, the bias that gives \(p = 0.01\) is \(b = \ln\big(0.01 / 0.99\big) = -4.60\). Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilise everything else. The same check works for regression: a network that outputs about 0 at initialisation on standardised targets (mean 0, variance 1) should start with a mean squared error of about 1.</p> <h2 id="overfit-a-single-batch"><span class="nb-sec-num">1.1.4</span> Overfit a single batch</h2> <p>The most informative test in deep learning takes a few minutes. Take 2 to 8 training examples, switch off everything that fights memorisation (data augmentation, dropout, weight decay, label smoothing), and train on that one batch over and over. A network with millions of parameters must drive the training loss to essentially zero and predict every label correctly.</p> <p>If it cannot, there is a bug, and it is not a hyperparameter problem. The usual suspects:</p> <ul> <li>the labels are not the ones you think (step 1);</li> <li>the loss compares the wrong things: logits against one-hot vectors with the wrong loss function, a softmax applied twice, class indices off by one;</li> <li>some parameters are not in the optimizer, or are frozen, or the graph is cut by a <code class="language-plaintext highlighter-rouge">detach</code> or an in-place operation;</li> <li>the gradient is zeroed in the wrong place, or never zeroed, so it accumulates forever;</li> <li>the learning rate is far too small or far too large.</li> </ul> <p>Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorised, and the full set should give a training loss that falls steadily with a validation loss that follows it.</p> <p>A useful companion is the <strong>random-label test</strong>. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If validation accuracy is above chance on random labels, information leaks from training into validation (duplicates, the same user or patient on both sides). See <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> on leakage.</p> <h3 id="checking-a-gradient-by-finite-differences"><span class="nb-sec-num">1.1.4.1</span> Checking a gradient by finite differences</h3> <p>If you write a custom layer with its own backward pass, compare the analytic gradient with a numerical one. For a scalar function \(f\) and a small \(h\), the <strong>central difference</strong></p> \[\frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4)\] <p>has an error of order \(h^2\), while the one-sided difference \(\big(f(x+h) - f(x)\big)/h\) has an error of order \(h\). (Expand both \(f(x \pm h)\) by <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor Series</a>; the even-order terms cancel in the central difference.) For \(f = \tanh\) at \(x = 0.7\) with \(h = 10^{-4}\), the central difference has relative error \(3 \times 10^{-10}\) and the one-sided one \(6 \times 10^{-5}\). Compare with the <strong>relative error</strong> \(\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)\), in float64: around \(10^{-7}\) or smaller is right; \(10^{-2}\) means the backward pass is wrong. Check a few random coordinates of every parameter tensor, not just one.</p> <h2 id="signals-to-watch-during-a-run"><span class="nb-sec-num">1.1.5</span> Signals to watch during a run</h2> <p>Once the pipeline is right, the remaining problems are about optimisation: the learning rate, the warmup, precision. A few numbers, logged every few steps, show them before the loss does.</p> <p><strong>Training and validation loss.</strong> Mini-batch losses are noisy (<a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> explains why), so plot a moving average. Validation loss <em>below</em> training loss is common and harmless when dropout or augmentation is active during training only. A validation loss that is suddenly much better than the training loss, or a model that scores far above published results, is more often leakage than genius.</p> <p><strong>The global gradient norm.</strong> \(\lVert g \rVert = \big(\sum_i g_i^2\big)^{1/2}\) over all parameters. In a healthy run it settles into a band after warmup. Spikes in the gradient norm usually come a few steps before loss spikes, so they are an early warning. <strong>Gradient clipping</strong> caps it:</p> \[g \leftarrow g \cdot \min\Big(1, \frac{c}{\lVert g \rVert}\Big).\] <p>The direction is unchanged, only the length is capped at \(c\) (1.0 is a common choice for Transformers). Clipping is a seatbelt for rare bad batches; if it triggers on most steps, the learning rate is too high and clipping is hiding it.</p> <p><strong>The update-to-parameter ratio.</strong> For each weight tensor, \(\lVert \Delta\theta \rVert / \lVert \theta \rVert\) per step says how fast it is changing. The CS231n notes suggest a ratio of around \(10^{-3}\) as a rough rule of thumb: much smaller and the layer barely learns, much larger and it is being overwritten every few hundred steps. With <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a> the ratio is easy to predict. Adam’s step for coordinate \(i\) is \(\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)\), and when gradients are consistent \(\hat m_i / \sqrt{\hat v_i} \approx \pm 1\), so each coordinate moves by about \(\eta\). For a tensor with \(n\) entries,</p> \[\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)},\] <p>where \(\operatorname{rms}(\theta)\) is the root mean square of the entries. With \(\eta = 3 \times 10^{-4}\) and weights of RMS 0.02 this is 0.015 per step, an upper bound: noisy gradients make \(\lvert \hat m_i \rvert / \sqrt{\hat v_i}\) well below 1. The ratio is most useful <em>per layer</em>: one layer whose ratio is 100 times the others (often the embedding or the output layer) is where instability starts.</p> <p><strong>Activation statistics.</strong> The mean and standard deviation of each layer’s output, the fraction of ReLUs that are zero for the whole batch (“dead”), the fraction of tanh or sigmoid units saturated near ±1, the largest logit. <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> explains what healthy values look like: standard deviations of order 1 that do not grow or shrink with depth. In Transformers, watch the attention logits \(q^\top k / \sqrt{d}\) and the output logits: a steady upward drift is a known precursor of divergence.</p> <p><strong>Evaluation mode.</strong> A model that does well in training mode and badly in evaluation mode usually has a <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Batch Normalization</a> problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source’s lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalisation that does not depend on the batch (layer or group normalisation).</p> <h2 id="learning-rate-too-low-too-high-diverging"><span class="nb-sec-num">1.1.6</span> Learning rate: too low, too high, diverging</h2> <p>The learning rate causes more failed runs than any other setting. On a quadratic with curvature \(a\), <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> multiplies the error by \(1 - \eta a\) each step, so it diverges when \(\eta &gt; 2/a\). A network has many curvatures, and the largest one, \(\lambda_{\max}\) of the <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Hessian</a>, sets the limit \(\eta &lt; 2/\lambda_{\max}\). The symptoms in practice:</p> <ul> <li> <strong>Too low</strong>: the loss falls slowly and almost linearly, and still falls steeply when the run ends. Increasing \(\eta\) by 3 to 10 times would help.</li> <li> <strong>Slightly too high</strong>: the loss falls fast at first, then plateaus at a high value and is noisy. The iterate bounces across a valley instead of going down it.</li> <li> <strong>Far too high</strong>: the loss rises or becomes NaN within a few steps.</li> </ul> <p>Figure 2 sketches these shapes as loss curves, the form in which you will meet them in a real run.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/debugging-training-learning-rates.jpg" alt="Sketch of loss against epoch for four learning rates. Very high (yellow): the loss rises sharply after the first few steps. Low (blue): the loss falls almost linearly and is still decreasing at the end. High (green): the loss drops very fast and then flattens at a high plateau. Good (red): the loss falls quickly and keeps decreasing to the lowest value." width="400" loading="lazy"> <figcaption>Figure 2. Typical loss curves for different learning rates (a schematic, not a measured run). A low rate gives slow, nearly linear progress; a high rate drops fast and then stalls at a worse loss; a very high rate blows up; a good rate drops fast and keeps improving. <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/" rel="external nofollow noopener" target="_blank">CS231n: Neural Networks Part 3</a>, Stanford. MIT licence.</span></figcaption> </figure> <figure class="nb-fig"> <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.21,"momentum":0,"steps":30,"start":[-4,2.5]}'></div> <figcaption>Try it: the loss ½(x² + 10y²) has curvatures 1 and 10, so the stability limit is η &lt; 2/10 = 0.2. At η = 0.21 the steep direction (y) overshoots more each step and diverges, while the shallow direction (x) is still converging slowly. Lower η to 0.19: the y-coordinate now zig-zags but converges. The largest curvature sets the limit, and the smallest curvature then sets how slowly you make progress.</figcaption> </figure> <p>This is also why a run can diverge late. The sharpness \(\lambda_{\max}\) is not fixed during training; it can grow until it reaches the stability limit for the current \(\eta\). Warmup exists for the same reason at the start of training (see <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a>). How to choose \(\eta\) in the first place is the topic of <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a>.</p> <h2 id="nan-hunting"><span class="nb-sec-num">1.1.7</span> NaN hunting</h2> <p>A NaN (“not a number”) in the loss is not a gradual failure: one NaN in one parameter turns every later output into NaN. The first non-finite value is the one to find, because everything downstream is a consequence.</p> <p><strong>Where NaNs and infinities come from.</strong> From <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> and <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a>:</p> <ul> <li>\(\log 0\) gives \(-\infty\), and \(0 \cdot \infty\) or \(\infty - \infty\) gives NaN. Computing <code class="language-plaintext highlighter-rouge">log(softmax(z))</code> in two steps instead of log-softmax is the classic case.</li> <li>Dividing by a standard deviation that is 0, for example normalising a constant input (a blank white image) without an \(\epsilon\).</li> <li>\(\sqrt{x}\) of a slightly negative number caused by rounding, and its gradient \(1/(2\sqrt{x})\) at \(x = 0\).</li> <li>\(e^{x}\) overflow. fp16’s largest value is 65,504, so \(e^{x}\) overflows for \(x &gt; \ln 65504 = 11.09\); fp32 overflows above \(x \approx 88.7\). An attention logit of 12 in fp16 without the max shift is already infinite.</li> <li>A corrupted input: a truncated image file, a NaN in a metadata column, a sequence of length 0.</li> </ul> <p><strong>How to find it.</strong></p> <ol> <li>Make it reproducible. Fix all seeds and save the batch and the checkpoint from just before the failure. A NaN you can replay in a minute is easy to find.</li> <li>Check the inputs of that batch for non-finite values and absurd ranges first.</li> <li>Add forward hooks that assert every module’s output is finite, and run the batch. The first module that fails is where to look. PyTorch’s anomaly detection (<code class="language-plaintext highlighter-rouge">torch.autograd.set_detect_anomaly(True)</code>) does the same for the backward pass, at a large speed cost, so use it only while replaying.</li> <li>With fp16 <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, a dynamic loss scaler skips steps whose gradients contain infinities and lowers the scale. An occasional skipped step is normal. Many consecutive skips mean a real overflow in the forward pass, which no loss scale will fix; bf16, with fp32’s exponent range, avoids most of these.</li> </ol> <h2 id="loss-spikes"><span class="nb-sec-num">1.1.8</span> Loss spikes</h2> <p>Large runs, especially Transformer pretraining, show a characteristic failure: the loss is falling smoothly, then jumps up sharply within a few steps. Sometimes it recovers in a few hundred steps. Sometimes it never comes back to the old curve, or it diverges to NaN.</p> <p>Common causes, roughly in order of how often they are the answer:</p> <ul> <li> <strong>Learning rate at the edge of stability</strong>: the peak rate is too high, or the warmup too short.</li> <li> <strong>A bad batch</strong>: corrupted or extremely repetitive data, an unusually long sequence, one data source oversampled. If the spike happens at the same step in two runs with the same data order but different seeds, suspect the data.</li> <li> <strong>Growing logits</strong>: attention logits or output logits drifting upward until a softmax saturates and its gradients become huge or vanish.</li> <li> <strong>Adam’s stale second moment</strong>: explained below.</li> </ul> <h3 id="why-adam-can-take-a-huge-step"><span class="nb-sec-num">1.1.8.1</span> Why Adam can take a huge step</h3> <p>Adam divides by \(\sqrt{v}\), a running average of squared gradients with decay \(\beta_2\). Suppose a coordinate had small gradients for a long time and then suddenly gets a gradient \(k\) times larger, \(k = 100\), say from a rare token or a rare feature. Start from a steady state with gradient \(g_0\), so that \(m = g_0\) and \(v = g_0^2\), and apply one update with gradient \(100\, g_0\) (\(\beta_1 = 0.9\)):</p> \[m = 0.9\, g_0 + 0.1 \cdot 100\, g_0 = 10.9\, g_0,\] \[v = \beta_2\, g_0^2 + (1 - \beta_2)\, 10^4 g_0^2 .\] <p>For \(\beta_2 = 0.999\): \(v = (0.999 + 10)\, g_0^2 = 11.0\, g_0^2\), and the step is \(\eta\, m / \sqrt{v} = \eta \cdot 10.9 / 3.32 = 3.3\,\eta\), more than three times the normal step size of \(\eta\). For \(\beta_2 = 0.95\): \(v = (0.95 + 500)\, g_0^2 = 501\, g_0^2\), and the step is \(\eta \cdot 10.9 / 22.4 = 0.49\,\eta\). The shorter memory lets \(v\) catch up with the new gradient scale at once.</p> <p>In the extreme case of a coordinate whose gradient was zero for thousands of steps (\(m \approx 0\), \(v \approx 0\)), the first non-zero gradient gives a step of \(\eta (1 - \beta_1) / \sqrt{1 - \beta_2}\), which is \(3.2\,\eta\) for \(\beta_2 = 0.999\) and \(0.45\,\eta\) for \(\beta_2 = 0.95\). This is one reason large language models are commonly trained with \(\beta_2 = 0.95\) instead of the default 0.999.</p> <h3 id="what-to-do-about-spikes"><span class="nb-sec-num">1.1.8.2</span> What to do about spikes</h3> <ul> <li>Lower the peak learning rate, lengthen the warmup, and make sure gradient clipping is on.</li> <li>Lower \(\beta_2\) (0.95), and keep \(\epsilon\) from being far below the typical \(\sqrt{v}\), since a tiny denominator amplifies everything.</li> <li>Normalise queries and keys before the dot product (“QK-norm”) so attention logits cannot grow without bound.</li> <li>Add a small auxiliary <strong>z-loss</strong> \(\alpha \log^2 Z\), where \(Z = \sum_k e^{z_k}\) is the softmax normaliser of the output layer, so the logits stay near a fixed scale. PaLM used \(\alpha = 10^{-4}\).</li> <li>As a last resort, restart from a checkpoint a little before the spike and skip the batches around it. The PaLM report describes doing exactly this: restarting about 100 steps before a spike and skipping roughly 200 to 500 batches, after which the spike did not recur.</li> </ul> <p>Write down every spike, its step and what you changed. If spikes keep appearing at different steps after you skipped data, the data is not the cause.</p> <h2 id="working-habits-that-prevent-bugs"><span class="nb-sec-num">1.1.9</span> Working habits that prevent bugs</h2> <ul> <li> <strong>Change one thing at a time.</strong> If five changes go in together and the result is worse, you have learned nothing about any of them.</li> <li> <strong>Start from something that works.</strong> Reproduce a published or internal baseline on a small configuration before adding your idea. Your number should match within the seed-to-seed spread (<a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> explains how big that is). If it does not, the difference is in your pipeline, and it will contaminate every later comparison.</li> <li> <strong>Fix seeds and log everything</strong>: the code version, the config, the data version, the seed, the loss curves. Note that bitwise reproducibility on GPUs needs deterministic kernels, which are slower; seeds alone make runs <em>statistically</em> comparable, not identical.</li> <li> <strong>Make the small run fast.</strong> A configuration that trains in 5 minutes on one GPU lets you test 50 hypotheses in a day; one that takes a day lets you test one.</li> <li> <strong>Distrust results that are too good.</strong> A model that reaches 0.99 AUC on a task where experts disagree has probably found a shortcut: the device that captured the input, text burned into the image, a watermark, the same user or patient in both splits. <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> covers how to test for this.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs231n.github.io/neural-networks-3/" rel="external nofollow noopener" target="_blank">CS231n notes, Neural Networks Part 3</a>: gradient checks (relative error, central differences), sanity checks (loss at chance, overfitting a tiny subset) and “babysitting the learning process”, including the update-to-weight ratio.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: the makemore lecture “Activations &amp; Gradients, BatchNorm” works through the initial loss, saturated activations and update-to-data ratios on a real model.</li> <li> <a href="http://karpathy.github.io/2019/04/25/recipe/" rel="external nofollow noopener" target="_blank">Andrej Karpathy, A Recipe for Training Neural Networks</a>: the “become one with the data, then overfit, then regularize” procedure this note follows.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 11 “Practical Methodology”, section 11.5 on debugging strategies.</li> <li> <a href="https://arxiv.org/abs/2204.02311" rel="external nofollow noopener" target="_blank">Chowdhery et al., PaLM</a>: the training-instability paragraph (loss spikes, restarting and skipping batches) and the z-loss.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a></li> <li><a href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/scaling/inference-serving/"><span>← previous</span>Inference Serving</a> <a class="nb-next" href="/notebooks/research/experiments/hyperparameter-tuning/"><span>next →</span>Hyperparameter Tuning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,6 +755,641 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-quy-tắc-chuỗi",
+          title: 'Quy tắc chuỗi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
+          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-đạo-hàm",
+          title: 'Đạo hàm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
+          title: 'Đạo hàm riêng và gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
+          title: 'Jacobian, Hessian và giải tích ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-chuỗi-taylor",
+          title: 'Chuỗi Taylor',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
+          title: 'Cross-entropy và KL divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
+          title: 'Thông tin tương hỗ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
+          title: 'Độ tương đồng cosine',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
+          title: 'Các thước đo khoảng cách',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
+          title: 'Tích vô hướng và chuẩn',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
+          title: 'Trị riêng và vector riêng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-khoảng-cách-euclid",
+          title: 'Khoảng cách Euclid',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-ma-trận",
+          title: 'Ma trận',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
+          title: 'Không gian sinh, cơ sở và hạng',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
+          title: 'Phân tích giá trị kỳ dị (SVD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vector",
+          title: 'Vector',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-toán-học",
+          title: 'Toán học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-định-lý-bayes",
+          title: 'Định lý Bayes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
+          title: 'Kỳ vọng và phương sai',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-phân-phối-gauss",
+          title: 'Phân phối Gauss',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
+          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
+          title: 'Lấy mẫu và Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
+          title: 'Biến ngẫu nhiên và phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
+          title: 'Mạng nơ-ron tích chập',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embedding",
+          title: 'Embedding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-mã-hóa-vị-trí",
+          title: 'Mã hóa vị trí',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
+          title: 'Mạng nơ-ron hồi quy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
+          title: 'Mô hình không gian trạng thái',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-hàm-kích-hoạt",
+          title: 'Hàm kích hoạt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-lan-truyền-ngược",
+          title: 'Lan truyền ngược',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-mạng-nơ-ron",
+          title: 'Mạng nơ-ron',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
+          title: 'Khởi tạo và chuẩn hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-kết-nối-tắt",
+          title: 'Kết nối tắt',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
+          title: 'Các thước đo đánh giá',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
+          title: 'Overfitting và khả năng tổng quát hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-hàm-mất-mát",
+          title: 'Hàm mất mát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-chính-quy-hóa",
+          title: 'Chính quy hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
+          title: 'Tập huấn luyện, validation và test',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-học-máy-là-gì",
+          title: 'Học máy là gì',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoder-và-vae",
+          title: 'Autoencoder và VAE',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
+          title: 'Mô hình khuếch tán (Diffusion Models)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
+          title: 'Mạng đối nghịch tạo sinh (GAN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-học-chủ-động-active-learning",
+          title: 'Học chủ động (Active Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
+          title: 'Học đa thể hiện (Multiple Instance Learning)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-học-tự-giám-sát",
+          title: 'Học tự giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-học-bán-giám-sát",
+          title: 'Học bán giám sát',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-học-chuyển-giao",
+          title: 'Học chuyển giao',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-giám-sát-yếu",
+          title: 'Giám sát yếu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
+          title: 'Agent LLM và sử dụng công cụ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
+          title: 'Giải mã và lấy mẫu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-chưng-cất-tri-thức",
+          title: 'Chưng cất tri thức',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-đánh-giá-llm",
+          title: 'Đánh giá LLM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-và-lora",
+          title: 'Fine-tuning và LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
+          title: 'Học trong ngữ cảnh và prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
+          title: 'Mô hình ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-ngữ-cảnh-dài",
+          title: 'Ngữ cảnh dài',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-và-scaling-law",
+          title: 'Pretraining và scaling law',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
+          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
+          title: 'Suy luận và Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-và-dpo",
+          title: 'RLHF và DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-học-máy",
+          title: 'Học máy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-tính-lồi",
+          title: 'Tính lồi',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-và-adam",
+          title: 'Momentum và Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
+          title: 'Gradient descent ngẫu nhiên (SGD)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
+          title: 'Quá trình quyết định Markov (MDP)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradient",
+          title: 'Policy gradient',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
+          title: 'Cây quyết định và mô hình tổ hợp',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
+          title: 'k láng giềng gần nhất (kNN)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
+          title: 'Hồi quy tuyến tính',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-hồi-quy-logistic",
+          title: 'Hồi quy logistic',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
+          title: 'Máy vector hỗ trợ (SVM)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
+          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-phân-cụm-k-means",
+          title: 'Phân cụm k-means',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
+          title: 'Phân tích thành phần chính (PCA)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-học-tương-phản",
+          title: 'Học tương phản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
+          title: 'Mô hình thị giác–ngôn ngữ',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
+          title: 'Hiệu chuẩn và độ bất định',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
+          title: 'Chất lượng dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
+          title: 'Dịch chuyển phân phối',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
+          title: 'Khả năng diễn giải mô hình',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
+          title: 'Debug quá trình huấn luyện',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
+          title: 'Thí nghiệm và thống kê',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
+          title: 'Tinh chỉnh siêu tham số',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
+          title: 'CUDA, driver và môi trường Python',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-theo-dõi-gpu",
+          title: 'Theo dõi GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
+          title: 'Bộ lập lịch job và Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
+          title: 'SSH và máy chủ từ xa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
+          title: 'tmux và các job chạy lâu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
+          title: 'Pipe và xử lý văn bản',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
+          title: 'Tiến trình và tài nguyên',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
+          title: 'Shell và hệ thống file',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
+          title: 'Người dùng, quyền truy cập và script',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-thực-hành",
+          title: 'Thực hành',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
+          title: 'Git trên dòng lệnh',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-hệ-thống",
+          title: 'Hệ thống',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-so-sánh-các-gpu",
+          title: 'So sánh các GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
+          title: 'GPU hoạt động như thế nào',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
+          title: 'NVLink, PCIe và các kết nối giữa GPU',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
+          title: 'Kernel và trình biên dịch',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
+          title: 'Phân cấp bộ nhớ và băng thông',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
+          title: 'Cường độ số học và mô hình Roofline',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-số-dấu-phẩy-động",
+          title: 'Số dấu phẩy động',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
+          title: 'Huấn luyện mixed precision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-ổn-định-số-học",
+          title: 'Ổn định số học',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-lượng-tử-hóa",
+          title: 'Lượng tử hóa',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
+          title: 'Giao tiếp tập thể',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-song-song-dữ-liệu",
+          title: 'Song song dữ liệu',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
+          title: 'Phục vụ suy luận (Inference Serving)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
+          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
+          title: 'FLOPs và bộ nhớ của Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-và-fsdp",
+          title: 'ZeRO và FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',
@@ -811,4 +1446,10 @@ ninja.data = [{
       },
     },];
 
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+    </script> </body> </html>
