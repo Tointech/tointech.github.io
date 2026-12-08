@@ -1329,61 +1329,99 @@ html[data-theme="dark"] .nb-widget {
 }
 
 // "Check yourself" questions at the end of a note: <details class="nb-check"> with the question as <summary>,
-// numbered automatically; the answer opens on click.
+// numbered automatically (Q1, Q2 …); the answer opens on click. The question is plain text flow (not flex), so
+// inline formulas (MathJax elements) and links wrap with the sentence; the badge and chevron are placed absolutely.
 .notebook-note article {
   counter-reset: nb-check;
 }
-.nb-check {
+details.nb-check {
   counter-increment: nb-check;
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.75rem;
   border: 1px solid var(--global-divider-color);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--global-theme-color) 3%, transparent);
-  transition: border-color 0.2s ease;
+  border-radius: 0.6rem;
+  background: var(--global-bg-color);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.nb-check[open] {
+details.nb-check:hover {
+  border-color: color-mix(in srgb, var(--global-theme-color) 35%, var(--global-divider-color));
+}
+details.nb-check[open] {
   border-color: color-mix(in srgb, var(--global-theme-color) 45%, var(--global-divider-color));
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--global-text-color) 7%, transparent);
 }
-.nb-check > summary {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-  padding: 0.6rem 0.9rem;
-  cursor: pointer;
+details.nb-check > summary {
+  position: relative;
+  display: block;
+  padding: 0.7rem 2.6rem 0.7rem 3.2rem;
   list-style: none;
-  font-weight: 500;
+  cursor: pointer;
+  font-weight: 400;
+  line-height: 1.6;
+  border-radius: 0.6rem;
 }
-.nb-check > summary::-webkit-details-marker {
+details.nb-check > summary::-webkit-details-marker {
   display: none;
 }
-.nb-check > summary::before {
-  content: "Q" counter(nb-check);
-  flex-shrink: 0;
-  min-width: 1.7rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--global-theme-color);
-}
-.nb-check > summary::after {
+details.nb-check > summary::marker {
   content: "";
-  flex-shrink: 0;
-  margin-left: auto;
-  width: 0.45rem;
-  height: 0.45rem;
+}
+details.nb-check > summary:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+// Q-number badge
+details.nb-check > summary::before {
+  content: "Q" counter(nb-check);
+  position: absolute;
+  left: 0.85rem;
+  top: 0.92rem;
+  min-width: 1.75rem;
+  padding: 0.08rem 0.3rem;
+  border-radius: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--global-theme-color);
+  background: color-mix(in srgb, var(--global-theme-color) 12%, transparent);
+}
+// Chevron: points down when closed, up when open
+details.nb-check > summary::after {
+  content: "";
+  position: absolute;
+  right: 1.05rem;
+  top: 1.05rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border: solid var(--global-text-color-light);
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-0.15rem) rotate(45deg);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
   transition: transform 0.2s ease;
 }
-.nb-check[open] > summary::after {
-  transform: translateY(0.1rem) rotate(-135deg);
+details.nb-check[open] > summary::after {
+  transform: translateY(0.25rem) rotate(-135deg);
 }
-.nb-check > :not(summary) {
-  margin-left: 3.2rem;
-  margin-right: 0.9rem;
+details.nb-check[open] > summary {
+  border-bottom: 1px dashed var(--global-divider-color);
+  border-radius: 0.6rem 0.6rem 0 0;
 }
-.nb-check > :last-child {
-  margin-bottom: 0.8rem;
+// The answer
+details.nb-check > :not(summary) {
+  margin: 0.75rem 1.1rem 0 3.2rem;
+  line-height: 1.65;
+}
+details.nb-check > :last-child {
+  margin-bottom: 0.9rem;
+}
+@media (max-width: 576px) {
+  details.nb-check > summary {
+    padding-left: 2.9rem;
+  }
+  details.nb-check > :not(summary) {
+    margin-left: 1rem;
+  }
 }
 
 // Full-text search on the front page: under a note found by its text, the section and the words around the match
