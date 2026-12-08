@@ -84,6 +84,11 @@ The backward pass produces gradients layer by layer, from the last layer to the 
 
 With enough compute per step, all communication except the last bucket hides behind the backward pass. **Gradient accumulation** helps in the same direction: run several micro-batches, accumulate their gradients locally (in PyTorch, inside `no_sync()`), and all-reduce once. Compute per step grows, communication does not.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dp-step" data-config='{"params_b":7,"gpus":8,"micro":4,"accum":1,"gpu":"a100","net":"25"}'></div>
+<figcaption>Try it: one DDP step of the 7B model above on 8 A100s with 4 sequences of 4,096 tokens per GPU: about 5.5 s of compute against 82 ms of all-reduce. Go past 8 GPUs and the all-reduce must cross servers (inside each server over NVLink, then one eighth of the data over the network), so its cost grows while the compute per GPU stays the same; cut the work to 1 sequence per GPU and the communication share grows further. The overlap switch and gradient accumulation hide it again, and the readout shows how the global batch grows with every GPU you add. Assumptions: compute = 6 × parameters × tokens at 40% of the bf16 peak, bf16 gradients, 8 GPUs per server, all-reduce times from bandwidth alone at the link peaks, memory not checked.</figcaption>
+</figure>
+
 ## Where the memory goes
 Data parallelism divides the *compute*, but not the *memory*: every GPU holds the full model. With [[Mixed-Precision Training|mixed-precision]] [[Momentum and Adam|Adam]] that is 16 bytes per parameter ([[FLOPs and Memory of a Transformer#Bytes per parameter|Bytes per parameter]]):
 
@@ -225,6 +230,43 @@ Figure 3 shows two of these limits in a measurement: memory per GPU does not shr
 </figure>
 
 **One layer must still fit.** ZeRO-3 gathers a whole layer's weights on every GPU, and every GPU computes every layer for its own examples. When single matmuls get too big or too slow for one GPU, the model itself must be split, which is [[Tensor and Pipeline Parallelism]]. In practice the three are combined, with data parallelism as the outermost dimension because it communicates least often.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 7B model with mixed-precision Adam runs out of memory on one 80 GB GPU. Will DDP on 8 such GPUs make it fit?</summary>
+
+No. DDP divides the compute, not the memory: every replica still holds the full 112 GB of weights, gradients, master copy and Adam state ($$16N$$ bytes), plus its own activations. Sharding that state with ZeRO or FSDP is what makes it fit ([Where the memory goes](#where-the-memory-goes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Eight GPUs each compute a gradient on their own 4 sequences and average the results. Why is that exactly one optimizer step on a batch of 32 sequences, not an approximation?</summary>
+
+The full-batch loss is the mean of the per-shard mean losses when the shards are equal in size, and the gradient is linear, so the average of the shard gradients equals the gradient of the full batch. Only the order of the floating-point sums differs ([Why the averaged gradient is exactly the big-batch gradient](#why-the-averaged-gradient-is-exactly-the-big-batch-gradient)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">GPU A has 1000 real tokens with mean loss 2.0 and GPU B has 3000 with mean loss 1.0. DDP averages the two per-GPU means. What does it report, and what is the true token mean?</summary>
+
+The mean of the means is $$(2.0 + 1.0)/2 = 1.5$$, but the token mean is $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; A's tokens count three times too much, in the loss and in the gradient. All-reduce the loss sums and the token counts separately, or weight each GPU's mean by $$n_k / \sum_j n_j$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Using ZeRO's per-GPU formulas, how much memory does a 13B model's training state need on each of 8 GPUs under DDP and under ZeRO stages 1, 2 and 3?</summary>
+
+With $$N = 1.3 \times 10^{10}$$: DDP $$16N = 208$$ GB; stage 1 $$4N + 12N/8 = 52 + 19.5 = 71.5$$ GB; stage 2 $$2N + 14N/8 = 26 + 22.75 = 48.75$$ GB; stage 3 $$16N/8 = 26$$ GB. Only stages 2 and 3 leave real room for activations on an 80 GB GPU.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A run uses 256 GPUs, 2 sequences of 4096 tokens per GPU per micro-batch, and 4 accumulation steps. What is the global batch, and why might adding more GPUs not speed up training?</summary>
+
+$$B = 256 \times 2 \times 4 \times 4096 \approx 8.4$$M tokens per step. More GPUs grow $$B$$ further, and beyond the critical batch size a bigger batch no longer cuts the number of steps needed, so the extra GPUs buy little speed; the learning rate and warmup also need retuning when $$B$$ changes ([The limits of data parallelism](#the-limits-of-data-parallelism)).
+
+</details>
 
 ## Learn more
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): the memory breakdown and the three sharding stages, with their communication costs.

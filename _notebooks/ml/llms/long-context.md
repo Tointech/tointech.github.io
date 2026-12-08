@@ -312,6 +312,43 @@ Practical consequences follow directly:
 ### Long context or retrieval?
 The two are complements more than rivals. Retrieval scales to corpora of any size and keeps prompts cheap, but can miss what it fails to retrieve. Long context lets the model see everything and reason across distant parts (a whole codebase, a whole contract), at quadratic prefill cost and a large cache, which [[KV Cache#Paged memory|prefix caching]] helps to amortize when the same long document is queried many times. Agents ([[LLM Agents and Tool Use]]) sit in between: they accumulate long transcripts of tool calls and must decide what to keep, summarize or drop.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model has 40 layers and 8 KV heads of size 128, and stores its cache in bf16. How large is its KV cache for one 64K-token (65,536) sequence?</summary>
+
+Per token it stores $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ bytes, which is 160 KiB. Times 65,536 tokens that is $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, or 10 GiB, for a single sequence (see [Memory: the KV cache](#memory-the-kv-cache)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A prompt grows from 32K to 64K tokens. How do the weight FLOPs and the attention FLOPs of prefill change, and does FlashAttention change the answer?</summary>
+
+The weight FLOPs double, because they are a fixed cost per token. The attention FLOPs quadruple, because each token attends to twice as many earlier tokens and there are twice as many tokens. FlashAttention does not change this: it avoids storing the $$n \times n$$ score matrix, but the arithmetic stays quadratic.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">When a RoPE model is extended from 4K to 32K tokens, why can the fastest rotation pairs be left untouched while the slowest ones must be rescaled?</summary>
+
+A fast pair turns hundreds of times within 4,096 tokens, so in training it has already seen every angle, and a longer distance shows it nothing new. A slow pair turns less than once in the training length, so larger distances give it angles it has never seen. NTK-aware scaling and YaRN rescale mainly those slow pairs (see [Why RoPE fails past the trained length](#why-rope-fails-past-the-trained-length)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model card advertises a 128K-token context, so a colleague pastes 100K tokens of documents in front of the question and trusts the model to use all of it. What can go wrong?</summary>
+
+The advertised length only says the model runs; the effective context has to be measured. Accuracy often drops well before the limit, and information in the middle of a long input is used worst (lost in the middle). Put the question after the documents, keep only the relevant chunks with a retriever, and test at the lengths you actually use.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model uses sliding-window attention with $$W = 1024$$ in each of its 24 layers. How far back can information reach in principle, and how much should you count on it?</summary>
+
+About $$\ell\,W = 24 \times 1024 = 24{,}576$$ tokens, because each layer extends the receptive field by one window. In practice information that must hop through many layers is squeezed at each hop, so precise recall far beyond one window is weak (see [Sliding windows](#sliding-windows)).
+
+</details>
+
 ## Learn more
 - [Su et al., RoFormer](https://arxiv.org/abs/2104.09864): the RoPE paper, with the rotation derivation and the long-range decay argument.
 - [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595): position interpolation, and why extrapolating RoPE fails.

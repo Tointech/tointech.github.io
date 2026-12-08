@@ -202,6 +202,43 @@ Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích 
 <figcaption>Thử xem: mô hình 7B ở bước 6, phục vụ một batch 16 request, mỗi request 4096 token: 0.5 MiB cho mỗi token, 32 GiB cache cộng thêm 14 GB trọng số. Giảm số KV head từ 32 xuống 8 (grouped-query attention) hoặc số byte từ 2 xuống 1 (cache fp8) và xem vừa thêm được bao nhiêu request hay token trong 80 GB.</figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một Transformer với $$d = 8192$$, $$L = 80$$ và bộ từ vựng 32,000 token có khoảng bao nhiêu tham số?</summary>
+
+Các lớp chứa $$12 \cdot 8192^2 \cdot 80 \approx 6.4 \times 10^{10}$$ tham số, còn embedding đầu vào là $$32{,}000 \cdot 8192 \approx 0.26$$B (thêm chừng đó nữa nếu lớp đầu ra tách riêng): tổng cộng khoảng 65B, đúng cỡ các mô hình 70B.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao huấn luyện tốn khoảng $$6N$$ FLOPs cho mỗi token, trong khi forward pass chỉ tốn $$2N$$?</summary>
+
+Với mỗi lớp tuyến tính, backward pass làm hai phép nhân ma trận cùng kích thước với phép ở forward: $$G W^\top$$, gradient truyền ngược về các lớp trước, và $$X^\top G$$, gradient của trọng số mà optimizer cần. Tức là thêm $$4N$$ mỗi token bên cạnh $$2N$$ của forward ([Backward pass: vì sao huấn luyện tốn 6N](#backward-pass-why-training-is-6n)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với mô hình 7B ($$d = 4096$$), attention làm tăng số FLOPs khoảng 15% ở context 4096 token. Ở context 32,768 token thì tăng bao nhiêu?</summary>
+
+Tỉ lệ là $$n_{\text{ctx}} / (6d) = 32{,}768 / 24{,}576 \approx 1.33$$: attention giờ tốn hơn tất cả các phép nhân ma trận với tham số cộng lại một phần ba, nên mỗi bước tốn hơn gấp đôi ước lượng $$2N$$. Khi vượt quá $$n_{\text{ctx}} \approx 6d$$, quy tắc $$6ND$$ ước lượng thấp đi rất nhiều ([FLOPs của attention](#attention-flops)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Huấn luyện một mô hình 13B trên $$10^{12}$$ token mất bao lâu trên 512 H100 (989 TFLOP/s bf16 dense) với MFU 40%?</summary>
+
+$$6 \cdot 1.3 \times 10^{10} \cdot 10^{12} = 7.8 \times 10^{22}$$ FLOPs. Cả cụm cho $$512 \times 0.4 \times 989 \times 10^{12} \approx 2.0 \times 10^{17}$$ FLOP/s, nên lần chạy mất khoảng $$3.9 \times 10^5$$ s, tức chừng 4.5 ngày.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">ZeRO-3 trên 8 GPU giảm 112 GB trạng thái huấn luyện của mô hình 7B xuống còn 14 GB mỗi GPU. Một micro-batch gồm 4 chuỗi 4096 token trên mỗi GPU có vừa 80 GB không, khi đã dùng FlashAttention?</summary>
+
+Không. Mỗi chuỗi lưu khoảng $$34\,sbd \cdot L \approx 18$$ GB activation, nên bốn chuỗi cần khoảng 73 GB, cộng 14 GB trạng thái là khoảng 87 GB. Hãy dùng ít chuỗi hơn trong mỗi micro-batch kèm gradient accumulation, hoặc dùng activation checkpointing ([Bộ nhớ activation](#activation-memory)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài giảng về kiểm kê tài nguyên (đếm FLOPs và bộ nhớ khi huấn luyện).
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về toán của Transformer (đếm tham số, FLOPs và bộ nhớ) và chương về suy luận.

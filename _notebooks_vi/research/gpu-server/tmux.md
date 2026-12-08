@@ -264,6 +264,43 @@ Hãy gọn gàng trên máy dùng chung. Những session cũ có một tiến tr
 | `tee -a run.log` | đặt sau một pipe: hiện output và ghi nối vào log |
 | `tmux send-keys -t name 'cmd' Enter` | gõ một lệnh vào một session đang tách |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Wi-Fi bị rớt trong lúc bạn đang gắn vào session tmux `vit`. Đăng nhập lại xong, bạn gõ gì để quay về session đó?</summary>
+
+`tmux ls` để xem các session, rồi `tmux attach -t vit`. Lệnh `tmux new -A -s vit` làm cả hai việc một lúc: gắn vào `vit` nếu nó đã có, chưa có thì tạo mới.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lần chạy khởi động bằng `python train.py` ngay trong shell SSH sẽ chết khi mất kết nối, còn cùng lần chạy đó trong tmux thì sống sót. Vì sao?</summary>
+
+Khi kết nối đóng, kernel gửi SIGHUP tới shell đăng nhập, shell chuyển tiếp nó tới mọi job mà nó đã khởi động, và mặc định SIGHUP kết thúc các tiến trình đó. Trong tmux, job là con của tmux server, vốn không có terminal điều khiển nên không bao giờ nhận tín hiệu hang-up; chỉ có tmux client trong phiên SSH là chết (xem [Vì sao job chết khi mất kết nối](#why-your-job-dies-when-the-connection-drops)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn ghi log bằng `python train.py 2>&1 | tee -a run.log`. File log chậm hơn màn hình đến vài phút, và sau khi chương trình crash thì mất mấy dòng cuối. Bạn sửa gì?</summary>
+
+Thêm `-u` (hoặc `export PYTHONUNBUFFERED=1`). Khi stdout là một pipe, Python gom output thành từng khối 8 KB, nên các dòng tới `tee` muộn, và phần còn trong bộ đệm mất luôn khi tiến trình chết.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong `python -u train.py 2>&1 | tee -a run.log`, nếu bỏ `2>&1` thì log sẽ thiếu gì?</summary>
+
+Mọi thứ được ghi ra stderr: traceback của Python và phần lớn cảnh báo của các thư viện. Không có `2>&1` thì chỉ stdout đi qua pipe vào `tee`, nên log kết thúc mà không cho biết vì sao lần chạy bị crash.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn khởi động một lần chạy bằng `tmux new -d -s run 'python train.py'`. Lúc sau gắn vào thì session đã biến mất, kèm theo mọi thông báo lỗi. Chuyện gì đã xảy ra, và nên làm thế nào?</summary>
+
+Một session được tạo kèm lệnh sẽ đóng ngay khi lệnh đó kết thúc, mang theo cả output của nó. Hãy tạo session trống rồi gõ lệnh vào shell của nó: `tmux new -d -s run`, rồi `tmux send-keys -t run 'python -u train.py 2>&1 | tee -a logs/run.log' Enter`. Shell vẫn còn đó, và traceback cũng vậy.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [tmux wiki: Getting Started](https://github.com/tmux/tmux/wiki/Getting-Started): phần giới thiệu chính thức về session, window, pane, copy mode và file cấu hình.

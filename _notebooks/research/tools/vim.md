@@ -346,6 +346,43 @@ The commands below cover nearly all everyday editing; the first five are the sur
 | `:e file` / `:ls` / `:b N` | open a file / list buffers / switch to buffer N |
 | `:sp` / `:vsp` / `Ctrl-w w` | split / split vertically / next window |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What do you type to rename the variable `lr` to `learning_rate` everywhere in the file, without touching the `lr` inside `clr_scheduler`, and see each match before it changes?</summary>
+
+`:%s/\<lr\>/learning_rate/gc`. `%` applies it to every line, `\<` and `\>` match word boundaries so `clr_scheduler` is skipped, `g` replaces every match on a line, and `c` asks y/n at each one.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The cursor is somewhere inside the brackets of `optimizer = AdamW(params, lr=3e-4)`. Which three keys delete `params, lr=3e-4` and leave you typing the replacement?</summary>
+
+`ci(`: the operator `c` (change) with the text object `i(` (inside parentheses). It works wherever the cursor is inside the brackets, so you do not need to move to the start first.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You yank a line with `yy`, delete another line with `dd`, press `p`, and the deleted line appears instead of the yanked one. Why, and how do you paste the yank?</summary>
+
+The delete overwrote the unnamed register, which `p` pastes by default. The last yank is still in register `0`, so `"0p` pastes it (see [Registers and the clipboard](#registers-and-the-clipboard)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Opening `train.py` shows `E325: ATTENTION Found a swap file`. What does it mean, and what should you do before editing?</summary>
+
+Either the file is already open in another Vim, perhaps in a forgotten tmux window, or an earlier session crashed and left unsaved changes. Press `q`, find and close the other Vim, or reopen and press `r` to recover the changes; do not "Edit anyway", or one save will silently overwrite the other.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does learning the single motion `}` (jump to the next blank line) give you several new editing commands at once?</summary>
+
+Commands are built as operator + count + motion, and any operator combines with any motion. So `}` immediately gives `d}`, `y}`, `c}` and `>}`, and counts such as `d2}` (see [The grammar](#the-grammar-operator--count--motion)).
+
+</details>
+
 ## Learn more
 
 - `vimtutor` (built in): the interactive 30-minute lesson. In Vim, `:help user-manual` opens the full user manual; its first chapters follow the same path as this note.

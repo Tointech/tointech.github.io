@@ -193,6 +193,43 @@ Hình 3 đưa tất cả những điều trên vào dữ liệu thật: các xá
 - [[Language Models]] và [[Attention]] dựa trên cùng một khuôn mẫu "tính điểm số, rồi chuẩn hóa thành xác suất".
 - Các bộ phân loại nhị phân ở khắp nơi (dự đoán lượt nhấp, điểm rủi ro y khoa) vẫn thường là logistic regression, vì các trọng số dễ diễn giải dưới dạng log-odds.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình một đặc trưng có $$\theta = (\theta_0, \theta_1) = (-1, 2)$$. Với ví dụ $$x = 1$$ có nhãn $$y = 0$$, hãy tính $$p$$, loss và gradient.</summary>
+
+$$z = -1 + 2 = 1$$, nên $$p = \sigma(1) = 0.731$$. Loss bằng $$-\log(1 - 0.731) = -\log 0.269 = 1.31$$. Với $$x_0 = 1$$, gradient là $$(p - y)\,x = 0.731 \times (1, 1) = (0.731, 0.731)$$, nên một bước gradient sẽ làm cả hai trọng số giảm xuống.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một mô hình đã khớp, trọng số của một đặc trưng là $$0.7$$. Khi đặc trưng đó tăng thêm 1 còn các đặc trưng khác giữ nguyên, tỉ số odds dự đoán $$p/(1 - p)$$ thay đổi thế nào?</summary>
+
+Log-odds $$z = \theta^\top x$$ tăng 0.7, nên odds được nhân với $$e^{0.7} \approx 2.0$$. Còn bản thân xác suất thay đổi bao nhiêu thì tùy vào điểm xuất phát, vì sigmoid phẳng ở cả hai đầu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một tập huấn luyện mà hai lớp tách được hoàn toàn, gradient descent thuần trên log-loss có vẻ không bao giờ hội tụ. Vì sao?</summary>
+
+Không tồn tại điểm cực tiểu hữu hạn. Phóng to $$\theta$$ giữ nguyên vị trí đường biên nhưng làm mọi dự đoán tự tin hơn, nên loss cứ giảm dần về 0 khi $$\lVert \theta \rVert \to \infty$$. Một khoản phạt L2 sẽ khôi phục nghiệm tối ưu hữu hạn (Hình 3c).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent trên loss logistic có thể bị kẹt ở một cực tiểu địa phương tồi không?</summary>
+
+Không. Ma trận Hessian là $$\frac1n X^\top S X$$ với các trọng số không âm $$p_i(1 - p_i)$$, nên $$v^\top H v \ge 0$$ theo mọi hướng và loss là hàm lồi: mọi điểm cực tiểu đều là cực tiểu toàn cục (xem [Hàm lồi, nên gradient descent tìm được nghiệm tối ưu](#convex-so-gradient-descent-finds-the-optimum)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình logistic đánh dấu các giao dịch gian lận; bỏ sót một vụ gian lận tốn kém hơn nhiều so với kiểm tra một giao dịch trung thực. Có nên đánh dấu khi $$p \ge 0.5$$ không?</summary>
+
+Chưa chắc. Ngưỡng 0.5 chỉ cực tiểu hóa số lỗi khi hai loại sai lầm có chi phí như nhau. Ở đây, một ngưỡng thấp hơn sẽ bắt được nhiều gian lận hơn, đổi lại phải kiểm tra nhiều hơn; hãy chọn ngưỡng trên dữ liệu validation theo các chi phí đó.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): phần "Classification and logistic regression" (sigmoid, hàm hợp lý, gradient ascent, phương pháp Newton).

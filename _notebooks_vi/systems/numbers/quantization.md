@@ -146,6 +146,43 @@ Lượng tử hóa [[KV Cache]] (key và value ở int8 hoặc fp8) thu nhỏ th
 
 Dù dùng phương pháp nào, đừng chỉ đánh giá bằng perplexity. Perplexity chỉ thay đổi chút ít vẫn có thể che giấu những sụt giảm lớn hơn ở các tác vụ suy luận, toán hoặc context dài; hãy đánh giá trên chính những gì bạn quan tâm.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lượng tử hóa các trọng số $$(0.23,\ -0.7,\ 0.06)$$ xuống int4 theo absmax đối xứng. Tính $$s$$, $$q$$ và $$\hat{x}$$.</summary>
+
+int4 dùng các mức $$-7 \dots 7$$, nên $$s = 0.7 / 7 = 0.1$$. Khi đó $$x/s = (2.3,\ -7,\ 0.6)$$ được làm tròn thành $$q = (2,\ -7,\ 1)$$, và $$\hat{x} = (0.2,\ -0.7,\ 0.1)$$. Các sai số $$(0.03,\ 0,\ -0.04)$$ đều nằm trong $$s/2 = 0.05$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 13B được lưu ở int4 với một scale fp16 cho mỗi 128 trọng số. Trọng số nặng bao nhiêu, và trần tốc độ token với batch size 1 trên A100 (2.0 TB/s) là bao nhiêu?</summary>
+
+Với 4.125 bit mỗi trọng số, $$13 \times 10^9 \times 4.125 / 8 \approx 6.7$$ GB. Đọc chỗ đó một lần cho mỗi token mất khoảng $$6.7 / 2000$$ s $$\approx 3.4$$ ms, tức trần gần 300 token/s, so với khoảng 77 token/s của mô hình bf16 nặng 26 GB (chưa tính KV cache).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao dùng một scale cho mỗi kênh đầu ra (mỗi hàng của $$W$$) gần như không tốn gì trong phép nhân ma trận, còn một scale cho mỗi kênh đầu vào thì không như vậy?</summary>
+
+Trong $$y_j = \sum_i W_{ji} x_i$$, mọi số hạng của tổng ứng với đầu ra $$j$$ đều dùng chung scale của hàng $$s_j$$, nên nó đưa được ra ngoài: chỉ một phép nhân sau tích vô hướng số nguyên. Scale theo kênh đầu vào thì khác nhau giữa các số hạng bên trong tổng, nên không đưa ra ngoài được, và mỗi tích sẽ phải nhân lại scale riêng ([Độ mịn](#granularity-per-tensor-per-channel-per-group)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nhóm lượng tử hóa mô hình theo W4A16 (trọng số int4, activation bf16) và mong prefill cùng phục vụ batch lớn sẽ nhanh lên khoảng 4 lần. Vì sao họ sẽ thất vọng?</summary>
+
+Lượng tử hóa chỉ trọng số sẽ giải lượng tử trọng số về bf16 ngay trên chip rồi nhân ma trận bằng bf16, nên số FLOP không đổi; chỉ số byte đọc từ HBM là giảm. Điều đó có ích cho decode memory-bound ở batch nhỏ. Prefill và batch lớn thì compute-bound, ở đó bước giải lượng tử là việc thêm và lợi ích mờ dần; muốn tăng tốc chúng cần W8A8 trên Tensor Core số nguyên hoặc fp8 ([Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation](#weight-only-versus-weights-and-activations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">SmoothQuant chia một số kênh activation cho các hệ số lớn $$c_i$$ trước khi lượng tử hóa. Vì sao đầu ra của mô hình không đổi, và vì sao cách này giúp int8 dùng được?</summary>
+
+Các hàng tương ứng của $$W$$ được nhân với đúng các $$c_i$$ đó, và $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$ một cách chính xác. Các kênh outlier của activation nhỏ lại, nên scale theo token không còn phải giãn ra để phủ chúng, còn trọng số, được lượng tử hóa với scale theo kênh, dễ dàng gánh các giá trị lớn hơn.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [LLM.int8() (Dettmers et al.)](https://arxiv.org/abs/2208.07339): giải thích rõ ràng lượng tử hóa absmax/zero-point, và vì sao các đặc trưng outlier làm hỏng int8 thông thường trong các Transformer lớn.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): vì sao suy luận bị giới hạn bởi bộ nhớ, và trọng số int8 thay đổi sự đánh đổi giữa độ trễ và chi phí như thế nào.

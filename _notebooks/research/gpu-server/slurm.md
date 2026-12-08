@@ -8,7 +8,7 @@ aliases: [Slurm, sbatch, srun, Cluster]
 ---
 > **Why it matters.** On a university or company cluster, hundreds of people share a few hundred GPUs. You do not log into a GPU machine and start Python; you describe the job (how many GPUs, CPUs, how much memory, for how long) and a scheduler decides when and where it runs. Slurm is the scheduler on most academic clusters. Knowing it well means your jobs start sooner, sweeps of 50 runs take one command, multi-node training launches correctly, and a 24-hour time limit no longer kills a 3-day run.
 
-**Builds on:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]]
+**Builds on:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]] · [[Containers and Docker]]
 {: .nb-path}
 
 ## Why clusters use a scheduler
@@ -335,6 +335,43 @@ The commands below cover daily work with Slurm; replace 4815162 with your job ID
 | `scontrol show hostnames "$SLURM_JOB_NODELIST"` | expand the node list of a job |
 | `#SBATCH --signal=B:USR1@300` | warn the script 5 minutes before the time limit |
 | `scontrol requeue 4815162` | put a job back in the queue |
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your evaluation script must start only after training job 4815162 has finished successfully. What do you type?</summary>
+
+`sbatch --dependency=afterok:4815162 eval.sbatch`. The evaluation waits in the queue and starts only if the training job completed with exit code 0; `afterany` would start it however the training ended.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the learning-rate sweep of this note, with `LRS=(1e-4 3e-4 1e-3)` and `SEEDS=(0 1 2)`, which configuration does array task 7 run?</summary>
+
+`7 / 3 = 2` (integer division) and `7 % 3 = 1`, so it runs `lr=1e-3` with `seed=1` (see [Job arrays for seeds and sweeps](#job-arrays-for-seeds-and-sweeps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`squeue -u $USER` shows your job as `PD` with the reason `(QOSMaxGRESPerUser)`. What does that mean, and will waiting help?</summary>
+
+You have reached a per-user cap on GPUs, so the job is held back by your own running jobs, not by a lack of free GPUs. It starts by itself when one of your other jobs ends; cancelling or finishing one of those is the only way to speed it up.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You submit a new script, it disappears from `squeue` within seconds, and there is no log file at all. What do you check first?</summary>
+
+Whether the directory in `--output` exists. Slurm does not create it, and a job whose log directory is missing fails without writing any log. Run `mkdir -p logs` before `sbatch`, and use `sacct -j JOBID` to see the state the job ended in.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a job with an honest 2-hour `--time` often start sooner than the same job asking for 72 hours?</summary>
+
+Backfill. While the scheduler holds nodes free for a big job that will start later, it lets smaller jobs run there now if their time limit says they will finish before that reservation. A 2-hour limit fits into such a gap; a 72-hour limit does not, so that job waits its turn (Figure 2).
+
+</details>
 
 ## Learn more
 

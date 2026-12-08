@@ -1,5 +1,6 @@
 // Interactive figures: systems widgets. Registered with the core in notebook-widgets.js.
-// float-bits, number-line, loss-scaling, roofline, parallelism, flash-tiling
+// float-bits, number-line, loss-scaling, roofline, parallelism, flash-tiling,
+// ring-allreduce, dp-step, batching, logsumexp, data-movement
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -1226,6 +1227,1023 @@
       out.textContent =
         msg +
         tr("Traffic: naive ≈ 8Nd + 8N² bytes (S and P are written to HBM and read back); tiled ≈ 4Nd + 4N²d/B (Q read and O written once, K and V re-read once per Q block, an upper bound since the L2 cache absorbs some re-reads). Bigger blocks mean less traffic, until the tiles no longer fit in SRAM.");
+    }
+    draw();
+  });
+  // ---------- shared: times and links ----------
+  function fmtTime(s) {
+    if (s < 1e-6) return stripE((s * 1e9).toPrecision(3)) + " ns";
+    if (s < 1e-3) return stripE((s * 1e6).toPrecision(3)) + " µs";
+    if (s < 1) return stripE((s * 1e3).toPrecision(3)) + " ms";
+    if (s < 120) return stripE(s.toPrecision(3)) + " s";
+    if (s < 7200) return stripE((s / 60).toPrecision(3)) + tr(" min");
+    return stripE((s / 3600).toPrecision(3)) + tr(" h");
+  }
+  function popcount(m) {
+    var n = 0;
+    while (m) {
+      n += m & 1;
+      m >>>= 1;
+    }
+    return n;
+  }
+  // per-direction link bandwidths (approximate peaks)
+  var LINKS = [
+    ["nvlink3", "NVLink, A100 (≈ 300 GB/s per direction)", 300e9],
+    ["nvlink4", "NVLink, H100 (≈ 450 GB/s per direction)", 450e9],
+    ["pcie4", "PCIe 4.0 x16 (≈ 32 GB/s per direction)", 32e9],
+    ["ib200", "InfiniBand 200 Gb/s (≈ 25 GB/s)", 25e9],
+  ];
+  // gradient sizes N in GB, with the model they belong to (bf16, 2 bytes per parameter)
+  var RING_N = [
+    [0.25, "125M params"],
+    [2, "1B params"],
+    [6, "3B params"],
+    [14, "7B params"],
+    [26, "13B params"],
+    [140, "70B params"],
+  ];
+
+  // ---------- ring-allreduce: reduce-scatter then all-gather, step by step ----------
+  // config: gpus (2–8), gb (one of the RING_N sizes), link (a LINKS key)
+  window.NBWidgets.register("ring-allreduce", function (root, c) {
+    var p = c.gpus >= 2 && c.gpus <= 8 ? Math.round(c.gpus) : 4;
+    var ni = 3;
+    RING_N.forEach(function (r, i) {
+      if (r[0] === c.gb) ni = i;
+    });
+    var lk = c.link || "nvlink3",
+      t = 0;
+    var box = H.controls(root);
+    H.slider(box, {
+      label: "GPUs in the ring",
+      min: 2,
+      max: 8,
+      step: 1,
+      value: p,
+      oninput: function (v) {
+        p = v;
+        t = 0;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "gradient size N =",
+      min: 0,
+      max: RING_N.length - 1,
+      step: 1,
+      value: ni,
+      fmt: function (v) {
+        return RING_N[v][0] + " GB (" + tr(RING_N[v][1]) + ", bf16)";
+      },
+      oninput: function (v) {
+        ni = v;
+        draw();
+      },
+    });
+    select(
+      box,
+      "link between neighbours",
+      LINKS.map(function (l) {
+        return [l[0], l[1]];
+      }),
+      lk,
+      function (v) {
+        lk = v;
+        draw();
+      }
+    );
+    var btns = htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box);
+    H.button(btns, "Step", function () {
+      t = Math.min(2 * (p - 1), t + 1);
+      draw();
+    });
+    H.button(btns, "Back", function () {
+      t = Math.max(0, t - 1);
+      draw();
+    });
+    H.button(btns, "Run all", function () {
+      t = 2 * (p - 1);
+      draw();
+    });
+    H.button(btns, "Reset", function () {
+      t = 0;
+      draw();
+    });
+    var Wd = 540;
+    var svg = H.makeSvg(root, Wd, 330, "ring all-reduce on a few GPUs, chunk by chunk");
+    var out = H.readout(root);
+    var LET = "abcdefgh";
+    // the chunk GPU i sends at step s (0-based): reduce-scatter for s < p − 1, then all-gather
+    function sendChunk(i, s) {
+      var k = s < p - 1 ? i - s : i + 1 - (s - (p - 1));
+      return ((k % p) + p) % p;
+    }
+    // mask[i][ch]: bit k is set when GPU k's values are summed into GPU i's copy of chunk ch
+    function state(steps) {
+      var mask = [],
+        i,
+        ch;
+      for (i = 0; i < p; i++) {
+        mask.push([]);
+        for (ch = 0; ch < p; ch++) mask[i].push(1 << i);
+      }
+      for (var s = 0; s < steps; s++) {
+        var prev = mask.map(function (r) {
+          return r.slice();
+        });
+        for (i = 0; i < p; i++) {
+          var j = (i + 1) % p;
+          ch = sendChunk(i, s);
+          mask[j][ch] = s < p - 1 ? prev[j][ch] | prev[i][ch] : prev[i][ch];
+        }
+      }
+      return mask;
+    }
+    function draw() {
+      clear(svg);
+      var S = 2 * (p - 1),
+        full = (1 << p) - 1,
+        mask = state(t);
+      var N = RING_N[ni][0] * 1e9,
+        beta = LINKS[0][2];
+      LINKS.forEach(function (l) {
+        if (l[0] === lk) beta = l[2];
+      });
+      var cw = 34,
+        rh = 26,
+        gx = 64,
+        gy = 50;
+      var yL = gy + p * rh + 16,
+        yB = yL + 34,
+        Hd = yB + 70;
+      svg.setAttribute("viewBox", "0 0 " + Wd + " " + Hd);
+      var phase;
+      if (t === 0) phase = tr("start: each GPU holds only its own gradient");
+      else if (t < p - 1) phase = tr("reduce-scatter, step ") + t + tr(" of ") + (p - 1);
+      else if (t === p - 1) phase = tr("reduce-scatter done: each GPU owns one complete chunk");
+      else if (t < S) phase = tr("all-gather, step ") + (t - p + 1) + tr(" of ") + (p - 1);
+      else phase = tr("all-reduce done: every GPU has the full sum");
+      text(svg, 10, 18, phase, "tb", { "font-size": 13 });
+      for (var ch = 0; ch < p; ch++) text(svg, gx + ch * cw + cw / 2, gy - 8, LET[ch], "ts tc");
+      for (var i = 0; i < p; i++) {
+        var y = gy + i * rh;
+        text(svg, 10, y + rh / 2 + 3, "GPU " + i, "ts");
+        for (ch = 0; ch < p; ch++) {
+          var m = mask[i][ch],
+            k = popcount(m),
+            done = m === full;
+          var op = done ? 0.85 : p > 2 ? 0.2 + (0.55 * (k - 1)) / (p - 2) : 0.2;
+          svgEl("rect", { x: gx + ch * cw, y: y, width: cw - 2, height: rh - 2, class: done ? "f3" : "f1", "fill-opacity": op.toFixed(2) }, svg);
+          text(svg, gx + ch * cw + cw / 2 - 1, y + rh / 2 + 3, String(k), "ts tc");
+        }
+        if (t < S) {
+          var sc = sendChunk(i, t);
+          svgEl("rect", { x: gx + sc * cw, y: y, width: cw - 2, height: rh - 2, class: "c2 thick" }, svg);
+          text(
+            svg,
+            gx + p * cw + 8,
+            y + rh / 2 + 3,
+            tr("sends ") + LET[sc] + " → GPU " + ((i + 1) % p) + (t < p - 1 ? tr(", which adds it") : tr(", which copies it")),
+            "ts"
+          );
+        }
+      }
+      text(svg, 10, yL, "number = how many GPUs’ values are summed in that copy · green = the complete sum", "ts");
+      text(svg, 10, yL + 14, "orange outline = the chunk each GPU sends in the next step", "ts");
+      // bytes and time: ring against the naive gather-to-GPU-0
+      var ringBytes = (S * N) / p,
+        ringT = ringBytes / beta,
+        naiveT = (2 * (p - 1) * N) / beta;
+      var bx = 150,
+        bw = 200,
+        sc2 = bw / naiveT;
+      text(svg, 10, yB + 12, "ring, every GPU", "t");
+      svgEl("rect", { x: bx, y: yB, width: Math.max(1, ringT * sc2), height: 16, class: "c3 thin dash" }, svg);
+      if (t > 0) svgEl("rect", { x: bx, y: yB, width: Math.max(1, (t / S) * ringT * sc2), height: 16, class: "f3", "fill-opacity": 0.7 }, svg);
+      text(svg, bx + ringT * sc2 + 6, yB + 12, fmtTime(ringT) + " (" + fmtB(ringBytes) + tr(" out, the same in") + ")", "ts");
+      text(svg, 10, yB + 42, "naive, via GPU 0", "t");
+      svgEl("rect", { x: bx, y: yB + 30, width: bw, height: 16, class: "f2", "fill-opacity": 0.6 }, svg);
+      text(svg, bx + bw + 6, yB + 42, fmtTime(naiveT) + " (" + fmtB((p - 1) * N) + tr(" in, then out") + ")", "ts");
+      var msg;
+      if (t === 0)
+        msg =
+          tr("Each GPU’s gradient is cut into ") +
+          p +
+          tr(" chunks of N/p. Press Step: every GPU sends one chunk to its right-hand neighbour, all at the same time. ");
+      else if (t < p - 1)
+        msg = tr(
+          "Reduce-scatter: each GPU added the chunk it received into its own copy, so a chunk travelling around the ring picks up one more GPU at every hop. "
+        );
+      else if (t === p - 1)
+        msg = tr(
+          "After p − 1 steps each GPU holds the complete sum of one chunk (green). The all-gather now passes the finished chunks around the ring, copying instead of adding. "
+        );
+      else if (t < S) msg = tr("All-gather: the received chunks are complete sums, so they are copied, not added. ");
+      else msg = tr("Done in 2(p − 1) steps: every GPU holds the sum of all gradients. ");
+      out.textContent =
+        msg +
+        tr("Every step each GPU sends N/p = ") +
+        fmtB(N / p) +
+        tr(" and receives the same, all links busy at once. Per GPU so far: ") +
+        fmtB((t * N) / p) +
+        tr(" of 2(p − 1)/p · N = ") +
+        fmtB(ringBytes) +
+        tr(", which takes ≈ ") +
+        fmtTime(ringT) +
+        tr(" at ") +
+        fmtB(beta) +
+        tr("/s. The naive way, everyone sends to GPU 0 and it sends the sum back, pushes (p − 1)·N = ") +
+        fmtB((p - 1) * N) +
+        tr(" into GPU 0 and the same out again: ≈ ") +
+        fmtTime(naiveT) +
+        tr(", p times slower, and worse with every GPU added. Bandwidth only: the per-message latency is ignored.");
+    }
+    draw();
+  });
+
+  // ---------- dp-step: one data-parallel step, compute against the gradient all-reduce ----------
+  // config: params_b (one of DP_MODELS), gpus, micro (sequences per GPU), accum, gpu ("a100" | "h100"), net (GB/s per GPU), overlap
+  var DP_MODELS = [0.125, 0.35, 1, 3, 7, 13, 34, 70, 175];
+  var DP_GPUS = [
+    ["a100", "A100 (312 TFLOP/s bf16, NVLink 300 GB/s)", 312e12, 300e9],
+    ["h100", "H100 SXM (989 TFLOP/s bf16, NVLink 450 GB/s)", 989e12, 450e9],
+  ];
+  var DP_NETS = [
+    ["12.5", "100 Gb/s per GPU (12.5 GB/s)"],
+    ["25", "200 Gb/s per GPU (25 GB/s)"],
+    ["50", "400 Gb/s per GPU (50 GB/s)"],
+  ];
+  window.NBWidgets.register("dp-step", function (root, c) {
+    var mi = 4;
+    DP_MODELS.forEach(function (v, i) {
+      if (v === c.params_b) mi = i;
+    });
+    var lg = Math.max(0, Math.min(10, Math.round(Math.log(c.gpus > 0 ? c.gpus : 8) / Math.LN2)));
+    var mb = c.micro >= 1 ? Math.min(32, Math.round(c.micro)) : 4,
+      acc = c.accum >= 1 ? Math.min(16, Math.round(c.accum)) : 1;
+    var gk = c.gpu === "h100" ? "h100" : "a100",
+      net = c.net ? String(c.net) : "25",
+      overlap = !!c.overlap;
+    var SEQ = 4096,
+      MFU = 0.4;
+    var box = H.controls(root);
+    H.slider(box, {
+      label: "model size",
+      min: 0,
+      max: DP_MODELS.length - 1,
+      step: 1,
+      value: mi,
+      fmt: function (v) {
+        return DP_MODELS[v] + tr("B params");
+      },
+      oninput: function (v) {
+        mi = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "GPUs",
+      min: 0,
+      max: 10,
+      step: 1,
+      value: lg,
+      fmt: function (v) {
+        return commas(Math.pow(2, v));
+      },
+      oninput: function (v) {
+        lg = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "sequences per GPU (4,096 tokens each)",
+      min: 1,
+      max: 32,
+      step: 1,
+      value: mb,
+      oninput: function (v) {
+        mb = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "gradient accumulation steps",
+      min: 1,
+      max: 16,
+      step: 1,
+      value: acc,
+      oninput: function (v) {
+        acc = v;
+        draw();
+      },
+    });
+    select(
+      box,
+      "GPU",
+      DP_GPUS.map(function (g) {
+        return [g[0], g[1]];
+      }),
+      gk,
+      function (v) {
+        gk = v;
+        draw();
+      }
+    );
+    select(box, "network between servers", DP_NETS, net, function (v) {
+      net = v;
+      draw();
+    });
+    H.toggle(box, "overlap the all-reduce with the last backward pass", overlap, function (v) {
+      overlap = v;
+      draw();
+    });
+    var Wd = 540,
+      Hd = 150,
+      x0 = 100,
+      x1 = 470;
+    var svg = H.makeSvg(root, Wd, Hd, "timeline of one data-parallel training step");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var g = DP_GPUS[gk === "h100" ? 1 : 0],
+        N = DP_MODELS[mi] * 1e9,
+        p = Math.pow(2, lg),
+        bnet = parseFloat(net) * 1e9;
+      var tok = mb * acc * SEQ,
+        F = 6 * N * tok,
+        C = F / (MFU * g[2]),
+        Cmb = C / acc,
+        G = 2 * N;
+      var A = 0,
+        inNode = 0,
+        across = 0,
+        nodes = p / 8;
+      if (p > 1 && p <= 8) A = (2 * (p - 1) * G) / p / g[3];
+      else if (p > 8) {
+        inNode = (2 * (7 / 8) * G) / g[3];
+        across = (2 * (nodes - 1) * (G / 8)) / nodes / bnet;
+        A = inNode + across;
+      }
+      var start = overlap ? C - (2 / 3) * Cmb : C,
+        step = Math.max(C, start + A);
+      var sc = (x1 - x0) / step;
+      text(svg, 10, 16, tr("one optimizer step: ") + fmtTime(step), "tb", { "font-size": 13 });
+      text(svg, 10, 46, "compute", "t");
+      text(svg, 10, 82, "all-reduce", "t");
+      for (var k = 0; k < acc; k++) {
+        var a = x0 + k * Cmb * sc;
+        svgEl("rect", { x: a, y: 32, width: (Cmb / 3) * sc, height: 20, class: "f1", "fill-opacity": 0.8 }, svg);
+        svgEl("rect", { x: a + (Cmb / 3) * sc, y: 32, width: ((2 * Cmb) / 3) * sc, height: 20, class: "f1", "fill-opacity": 0.4 }, svg);
+      }
+      if (A > 0) {
+        svgEl("rect", { x: x0 + start * sc, y: 68, width: Math.max(1.5, A * sc), height: 20, class: "f2", "fill-opacity": 0.75 }, svg);
+        text(svg, Math.min(x0 + (start + A) * sc + 5, x1 + 4), 82, fmtTime(A), "ts");
+      } else text(svg, x0, 82, "none: a single GPU has nothing to exchange", "ts");
+      text(svg, x0 + C * sc + 5, 46, fmtTime(C), "ts");
+      svgEl("line", { class: "ax", x1: x0, y1: 100, x2: x1, y2: 100 }, svg);
+      text(svg, x0, 114, "0", "ts tc");
+      text(svg, x1, 114, fmtTime(step), "ts tc");
+      var lx = 10;
+      [
+        ["forward", "f1", 0.8],
+        ["backward", "f1", 0.4],
+        ["gradient all-reduce", "f2", 0.75],
+      ].forEach(function (it) {
+        svgEl("rect", { x: lx, y: 130, width: 12, height: 12, class: it[1], "fill-opacity": it[2] }, svg);
+        text(svg, lx + 16, 140, it[0], "ts");
+        lx += 30 + tr(it[0]).length * 6;
+      });
+      var commShare = (step - C) / step,
+        seqs = p * mb * acc;
+      var how;
+      if (p === 1) how = tr("none with one GPU");
+      else if (p <= 8) how = tr("a ring inside one server over NVLink, 2(p − 1)/p × 2N / β ≈ ") + fmtTime(A);
+      else
+        how =
+          tr("hierarchical: reduce-scatter and all-gather inside each 8-GPU server over NVLink (") +
+          fmtTime(inNode) +
+          tr("), and an all-reduce of the 1/8-size chunks across the ") +
+          commas(nodes) +
+          tr(" servers over the network (") +
+          fmtTime(across) +
+          tr("), ≈ ") +
+          fmtTime(A) +
+          tr(" in total");
+      out.textContent =
+        tr("Compute per GPU: 6 × N × tokens = 6 × ") +
+        DP_MODELS[mi] +
+        "B × " +
+        commas(tok) +
+        " = " +
+        fmtS(F) +
+        tr(" FLOPs, ≈ ") +
+        fmtTime(C) +
+        tr(" at 40% of the GPU’s peak. Gradient all-reduce of 2N = ") +
+        fmtB(G) +
+        tr(" of bf16 gradients: ") +
+        how +
+        tr(". Exposed communication: ") +
+        H.pct(commShare) +
+        tr(" of the step") +
+        (overlap && A > 0 ? tr(" (only the part not hidden under the last backward pass)") : "") +
+        tr(". Global batch = GPUs × sequences per GPU × accumulation steps = ") +
+        commas(p) +
+        " × " +
+        mb +
+        " × " +
+        acc +
+        " = " +
+        commas(seqs) +
+        tr(" sequences = ") +
+        commas(seqs * SEQ) +
+        tr(" tokens") +
+        (seqs * SEQ >= 4e6 ? tr(" (very large: past the critical batch size, bigger batches stop saving steps)") : "") +
+        tr("; throughput ≈ ") +
+        commas((p * tok) / step) +
+        tr(" tokens/s.") +
+        (16 * N > 80e9
+          ? tr(" Memory is not checked here: plain DDP would need 16N = ") +
+            fmtB(16 * N) +
+            tr(" per GPU, more than 80 GB, so this model needs ZeRO/FSDP.")
+          : "");
+    }
+    draw();
+  });
+
+  // ---------- batching: static against continuous batching of decode requests ----------
+  // config: slots, lengths (decode steps per request), gap (mean steps between arrivals, 0 = all waiting at the start)
+  window.NBWidgets.register("batching", function (root, c) {
+    var B = c.slots >= 1 && c.slots <= 8 ? Math.round(c.slots) : 4;
+    var lens = (c.lengths && c.lengths.length ? c.lengths : [6, 3, 8, 4, 5, 3, 4, 2]).slice(0, 24).map(function (v) {
+      return Math.max(1, Math.min(40, Math.round(v)));
+    });
+    var nReq = lens.length,
+      maxLen = Math.max(2, Math.max.apply(null, lens)),
+      gap = c.gap > 0 ? Math.min(8, c.gap) : 0,
+      seed = 1,
+      arrivals = [];
+    var LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    function regen() {
+      var r = H.rng(seed * 7919 + nReq * 31 + maxLen);
+      lens = [];
+      for (var i = 0; i < nReq; i++) lens.push(1 + Math.floor(r() * maxLen));
+    }
+    function arrive() {
+      var r = H.rng(seed * 104729 + 17),
+        tt = 0;
+      arrivals = [];
+      for (var i = 0; i < nReq; i++) {
+        arrivals.push(Math.floor(tt));
+        tt += gap > 0 ? -Math.log(1 - r()) * gap : 0;
+      }
+    }
+    arrive();
+    var box = H.controls(root);
+    H.slider(box, {
+      label: "batch slots",
+      min: 1,
+      max: 8,
+      step: 1,
+      value: B,
+      oninput: function (v) {
+        B = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "requests",
+      min: 4,
+      max: 24,
+      step: 1,
+      value: nReq,
+      oninput: function (v) {
+        nReq = v;
+        regen();
+        arrive();
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "longest output (decode steps)",
+      min: 2,
+      max: 40,
+      step: 1,
+      value: maxLen,
+      oninput: function (v) {
+        maxLen = v;
+        regen();
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "mean gap between arrivals (steps)",
+      min: 0,
+      max: 8,
+      step: 0.5,
+      value: gap,
+      fmt: function (v) {
+        return v === 0 ? tr("0: all waiting at the start") : String(v);
+      },
+      oninput: function (v) {
+        gap = v;
+        arrive();
+        draw();
+      },
+    });
+    var btns = htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box);
+    H.button(btns, "New random requests", function () {
+      seed++;
+      regen();
+      arrive();
+      draw();
+    });
+    var Wd = 540;
+    var svg = H.makeSvg(root, Wd, 300, "static and continuous batching of requests on batch slots");
+    var out = H.readout(root);
+    function runStatic() {
+      var res = [],
+        t = 0,
+        next = 0;
+      while (next < nReq) {
+        if (arrivals[next] > t) t = arrivals[next];
+        var m = 0,
+          k = 0;
+        while (next < nReq && k < B && arrivals[next] <= t) {
+          res[next] = { slot: k, start: t, end: t + lens[next] };
+          m = Math.max(m, lens[next]);
+          next++;
+          k++;
+        }
+        t += m;
+      }
+      return res;
+    }
+    function runCont() {
+      var res = [],
+        free = [],
+        next = 0,
+        t = 0,
+        k;
+      for (k = 0; k < B; k++) free.push(0);
+      while (next < nReq) {
+        for (k = 0; k < B && next < nReq; k++) {
+          if (free[k] <= t && arrivals[next] <= t) {
+            res[next] = { slot: k, start: t, end: t + lens[next] };
+            free[k] = t + lens[next];
+            next++;
+          }
+        }
+        t++;
+      }
+      return res;
+    }
+    function stats(res) {
+      var end = 0,
+        wait = 0,
+        busy = 0;
+      res.forEach(function (r, i) {
+        end = Math.max(end, r.end);
+        wait += r.start - arrivals[i];
+        busy += lens[i];
+      });
+      return { end: end, wait: wait / nReq, busy: busy, util: busy / (B * end) };
+    }
+    function draw() {
+      clear(svg);
+      var rs = runStatic(),
+        rc = runCont(),
+        ss = stats(rs),
+        sc = stats(rc);
+      var rh = Math.max(11, Math.min(20, Math.floor(110 / B))),
+        gx = 56,
+        gw = 410,
+        px = gw / Math.max(ss.end, sc.end);
+      var y1 = 30,
+        y2 = y1 + B * rh + 34,
+        Hd = y2 + B * rh + 26;
+      svg.setAttribute("viewBox", "0 0 " + Wd + " " + Hd);
+      function panel(res, st, y0, title) {
+        text(svg, 10, y0 - 9, title, "tb", { "font-size": 12 });
+        for (var k = 0; k < B; k++) {
+          svgEl("rect", { x: gx, y: y0 + k * rh, width: st.end * px, height: rh - 2, class: "fm" }, svg);
+          if (rh >= 14) text(svg, 10, y0 + k * rh + rh / 2 + 3, tr("slot ") + (k + 1), "ts");
+        }
+        res.forEach(function (r, i) {
+          var w = lens[i] * px - 1;
+          svgEl(
+            "rect",
+            {
+              x: gx + r.start * px + 0.5,
+              y: y0 + r.slot * rh,
+              width: Math.max(0.5, w),
+              height: rh - 2,
+              class: i % 2 ? "f3" : "f1",
+              "fill-opacity": 0.55,
+            },
+            svg
+          );
+          if (w >= 9 && rh >= 12) text(svg, gx + r.start * px + w / 2 + 0.5, y0 + r.slot * rh + rh / 2 + 3, LET[i], "ts tc");
+        });
+        text(svg, gx + st.end * px + 6, y0 + (B * rh) / 2 + 4, st.end + tr(" steps"), "ts");
+      }
+      panel(rs, ss, y1, "Static batching: a batch runs until its longest request ends");
+      panel(rc, sc, y2, "Continuous batching: a finished request leaves, a waiting one joins");
+      text(svg, gx, Hd - 6, "grey = an idle slot · each step = one decode forward pass of the whole batch", "ts");
+      var tot = 0;
+      lens.forEach(function (l) {
+        tot += l;
+      });
+      var lmin = Math.min.apply(null, lens),
+        lmax = Math.max.apply(null, lens);
+      out.textContent =
+        nReq +
+        tr(" requests needing ") +
+        tot +
+        tr(" decode steps in all (lengths ") +
+        lmin +
+        tr(" to ") +
+        lmax +
+        ")" +
+        (gap > 0 ? tr(", one arriving every ") + gap + tr(" steps on average") : tr(", all waiting at the start")) +
+        tr(". Static: ") +
+        ss.end +
+        tr(" steps, ") +
+        H.pct(ss.util) +
+        tr(" of slot-steps busy, a request waits ") +
+        ss.wait.toFixed(1) +
+        tr(" steps on average before it starts. Continuous: ") +
+        sc.end +
+        tr(" steps, ") +
+        H.pct(sc.util) +
+        tr(" busy, average wait ") +
+        sc.wait.toFixed(1) +
+        tr(
+          " steps. A decode step costs about the same however many slots are busy (it is memory-bound), so every grey cell is throughput thrown away."
+        ) +
+        (gap > 0 ? tr(" Here a static batch starts with whatever has arrived; a server that waits to fill the batch would do worse.") : "");
+    }
+    draw();
+  });
+
+  // ---------- logsumexp: naive against max-shifted softmax in a chosen float format ----------
+  // config: format (fp64 | fp32 | bf16 | fp16), max (largest logit, one of LSE_M), gap (spacing, one of LSE_D), k (2–5 logits)
+  var LSE_M = [
+    -1000, -746, -744, -500, -104, -103, -93, -92, -50, -18, -17, -10, -5, -2, -1, 0, 1, 2, 5, 8, 10, 11, 12, 20, 50, 88, 89, 100, 200, 500, 709, 710,
+    1002,
+  ];
+  var LSE_D = [0, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  var FP64 = { key: "fp64", name: "fp64", max: Number.MAX_VALUE, minSub: 5e-324 };
+  window.NBWidgets.register("logsumexp", function (root, c) {
+    var fk = c.format === "fp64" ? "fp64" : fmtKey(c.format) || "fp32";
+    if (fk === "e4m3" || fk === "e5m2") fk = "fp16";
+    var mi = LSE_M.indexOf(c.max),
+      di = LSE_D.indexOf(c.gap === undefined ? 1 : c.gap),
+      K = c.k >= 2 && c.k <= 5 ? Math.round(c.k) : 3;
+    if (mi < 0) mi = LSE_M.indexOf(12);
+    if (di < 0) di = 2;
+    var box = H.controls(root);
+    select(
+      box,
+      "format",
+      [
+        ["fp64", "fp64 (float64)"],
+        ["fp32", "fp32 (float32)"],
+        ["bf16", "bf16"],
+        ["fp16", "fp16 (float16)"],
+      ],
+      fk,
+      function (v) {
+        fk = v;
+        draw();
+      }
+    );
+    H.slider(box, {
+      label: "largest logit m =",
+      min: 0,
+      max: LSE_M.length - 1,
+      step: 1,
+      value: mi,
+      fmt: function (v) {
+        return String(LSE_M[v]).replace("-", "−");
+      },
+      oninput: function (v) {
+        mi = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "spacing between logits",
+      min: 0,
+      max: LSE_D.length - 1,
+      step: 1,
+      value: di,
+      fmt: function (v) {
+        return String(LSE_D[v]);
+      },
+      oninput: function (v) {
+        di = v;
+        draw();
+      },
+    });
+    var Wd = 540;
+    var svg = H.makeSvg(root, Wd, 44 + K * 22 + 78, "softmax computed naively and with the max shift");
+    var out = H.readout(root);
+    function fmtOf() {
+      return fk === "fp64" ? FP64 : FMT[fk];
+    }
+    function R(x) {
+      return fk === "fp64" ? x : roundTo(x, FMT[fk]).v;
+    }
+    function bad(v) {
+      return v !== v || !isFinite(v);
+    }
+    function draw() {
+      clear(svg);
+      var f = fmtOf(),
+        m = LSE_M[mi],
+        d = LSE_D[di];
+      var exact = [],
+        z = [],
+        i;
+      for (i = 0; i < K; i++) exact.push(m - d * (K - 1 - i));
+      z = exact.map(R);
+      // naive: exp, sum, divide, all rounded to the format
+      var e = z.map(function (v) {
+        return R(Math.exp(v));
+      });
+      var S = 0;
+      e.forEach(function (v) {
+        S = R(S + v);
+      });
+      var p = e.map(function (v) {
+        return R(v / S);
+      });
+      var lseN = R(Math.log(S)),
+        ceN = R(-Math.log(p[0]));
+      // shifted
+      var mx = Math.max.apply(null, z);
+      var sh = z.map(function (v) {
+        return R(v - mx);
+      });
+      var e2 = sh.map(function (v) {
+        return R(Math.exp(v));
+      });
+      var S2 = 0;
+      e2.forEach(function (v) {
+        S2 = R(S2 + v);
+      });
+      var p2 = e2.map(function (v) {
+        return R(v / S2);
+      });
+      var lseS = R(mx + R(Math.log(S2))),
+        ceS = R(lseS - z[0]);
+      // exact, in double precision from the unrounded logits
+      var S3 = 0;
+      exact.forEach(function (v) {
+        S3 += Math.exp(v - m);
+      });
+      var p3 = exact.map(function (v) {
+        return Math.exp(v - m) / S3;
+      });
+      var lseX = m + Math.log(S3),
+        ceX = lseX - exact[0];
+      var cols = [
+        { x: 90, h: "z", v: z },
+        { x: 158, h: "eᶻ", v: e, s: S },
+        { x: 226, h: "p", v: p, ok: true },
+        { x: 304, h: "z − m", v: sh },
+        { x: 372, h: "e^(z − m)", v: e2, s: S2 },
+        { x: 440, h: "p", v: p2, ok: true },
+        { x: 506, h: "p", v: p3 },
+      ];
+      var H0 = 44 + K * 22 + 78;
+      svg.setAttribute("viewBox", "0 0 " + Wd + " " + H0);
+      text(svg, 192, 16, "naive", "tb tc", { "font-size": 12 });
+      text(svg, 372, 16, "max-shifted", "tb tc", { "font-size": 12 });
+      text(svg, 506, 16, "exact", "tb tc", { "font-size": 12 });
+      svgEl("line", { class: "grid", x1: 265, y1: 6, x2: 265, y2: 64 + (K + 1) * 22 }, svg);
+      svgEl("line", { class: "grid", x1: 474, y1: 6, x2: 474, y2: 64 + (K + 1) * 22 }, svg);
+      cols.forEach(function (col) {
+        text(svg, col.x, 36, col.h, "ts tc");
+      });
+      var cw = 62,
+        y0 = 44;
+      for (i = 0; i < K; i++) {
+        var y = y0 + i * 22;
+        text(svg, 10, y + 15, "z" + "₁₂₃₄₅"[i], "ts");
+        cols.forEach(function (col, ci) {
+          var v = col.v[i],
+            w = ci === 6 ? 56 : cw;
+          var isBad = bad(v);
+          svgEl("rect", { x: col.x - w / 2, y: y, width: w, height: 20, class: isBad ? "c2 thick" : col.ok && !bad(v) ? "c3" : "cm thin" }, svg);
+          text(svg, col.x, y + 14, fmtS(v, ci === 6 ? 3 : 4), "t tc", { "font-size": 11 });
+        });
+      }
+      var ys = y0 + K * 22;
+      text(svg, 10, ys + 15, "sum", "ts");
+      [cols[1], cols[4]].forEach(function (col) {
+        svgEl("rect", { x: col.x - cw / 2, y: ys, width: cw, height: 20, class: bad(col.s) ? "c2 thick" : "cm thin" }, svg);
+        text(svg, col.x, ys + 14, fmtS(col.s, 4), "t tc", { "font-size": 11 });
+      });
+      var yt = ys + 48;
+      text(
+        svg,
+        10,
+        yt,
+        tr("LSE(z): naive log Σeᶻ = ") + fmtS(lseN, 6) + tr(" · shifted m + log Σe^(z − m) = ") + fmtS(lseS, 6) + tr(" · exact ") + fmtS(lseX, 6),
+        "ts"
+      );
+      text(
+        svg,
+        10,
+        yt + 18,
+        tr("loss, true class z₁: naive −log p₁ = ") + fmtS(ceN, 5) + tr(" · shifted LSE − z₁ = ") + fmtS(ceS, 5) + tr(" · exact ") + fmtS(ceX, 5),
+        "ts"
+      );
+      // explanation
+      var over = Math.log(f.max),
+        under = Math.log(f.minSub) - Math.LN2;
+      var why;
+      var anyInf = e.some(function (v) {
+        return v === Infinity;
+      });
+      var allZero = e.every(function (v) {
+        return v === 0;
+      });
+      if (anyInf) why = tr("Naive: eᶻ overflows to inf, and inf / inf = nan. ");
+      else if (S === Infinity)
+        why = tr("Naive: every eᶻ fits, but their sum overflows to inf, so the probabilities become 0 (or nan) and the loss −log 0 = inf. ");
+      else if (allZero) why = tr("Naive: every eᶻ underflows to 0, and 0 / 0 = nan. ");
+      else if (bad(ceN))
+        why = tr("Naive: p₁ underflows to 0, so −log p₁ = inf, while the shifted LSE − z₁ stays finite. Never form p and then take its log. ");
+      else why = tr("Here both ways work. ");
+      var rounded = z.some(function (v, j) {
+        return v !== exact[j];
+      });
+      out.textContent =
+        why +
+        tr("The shifted version never fails: its largest exponent is e⁰ = 1, so nothing overflows and the sum is at least 1. In ") +
+        f.name +
+        tr(", eˣ overflows above x ≈ ") +
+        fmtS(over, 4) +
+        tr(" and rounds to 0 below x ≈ ") +
+        fmtS(under, 4) +
+        "." +
+        (rounded
+          ? tr(" The logits themselves are rounded in ") +
+            f.name +
+            " (" +
+            exact
+              .map(function (v) {
+                return fmtS(v, 6);
+              })
+              .join(", ") +
+            " → " +
+            z
+              .map(function (v) {
+                return fmtS(v, 6);
+              })
+              .join(", ") +
+            tr("), so even the exact softmax of the stored values differs from the last column.")
+          : "") +
+        tr(" Every intermediate result is rounded to the format, as if the whole computation ran in it.");
+    }
+    draw();
+  });
+
+  // ---------- data-movement: time to move a payload through each level of the memory hierarchy ----------
+  // config: bytes (payload size), latency (include the fixed latency, default true)
+  // A100 80GB SXM, approximate. Latencies are assumed round numbers.
+  var LEVELS = [
+    {
+      name: "registers",
+      bw: 117e12,
+      lat: 0.7e-9,
+      cap: 27e6,
+      note: "≈ 117 TB/s, counting only the operands of the FP32 units: 108 SMs × 64 FMAs × 3 × 4 B per clock at 1.41 GHz",
+    },
+    { name: "shared memory / L1", bw: 19.5e12, lat: 21e-9, cap: 20e6 },
+    { name: "HBM", bw: 2.0e12, lat: 425e-9, cap: 80e9 },
+    { name: "another GPU (NVLink)", bw: 300e9, lat: 3e-6, cap: 80e9 },
+    { name: "host memory (PCIe 4.0)", bw: 32e9, lat: 5e-6, cap: 1e12 },
+    { name: "another server (network)", bw: 25e9, lat: 10e-6, cap: 0 },
+  ];
+  var PAYLOADS = [
+    ["32768", "a 128 × 128 bf16 tile (32,768 bytes)"],
+    ["25000000", "a 25 MB DDP gradient bucket"],
+    ["2147483648", "KV cache of a 4,096-token sequence, 7B model (2.15 GB)"],
+    ["3500000000", "7B weights in int4 (3.5 GB)"],
+    ["14000000000", "7B weights in bf16 (14 GB)"],
+    ["112000000000", "7B training state, mixed-precision Adam (112 GB)"],
+    ["custom", "(set by the slider)"],
+  ];
+  window.NBWidgets.register("data-movement", function (root, c) {
+    var bytes = c.bytes > 0 ? c.bytes : 14e9,
+      useLat = c.latency === undefined ? true : !!c.latency;
+    var preset = "custom";
+    PAYLOADS.forEach(function (pl) {
+      if (Number(pl[0]) === bytes) preset = pl[0];
+    });
+    var box = H.controls(root);
+    var sel = select(box, "payload", PAYLOADS, preset, function (v) {
+      if (v === "custom") return;
+      bytes = Number(v);
+      setSlider(sl, Math.log(bytes) / Math.LN10, fmtB(bytes));
+      draw();
+    });
+    var sl = H.slider(box, {
+      label: "bytes moved",
+      min: 2,
+      max: 11.5,
+      step: 0.05,
+      value: Math.log(bytes) / Math.LN10,
+      fmt: function (v) {
+        return fmtB(Math.pow(10, v));
+      },
+      oninput: function (v) {
+        bytes = Math.pow(10, v);
+        sel.value = "custom";
+        draw();
+      },
+    });
+    setSlider(sl, Math.log(bytes) / Math.LN10, fmtB(bytes));
+    H.toggle(box, "include the fixed latency of each transfer", useLat, function (v) {
+      useLat = v;
+      draw();
+    });
+    var Wd = 540,
+      x0 = 176,
+      x1 = 470,
+      lt0 = -9,
+      lt1 = 2,
+      rh = 30,
+      y0 = 30;
+    var Hd = y0 + LEVELS.length * rh + 40;
+    var svg = H.makeSvg(root, Wd, Hd, "time to move the same bytes at each level of the memory hierarchy");
+    var out = H.readout(root);
+    function X(s) {
+      var l = Math.log(s) / Math.LN10;
+      return x0 + ((Math.max(lt0, Math.min(lt1, l)) - lt0) / (lt1 - lt0)) * (x1 - x0);
+    }
+    function draw() {
+      clear(svg);
+      var labs = ["1 ns", "10 ns", "100 ns", "1 µs", "10 µs", "100 µs", "1 ms", "10 ms", "100 ms", "1 s", "10 s", "100 s"];
+      for (var e = lt0; e <= lt1; e++) {
+        var x = X(Math.pow(10, e));
+        svgEl("line", { class: "grid", x1: x, y1: y0 - 6, x2: x, y2: y0 + LEVELS.length * rh }, svg);
+        if ((e - lt0) % 2 === 0 || e === lt1) text(svg, x, y0 + LEVELS.length * rh + 14, labs[e - lt0], "ts tc");
+      }
+      text(svg, 10, 16, tr("moving ") + fmtB(bytes) + tr(" (log time axis)"), "tb", { "font-size": 13 });
+      var times = LEVELS.map(function (L) {
+        return (useLat ? L.lat : 0) + bytes / L.bw;
+      });
+      LEVELS.forEach(function (L, i) {
+        var y = y0 + i * rh,
+          tm = times[i],
+          fits = !L.cap || bytes <= L.cap;
+        text(svg, 10, y + 11, L.name, "t", { "font-size": 12 });
+        text(svg, 10, y + 24, fmtB(L.bw) + "/s", "ts");
+        var latDom = useLat && L.lat > bytes / L.bw;
+        svgEl(
+          "rect",
+          {
+            x: x0,
+            y: y + 3,
+            width: Math.max(1, X(tm) - x0),
+            height: rh - 10,
+            class: i < 2 ? "f3" : i === 2 ? "f1" : "f2",
+            "fill-opacity": fits ? 0.6 : 0.2,
+          },
+          svg
+        );
+        if (!fits) svgEl("rect", { x: x0, y: y + 3, width: Math.max(1, X(tm) - x0), height: rh - 10, class: "c2 thin dash" }, svg);
+        text(svg, X(tm) + 5, y + 18, fmtTime(tm) + (latDom ? tr(" (mostly latency)") : "") + (fits ? "" : tr(" (more than it holds)")), "ts");
+      });
+      var hbm = times[2];
+      var slow = LEVELS.map(function (L, i) {
+        return tr(L.name) + " " + fmtTime(times[i]);
+      });
+      out.textContent =
+        tr("Time = ") +
+        (useLat ? tr("latency + ") : "") +
+        tr("bytes / bandwidth, with approximate A100 80GB figures: ") +
+        slow.join(" · ") +
+        tr(". From HBM to the host the same bytes take ") +
+        fmtS(times[4] / hbm, 3) +
+        tr("× longer, across the network ") +
+        fmtS(times[5] / hbm, 3) +
+        tr("×. In the HBM time the Tensor Cores (312 TFLOP/s) could do ") +
+        fmtS(hbm * 312e12, 3) +
+        tr(" FLOPs, about 156 per byte, so a kernel that reads a byte from HBM and does less work than that waits on memory.") +
+        (useLat
+          ? tr(
+              " Latencies are assumed round numbers: 1 clock for registers, 30 for shared memory, 600 (425 ns) for HBM, 3 µs over NVLink, 5 µs over PCIe, 10 µs over the network; small transfers are dominated by them."
+            )
+          : "") +
+        tr(" Registers: ") +
+        tr(LEVELS[0].note) +
+        tr("; faded bars hold more than the level’s total capacity, so those bytes could only stream through it in pieces.");
     }
     draw();
   });

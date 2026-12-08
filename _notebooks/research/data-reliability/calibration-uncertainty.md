@@ -8,7 +8,7 @@ aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Pr
 ---
 > **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but systematically overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, and turning scores into guarantees.
 
-**Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]] · [[Active Learning]]
+**Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## What calibrated means
@@ -270,6 +270,43 @@ $$
 $$
 
 The model handles four out of five cases with an error rate of 2.5%, and a human expert sees the fifth. Whether that is acceptable is a decision for the application; the job of the evaluation is to report the whole curve, pick $$\tau$$ on validation data, and verify the selective risk on the test set and, ideally, at an external site, since the confidence ranking can also degrade under shift.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Temperature scaling on your validation set returns $$T = 1.8$$. What happens to the test accuracy, and what does the value tell you about the model?</summary>
+
+Accuracy (and AUC) stay exactly the same: dividing all logits by a positive constant keeps their order, so every prediction is unchanged. Only the confidences move. A fitted $$T > 1$$ flattens the softmax, which means the model was overconfident before (see [Temperature scaling](#temperature-scaling)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You run split conformal prediction with $$n = 500$$ calibration examples and $$\alpha = 0.1$$. Which calibration score becomes the threshold $$\hat q$$?</summary>
+
+$$k = \lceil (n + 1)(1 - \alpha) \rceil = \lceil 501 \cdot 0.9 \rceil = \lceil 450.9 \rceil = 451$$, so $$\hat q$$ is the 451st smallest of the 500 nonconformity scores. Any label whose score is at most $$\hat q$$ goes into the prediction set.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model calibrated with temperature scaling on validation data from one source (one site, camera or time period) has a low ECE there, but at a new deployment site it makes many confident mistakes. What is the likely cause, and what do you do first?</summary>
+
+[[Distribution Shift]]: the temperature (and any conformal $$\hat q$$) was fitted on one distribution, and calibration usually degrades under shift, often more than accuracy. Collect a few hundred labelled cases from the new site, check the reliability diagram there, and refit $$T$$ on them.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your test set has 200 examples and you compute ECE with 15 bins for a model you believe is well calibrated. Why can the result still be noticeably above zero?</summary>
+
+With only a dozen or so predictions per bin, the bin accuracy is noisy, and the absolute value $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ turns that noise into a positive gap that never averages out. ECE is biased upward on small samples, so report the reliability diagram and NLL or the Brier score as well ([Reading ECE with care](#reading-ece-with-care)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a large network trained with cross-entropy tend to become overconfident even while its validation accuracy keeps improving?</summary>
+
+Once an example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by pushing $$\hat p_y$$ toward 1, which means growing the logit gaps. With enough capacity and training the network inflates its logits: its ranking improves, but the probabilities it states become too extreme, and validation NLL gets worse.
+
+</details>
 
 ## Learn more
 

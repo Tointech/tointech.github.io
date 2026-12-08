@@ -237,6 +237,43 @@ The fastest GPU is not always the best one for the job.
 
 Compare cost per result, not cost per hour: an H100 at three times the hourly price of an A100 is cheaper if it finishes a compute-bound job more than three times faster, and more expensive if your job is memory- or input-bound.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What is the batch-1 token-rate ceiling for a 13B model in bf16 on an A100 80GB (2.0 TB/s) and on an H100 SXM (3.35 TB/s)?</summary>
+
+The weights are $$13 \times 10^9 \times 2 = 26$$ GB, read once per token. The A100 manages $$2.0 \times 10^{12} / (26 \times 10^9) \approx 77$$ tokens/s and the H100 $$3.35 \times 10^{12} / (26 \times 10^9) \approx 129$$ tokens/s, a ratio of 1.7, set by bandwidth alone.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The RTX A6000 has 40% more bf16 compute than the RTX A5000. Why does it decode a 7B model at batch size 1 no faster?</summary>
+
+At batch size 1 each weight is read once per token and used for about one multiply-add, so decoding is memory-bound and its speed is bandwidth divided by the bytes of weights. Both cards have the same 0.77 TB/s of GDDR6, so both top out near 55 tokens/s; the extra Tensor Cores sit idle (see [Bandwidth](#bandwidth-why-decoding-cares-only-about-memory-speed)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague estimates training time on an A100 using the datasheet's "624 TFLOP/s bf16". What two corrections does the estimate need?</summary>
+
+First, 624 is the number "with sparsity", which assumes 2:4 structured sparsity that ordinary training does not use; the dense peak is 312. Second, real training reaches only a fraction of peak, the MFU, often 30–50%. At 40% MFU the A100 delivers about 125 TFLOP/s, five times less than the colleague assumed.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An H200 is an H100 chip with 141 GB of HBM3e at 4.8 TB/s. How long does the note's 1B-parameter, 20B-token training run take on one H200, and what does the H200 speed up instead?</summary>
+
+The run is compute-bound and the H200 has the H100's 989 TFLOP/s, so at 40% MFU it still takes $$1.2 \times 10^{20} / (0.4 \times 989 \times 10^{12}) \approx 3.0 \times 10^5$$ s, about 3.5 days. The extra memory and bandwidth help memory-bound work: decoding gets about $$4.8 / 3.35 \approx 1.4$$ times faster, and larger models or KV caches fit on one card.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An H100 rents for three times the hourly price of an A100. Is it the cheaper choice for compute-bound training, and for batch-1 decoding?</summary>
+
+For compute-bound training at equal MFU it is about $$989 / 312 \approx 3.2$$ times faster, so slightly cheaper per result (and only if it really reaches that MFU). For batch-1 decoding it is only $$3.35 / 2.0 \approx 1.7$$ times faster, so each token costs almost twice as much. Compare cost per result, not per hour ([When a slower card is the right choice](#when-a-slower-card-is-the-right-choice)).
+
+</details>
+
 ## Learn more
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapters on rooflines and on the hardware (TPUs and GPUs), with the same "count FLOPs and bytes" reasoning applied to whole models.
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute-, memory- and overhead-bound regimes, the lens for reading any spec sheet.

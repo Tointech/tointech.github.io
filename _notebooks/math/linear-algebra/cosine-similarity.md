@@ -107,6 +107,43 @@ Two practical cautions follow from the formula. Cosine is undefined for a zero v
 
 Embeddings that all share a large common component look similar to each other; subtract the mean first ("centering") to make cosine more discriminative.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Compute $$\cos(x, y)$$ for $$x = (3, 4)$$ and $$y = (4, 3)$$, and then for $$x$$ and $$-2x$$.</summary>
+
+$$x^\top y = 12 + 12 = 24$$ and both norms are 5, so $$\cos(x, y) = 24/25 = 0.96$$. For $$-2x$$ the dot product is $$-2 \lVert x \rVert^2 = -50$$ and the norms are 5 and 10, so the cosine is $$-1$$: scale invariance holds only for positive factors.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does cosine put a ten-page article and a one-page note on the same topic close together, while Euclidean distance puts them far apart?</summary>
+
+Their word-count vectors point in nearly the same direction but have very different lengths. Cosine compares only directions, $$\cos(ax, y) = \cos(x, y)$$ for $$a > 0$$, so it ignores length. Euclidean distance compares the tips of the arrows, and the long document's tip is far from the short one's.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two unit-length embeddings have cosine similarity 0.8. What is the Euclidean distance between them?</summary>
+
+$$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, so the distance is $$\sqrt{0.4} \approx 0.63$$. Because this is a decreasing function of the cosine, both measures rank neighbours the same way on normalized vectors (see [Scale invariance and the link to Euclidean distance](#scale-invariance-and-the-link-to-euclidean-distance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two users rated the same three films $$(1, 1, 1)$$ and $$(5, 5, 5)$$ on a 1–5 scale. What does cosine similarity say about them, and is that right?</summary>
+
+Cosine is 1, "identical taste", yet one user disliked every film and the other loved them all. Here the magnitude is the information, and cosine throws it away. Center the ratings on each user's mean first, or use a measure that keeps magnitude, such as Euclidean distance.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In an embedding model, almost every pair of sentences has cosine similarity above 0.9, so search results look arbitrary. What is a likely cause and a simple fix?</summary>
+
+The embeddings share a large common component, so they all point roughly the same way and the cosines are dominated by it. Subtract the mean embedding (centering) before computing cosines; the differences between sentences then decide the angle.
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 3 "Analytic Geometry", the section "Angles and Orthogonality".

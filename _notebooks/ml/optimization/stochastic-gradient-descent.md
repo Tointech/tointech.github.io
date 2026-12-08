@@ -8,7 +8,7 @@ aliases: [SGD, Mini-batch]
 ---
 > **Why it matters.** The exact gradient of a training loss is an average over *every* example, and with millions of examples one exact step costs a full pass over the data. Stochastic gradient descent estimates the gradient from a small random **mini-batch** instead, so it takes thousands of cheap, noisy steps in the time [[Gradient Descent]] takes one. It is how essentially every deep network is trained.
 
-**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]]
+**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## A gradient is an average, so sample it
@@ -164,6 +164,43 @@ The cosine starts flat (little decay early, while progress is fast), falls faste
 Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. A common heuristic for SGD is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps. The rule breaks down once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]]. So changing the batch size without retuning $$\eta$$ is a common mistake.
 
 Large batches matter because of hardware: [[Data Parallelism]] splits one big mini-batch across many GPUs, each computes the gradient on its share, and the gradients are averaged, which is exactly the estimate $$\hat g$$ above. The same sampled-gradient idea drives reinforcement learning, where [[Q-Learning]] and [[Policy Gradients]] estimate gradients from sampled experience.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At the current parameter, four training examples have gradients $$-4, 0, 2, 6$$. What is the full gradient, the variance of a one-example estimate, and the standard deviation of a mini-batch estimate with $$b = 4$$ drawn with replacement?</summary>
+
+The full gradient is the mean, $$4/4 = 1$$. The deviations are $$-5, -1, 1, 5$$, so $$\sigma^2 = (25 + 1 + 1 + 25)/4 = 13$$. With $$b = 4$$ the variance is $$13/4 = 3.25$$, a standard deviation of about $$1.8$$, still larger than the gradient itself.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With a constant learning rate, SGD's loss stops improving and keeps fluctuating late in training. Why, and what are two remedies?</summary>
+
+At the minimum the average gradient is zero but the per-example gradients are not, so every step still moves: SGD jitters in a noise ball whose variance scales like $$\eta/b$$ (see [The noise ball](#the-noise-ball-why-sgd-never-quite-settles)). Decay the learning rate toward the end of training, or use a larger batch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The training file is sorted by class (all cats, then all dogs), and mini-batches are taken in file order without shuffling. What goes wrong?</summary>
+
+Consecutive mini-batches are no longer random samples, so each gradient is a biased estimate of the full gradient: for a while the model only sees cats and is pushed toward "cat", then only dogs. Training oscillates badly. Shuffle the data every epoch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You move a working SGD setup from batch size 256 to 2048 to use more GPUs, keeping the same learning rate. What should you expect, and what is the usual adjustment?</summary>
+
+With the same $$\eta$$ each step moves about as far as before but you take 8 times fewer steps per epoch, so progress per epoch drops. The linear scaling rule multiplies $$\eta$$ by 8, usually with a warmup, and holds until the batch passes the critical batch size or $$8\eta$$ exceeds the stability limit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why do most training runs ramp the learning rate up over the first steps instead of starting at the peak value?</summary>
+
+At initialization gradients and curvature can be large, and a step is stable only when $$\eta$$ is below about $$2/\lambda_{\max}$$, so the peak rate can make the first steps diverge. Warmup lets the parameters reach a calmer region first; with Adam it also gives the running averages of squared gradients time to become reliable.
+
+</details>
 
 ## Learn more
 - [CS229 lecture notes](https://cs229.stanford.edu/): batch vs stochastic gradient descent for least squares, in the linear regression chapter.

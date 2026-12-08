@@ -165,6 +165,43 @@ A tighter prior (small $$\tau$$) means stronger weight decay. A Laplace prior $$
 - [[Regularization]]: weight decay and L1 penalties are MAP with Gaussian and Laplace priors.
 - [[Gaussian Mixture Models and EM]] maximize a likelihood with hidden variables, where no closed form exists and EM climbs the likelihood step by step.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Fit $$\mathcal{N}(\mu, \sigma^2)$$ by maximum likelihood to the data $$\{1, 3, 8\}$$.</summary>
+
+$$\hat\mu = (1 + 3 + 8)/3 = 4$$. The squared deviations are 9, 1 and 16, so $$\hat\sigma^2 = 26/3 \approx 8.67$$. The MLE divides by $$n$$; the unbiased estimate, dividing by $$n - 1$$, would be 13.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A coin lands tails in all of 4 flips. What are the MLE and the MAP estimate of $$P(\text{heads})$$ with a $$\text{Beta}(2, 2)$$ prior?</summary>
+
+The MLE is $$0/4 = 0$$: a model that calls heads impossible, and its NLL would be infinite if heads ever came up. The MAP estimate is $$(0 + 1)/(4 + 2) = 1/6$$: one pseudo-head and one pseudo-tail keep it away from 0 (see [MAP: adding a prior](#map-adding-a-prior)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A coin gives 40 heads in 100 flips. What is the standard error of $$\hat\theta$$, and how many flips would halve it?</summary>
+
+$$\sqrt{\hat\theta(1 - \hat\theta)/n} = \sqrt{0.4 \cdot 0.6 / 100} = \sqrt{0.0024} \approx 0.049$$. It shrinks like $$1/\sqrt{n}$$, so halving it takes 4 times the data, 400 flips.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For 7 heads in 10 flips, $$L(0.7) \approx 0.0022$$. Does that mean the probability that $$\theta = 0.7$$ is 0.2%?</summary>
+
+No. The likelihood is the probability of the data for a given $$\theta$$, not a distribution over $$\theta$$; it need not integrate to 1, and only ratios such as $$L(0.7)/L(0.5) \approx 2.3$$ carry meaning. A probability for $$\theta$$ needs a prior and [[Bayes' Theorem]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your regression targets contain occasional large outliers. Which noise model, and therefore which loss, does maximum likelihood suggest, and why?</summary>
+
+A Laplace noise model, whose NLL is the absolute error $$\sum_i \lvert y_i - f(\mathbf{x}_i) \rvert$$ up to constants. Its heavier tails make a large residual cost in proportion to its size, not its square, so a few outliers cannot dominate the fit as they do under squared error (Gaussian noise).
+
+</details>
+
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on parameter estimation — maximum likelihood, then maximum a posteriori with Beta priors.
 - [CS229](https://cs229.stanford.edu/): the main lecture notes, the probabilistic interpretation of linear regression and the derivation of logistic regression by maximum likelihood.

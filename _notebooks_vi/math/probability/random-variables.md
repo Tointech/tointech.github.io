@@ -154,6 +154,43 @@ Chúng là những viên gạch xây nên các mô hình học máy:
 - [[Maximum Likelihood Estimation]] chọn các tham số của một phân phối sao cho dữ liệu quan sát được có xác suất cao nhất.
 - [[Gaussian Mixture Models and EM]] và [[Diffusion Models]] mô tả dữ liệu bằng hỗn hợp và chuỗi các phân phối đơn giản.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gieo hai con xúc xắc cân đối. Xác suất để tổng của chúng ít nhất là 10 bằng bao nhiêu?</summary>
+
+Tổng 10 có 3 kết quả, (4,6), (5,5), (6,4); tổng 11 có 2; tổng 12 có 1. Vậy $$P(S \ge 10) = (3 + 2 + 1)/36 = 6/36 = 1/6$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ phân phối đều trên $$[0, 0.25]$$. Mật độ của nó là bao nhiêu, mật độ lớn hơn 1 có được phép không, và $$P(X = 0.1)$$ bằng bao nhiêu?</summary>
+
+Mật độ bằng $$1/0.25 = 4$$ trên đoạn đó, để diện tích bằng $$4 \cdot 0.25 = 1$$. Điều này được phép: mật độ là xác suất trên mỗi đơn vị của $$x$$, và chỉ có diện tích mới phải không vượt quá 1. $$P(X = 0.1) = 0$$, vì một điểm đơn lẻ có độ rộng bằng 0; còn $$P(0.1 \le X \le 0.2) = 4 \cdot 0.1 = 0.4$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai biến nhị phân $$X, Y$$ có $$p(0, 0) = 0.1$$, $$p(0, 1) = 0.3$$, $$p(1, 0) = 0.2$$ và $$p(1, 1) = 0.4$$. Tìm $$P(Y = 1)$$ và $$P(Y = 1 \mid X = 0)$$. $$X$$ và $$Y$$ có độc lập không?</summary>
+
+Phân phối biên: $$P(Y = 1) = 0.3 + 0.4 = 0.7$$. Có điều kiện: giữ lại hàng $$X = 0$$ (tổng 0.4) rồi chuẩn hóa lại, $$0.3/0.4 = 0.75$$. Vì $$0.75 \ne 0.7$$ (tương đương, $$P(X = 0)\,P(Y = 1) = 0.28 \ne 0.3$$), chúng phụ thuộc nhau, dù chỉ một chút.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vẫn bảng đó. Có người nói "$$P(Y = 1 \mid X = 0) = 0.75$$, nên cũng có $$P(X = 0 \mid Y = 1) = 0.75$$." Đúng không?</summary>
+
+Không. $$P(X = 0 \mid Y = 1) = p(0, 1)/P(Y = 1) = 0.3/0.7 \approx 0.43$$. Hai xác suất có điều kiện có chung xác suất đồng thời ở tử số nhưng chia cho hai phân phối biên khác nhau; chuyển từ cái này sang cái kia là việc của [[Bayes' Theorem|định lý Bayes]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình ngôn ngữ cho $$p(x_1) = 0.5$$, $$p(x_2 \mid x_1) = 0.2$$ và $$p(x_3 \mid x_1, x_2) = 0.1$$. Nó gán xác suất bao nhiêu cho đoạn văn bản ba token này, và phép tính đó có giả định các token độc lập không?</summary>
+
+Theo quy tắc chuỗi, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. Không có giả định độc lập nào: mỗi thừa số đều lấy điều kiện theo mọi thứ đứng trước nó, và quy tắc nhân làm cho phép phân tích này chính xác (xem [Quy tắc nhân và quy tắc chuỗi](#the-product-rule-and-the-chain-rule)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về biến ngẫu nhiên, hàm khối lượng xác suất, phân phối liên tục và phân phối đồng thời.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6 (Probability and Distributions), các mục về xác suất rời rạc và liên tục, quy tắc tổng, quy tắc nhân và định lý Bayes.

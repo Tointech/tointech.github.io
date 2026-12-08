@@ -8,7 +8,7 @@ aliases: [Gaussian, Normal Distribution]
 ---
 > **Why it matters.** The bell curve is the default model of noise: measurement error, the spread of features, the initial weights of a network, the noise added in diffusion models. Assuming Gaussian noise is also the hidden reason the squared-error loss is everywhere.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]]
+**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## A bell from many small effects
@@ -254,6 +254,43 @@ How well do real data follow these rules? Figure 3 fits Gaussians to penguin mea
 - [[Diffusion Models]] add Gaussian noise step by step and learn to remove it.
 - [[Initialization and Normalization]]: weights are often initialized from $$\mathcal{N}(0, \sigma^2)$$ with $$\sigma^2 \propto 1/\text{fan-in}$$.
 - [[Maximum Likelihood and MAP Estimation|MAP estimation]]: a Gaussian prior on weights gives L2 regularization (weight decay).
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A battery's lifetime is $$\mathcal{N}(500, 20^2)$$ hours. About what fraction last between 480 and 520 hours, and what fraction die before 460 hours?</summary>
+
+480 to 520 is $$\mu \pm 1\sigma$$: about 68%. 460 hours has z-score $$(460 - 500)/20 = -2$$, and by symmetry $$P(Z < -2) = (1 - 0.954)/2 \approx 2.3\%$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X \sim \mathcal{N}(1, 4)$$ and $$Y \sim \mathcal{N}(2, 9)$$ are independent. What is the distribution of $$X - Y$$?</summary>
+
+$$\mathcal{N}(1 - 2,\ 4 + 9) = \mathcal{N}(-1, 13)$$. It is again exactly Gaussian; the means subtract, but the variances add, because $$(-1)^2 = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want samples from $$\mathcal{N}(0, 4)$$ and write `torch.normal(0.0, 4.0, size=(1000,))`. What spread do you actually get?</summary>
+
+`torch.normal` takes the standard deviation, so you get standard deviation 4, variance 16: four times the variance you wanted. $$\mathcal{N}(0, 4)$$ means variance 4, so the call should use 2.0.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A regression head predicts both a mean $$\mu$$ and a standard deviation $$\sigma$$ and is trained with the Gaussian negative log-likelihood. Why must the $$\log \sigma$$ term stay in the loss?</summary>
+
+Without it the loss is only $$(y - \mu)^2 / (2\sigma^2)$$, which the model can drive to 0 by making $$\sigma$$ huge, claiming every point is fine. The $$\log \sigma$$ term, which comes from the normalizing constant, penalizes large $$\sigma$$, and the balance gives $$\sigma^2$$ equal to the squared error (see [What the normalizing constant does](#what-the-normalizing-constant-does)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$(X_1, X_2)$$ is Gaussian with mean $$\mathbf{0}$$ and covariance $$\begin{pmatrix} 4 & 2 \\ 2 & 3 \end{pmatrix}$$. What is the distribution of $$X_2$$ once you learn $$X_1 = 2$$?</summary>
+
+$$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1, 2)$$. The correlation moves the best guess from 0 to 1, and the variance shrinks from 3 to 2, by an amount that does not depend on the observed value.
+
+</details>
 
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the part on the normal distribution (and the central limit theorem).

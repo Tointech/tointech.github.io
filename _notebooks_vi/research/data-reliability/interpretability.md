@@ -224,6 +224,43 @@ Trong thực tế, các phương pháp này phát huy giá trị như công cụ
 
 Và hãy phát biểu kết quả bằng ngôn ngữ của phương pháp: "những vùng này nhận attention cao" hay "hướng khái niệm này làm tăng điểm số", chứ không phải "mô hình quyết định bằng cách nhìn vào X".
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với điểm số tuyến tính $$f(x) = 2x_1 - 3x_2 + 1$$, hãy tính integrated gradients tại $$x = (1, 2)$$ với baseline $$x' = (0, 0)$$, rồi kiểm tra tính đầy đủ.</summary>
+
+Với mô hình tuyến tính, $$\mathrm{IG}_i = w_i (x_i - x'_i)$$, nên $$\mathrm{IG} = (2 \cdot 1, -3 \cdot 2) = (2, -6)$$. Tổng của chúng là $$-4$$, và đúng là $$f(x) - f(x') = (2 - 6 + 1) - 1 = -4$$ ([Tính đầy đủ](#completeness)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các attribution integrated gradients của bạn cho một ảnh có tổng là 3.1, trong khi $$f(x) - f(x')$$ bằng 4.0. Nguyên nhân nhiều khả năng nhất là gì, và sửa thế nào?</summary>
+
+Tổng Riemann dùng để xấp xỉ tích phân theo đường đi có quá ít điểm, nên bỏ sót một phần thay đổi dọc đường. Hãy tăng số bước $$m$$ (thường từ 20 đến 300) cho đến khi tổng các attribution gần bằng $$f(x) - f(x')$$ ([Baseline và số bước](#baselines-and-steps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn khởi tạo lại các lớp trên cùng của một mạng đã huấn luyện rồi tính lại bản đồ của một phương pháp saliency, và thấy chúng gần như y hệt trước. Bạn kết luận gì?</summary>
+
+Phương pháp này trượt phép kiểm tra ngẫu nhiên hóa mô hình: bản đồ của nó không phụ thuộc vào những gì mạng đã học, nên chỉ phản ánh bức ảnh (cạnh, độ tương phản) hoặc kiến trúc. Đừng dùng nó để giải thích mô hình này; gradient thông thường và Grad-CAM thì vượt qua được phép kiểm tra đó ([Kiểm tra độ tin cậy của saliency map](#sanity-checks-for-saliency)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một probe tuyến tính dự đoán được máy ảnh nào đã chụp mỗi tấm ảnh từ embedding của bộ phân loại, với accuracy 95%. Điều đó có chứng tỏ bộ phân loại dùng thông tin máy ảnh để dự đoán không?</summary>
+
+Không: giải mã được không có nghĩa là được dùng. Đây là một dấu hiệu cảnh báo nên theo dõi tiếp. Muốn chứng minh là có dùng, phải can thiệp: chiếu hướng ứng với máy ảnh ra khỏi các activation rồi xem dự đoán của bộ phân loại có thay đổi không ([Thăm dò biểu diễn bằng probe](#probing-representations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao bản đồ attention của một transformer sâu không phải là lời giải thích đáng tin cho dự đoán của nó?</summary>
+
+Sau lớp đầu tiên, mỗi vị trí đã chứa một hỗn hợp của nhiều token, nên trọng số trên vị trí $$j$$ là trọng số trên một hỗn hợp. Đầu ra còn phụ thuộc vào các vector value chứ không chỉ vào trọng số; hàng chục head cùng các MLP chia nhau phép tính; và những kiểu attention rất khác nhau vẫn có thể cho cùng một dự đoán. Nếu cần attribution, hãy dùng một phương pháp dựa trên gradient và kiểm chứng nó.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - Sundararajan, Taly và Yan, [Axiomatic Attribution for Deep Networks](https://arxiv.org/abs/1703.01365): integrated gradients và tiên đề về tính đầy đủ.

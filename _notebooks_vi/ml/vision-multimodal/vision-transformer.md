@@ -8,7 +8,7 @@ aliases: [ViT]
 ---
 > **Vì sao quan trọng?** Suốt một thập kỷ, thị giác máy tính gần như đồng nghĩa với [[Convolutional Neural Networks|CNN]]. Vision Transformer cho thấy bạn có thể cắt một bức ảnh thành các mảnh nhỏ (patch), coi mỗi patch như một từ, rồi đưa chuỗi đó vào một [[Transformer]] gần như không sửa đổi gì. Với đủ dữ liệu, nó ngang bằng hoặc vượt CNN, và vì ảnh giờ trông giống một chuỗi token, cùng một bộ máy đó vận hành [[CLIP]], [[Vision-Language Models]] và các patch encoder dùng trong [[Multiple Instance Learning]].
 
-**Cần biết trước:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Đọc tiếp:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]] · [[Transfer Learning]]
+**Cần biết trước:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Đọc tiếp:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]] · [[Transfer Learning]] · [[Object Detection]] · [[Image Segmentation]]
 {: .nb-path}
 
 ## Bức ảnh như một câu văn ghép từ các patch {#an-image-as-a-sentence-of-patches}
@@ -154,6 +154,43 @@ Quy tắc thực tế: với tập dữ liệu nhỏ, đừng huấn luyện ViT
 - [[Contrastive Learning]] và các phương pháp self-supervised khác pretrain ViT mà không cần nhãn; các foundation model chuyên ngành (cho ảnh vệ tinh, ảnh y khoa và các loại ảnh khác) thường là ViT được pretrain theo cách này trên hàng triệu ảnh chưa gán nhãn.
 - [[Multiple Instance Learning]] có thể chạy một ViT trên từng ô 224×224 của một ảnh gigapixel rồi tổng hợp embedding của các ô, vì toàn bộ bức ảnh sẽ là hàng triệu token.
 - [[FLOPs and Memory of a Transformer]] và [[FlashAttention]] áp dụng nguyên vẹn: ViT chỉ là một Transformer với chuỗi ngắn, độ dài cố định.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ViT nhận ảnh RGB 32×32 với kích thước patch $$P = 8$$ và độ rộng $$D = 256$$. Có bao nhiêu token đi vào encoder, và phép chiếu patch $$E$$ có bao nhiêu tham số (tính cả bias)?</summary>
+
+$$N = (32/8)^2 = 16$$ patch, thêm [CLS] là 17 token. Mỗi patch có $$8 \cdot 8 \cdot 3 = 192$$ số, nên $$E$$ có $$192 \cdot 256 + 256 = 49{,}408$$ tham số.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một ViT huấn luyện từ đầu chỉ trên ImageNet lại thua một ResNet tương đương, nhưng vượt lên sau khi được pretrain trên hàng trăm triệu ảnh?</summary>
+
+CNN có sẵn tính cục bộ và tính đẳng biến với phép tịnh tiến, nên một ví dụ về cạnh dạy được cho mọi vị trí. ViT gần như không có inductive bias nào như vậy: nó phải học từ dữ liệu rằng các patch gần nhau quan trọng hơn, và vị trí không làm thay đổi bản chất của vật thể. Lớp giả thuyết rộng hơn của nó có độ chệch thấp hơn nhưng phương sai cao hơn, và chỉ phát huy khi có đủ dữ liệu (xem [Inductive bias: vì sao ViT cần nhiều dữ liệu hơn](#inductive-bias-why-vits-need-more-data)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chuyển từ patch 16×16 sang 8×8 làm lưới token mịn gấp đôi theo mỗi chiều. Chi phí attention có tăng gấp đôi không?</summary>
+
+Không. Số token tăng $$2^2 = 4$$ lần (từ 196 lên 784 ở ảnh 224 pixel), mà chi phí attention tăng theo bình phương số token, nên nó tăng $$4^2 = 16$$ lần. Các MLP và phép chiếu, vốn tuyến tính theo $$N$$, chỉ tăng 4 lần.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn fine-tune một ViT-B/16 đã pretrain ở 224×224 trên ảnh 448×448. Điều gì thay đổi, và bạn phải làm gì với mô hình?</summary>
+
+Lưới patch tăng từ 14×14 lên 28×28, nên có 784 token patch thay vì 196 và attention tốn gấp $$(784/196)^2 = 16$$ lần. Bảng position embedding đã học chỉ phủ lưới 14×14, nên phải nội suy 2D nó lên 28×28; bỏ qua bước này thì mô hình hỏng âm thầm hoặc báo lỗi lệch kích thước (xem [Đổi độ phân giải sau khi pretrain](#changing-resolution-after-pre-training)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nhóm có 5,000 ảnh có nhãn và định huấn luyện ViT-B/16 từ đầu. Bạn khuyên gì?</summary>
+
+Đừng làm vậy. Với ít dữ liệu như thế và không có các giả định sẵn có của CNN, ViT sẽ overfitting. Hãy bắt đầu từ một checkpoint đã pretrain (có giám sát hoặc self-supervised) rồi fine-tune, hoặc dùng một CNN; xem [[Transfer Learning]].
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Dosovitskiy et al., An Image is Worth 16x16 Words (ViT)](https://arxiv.org/abs/2010.11929): Hình 1 và Mục 3.1 cho mô hình và các phương trình; các thí nghiệm về kích thước dữ liệu pretrain cho câu chuyện inductive bias.

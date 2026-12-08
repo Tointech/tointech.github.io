@@ -337,6 +337,43 @@ với các mặt nạ độc lập nên các phương sai cộng lại được.
 - **Trong pretraining quy mô lớn.** Nhiều mô hình ngôn ngữ lớn được pretrain hoàn toàn không dùng dropout. Với một kho dữ liệu lớn đến mức mỗi token chỉ được thấy khoảng một lần, gần như không có gì để overfit, và nhiễu của dropout chỉ làm chậm việc học. Dropout quay trở lại khi fine-tuning trên các tập dữ liệu nhỏ, nơi overfitting lại xuất hiện.
 - **Độ bất định.** Giữ dropout bật khi kiểm tra và lấy trung bình kết quả của nhiều lần forward pass ngẫu nhiên ("Monte Carlo dropout") cho ra một độ phân tán của dự đoán với chi phí thấp, đôi khi được dùng như một ước lượng thô về độ bất định.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong bài toán một chiều với $$\lambda = 0.5$$, các giá trị khi chưa phạt là $$z = 2, -0.3, -1$$. Quy tắc L1 và quy tắc L2 $$w = z/(1 + \lambda)$$ cho ra những trọng số nào?</summary>
+
+L1 (soft-thresholding) trừ 0.5 khỏi $$\lvert z \rvert$$ rồi cắt ở 0: $$1.5, 0, -0.5$$. L2 chia cho 1.5: $$1.33, -0.2, -0.67$$. Chỉ L1 đưa trọng số yếu về đúng 0.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi hai đặc trưng gần như là bản sao của nhau, bình phương tối thiểu cho các trọng số rất lớn và trái dấu. Vì sao ridge regression lại cho trọng số ổn định?</summary>
+
+Theo mỗi hướng riêng của $$X^\top X$$, ridge nhân hệ số bình phương tối thiểu với $$s_j/(s_j + \lambda)$$. Hiệu giữa hai bản sao gần giống nhau là một hướng có $$s_j$$ rất nhỏ, nơi bình phương tối thiểu chia nhiễu cho một số gần bằng 0; ridge co hướng đó gần về 0 và để hướng chung, vốn được dữ liệu xác định rõ, gần như nguyên vẹn (xem [Ridge làm gì, theo từng hướng](#what-ridge-does-direction-by-direction)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một người chọn $$\lambda$$ bằng cách thử một lưới giá trị và giữ giá trị cho loss huấn luyện thấp nhất. Họ sẽ nhận được gì?</summary>
+
+Luôn là $$\lambda$$ nhỏ nhất trong lưới. Khoản phạt chỉ ràng buộc thêm việc khớp dữ liệu, nên loss huấn luyện chỉ có thể tệ đi khi $$\lambda$$ tăng. $$\lambda$$ là một siêu tham số và phải được chọn trên dữ liệu validation, với lưới theo thang logarit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng dùng inverted dropout với $$p = 0.2$$. Khi kiểm tra có cần nhân các activation với 0.8 không?</summary>
+
+Không. Lúc huấn luyện, các unit được giữ lại đã được chia cho $$1 - p = 0.8$$ (một activation bằng 4 thành 5 khi được giữ), nên activation kỳ vọng lúc huấn luyện bằng đúng activation gốc. Khi kiểm tra chỉ cần tắt dropout (`model.eval()` trong PyTorch); nhân thêm lần nữa sẽ làm mọi activation nhỏ đi (xem [Inverted dropout giữ nguyên kỳ vọng](#inverted-dropout-keeps-the-expectation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn huấn luyện một Transformer bằng Adam và cộng $$\tfrac{\lambda}{2}\lVert w \rVert^2$$ vào loss. Vì sao cách này không giống weight decay, và người ta thường sửa thế nào?</summary>
+
+Gradient L2 $$\lambda w$$ đi qua phép co giãn theo từng tham số của Adam, nên các trọng số có gradient lớn bị decay ít hơn nhiều so với dự định. AdamW tách hai việc ra và áp dụng $$-\eta\lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi; đó là lựa chọn mặc định phổ biến cho Transformer.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 6 "Linear Model Selection and Regularization" (ridge và lasso).

@@ -143,6 +143,43 @@ In each forward and backward pass a 4-bit block is dequantized to bf16 on the fl
 <span class="nb-credit">Source: Dettmers et al. (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How many trainable parameters does LoRA with $$r = 16$$ add to a $$1024 \times 4096$$ weight matrix, and what fraction of the full matrix is that?</summary>
+
+$$r(d + k) = 16 \times (1024 + 4096) = 81{,}920$$ parameters, against $$1024 \times 4096 = 4{,}194{,}304$$ for the full matrix: about 2%.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">LoRA initializes $$B = 0$$ and $$A$$ at random. Why not set both to zero, or both at random?</summary>
+
+With both at zero the gradients of $$A$$ and $$B$$ are both zero, so training never starts. With both random, $$\Delta W \ne 0$$ at step 0 and fine-tuning starts from a randomly perturbed model. With $$B = 0$$ the model starts exactly at $$W_0$$, and the gradient for $$B$$, $$s\,g\,(Ax)^\top$$, is still non-zero (see [Why B starts at zero](#why-b-starts-at-zero)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Someone avoids LoRA because "the extra side path will slow down inference". Are they right?</summary>
+
+Not if you merge. After training, store $$W = W_0 + \frac{\alpha}{r} BA$$ as one ordinary matrix; since $$Wx = W_0 x + \frac{\alpha}{r} BAx$$ exactly, the merged model gives the same outputs at no extra cost. Keeping the adapter separate costs only the small side path, which is worth it when you swap adapters per request.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You must serve 50 customers, each with their own fine-tuned version of the same 7B model. How does LoRA change the serving setup?</summary>
+
+Instead of 50 full checkpoints of about 13 GB each, keep one base model in GPU memory and 50 adapter files of tens of megabytes, and apply the right adapter per request. Serving systems can even batch requests that use different adapters (see [Merging and swapping adapters](#merging-and-swapping-adapters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The ideal update for a layer has singular values $$(10, 5, 1, 0.5)$$. What fraction of its squared Frobenius norm does the best rank-2 approximation miss?</summary>
+
+The missing part is $$1^2 + 0.5^2 = 1.25$$ out of $$100 + 25 + 1 + 0.25 = 126.25$$, about 1%, so a rank-2 LoRA loses little here. When the singular values fall off slowly, as for a task far from pretraining such as a new language, a small rank misses much more (see [Why a low-rank update is enough](#why-a-low-rank-update-is-enough)).
+
+</details>
+
 ## Learn more
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): the method, the parameter and memory savings on GPT-3, and the analysis of the rank of the update.
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): step 1 of the pipeline, supervised fine-tuning on human demonstrations.

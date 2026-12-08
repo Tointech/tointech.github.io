@@ -154,6 +154,43 @@ Figure 2 runs this gradient on real data. The model predicts a penguin's body ma
 - [[Jacobian, Hessian and Matrix Calculus]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
 - [[Momentum and Adam]] reshape the raw gradient (averaging it, rescaling each coordinate) before stepping; [[Convexity]] says when following it is guaranteed to find the minimum.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For $$f(x, y) = x^2 y + y$$, compute $$\nabla f(2, 1)$$ and use it to predict the change in $$f$$ for the move $$\mathbf{h} = (0.01, 0.02)$$.</summary>
+
+$$\partial f/\partial x = 2xy = 4$$ and $$\partial f/\partial y = x^2 + 1 = 5$$, so $$\nabla f = (4, 5)$$. Predicted change: $$4 \cdot 0.01 + 5 \cdot 0.02 = 0.14$$. Exactly, $$f(2.01, 1.02) = 5.140902$$, up by $$0.1409$$ from $$f(2, 1) = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Same point. In which unit directions does $$f$$ not change to first order?</summary>
+
+Those with $$\nabla f \cdot \mathbf{u} = 0$$, i.e. perpendicular to $$(4, 5)$$: $$\mathbf{u} = \pm (5, -4)/\sqrt{41}$$. These are the two ways along the contour through $$(2, 1)$$ (see [Why the gradient is perpendicular to the contours](#why-the-gradient-is-perpendicular-to-the-contours)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is the gradient the direction of steepest increase, and not just some uphill direction?</summary>
+
+The slope along a unit direction $$\mathbf{u}$$ is $$\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta$$. Only $$\cos\theta$$ depends on the choice of $$\mathbf{u}$$, and it is largest, 1, when $$\mathbf{u}$$ points along $$\nabla f$$. Any other direction gives a smaller slope.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Does $$-\nabla f$$ point toward the minimum of the function?</summary>
+
+In general no: it is the steepest local direction, not a pointer to the destination. For $$f = x^2 + 3y^2$$ at $$(1, 1)$$, $$-\nabla f = (-2, -6)$$ while the minimum lies in direction $$(-1, -1)$$. On elongated contours this mismatch makes gradient descent zig-zag.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">One input feature is measured in metres and another in millimetres. What happens to gradient descent on a linear model, and what is the usual fix?</summary>
+
+The loss becomes a long, narrow valley, so the gradient points mostly across it: a learning rate small enough for the steep direction makes progress along the flat one very slow, and steps zig-zag. Standardizing each feature makes the contours rounder; in Figure 2 this cut the steps needed from 256 to 13.
+
+</details>
+
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).
 - [CS229](https://cs229.stanford.edu/): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.

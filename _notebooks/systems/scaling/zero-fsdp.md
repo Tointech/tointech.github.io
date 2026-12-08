@@ -265,6 +265,43 @@ FSDP alone takes most runs a long way. Three things eventually force a second di
 
 The common recipe for large dense models is therefore 2D: tensor parallelism of degree 8 inside each server, where its per-layer all-reduces run on NVLink, and FSDP (or ZeRO-1, with pipeline parallelism) across servers. For example, a 70B model on 64 GPUs with FSDP alone has $$16 \cdot 70 / 64 = 17.5$$ GB of state per GPU, which fits, but needs about two sequences per GPU, 128 sequences per step, to hide the cross-node gathers; with $$t = 8$$ the same condition is met with 16 sequences per step.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Redo the prefetch condition for H100s (989 TFLOP/s, $$u = 0.5$$): how many tokens per GPU hide the gathers over 450 GB/s NVLink, and over one 400 Gb/s network adapter per GPU?</summary>
+
+$$b \ge u\pi/\beta$$: $$4.9 \times 10^{14} / 4.5 \times 10^{11} \approx 1{,}100$$ tokens inside a server, and $$4.9 \times 10^{14} / 5 \times 10^{10} \approx 9{,}900$$ tokens across servers (400 Gb/s is 50 GB/s). Compute grew faster than the links, so a faster GPU needs more tokens per GPU, not fewer ([When does prefetching hide the gathers?](#when-does-prefetching-hide-the-gathers)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">ZeRO stages 1 and 2 cut memory several-fold. Why do they send no more bytes than DDP?</summary>
+
+An all-reduce is exactly a reduce-scatter followed by an all-gather. DDP's gradient all-reduce is replaced by a reduce-scatter of the gradients (each GPU gets the summed gradient of the slice it updates) and an all-gather of the updated weights: the same two halves, about $$2\Psi$$ in all. Only stage 3, which also gathers the weights before each layer in both passes, costs more, about $$3\Psi$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">To keep things simple, someone wraps the whole 7B model as one FSDP unit. What goes wrong?</summary>
+
+The unit is what gets gathered, so every GPU would gather all 14 GB of bf16 weights at once, losing the memory saving of stage 3, and with a single unit there is no next unit whose gather can overlap with compute. One Transformer block per unit keeps the overhead to about 1–1.5 GB and lets prefetching hide the gathers ([Unit size and peak memory](#unit-size-and-peak-memory)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 7B model trains on 8 servers of 8 GPUs. Compare full sharding over all 64 GPUs with hybrid sharding in groups of 8: state per GPU, and bytes per GPU over the slow network.</summary>
+
+Full sharding: $$112 / 64 = 1.75$$ GB of state, but about $$3\Psi \approx 42$$ GB per GPU per step through collectives that span the servers. Hybrid sharding: $$16N/8 = 14$$ GB of state, with gathers on NVLink and only about $$2\Psi/8 = 3.5$$ GB per GPU over the network. With 80 GB GPUs the extra memory is cheap and the saved network traffic is large ([Sharding strategies](#sharding-strategies)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Under FSDP, a colleague clips gradients by computing the norm of each GPU's local gradient shard. Why is that wrong?</summary>
+
+The clipping threshold applies to the norm of the whole gradient. Each rank would see only its own shard's norm and scale its shard by a different factor, so the update would no longer be the clipped full gradient. The global norm needs the sum of squares over all shards, an all-reduce of one number per GPU ([Things that break](#things-that-break)).
+
+</details>
+
 ## Learn more
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): the memory breakdown, the three stages ($$P_{os}$$, $$P_{os+g}$$, $$P_{os+g+p}$$) and their communication analysis.
 - [PyTorch FSDP paper (Zhao et al.)](https://arxiv.org/abs/2304.11277): units, the flat-parameter design, prefetching, hybrid sharding and measured scaling.

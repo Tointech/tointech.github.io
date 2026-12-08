@@ -134,6 +134,43 @@ Vì vậy, đừng bao giờ coi một token là một từ khi ước lượng 
 
 Có vài mẹo để vượt qua các hiệu ứng này: tách số thành từng chữ số, và viết ra các chữ số trung gian trong suy luận [[Reasoning and Chain-of-Thought|chain-of-thought]], giúp né những token số khó xử.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Huấn luyện BPE trên kho văn bản "hug" ×5, "pug" ×2, "hugs" ×3. Hai phép gộp đầu tiên là gì, và sau đó kho văn bản còn bao nhiêu token?</summary>
+
+Cặp (u, g) có mặt trong mọi từ, tổng cộng $$5 + 2 + 3 = 10$$ lần, nên phép gộp 1 là u + g. Tiếp theo, (h, ug) xuất hiện $$5 + 3 = 8$$ lần, so với 3 lần của (ug, s) và 2 lần của (p, ug), nên phép gộp 2 là h + ug. Kho văn bản giảm từ $$15 + 6 + 12 = 33$$ token xuống $$33 - 10 - 8 = 15$$: "hug" ×5, "p ug" ×2, "hug s" ×3.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một tokenizer BPE mức byte mã hóa được mọi chuỗi, kể cả chuỗi chứa ký tự nó chưa từng gặp khi huấn luyện?</summary>
+
+Từ vựng gốc của nó là 256 giá trị byte có thể có, và chuỗi nào cũng là một dãy byte UTF-8. Các phép gộp chỉ dán các ký hiệu lại với nhau, nên trường hợp xấu nhất thì chuỗi được mã hóa bằng chính các byte thô của nó, và không có gì nằm ngoài từ vựng (xem [Byte, không phải ký tự](#bytes-not-characters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Để dự trù chi phí API, một đồng nghiệp coi một tài liệu 10,000 từ là 10,000 token. Cách tính này sai ở đâu?</summary>
+
+Token không phải là từ. Với tiếng Anh và một bộ từ vựng hiện đại, quy tắc ước lượng là khoảng 1.3 token mỗi từ, tức chừng 13,000 token, còn code, từ hiếm và nhiều ngôn ngữ khác tiếng Anh cần nhiều hơn nữa. Hãy đo bằng chính tokenizer của mô hình (xem [Một token tốn bao nhiêu](#what-a-token-costs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một LLM mạnh đếm sai số chữ r trong "strawberry". Vì sao việc này khó với nó, dù nó viết từ đó đúng chính tả?</summary>
+
+Mô hình không hề thấy các chữ cái: " strawberry" đến với nó dưới dạng một hoặc vài mã token. Muốn đếm chữ cái, nó phải biết cách đánh vần của từng token, điều nó chỉ học được một cách gián tiếp. Yêu cầu nó đánh vần từ đó ra trước, mỗi bước một chữ, sẽ đưa các chữ cái vào ngữ cảnh để nó đếm được.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có $$d = 4096$$, với bảng đầu vào và bảng đầu ra riêng, tăng từ vựng từ 50,000 lên 100,000 token. Việc này thêm bao nhiêu tham số, và đổi lại được gì?</summary>
+
+Mỗi bảng lớn thêm $$50{,}000 \times 4096 \approx 205$$ triệu tham số, tổng cộng khoảng 410 triệu. Đổi lại, cùng một văn bản cần ít token hơn: attention rẻ hơn, nhét được nhiều văn bản hơn vào context window và cần ít bước sinh hơn, nhưng lợi ích giảm dần vì các phép gộp thêm vào dán những cặp hiếm hơn (xem [Chọn kích thước từ vựng](#choosing-the-vocabulary-size)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Andrej Karpathy, Let's build the GPT Tokenizer](https://karpathy.ai/zero-to-hero.html) (trong Neural Networks: Zero to Hero): xây BPE mức byte từ đầu, biểu thức chính quy của GPT-2/GPT-4, và một danh sách dài các lỗi do tokenization gây ra.
 - [Sennrich, Haddow, Birch, Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909): bài báo về BPE; corpus đồ chơi ở trên lấy từ đây.

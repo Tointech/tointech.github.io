@@ -235,6 +235,43 @@ Where GD goes from here:
 - [[Backpropagation]] is the algorithm that computes $$\nabla_\theta L$$ for a [[Neural Networks|neural network]] efficiently; [[Stochastic Gradient Descent]] replaces the exact gradient by a cheap mini-batch estimate, which is what is actually run in practice.
 - [[Convexity]] is the condition under which GD is guaranteed to find the global minimum; [[Policy Gradients]] run the same idea uphill (gradient *ascent*) on expected reward.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Run two steps of gradient descent on $$L(w) = 2(w - 1)^2$$ from $$w_0 = 3$$ with $$\eta = 0.1$$. Above which learning rate would it diverge?</summary>
+
+The gradient is $$4(w - 1)$$. Step 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; step 2: $$w_2 = 2.2 - 0.1 \times 4.8 = 1.72$$. The distance to 1 shrinks by $$1 - 4\eta = 0.6$$ per step. The curvature is 4, so it diverges for $$\eta > 2/4 = 0.5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is a small enough step along $$-\nabla L$$ guaranteed to lower the loss whenever the gradient is not zero?</summary>
+
+To first order, $$L(\theta - \eta g) \approx L(\theta) - \eta \lVert g \rVert^2$$, which is below $$L(\theta)$$ for $$g \ne 0$$ once $$\eta$$ is small enough for the linear approximation to hold. The descent lemma makes this exact for a $$\beta$$-smooth loss: any $$\eta < 2/\beta$$ works (see [Beyond quadratics](#beyond-quadratics-smoothness-and-the-descent-lemma)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent on a neural network has driven the gradient norm almost to zero. Has it found the global minimum?</summary>
+
+Not necessarily. The descent lemma only guarantees that the gradient becomes small, that is, a flat point: it may be a local minimum, a saddle point or a plateau. Only for convex losses does a zero gradient certify the global minimum.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A quadratic loss has Hessian eigenvalues 0.5 and 50. What is the largest stable learning rate, the best fixed learning rate, and the error factor per step at that best rate?</summary>
+
+Stability needs $$\eta < 2/50 = 0.04$$. The best rate is $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, giving $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ with $$\kappa = 100$$: about 340 steps to shrink the error 1000-fold (see [Narrow valleys](#narrow-valleys-one-eigen-direction-at-a-time)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">One feature is a length in millimetres (values in the thousands) and another a ratio between 0 and 1. Why does gradient descent on a linear model train slowly, and what is the fix?</summary>
+
+The loss curves far more steeply along the large-valued feature's weight, so the Hessian's condition number is huge: the learning rate must be small enough for the steep direction and then crawls along the flat one. Standardize the features first; Figure 2 shows $$\kappa$$ falling from 78 to 3.8.
+
+</details>
+
 ## Learn more
 - [CS229 lecture notes](https://cs229.stanford.edu/): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.1 on gradient descent and step sizes.

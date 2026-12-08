@@ -279,6 +279,43 @@ Khi decode từng token trong [[Language Models]], mỗi bước phải đọc t
 
 80 GB của một GPU không đủ cho các mô hình lớn: [[Data Parallelism]] và [[Tensor and Pipeline Parallelism]] chia công việc cho nhiều GPU được nối với nhau bằng NVLink.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một phép ReLU đọc và ghi một tensor bf16 gồm $$5 \times 10^8$$ phần tử trên A100 (2.0 TB/s, 19.5 TFLOP/s trên các core FP32). Phần di chuyển dữ liệu và phần tính toán mỗi phần mất khoảng bao lâu?</summary>
+
+Kernel đọc 1 GB và ghi 1 GB, nên phần bộ nhớ mất $$2 \times 10^9 / 2.0 \times 10^{12} = 1$$ ms. Còn $$5 \times 10^8$$ phép so sánh mất $$5 \times 10^8 / 19.5 \times 10^{12} \approx 26\ \mu\text{s}$$, ít hơn khoảng 40 lần. Giống phép cộng vector, thời gian của kernel do bộ nhớ quyết định.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Phép cộng theo phần tử và phép nhân ma trận đều đọc đầu vào từ cùng một HBM. Vì sao phép nhân ma trận chạy được gần hiệu năng đỉnh của Tensor Core, còn phép cộng thì không bao giờ?</summary>
+
+Vì dùng lại dữ liệu. Trong phép cộng, mỗi đầu vào chỉ dùng một lần, nên mỗi số nạp vào chỉ được tối đa một FLOP, thấp xa so với 156 FLOP mỗi byte mà A100 cần. Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến, và kernel tiling giữ các lát trong shared memory và register để mỗi số nạp từ HBM được dùng $$T$$ lần ([Tiling](#tiling-how-a-matmul-reuses-data)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đo thời gian một phép nhân ma trận trong PyTorch bằng hai lần gọi `time.time()` bao quanh nó và được 20 micro giây cho một ma trận rất lớn. Sai ở đâu?</summary>
+
+Các lệnh GPU chạy bất đồng bộ: Python trả về ngay khi kernel được khởi chạy, nên bạn chỉ đo được lúc khởi chạy chứ không đo được phần việc. Hãy gọi `torch.cuda.synchronize()` trước mỗi lần đọc đồng hồ (hoặc dùng CUDA event).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tăng tile từ $$T = 128$$ lên $$T = 256$$ sẽ tăng gấp đôi mức dùng lại dữ liệu. Vì sao nó không vừa trong một SM của A100?</summary>
+
+Tile tích lũy fp32 sẽ chiếm $$256 \times 256 \times 4$$ byte $$= 256$$ KB, bằng toàn bộ 256 KB register của SM, không còn chỗ cho bất cứ thứ gì khác (tile $$T = 128$$ chỉ cần 64 KB). Kích thước tile bị register và shared memory chặn trên, nên kernel thật còn dựa vào cache L2 để dùng lại dữ liệu thêm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một kernel, các thread có chỉ số chẵn đi vào một nhánh của lệnh `if`, các thread chỉ số lẻ đi vào nhánh kia, hai nhánh dài gần bằng nhau. Tốc độ sẽ ra sao?</summary>
+
+Warp nào gồm 32 thread cũng có cả hai loại, mà một warp chỉ chạy một dòng lệnh, nên nó phải chạy lần lượt cả hai nhánh, mỗi lần một nửa số thread ngồi không (warp divergence). Đoạn rẽ nhánh đó chậm đi khoảng hai lần; sắp xếp công việc sao cho cả warp đi cùng một nhánh sẽ tránh được chuyện này.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): tính toán, băng thông bộ nhớ và chi phí phụ, cùng việc gộp toán tử (operator fusion); bài nên đọc đầu tiên.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): các bài giảng về kiến trúc GPU và lập trình CUDA (SIMD/SIMT, warp, che độ trễ).

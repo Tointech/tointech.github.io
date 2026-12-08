@@ -161,6 +161,43 @@ Một quy tắc phổ biến là giữ đủ số thành phần để đạt 90%
 
 Probabilistic PCA (PCA xác suất) viết lại cùng mô hình đó với một biến ẩn [[Gaussian Distribution|Gauss]], $$x = W z + \mu + \varepsilon$$ với $$z \sim \mathcal{N}(0, I)$$, được khớp bằng ước lượng hợp lý cực đại. Hỗn hợp của những mô hình như vậy và thuật toán EM dùng để khớp chúng dẫn đến [[Gaussian Mixture Models and EM]], còn thay $$W z$$ bằng một mạng nơ-ron thì dẫn đến VAE.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hãy tìm các thành phần chính của ma trận hiệp phương sai $$S = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$, tỉ lệ phương sai mà PC1 giữ lại, và sai số bình phương trung bình khi tái tạo bằng một thành phần.</summary>
+
+$$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ cho $$\lambda_1 = 3$$ và $$\lambda_2 = 1$$, với các vector riêng $$u_1 = (1, 1)/\sqrt2$$ và $$u_2 = (1, -1)/\sqrt2$$. PC1 giữ $$3/4 = 75\%$$ phương sai, và chỉ giữ PC1 thì sai số bình phương trung bình còn lại là $$\lambda_2 = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao hướng giữ được nhiều phương sai nhất cũng cho sai số tái tạo nhỏ nhất?</summary>
+
+Phần dư của phép chiếu vuông góc với hướng được giữ, nên theo định lý Pythagoras, mỗi $$\lVert x_i \rVert^2$$ tách thành phần giữ lại và phần mất đi. Tổng $$\frac1n\sum_i \lVert x_i \rVert^2$$ do dữ liệu cố định, nên sai số trung bình bằng tổng đó trừ $$u^\top S u$$: cực đại hóa vế này cũng là cực tiểu hóa vế kia (xem [Góc nhìn thứ hai](#second-view-minimize-the-reconstruction-error)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trước khi huấn luyện một bộ phân loại, bạn dùng PCA giảm đặc trưng xuống 10 thành phần đầu. Có thể yên tâm rằng thông tin phân tách các lớp vẫn được giữ lại không?</summary>
+
+Không. PCA không bao giờ nhìn vào nhãn và giữ các hướng có phương sai lớn nhất, mà đó chưa chắc là các hướng tách được các lớp; một hướng phân biệt tốt nhưng phương sai nhỏ có thể bị bỏ đi đầu tiên. Hãy coi số thành phần là một siêu tham số và kiểm tra trên dữ liệu validation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các đặc trưng của bạn là chiều cao tính bằng milimét và cân nặng tính bằng kilogam. PC1 chủ yếu sẽ là gì, và nên làm gì?</summary>
+
+Chủ yếu là chiều cao, chỉ vì các con số của nó, và do đó phương sai của nó, lớn hơn nhiều. Khi các đặc trưng có đơn vị khác nhau, hãy chuẩn hóa từng đặc trưng về phương sai bằng 1 trước (tức PCA trên ma trận tương quan).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các trị riêng của ma trận hiệp phương sai của một tập dữ liệu 5 đặc trưng là $$5, 3, 1, 0.5, 0.5$$. Cần bao nhiêu thành phần để giữ ít nhất 90% phương sai, và khi đó sai số tái tạo bình phương trung bình là bao nhiêu?</summary>
+
+Tổng bằng 10. Hai thành phần giữ $$8/10 = 80\%$$, ba thành phần giữ $$9/10 = 90\%$$, nên $$k = 3$$. Sai số bằng tổng các trị riêng bị bỏ đi, $$0.5 + 0.5 = 1$$.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 10 "Dimensionality Reduction with Principal Component Analysis".

@@ -1327,3 +1327,114 @@ html[data-theme="dark"] .nb-widget {
     display: none;
   }
 }
+
+// "Check yourself" questions at the end of a note: <details class="nb-check"> with the question as <summary>,
+// numbered automatically; the answer opens on click.
+.notebook-note article {
+  counter-reset: nb-check;
+}
+.nb-check {
+  counter-increment: nb-check;
+  margin: 0 0 0.7rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--global-theme-color) 3%, transparent);
+  transition: border-color 0.2s ease;
+}
+.nb-check[open] {
+  border-color: color-mix(in srgb, var(--global-theme-color) 45%, var(--global-divider-color));
+}
+.nb-check > summary {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+.nb-check > summary::-webkit-details-marker {
+  display: none;
+}
+.nb-check > summary::before {
+  content: "Q" counter(nb-check);
+  flex-shrink: 0;
+  min-width: 1.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--global-theme-color);
+}
+.nb-check > summary::after {
+  content: "";
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--global-text-color-light);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.nb-check[open] > summary::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+.nb-check > :not(summary) {
+  margin-left: 3.2rem;
+  margin-right: 0.9rem;
+}
+.nb-check > :last-child {
+  margin-bottom: 0.8rem;
+}
+
+// Full-text search on the front page: under a note found by its text, the section and the words around the match
+#nb-list .nb-hit {
+  display: block;
+  margin: -0.05rem 0 0.35rem 3.1rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--global-text-color-light);
+}
+.nb-hit-sec {
+  margin-right: 0.45rem;
+  font-weight: 600;
+}
+.nb-hit-sec::before {
+  content: "§ ";
+  opacity: 0.6;
+}
+.nb-hit mark {
+  padding: 0 0.1em;
+  border-radius: 0.2em;
+  color: inherit;
+  background: color-mix(in srgb, var(--global-theme-color) 22%, transparent);
+}
+
+
+// Glossary page (/notebooks/glossary/)
+.nb-gloss-search {
+  margin: 0.4rem 0 0.8rem;
+}
+.nb-gloss {
+  width: 100%;
+  font-size: 0.92rem;
+}
+.nb-gloss th,
+.nb-gloss td {
+  padding: 0.35rem 0.6rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+.nb-gloss-note {
+  color: var(--global-text-color-light);
+}
+
+// Links to the notation and glossary pages, beside the search box on the front page
+.nb-extra {
+  display: inline-flex;
+  gap: 0.9rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.nb-list-head {
+  flex-wrap: wrap;
+}

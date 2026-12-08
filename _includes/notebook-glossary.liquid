@@ -1,0 +1,92 @@
+{% comment %}
+  English–Vietnamese glossary of the notebook, from _data/notebook_glossary.yml. Used by /notebooks/glossary/ and
+  /vi/notebooks/glossary/ (page.lang picks the intro text and which notes the links open).
+{% endcomment %}
+{% assign lang = page.lang | default: 'en' %}
+{% if lang == 'vi' %}{% assign front = '/vi/notebooks/' %}{% else %}{% assign front = '/notebooks/' %}{% endif %}
+<div class="post notebook-note">
+  <nav class="nb-crumbs">
+    <span><a href="{{ front | relative_url }}">notebook</a> / Glossary</span>
+  </nav>
+  <header class="post-header">
+    <div class="nb-title-row">
+      <div class="nb-title-text">
+        <h1 class="post-title">Glossary</h1>
+        <p class="nb-subtitle">
+          {% if lang == 'vi' %}Thuật ngữ Anh–Việt{% else %}English–Vietnamese terms{% endif %}
+        </p>
+      </div>
+    </div>
+  </header>
+  <article class="post-content">
+    {% if lang == 'vi' %}
+      <p>
+        Các từ mà bản tiếng Việt của notebook dùng cho những thuật ngữ thường gặp. Thuật ngữ mà kỹ sư Việt Nam vẫn nói bằng tiếng Anh thì được giữ
+        nguyên, kèm một dòng giải thích ngắn. Bấm vào tên bài để đọc phần giải thích đầy đủ.
+      </p>
+    {% else %}
+      <p>
+        The words the Vietnamese edition of the notebook uses for common terms. Terms that Vietnamese engineers say in English stay in English there;
+        for those, a short Vietnamese explanation is given. The last column opens the note that explains the term.
+      </p>
+    {% endif %}
+    <input
+      type="search"
+      class="nb-search nb-gloss-search"
+      id="nb-gloss-search"
+      placeholder="{% if lang == 'vi' %}Lọc thuật ngữ…{% else %}Filter terms…{% endif %}"
+      aria-label="{% if lang == 'vi' %}Lọc thuật ngữ{% else %}Filter terms{% endif %}"
+    >
+    <table class="nb-gloss" id="nb-gloss">
+      <thead>
+        <tr>
+          <th>English</th>
+          <th>Tiếng Việt</th>
+          <th>
+            {% if lang == 'vi' %}Bài{% else %}Note{% endif %}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% assign terms = site.data.notebook_glossary | sort_natural: 'en' %}
+        {% for g in terms %}
+          {% assign url = front | append: g.note | append: '/' %}
+          {% assign doc = site.notebooks | where: 'url', url | first %}
+          {% if lang == 'vi' %}{% assign doc = site.notebooks_vi | where: 'url', url | first %}{% endif %}
+          <tr>
+            <td lang="en">
+              <strong>{{ g.en }}</strong>
+            </td>
+            <td lang="vi">
+              {{ g.vi -}}
+              {%- if g.gloss -%}
+                <span class="nb-gloss-note"> — {{ g.gloss }}</span>
+              {%- endif %}
+            </td>
+            <td>
+              <a href="{{ url | relative_url }}">{{ doc.title | default: g.note }}</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</div>
+<script>
+  (function () {
+    var box = document.getElementById('nb-gloss-search');
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#nb-gloss tbody tr'));
+    function fold(s) {
+      return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    }
+    rows.forEach(function (r) {
+      r._t = fold(r.textContent);
+    });
+    box.addEventListener('input', function () {
+      var q = fold(box.value.trim());
+      rows.forEach(function (r) {
+        r.hidden = q && r._t.indexOf(q) < 0;
+      });
+    });
+  })();
+</script>

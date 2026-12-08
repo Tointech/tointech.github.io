@@ -101,6 +101,43 @@ Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đ
 
 Trong hầu hết các mô hình này, số hạng bằng chứng là phần khó. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ hiếm khi có dạng đóng; đó là lý do các phương pháp MAP, lấy mẫu và biến phân (variational) ra đời.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">20% email là thư rác (spam). Từ "prize" xuất hiện trong 40% thư rác và 2% email còn lại. $$P(\text{spam} \mid \text{prize})$$ bằng bao nhiêu?</summary>
+
+$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, nên $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. Đếm theo số lượng: trong 1000 email, 80 thư rác và 16 email bình thường chứa từ đó, và $$80/96 = 5/6$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vẫn email đó. Một từ thứ hai, độc lập với từ thứ nhất khi đã biết lớp, có khả năng xuất hiện trong thư rác cao gấp 3 lần so với email bình thường. Hãy cập nhật bằng dạng tỉ lệ cược.</summary>
+
+Tỉ lệ cược tiên nghiệm là $$1 : 4$$; từ "prize" có tỉ số hợp lý $$0.4/0.02 = 20$$, cho $$5 : 1$$ (xác suất 5/6, như trên). Từ thứ hai nhân thêm 3: $$15 : 1$$, tức $$P = 15/16 \approx 0.94$$. Tính theo log của tỉ lệ cược, mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó (xem [Dạng tỉ lệ cược: cập nhật bao nhiêu là đủ](#the-odds-form-how-much-to-update)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phát hiện gian lận bắt được 95% giao dịch gian lận và báo động nhầm 2% giao dịch trung thực. Gian lận chiếm 0.1% tổng số giao dịch. Một giao dịch bị báo động: khả năng nó là gian lận có phải 95% không?</summary>
+
+Không, đó chính là lỗi bỏ qua tỉ lệ nền. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Giao dịch trung thực nhiều đến mức số báo động nhầm của chúng gấp khoảng 21 lần số gian lận thật. Nói theo ngôn ngữ đánh giá mô hình: recall là 95%, còn precision chỉ 4.5%.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao bạn có thể so sánh hai giả thuyết, hay tìm ước lượng MAP, mà không cần tính bằng chứng $$P(B)$$?</summary>
+
+$$P(B)$$ là cùng một con số cho mọi giả thuyết: nó chỉ co giãn hậu nghiệm để tổng bằng 1. Nó triệt tiêu trong tỉ số của hai hậu nghiệm (dạng tỉ lệ cược), và không làm thay đổi vị trí hậu nghiệm lớn nhất. Thật may, vì với các mô hình có tham số, bằng chứng là một tích phân hiếm khi có dạng đóng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại logistic regression được huấn luyện trên dữ liệu cân bằng (50% dương tính) và được triển khai ở nơi chỉ 10% trường hợp là dương tính. Làm sao chỉnh đầu ra của nó mà không cần huấn luyện lại?</summary>
+
+Logit là log của tỉ lệ cược hậu nghiệm, và tiên nghiệm chỉ góp vào dưới dạng một số hạng cộng. Đổi tỉ lệ cược tiên nghiệm từ $$1 : 1$$ sang $$1 : 9$$ nghĩa là cộng $$\ln(1/9) \approx -2.20$$ vào mọi logit (vào hệ số chặn), với giả định phân phối của từng lớp không đổi. Hình 1b cho thấy đúng phép dịch này trên dữ liệu chim cánh cụt.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): phần về xác suất có điều kiện và định lý Bayes, kèm các ví dụ giải chi tiết.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục về quy tắc tổng, quy tắc nhân và định lý Bayes.

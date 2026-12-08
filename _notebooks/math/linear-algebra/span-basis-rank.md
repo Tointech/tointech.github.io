@@ -191,6 +191,43 @@ Big weight matrices are full rank in the exact sense (random noise sees to that)
 - **Embeddings.** A word–context co-occurrence matrix is approximately low rank; factoring it gives dense [[Embeddings|word vectors]], the classical route to word embeddings.
 - **Bottlenecks.** Any layer that maps $$d$$ dimensions down to $$r < d$$ and back up, as in an attention head with $$d_k < d$$ or an [[Autoencoders and VAEs|autoencoder]], computes a function of rank at most $$r$$ if it is linear: the information has to pass through $$r$$ numbers.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Find the rank of $$A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 0 \\ 3 & 6 & 1 \end{bmatrix}$$ and a nonzero vector in its null space.</summary>
+
+Row 3 is row 1 plus row 2, and rows 1 and 2 are not multiples of each other, so the rank is 2. By rank–nullity the null space has dimension $$3 - 2 = 1$$. Column 2 is twice column 1, so $$A(2, -1, 0) = \mathbf{0}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Write $$\mathbf{x} = (4, 5)$$ in the basis $$\mathbf{b}_1 = (1, 2)$$, $$\mathbf{b}_2 = (1, -1)$$.</summary>
+
+Solve $$c_1 + c_2 = 4$$ and $$2c_1 - c_2 = 5$$: adding gives $$3c_1 = 9$$, so $$c_1 = 3$$ and $$c_2 = 1$$. Check: $$3(1, 2) + 1(1, -1) = (4, 5)$$. The point is the same; only its description changed.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Are $$(1, 2, 3)$$, $$(4, 5, 6)$$ and $$(7, 8, 9)$$ a basis of $$\mathbb{R}^3$$?</summary>
+
+No. $$(7, 8, 9) = 2\,(4, 5, 6) - (1, 2, 3)$$, so the three vectors are dependent and span only a plane. Three vectors in $$\mathbb{R}^3$$ form a basis only if they are independent, and "they look different" is not a proof.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A regression has an intercept column plus one-hot columns for all three categories of a feature. Why are its weights not unique, and what is the simplest fix?</summary>
+
+The three one-hot columns always add up to the intercept column, so the data matrix has a null-space direction and $$X^\top X$$ is singular. Adding that direction to the weights leaves every prediction unchanged. Drop one of the one-hot columns, or use ridge regression or the pseudo-inverse (see [Collinear features in linear regression](#collinear-features-in-linear-regression)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">LoRA with rank $$r = 16$$ is applied to a $$1024 \times 1024$$ weight matrix. How many numbers are trained, and what is the largest possible rank of the update?</summary>
+
+$$B$$ is $$1024 \times 16$$ and $$A$$ is $$16 \times 1024$$: $$2 \cdot 1024 \cdot 16 = 32{,}768$$ numbers, against $$1024^2 = 1{,}048{,}576$$ for the full matrix (about 3%). Since $$\operatorname{rank}(BA) \le 16$$, the update can change the layer in at most 16 independent directions.
+
+</details>
+
 ## Learn more
 
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 2 "Linear combinations, span, and basis vectors" and chapter 7 "Inverse matrices, column space and null space".

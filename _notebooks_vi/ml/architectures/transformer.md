@@ -185,6 +185,43 @@ Quy tắc ước lượng cho $$12 \cdot 512^2 = 3{,}145{,}728$$, sai lệch dư
 
 Tổng cộng **6,738,415,616**, chính là mô hình "7B". Quy tắc ước lượng cho $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, sai lệch dưới 0.5%. [[FLOPs and Memory of a Transformer]] biến các số đếm như vậy thành chi phí huấn luyện (khoảng 6 FLOP cho mỗi tham số trên mỗi token), còn [[FlashAttention]] và [[KV Cache]] làm phần attention chạy nhanh khi huấn luyện và khi sinh văn bản.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ước lượng số tham số của một Transformer có $$N = 24$$ khối, $$d = 1024$$, MLP rộng $$4d$$ và bộ từ vựng 50,000 token dùng chung giữa đầu vào và đầu ra.</summary>
+
+Các khối: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, khoảng 302M. Embedding: $$V d = 50{,}000 \cdot 1024 = 51.2$$M. Tổng cộng khoảng 353M tham số, chưa tính bias và các lớp chuẩn hóa.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một Transformer sâu dùng pre-norm huấn luyện ổn định hơn chính mô hình đó dùng post-norm?</summary>
+
+Với pre-norm, LayerNorm chỉ áp dụng lên bản sao mà mỗi lớp con đọc vào, nên luồng residual là một tổng thuần túy và gradient đi về tới embedding qua hàm đồng nhất, không qua phép chuẩn hóa nào. Post-norm đặt một LayerNorm trên đường residual sau mỗi lớp con, nên gradient phải đi qua $$2N$$ Jacobian của phép chuẩn hóa, và các mạng sâu thường phân kỳ nếu không warm-up cẩn thận (xem [Pre-norm, post-norm và RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình decoder-only được huấn luyện không có causal mask và đạt loss huấn luyện thấp đến bất ngờ. Vì sao đó là tin xấu?</summary>
+
+Không có mask, vị trí $$t$$ nhìn được token $$t + 1$$, chính là token nó phải dự đoán, nên nó học cách chép lại. Lúc sinh văn bản, token đó chưa tồn tại, và đầu ra là rác.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn tăng gấp đôi độ dài ngữ cảnh của một mô hình, từ 4,096 lên 8,192 token. Số tham số và chi phí attention thay đổi thế nào?</summary>
+
+Với RoPE hoặc mã hóa vị trí hình sin, số tham số không đổi chút nào; một bảng vị trí học được thì thêm $$d$$ tham số cho mỗi vị trí mới. Phần tính toán attention và kích thước ma trận điểm tăng theo $$n^2$$, nên phần này tốn khoảng gấp bốn lần.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Giả sử bạn xóa mọi lớp con attention khỏi một mô hình decoder-only đã huấn luyện và giữ lại các MLP. Mô hình còn dựa vào được gì để dự đoán token tiếp theo?</summary>
+
+Chỉ còn chính token hiện tại (cộng thêm vị trí của nó, nếu vị trí được cộng vào đầu vào). MLP xử lý từng token riêng lẻ, và attention là nơi duy nhất thông tin di chuyển giữa các token, nên mô hình mất toàn bộ ngữ cảnh và cùng lắm chỉ đoán được token tiếp theo từ token hiện tại.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): cả bài viết, lựa chọn tốt nhất để đọc đầu tiên.
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): bài báo gốc được đan xen với một bản cài đặt PyTorch hoàn chỉnh.

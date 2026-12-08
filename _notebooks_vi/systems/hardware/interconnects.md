@@ -262,6 +262,43 @@ Bài học không phải là "PCIe là đủ", mà là "song song dữ liệu v�
 
 Vậy quy tắc khi lên kế hoạch cho một job là: đặt phần truyền thông diễn ra thường xuyên nhất và buộc phần tính toán phải chờ (tensor parallelism) lên các đường nhanh nhất, đặt song song dữ liệu và các tầng pipeline lên các đường chậm hơn, rồi dùng `nvidia-smi topo -m` và `NCCL_DEBUG=INFO` để kiểm tra rằng các đường kết nối bạn tưởng mình có đúng là những đường đang được dùng.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lần ring all-reduce gradient bf16 của mô hình 7B ($$N = 14$$ GB) mất bao lâu trên tám H100 nối bằng NVLink 4 và NVSwitch (450 GB/s mỗi chiều)?</summary>
+
+Mỗi GPU gửi $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, và $$24.5 / 450 \approx 54$$ ms. Một bước với 16K token mỗi GPU mất khoảng $$6.9 \times 10^{14} / (0.4 \times 989 \times 10^{12}) \approx 1.7$$ s trên H100 ở MFU 40%, nên phần truyền thông chiếm khoảng 3% của bước, khi chưa tính chạy chồng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Song song dữ liệu qua PCIe chỉ tốn vài phần trăm của một bước 7B. Vậy tại sao tensor parallelism qua cùng đường PCIe đó thường còn chậm hơn chạy trên một GPU?</summary>
+
+Song song dữ liệu trao đổi gradient mỗi bước một lần và có thể chạy chồng lên lượt backward. Tensor parallelism all-reduce activation nhiều lần trong mỗi lớp, và phép nhân ma trận tiếp theo không thể bắt đầu cho tới khi dữ liệu đến nơi, nên truyền thông nằm ngay trên đường găng. Nó cần băng thông cỡ NVLink, vì vậy nó chỉ nằm trong một server.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp so InfiniBand 400 Gb/s với con số NVLink "900 GB/s" của H100 và kết luận NVLink chỉ nhanh gấp khoảng hai lần. Phép so sánh này sai ở hai chỗ nào?</summary>
+
+Tốc độ mạng tính bằng gigabit, nên 400 Gb/s là 50 GB/s. Còn 900 GB/s là tổng của cả hai chiều; NVLink 4 truyền 450 GB/s mỗi chiều. So theo từng chiều và cùng đơn vị, NVLink nhanh hơn $$450 / 50 = 9$$ lần.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một máy trạm 4 GPU, `nvidia-smi topo -m` hiện NV4 giữa GPU 0 và 1, giữa GPU 2 và 3, còn lại là NODE. Một job 2 GPU nên dùng những GPU nào, và all-reduce trên cả 4 GPU chạy nhanh cỡ nào?</summary>
+
+Hãy dùng một cặp có cầu nối, `CUDA_VISIBLE_DEVICES=0,1`, để hai GPU nói chuyện với nhau ở khoảng 56 GB/s mỗi chiều thay vì qua PCIe. Một vòng ring qua cả bốn GPU buộc phải đi qua PCIe giữa hai cặp, mà một collective chỉ nhanh bằng chặng chậm nhất của nó, nên nó chạy ở tốc độ PCIe, khoảng 32 GB/s hoặc thấp hơn ([Đọc topology](#reading-the-topology-nvidia-smi-topo--m)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một job chạy nhanh trên một server 8 GPU lại chậm đi khoảng mười lần trên hai server như thế nối bằng InfiniBand. Bạn sẽ kiểm tra gì đầu tiên?</summary>
+
+Chạy với `NCCL_DEBUG=INFO` và xem các dòng về transport. Nếu thấy `NET/Socket` thay vì `NET/IB`, NCCL đã lùi về TCP thông thường qua Ethernet thay vì InfiniBand với RDMA, nguyên nhân kinh điển của kiểu chậm này ([NCCL: ai chọn đường đi](#nccl-who-picks-the-path)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [NCCL User Guide](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/): mục biến môi trường giải thích `NCCL_DEBUG`, `NCCL_P2P_DISABLE`, `NCCL_IB_DISABLE` và `NCCL_SOCKET_IFNAME`.
 - [nccl-tests](https://github.com/NVIDIA/nccl-tests): bộ benchmark; phần ghi chú về hiệu năng định nghĩa algbw và busbw.

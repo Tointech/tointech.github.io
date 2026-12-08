@@ -8,7 +8,7 @@ aliases: [Statistical Significance, Ablations, Random Seeds]
 ---
 > **Why it matters.** Train the same model twice with different random seeds and the test accuracy moves, often by more than the improvement a paper claims. Without a little statistics you cannot tell a real gain from a lucky seed, a lucky test set or a lucky choice among many tries. This note covers the few tools that settle most questions: standard errors over seeds, paired comparisons, the bootstrap, corrections for many comparisons, and how to design and report ablations.
 
-**Builds on:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Leads to:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]]
+**Builds on:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Leads to:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## One run is one sample
@@ -207,6 +207,11 @@ $$
 
 To detect a gain equal to one seed standard deviation ($$\delta = \sigma$$) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise. Pairing helps a lot: the formula becomes $$n \approx 7.8\, \sigma_d^2 / \delta^2$$ with the (often much smaller) standard deviation of the differences, $$\sigma_d$$. When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
+<figcaption>Try it: two methods whose true accuracies differ by δ = 0.4 points, with a seed-to-seed standard deviation σ = 0.35 (simulated, Gaussian scores). Left: one experiment, each seed a dot, with the mean and its 95% t interval. Right: the difference of the means over 2,000 repeated experiments; orange bars are experiments in which the worse method A came out ahead. With 3 seeds that happens about 8% of the time, and a t-test confirms the real gain only about once in seven. Drop to 1 seed (A ahead 21% of the time, and no error bar at all), add seeds until the histogram clears zero, or raise the same-seed correlation ρ to 0.9 and see how few seeds the paired test needs. Set the gap to 0 to count false positives.</figcaption>
+</figure>
+
 ## Many comparisons
 
 Test 20 ideas that do nothing, each at $$\alpha = 0.05$$. The chance that at least one looks significant is
@@ -278,6 +283,43 @@ A results table that others can trust says:
 - **every seed**, ideally, in an appendix or as dots on the plot, not only the mean: Figure 1 tells more than any summary.
 
 Round to the precision the error bars support. "85.283 ± 0.356" claims a precision the experiment does not have; "85.3 ± 0.4 (5 seeds, s.d.)" is honest.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Four seeds give accuracies 90.1, 90.5, 89.9 and 90.3. Compute the mean, the standard deviation and the standard error of the mean.</summary>
+
+Mean $$\bar x = 360.8 / 4 = 90.2$$. Deviations $$-0.1, 0.3, -0.3, 0.1$$, squares summing to $$0.20$$, so $$s = \sqrt{0.20 / 3} = 0.258$$ (divisor $$n - 1 = 3$$). Standard error $$0.258 / \sqrt 4 = 0.129$$. The first describes one run's spread, the second how precisely the mean is known ([The standard error of a mean over seeds](#the-standard-error-of-a-mean-over-seeds)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two fixed models are scored on the same 1,000 test cases: A is right and B wrong on 10 of them, B right and A wrong on 26. Which test do you use, and what does it give?</summary>
+
+McNemar's test, which uses only the 36 discordant cases: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, a two-sided p of about 0.008. Cases where both models agree carry no information about which is better ([Pairing over test examples: McNemar's test](#pairing-over-test-examples-mcnemars-test)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your test set has 5,000 photos from 100 users, and a bootstrap over photos gives a suspiciously narrow interval for accuracy. What went wrong, and how do you fix it?</summary>
+
+Photos from the same user are correlated, so they are not independent units, and resampling them individually understates the variance by the design effect $$1 + (m - 1)\rho$$. Use a cluster bootstrap: draw users with replacement and keep all of each user's photos ([Resample what is independent: groups, not items](#resample-what-is-independent-groups-not-items)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You ran 20 ablations and one of them improves the score with $$p = 0.03$$. Can you report it as a significant gain?</summary>
+
+Not on that alone. If all 20 did nothing, the chance that at least one reaches $$p < 0.05$$ is $$1 - 0.95^{20} = 0.64$$. Under Bonferroni each test must pass $$0.05 / 20 = 0.0025$$, which $$0.03$$ does not; report all 20 and treat this one as a lead to re-test with fresh seeds ([Many comparisons](#many-comparisons)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a paired comparison over shared seeds often detect a difference that an unpaired test misses on the same runs?</summary>
+
+$$\operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x^B) - 2\operatorname{Cov}(x^A, x^B)$$. When a seed that is good for A is also good for B, the covariance is positive and cancels much of the seed-to-seed noise; the unpaired test ignores it and overstates the noise ([Why pairing helps](#why-pairing-helps)).
+
+</details>
 
 ## Learn more
 

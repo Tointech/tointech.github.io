@@ -211,6 +211,43 @@ Checkpointing costs real compute, so it is worth it only when memory is the bind
 
 A sensible order: use FlashAttention (free), then selective recomputation of cheap ops, then full per-layer checkpointing, then offloading of checkpoints, and shrink the micro-batch with gradient accumulation if utilization stays high at the smaller size.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 13B-class model has $$d = 5120$$ and $$L = 40$$ layers and uses FlashAttention. How much activation memory does one 4096-token sequence need without checkpointing, and with a checkpoint at every layer?</summary>
+
+Here $$sbd = 4096 \cdot 5120 \approx 2.1 \times 10^7$$. Without checkpointing, $$34\,sbd \cdot 40 \approx 28.5$$ GB. With per-layer checkpoints, $$(2 \cdot 40 + 34)\, sbd = 114\, sbd \approx 2.4$$ GB, about 12 times less.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Moving from DDP to ZeRO-3 on 8 GPUs cut the training state per GPU eightfold. Why did the activation memory per GPU not shrink at all?</summary>
+
+ZeRO and FSDP shard the weights, gradients and optimizer state, but each GPU still runs the whole model forward and backward on its own sequences, so it holds the full activations of those sequences. Only recomputation, a smaller micro-batch, or splitting each sequence's activations across GPUs (tensor and sequence parallelism) reduces them.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Run A reports 50% FLOPs utilization with full activation checkpointing; run B reports 42% without it. Which one trains faster per token?</summary>
+
+Run B, if the 50% of A counts the recomputed forward pass (hardware FLOPs utilization). Full recomputation does $$8N$$ FLOPs per token for the $$6N$$ the step needs, so A's model FLOPs utilization is $$50\% \times 6/8 = 37.5\%$$, below B's 42%. Compare runs by MFU ([What it costs](#what-it-costs-one-more-forward-pass)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For a chain of equal layers the best segment length is $$\sqrt{L}$$, about 6 for 32 layers. Why do Transformers checkpoint every layer instead?</summary>
+
+A Transformer layer's internal activations ($$34\,sbd$$) are 17 times its input ($$2sbd$$), so recomputing a long segment is costly in memory while checkpoints are cheap. Then $$k^\star = \sqrt{Lc/A} = \sqrt{32 \cdot 2/34} \approx 1.4$$; with $$k = 6$$ the peak would be about $$(32/6) \cdot 2 + 6 \cdot 34 \approx 215\, sbd$$, against $$98\, sbd$$ for $$k = 1$$ ([Why Transformers checkpoint every layer](#why-transformers-checkpoint-every-layer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your model trains at 4k context with a 12k-token micro-batch per GPU, the matmuls already run near peak, and memory is fine. Should you turn on full checkpointing to fit a larger micro-batch?</summary>
+
+No. A larger micro-batch barely raises utilization once the matmuls are large, while full recomputation adds about a third more compute per token, so each token would take longer for nothing. Leave it off, or use selective recomputation; turn full checkpointing on when memory is the binding constraint, as at long context ([When to turn it on](#when-to-turn-it-on)).
+
+</details>
+
 ## Learn more
 - Chen, Xu, Zhang and Guestrin, "Training Deep Nets with Sublinear Memory Cost" ([arXiv 1604.06174](https://arxiv.org/abs/1604.06174)): the √L segment scheme and its recursive O(log L) version.
 - Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models" ([arXiv 2205.05198](https://arxiv.org/abs/2205.05198)): the 34sbd + 5as²b count, selective recomputation, and sequence parallelism.

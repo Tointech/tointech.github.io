@@ -128,6 +128,49 @@ Snell và cộng sự (2024) đã đo sự đánh đổi này trên các bài to
 
 Cái giá phải trả là có thật. Một chuỗi suy luận dài 10,000 token tốn công decode ngang một bài luận dài, mà decode lại là giai đoạn chậm, bị giới hạn bởi bộ nhớ trong inference ([[Inference Serving]], [[KV Cache]]): độ trễ (latency) tăng tuyến tính theo độ dài chuỗi, và KV cache cũng phình ra theo. Mô hình còn "nghĩ quá nhiều" với câu hỏi dễ, tiêu tốn hàng nghìn token trong khi trả lời thẳng là đủ. Điều chỉnh mức suy luận cho vừa với độ khó của bài toán đang là một vấn đề kỹ thuật được quan tâm nhiều, và suy luận kết hợp với công cụ chính là cốt lõi của [[LLM Agents and Tool Use|agent]].
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mỗi chuỗi lấy mẫu đúng một cách độc lập với xác suất 0.7, và mọi chuỗi sai đều cho cùng một đáp án sai. Bỏ phiếu đa số trên 3 chuỗi đúng với xác suất bao nhiêu?</summary>
+
+Phiếu bầu đúng khi có ít nhất 2 trong 3 chuỗi đúng:
+
+$$
+0.7^3 + 3 \cdot 0.7^2 \cdot 0.3 = 0.343 + 0.441 = 0.784 ,
+$$
+
+cao hơn mức 0.7 của một chuỗi duy nhất.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một mô hình giải được bài toán nhiều bước khi viết ra từng bước, nhưng lại thất bại nếu phải trả lời ngay ở token kế tiếp?</summary>
+
+Một lượt forward là phép tính có độ sâu cố định gồm $$L$$ lớp, nên chỉ làm được một số hữu hạn bước phụ thuộc nhau. Mỗi token được viết ra là thêm một lượt đầy đủ có thể attend tới mọi thứ đã viết trước đó, nên $$T$$ token suy luận cho khoảng $$T \times L$$ lớp tính toán tuần tự, và các kết quả trung gian nằm sẵn trong ngữ cảnh thay vì phải giữ trong trạng thái ẩn (xem [Vì sao viết ra từng bước lại giúp ích](#why-writing-steps-helps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chain-of-thought của một mô hình trông gọn gàng và hợp lý, nên bạn coi nó là lời giải thích cho cách mô hình đi đến đáp án. Cách nhìn này sai ở đâu?</summary>
+
+Chuỗi được viết ra không nhất thiết phản ánh trung thực phép tính đã tạo ra đáp án. Mô hình đôi khi đi đến đáp án đúng bằng lập luận sai, hoặc viết một lời biện minh nghe hợp lý cho một đáp án thực ra bị chi phối bởi thứ khác trong prompt. Hãy coi chuỗi là một phép tính hữu ích, không phải một lời giải thích được bảo đảm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn dùng RL để huấn luyện một reasoning model viết câu truy vấn SQL. Phần thưởng có thể là gì, và cần cảnh giác điều gì?</summary>
+
+Chạy từng câu truy vấn sinh ra trên một cơ sở dữ liệu test và cho phần thưởng 1 nếu kết quả khớp với kết quả mong đợi, 0 nếu không: một phép kiểm tra tự động, giống unit test cho code. Hãy cảnh giác với những phép kiểm tra yếu mà mô hình có thể lợi dụng, ví dụ cơ sở dữ liệu test nhỏ đến mức một câu truy vấn sai vẫn tình cờ trả về đúng các dòng (xem [Reasoning model: reinforcement learning với phần thưởng kiểm chứng được](#reasoning-models-rl-on-verifiable-rewards)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi nào lấy mẫu thêm nhiều chuỗi rồi bỏ phiếu đa số lại làm đáp án tệ đi?</summary>
+
+Khi có một đáp án sai cụ thể dễ xuất hiện hơn đáp án đúng. Lúc đó, càng thêm chuỗi thì phiếu bầu càng hội tụ về đáp án sai ấy. Bỏ phiếu có ích mỗi khi đáp án đúng phổ biến hơn bất kỳ đáp án sai riêng lẻ nào, kể cả khi nó đúng chưa tới một nửa số lần (Hình 2).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Wei et al., Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903): phương pháp, các ví dụ mẫu few-shot, và lợi ích phụ thuộc vào kích thước mô hình ra sao.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): các bài viết về prompt engineering và về tính toán lúc inference và suy luận.

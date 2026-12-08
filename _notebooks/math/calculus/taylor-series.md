@@ -233,6 +233,43 @@ The same "keep two terms" move shows up all over ML.
 - **Linearizing a network.** A network $$f(x; \theta)$$ expanded to first order in its weights around $$\theta_0$$ is linear in $$\theta - \theta_0$$. When very wide networks barely move their weights during training, this linear model describes training well (the neural tangent kernel view); real networks usually move far enough that it breaks down.
 - **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are practical admissions that the quadratic model is trustworthy only in a small neighbourhood.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Use the order-2 Taylor polynomial of $$\sqrt{x}$$ around $$a = 4$$ to estimate $$\sqrt{4.2}$$.</summary>
+
+$$f(4) = 2$$, $$f'(x) = \tfrac12 x^{-1/2}$$ gives $$\tfrac14$$, and $$f''(x) = -\tfrac14 x^{-3/2}$$ gives $$-\tfrac1{32}$$. With $$h = 0.2$$: $$2 + 0.05 - \tfrac1{64} \cdot 0.04 = 2.049375$$. The true value is $$2.0493902$$, an error of about $$1.5 \cdot 10^{-5}$$, close to the size of the dropped cubic term.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$\ln(1 + x)$$ is perfectly smooth at $$x = 1.5$$. Why does its Taylor series around 0 not converge there?</summary>
+
+The series has radius of convergence 1, set by the blow-up of $$\ln(1 + x)$$ at $$x = -1$$, at distance 1 from the expansion point. Beyond that distance the partial sums swing wider and wider, however smooth the function is at the point itself. A Taylor approximation is a local statement, and "local" has a size (see [log(1 + x) is about x, but only nearby](#log1--x-is-about-x-but-only-nearby)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At the current point the gradient is $$g = (2, 1)$$ and the Hessian is $$H = \mathrm{diag}(1, 4)$$. According to the quadratic model, what is the best step size along $$-g$$, and from which step size does the loss go up?</summary>
+
+$$\lVert g \rVert^2 = 5$$ and $$g^\top H g = 4 + 4 = 8$$, so $$\eta^\ast = 5/8 = 0.625$$. The loss rises above its current value once $$\eta > 2\eta^\ast = 1.25$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You apply Newton's method to minimize $$\cos x$$, starting at $$x = 0.5$$. Where does the first step go, and why is that bad?</summary>
+
+$$f' = -\sin x$$ and $$f'' = -\cos x$$, so the step is $$h = -f'/f'' = -\tan 0.5 \approx -0.546$$, landing at $$x \approx -0.046$$, next to the maximum at 0. Newton jumps to the stationary point of the quadratic model, and with negative curvature that point is a maximum. The same happens along negative-eigenvalue directions of a network's Hessian.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A measured quantity $$X$$ has mean 4 and standard deviation 0.2. About how large is the standard deviation of $$\sqrt{X}$$?</summary>
+
+To first order, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ with $$f'(4) = \tfrac14$$, so the standard deviation is about $$\tfrac14 \cdot 0.2 = 0.05$$. This is the delta method from [Other places the expansion appears](#other-places-the-expansion-appears).
+
+</details>
+
 ## Learn more
 
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): the chapter "Taylor series".

@@ -397,6 +397,43 @@ Các lệnh trong bài, gom lại một chỗ.
 | `xargs -0 -P 8 -n 1 cmd` | chạy `cmd` trên từng đầu vào, mỗi lần 8 lệnh |
 | `jq -c 'select(.split == "val")'` | lọc các dòng JSON |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn cả output lẫn traceback của `python train.py` nằm chung trong file `all.log`. Bạn gõ gì, và vì sao `python train.py 2>&1 > all.log` vẫn để lỗi hiện trên màn hình?</summary>
+
+`python train.py > all.log 2>&1` (hoặc `&> all.log` trong bash). Shell xử lý các chuyển hướng từ trái sang phải, và `2>&1` chép lại nơi fd 1 đang trỏ tới ngay lúc đó: nếu viết sai thứ tự thì nơi đó vẫn là terminal, còn stdout chỉ được chuyển vào file sau đó (xem [Chuyển hướng](#redirection-sending-a-stream-to-a-file)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi chạy `sort data.txt > data.txt`, trong `data.txt` còn lại gì?</summary>
+
+Không còn gì: file rỗng. Shell cắt `data.txt` về 0 byte trước khi khởi động `sort`, nên `sort` đọc một file rỗng. Hãy ghi ra file mới rồi đổi tên, hoặc dùng `sort -o data.txt data.txt`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy `python train.py > train.log`, job vẫn đang chạy nhưng `tail -f train.log` không hiện gì suốt mấy phút. Nguyên nhân thường gặp là gì và sửa thế nào?</summary>
+
+Do bộ đệm output. Khi stdout là file chứ không phải terminal, Python gom output vào một bộ đệm vài kilobyte rồi mới ghi theo từng cục. Hãy chạy `python -u train.py`, đặt `PYTHONUNBUFFERED=1`, hoặc dùng `print(..., flush=True)`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với file `train.log` trong bài, lệnh `awk '{print $3}' train.log | sort | uniq -c` in ra gì, và vì sao cần `sort`?</summary>
+
+Hai dòng, `16 train` và `4 val`. `uniq` chỉ gộp các dòng giống nhau *nằm liền kề*; không có `sort` thì mỗi khối dòng train và val xen kẽ nhau sẽ bị đếm riêng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một pipeline gồm `grep`, `awk` và `wc` chạy được trên log 50 GB mà gần như không tốn bộ nhớ, và chặng quen thuộc nào phá vỡ điều đó?</summary>
+
+Các chặng chạy cùng lúc và chuyền từng dòng qua một bộ đệm pipe nhỏ trong kernel (64 KiB), nên mỗi chặng chỉ giữ vài dòng và không có gì bị ghi xuống đĩa. Ngoại lệ là `sort`: nó phải thấy toàn bộ input rồi mới in ra được, nên phải giữ một bộ đệm lớn hoặc ghi tạm ra file (Hình 2).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Data Wrangling" làm đúng kiểu phân tích log này bằng `grep`, `sed`, `awk`, `sort` và `uniq`.

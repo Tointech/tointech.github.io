@@ -100,6 +100,43 @@ The same steps work on real measurements. Figure 1 asks whether an Adelie pengui
 
 In most of these models the evidence term is the hard part. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ rarely has a closed form; that is why MAP, sampling and variational methods exist.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">20% of emails are spam. The word "prize" appears in 40% of spam and in 2% of other emails. What is $$P(\text{spam} \mid \text{prize})$$?</summary>
+
+$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, so $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. In counts: of 1000 emails, 80 spam and 16 normal ones contain the word, and $$80/96 = 5/6$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Same email. A second word, independent of the first given the class, is 3 times more likely in spam than in normal email. Use the odds form to update.</summary>
+
+Prior odds $$1 : 4$$; "prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$5 : 1$$ (probability 5/6, as before). The second word multiplies by 3: $$15 : 1$$, i.e. $$P = 15/16 \approx 0.94$$. In log-odds, each piece of evidence adds its own log-likelihood ratio (see [The odds form: how much to update](#the-odds-form-how-much-to-update)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A fraud detector catches 95% of fraudulent transactions and flags 2% of honest ones. Fraud is 0.1% of all transactions. A transaction is flagged: is it 95% likely to be fraud?</summary>
+
+No, that is base-rate neglect. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Honest transactions are so numerous that their false alarms outnumber the real frauds about 21 to 1. In evaluation terms: recall is 95%, precision is only 4.5%.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can you compare two hypotheses, or find a MAP estimate, without ever computing the evidence $$P(B)$$?</summary>
+
+$$P(B)$$ is the same number for every hypothesis: it only rescales the posterior so that it sums to 1. It cancels in the ratio of two posteriors (the odds form), and it does not change where the posterior is largest. That is lucky, because for models with parameters the evidence is an integral that rarely has a closed form.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A logistic-regression classifier was trained on balanced classes (50% positive) and is deployed where only 10% of cases are positive. How can you correct its outputs without retraining?</summary>
+
+The logit is a posterior log-odds, and the prior enters only as an additive term. Changing the prior odds from $$1 : 1$$ to $$1 : 9$$ means adding $$\ln(1/9) \approx -2.20$$ to every logit (the bias), assuming the class-conditional distributions stay the same. Figure 1b shows this shift on the penguin data.
+
+</details>
+
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the part on conditional probability and Bayes' theorem, with its worked examples.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section on sum rule, product rule and Bayes' theorem.

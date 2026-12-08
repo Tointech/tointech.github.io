@@ -134,7 +134,7 @@ $$
 \bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
 $$
 
-For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see Pitfalls).
+For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see [Finding them](#finding-them-the-characteristic-equation)).
 
 For non-symmetric matrices, eigenvectors need not be orthogonal (and may not exist, as above). The [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix and always gives orthogonal directions.
 
@@ -161,6 +161,43 @@ Figure 2 shows both of these facts on real covariance matrices, together with th
 <figcaption>Figure 2. Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins, standardized, have covariance matrix Σ ≈ [1 0.87; 0.87 1]. Like A = [2 1; 1 2] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues 1 ± 0.87, i.e. λ₁ = 1.88 and λ₂ = 0.13 (they add up to the trace, 2.01). The eigenvectors are the axes of the cloud. (b) The variance of the data projected on a unit vector u, measured in 19 directions (dots), equals the quadratic form uᵀΣu (curve). As a weighted average of the eigenvalues it never leaves the band [λ₂, λ₁], and it touches the edges exactly at the eigenvectors, ±45°. This is why the first principal component is the top eigenvector. (c) Power iteration on the 13 × 13 correlation matrix of the wine data, starting from the all-ones direction. Each multiplication shrinks the other components relative to the top one by at least λ₂/λ₁ = 2.50/4.71 = 0.53, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
 <span class="nb-credit">Data: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Find the eigenvalues and eigenvectors of $$A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$$, and check them against the trace and determinant.</summary>
+
+$$\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2)$$, so $$\lambda = 5$$ and $$\lambda = 2$$. For 5: $$-v_1 + v_2 = 0$$ gives $$(1, 1)$$; for 2: $$2v_1 + v_2 = 0$$ gives $$(1, -2)$$, and indeed $$A(1, -2) = (2, -4)$$. Trace $$7 = 5 + 2$$ and determinant $$12 - 2 = 10 = 5 \cdot 2$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A recurrent network multiplies by the same matrix at every step, and that matrix has eigenvalues 1.1 and 0.9. Roughly what happens to the two eigen-components after 50 steps?</summary>
+
+They are multiplied by $$1.1^{50} \approx 117$$ and $$0.9^{50} \approx 0.005$$. The first explodes, the second vanishes, and the largest eigenvalue's direction dominates: eigenvalues only slightly away from 1 are already enough for exploding and vanishing gradients (see [Eigen-coordinates: why powers become easy](#eigen-coordinates-why-powers-become-easy)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A textbook gives the eigenvector $$(1, 1)/\sqrt2$$, but your library returns $$(-0.707, -0.707)$$. Is something wrong?</summary>
+
+No. Eigenvectors are defined only up to scale, and $$A(-\mathbf{v}) = \lambda(-\mathbf{v})$$ whenever $$A\mathbf{v} = \lambda\mathbf{v}$$. Libraries return unit vectors with an arbitrary sign, so code should never depend on that sign.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a 2-D rotation by 90° have no real eigenvectors, although every symmetric matrix has a full set?</summary>
+
+An eigenvector must stay on its own line, and a 90° rotation moves every direction off its line; its eigenvalues are the complex numbers $$\pm i$$. Symmetry is what guarantees real eigenvalues and orthogonal eigenvectors, and a rotation is not symmetric.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A covariance matrix has eigenvalues 5, 2 and 0.5. What range can the variance of the data along a unit direction take, and what is it for a direction that lies halfway between the first two eigenvectors?</summary>
+
+The variance $$\mathbf{u}^\top \Sigma \mathbf{u}$$ is a weighted average of the eigenvalues, so it lies between 0.5 and 5. Halfway between the first two eigenvectors the weights are $$y^2 = (\tfrac12, \tfrac12, 0)$$, so the variance is $$\tfrac12 \cdot 5 + \tfrac12 \cdot 2 = 3.5$$.
+
+</details>
 
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 14, "Eigenvectors and eigenvalues" (and chapter 13, "Change of basis", just before it).

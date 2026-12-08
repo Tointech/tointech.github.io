@@ -362,6 +362,43 @@ Các lệnh dưới đây bao quát gần như mọi thao tác sửa hằng ngà
 | `:e file` / `:ls` / `:b N` | mở một file / liệt kê buffer / chuyển sang buffer N |
 | `:sp` / `:vsp` / `Ctrl-w w` | chia ngang / chia dọc / window kế tiếp |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn gõ gì để đổi tên biến `lr` thành `learning_rate` trong cả file, không đụng tới `lr` nằm trong `clr_scheduler`, và được xem từng chỗ khớp trước khi thay?</summary>
+
+`:%s/\<lr\>/learning_rate/gc`. `%` áp dụng cho mọi dòng, `\<` và `\>` khớp ranh giới của từ nên `clr_scheduler` được bỏ qua, `g` thay mọi chỗ khớp trên một dòng, còn `c` hỏi y/n ở từng chỗ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Con trỏ đang ở đâu đó bên trong cặp ngoặc của `optimizer = AdamW(params, lr=3e-4)`. Ba phím nào xóa `params, lr=3e-4` và để bạn gõ ngay phần thay thế?</summary>
+
+`ci(`: operator `c` (change, sửa) đi với text object `i(` (bên trong ngoặc đơn). Nó dùng được dù con trỏ ở bất cứ đâu trong cặp ngoặc, nên bạn không cần di chuyển về đầu trước.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn yank một dòng bằng `yy`, xóa một dòng khác bằng `dd`, nhấn `p`, và dòng vừa xóa hiện ra thay cho dòng đã yank. Vì sao, và làm sao dán được dòng đã yank?</summary>
+
+Lần xóa đã ghi đè register không tên (unnamed register), thứ mà `p` dán ra theo mặc định. Lần yank gần nhất vẫn nằm trong register `0`, nên `"0p` sẽ dán nó (xem [Register và clipboard](#registers-and-the-clipboard)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mở `train.py` thì gặp `E325: ATTENTION Found a swap file`. Thông báo này nghĩa là gì, và bạn nên làm gì trước khi sửa?</summary>
+
+Hoặc file đang được mở trong một Vim khác, có thể trong một cửa sổ tmux bị bỏ quên, hoặc một phiên trước đã sập và để lại các thay đổi chưa lưu. Nhấn `q`, tìm và đóng Vim kia, hoặc mở lại và nhấn `r` để khôi phục thay đổi; đừng chọn "Edit anyway", nếu không lần lưu này sẽ lặng lẽ ghi đè lần lưu kia.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao chỉ cần học thêm một motion `}` (nhảy tới dòng trống kế tiếp) là bạn có ngay nhiều lệnh soạn thảo mới?</summary>
+
+Các lệnh được ghép theo dạng operator + số đếm + motion, và operator nào cũng đi được với motion nào. Vậy là `}` cho bạn ngay `d}`, `y}`, `c}` và `>}`, cùng các dạng có số đếm như `d2}` (xem [Ngữ pháp](#the-grammar-operator--count--motion)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - `vimtutor` (có sẵn): bài học tương tác 30 phút. Trong Vim, `:help user-manual` mở toàn bộ sách hướng dẫn sử dụng; các chương đầu đi theo đúng lộ trình của bài này.

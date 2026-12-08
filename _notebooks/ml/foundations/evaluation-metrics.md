@@ -8,7 +8,7 @@ aliases: [Precision and Recall, ROC, AUC]
 ---
 > **Why it matters.** The loss you train on is rarely the number you care about. A cancer screen that is 99% accurate can still miss every patient when only 1% are sick; precision, recall and the ROC curve say what a model actually gets right, and picking the wrong metric is one of the most common ways to fool yourself.
 
-**Builds on:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Leads to:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]]
+**Builds on:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Leads to:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]] · [[Object Detection]]
 {: .nb-path}
 
 ## When 99% accuracy means nothing
@@ -200,6 +200,49 @@ A model that is uniform over a vocabulary of $$V$$ tokens has perplexity $$V$$, 
 ## Choosing a metric
 
 The metric should come from the decision the model supports, and it should be fixed before looking at test results. A few rules of thumb follow from the sections above. With balanced classes and equal error costs, accuracy is fine. With rare positives, report precision and recall at the operating threshold, plus the PR curve or AP; ROC AUC to compare rankings across settings. When probabilities feed decisions, report calibration and log loss as well. And whatever the metric, report its uncertainty: as [[Train, Validation and Test Sets]] shows, an accuracy measured on 1,000 examples carries a 95% interval of about $$\pm 2$$ points.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Of 200 emails, 40 are spam. A filter flags 25 emails, 20 of which are spam. Compute its precision, recall and F1.</summary>
+
+$$\mathrm{TP} = 20$$, $$\mathrm{FP} = 5$$, $$\mathrm{FN} = 20$$. Precision $$= 20/25 = 0.8$$, recall $$= 20/40 = 0.5$$, and $$F_1 = 2 \times 0.8 \times 0.5 / 1.3 = 0.62$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is F1 the harmonic mean of precision and recall rather than their ordinary average?</summary>
+
+The harmonic mean is dominated by the smaller of the two, so a model cannot score well by being excellent on one and useless on the other. Flagging everyone at prevalence 0.01 gives $$R = 1$$ and $$P = 0.01$$: the plain average is 0.505, while $$F_1 = 0.0198$$ (see [F1 and the threshold](#f1-and-the-threshold)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A classifier has a test AUC of 0.99. Does that mean its predicted probabilities can be taken at face value?</summary>
+
+No. AUC only depends on how the scores rank positives against negatives; any monotone transformation of the scores leaves it unchanged. In Figure 2 the random forest has the better AUC but the worse calibration. Check a reliability diagram or the ECE (see [Calibration](#are-the-probabilities-right-calibration)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On a balanced validation set (half positives) a detector has recall 0.9 and false-positive rate 0.1, so precision 0.9. What precision should you expect in deployment, where only 1% of cases are positive?</summary>
+
+Recall and FPR do not depend on prevalence, so plug them into the formula with $$\pi = 0.01$$:
+
+$$
+\text{precision} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.1 \times 0.99} = \frac{0.009}{0.108} \approx 0.083 .
+$$
+
+Only about one alarm in twelve will be real, although the model has not changed.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Positives score 0.8 and 0.4; negatives score 0.6, 0.3 and 0.1. Compute the AUC without drawing the curve.</summary>
+
+Count positive-negative pairs in which the positive scores higher. There are $$2 \times 3 = 6$$ pairs; 0.8 beats all three negatives and 0.4 beats two, so $$\mathrm{AUC} = 5/6 \approx 0.83$$.
+
+</details>
 
 ## Learn more
 

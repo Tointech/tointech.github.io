@@ -153,6 +153,43 @@ They are the building blocks of ML models:
 - [[Maximum Likelihood Estimation]] picks the parameters of a distribution that make the observed data most probable.
 - [[Gaussian Mixture Models and EM]] and [[Diffusion Models]] describe data with mixtures and chains of simple distributions.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two fair dice are rolled. What is the probability that their sum is at least 10?</summary>
+
+Sum 10 has 3 outcomes, (4,6), (5,5), (6,4); sum 11 has 2; sum 12 has 1. So $$P(S \ge 10) = (3 + 2 + 1)/36 = 6/36 = 1/6$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ is uniform on $$[0, 0.25]$$. What is its density, is a density above 1 allowed, and what is $$P(X = 0.1)$$?</summary>
+
+The density is $$1/0.25 = 4$$ on the interval, so that the area is $$4 \cdot 0.25 = 1$$. That is allowed: a density is probability per unit of $$x$$, and only areas must stay at most 1. $$P(X = 0.1) = 0$$, since a single point has width 0; $$P(0.1 \le X \le 0.2) = 4 \cdot 0.1 = 0.4$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Binary $$X, Y$$ have $$p(0, 0) = 0.1$$, $$p(0, 1) = 0.3$$, $$p(1, 0) = 0.2$$ and $$p(1, 1) = 0.4$$. Find $$P(Y = 1)$$ and $$P(Y = 1 \mid X = 0)$$. Are $$X$$ and $$Y$$ independent?</summary>
+
+Marginal: $$P(Y = 1) = 0.3 + 0.4 = 0.7$$. Conditional: keep the $$X = 0$$ row (total 0.4) and renormalize, $$0.3/0.4 = 0.75$$. Since $$0.75 \ne 0.7$$ (equivalently $$P(X = 0)\,P(Y = 1) = 0.28 \ne 0.3$$), they are dependent, if only slightly.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Same table. Someone says "$$P(Y = 1 \mid X = 0) = 0.75$$, so $$P(X = 0 \mid Y = 1) = 0.75$$ too." Right?</summary>
+
+No. $$P(X = 0 \mid Y = 1) = p(0, 1)/P(Y = 1) = 0.3/0.7 \approx 0.43$$. The two conditionals share the joint probability on top but divide by different marginals; turning one into the other is the job of [[Bayes' Theorem]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A language model gives $$p(x_1) = 0.5$$, $$p(x_2 \mid x_1) = 0.2$$ and $$p(x_3 \mid x_1, x_2) = 0.1$$. What probability does it assign to the three-token text, and did that calculation assume the tokens are independent?</summary>
+
+By the chain rule, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. No independence was assumed: each factor conditions on everything before it, and the product rule makes the factorization exact (see [The product rule and the chain rule](#the-product-rule-and-the-chain-rule)).
+
+</details>
+
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on random variables, probability mass functions, continuous distributions and joint distributions.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.

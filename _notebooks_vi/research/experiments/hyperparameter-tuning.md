@@ -9,7 +9,7 @@ aliases: [Learning Rate Search, muP, Hyperparameter Search]
 ---
 > **Vì sao quan trọng?** Cùng một kiến trúc có thể trông như hỏng hẳn hoặc đạt state of the art, tùy vào learning rate. Tinh chỉnh siêu tham số là khâu ngốn phần lớn tài nguyên tính toán của một dự án, và baseline được tinh chỉnh kém là một trong những lý do phổ biến nhất khiến một "phương pháp mới" có vẻ thắng. Biết thiết lập nào quan trọng, tìm kiếm chúng ra sao và chuyển chúng sang một mô hình lớn hơn thế nào sẽ giúp bạn tiết kiệm cả tài nguyên tính toán lẫn những kết luận sai.
 
-**Cần biết trước:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]]
+**Cần biết trước:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]] · [[Gaussian Processes]] · [[Reading Papers]]
 {: .nb-path}
 
 ## Không phải siêu tham số nào cũng quan trọng như nhau {#not-all-hyperparameters-are-equal}
@@ -298,6 +298,43 @@ Hình 5 minh họa phép kiểm tra này cho learning rate trên các lần th�
 <figcaption>Hình 5. Lỗi validation theo learning rate đỉnh cho mọi lần thử của một cuộc tìm kiếm. (a) Biên không tốt: lỗi vẫn còn đang giảm ở learning rate lớn nhất đã thử và ba lần thử tốt nhất (xanh lá) nằm ở mép, nên điểm tối ưu chưa được kẹp lại. (b) Biên tốt: sau khi mở rộng khoảng, đường lỗi quay đầu đi lên, các lần thử tốt nhất nằm ở bên trong, và phần lớn các learning rate lớn nhất là không khả thi (dấu chéo đỏ: những lần chạy bị phân kỳ hoặc kết thúc với điểm số rất tệ).
 <span class="nb-credit">Nguồn: Godbole, Dahl, Gilmer, Shallue và Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (hai panel đặt cạnh nhau). CC BY 4.0.</span></figcaption>
 </figure>
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chỉ đủ tài nguyên cho 20 lần thử ngẫu nhiên. Xác suất để ít nhất một lần rơi vào 5% tốt nhất của không gian tìm kiếm là bao nhiêu?</summary>
+
+$$1 - 0.95^{20} \approx 1 - 0.358 = 0.64$$. Muốn đạt 90% thì cần $$0.95^{n} \le 0.1$$, tức là $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, nên phải có 45 lần thử.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp lấy mẫu learning rate đều trên $$[10^{-5}, 10^{-1}]$$. Cách làm này sai ở đâu?</summary>
+
+Khoảng 90% số lần lấy mẫu rơi vào bậc trên cùng $$[10^{-2}, 10^{-1}]$$, ba bậc bên dưới chia nhau 10% còn lại. Learning rate tác động theo kiểu nhân, nên hãy lấy $$\log_{10} \eta$$ đều trên $$[-5, -1]$$; khi đó mỗi bậc được 25% (xem [Tìm kiếm trên thang log](#search-on-a-log-scale)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau một lượt tìm kiếm, learning rate tốt nhất lại đúng là giá trị lớn nhất bạn đã thử. Bạn cần làm gì trước khi báo cáo nó?</summary>
+
+Mở rộng khoảng lên phía trên và tìm lại. Điểm tối ưu chưa được kẹp lại: lỗi có thể vẫn còn giảm khi vượt qua mép, như ở Hình 5(a). Chỉ khi giá trị tốt nhất nằm bên trong khoảng, với các lần thử tệ hơn ở cả hai phía, bạn mới biết cuộc tìm kiếm đã phủ được vùng tốt.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đang huấn luyện bằng SGD thường với batch 256 và learning rate 0.1, giờ chuyển sang batch 1,024. Nên bắt đầu tìm learning rate mới từ đâu?</summary>
+
+Quanh 0.4, theo quy tắc co giãn tuyến tính (batch nhân 4 thì learning rate nhân 4), kèm warmup vì quy tắc này sai ở đầu quá trình huấn luyện. Với Adam, quy tắc căn bậc hai lại gợi ý chỉ nhân đôi learning rate ($$\sqrt{4} = 2$$). Dù thế nào đây cũng chỉ là điểm xuất phát, và không quy tắc nào còn đúng khi vượt quá batch size tới hạn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cùng một số lần thử, vì sao random search thường thắng grid search?</summary>
+
+Thường chỉ vài siêu tham số thực sự quan trọng, và bạn không biết trước là những cái nào. Một lưới $$n$$ lần thử trong $$d$$ chiều chỉ thử $$n^{1/d}$$ giá trị cho mỗi siêu tham số, nên siêu tham số quan trọng có rất ít giá trị khác nhau; random search cho mọi siêu tham số $$n$$ giá trị khác nhau (Hình 3).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

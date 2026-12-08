@@ -171,6 +171,43 @@ Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with 
 
 The same building block reappears everywhere: [[CNN|convolutional networks]] and [[RNN|recurrent networks]] are MLPs with weights shared across space or time, and every [[Transformer]] block contains an MLP applied to each token separately, holding about two thirds of the block's parameters.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How many parameters does an MLP with 20 inputs, one hidden layer of 64 units and 3 outputs have?</summary>
+
+First layer: $$20 \cdot 64 + 64 = 1{,}344$$ (weights plus biases). Second layer: $$64 \cdot 3 + 3 = 195$$. Total: $$1{,}539$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ReLU network has width $$n = 256$$ in every layer. What weight variance keeps the activations at a constant scale, and what happens over 50 layers if you use $$\sigma^2 = 1/n$$ instead?</summary>
+
+He initialisation, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialisation](#initialisation-why-the-scale-of-the-weights-matters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">One hidden layer is already a universal approximator. Why do we still build deep networks?</summary>
+
+The theorem says nothing about how many units are needed. Composition multiplies linear pieces while width only adds them: $$k$$ stacked tent maps use $$2k$$ ReLUs for $$2^k$$ pieces, where one hidden layer needs at least $$2^k - 1$$ units. Deep networks reuse intermediate features and reach the same accuracy with far fewer parameters (see [Width versus depth](#width-versus-depth)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You end a classifier with a softmax layer and feed its output to your library's cross-entropy loss. What is wrong?</summary>
+
+Most libraries' cross-entropy losses expect raw logits and apply the softmax internally, so the softmax is applied twice. The squashed scores give the wrong loss and weak gradients; remove your own softmax and pass the logits.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A $$2 \to m \to 1$$ ReLU network must separate the points inside a circle from a ring around them. Why does $$m = 2$$ fail?</summary>
+
+Each hidden ReLU unit contributes one straight cut, and the output is linear in the region where every unit is off. With two cuts, that region is an unbounded wedge on which the output is constant, so no closed boundary around the centre is possible. Three units can form a triangle around it, and more units round the boundary into a polygon.
+
+</details>
+
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (neurons, layers, representational power).
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 6 (Deep Feedforward Networks); section 6.1 solves XOR with exactly the weights above.

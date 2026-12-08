@@ -148,6 +148,43 @@ Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng
 - [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$; lề (margin) cũng là một khoảng cách Euclid.
 - [[Gaussian Mixture Models and EM]]: một hàm mật độ Gauss đẳng hướng chỉ phụ thuộc vào $$x$$ thông qua $$\lVert x - \mu \rVert^2$$.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính khoảng cách Euclid giữa $$x = (1, 2, 2)$$ và $$y = (4, 6, 2)$$.</summary>
+
+Hiệu hai vector là $$(3, 4, 0)$$, nên $$d = \sqrt{9 + 16 + 0} = 5$$. Tọa độ thứ ba trùng nhau nên không đóng góp gì.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">k-nearest neighbors chỉ cần xếp hạng các khoảng cách. Dùng $$d$$ hay $$d^2$$ có khác gì không?</summary>
+
+Không. Với số không âm, bình phương là hàm tăng, nên thứ tự các khoảng cách giữ nguyên và ta lấy ra đúng những láng giềng đó. Dùng $$d^2$$ còn bớt được một phép khai căn cho mỗi lần so sánh. Nhưng khi khoảng cách được cộng lại hoặc dùng làm trọng số, như trong hàm mục tiêu của k-means hay kernel RBF, thì có khác (xem [Có bình phương hay không](#squared-or-not-squared)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có hai đặc trưng: thu nhập tính bằng đô la (dao động khoảng 100,000) và tuổi tính bằng năm (dao động khoảng 60). Đặc trưng nào quyết định ai là láng giềng gần nhất, và sửa thế nào?</summary>
+
+Thu nhập. Chênh vài nghìn đô la đã lấn át mọi chênh lệch về tuổi, vì mỗi tọa độ được tính theo đơn vị riêng của nó. Hãy chuẩn hóa từng đặc trưng, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, trước khi tính khoảng cách.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với hai vector đơn vị $$\lVert x \rVert = \lVert y \rVert = 1$$, hãy viết $$\lVert x - y \rVert^2$$ theo độ tương đồng cosine.</summary>
+
+$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y = 2 - 2\cos\theta$$. Trên các embedding đã chuẩn hóa, xếp hạng theo khoảng cách Euclid và theo [[Cosine Similarity|độ tương đồng cosine]] cho cùng một thứ tự.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao tìm láng giềng gần nhất trên pixel thô không phải cách tốt để tìm các ảnh giống nhau?</summary>
+
+Bài này nêu hai lý do. Ở số chiều cao, điểm gần nhất và điểm xa nhất có khoảng cách gần như bằng nhau, nên "gần nhất" không còn nói lên nhiều điều. Và khoảng cách pixel đo mức trùng khớp của pixel chứ không đo nội dung: một bản sao dịch đi vài pixel có thể xa ảnh gốc ngang với bản bị bôi đen mắt (Hình 2). Hãy so sánh trên các [[Embeddings|embedding]] đã học thay vì pixel.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry": chuẩn và mục "Lengths and Distances".

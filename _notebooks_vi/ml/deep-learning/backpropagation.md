@@ -8,7 +8,7 @@ tags: [deep-learning, optimization]
 ---
 > **Vì sao quan trọng?** [[Gradient Descent]] cần đạo hàm của loss theo *từng* trọng số, mà một mạng hiện đại có từ hàng triệu đến hàng tỉ trọng số. Backpropagation (lan truyền ngược) tính tất cả các đạo hàm này trong một lượt đi ngược, với chi phí chỉ khoảng gấp đôi một lượt xuôi. Về bản chất nó chỉ là [[Chain Rule]] áp dụng theo một thứ tự khéo léo, và đó chính là việc mọi framework deep learning làm khi bạn gọi `loss.backward()`.
 
-**Cần biết trước:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]]
+**Cần biết trước:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## Gradient chảy ngược qua một đồ thị {#gradients-flow-backwards-through-a-graph}
@@ -133,6 +133,47 @@ $$
 nên gradient thượng nguồn luôn đến được $$x$$ nguyên vẹn qua số hạng đồng nhất, dù $$J_f$$ nhỏ đến đâu.
 
 Mạng hồi quy được huấn luyện bằng *backpropagation through time* (BPTT): trải vòng lặp ra theo chiều dài chuỗi rồi backprop qua đồ thị đã trải ra. Vì vậy trong một [[RNN]], *cùng một* ma trận được nhân vào ở mọi bước thời gian, nên gradient biến đổi như các lũy thừa của ma trận đó, và lớn lên hay co lại tùy theo độ lớn của [[Eigenvalues|trị riêng]] lớn nhất của nó.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ và $$L = \tfrac12 (\hat y - y)^2$$, lấy $$x = 1$$, $$y = 1$$, $$w_1 = 2$$, $$b_1 = 0$$, $$w_2 = 1$$. Hãy tính $$\partial L / \partial w_2$$ và $$\partial L / \partial w_1$$.</summary>
+
+Lượt xuôi: $$z = 2$$, $$h = 2$$, $$\hat y = 2$$, $$L = 0.5$$. Lượt ngược: $$\partial L / \partial \hat y = 2 - 1 = 1$$, nên $$\partial L / \partial w_2 = 1 \cdot h = 2$$ và $$\partial L / \partial h = 1 \cdot w_2 = 1$$. ReLU đang hoạt động ($$z > 0$$), nên $$\partial L / \partial z = 1$$ và $$\partial L / \partial w_1 = 1 \cdot x = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao ta tính đạo hàm theo chiều ngược, từ loss trở về, chứ không theo chiều xuôi từ đầu vào?</summary>
+
+Chỉ có một loss vô hướng nhưng lại có rất nhiều tham số. Một lượt ngược từ loss cho đạo hàm theo mọi tham số cùng lúc, còn một lượt xuôi chỉ cho đạo hàm theo một đầu vào, nên chế độ xuôi cần một lượt cho mỗi tham số (xem [Vì sao đi ngược, và cái giá về bộ nhớ](#why-backwards-and-what-it-costs-in-memory)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một vòng lặp huấn luyện PyTorch gọi `loss.backward()` và `optimizer.step()` ở mỗi bước nhưng không bao giờ gọi `optimizer.zero_grad()`. Chuyện gì sẽ xảy ra?</summary>
+
+Framework cộng dồn gradient bằng `+=`, nên gradient của mỗi bước bị cộng vào tất cả các gradient trước đó. Bước cập nhật khi đó dùng tổng của mọi gradient cũ thay vì gradient hiện tại, và quá trình huấn luyện sớm trở nên thất thường.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Giá trị $$v = 2$$ đi vào hai nút, $$c_1 = 3v$$ và $$c_2 = v^2$$. Nếu $$\partial L / \partial c_1 = 1$$ và $$\partial L / \partial c_2 = 0.5$$ thì $$\partial L / \partial v$$ bằng bao nhiêu?</summary>
+
+Khi một giá trị rẽ nhánh, gradient từ các nhánh được cộng lại:
+
+$$
+\frac{\partial L}{\partial v} = 1 \cdot 3 + 0.5 \cdot 2v = 3 + 2 = 5 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao huấn luyện mạng trên một batch tốn bộ nhớ hơn nhiều so với chạy suy luận trên chính batch đó?</summary>
+
+Lượt ngược cần các giá trị lượt xuôi của mọi lớp (ví dụ $$h$$ trong $$\partial L / \partial W = \delta h^\top$$), nên mọi activation phải được giữ lại cho đến khi lượt ngược dùng đến. Khi suy luận, mỗi activation có thể bỏ đi ngay khi lớp sau đã đọc xong. Activation checkpointing đổi phần bộ nhớ này lấy việc tính lại.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [colah, Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/): vì sao chế độ ngược thắng chế độ xuôi, với các hình vẽ đồ thị rất rõ ràng.

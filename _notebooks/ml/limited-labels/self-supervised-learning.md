@@ -355,6 +355,43 @@ Both are visible in the **spectrum of the embedding covariance**. Collect embedd
 
 Two summaries are common. The **effective rank** turns the normalised singular values $$p_k = \sigma_k / \sum_j \sigma_j$$ into a number of used dimensions, $$\exp(-\sum_k p_k \log p_k)$$ (the exponential of their [[Entropy|entropy]]; RankMe, Garrido et al. 2023, showed it tracks downstream accuracy across hyperparameters without labels). For the spectra in Figure 11 it is about 32 for the healthy case and 8.6 for dimensional collapse. Effective rank ignores the scale, though: the completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too. The cheaper monitor used in SimSiam is the standard deviation of each coordinate of the L2-normalised output. If unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$; a collapsed encoder gives standard deviation near 0. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">MAE splits a 256 by 256 image into 16 by 16 patches and masks 75% of them. How many patches does the encoder see, and how much smaller are its attention matrices than with all patches?</summary>
+
+The image has $$16 \times 16 = 256$$ patches, and the encoder sees 25% of them, 64. An attention matrix has one entry per pair of tokens, so it shrinks from $$256^2$$ to $$64^2$$ entries, 16 times fewer; the per-token layers are 4 times cheaper (see [MAE: mask 75% of an image](#mae-mask-75-of-an-image)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a joint-embedding method not be trained with the invariance loss $$\lVert f(x_1) - f(x_2) \rVert^2$$ alone?</summary>
+
+A constant encoder $$f(x) = c$$ makes the loss exactly 0, its global minimum, while carrying no information about the input. Every joint-embedding method therefore adds something that rules this out: negatives, an asymmetric student–teacher design, or a penalty on low variance and correlated dimensions (see [Joint embeddings and the collapse problem](#joint-embeddings-and-the-collapse-problem)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Method A ends pretraining with a lower loss than method B. Does that mean A's features are better?</summary>
+
+No. The losses of different SSL methods measure different things and are not comparable, and even within one method a low loss can mean collapse. Judge the encoder by what it enables downstream: a linear probe, k-NN, fine-tuning or low-shot accuracy on a labelled benchmark (see [How SSL representations are evaluated](#how-ssl-representations-are-evaluated)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You pretrain a contrastive encoder with strong colour jitter and then use it to tell ripe from unripe fruit. What could go wrong?</summary>
+
+The augmentations define what the features learn to ignore. Strong colour jitter makes the features insensitive to colour, which is exactly the cue ripeness depends on, so a linear probe may do poorly. Weaken or drop colour augmentation for such a task, or use a masked objective that makes fewer invariance assumptions (see [Why the representations transfer](#why-the-representations-transfer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An EMA teacher uses momentum $$m = 0.99$$. Roughly how many recent student steps does it average over, and after how many steps does a student's weight halve?</summary>
+
+The mean age of the averaged students is $$m/(1-m) = 0.99/0.01 = 99$$, about 100 steps. A weight halves after $$\ln 0.5 / \ln 0.99 \approx 69$$ steps (see [The EMA update and what it averages](#the-ema-update-and-what-it-averages)).
+
+</details>
+
 ## Learn more
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts "Self-Supervised Representation Learning" (pretext tasks) and "Contrastive Representation Learning" (SimCLR, MoCo, BYOL, Barlow Twins and more) are a guided tour of this note's methods.
 - [Grill et al., BYOL](https://arxiv.org/abs/2006.07733): the predictor, the EMA target and its schedule; the ablations on what prevents collapse.

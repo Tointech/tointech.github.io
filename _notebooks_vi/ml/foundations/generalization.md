@@ -128,6 +128,43 @@ Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường c
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tại một đầu vào, giá trị thật là $$f(x) = 3$$ và phương sai nhiễu là $$\sigma^2 = 0.5$$. Bốn tập huấn luyện cho các dự đoán $$4, 4, 5, 3$$ tại đó. Hãy tính bias², phương sai và sai số kiểm tra kỳ vọng.</summary>
+
+Dự đoán trung bình là $$4$$, nên $$\text{bias}^2 = (4 - 3)^2 = 1$$. Các độ lệch là $$0, 0, 1, -1$$, nên phương sai bằng $$2/4 = 0.5$$. Sai số kiểm tra kỳ vọng $$= 1 + 0.5 + 0.5 = 2$$; tính trực tiếp, các bình phương sai số $$1, 1, 4, 0$$ có trung bình $$1.5$$, cộng thêm nhiễu $$0.5$$. Ở đây độ chệch chiếm phần lớn, nên dùng mô hình linh hoạt hơn sẽ có ích hơn là lấy trung bình.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao sai số huấn luyện của một mô hình đã khớp lại là ước lượng quá lạc quan cho sai số trên dữ liệu mới?</summary>
+
+Tham số $$\hat\theta$$ được chọn chính vì nó cho điểm tốt trên đúng những điểm dữ liệu này, kể cả phần nhiễu của chúng. Với một tham số cố định từ trước thì sai số huấn luyện là ước lượng không chệch, nhưng $$\hat R(\hat\theta) \le \hat R(\theta^\ast)$$, và tính trung bình thì giá trị này không vượt quá $$R(\theta^\ast) \le R(\hat\theta)$$ (xem [Khoảng cách tổng quát hóa](#the-generalization-gap)). Chỉ dữ liệu mà mô hình chưa từng thấy mới cho ước lượng trung thực.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có sai số cao trên cả tập huấn luyện lẫn tập validation. Đồng nghiệp đề nghị tăng weight decay. Có nên làm vậy không?</summary>
+
+Không. Sai số cao trên cả hai tập nghĩa là underfitting (độ chệch cao), còn chính quy hóa lại giới hạn năng lực mô hình thêm nữa, nên chỉ làm tình hình tệ hơn. Hãy dùng mô hình linh hoạt hơn hoặc đặc trưng tốt hơn; chính quy hóa là cách dành cho lúc sai số huấn luyện thấp mà sai số validation cao.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bagging lấy trung bình nhiều cây sâu, mỗi cây huấn luyện trên một mẫu lấy lại khác nhau của dữ liệu. Nó làm giảm thành phần nào trong phép phân tách độ chệch – phương sai, và vì sao nó hầu như không giúp gì cho các cây chỉ sâu một tầng (stump)?</summary>
+
+Nó làm giảm phương sai: trung bình của nhiều mô hình giữ nguyên độ chệch chung của chúng và triệt tiêu một phần độ phân tán. Cây sâu có độ chệch thấp, phương sai cao, nên được lợi nhiều (Hình 3b cho thấy sai số giảm một nửa). Stump có độ chệch cao, phương sai thấp, và lấy trung bình không chạm được tới độ chệch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn khớp một mô hình tuyến tính đúng dạng với $$d = 10$$ tham số bằng bình phương tối thiểu. Cần khoảng bao nhiêu điểm huấn luyện để MSE kiểm tra kỳ vọng không vượt quá mức nhiễu $$\sigma^2$$ quá 10%?</summary>
+
+MSE kiểm tra bằng $$\sigma^2(1 + d/n)$$, nên cần $$d/n \le 0.1$$, tức $$n \ge 100$$. Khi đó MSE huấn luyện là $$0.9\,\sigma^2$$ và khoảng cách $$2\sigma^2 d/n = 0.2\,\sigma^2$$.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2, mục 2.2 "Assessing Model Accuracy" (bao gồm cả đánh đổi độ chệch – phương sai).

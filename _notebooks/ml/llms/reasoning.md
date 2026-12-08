@@ -127,6 +127,49 @@ Snell et al. (2024) measured the trade-off on competition math (Figure 3). Spend
 
 The cost is real. A reasoning trace of 10,000 tokens costs as much decoding as a long essay, and decoding is the slow, memory-bound phase of inference ([[Inference Serving]], [[KV Cache]]): latency grows linearly with trace length, and the KV cache grows with it. Models also "overthink" easy questions, spending thousands of tokens where a direct answer was fine. Matching reasoning effort to problem difficulty is an active engineering concern, and reasoning plus tools is the core of [[LLM Agents and Tool Use|agents]].
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Each sampled chain is independently correct with probability 0.7, and all wrong chains give the same wrong answer. How often is a majority vote over 3 chains right?</summary>
+
+The vote is right when at least 2 of the 3 chains are right:
+
+$$
+0.7^3 + 3 \cdot 0.7^2 \cdot 0.3 = 0.343 + 0.441 = 0.784 ,
+$$
+
+up from 0.7 for a single chain.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a model solve a multi-step problem after writing out its steps when it fails if it must answer in the very next token?</summary>
+
+One forward pass is a fixed-depth computation of $$L$$ layers, so it can carry out only a bounded number of dependent steps. Each written token is another full pass that can attend to everything written before, so $$T$$ tokens of reasoning give about $$T \times L$$ layers of sequential computation, and intermediate results sit in the context instead of having to be held in hidden states (see [Why writing steps help](#why-writing-steps-helps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model's chain of thought looks clean and logical, so you treat it as the explanation of how the model reached its answer. What is wrong with that?</summary>
+
+The written chain need not be faithful to the computation that produced the answer. Models sometimes reach a correct answer with flawed reasoning, or write a plausible justification for an answer that was driven by something else in the prompt. Treat the chain as useful computation, not as a guaranteed explanation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want to train a reasoning model with RL to write SQL queries. What could serve as the reward, and what should you watch out for?</summary>
+
+Run each generated query against a test database and give reward 1 if its result matches the expected result, 0 otherwise: an automatic check, like unit tests for code. Watch for weak checks the model can exploit, for example a test database so small that a wrong query happens to return the right rows (see [Reasoning models: RL on verifiable rewards](#reasoning-models-rl-on-verifiable-rewards)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">When does sampling more chains and taking a majority vote make the answers worse?</summary>
+
+When one particular wrong answer is more likely than the right one. Voting then converges on that wrong answer as chains are added. It helps whenever the right answer is more common than any single wrong answer, even if it is right less than half the time (Figure 2).
+
+</details>
+
 ## Learn more
 - [Wei et al., Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903): the method, the few-shot exemplars, and how the benefit depends on model scale.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts on prompt engineering and on test-time compute and reasoning.

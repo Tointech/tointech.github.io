@@ -191,6 +191,43 @@ $$
 - **Nó là một ước lượng lỏng.** Khi thông tin tương hỗ thực sự cao, mức trần $$\log N$$ bắt đầu chặn lại, nên InfoNCE là công cụ kém để *đo* MI. Giá trị của nó nằm ở vai trò tín hiệu huấn luyện.
 - **Tối đa hóa MI không phải là tất cả.** Do tính bất biến, mọi cách mã hóa lại khả nghịch đều có cùng MI, kể cả những cách vô dụng với một bộ phân loại tuyến tính. Thực nghiệm cho thấy chất lượng của biểu diễn học bằng contrastive learning phụ thuộc nhiều vào kiến trúc encoder, các phép tăng cường dữ liệu (augmentation) và critic, chứ không chỉ vào cận MI.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai biến nhị phân $$X, Y$$ có $$p(0, 0) = p(0, 1) = 0.25$$, $$p(1, 0) = 0$$ và $$p(1, 1) = 0.5$$. Tính $$I(X; Y)$$ theo bit.</summary>
+
+$$P(Y = 1) = 0.75$$, nên $$H(Y) = H_2(0.75) \approx 0.811$$ bit. Khi $$X = 0$$, $$Y$$ như một đồng xu cân đối (1 bit); khi $$X = 1$$, chắc chắn $$Y = 1$$ (0 bit). Vậy $$H(Y \mid X) = 0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ và $$I = 0.811 - 0.5 = 0.311$$ bit. Tính từ phía bên kia, $$H(X) - H(X \mid Y) = 1 - 0.75\, H_2(\tfrac13) \approx 1 - 0.689$$, cũng ra đúng số đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ phân phối đều trên $$\{-2, -1, 1, 2\}$$ và $$Y = \lvert X \rvert$$. Hệ số tương quan và thông tin tương hỗ của chúng là bao nhiêu?</summary>
+
+Hệ số tương quan bằng 0: $$\mathbb{E}[X] = 0$$ và $$\mathbb{E}[X \lvert X \rvert] = 0$$ do tính đối xứng. Nhưng $$Y$$ là hàm của $$X$$, nên $$H(Y \mid X) = 0$$ và $$I(X; Y) = H(Y) = 1$$ bit ($$Y$$ bằng 1 hoặc 2 với xác suất như nhau). Tương quan bằng 0 không có nghĩa là độc lập.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lớp sâu bên trong mạng đã huấn luyện có thể chứa nhiều thông tin về nhãn hơn chính đầu vào thô không?</summary>
+
+Không. Lớp đó được tính chỉ từ đầu vào, nên nhãn → đầu vào → lớp là một chuỗi Markov, và bất đẳng thức xử lý dữ liệu (data processing inequality) cho $$I(\text{label}; \text{layer}) \le I(\text{label}; \text{input})$$. Các lớp có thể làm thông tin dễ dùng hơn, chẳng hạn tách được bằng một đường thẳng, nhưng không thể tạo ra thông tin mới.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đổi một đặc trưng nhiệt độ từ độ C sang độ F. Thông tin tương hỗ giữa nó và nhãn thay đổi thế nào, còn hiệp phương sai với nhãn thì sao?</summary>
+
+Thông tin tương hỗ giữ nguyên, vì đổi tên các giá trị theo một ánh xạ một-một không làm thay đổi xác suất nào cả. Hiệp phương sai bị nhân với $$9/5$$, vì nó phụ thuộc vào đơn vị; chỉ có hệ số tương quan, vốn đã chia bỏ đơn vị, là giữ nguyên.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình contrastive huấn luyện với $$N = 1024$$ ứng viên cho mỗi điểm neo đạt InfoNCE loss 2.0 nat. Điều đó xác nhận được gì về thông tin tương hỗ, và tối đa nó có thể xác nhận được bao nhiêu?</summary>
+
+$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nat. Vì loss không thể xuống dưới 0, cận này không bao giờ xác nhận được quá $$\ln 1024 \approx 6.93$$ nat, dù hai góc nhìn thực sự phụ thuộc nhau đến đâu (xem [InfoNCE: một cận mà bạn có thể tối ưu](#infonce-a-bound-you-can-optimize)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về thông tin tương hỗ.

@@ -213,6 +213,43 @@ The same machinery trains more than chat behaviour.
 - [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
 - [[LLM Agents and Tool Use]]: preference and RL fine-tuning teach models when to call tools and how to format calls.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A prompt has two possible answers with reference probabilities $$(0.5, 0.5)$$ and rewards $$r = (0, \ln 3)$$. What is the KL-regularized optimal policy for $$\beta = 1$$?</summary>
+
+Tilt the reference by $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Normalizing by $$Z = 2$$ gives $$\pi^* = (0.25, 0.75)$$. With $$\beta = 2$$ the tilt is only $$\sqrt{3}$$ and $$\pi^* \approx (0.37, 0.63)$$, closer to the reference (see [The optimal policy is a tilted reference](#the-optimal-policy-is-a-tilted-reference)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does RLHF penalize the KL divergence from the SFT model instead of simply maximizing the reward?</summary>
+
+The reward model was fitted on answers like the SFT model's and is only trustworthy there. Without the penalty the policy drifts to text the reward model happens to overrate (reward hacking) and collapses onto a few high-scoring answers; past a point the proxy score keeps rising while true quality falls (Figure 3).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The optimal policy involves $$Z(x)$$, a sum over every possible response. Why does DPO never need to compute it?</summary>
+
+Writing the reward in terms of the policy gives $$r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$, and $$\beta \log Z(x)$$ is the same for both answers to a prompt. The Bradley–Terry model only uses the difference $$r(x, y_w) - r(x, y_l)$$, so the term cancels (see [Deriving the DPO loss](#deriving-the-dpo-loss)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">During DPO training, the log-probability of the preferred answers falls. Is training broken?</summary>
+
+Not necessarily. DPO only looks at the implicit rewards relative to each other, so the loss can fall while both responses become less likely, as long as the rejected one drops faster. Judge the model by evaluating its generations, not by the loss or by the probability of the preferred answers (see [What the DPO loss does not tell you](#what-the-dpo-loss-does-not-tell-you)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After RLHF, a model's answers have become twice as long and full of praise for the question, but raters do not like them more. What has happened, and what can you do?</summary>
+
+Reward hacking: the policy found traits, length and flattery, that the reward model overrates. Usual defences are a stronger KL penalty, length controls, and checking the policy with a held-out reward model or with people, then fixing the reward model's data.
+
+</details>
+
 ## Learn more
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): the three-step SFT, reward model, PPO pipeline and its human evaluations.
 - [Rafailov et al., Direct Preference Optimization](https://arxiv.org/abs/2305.18290): the derivation of the DPO loss from the KL-regularized objective, and its gradient.

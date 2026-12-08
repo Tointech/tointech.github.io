@@ -184,6 +184,43 @@ Evaluation needs the same care as in any MIL problem, at larger scale:
 - **Split by the source of the bags.** A patient often has several slides (and every slide has thousands of tiles), just as a user uploads many photos or a camera records many clips. Split train, validation and test by that source (here **by patient**), never by tile or slide, otherwise near-duplicate content from the same source lands on both sides and performance is inflated ([[Train, Validation and Test Sets]]). Cross-validation folds must respect the same rule.
 - **Site and device effects.** Staining, scanner model and tissue preparation differ between laboratories, and a model can learn them as shortcuts when label rates differ by site ([[Distribution Shift]]). Test on an external set from another site, not only on a random split of the training data.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A bag has instance scores $$s = (0.2, 0.2, 0.8)$$ and attention logits $$e = (0, 0, \ln 4)$$. Compute the max-pooled, mean-pooled and attention-pooled scores (linear head).</summary>
+
+Max gives $$0.8$$ and mean gives $$1.2/3 = 0.4$$. The softmax weights are proportional to $$(1, 1, 4)$$, so $$a = (1/6, 1/6, 2/3)$$, and the attention-pooled score is $$0.2/6 + 0.2/6 + 0.8 \cdot 2/3 = 0.067 + 0.533 = 0.6$$: between the mean and the max, closer to the max.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why must the bag-level function give the same output when the instances are shuffled, and why does attention pooling satisfy this?</summary>
+
+The instances of a bag have no natural order: reading the patches of an image row by row or column by column must not change the prediction. Attention pooling is a sum $$\sum_k a_k h_k$$, and each score $$e_k$$ depends only on that instance's own embedding, so shuffling the instances shuffles the terms of the sum and nothing else (see [Pooling must ignore order](#pooling-must-ignore-order)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An ABMIL model puts high attention on a few instances of a bag. Can you conclude that those instances are positive?</summary>
+
+No. High attention means the instance influenced the pooled vector, not that it is positive: the model may attend to background that helps it call a bag negative, or to artefacts that happen to correlate with the label. Check the weights against instance annotations on a held-out set before treating them as localization (see [Attention weights as a heatmap](#attention-weights-as-a-heatmap)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In a bag of 101 instances, 100 get attention score 0. What score must the one informative instance get to receive half of the weight, and how does that compare with a bag of 5?</summary>
+
+It needs $$e^{e_{\text{pos}}} = 100$$, so $$e_{\text{pos}} = \ln 100 \approx 4.6$$. In a bag of 5 the same condition is $$e^{e_{\text{pos}}} = 4$$, a gap of only $$\ln 4 \approx 1.4$$. The required gap grows like $$\log K$$, which is why large bags with few informative instances are harder.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train MIL on video clips labelled for an event, with several clips from each camera. How should you split the data into train and test sets?</summary>
+
+Split by camera, the source of the bags, not by clip or segment. Clips from the same camera share the background and lighting, so a random split puts near-duplicates on both sides and inflates the test score ([[Train, Validation and Test Sets]]). Cross-validation folds must follow the same grouping.
+
+</details>
+
 ## Learn more
 - Dietterich, Lathrop and Lozano-Pérez, "Solving the multiple instance problem with axis-parallel rectangles" (Artificial Intelligence, 1997): the original MIL formulation, on drug-activity prediction.
 - [Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning](https://arxiv.org/abs/1802.04712): the MIL formulation, permutation-invariant pooling, and the attention and gated-attention operators.

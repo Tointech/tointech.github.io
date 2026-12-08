@@ -234,6 +234,43 @@ Cùng một thủ thuật "giữ lại hai số hạng" xuất hiện khắp nơ
 - **Tuyến tính hóa một mạng.** Một mạng $$f(x; \theta)$$ khai triển đến bậc nhất theo trọng số quanh $$\theta_0$$ là tuyến tính theo $$\theta - \theta_0$$. Với các mạng rất rộng, trọng số hầu như không dịch chuyển trong quá trình huấn luyện, nên mô hình tuyến tính này mô tả tốt quá trình huấn luyện (góc nhìn neural tangent kernel); các mạng thực tế thường dịch chuyển đủ xa để nó không còn đúng.
 - **Khi nào khai triển không còn đúng.** Mạng ReLU chỉ trơn từng khúc, nên khai triển chỉ đúng bên trong một vùng tuyến tính, và loss của một mạng sâu có thể đổi độ cong ngay trong một bước. Warmup learning rate và gradient clipping là cách thực tế để thừa nhận rằng mô hình bậc hai chỉ đáng tin trong một lân cận nhỏ.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dùng đa thức Taylor bậc 2 của $$\sqrt{x}$$ quanh $$a = 4$$ để ước lượng $$\sqrt{4.2}$$.</summary>
+
+$$f(4) = 2$$, $$f'(x) = \tfrac12 x^{-1/2}$$ cho $$\tfrac14$$, và $$f''(x) = -\tfrac14 x^{-3/2}$$ cho $$-\tfrac1{32}$$. Với $$h = 0.2$$: $$2 + 0.05 - \tfrac1{64} \cdot 0.04 = 2.049375$$. Giá trị thật là $$2.0493902$$, sai khoảng $$1.5 \cdot 10^{-5}$$, cỡ đúng bằng số hạng bậc ba bị bỏ đi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$\ln(1 + x)$$ hoàn toàn trơn tại $$x = 1.5$$. Vậy vì sao chuỗi Taylor của nó quanh 0 lại không hội tụ ở đó?</summary>
+
+Chuỗi này có bán kính hội tụ bằng 1, do $$\ln(1 + x)$$ tiến ra vô cùng tại $$x = -1$$, cách điểm khai triển đúng 1. Ra ngoài khoảng cách đó, các tổng riêng dao động ngày càng rộng, dù hàm số tại chính điểm đó trơn đến đâu. Xấp xỉ Taylor là một khẳng định cục bộ, và "cục bộ" có kích thước của nó (xem [log(1 + x) xấp xỉ x, nhưng chỉ ở gần](#log1--x-is-about-x-but-only-nearby)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tại điểm hiện tại, gradient là $$g = (2, 1)$$ và ma trận Hessian là $$H = \mathrm{diag}(1, 4)$$. Theo mô hình bậc hai, bước tốt nhất theo hướng $$-g$$ là bao nhiêu, và từ bước nào trở đi loss tăng lên?</summary>
+
+$$\lVert g \rVert^2 = 5$$ và $$g^\top H g = 4 + 4 = 8$$, nên $$\eta^\ast = 5/8 = 0.625$$. Loss vượt lên trên giá trị hiện tại khi $$\eta > 2\eta^\ast = 1.25$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn dùng phương pháp Newton để cực tiểu hóa $$\cos x$$, bắt đầu từ $$x = 0.5$$. Bước đầu tiên đi tới đâu, và vì sao đó là điều tệ?</summary>
+
+$$f' = -\sin x$$ và $$f'' = -\cos x$$, nên bước đi là $$h = -f'/f'' = -\tan 0.5 \approx -0.546$$, tới $$x \approx -0.046$$, sát điểm cực đại tại 0. Newton nhảy tới điểm dừng của mô hình bậc hai, và khi độ cong âm thì điểm đó là cực đại. Điều tương tự xảy ra theo các hướng có trị riêng âm của ma trận Hessian trong một mạng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đại lượng đo được $$X$$ có trung bình 4 và độ lệch chuẩn 0.2. Độ lệch chuẩn của $$\sqrt{X}$$ vào khoảng bao nhiêu?</summary>
+
+Xét đến bậc một, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ với $$f'(4) = \tfrac14$$, nên độ lệch chuẩn khoảng $$\tfrac14 \cdot 0.2 = 0.05$$. Đây chính là delta method trong mục [Những nơi khác khai triển này xuất hiện](#other-places-the-expansion-appears).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chương "Taylor series".

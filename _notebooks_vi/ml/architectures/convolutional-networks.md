@@ -9,7 +9,7 @@ aliases: [CNN]
 ---
 > **Vì sao quan trọng?** Một bức ảnh có hàng trăm nghìn giá trị điểm ảnh, và một lớp kết nối đầy đủ (fully connected) đặt lên nó sẽ cần hàng trăm triệu trọng số. Lớp tích chập (convolutional layer) thì trượt một bộ lọc nhỏ duy nhất trên khắp ảnh và dùng chung trọng số ở mọi vị trí. Cách làm này cài sẵn hai hiểu biết về ảnh: các điểm ảnh gần nhau thì liên quan đến nhau, và con mèo vẫn là con mèo dù nó nằm ở đâu trong ảnh. CNN là động lực chính của bước đột phá deep learning trong thị giác máy tính năm 2012 và đến nay vẫn là xương sống của nhiều mô hình ảnh, video và [[Diffusion Models|diffusion]].
 
-**Cần biết trước:** [[Neural Networks]] · [[Backpropagation]] · [[Dot Product]] · [[Initialization and Normalization]] · [[Residual Connections]]<br>**Đọc tiếp:** [[Autoencoders and VAEs]] · [[Diffusion Models]] · [[Vision Transformer]]
+**Cần biết trước:** [[Neural Networks]] · [[Backpropagation]] · [[Dot Product]] · [[Initialization and Normalization]] · [[Residual Connections]]<br>**Đọc tiếp:** [[Autoencoders and VAEs]] · [[Diffusion Models]] · [[Vision Transformer]] · [[Object Detection]] · [[Image Segmentation]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## Lớp dense hiểu sai điều gì về ảnh {#what-a-dense-layer-gets-wrong-about-images}
@@ -162,6 +162,43 @@ Có hai khối cơ bản ra đời sau cũng nên biết. **Tích chập 1×1** 
 
 ## CNN và Vision Transformer {#cnns-and-the-vision-transformer}
 Tính cục bộ và chia sẻ trọng số là những **thiên kiến quy nạp** (inductive bias) mạnh: các giả định được cài sẵn vào kiến trúc. Chúng có ích nhất khi dữ liệu ít, vì mô hình không phải học từ ví dụ rằng cùng một bộ phát hiện cạnh áp dụng được ở mọi nơi. [[Vision Transformer]] bỏ đi phần lớn các giả định này: nó cắt ảnh thành các patch (bản thân patch embedding của nó là một phép tích chập có kích thước kernel và stride bằng kích thước patch) và để [[Attention]] liên hệ bất kỳ patch nào với bất kỳ patch nào khác ngay từ lớp đầu tiên. Khi được huấn luyện trên đủ dữ liệu, ViT ngang bằng hoặc vượt CNN, và chúng mở rộng quy mô (scale) theo cùng cách như các mô hình ngôn ngữ. Các CNN được hiện đại hóa (chẳng hạn ConvNeXt, vốn mượn kernel lớn hơn, LayerNorm và các lựa chọn thiết kế khác từ Transformer) vẫn cạnh tranh được, và tích chập vẫn tồn tại bên trong nhiều mô hình lai: bộ khử nhiễu U-Net, encoder và decoder của [[Autoencoders and VAEs|VAE cho ảnh]], và các lớp đầu của một số backbone thị giác.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đầu vào 32×32 đi qua phép tích chập 5×5 với padding 2 và stride 2. Đầu ra có chiều cao và chiều rộng bao nhiêu?</summary>
+
+$$n_{\text{out}} = \lfloor (32 + 4 - 5)/2 \rfloor + 1 = \lfloor 15.5 \rfloor + 1 = 16$$, nên đầu ra có kích thước 16×16.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lớp tích chập có tính đẳng biến với phép dịch. Vì sao chỉ riêng điều đó chưa làm dự đoán của bộ phân loại bất biến với phép dịch, và tính bất biến đến từ đâu?</summary>
+
+Đẳng biến nghĩa là feature map dịch theo đầu vào, nên chúng vẫn thay đổi khi vật thể di chuyển. Tính bất biến đến sau, từ pooling (bỏ qua những dịch chuyển nhỏ trong một cửa sổ) và từ global average pooling ở cuối mạng (bỏ hẳn thông tin vị trí) (xem [Chia sẻ trọng số: số tham số và tính đẳng biến](#weight-sharing-parameters-and-equivariance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Chia sẻ trọng số làm tích chập rẻ." Hãy kiểm tra câu này với phép tích chập 3×3 từ 32 sang 32 kênh trên bản đồ 28×28, dùng padding giữ nguyên kích thước.</summary>
+
+Lớp này chỉ có $$9 \cdot 32 \cdot 32 = 9{,}216$$ trọng số, nhưng mỗi trọng số được dùng ở cả $$28 \cdot 28 = 784$$ vị trí, nên lớp tốn $$2 \cdot 9{,}216 \cdot 784 \approx 14.5$$ triệu FLOP. Chia sẻ trọng số tiết kiệm tham số, không tiết kiệm tính toán.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ba lớp tích chập 3×3 xếp chồng với stride 1 có vùng tiếp nhận bao nhiêu, và vì sao nên dùng chúng thay cho một lớp duy nhất có kernel cỡ đó?</summary>
+
+Mỗi lớp cộng thêm 2, nên vùng tiếp nhận lần lượt là $$3, 5, 7$$: tức 7×7. Ba lớp 3×3 dùng $$27$$ trọng số cho mỗi cặp kênh, so với $$49$$ của một lớp 7×7, và còn chèn thêm hai hàm phi tuyến ở giữa.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một CNN được huấn luyện trên ảnh 224×224. Có thể chạy nguyên nó trên ảnh 448×448 không?</summary>
+
+Với các lớp tích chập thì được: tham số của chúng không phụ thuộc kích thước ảnh, chúng chỉ cho ra feature map lớn hơn. Cả mạng có chạy được hay không tùy vào phần đầu ra. Nếu có global average pooling trước bộ phân loại thì chạy được ngay; còn một lớp dense trên feature map đã duỗi phẳng thì cần kích thước cố định và sẽ hỏng.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Convolutional Neural Networks: Architectures, Convolution / Pooling Layers".

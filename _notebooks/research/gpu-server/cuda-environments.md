@@ -4,11 +4,11 @@ status: leaf
 updated: 2026-12-06
 order: 4
 tags: [gpu-server, environments]
-aliases: [CUDA Version, conda, venv, uv, Docker, Driver]
+aliases: [CUDA Version, conda, venv, uv, Driver]
 ---
 > **Why it matters.** "It worked yesterday", "it works on my laptop", "`torch.cuda.is_available()` is False": most lost days on a new server are version problems, not ML problems. They become easy once you see the CUDA stack as layers with different owners: the driver belongs to the machine, everything above it belongs to your project environment. With one environment per project, pinned versions and a container when needed, a result from last year can be rerun next year.
 
-**Builds on:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]]
+**Builds on:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## The stack: who owns which layer
@@ -300,6 +300,43 @@ These are the checks and commands from this note you will use most often.
 | `CUDA_LAUNCH_BLOCKING=1 python train.py` | get the true line of a CUDA error |
 | `NCCL_DEBUG=INFO` | make NCCL explain its setup and where it hangs |
 | `ldd FILE.so` | shared libraries a compiled file needs, and missing ones |
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The header of `nvidia-smi` says "CUDA Version: 12.2". Should you install the `cu121` or the `cu124` build of PyTorch?</summary>
+
+`cu121`. That header is the newest CUDA the driver can run, and the CUDA bundled with PyTorch must not be newer than it: 12.1 ≤ 12.2 works, 12.4 does not (see [The compatibility rule](#the-compatibility-rule)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`torch.cuda.is_available()` returns False on a GPU server. What do you check first, and why that?</summary>
+
+Run `nvidia-smi`. If it fails, the problem is the driver, which nothing in your environment can fix, so you ask the admin. If it works, look next at `CUDA_VISIBLE_DEVICES`, at whether `torch.__version__` ends in `+cpu`, and at whether PyTorch's CUDA is newer than the driver supports.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`nvidia-smi` prints `Failed to initialize NVML: Driver/library version mismatch`. What happened, and can reinstalling your environment fix it?</summary>
+
+The driver package was upgraded but the old kernel module is still loaded, so the user-mode library and the kernel module have different versions. No: it is below your environment. The machine needs a reboot, or the admin reloads the module.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Training stops with `CUDA error: device-side assert triggered`, and the traceback points to a line that looks harmless. What do you run to find the real line?</summary>
+
+`CUDA_LAUNCH_BLOCKING=1 python train.py`. Kernels run asynchronously, so the error surfaces at a later call; with this variable each kernel waits for the previous one and the traceback is correct. The usual cause is an index out of range, such as a label ≥ the number of classes.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can you train with a pip-installed PyTorch on a server that has no CUDA toolkit installed?</summary>
+
+The PyTorch wheels bring their own CUDA runtime, cuBLAS, cuDNN and NCCL as `nvidia-*` packages, so the only CUDA piece the machine must provide is the driver. The toolkit's `nvcc` is needed only to compile CUDA code, such as a custom extension.
+
+</details>
 
 ## Learn more
 

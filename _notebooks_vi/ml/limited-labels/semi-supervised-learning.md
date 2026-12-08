@@ -9,7 +9,7 @@ aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regulariz
 ---
 > **Vì sao quan trọng?** Thường thì chỉ vài trăm ví dụ có nhãn, còn cả triệu ví dụ thì không: vài đoạn giọng nói đã được chép lại so với hàng giờ âm thanh thô, vài ảnh sản phẩm đã gắn thẻ so với cả danh mục, một nhúm bài đánh giá đã chấm điểm so với toàn bộ trang web. Semi-supervised learning (học bán giám sát) dùng đống dữ liệu không nhãn đó để định hình biên quyết định, và những phương pháp tốt nhất đạt accuracy gần bằng huấn luyện có giám sát với đầy đủ nhãn, chỉ với vài phần trăm số nhãn. Biết khi nào cách này có ích, và đánh giá nó một cách trung thực, cũng quan trọng không kém bản thân các phương pháp.
 
-**Cần biết trước:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Đọc tiếp:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]]
+**Cần biết trước:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Đọc tiếp:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## Ít nhãn, nhiều ví dụ không nhãn {#a-few-labels-many-unlabelled-examples}
@@ -402,6 +402,47 @@ Kết quả trong các bài báo về semi-supervised learning rất dễ bị �
 - **So sánh với transfer learning.** Fine-tune một mô hình đã pretrain trên cùng số nhãn là baseline cần vượt qua trong thực tế.
 - **Kiểm tra với dữ liệu không nhãn thực tế.** Tập không nhãn có thêm lớp lạ hoặc có tỉ lệ lớp khác với tập có nhãn là chuyện bình thường ngoài các benchmark; hãy kiểm tra rằng phương pháp không tệ hơn việc bỏ qua chúng.
 - **Báo cáo số lượng nhãn, không chỉ tỉ lệ phần trăm**, và lấy accuracy khi dùng toàn bộ nhãn làm mức trần.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">FixMatch với $$\tau = 0.95$$ nhận bốn ảnh không nhãn, xác suất lớn nhất trên view yếu lần lượt là 0.98, 0.93, 0.96 và 0.50. Trên view mạnh, hai ảnh vượt ngưỡng cho nhãn giả của mình xác suất 0.8 và 0.5. Hãy tính $$\ell_u$$.</summary>
+
+Chỉ hai ảnh có 0.98 và 0.96 vượt ngưỡng. Loss của chúng là $$-\ln 0.8 = 0.223$$ và $$-\ln 0.5 = 0.693$$, và tổng được chia cho cả bốn ảnh, chứ không chỉ cho hai ảnh vượt ngưỡng:
+
+$$
+\ell_u = \frac{0.223 + 0.693 + 0 + 0}{4} = 0.229 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao FixMatch lấy nhãn giả từ view yếu và huấn luyện trên view mạnh, chứ không làm ngược lại?</summary>
+
+View yếu gần với phân phối huấn luyện, nên dự đoán trên nó là nhãn đáng tin nhất mà mô hình có thể đưa ra. Bắt mô hình dự đoán đúng nhãn đó trên một view bị biến dạng mạnh buộc nó phải bất biến với những thay đổi lớn, đó chính là phần nhất quán (consistency). Nếu dự đoán trên cùng một view dễ thì mô hình chỉ việc tự xác nhận phỏng đoán của mình (xem [FixMatch](#fixmatch-pseudo-labels-from-weak-views-consistency-on-strong-views)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Thêm dữ liệu không nhãn thì không thể có hại: tệ nhất là mô hình bỏ qua nó." Câu này sai ở đâu?</summary>
+
+Mọi phương pháp đều cài sẵn một mối liên hệ giữa $$p(x)$$ và $$p(y \mid x)$$, chẳng hạn giả định cụm (cluster assumption), và dựa vào nó. Nếu ranh giới giữa các lớp đi qua một vùng dày đặc, hoặc tập không nhãn có những lớp không có trong tập có nhãn hay có tỉ lệ lớp khác, thì mối liên hệ đó đẩy ranh giới về sai chỗ và accuracy có thể thấp hơn cả mô hình chỉ dùng dữ liệu có nhãn (xem [Khi nào nó không giúp được](#when-it-cannot-help)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một đường gồm năm nút $$1 - 2 - 3 - 4 - 5$$ với trọng số cạnh bằng 1, nút 1 có nhãn $$f_1 = 1$$ và nút 5 có nhãn $$f_5 = 0$$. Label propagation cho các nút 2, 3 và 4 điểm bao nhiêu?</summary>
+
+Mỗi điểm chưa có nhãn bằng trung bình của các nút kề, nên nhãn được nội suy tuyến tính dọc theo chuỗi: $$f_2 = 0.75$$, $$f_3 = 0.5$$, $$f_4 = 0.25$$. Kiểm tra: $$(1 + 0.5)/2 = 0.75$$, $$(0.75 + 0.25)/2 = 0.5$$ và $$(0.5 + 0)/2 = 0.25$$ (xem [Phép cập nhật lặp](#the-iterative-update)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có 100 ảnh sản phẩm có nhãn, một triệu ảnh không nhãn và một image encoder đã pretrain tốt. Nên thử cách nào trước, và baseline nào mà mọi phương pháp semi-supervised phải vượt qua?</summary>
+
+Hãy bắt đầu từ encoder đã pretrain: linear probe hoặc fine-tune trên 100 nhãn, hoặc label propagation trên đặc trưng của nó. Baseline transfer đó, được tinh chỉnh cẩn thận như phương pháp cần so sánh, là thứ mà một loss semi-supervised phải vượt qua; consistency kiểu FixMatch đặt trên backbone đã pretrain vẫn có thể tăng thêm accuracy khi ảnh không nhãn đến từ cùng bài toán (xem [Thực tế hiện nay](#modern-practice-pretrain-first-then-use-the-labels)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Sohn et al., FixMatch](https://arxiv.org/abs/2001.07685): Hình 1 và Algorithm 1 là toàn bộ phương pháp; các thí nghiệm ablation về ngưỡng và augmentation rất đáng đọc.

@@ -5,11 +5,11 @@ status: leaf
 updated: 2026-12-06
 order: 4
 tags: [gpu-server, environments]
-aliases: [CUDA Version, conda, venv, uv, Docker, Driver]
+aliases: [CUDA Version, conda, venv, uv, Driver]
 ---
 > **Vì sao quan trọng?** "Hôm qua còn chạy được", "trên laptop của tôi thì chạy", "`torch.cuda.is_available()` ra False": phần lớn những ngày mất trắng trên một server mới là do vấn đề phiên bản, chứ không phải vấn đề ML. Chúng trở nên dễ xử lý khi bạn nhìn CUDA như một chồng các lớp có chủ khác nhau: driver thuộc về máy, còn mọi thứ phía trên thuộc về môi trường của dự án. Với mỗi dự án một môi trường, phiên bản được ghi cố định và dùng container khi cần, một kết quả từ năm ngoái vẫn có thể chạy lại vào năm sau.
 
-**Cần biết trước:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]]
+**Cần biết trước:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## Chồng phần mềm: lớp nào thuộc về ai {#the-stack-who-owns-which-layer}
@@ -301,6 +301,43 @@ Log cho thấy NCCL đã chọn kênh truyền nào (NVLink/P2P, bộ nhớ dùn
 | `CUDA_LAUNCH_BLOCKING=1 python train.py` | tìm đúng dòng gây ra lỗi CUDA |
 | `NCCL_DEBUG=INFO` | bắt NCCL giải thích cách nó thiết lập và nó treo ở đâu |
 | `ldd FILE.so` | các shared thư viện mà một file đã biên dịch cần, và những cái bị thiếu |
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dòng đầu của `nvidia-smi` ghi "CUDA Version: 12.2". Bạn nên cài bản PyTorch `cu121` hay `cu124`?</summary>
+
+`cu121`. Con số ở dòng đầu là phiên bản CUDA mới nhất mà driver chạy được, và CUDA đi kèm PyTorch không được mới hơn nó: 12.1 ≤ 12.2 thì chạy, 12.4 thì không (xem [Quy tắc tương thích](#the-compatibility-rule)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một server có GPU, `torch.cuda.is_available()` lại trả về False. Bạn kiểm tra gì đầu tiên, và vì sao?</summary>
+
+Chạy `nvidia-smi`. Nếu lệnh này lỗi thì vấn đề nằm ở driver, thứ mà môi trường của bạn không sửa được, nên hãy báo admin. Nếu nó chạy bình thường, hãy xem tiếp `CUDA_VISIBLE_DEVICES`, xem `torch.__version__` có kết thúc bằng `+cpu` không, và CUDA của PyTorch có mới hơn mức driver hỗ trợ không.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`nvidia-smi` báo `Failed to initialize NVML: Driver/library version mismatch`. Chuyện gì đã xảy ra, và cài lại môi trường của bạn có sửa được không?</summary>
+
+Gói driver đã được nâng cấp nhưng kernel module cũ vẫn đang được nạp, nên thư viện phía người dùng và kernel module lệch phiên bản nhau. Không sửa được: lỗi nằm bên dưới môi trường của bạn. Máy cần khởi động lại, hoặc admin nạp lại module.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Quá trình huấn luyện dừng với `CUDA error: device-side assert triggered`, và traceback chỉ vào một dòng trông vô hại. Bạn chạy gì để tìm ra dòng thật sự gây lỗi?</summary>
+
+`CUDA_LAUNCH_BLOCKING=1 python train.py`. Các kernel chạy bất đồng bộ nên lỗi chỉ lộ ra ở một lệnh gọi sau đó; với biến này, mỗi kernel chờ kernel trước chạy xong và traceback sẽ đúng. Nguyên nhân thường gặp là chỉ số vượt phạm vi, chẳng hạn một nhãn ≥ số lớp.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao bạn vẫn huấn luyện được bằng PyTorch cài qua pip trên một server không hề cài CUDA toolkit?</summary>
+
+Các wheel của PyTorch tự mang theo CUDA runtime, cuBLAS, cuDNN và NCCL dưới dạng các gói `nvidia-*`, nên phần CUDA duy nhất máy cần cung cấp là driver. `nvcc` của toolkit chỉ cần khi biên dịch code CUDA, ví dụ một extension tự viết.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

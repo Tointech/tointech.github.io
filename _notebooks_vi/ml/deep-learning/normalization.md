@@ -203,6 +203,43 @@ Hãy đọc từng số hạng. Thừa số $$1/\sigma$$ triệt tiêu thang đo
 ## Đặt lớp chuẩn hóa ở đâu {#where-the-normalization-goes}
 Trong một khối CNN, thứ tự thường gặp là tích chập, BatchNorm, ReLU. Trong Transformer, thiết kế ban đầu chuẩn hóa *sau* khi cộng residual (post-norm); gần như mọi mô hình từ GPT-2 trở đi chỉ chuẩn hóa đầu vào của mỗi lớp con (pre-norm), để đường residual không bị phép chuẩn hóa nào chen vào, nhờ đó các mạng rất sâu huấn luyện ổn định. Sự khác biệt này chỉ có ý nghĩa khi xét cùng với [[Residual Connections]], và bài [[Transformer]] so sánh hai cách này.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Áp dụng LayerNorm (với $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$) rồi RMSNorm (với $$\gamma = 1$$) cho $$x = (1, 1, 3, 3)$$.</summary>
+
+LayerNorm: trung bình 2, độ lệch $$(-1, -1, 1, 1)$$, phương sai 1, nên đầu ra là $$(-1, -1, 1, 1)$$. RMSNorm: bình phương trung bình $$(1 + 1 + 9 + 9)/4 = 5$$, RMS $$\sqrt{5} \approx 2.236$$, nên đầu ra là $$(0.447, 0.447, 1.342, 1.342)$$. RMSNorm giữ nguyên trung bình dương và chỉ cố định thang đo.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao không thể khởi tạo mọi trọng số của một lớp bằng 0?</summary>
+
+Khi đó mọi nơ-ron trong lớp tính cùng một hàm và nhận cùng một gradient, nên chúng giống hệt nhau mãi mãi và cả lớp chỉ hoạt động như một nơ-ron. Khởi tạo ngẫu nhiên phá vỡ sự đối xứng này; còn phương sai của trọng số ngẫu nhiên là thứ giữ cho mạng huấn luyện được.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một CNN có BatchNorm cho ra dự đoán khác nhau với cùng một ảnh test, tùy theo những ảnh khác nằm chung batch với nó. Nhiều khả năng bug nằm ở đâu?</summary>
+
+Mô hình vẫn đang ở chế độ huấn luyện, nên BatchNorm chuẩn hóa bằng thống kê của batch hiện tại. Hãy chuyển sang chế độ đánh giá (`model.eval()` trong PyTorch) để dùng trung bình trượt của $$\mu$$ và $$\sigma^2$$ đã thu được lúc huấn luyện (xem [Lúc huấn luyện và lúc đánh giá](#training-versus-evaluation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một phép tích chập $$3 \times 3$$ với 64 kênh đầu vào, theo sau là ReLU. Khởi tạo He cho độ lệch chuẩn của trọng số bằng bao nhiêu?</summary>
+
+Fan-in là $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$, nên $$\sigma_w^2 = 2/576 = 1/288$$ và $$\sigma_w \approx 0.059$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn huấn luyện một mạng phân đoạn ảnh trên ảnh lớn, và mỗi bước chỉ vừa 2 ảnh trong bộ nhớ GPU. Bạn sẽ chọn cách chuẩn hóa nào, và vì sao không dùng BatchNorm?</summary>
+
+GroupNorm (hoặc LayerNorm), vì chúng tính thống kê bên trong từng ví dụ. Với hai ví dụ mỗi batch, trung bình và phương sai của BatchNorm là những ước lượng rất nhiễu, và độ chính xác giảm (xem [Chuẩn hóa theo trục nào: tóm tắt](#which-axes-a-summary)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2: Setting up the Data and the Loss", các phần về khởi tạo trọng số và batch normalization.
 - [Dive into Deep Learning](https://d2l.ai/): các phần về ổn định số học và khởi tạo, và về batch normalization.

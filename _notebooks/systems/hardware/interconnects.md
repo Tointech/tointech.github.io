@@ -261,6 +261,43 @@ The lesson is not "PCIe is fine" but "data parallelism with large per-GPU batche
 
 So the rule for planning a job: put the most frequent, blocking communication (tensor parallelism) on the fastest links, data parallelism and pipeline stages on the slower ones, and check with `nvidia-smi topo -m` and `NCCL_DEBUG=INFO` that the links you think you have are the ones in use.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How long does a ring all-reduce of a 7B model's bf16 gradients ($$N = 14$$ GB) take on eight H100s with NVLink 4 and NVSwitch (450 GB/s each way)?</summary>
+
+Each GPU sends $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, and $$24.5 / 450 \approx 54$$ ms. A step with 16K tokens per GPU takes about $$6.9 \times 10^{14} / (0.4 \times 989 \times 10^{12}) \approx 1.7$$ s on an H100 at 40% MFU, so communication is about 3% of the step before any overlap.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Data parallelism over PCIe costs only a few percent of a 7B step. Why does tensor parallelism over the same PCIe link often end up slower than one GPU?</summary>
+
+Data parallelism exchanges gradients once per step and can overlap that with the backward pass. Tensor parallelism all-reduces activations several times in every layer, and the next matmul cannot start until they arrive, so the communication sits on the critical path. It needs NVLink-class bandwidth, which is why it stays inside a server.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague compares 400 Gb/s InfiniBand with the "900 GB/s" NVLink figure of an H100 and concludes that NVLink is only about twice as fast. What two mistakes are in that comparison?</summary>
+
+Network speeds are in gigabits, so 400 Gb/s is 50 GB/s. And 900 GB/s is the total of both directions; NVLink 4 carries 450 GB/s each way. Per direction and in the same units, NVLink is $$450 / 50 = 9$$ times faster.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On a 4-GPU workstation, `nvidia-smi topo -m` shows NV4 between GPUs 0 and 1 and between GPUs 2 and 3, and NODE elsewhere. Which GPUs should a 2-GPU job use, and how fast is a 4-GPU all-reduce?</summary>
+
+Use a bridged pair, `CUDA_VISIBLE_DEVICES=0,1`, so the two GPUs talk at about 56 GB/s each way instead of over PCIe. A ring over all four GPUs must cross PCIe between the pairs, and a collective is only as fast as its slowest hop, so it runs at PCIe speed, about 32 GB/s or less ([Reading the topology](#reading-the-topology-nvidia-smi-topo--m)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A job that was fast on one 8-GPU server is about ten times slower on two such servers with InfiniBand. What would you check first?</summary>
+
+Run with `NCCL_DEBUG=INFO` and look at the transport lines. `NET/Socket` instead of `NET/IB` means NCCL fell back to plain TCP over Ethernet rather than InfiniBand with RDMA, the classic cause of this slowdown ([NCCL: who picks the path](#nccl-who-picks-the-path)).
+
+</details>
+
 ## Learn more
 - [NCCL User Guide](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/): the environment variables section explains `NCCL_DEBUG`, `NCCL_P2P_DISABLE`, `NCCL_IB_DISABLE` and `NCCL_SOCKET_IFNAME`.
 - [nccl-tests](https://github.com/NVIDIA/nccl-tests): the benchmark suite; its performance notes define algbw and busbw.

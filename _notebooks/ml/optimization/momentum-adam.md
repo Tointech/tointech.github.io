@@ -210,6 +210,43 @@ with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shr
 - **Memory.** Adam stores two extra numbers per parameter. With mixed-precision training the usual accounting is 16 bytes per parameter: 2 for bf16 weights, 2 for bf16 gradients, and 12 for the fp32 master weights, $$m$$ and $$v$$. For a 7-billion-parameter model that is 112 GB before any activations, which is why optimizer state is the first thing sharded across GPUs ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
 - **SGD still has a place.** For many vision models trained from scratch, well-tuned SGD with momentum matches or beats Adam on test accuracy. Adam's advantage is robustness: it works across very different layers (embeddings, attention, normalization) with one learning rate, which is why it dominates for Transformers.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With momentum $$\beta = 0.5$$ and a constant gradient $$g = 2$$, compute the velocity for the first three steps. What does it approach, and how far has the parameter moved after three steps with $$\eta = 0.1$$?</summary>
+
+$$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, approaching $$g/(1 - \beta) = 4$$. The parameter has moved $$0.1 \times (2 + 3 + 3.5) = 0.85$$, against $$0.6$$ for plain gradient descent.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does momentum help most in a long, narrow valley?</summary>
+
+The velocity is a geometrically weighted sum of past gradients. Along the valley floor the gradient keeps the same sign, so it adds up to about $$g/(1 - \beta)$$ (10 times larger for $$\beta = 0.9$$); across the valley it flips sign, so it partly cancels, to about $$g/(1 + \beta)$$. The slow direction speeds up and the zig-zag is damped (see [Consistent gradients add up](#consistent-gradients-add-up-oscillating-ones-cancel)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On Adam's first step, a parameter's gradient is $$0.002$$ and $$\eta = 0.01$$. How far does it move, and how far would it move without bias correction (with $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$)?</summary>
+
+With bias correction $$\hat m_1 = g_1$$ and $$\sqrt{\hat v_1} = \lvert g_1 \rvert$$, so the step is exactly $$\eta = 0.01$$, whatever the size of $$g_1$$. Without it, the ratio is $$0.1\,g_1 / \sqrt{0.001\, g_1^2} = 0.1/0.0316 \approx 3.16$$, a step of about $$0.032$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You multiply your loss by 100 (say, by summing over a batch of 100 instead of averaging). What happens to training with plain SGD and with Adam, learning rate unchanged?</summary>
+
+SGD's steps become 100 times larger, which will probably diverge unless $$\eta$$ is divided by 100. Adam's updates are unchanged: $$\hat m$$ and $$\sqrt{\hat v}$$ both grow 100-fold and the ratio stays the same (apart from the tiny $$\epsilon$$), because its $$\eta$$ is a step length in parameter units.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Using the usual 16-bytes-per-parameter accounting for mixed-precision AdamW, how much memory do the weights, gradients and optimizer state of a 13-billion-parameter model need?</summary>
+
+$$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before any activations: more than two 80 GB GPUs hold. Of the 16 bytes, 12 are fp32 master weights, $$m$$ and $$v$$, which is why optimizer state is sharded first.
+
+</details>
+
 ## Learn more
 
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): the whole article; interactive analysis of momentum on quadratics.

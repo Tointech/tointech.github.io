@@ -9,7 +9,7 @@ aliases: [Gaussian, Normal Distribution]
 ---
 > **Vì sao quan trọng?** Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các diffusion model. Giả định nhiễu Gauss cũng là lý do ngầm khiến loss sai số bình phương có mặt ở khắp nơi.
 
-**Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]]
+**Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## Hình chuông từ nhiều tác động nhỏ {#a-bell-from-many-small-effects}
@@ -255,6 +255,43 @@ Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 kh
 - [[Diffusion Models]] thêm nhiễu Gauss từng bước một và học cách loại bỏ nó.
 - [[Initialization and Normalization]]: trọng số thường được khởi tạo từ $$\mathcal{N}(0, \sigma^2)$$ với $$\sigma^2 \propto 1/\text{fan-in}$$.
 - [[Maximum Likelihood and MAP Estimation|Ước lượng MAP]]: một tiên nghiệm Gauss trên trọng số cho ra chính quy hóa L2 (weight decay).
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tuổi thọ của một loại pin có phân phối $$\mathcal{N}(500, 20^2)$$ giờ. Khoảng bao nhiêu phần trăm pin dùng được từ 480 đến 520 giờ, và bao nhiêu phần trăm hỏng trước 460 giờ?</summary>
+
+Từ 480 đến 520 là $$\mu \pm 1\sigma$$: khoảng 68%. Mốc 460 giờ có z-score $$(460 - 500)/20 = -2$$, và do tính đối xứng $$P(Z < -2) = (1 - 0.954)/2 \approx 2.3\%$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X \sim \mathcal{N}(1, 4)$$ và $$Y \sim \mathcal{N}(2, 9)$$ độc lập. $$X - Y$$ có phân phối gì?</summary>
+
+$$\mathcal{N}(1 - 2,\ 4 + 9) = \mathcal{N}(-1, 13)$$. Nó vẫn đúng là phân phối Gauss; kỳ vọng trừ nhau, nhưng phương sai thì cộng lại, vì $$(-1)^2 = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn lấy mẫu từ $$\mathcal{N}(0, 4)$$ và viết `torch.normal(0.0, 4.0, size=(1000,))`. Độ phân tán bạn thực sự nhận được là bao nhiêu?</summary>
+
+`torch.normal` nhận độ lệch chuẩn, nên bạn được độ lệch chuẩn 4, tức phương sai 16: gấp bốn lần phương sai mong muốn. $$\mathcal{N}(0, 4)$$ nghĩa là phương sai 4, nên lời gọi phải dùng 2.0.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đầu ra hồi quy dự đoán cả trung bình $$\mu$$ lẫn độ lệch chuẩn $$\sigma$$ và được huấn luyện bằng negative log-likelihood của phân phối Gauss. Vì sao phải giữ số hạng $$\log \sigma$$ trong loss?</summary>
+
+Bỏ nó đi thì loss chỉ còn $$(y - \mu)^2 / (2\sigma^2)$$, và mô hình có thể đẩy loss về 0 bằng cách cho $$\sigma$$ thật lớn, coi như điểm nào cũng ổn. Số hạng $$\log \sigma$$, đến từ hằng số chuẩn hóa, phạt $$\sigma$$ lớn, và điểm cân bằng cho $$\sigma^2$$ bằng đúng sai số bình phương (xem [Hằng số chuẩn hóa làm gì](#what-the-normalizing-constant-does)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$(X_1, X_2)$$ có phân phối Gauss với trung bình $$\mathbf{0}$$ và ma trận hiệp phương sai $$\begin{pmatrix} 4 & 2 \\ 2 & 3 \end{pmatrix}$$. Khi biết $$X_1 = 2$$, $$X_2$$ có phân phối gì?</summary>
+
+$$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1, 2)$$. Tương quan dời dự đoán tốt nhất từ 0 sang 1, và phương sai giảm từ 3 xuống 2, một lượng không phụ thuộc vào giá trị quan sát được.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): phần về phân phối chuẩn (và định lý giới hạn trung tâm).

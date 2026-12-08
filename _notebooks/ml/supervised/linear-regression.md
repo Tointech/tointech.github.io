@@ -170,6 +170,43 @@ The closed form has one numerical weakness: correlated features make $$X^\top X$
 
 Linear regression keeps reappearing inside larger models. [[Neural Networks]] end in a linear layer, so a network is linear regression on learned features. [[Principal Component Analysis]] also minimizes squared error, but measured perpendicular to a subspace rather than vertically. And [[Logistic Regression]] keeps the linear score but changes the noise model, from Gaussian to Bernoulli.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Fit a least-squares line to the points $$(0, 1), (1, 2), (2, 6)$$ and check that the residuals are orthogonal to both columns of $$X$$.</summary>
+
+With $$\bar x = 1$$ and $$\bar y = 3$$, the slope is $$\frac{(-1)(-2) + 0 + (1)(3)}{1 + 0 + 1} = 2.5$$ and the intercept $$3 - 2.5 = 0.5$$. Predictions $$0.5, 3, 5.5$$ give residuals $$0.5, -1, 0.5$$: they sum to 0 (ones column), and $$0 \times 0.5 + 1 \times (-1) + 2 \times 0.5 = 0$$ ($$x$$ column).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why must the least-squares residual be orthogonal to every feature column?</summary>
+
+The predictions $$X\theta$$ range over the column space of $$X$$, and the closest point of a subspace to $$y$$ is the foot of the perpendicular. If the residual still correlated with some feature, moving $$\theta$$ along that feature would shrink it. Writing this condition down, $$X^\top(y - X\hat\theta) = 0$$, gives the normal equations (see [The geometric view](#the-geometric-view-projection-onto-the-column-space)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Linear regression can only fit straight lines." Is that true?</summary>
+
+No. "Linear" means linear in the parameters $$\theta$$, not in $$x$$. With features $$1, x, x^2, x^3$$ the model fits a cubic, and the same normal equations solve it; the polynomial fits in [[Overfitting and Generalization]] are made this way.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model with an intercept has two features: temperature in °C and the same temperature in °F. What happens to the normal equations, and what can you do?</summary>
+
+Since $$F = 1.8\,C + 32$$, the °F column is a combination of the °C column and the ones column, so $$X$$ lacks full column rank and $$X^\top X$$ is singular: infinitely many $$\theta$$ fit equally well. Drop one of the columns, use the pseudo-inverse (minimum-norm solution), or add a ridge penalty, which makes $$X^\top X + \lambda I$$ invertible.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have a million features and ten million examples. Why fit by gradient descent rather than the closed form?</summary>
+
+The closed form needs $$X^\top X$$, about $$n d^2 = 10^{19}$$ operations and a $$10^6 \times 10^6$$ matrix, then a $$d^3$$ solve. One gradient step costs about $$nd = 10^{13}$$, a mini-batch step far less, and since the loss is convex they reach the same minimum.
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): Part I, linear regression (LMS, the normal equations, the probabilistic interpretation).

@@ -189,6 +189,43 @@ Ngay cả trong phạm vi đã khớp, các hằng số vẫn không chắc ch�
 
 Cuối cùng, scaling law dự đoán *loss*, không phải khả năng. [[In-Context Learning|In-context learning]] và các kỹ năng khác xuất hiện khi loss pretraining giảm xuống, nhưng thời điểm một kỹ năng cụ thể nào đó xuất hiện thì khó dự đoán hơn nhiều so với chính loss.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có $$1.2 \times 10^{20}$$ FLOP và theo quy tắc khoảng 20 token mỗi tham số. Mô hình nên lớn bao nhiêu, và huấn luyện trên bao nhiêu token?</summary>
+
+Với $$D = 20N$$, ta có $$C = 6 \cdot N \cdot 20N = 120 N^2$$, nên $$N^2 = 1.2 \times 10^{20} / 120 = 10^{18}$$. Suy ra $$N = 10^9$$ (mô hình 1B) và $$D = 2 \times 10^{10}$$ (20B token).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Số 6 trong $$C \approx 6ND$$ từ đâu mà ra?</summary>
+
+Với mỗi token, mỗi tham số tham gia một phép nhân và một phép cộng trong cả ba phép nhân ma trận: lượt forward, phép tính ngược cho gradient theo đầu vào, và phép tính ngược cho gradient theo trọng số. Tổng cộng $$2 + 2 + 2 = 6$$ FLOP cho mỗi tham số trên mỗi token; điểm attention và bước cập nhật của optimizer chỉ thêm một phần nhỏ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ngân sách tính toán của bạn tăng 100×. Theo cách chia của Chinchilla, kích thước mô hình và số token nên thay đổi thế nào?</summary>
+
+Cả hai số mũ đều khoảng 0.5, nên mỗi đại lượng tăng $$\sqrt{100} = 10$$ lần: mô hình lớn gấp 10 trên lượng token gấp 10, giữ khoảng 20 token mỗi tham số. Quy tắc cũ của Kaplan thì sẽ tăng mô hình khoảng 29× còn dữ liệu chỉ 3.5×.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nhóm sẽ đưa mô hình phục vụ hàng triệu người dùng, nên họ chọn kích thước tối ưu theo Chinchilla cho ngân sách huấn luyện của mình. Vì sao đó có thể là lựa chọn sai?</summary>
+
+Chinchilla cực tiểu hóa lượng tính toán khi huấn luyện cho một mức loss và bỏ qua chi phí inference. Một mô hình nhỏ hơn được huấn luyện trên nhiều hơn hẳn 20 token mỗi tham số chỉ kém một chút về loss nhưng rẻ hơn nhiều trên mỗi token sinh ra, và khi mô hình phục vụ nhiều token hơn hẳn lượng nó được huấn luyện thì khoản tiết kiệm này chiếm ưu thế (xem [Over-training để inference rẻ hơn](#over-training-for-cheaper-inference)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Kaplan và cộng sự kết luận rằng phần lớn lượng tính toán thêm nên dành cho tham số. Thiếu sót nào trong thí nghiệm của họ đã đẩy kết quả khớp về phía đó?</summary>
+
+Họ dùng cùng một độ dài lịch learning rate cho mọi lần chạy, nên các lần chạy trên ít token hơn bị đánh giá khi learning rate chưa kịp giảm và trông kém hơn thực tế. Điều đó làm kết quả khớp lệch về phía mô hình lớn trên ít token; Chinchilla thì khớp lịch của từng lần chạy với số token của nó (xem [Vì sao Kaplan ra kết quả khác](#why-kaplan-got-a-different-answer)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Kaplan et al., Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361): các đồ thị quy luật lũy thừa và quy tắc phân bổ tính toán ban đầu.
 - [Hoffmann et al., Training Compute-Optimal Large Language Models (Chinchilla)](https://arxiv.org/abs/2203.15556): ba cách ước lượng, các đường cong iso-FLOP và phép so sánh 70B với 280B.

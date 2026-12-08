@@ -136,6 +136,43 @@ Most practical decisions trade one term against another: a bigger model cuts app
 
 In **unsupervised learning** there are no labels: we look for structure in $$x$$ alone, such as clusters ([[k-Means Clustering]]) or directions of variation ([[Principal Component Analysis]]). In **reinforcement learning** an agent acts and only gets a reward signal ([[Markov Decision Processes]]).
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With squared loss, compute the empirical risk of the line $$h_\theta(x) = 1 + 1.5x$$ on the training pairs $$(0, 1), (1, 2), (2, 5)$$.</summary>
+
+Predictions $$1, 2.5, 4$$; errors $$0, 0.5, -1$$; so $$\hat R = \tfrac13(0 + 0.25 + 1) = 0.417$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">We cannot compute the risk $$R(\theta)$$. Why is it reasonable to minimize the empirical risk instead?</summary>
+
+For a fixed $$\theta$$ the training losses are independent draws whose mean is $$R(\theta)$$, so $$\hat R(\theta)$$ is an unbiased estimate of it with variance $$\operatorname{Var}[\ell]/n$$. With enough data the average is close to the expectation everywhere we look, so its minimizer should be close to a good model (see [Why the average is a good stand-in](#why-the-average-is-a-good-stand-in)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"The empirical risk is unbiased, so the training error of the trained model is an unbiased estimate of its true risk." What is wrong with this?</summary>
+
+Unbiasedness holds only for a $$\theta$$ fixed before seeing the data. Training searches for the $$\theta$$ with the smallest $$\hat R$$ on these very examples and exploits their noise, so the trained model's training error is too optimistic (0.124 against a true 0.195 at $$n = 10$$ in Figure 2b).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How many times more data do you need to halve the standard deviation of $$\hat R(\theta)$$ for a fixed $$\theta$$?</summary>
+
+Four times. The variance is $$\operatorname{Var}[\ell]/n$$, so the standard deviation scales like $$1/\sqrt{n}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A linear model trained on a million examples has training and validation errors that are almost equal and both high, and its training loss stopped falling long ago. Which of the three error terms dominates, and what should you change?</summary>
+
+Approximation error. Estimation error is small (train and validation agree, and data are plentiful) and optimization has converged, so the model family itself cannot express the target. Use a more flexible model or better features (see [Three sources of error](#three-sources-of-error)).
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the opening of Part I (supervised learning setup, hypotheses, the housing example).

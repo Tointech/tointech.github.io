@@ -341,6 +341,43 @@ Giờ xét một mô hình 1B với 16 lớp. Trọng số là 2 GB, mỗi bư�
 3. **Dùng kernel của thư viện cho những phần khó**: attention đã gộp ([[FlashAttention]], qua `scaled_dot_product_attention`), optimizer đã gộp, cross-entropy đã gộp.
 4. **Chỉ viết kernel Triton** khi profiling cho thấy có một chỗ gộp kernel mà trình biên dịch bỏ sót và chỗ đó thực sự đáng kể.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ba phép theo phần tử (nhân hệ số, cộng bias, GELU) chạy nối tiếp trên một tensor bf16 gồm $$10^9$$ phần tử trên A100 (2.0 TB/s). Chúng mất bao lâu khi là ba kernel eager, và khi gộp thành một kernel?</summary>
+
+Mỗi kernel eager đọc và ghi toàn bộ tensor, tức $$4 \times 10^9$$ byte, nên ba kernel di chuyển 12 GB: khoảng 6 ms. Kernel đã gộp đọc $$x$$ một lần và ghi kết quả một lần, 4 GB: khoảng 2 ms. Cùng số FLOP mà thời gian chỉ còn một phần ba, vì thời gian của các phép này chính là số byte của chúng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một trace của profiler cho thấy các kernel ngắn trên hàng GPU, xen giữa là những khoảng trống dài, và GPU chỉ bận khoảng 20% thời gian. Một GPU nhanh hơn có giúp được không?</summary>
+
+Không. GPU đang chờ CPU khởi chạy kernel tiếp theo: bước này bị overhead-bound, và GPU nhanh hơn chỉ làm các khoảng trống dài ra một cách tương đối. Cách sửa là giảm số lần khởi chạy hoặc để mỗi lần làm nhiều việc hơn: gộp kernel, CUDA graph (`mode="reduce-overhead"`) hoặc batch lớn hơn ([Khi nào chi phí phụ trở nên đáng kể?](#when-does-overhead-matter)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bài đã tính rằng decode batch size 1 mô hình 7B trên A100 chỉ vừa đủ theo kịp chi phí khởi chạy 10 µs với 480 kernel. Cũng mô hình đó trên H100 (3.35 TB/s) có bị overhead-bound không?</summary>
+
+Có. Đọc 14 GB trọng số mất $$14 / 3.35 \approx 4.2$$ ms, nên 480 kernel trung bình mỗi cái chạy khoảng 8.7 µs, ít hơn 10 µs khởi chạy. CPU cần $$480 \times 10\ \mu\text{s} = 4.8$$ ms để khởi chạy hết, nên bộ nhớ nhanh hơn bị phí, trừ khi bước decode được thu vào một CUDA graph.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi bọc mô hình bằng `torch.compile`, phần lớn các batch chạy nhanh, nhưng batch nào có độ dài chuỗi mới cũng bị khựng lại vài giây. Chuyện gì đang xảy ra?</summary>
+
+Các guard của Dynamo ghi lại kích thước lúc trace đồ thị; độ dài chuỗi mới làm một guard thất bại, nên hàm bị trace và biên dịch lại. Hãy đánh dấu chiều đó là dynamic, hoặc đệm các chuỗi về vài độ dài cố định, để một đồ thị đã biên dịch phục vụ được tất cả ([Thu đồ thị](#graph-capture-torchdynamo)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một server dùng CUDA graph để decode lại thu mỗi batch size một graph (1, 2, 4, 8, ...) và đệm từng batch lên cho vừa?</summary>
+
+CUDA graph phát lại đúng những gì đã ghi, kể cả tham số kernel, kích thước grid và việc chọn kernel nào, nên kích thước bị cố định. Một batch 5 không có graph riêng; đệm nó lên 8 cho phép server phát lại graph cỡ 8, tốn thêm một ít việc thừa nhưng rẻ hơn nhiều so với khởi chạy hàng trăm kernel từ Python.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): các chế độ compute-bound, memory-bound và overhead-bound, gộp toán tử, và vì sao chi phí phụ của Python lại quan trọng, kèm số đo trên PyTorch.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về GPU và kernel, cùng bài tập lớn trong đó bạn viết một kernel Triton cho FlashAttention.

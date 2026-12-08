@@ -415,6 +415,43 @@ Hình 2 là trace thật của một bước huấn luyện song song dữ liệ
 | `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | giảm lỗi hết bộ nhớ do phân mảnh |
 | `pgrep -u "$USER" -af train.py` | liệt kê các tiến trình khớp mẫu của bạn trước khi kill |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">nvidia-smi cho thấy GPU 1 đang bận, nhưng bảng tiến trình không có cột người dùng. Bạn gõ gì để biết tiến trình đó của ai và đã chạy bao lâu?</summary>
+
+Lấy PID bằng `nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader`, rồi chạy `ps -o user=,etime=,args= -p PID`. `etime` là thời gian đã chạy, `args` là toàn bộ dòng lệnh. Nếu máy có `nvtop` thì nó hiện thẳng tên người dùng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy với `CUDA_VISIBLE_DEVICES=2,3` và code gọi `.to("cuda:2")`. Chương trình báo lỗi "invalid device ordinal". Vì sao?</summary>
+
+Các GPU được nhìn thấy sẽ được đánh số lại từ 0, nên tiến trình của bạn chỉ thấy `cuda:0` (GPU vật lý 2) và `cuda:1` (GPU vật lý 3). Hãy viết `cuda` hoặc `cuda:0` trong code và chọn GPU từ bên ngoài (xem [CUDA_VISIBLE_DEVICES: chọn GPU](#cuda_visible_devices-choosing-gpus)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 7B tham số huấn luyện với tốc độ 1,500 token/s trên một A100 (đỉnh 312 TFLOP/s với bf16 dày đặc). MFU của nó là bao nhiêu?</summary>
+
+Khoảng 6 FLOP cho mỗi tham số trên mỗi token: $$6 \times 7 \times 10^{9} \times 1{,}500 = 6.3 \times 10^{13}$$ FLOP/s = 63 TFLOP/s, và $$63 / 312 \approx 20\%$$. Trong lúc đó nvidia-smi vẫn có thể báo GPU-Util gần 100%.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong lúc huấn luyện, GPU-Util cứ nhảy qua lại giữa 0% và 100%. Bạn đo gì trước tiên?</summary>
+
+Đo riêng thời gian chờ dữ liệu và thời gian tính toán của mỗi bước, có `torch.cuda.synchronize()` trước khi đọc đồng hồ. Nếu thời gian chờ xấp xỉ thời gian tính, pipeline đầu vào là nút thắt; khi đó `htop` cho biết bạn bị giới hạn bởi CPU (các worker chạy 100%) hay bởi I/O (CPU rảnh, tiến trình ở trạng thái `D`). Xem [Utilization thấp](#low-utilization-where-the-time-goes).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các tensor đang dùng chỉ cần 35 GB, vậy mà nvidia-smi cho thấy tiến trình của bạn giữ 60 GB. Vì sao?</summary>
+
+Bộ cấp phát có cache của PyTorch giữ lại các khối đã giải phóng để dùng lại, vì xin bộ nhớ từ driver rất chậm, và mỗi tiến trình còn tốn thêm phần cho CUDA context. nvidia-smi thấy phần bộ nhớ đã giữ chỗ; `torch.cuda.memory_allocated()` và `memory_reserved()` cho biết hai phần này tách ra thế nào.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [nvidia-smi documentation (NVIDIA)](https://docs.nvidia.com/deploy/nvidia-smi/index.html): mô tả chính thức của mọi trường, gồm cả định nghĩa chính xác của GPU-Util và các tùy chọn truy vấn.

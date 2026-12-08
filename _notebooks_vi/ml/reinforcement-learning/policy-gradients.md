@@ -239,6 +239,43 @@ chính là baseline trung bình theo nhóm ở trên, cộng thêm một phép c
 <span class="nb-credit">Nguồn: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một policy softmax có hai hành động với logit $$(0, 0)$$. Bạn lấy mẫu được $$a_1$$, nhận phần thưởng 3, và dùng baseline $$b = 1$$ với bước $$\eta = 0.5$$. Logit mới và $$\pi(a_1)$$ mới là bao nhiêu?</summary>
+
+Score là $$e_1 - \pi = (0.5, -0.5)$$, nên bước cập nhật là $$0.5 \cdot (3 - 1) \cdot (0.5, -0.5) = (0.5, -0.5)$$. Logit mới là $$(0.5, -0.5)$$, và $$\pi(a_1) = 1/(1 + e^{-1}) \approx 0.731$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Xác suất chuyển trạng thái $$P(s' \mid s, a)$$ của môi trường là chưa biết. Vì sao REINFORCE vẫn tính được một gradient không chệch?</summary>
+
+Mẹo đạo hàm log biến $$\nabla_\theta J$$ thành kỳ vọng của $$\nabla_\theta \log p_\theta(\tau)\, R(\tau)$$, và log của xác suất quỹ đạo tách thành một tổng trong đó các số hạng $$\log P$$ không phụ thuộc vào $$\theta$$. Gradient của chúng bằng 0, nên chỉ còn lại $$\nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, thứ bạn tính được từ các episode lấy mẫu (xem [Mẹo đạo hàm log](#the-log-derivative-trick)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Để giảm phương sai thêm nữa, ai đó dùng một baseline $$b(s, a)$$ phụ thuộc cả vào hành động lẫn trạng thái. Điều gì sẽ sai?</summary>
+
+Gradient trở nên bị chệch. Chứng minh rằng baseline không tốn gì đã đưa $$b(s)$$ ra ngoài tổng theo hành động và dùng $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; khi $$b(s, a)$$ nằm trong tổng, số hạng thêm vào $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ nói chung khác 0 (xem [Baseline: cùng trung bình, ít phương sai hơn](#baselines-same-mean-less-variance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong PPO với $$\epsilon = 0.2$$, một token có advantage $$\hat A = +2$$ và tỉ số $$\rho = 0.7$$. Số hạng của nó trong $$L^{\text{CLIP}}$$ là bao nhiêu, và nó có cho gradient không?</summary>
+
+Số hạng là $$\min(0.7 \cdot 2,\ 0.8 \cdot 2) = \min(1.4,\ 1.6) = 1.4$$, tức nhánh không bị clip, nên gradient vẫn chảy qua. Một hành động tốt đã trở nên khó được chọn hơn, và hàm mục tiêu kéo nó lên lại: phép clip chỉ chặn phần cải thiện, không bao giờ chặn phần tệ đi (xem [Hàm mục tiêu clip của PPO](#ppos-clipped-objective)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong GRPO, bốn câu trả lời cho một prompt nhận phần thưởng kiểm chứng được $$(1, 0, 0, 0)$$. Dùng độ lệch chuẩn tổng thể, advantage của chúng là bao nhiêu, và chuyện gì xảy ra với một prompt mà cả bốn câu trả lời đều sai?</summary>
+
+Trung bình là 0.25 và độ lệch chuẩn là $$\sqrt{0.25 \cdot 0.75} \approx 0.433$$, nên câu trả lời đúng nhận $$0.75 / 0.433 \approx 1.73$$ và mỗi câu sai nhận $$-0.25 / 0.433 \approx -0.58$$. Nếu cả bốn đều sai, mọi phần thưởng đều bằng trung bình, mọi advantage bằng 0 (các cài đặt thường cộng một hằng số nhỏ vào độ lệch chuẩn để tránh chia cho 0), và prompt đó không đóng góp tín hiệu học nào.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): chương 13 (Policy Gradient Methods): REINFORCE, baseline, actor–critic.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về policy gradient (REINFORCE, baseline, PPO).

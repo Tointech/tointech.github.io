@@ -236,6 +236,43 @@ In real annotation projects the theory meets logistics.
 
 The same ideas appear in the data pipelines of large language models. Human preference data for [[RLHF and DPO|RLHF]] is expensive, and choosing which prompts and response pairs to send to annotators, for example where an ensemble of reward models disagrees, is an active learning problem. Selecting fine-tuning examples by model uncertainty or loss from a large unlabelled corpus borrows the same scores, although no label is requested. And when a strong model is used as an automatic annotator, a common pattern is to route only its low-confidence or disagreed-upon cases to humans: uncertainty sampling with the LLM as the model.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 3-class model predicts $$(0.50, 0.25, 0.25)$$ for one pool example and $$(0.50, 0.45, 0.05)$$ for another. Which does each of least confidence, margin and entropy prefer?</summary>
+
+Least confidence gives both $$1 - 0.50 = 0.50$$: a tie. Margin prefers the second, whose top-two gap is 0.05 against 0.25. Entropy prefers the first: $$0.5 \cdot 1 + 2 \cdot 0.25 \cdot 2 = 1.5$$ bits, against about 1.23 bits for the second (see [Four predictions by hand](#four-predictions-by-hand)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Every member of an ensemble predicts 0.5 on a binary example. Why does BALD give it a score of zero, although its predictive entropy is the maximum?</summary>
+
+BALD measures only the part of the uncertainty that comes from disagreement between plausible models: the total entropy (1 bit) minus the average entropy of the members (also 1 bit). Here all models agree the example is a coin flip, so it is noise that no number of labels removes. Had the members predicted $$(1.0, 0.0, 0.5)$$, the total would still be 1 bit, but BALD would be $$1 - 1/3 = 0.667$$ bits, because a label would rule some models out.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You send the 500 highest-entropy pool examples to annotators and find that many are near-copies of the same confusing image. What should you change?</summary>
+
+Select the batch jointly instead of taking the top 500 scores one by one: combine uncertainty with diversity, for example with BADGE, a core-set (k-center greedy) selection in an embedding space, or by clustering the high-scoring examples and taking a few per cluster. One label of a near-duplicate group usually resolves the rest (see [Top-b queries are redundant](#top-b-queries-are-redundant)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After active learning has spent the budget, a colleague estimates the final accuracy by cross-validation on the labelled set. What is wrong with that?</summary>
+
+The labelled set was chosen by the model and is not i.i.d.: it is heavy on hard boundary cases and has skewed class proportions, so accuracy measured on it does not estimate accuracy on real data. Use a fixed, randomly drawn test set that never entered the loop (see [Sampling bias: the labelled set is not i.i.d.](#sampling-bias-the-labelled-set-is-not-iid)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A new project has a large unlabelled pool and no labels at all. How should you choose the first batch to label?</summary>
+
+Not by uncertainty: a model trained on a handful of labels gives unreliable scores. Take a random seed set, or embed the pool with a pretrained or self-supervised model, cluster it, and label the example nearest each cluster centre, so that the first labels are typical and cover the data (see [The cold start](#the-cold-start)).
+
+</details>
+
 ## Learn more
 - Burr Settles, "Active Learning Literature Survey": the classic survey of settings and query strategies (uncertainty, query by committee, expected model change, density weighting).
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post "Learning with not Enough Data Part 2: Active Learning" covers deep active learning methods including BALD, core-set and BADGE.

@@ -143,6 +143,43 @@ Trong mỗi lượt forward và backward, một khối 4-bit được giải lư
 <span class="nb-credit">Nguồn: Dettmers và cộng sự (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Hình 1. CC BY 4.0.</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">LoRA với $$r = 16$$ thêm bao nhiêu tham số huấn luyện được vào một ma trận trọng số $$1024 \times 4096$$, và con số đó bằng bao nhiêu phần của cả ma trận?</summary>
+
+$$r(d + k) = 16 \times (1024 + 4096) = 81{,}920$$ tham số, so với $$1024 \times 4096 = 4{,}194{,}304$$ của cả ma trận: khoảng 2%.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">LoRA khởi tạo $$B = 0$$ và $$A$$ ngẫu nhiên. Sao không cho cả hai bằng 0, hoặc cả hai ngẫu nhiên?</summary>
+
+Nếu cả hai bằng 0 thì gradient của $$A$$ và $$B$$ đều bằng 0, nên việc huấn luyện không bao giờ bắt đầu. Nếu cả hai ngẫu nhiên thì $$\Delta W \ne 0$$ ngay ở bước 0, và fine-tuning bắt đầu từ một mô hình đã bị nhiễu ngẫu nhiên. Với $$B = 0$$, mô hình bắt đầu đúng tại $$W_0$$, còn gradient của $$B$$, $$s\,g\,(Ax)^\top$$, vẫn khác 0 (xem [Vì sao B bắt đầu bằng 0](#why-b-starts-at-zero)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có người tránh dùng LoRA vì cho rằng "nhánh phụ sẽ làm suy luận chậm đi". Họ có đúng không?</summary>
+
+Không, nếu bạn gộp adapter. Sau khi huấn luyện, lưu $$W = W_0 + \frac{\alpha}{r} BA$$ thành một ma trận bình thường; vì $$Wx = W_0 x + \frac{\alpha}{r} BAx$$ một cách chính xác, mô hình đã gộp cho cùng đầu ra mà không tốn thêm gì. Giữ adapter tách riêng thì chỉ tốn thêm nhánh phụ nhỏ, và điều đó đáng giá khi bạn cần đổi adapter theo từng request.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn phải phục vụ 50 khách hàng, mỗi người có một bản fine-tune riêng của cùng một mô hình 7B. LoRA thay đổi cách triển khai như thế nào?</summary>
+
+Thay vì 50 checkpoint đầy đủ, mỗi cái khoảng 13 GB, bạn giữ một mô hình gốc trong bộ nhớ GPU cùng 50 file adapter chỉ vài chục megabyte, và áp adapter phù hợp cho từng request. Các hệ thống phục vụ còn có thể gom vào cùng một batch những request dùng adapter khác nhau (xem [Gộp và hoán đổi adapter](#merging-and-swapping-adapters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bản cập nhật lý tưởng cho một lớp có các giá trị kỳ dị $$(10, 5, 1, 0.5)$$. Xấp xỉ hạng 2 tốt nhất bỏ sót bao nhiêu phần bình phương chuẩn Frobenius của nó?</summary>
+
+Phần bị bỏ sót là $$1^2 + 0.5^2 = 1.25$$ trên tổng $$100 + 25 + 1 + 0.25 = 126.25$$, khoảng 1%, nên LoRA hạng 2 mất rất ít ở đây. Khi các giá trị kỳ dị giảm chậm, như với một tác vụ khác xa dữ liệu pretraining (chẳng hạn một ngôn ngữ mới), một hạng nhỏ sẽ bỏ sót nhiều hơn hẳn (xem [Vì sao một bản cập nhật hạng thấp là đủ](#why-a-low-rank-update-is-enough)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): phương pháp, mức tiết kiệm tham số và bộ nhớ trên GPT-3, và phân tích về hạng của bản cập nhật.
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): bước 1 của pipeline, supervised fine-tuning trên các câu trả lời mẫu do con người viết.

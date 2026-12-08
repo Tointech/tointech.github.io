@@ -174,6 +174,11 @@ $$
 
 bytes, and receives the same. For $$p = 2$$ that is $$N$$; for $$p = 8$$, $$1.75N$$; for $$p = 1024$$, $$1.998N$$. It never exceeds $$2N$$. All links are busy at every step, so if each link carries $$\beta$$ bytes per second, the bandwidth term of the time is $$2\frac{p-1}{p} N / \beta$$, essentially independent of the number of GPUs.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="ring-allreduce" data-config='{"gpus":4,"gb":14,"link":"nvlink3"}'></div>
+<figcaption>Try it: a ring all-reduce of the bf16 gradients of a 7B model (N = 14 GB) on 4 GPUs. Press Step to watch the reduce-scatter add one more GPU's values at every hop until each GPU owns one complete chunk (green), then the all-gather copy the finished chunks around. Each GPU sends 2(p − 1)/p · N in total, 21 GB here; raise the ring to 8 GPUs and it only grows to 24.5 GB, while the naive way through GPU 0 grows in proportion to p. Times are bandwidth-only estimates at the link's peak (NVLink on an A100, about 300 GB/s per direction), with the latency term left out.</figcaption>
+</figure>
+
 ### Why you cannot do better
 Is $$2\frac{p-1}{p}N$$ just a good algorithm, or optimal? Look at the reduce-scatter half. GPU $$j$$ holds its own values for all $$p$$ chunks. The final sum of each of the $$p - 1$$ chunks it does not own depends on GPU $$j$$'s values, element by element, so for each such element at least one number must leave GPU $$j$$ (possibly already added to others, but different elements cannot share a number). That is at least $$(p - 1) N / p$$ bytes sent by every GPU. In the all-gather half, every GPU must *receive* the $$p - 1$$ chunks it did not finish itself: another $$(p-1)N/p$$ bytes. The ring meets both bounds, so it is bandwidth-optimal.
 
@@ -239,6 +244,43 @@ $$
 3. all-gather inside each node: another 41 ms.
 
 About 0.2 s in total, roughly 5× faster than the flat ring, because only one eighth of the data crosses the slow links. (These are bandwidth-only estimates; real throughput is lower than the link peaks.)
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sixteen GPUs must all-reduce a 2 GB gradient over 300 GB/s links. How many bytes does the busiest GPU send with the "everyone sends to GPU 0" plan, and with the ring?</summary>
+
+With the root plan GPU 0 receives $$15 \times 2 = 30$$ GB and sends 30 GB back, about 100 ms each way at 300 GB/s. With the ring every GPU sends $$2 \cdot \tfrac{15}{16} \cdot 2 = 3.75$$ GB, about 12.5 ms, and all links work at once.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does the bandwidth time of a ring all-reduce hardly change between 8 and 1024 GPUs?</summary>
+
+Each GPU sends $$2\tfrac{p-1}{p}N$$ bytes, which stays just under $$2N$$ whatever $$p$$ is, and every link carries one chunk at every step, so no link becomes a hot spot. That amount is also the lower bound: each GPU must send out its contribution to the chunks it does not own and receive the chunks it did not finish ([Why you cannot do better](#why-you-cannot-do-better)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Since the ring's bandwidth term is flat in $$p$$, is scaling a DDP job from 8 to 512 GPUs free as far as communication goes?</summary>
+
+No. The latency term $$2(p-1)\alpha$$ grows linearly: at an assumed $$\alpha = 5\ \mu\text{s}$$ a flat ring over 512 GPUs pays about 5 ms per all-reduce, so 560 buckets of 25 MB would spend seconds per step in latency alone. The ring would also cross slow network links. That is why libraries switch to tree and hierarchical algorithms at scale ([A cost model](#a-cost-model-latency-plus-bandwidth)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On one server of 8 A100s (300 GB/s NVLink), how much does each GPU send per step for a 7B model under FSDP / ZeRO-3, compared with DDP?</summary>
+
+FSDP gathers the weights twice and reduce-scatters the gradients once, about $$3 \cdot \tfrac{7}{8} \cdot 14 \approx 37$$ GB per GPU, against $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB for DDP: about 0.12 s against 82 ms of bandwidth time. The gathers are also on the critical path, so they must be prefetched.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 13B model ($$d = 5120$$, 40 layers) is served with tensor parallelism at batch size 1. How big is each all-reduce during decoding, and what do they cost per token at an assumed 20 µs each?</summary>
+
+Each carries $$b \cdot d = 5120$$ bf16 numbers, about 10 KB, so its time is pure latency. With two all-reduces per layer that is 80 per token, about $$80 \times 20\ \mu\text{s} = 1.6$$ ms per token, whatever the link's bandwidth.
+
+</details>
 
 ## Learn more
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapter on collectives and their costs, and how they appear in each parallelism strategy.

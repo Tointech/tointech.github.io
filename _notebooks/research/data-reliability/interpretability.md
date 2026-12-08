@@ -223,6 +223,43 @@ In practice, the methods earn their keep as debugging tools more than as explana
 
 And state results in the language of the method: "these regions received high attention" or "this concept direction increases the score", not "the model decides by looking at X".
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For the linear score $$f(x) = 2x_1 - 3x_2 + 1$$, compute the integrated gradients at $$x = (1, 2)$$ with the baseline $$x' = (0, 0)$$, and check completeness.</summary>
+
+For a linear model $$\mathrm{IG}_i = w_i (x_i - x'_i)$$, so $$\mathrm{IG} = (2 \cdot 1, -3 \cdot 2) = (2, -6)$$. They sum to $$-4$$, and indeed $$f(x) - f(x') = (2 - 6 + 1) - 1 = -4$$ ([Completeness](#completeness)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your integrated-gradients attributions for one image sum to 3.1, but $$f(x) - f(x')$$ is 4.0. What is the most likely cause, and how do you fix it?</summary>
+
+The Riemann sum that approximates the path integral has too few points, so it misses part of the change along the path. Increase the number of steps $$m$$ (typically 20 to 300) until the sum of attributions is close to $$f(x) - f(x')$$ ([Baselines and steps](#baselines-and-steps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You re-initialize the top layers of a trained network and recompute a saliency method's maps, and they look almost the same as before. What do you conclude?</summary>
+
+The method fails the model-randomization sanity check: its maps do not depend on what the network learned, so they reflect the image (edges, contrast) or the architecture. Do not use it to explain this model; plain gradients and Grad-CAM passed this test ([Sanity checks for saliency](#sanity-checks-for-saliency)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A linear probe predicts which camera took each photo from your classifier's embeddings with 95% accuracy. Does this show that the classifier uses the camera to make its predictions?</summary>
+
+No: decodable is not the same as used. It is a warning sign worth following up. To show use, intervene: project the camera direction out of the activations and check whether the classifier's predictions change ([Probing representations](#probing-representations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is a deep transformer's attention map not a reliable explanation of its prediction?</summary>
+
+After the first layer each position holds a mixture of many tokens, so a weight on position $$j$$ is a weight on a blend. The output also depends on the value vectors, not only on the weights; dozens of heads and the MLPs share the computation; and very different attention patterns can give the same prediction. If you need attributions, use a gradient-based method and test it.
+
+</details>
+
 ## Learn more
 
 - Sundararajan, Taly and Yan, [Axiomatic Attribution for Deep Networks](https://arxiv.org/abs/1703.01365): integrated gradients and the completeness axiom.

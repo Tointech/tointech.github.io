@@ -183,6 +183,43 @@ a dot product of two length-$$d$$ vectors that are both stored. So the backward 
 - **Later versions** keep the algorithm and improve the mapping to hardware: FlashAttention-2 reorganizes the loops for better parallelism across thread blocks and warps, and FlashAttention-3 exploits the asynchronous units and fp8 Tensor Cores of H100-class GPUs.
 - **Decoding is different.** At inference, one new query attends to a long [[KV Cache]]. There is no $$n \times n$$ matrix to avoid; the cost is reading the cache, and kernels for this case split the keys over many thread blocks and combine the partial results with the same rescaling rule as online softmax.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Naive three-kernel attention runs one head with $$n = 16{,}384$$ and $$d = 128$$ in bf16 on an A100. Roughly how many bytes does it move, how long do memory and math take, and what is its intensity?</summary>
+
+$$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, about 1.1 ms at 2.0 TB/s, against $$4n^2 d \approx 1.4 \times 10^{11}$$ FLOPs, about 0.44 ms at 312 TFLOP/s. The intensity is about 64 FLOPs per byte, the same as at $$n = 4096$$: both FLOPs and bytes grow as $$n^2$$, so it tends to $$d/2$$ and a longer sequence never lifts naive attention past the ridge.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The backward pass needs the full $$n \times n$$ matrix $$P$$ that the forward pass never stored. What does FlashAttention keep instead, and why is it enough?</summary>
+
+One number per row, the log-sum-exp $$L_i = m_i + \log \ell_i$$. With it each weight is recomputed tile by tile as $$P_{ij} = e^{s_{ij} - L_i}$$ from $$Q$$ and $$K$$, which are in HBM anyway, and the row term of the softmax gradient is $$D_i = dO_i \cdot o_i$$, a dot product of stored vectors ([The backward pass](#the-backward-pass-recompute-instead-of-store)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague says FlashAttention is faster because it approximates attention with fewer FLOPs. What is wrong with that?</summary>
+
+Both halves. The output is exact up to the order of floating-point additions, because the online-softmax rescaling is an identity, not an approximation. And it does more FLOPs, not fewer: in training, recomputing the scores raises attention FLOPs from 6 to 7 matmuls. It is faster because it moves far fewer bytes through HBM in a step that was memory-bound.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With head size $$d = 256$$, do the tiles $$B_r = 128$$, $$B_c = 64$$ still fit in an A100 SM's 192 KB of SRAM? If not, what would you change?</summary>
+
+No: the $$Q$$ block is $$128 \cdot 256 \cdot 2 = 64$$ KB, the $$K$$ and $$V$$ blocks $$2 \cdot 64 \cdot 256 \cdot 2 = 64$$ KB, the fp32 score tile 32 KB and the fp32 output accumulator $$128 \cdot 256 \cdot 4 = 128$$ KB, 288 KB in all. Halving $$B_r$$ to 64 gives $$32 + 64 + 16 + 64 = 176$$ KB, which fits, at the cost of more re-reads of $$K$$ and $$V$$ ([Tiling the computation](#tiling-the-computation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Does FlashAttention speed up batch-1 decoding over a 32k-token KV cache in the same way it speeds up training?</summary>
+
+Not in the same way. In decoding one new query attends to the cache, so there is no $$n \times n$$ score matrix to keep out of HBM; the cost is reading the cached keys and values once. Decoding kernels instead split the keys over many thread blocks to use all SMs and merge the partial results with the online-softmax rescaling ([In practice](#in-practice)).
+
+</details>
+
 ## Learn more
 - [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): the IO-aware analysis, the tiled algorithm with online softmax (Algorithm 1), the recomputation in the backward pass, and the IO complexity theorem.
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): why memory bandwidth, not FLOPs, limits most operations, and why kernel fusion helps.

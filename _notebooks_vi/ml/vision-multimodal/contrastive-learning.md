@@ -140,6 +140,43 @@ Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi các
 - [[Multiple Instance Learning]] cần một embedding cho mỗi instance; khi các instance là các mảnh (patch) của những ảnh rất lớn, các encoder self-supervised được huấn luyện trên hàng triệu patch chưa gán nhãn cùng lĩnh vực (bằng contrastive learning hoặc teacher–student) thường cho kết quả tốt hơn đặc trưng ImageNet.
 - Các retriever trong [[Retrieval-Augmented Generation]] được huấn luyện theo cùng cách: một câu hỏi và đoạn văn liên quan là cặp dương, các đoạn văn khác trong batch là mẫu âm.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một anchor có cosine 0.8 với mẫu dương của nó, và 0.4, 0.0 với hai mẫu âm. Với $$\tau = 0.5$$, loss InfoNCE của nó bằng bao nhiêu, và mẫu âm nào bị đẩy mạnh hơn?</summary>
+
+Các logit là $$(1.6, 0.8, 0.0)$$, tổng các lũy thừa là $$4.953 + 2.226 + 1.000 = 8.179$$. Vậy $$p^+ = 0.606$$ và $$\mathcal{L} = -\log 0.606 = 0.50$$. Hai mẫu âm nhận xác suất 0.272 và 0.122, nên mẫu âm có cosine 0.4 bị đẩy mạnh gấp hơn hai lần (gradient $$0.544$$ so với $$0.245$$).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một phương pháp contrastive không thể chỉ kéo hai view của mỗi ảnh lại gần nhau mà bỏ qua các mẫu âm?</summary>
+
+Vì khi đó encoder có thể ánh xạ mọi ảnh về cùng một điểm: mọi cặp dương đều khớp hoàn hảo, còn biểu diễn thì không mang thông tin gì. Chính các mẫu âm ở mẫu số của InfoNCE giữ các ảnh khác nhau ở xa nhau và giữ cho không gian embedding được trải rộng. Các phương pháp không dùng mẫu âm, như BYOL và DINO, phải có cơ chế khác (một mạng teacher) để tránh sự sụp đổ này.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lần chạy A, với 255 mẫu âm cho mỗi anchor, kết thúc ở loss 2.0; lần chạy B, với 16,382 mẫu âm, kết thúc ở 3.0. Encoder của A có tốt hơn không?</summary>
+
+Nhìn loss thì không biết được. Mức ngẫu nhiên $$\log(K+1)$$ là 5.55 nats với A và 9.70 nats với B, nên B đang giải một bài khó hơn. Hãy so sánh hai encoder bằng linear probe trên một tác vụ có nhãn (xem [Kích thước batch: vì sao nhiều mẫu âm lại có ích](#batch-size-why-more-negatives-help)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi huấn luyện SimCLR, bạn nên đưa vector nào vào bộ phân loại phía sau: đầu ra projection $$z$$ hay đầu ra encoder $$h$$?</summary>
+
+$$h = f(x)$$. Loss khiến $$z$$ bất biến với augmentation, nên nó đã bỏ đi những thông tin (như màu sắc hay hướng) mà tác vụ phía sau có thể cần; projection head $$g$$ bị bỏ đi sau khi huấn luyện.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn huấn luyện SimCLR chỉ với phép cắt ngẫu nhiên làm augmentation. Encoder dễ tìm ra lối tắt nào?</summary>
+
+Hai mảnh cắt từ cùng một bức ảnh có chung phân phối màu, nên encoder có thể tìm view cùng cặp bằng cách so histogram màu thay vì học hình dạng và vật thể. Đó là lý do SimCLR luôn đi kèm phép cắt với làm méo màu (xem [Lối tắt và mẫu âm giả](#shortcuts-and-false-negatives)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Hình 2 và Mục 2.1 trình bày khung phương pháp và NT-Xent; các thí nghiệm ablation về augmentation và projection head là phần hay nhất.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Contrastive Representation Learning" tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).

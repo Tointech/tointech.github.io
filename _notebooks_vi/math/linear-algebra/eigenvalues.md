@@ -135,7 +135,7 @@ $$
 \bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
 $$
 
-Với $$A$$ thực và đối xứng, vế trái bằng chính liên hợp phức của nó (lấy liên hợp ta được $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, một con số, và nó bằng chuyển vị của chính nó $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), nên nó là số thực. Và $$\lVert \mathbf{v} \rVert^2 > 0$$ cũng là số thực. Do đó $$\lambda$$ là số thực. Phép quay, vốn không đối xứng, là ví dụ kinh điển không thỏa mãn điều này (xem mục vector riêng bị thiếu ở trên).
+Với $$A$$ thực và đối xứng, vế trái bằng chính liên hợp phức của nó (lấy liên hợp ta được $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, một con số, và nó bằng chuyển vị của chính nó $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), nên nó là số thực. Và $$\lVert \mathbf{v} \rVert^2 > 0$$ cũng là số thực. Do đó $$\lambda$$ là số thực. Phép quay, vốn không đối xứng, là ví dụ kinh điển không thỏa mãn điều này (xem [phần tìm trị riêng](#finding-them-the-characteristic-equation) ở trên).
 
 Với ma trận không đối xứng, các vector riêng không nhất thiết trực giao (và có thể không tồn tại, như ở trên). [[Singular Value Decomposition]] mở rộng ý tưởng này cho mọi ma trận chữ nhật và luôn cho ra các hướng trực giao.
 
@@ -162,6 +162,43 @@ Hình 2 minh họa cả hai điều này trên các ma trận hiệp phương sa
 <figcaption>Hình 2. Vector riêng của các ma trận hiệp phương sai thật. (a) Chiều dài vây và khối lượng cơ thể của 342 con chim cánh cụt Palmer, đã chuẩn hóa, có ma trận hiệp phương sai Σ ≈ [1 0.87; 0.87 1]. Giống A = [2 1; 1 2] trong Hình 1, nó có các vector riêng (1, 1)/√2 và (1, −1)/√2, ở đây với trị riêng 1 ± 0.87, tức λ₁ = 1.88 và λ₂ = 0.13 (tổng của chúng bằng vết, 2.01). Các vector riêng chính là các trục của đám mây. (b) Phương sai của dữ liệu khi chiếu lên một vector đơn vị u, đo theo 19 hướng (các chấm), bằng đúng dạng toàn phương uᵀΣu (đường cong). Vì là trung bình có trọng số của các trị riêng, nó không bao giờ ra khỏi dải [λ₂, λ₁], và chạm hai mép đúng tại các vector riêng, ±45°. Đó là lý do thành phần chính thứ nhất là vector riêng hàng đầu. (c) Power iteration trên ma trận tương quan 13 × 13 của dữ liệu rượu vang, bắt đầu từ vector toàn số 1. Mỗi phép nhân làm các thành phần khác co lại so với thành phần hàng đầu ít nhất theo hệ số λ₂/λ₁ = 2.50/4.71 = 0.53, nên góc so với vector riêng hàng đầu giảm từ 65° xuống 10⁻⁵° trong 25 bước.
 <span class="nb-credit">Dữ liệu: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tìm trị riêng và vector riêng của $$A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$$, rồi kiểm tra bằng vết và định thức.</summary>
+
+$$\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2)$$, nên $$\lambda = 5$$ và $$\lambda = 2$$. Với 5: $$-v_1 + v_2 = 0$$ cho $$(1, 1)$$; với 2: $$2v_1 + v_2 = 0$$ cho $$(1, -2)$$, và đúng là $$A(1, -2) = (2, -4)$$. Vết $$7 = 5 + 2$$ và định thức $$12 - 2 = 10 = 5 \cdot 2$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng hồi quy nhân với cùng một ma trận ở mỗi bước, và ma trận đó có trị riêng 1.1 và 0.9. Sau 50 bước, hai thành phần theo các vector riêng đại khái ra sao?</summary>
+
+Chúng bị nhân với $$1.1^{50} \approx 117$$ và $$0.9^{50} \approx 0.005$$. Thành phần thứ nhất bùng nổ, thành phần thứ hai biến mất, và hướng của trị riêng lớn nhất chiếm ưu thế: trị riêng chỉ lệch khỏi 1 một chút cũng đủ gây ra gradient bùng nổ và biến mất (xem [Tọa độ riêng: vì sao lũy thừa trở nên dễ](#eigen-coordinates-why-powers-become-easy)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sách cho vector riêng $$(1, 1)/\sqrt2$$, nhưng thư viện của bạn trả về $$(-0.707, -0.707)$$. Có gì sai không?</summary>
+
+Không. Vector riêng chỉ xác định sai khác một hệ số, và hễ $$A\mathbf{v} = \lambda\mathbf{v}$$ thì cũng có $$A(-\mathbf{v}) = \lambda(-\mathbf{v})$$. Thư viện trả về vector đơn vị với dấu tùy ý, nên code không bao giờ được phụ thuộc vào dấu đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao phép quay 90° trong mặt phẳng không có vector riêng thực nào, trong khi mọi ma trận đối xứng đều có đủ vector riêng?</summary>
+
+Vector riêng phải nằm yên trên đường thẳng của nó, mà phép quay 90° đẩy mọi hướng ra khỏi đường thẳng của mình; trị riêng của nó là các số phức $$\pm i$$. Chính tính đối xứng mới bảo đảm trị riêng thực và vector riêng trực giao, mà phép quay thì không đối xứng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ma trận hiệp phương sai có trị riêng 5, 2 và 0.5. Phương sai của dữ liệu theo một hướng đơn vị có thể nằm trong khoảng nào, và bằng bao nhiêu với hướng nằm chính giữa hai vector riêng đầu tiên?</summary>
+
+Phương sai $$\mathbf{u}^\top \Sigma \mathbf{u}$$ là trung bình có trọng số của các trị riêng, nên nằm giữa 0.5 và 5. Ở chính giữa hai vector riêng đầu tiên, các trọng số là $$y^2 = (\tfrac12, \tfrac12, 0)$$, nên phương sai bằng $$\tfrac12 \cdot 5 + \tfrac12 \cdot 2 = 3.5$$.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 14, "Eigenvectors and eigenvalues" (và chương 13, "Change of basis", ngay trước đó).

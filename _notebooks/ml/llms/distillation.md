@@ -207,6 +207,43 @@ Maximizing this is reinforcement learning ([[Policy Gradients]]) in which every 
 - **Evaluate the student honestly.** A student distilled on a stronger model's answers can look good on benchmarks the teacher was tuned for, and contamination passes through: if the teacher memorized test items, its outputs can leak them ([[Evaluating LLMs]]).
 - **Distillation versus other compression.** [[Quantization]] keeps the architecture and lowers the precision of every weight; pruning removes weights; distillation trains a different, smaller architecture. They combine: a distilled student can then be quantized. Draft models for [[Speculative Decoding|speculative decoding]] are also often distilled from the target model, because the speed-up depends on how often the draft's tokens agree with the target's.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A teacher has logits $$(2, 0)$$ for two classes. What are its soft targets at $$T = 1$$ and at $$T = 2$$?</summary>
+
+At $$T = 1$$: $$e^{2}/(e^{2} + 1) = 7.389/8.389 \approx 0.881$$, so $$(0.881, 0.119)$$. At $$T = 2$$ the logits become $$(1, 0)$$: $$e/(e + 1) \approx 0.731$$, so $$(0.731, 0.269)$$. The order is the same, but the wrong class now carries enough mass to shape the student's loss.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is the soft-target loss multiplied by $$T^2$$?</summary>
+
+The gradient of the soft loss with respect to the student's logits shrinks like $$1/T^2$$ (one $$1/T$$ from the chain rule, another because the softened probabilities differ by about $$1/T$$). Multiplying by $$T^2$$ cancels this, so the balance between the hard-label and soft terms set by $$\alpha$$ stays the same when you change $$T$$ (see [Where the T² comes from](#where-the-t-comes-from)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your teacher is only available through an API that returns text, and it uses a different tokenizer from your student. Which kind of distillation can you still do?</summary>
+
+Sequence-level distillation: have the teacher write answers to your prompts and fine-tune the student on them with ordinary cross-entropy. Logit distillation is ruled out twice, since it needs the teacher's next-token distributions and a shared vocabulary. You can also filter the teacher's answers, for example keeping only code that passes tests.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A student fine-tuned on teacher-written answers drifts off track in long answers at inference. Why, and what does on-policy distillation change?</summary>
+
+It was trained only on prefixes the teacher wrote, but at inference it conditions on its own text; after its first deviation it is somewhere it never trained, and errors compound. On-policy distillation samples from the student and has the teacher score every token of that text, so the student learns to recover from its own mistakes (see [On-policy distillation: grade the student's own text](#on-policy-distillation-grade-the-students-own-text)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Is the strongest available teacher always the best choice for a small student?</summary>
+
+No. When the capacity gap is very large the student cannot follow the teacher's function, and distilling through an intermediate-size teacher assistant, or from a slightly weaker teacher, can give a better student. A small student also tends to do better with reverse KL, which lets it commit to the modes it can represent instead of blurring all of them.
+
+</details>
+
 ## Learn more
 - [Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): soft targets, temperature, the T² factor and the high-temperature limit as logit matching.
 - [Kim and Rush, Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947): word-level versus sequence-level distillation and the beam-search approximation.

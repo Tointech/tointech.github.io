@@ -202,6 +202,43 @@ Read it term by term. The factor $$1/\sigma$$ undoes the input's scale: a layer 
 ## Where the normalization goes
 In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer, the original design normalized *after* adding the residual (post-norm); almost all models since GPT-2 normalize only the input of each sublayer (pre-norm), which keeps the residual path free of normalization and makes deep stacks stable. The difference only makes sense together with [[Residual Connections]], and the [[Transformer]] note compares the two.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Apply LayerNorm (with $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$) and then RMSNorm (with $$\gamma = 1$$) to $$x = (1, 1, 3, 3)$$.</summary>
+
+LayerNorm: mean 2, deviations $$(-1, -1, 1, 1)$$, variance 1, so the output is $$(-1, -1, 1, 1)$$. RMSNorm: mean square $$(1 + 1 + 9 + 9)/4 = 5$$, RMS $$\sqrt{5} \approx 2.236$$, so the output is $$(0.447, 0.447, 1.342, 1.342)$$. RMSNorm keeps the positive mean and fixes only the scale.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can you not simply initialize all the weights of a layer to zero?</summary>
+
+Every unit in the layer would then compute the same function and receive the same gradient, so the units would stay identical forever and the layer would act like a single unit. Random initialization breaks this symmetry; the variance of the random weights is what keeps the network trainable.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A CNN with BatchNorm gives different predictions for the same test image depending on which other images share its batch. What is the likely bug?</summary>
+
+The model is still in training mode, so BatchNorm normalizes with the statistics of the current batch. Switch it to evaluation mode (`model.eval()` in PyTorch), which uses the running averages of $$\mu$$ and $$\sigma^2$$ collected during training (see [Training versus evaluation](#training-versus-evaluation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A $$3 \times 3$$ convolution with 64 input channels is followed by a ReLU. What weight standard deviation does He initialization give?</summary>
+
+The fan-in is $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$, so $$\sigma_w^2 = 2/576 = 1/288$$ and $$\sigma_w \approx 0.059$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train a segmentation network on large images and only 2 fit in GPU memory per step. Which normalization would you choose, and why not BatchNorm?</summary>
+
+GroupNorm (or LayerNorm), which computes its statistics within each example. With two examples per batch, BatchNorm's mean and variance are very noisy estimates, and accuracy drops (see [Which axes: a summary](#which-axes-a-summary)).
+
+</details>
+
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2: Setting up the Data and the Loss", sections on weight initialization and batch normalization.
 - [Dive into Deep Learning](https://d2l.ai/): sections on numerical stability and initialization, and on batch normalization.

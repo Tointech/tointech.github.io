@@ -7,7 +7,7 @@ tags: [deep-learning, nlp]
 ---
 > **Vì sao quan trọng?** Nghĩa của một từ phụ thuộc vào các từ khác, có khi ở rất xa: trong câu "the animal didn't cross the street because it was too tired" (con vật không băng qua đường vì nó quá mệt), *it* chỉ *animal*. Attention cho phép mỗi token nhìn thẳng vào mọi token khác và lấy thông tin từ những token liên quan, với trọng số học được từ dữ liệu. Nó đã thay thế cách nhớ từng bước của [[RNN]] và là phép toán cốt lõi của [[Transformer]].
 
-**Cần biết trước:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Đọc tiếp:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]]
+**Cần biết trước:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Đọc tiếp:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## Tra từ điển "mềm" {#a-soft-dictionary-lookup}
@@ -238,6 +238,43 @@ Mỗi head query vẫn tự tính điểm và trọng số của riêng nó bằ
 $$Q K^\top$$ là ma trận $$n \times n$$, mỗi phần tử là một tích vô hướng, nên attention tốn thời gian $$O(n^2 d)$$ và phải lưu $$O(n^2)$$ điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, ở mỗi lớp, hai phép nhân $$Q K^\top$$ và $$\alpha V$$ tốn khoảng $$4 n^2 d$$ FLOP, so với $$8 n d^2$$ cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi $$n$$ vượt quá khoảng $$2d$$ (8,192 token với $$d = 4096$$). Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.
 
 [[FlashAttention]] tính ra đúng kết quả đó mà không bao giờ phải lưu ma trận điểm $$n \times n$$, nhờ vậy giải quyết được vấn đề bộ nhớ (dù vẫn còn $$n^2$$ FLOP). Khi sinh văn bản, [[KV Cache]] ở mục trước giúp mỗi token mới chỉ tốn $$O(n d)$$ thay vì phải tính lại mọi thứ.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$d_k = 4$$, query $$q = (1, 1, 0, 0)$$ nhìn vào hai token có key $$k_1 = (1, 1, 0, 0)$$, $$k_2 = (0, 0, 1, 1)$$ và value $$v_1 = (1, 0)$$, $$v_2 = (0, 1)$$. Hãy tính đầu ra.</summary>
+
+Điểm đã chia tỉ lệ: $$q^\top k_1 / \sqrt 4 = 2/2 = 1$$ và $$q^\top k_2 / 2 = 0$$. Softmax: $$e/(e + 1) \approx 0.731$$ và $$1/(e + 1) \approx 0.269$$. Đầu ra: $$0.731\, v_1 + 0.269\, v_2 = (0.731, 0.269)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nếu các thành phần của query và key độc lập, có kỳ vọng 0 và phương sai 1, và $$d_k = 256$$, thì độ lệch chuẩn của điểm thô $$q^\top k$$ là bao nhiêu, và vì sao đó là vấn đề?</summary>
+
+Phương sai là $$d_k = 256$$, nên độ lệch chuẩn là 16. Các điểm cách nhau xa như vậy làm softmax gần như one-hot, và một softmax one-hot gần như không truyền gradient nào về query và key. Chia cho $$\sqrt{d_k} = 16$$ đưa phương sai của điểm về lại 1 (xem [Vì sao chia cho √d_k](#why-divide-by-d_k)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Để attention thành causal, có người tính softmax như bình thường rồi gán trọng số của các token tương lai bằng 0. Sai ở đâu?</summary>
+
+Các trọng số còn lại trong mỗi hàng không còn cộng lại bằng 1, nên đầu ra là một trung bình bị co nhỏ. Hãy che điểm thay vì che trọng số: đặt $$s_{ij} = -\infty$$ với $$j > i$$ trước softmax, khi đó các token này có trọng số đúng bằng 0 và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có 32 lớp, 32 head query kích thước 128 và 8 head key/value, lưu cache ở dạng bf16. KV cache cho một chuỗi 8,192 token lớn bao nhiêu, và nếu dùng multi-head attention thông thường thì lớn bao nhiêu?</summary>
+
+Mỗi token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ byte (128 KB). Với 8,192 token, ta có $$2^{17} \cdot 2^{13} = 2^{30}$$ byte, tức 1 GB. Nếu có 32 head KV thì lớn gấp 4 lần, tức 4 GB.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đưa vào một lớp self-attention không có thông tin vị trí câu "dog bites man", rồi câu "man bites dog". Hai đầu ra liên hệ với nhau thế nào?</summary>
+
+Chúng gồm đúng ba vector đầu ra như nhau, chỉ khác thứ tự: đầu ra của "dog" giống hệt nhau trong cả hai câu. Attention coi đầu vào như một tập hợp, nên nó không thấy được trật tự từ cho đến khi [[Positional Encoding]] thêm thông tin vị trí vào.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): phần self-attention và multi-head, giải thích từng bước bằng hình vẽ.

@@ -265,6 +265,43 @@ Chỉ riêng FSDP đã đưa hầu hết các lần chạy đi được rất xa
 
 Vì vậy công thức phổ biến cho các mô hình dày (dense) lớn là 2D: tensor parallelism bậc 8 bên trong mỗi server, nơi các phép all-reduce ở từng lớp của nó chạy qua NVLink, và FSDP (hoặc ZeRO-1, kèm pipeline parallelism) giữa các server. Ví dụ, một mô hình 70B trên 64 GPU chỉ dùng FSDP có $$16 \cdot 70 / 64 = 17.5$$ GB trạng thái mỗi GPU, vừa bộ nhớ, nhưng cần khoảng hai chuỗi mỗi GPU, tức 128 chuỗi mỗi bước, để che các phép gom giữa các node; với $$t = 8$$, cùng điều kiện đó chỉ cần 16 chuỗi mỗi bước.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính lại điều kiện prefetch cho H100 (989 TFLOP/s, $$u = 0.5$$): mỗi GPU cần bao nhiêu token để che được các phép gom qua NVLink 450 GB/s, và qua một card mạng 400 Gb/s cho mỗi GPU?</summary>
+
+$$b \ge u\pi/\beta$$: $$4.9 \times 10^{14} / 4.5 \times 10^{11} \approx 1{,}100$$ token bên trong một server, và $$4.9 \times 10^{14} / 5 \times 10^{10} \approx 9{,}900$$ token giữa các server (400 Gb/s là 50 GB/s). Khả năng tính toán tăng nhanh hơn đường truyền, nên GPU nhanh hơn lại cần nhiều token hơn trên mỗi GPU, chứ không phải ít hơn ([Khi nào prefetch che được các phép gom?](#when-does-prefetching-hide-the-gathers)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">ZeRO stage 1 và 2 giảm bộ nhớ đi nhiều lần. Vì sao chúng không gửi nhiều byte hơn DDP?</summary>
+
+Một phép all-reduce đúng bằng một reduce-scatter nối tiếp một all-gather. Phép all-reduce gradient của DDP được thay bằng reduce-scatter gradient (mỗi GPU nhận tổng gradient của phần nó cập nhật) và all-gather trọng số đã cập nhật: vẫn hai nửa đó, tổng cộng khoảng $$2\Psi$$. Chỉ stage 3, vốn còn phải gom trọng số trước mỗi lớp ở cả hai lượt, mới tốn hơn, khoảng $$3\Psi$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cho đơn giản, có người bọc cả mô hình 7B thành một unit FSDP duy nhất. Chuyện gì sẽ hỏng?</summary>
+
+Unit là thứ được gom, nên mọi GPU sẽ gom cả 14 GB trọng số bf16 một lúc, mất luôn khoản tiết kiệm bộ nhớ của stage 3, và khi chỉ có một unit thì không có unit kế tiếp nào để việc gom chạy chồng lên phần tính toán. Mỗi unit là một khối Transformer giữ phần tốn thêm ở khoảng 1–1.5 GB và để prefetch che được các phép gom ([Kích thước unit và đỉnh bộ nhớ](#unit-size-and-peak-memory)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 7B huấn luyện trên 8 server, mỗi server 8 GPU. Hãy so chia nhỏ toàn phần trên cả 64 GPU với chia nhỏ lai theo nhóm 8: trạng thái trên mỗi GPU, và số byte mỗi GPU phải gửi qua mạng chậm.</summary>
+
+Chia nhỏ toàn phần: $$112 / 64 = 1.75$$ GB trạng thái, nhưng khoảng $$3\Psi \approx 42$$ GB mỗi GPU mỗi bước qua các collective trải trên nhiều server. Chia nhỏ lai: $$16N/8 = 14$$ GB trạng thái, các phép gom chạy trên NVLink, và chỉ khoảng $$2\Psi/8 = 3.5$$ GB mỗi GPU đi qua mạng. Với GPU 80 GB, phần bộ nhớ thêm vào là rẻ, còn lưu lượng mạng tiết kiệm được thì lớn ([Các chiến lược chia nhỏ](#sharding-strategies)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi dùng FSDP, một đồng nghiệp cắt gradient (gradient clipping) bằng cách tính chuẩn của phần gradient cục bộ trên mỗi GPU. Vì sao như vậy là sai?</summary>
+
+Ngưỡng cắt áp dụng cho chuẩn của toàn bộ gradient. Mỗi rank chỉ thấy chuẩn của phần mình và nhân phần đó với một hệ số khác nhau, nên bước cập nhật không còn là gradient đầy đủ đã được cắt. Chuẩn toàn cục cần tổng bình phương trên mọi phần, tức một all-reduce của một con số trên mỗi GPU ([Những chỗ dễ hỏng](#things-that-break)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): phân tích bộ nhớ, ba stage ($$P_{os}$$, $$P_{os+g}$$, $$P_{os+g+p}$$) và phân tích giao tiếp của chúng.
 - [PyTorch FSDP paper (Zhao et al.)](https://arxiv.org/abs/2304.11277): unit, thiết kế flat-parameter, prefetch, chia nhỏ lai và các số đo về khả năng mở rộng.

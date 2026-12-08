@@ -143,6 +143,43 @@ Figure 2c checks this by simulation, next to the two penalty paths from the prev
 <span class="nb-credit">Data (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook (c: simulation).</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Project $$\mathbf{b} = (2, 1)$$ onto $$\mathbf{a} = (4, 3)$$, and check that what is left over is perpendicular to $$\mathbf{a}$$.</summary>
+
+$$\mathbf{a} \cdot \mathbf{b} = 8 + 3 = 11$$ and $$\lVert \mathbf{a} \rVert^2 = 25$$, so $$\mathbf{p} = \tfrac{11}{25}(4, 3) = (1.76, 1.32)$$, with shadow length $$11/5 = 2.2$$. The rest is $$\mathbf{b} - \mathbf{p} = (0.24, -0.32)$$, and $$\mathbf{a} \cdot (0.24, -0.32) = 0.96 - 0.96 = 0$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two vectors have lengths $$\lVert \mathbf{a} \rVert = 2$$ and $$\lVert \mathbf{b} \rVert = 3$$. Can $$\mathbf{a} \cdot \mathbf{b} = 7$$?</summary>
+
+No. By Cauchy–Schwarz, $$\lvert \mathbf{a} \cdot \mathbf{b} \rvert \le \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert = 6$$, reached only when the vectors are parallel. Any value in $$[-6, 6]$$ is possible, depending on the angle.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A search engine ranks documents by their raw dot product with the query $$\mathbf{q} = (1, 0)$$. Document A is $$(1, 0)$$ and document B is $$(3, 3)$$. Which ranks first, and is that what you want?</summary>
+
+B, with $$\mathbf{q} \cdot B = 3$$ against $$\mathbf{q} \cdot A = 1$$, although A points exactly along the query (cosine 1 against 0.71 for B). The dot product grows with length, so long vectors score high against everything. If only direction should count, normalize first and use [[Cosine Similarity]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does an L1 penalty set some weights exactly to zero while an L2 penalty only shrinks them?</summary>
+
+The L2 penalty's pull on a weight, $$2\lambda w_i$$, fades as the weight gets small, so it never quite reaches 0. The L1 penalty pulls with constant strength $$\lambda$$ however small the weight is, so any weight whose loss gradient is weaker than $$\lambda$$ is pushed all the way to 0. Geometrically, loss contours tend to touch the L1 diamond at a corner (see [Why L1 gives sparse weights](#why-l1-gives-sparse-weights)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Attention heads use $$d = 64$$, with query and key entries of mean 0 and variance 1. How large are the raw scores $$\mathbf{q} \cdot \mathbf{k}$$, and what goes wrong without dividing by $$\sqrt{d}$$?</summary>
+
+The score has variance $$d = 64$$, so a typical size of $$\sqrt{64} = 8$$. Scores spread over tens of units make the softmax nearly one-hot, so attention locks onto one key and its gradients become tiny. Dividing by $$\sqrt{d} = 8$$ brings the variance back to 1.
+
+</details>
+
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 9, "Dot products and duality".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 3 (Analytic Geometry) — norms, inner products, lengths, angles and orthogonal projections.

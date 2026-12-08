@@ -9,7 +9,7 @@ aliases: [Git, Branches, Commits]
 ---
 > **Vì sao quan trọng?** Một kết quả không tái lập được thì chưa phải là kết quả. Git ghi lại chính xác code nào đã tạo ra mỗi lần chạy, cho bạn thử một ý tưởng trên một branch mà không làm hỏng phiên bản đang chạy tốt, và lấy lại code của thứ Ba tuần trước khi thay đổi hôm nay làm accuracy tụt xuống. Phần lớn mọi người chỉ dùng năm lệnh Git và ngại những lệnh còn lại. Những lệnh còn lại sẽ hết đáng sợ khi bạn thấy mô hình đơn giản bên dưới: các ảnh chụp (snapshot), các con trỏ tới snapshot, và một vùng đệm (staging area) ở giữa.
 
-**Cần biết trước:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]]
+**Cần biết trước:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Mô hình: snapshot, không phải diff {#the-model-snapshots-not-diffs}
@@ -369,7 +369,7 @@ Một lần chạy "dirty" không thể tái lập chỉ từ hash, vì hash kh�
 **Gắn tag cho các commit đứng sau những kết quả đã báo cáo.** Khi một bảng số liệu được đưa vào bài báo, hãy gắn tag cho commit đó:
 
 ```bash
-git tag -a paper-v1-table2 -m "Numbers in Table 2 of the MICCAI submission"
+git tag -a paper-v1-table2 -m "Numbers in Table 2 of the conference submission"
 git push origin paper-v1-table2      # git push thông thường không đẩy tag lên
 git tag                              # liệt kê các tag
 ```
@@ -418,6 +418,43 @@ Các lệnh dưới đây bao quát gần như mọi việc dùng Git hằng ng�
 | `git rev-parse --short HEAD` | hash của commit hiện tại, để ghi vào log lần chạy |
 | `git tag -a name -m "msg"` | đánh dấu một commit, ví dụ code đứng sau một bảng trong bài báo |
 | `git bisect start` | tìm kiếm nhị phân commit đã làm hỏng một thứ gì đó |
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn sửa `train.py`, chạy `git add train.py`, và giờ `git diff` không in ra gì. Thay đổi của bạn đang ở đâu, và lệnh nào cho thấy nó?</summary>
+
+Nó đang ở staging area. `git diff` không kèm gì so sánh working tree với staging area, mà hai nơi này giờ đã giống nhau; `git diff --staged` so sánh staging area với commit cuối và cho thấy thay đổi đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đã chạy `git reset --hard HEAD~3` rồi mới nhận ra vẫn cần ba commit đó. Làm sao lấy lại chúng?</summary>
+
+Chạy `git reflog`, tìm dòng mà HEAD đứng ở commit mới nhất trong ba commit đó, rồi tạo một branch tại đó bằng `git switch -c rescue <hash>` (hoặc `git reset --hard <hash>` để dời branch hiện tại về đó). Phần việc đã commit còn nằm trong reflog nhiều tuần (xem [Reflog](#the-reflog-the-safety-net)); chỉ những chỉnh sửa chưa commit bị `--hard` ghi đè mới mất hẳn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have". Bạn nên làm gì, và không nên làm gì?</summary>
+
+Có người đã push trước: hãy `git pull` (hoặc `git fetch`, xem qua, rồi merge hoặc rebase), giải quyết xung đột nếu có, rồi push lại. Đừng dùng `git push --force`, vì lệnh này thay branch trên remote bằng branch của bạn và xóa các commit bạn chưa thấy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Accuracy bị tụt ở đâu đó trong 200 commit gần nhất. `git bisect` cần khoảng bao nhiêu lần chạy thử để tìm ra commit hỏng đầu tiên?</summary>
+
+Khoảng 8, vì mỗi lần thử chia đôi khoảng tìm kiếm và $$2^7 = 128 < 200 \le 256 = 2^8$$, nên $$\lceil \log_2 200 \rceil = 8$$. Thử lần lượt từng commit thì có thể mất tới 200 lần chạy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao chỉ ghi lại `git rev-parse HEAD` là chưa đủ để tái lập một lần chạy được khởi động khi còn chỉnh sửa chưa commit?</summary>
+
+Hash chỉ gọi tên snapshot đã commit; các chỉnh sửa chưa commit không nằm trong đó, nên sau này checkout lại hash ấy sẽ được code khác. Hãy ghi `git describe --always --dirty` hoặc `git status --porcelain` để biết lần chạy đó "dirty", và hoặc commit trước khi chạy, hoặc lưu `git diff HEAD` cùng lần chạy (xem [Một quy trình làm nghiên cứu](#a-research-workflow)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

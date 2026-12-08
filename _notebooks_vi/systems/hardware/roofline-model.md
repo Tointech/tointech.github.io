@@ -103,6 +103,43 @@ Thời gian bộ nhớ $$\approx 16.8\ \mu\text{s}$$; thời gian tính $$\appro
 - [[FlashAttention]] không giảm số FLOP của attention; nó tăng cường độ bằng cách giữ ma trận điểm $$n \times n$$ trong SRAM trên chip thay vì ghi ra HBM.
 - Gộp kernel (kernel fusion, ví dụ `torch.compile`) ghép các phép toán theo phần tử như [[Activation Functions]] và [[Initialization and Normalization|Layer Normalization]] lại với nhau, để dữ liệu của chúng chỉ đi qua HBM một lần.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cường độ số học của một phép nhân hai ma trận vuông $$64 \times 64$$ ở bf16 là bao nhiêu, và trên A100 nó đạt được tốc độ FLOP tối đa bao nhiêu?</summary>
+
+$$I = n/3 \approx 21$$ FLOP mỗi byte ($$2 \cdot 64^3 = 524{,}288$$ FLOP trên $$3 \cdot 2 \cdot 64^2 = 24{,}576$$ byte). Con số này thấp hơn điểm gãy 156, nên phép tính memory-bound và đạt tối đa $$\beta I \approx 2.0 \times 10^{12} \times 21.3 \approx 43$$ TFLOP/s, khoảng 14% của đỉnh 312 TFLOP/s.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một phép nhân ma trận nhân vector $$1 \times 8192$$ với ma trận $$8192 \times 8192$$. Ma trận rất lớn, vậy tại sao kernel vẫn memory-bound?</summary>
+
+Cường độ bằng $$1 / (1/m + 1/k + 1/n)$$, và số hạng ứng với chiều nhỏ nhất chiếm ưu thế, nên $$I < \min(m, k, n) = 1$$. Mỗi trọng số được nạp vào rồi chỉ dùng cho một phép nhân-cộng; tăng hai chiều còn lại chỉ làm số byte và số FLOP cùng tăng theo một tỉ lệ ([Cường độ bị chặn bởi chiều nhỏ nhất](#only-as-intense-as-the-smallest-dimension)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">H100 SXM có số FLOP/s bf16 gấp khoảng 3.2 lần A100. Một phép LayerNorm lớn, memory-bound, sẽ chạy nhanh hơn bao nhiêu trên H100?</summary>
+
+Khoảng $$3.35 / 2.0 \approx 1.7$$ lần, đúng bằng tỉ lệ băng thông. Kernel memory-bound nằm trên đoạn dốc của roofline, nơi tốc độ đạt được là $$\beta I$$, nên hiệu năng tính toán đỉnh không góp mặt chút nào.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$d = 4096$$, cần khoảng bao nhiêu token $$b$$ dùng chung mỗi trọng số thì bước decode trên H100 SXM (điểm gãy khoảng 295) mới thôi bị giới hạn bởi băng thông?</summary>
+
+Giải $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, nên $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ token, gần gấp đôi con số 170 mà A100 cần. Điểm gãy của các GPU mới cứ tăng lên, nên chúng cần batch còn lớn hơn mới tận dụng được khả năng tính toán.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trọng số trong ví dụ 3 (một token đi qua trọng số $$4096 \times 4096$$) được lưu ở int4 thay vì bf16. Cường độ và thời gian chạy thay đổi thế nào?</summary>
+
+Số FLOP vẫn là $$2 \cdot 4096^2$$ nhưng mỗi trọng số chỉ còn 0.5 byte, nên $$I \approx 4$$ FLOP mỗi byte. Con số này vẫn thấp xa điểm gãy, nên kernel vẫn memory-bound, và thời gian giảm theo số byte, từ khoảng 16.8 µs xuống khoảng 4.2 µs.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): bức tranh compute-bound / memory-bound / overhead-bound, kèm ví dụ bằng PyTorch.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương mở đầu về roofline (cường độ số học của phép nhân ma trận, roofline cho truyền thông).

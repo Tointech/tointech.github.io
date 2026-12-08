@@ -145,6 +145,43 @@ At batch size 1, generating each token reads every weight once. On an A100 80GB 
 
 Whatever the method, judge it by more than perplexity. Small perplexity changes can hide larger drops on reasoning, math or long-context tasks; evaluate on what you care about.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Quantize the weights $$(0.23,\ -0.7,\ 0.06)$$ to int4 with symmetric absmax scaling. What are $$s$$, $$q$$ and $$\hat{x}$$?</summary>
+
+int4 uses levels $$-7 \dots 7$$, so $$s = 0.7 / 7 = 0.1$$. Then $$x/s = (2.3,\ -7,\ 0.6)$$ rounds to $$q = (2,\ -7,\ 1)$$, and $$\hat{x} = (0.2,\ -0.7,\ 0.1)$$. The errors $$(0.03,\ 0,\ -0.04)$$ are all within $$s/2 = 0.05$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 13B model is stored in int4 with one fp16 scale per 128 weights. How large are the weights, and what is the batch-1 token-rate ceiling on an A100 (2.0 TB/s)?</summary>
+
+At 4.125 bits per weight, $$13 \times 10^9 \times 4.125 / 8 \approx 6.7$$ GB. Reading it once per token takes about $$6.7 / 2000$$ s $$\approx 3.4$$ ms, a ceiling near 300 tokens/s, against about 77 tokens/s for the 26 GB bf16 model (before counting the KV cache).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is one scale per output channel (row of $$W$$) almost free in a matmul, while one scale per input channel is not?</summary>
+
+In $$y_j = \sum_i W_{ji} x_i$$ every term of the sum for output $$j$$ shares the row scale $$s_j$$, so it factors out: one multiplication after the integer dot product. A per-input-channel scale differs from term to term inside the sum, so it cannot be pulled out and every product would need its own rescaling ([Granularity](#granularity-per-tensor-per-channel-per-group)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A team quantizes its model to W4A16 (int4 weights, bf16 activations) and expects prefill and large-batch serving to run about 4× faster. Why will they be disappointed?</summary>
+
+Weight-only quantization dequantizes the weights to bf16 on the chip and runs the matmul in bf16, so the FLOPs are unchanged; only the bytes read from HBM shrink. That helps memory-bound decoding at small batch. Prefill and large batches are compute-bound, where the dequantization is extra work and the gain fades; speeding them up needs W8A8 on integer or fp8 Tensor Cores ([Weight-only versus weights and activations](#weight-only-versus-weights-and-activations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">SmoothQuant divides some activation channels by large factors $$c_i$$ before quantizing. Why does the model's output not change, and why does this make int8 work?</summary>
+
+The matching rows of $$W$$ are multiplied by the same $$c_i$$, and $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$ exactly. The outlier channels of the activations shrink, so a per-token scale no longer has to stretch to cover them, and the weights, quantized with per-channel scales, absorb the larger values easily.
+
+</details>
+
 ## Learn more
 - [LLM.int8() (Dettmers et al.)](https://arxiv.org/abs/2208.07339): absmax/zero-point quantization explained clearly, and why outlier features break naive int8 in large Transformers.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): why inference is memory-bound and how int8 weights change the latency/cost trade-off.

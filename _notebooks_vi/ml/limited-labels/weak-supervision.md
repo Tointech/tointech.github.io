@@ -305,6 +305,49 @@ Với một bài toán mới có nhãn yếu, đây là thứ tự câu hỏi n�
 4. **Kiểm tra các giả định.** Tính độc lập có điều kiện của các LF, nhiễu phụ thuộc lớp chứ không phụ thuộc từng mẫu, SCAR cho PU learning, giả định cụm (cluster assumption) cho semi-supervised learning: mỗi phương pháp chính xác khi giả định của nó đúng, và có thể thất bại âm thầm khi không đúng.
 5. **Báo cáo chi phí.** Số nhãn gán tay được dùng ở bất kỳ đâu (kể cả để tinh chỉnh) là một phần của kết quả.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ba hàm gán nhãn độc lập có điều kiện, độ chính xác 0.9, 0.8 và 0.9, lần lượt bỏ phiếu spam, spam và không spam cho một bình luận; hai lớp cân bằng. Theo mô hình nhãn, $$P(\text{spam})$$ bằng bao nhiêu?</summary>
+
+Các trọng số là $$\ln(0.9/0.1) = \ln 9 = 2.197$$ và $$\ln(0.8/0.2) = \ln 4 = 1.386$$, nên log-odds của spam là $$2.197 + 1.386 - 2.197 = 1.386$$ và $$P = 1/(1 + e^{-1.386}) = 1/(1 + 0.25) = 0.8$$. Tính thẳng từ likelihood: $$0.9 \cdot 0.8 \cdot 0.1 = 0.072$$ so với $$0.1 \cdot 0.2 \cdot 0.9 = 0.018$$, và $$0.072/0.090 = 0.8$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với ma trận chuyển nhiễu $$T = \begin{pmatrix} 0.9 & 0.1 \\ 0.4 & 0.6 \end{pmatrix}$$ và hậu nghiệm sạch $$p = (0.4, 0.6)$$, một mô hình huấn luyện trên nhãn nhiễu sẽ dự đoán gì?</summary>
+
+Mô hình học hậu nghiệm nhiễu
+
+$$
+\tilde p = T^\top p = (0.9 \cdot 0.4 + 0.4 \cdot 0.6,\; 0.1 \cdot 0.4 + 0.6 \cdot 0.6) = (0.6, 0.4) ,
+$$
+
+nên nó dự đoán lớp 0, dù lớp 1 mới là lớp có khả năng hơn. Forward correction huấn luyện qua $$T^\top$$ để đầu ra softmax khôi phục lại $$p$$ (xem [Ma trận chuyển nhiễu](#the-noise-transition-matrix)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi mô hình nhãn đã cho mỗi ví dụ một nhãn xác suất, vì sao còn phải huấn luyện một mô hình cuối riêng thay vì dùng luôn mô hình nhãn làm bộ phân loại?</summary>
+
+Mô hình nhãn chỉ thấy phiếu bầu của các hàm gán nhãn, nên nó không nói được gì về những ví dụ mà mọi hàm đều bỏ phiếu trắng. Mô hình cuối thấy toàn bộ đầu vào: nó tổng quát hóa được sang các ví dụ không hàm nào phủ tới và học được những đặc trưng tương quan với nhãn mà không hàm nào mã hóa, vì thế nó thường vượt cả mô hình nhãn đã huấn luyện ra nó (xem [Vì sao phải huấn luyện mô hình cuối trên nhãn mềm](#why-train-an-end-model-on-the-soft-labels)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có các vụ gian lận đã biết và một tập lớn giao dịch chưa được kiểm tra. Điều gì sai nếu huấn luyện bộ phân loại với các giao dịch chưa kiểm tra làm mẫu âm?</summary>
+
+Một số giao dịch chưa kiểm tra thực ra là gian lận, nên các mẫu dương ẩn bị huấn luyện như mẫu âm, và mô hình đánh giá thấp xác suất gian lận ở mọi nơi. Rủi ro PU không chệch sửa điều này nhờ tỉ lệ lớp $$\pi$$, bằng cách trừ đi phần loss trên dữ liệu chưa gán nhãn đến từ các mẫu dương ẩn; nó giả định các mẫu dương có nhãn là một mẫu ngẫu nhiên của mọi mẫu dương (xem [Rủi ro PU không chệch](#the-unbiased-pu-risk)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với nhãn thu thập từ web có khoảng 30% nhiễu, accuracy trên tập validation sạch đạt đỉnh sau vài epoch rồi giảm dần. Chuyện gì đang xảy ra, và bạn có thể làm gì?</summary>
+
+Mạng học trước những quy luật chung của nhiều ví dụ, rồi sau đó mới học thuộc từng nhãn riêng lẻ, kể cả những nhãn sai. Hãy dừng sớm ở đỉnh validation, hoặc chỉ huấn luyện trên phần có loss nhỏ của mỗi batch (co-teaching), hoặc coi các ví dụ có loss lớn là chưa gán nhãn và dùng một phương pháp semi-supervised (xem [Học sớm, học thuộc và chọn mẫu loss nhỏ](#early-learning-memorisation-and-small-loss-selection)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision](https://arxiv.org/abs/1711.10160): mô hình nhãn, mô hình cuối và các nghiên cứu người dùng về quy trình làm việc với hàm gán nhãn.
 - Zhou, "A Brief Introduction to Weakly Supervised Learning" (National Science Review, 2018): cách phân loại không đầy đủ / thô / sai lệch, cùng các phương pháp cổ điển cho từng loại.

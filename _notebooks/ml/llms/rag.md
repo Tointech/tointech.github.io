@@ -168,6 +168,43 @@ Debug the two halves separately. If the right passage is not in the top $$k$$ (m
 
 Retrieval is also the natural long-term memory for [[LLM Agents and Tool Use|agents]], where "search" is just one tool the model can decide to call.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A query embeds to $$q = (0.6, 0.8, 0)$$ and three chunks to $$e_1 = (0, 1, 0)$$, $$e_2 = (0.6, 0, 0.8)$$ and $$e_3 = (0.8, 0.6, 0)$$, all of unit length. Which two chunks are retrieved with $$k = 2$$?</summary>
+
+For unit vectors the cosine similarity is the dot product: $$q^\top e_1 = 0.8$$, $$q^\top e_2 = 0.36$$, $$q^\top e_3 = 0.48 + 0.48 = 0.96$$. The top two are $$e_3$$ and then $$e_1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why add knowledge to a model by retrieval rather than by fine-tuning it on the new documents?</summary>
+
+The index can be updated in minutes without touching the weights, private data never enters the model, and the answer can cite the passages it used so a reader can check it. Fine-tuning is expensive, has to be redone whenever the documents change, and does not stop the model from guessing confidently when it does not know.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A RAG system gives wrong answers, and a colleague proposes switching to a larger LLM. What should you check first?</summary>
+
+Whether the passage with the answer was retrieved at all: measure recall@k on questions with known source passages. If it is not in the top $$k$$, no generator can fix it, and the work belongs in chunking, the embedding model, hybrid search or re-ranking (see [Where RAG fails](#where-rag-fails)). Only when the right passage is retrieved and the answer is still wrong is the generator to blame.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Users search a support knowledge base for exact error codes such as "E-4012", and the dense retriever keeps returning passages about other errors. What would you change?</summary>
+
+Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A dense embedding captures what a passage is about and may blur rare exact strings, while keyword matching is excellent at names, codes and product numbers (see [Retrievers: sparse and dense](#retrievers-sparse-and-dense)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Raising $$k$$ from 5 to 50 retrieves the right passage more often. Why might the answers not get better?</summary>
+
+Recall keeps rising with $$k$$, but answer accuracy usually stops improving after about ten passages. The extra chunks add distractors and prompt tokens, and models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
+
+</details>
+
 ## Learn more
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): the RAG model, retriever plus generator, and its results on open-domain question answering.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on question answering and retrieval.

@@ -142,6 +142,43 @@ Figure 2 measures the ideas of this note on real text: the entropy of English le
 - [[Language Models]]: the loss per token is measured in nats (or bits); perplexity $$= e^{\text{loss}}$$ is the "effective number of choices" per token.
 - [[Policy Gradients]] often add an entropy bonus so the policy does not become deterministic too early.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Compute the entropy in bits of $$(\tfrac12, \tfrac18, \tfrac18, \tfrac18, \tfrac18)$$, and give a prefix code that reaches it.</summary>
+
+$$H = \tfrac12 \cdot 1 + 4 \cdot \tfrac18 \cdot 3 = 0.5 + 1.5 = 2$$ bits. Give each outcome a codeword as long as its surprise: `0` for the first, and `100`, `101`, `110`, `111` for the others. The average length is $$0.5 \cdot 1 + 0.5 \cdot 3 = 2$$ bits, so no code can do better.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is surprise measured by $$-\log p$$ rather than, say, $$1 - p$$?</summary>
+
+Surprises of independent events should add: seeing two independent outcomes, of joint probability $$pq$$, should be as surprising as seeing one and then the other. Only the logarithm turns products into sums, $$-\log(pq) = -\log p - \log q$$; with $$1 - p$$ the surprises would not add up (see [Why surprise is a logarithm](#why-surprise-is-a-logarithm)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What is the entropy of one flip of a fair coin together with one roll of a fair four-sided die, and how can you check it a second way?</summary>
+
+They are independent, so entropies add: $$1 + 2 = 3$$ bits. Check: the pair has $$2 \times 4 = 8$$ equally likely outcomes, and $$\log_2 8 = 3$$ bits.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Knowing $$X$$ never increases the uncertainty about $$Y$$ on average. Can a particular observation $$X = x$$ leave you more uncertain about $$Y$$ than before?</summary>
+
+Yes; only the average $$H(Y \mid X)$$ is guaranteed to be at most $$H(Y)$$. If it rains on 10% of days, $$H(Y) = H_2(0.1) \approx 0.47$$ bits, but if a dark sky raises the chance of rain to 50%, then $$H(Y \mid X = \text{dark}) = 1$$ bit. Other values of $$X$$ must make up for it.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A language model has a validation loss of 2.0 nats per token. How many equally likely choices per token is that equivalent to?</summary>
+
+The perplexity is $$e^{2.0} \approx 7.4$$: on average the model is as uncertain as if it were choosing uniformly among about 7 tokens. In bits the same loss is $$2.0/\ln 2 \approx 2.9$$ bits per token.
+
+</details>
+
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory) — self-information, Shannon entropy, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), section on entropy.

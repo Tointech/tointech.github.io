@@ -108,6 +108,43 @@ Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác 
 
 Nếu mọi embedding đều chứa chung một thành phần lớn, chúng sẽ trông giống nhau; hãy trừ đi vector trung bình trước ("căn giữa", centering) để cosine phân biệt tốt hơn.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính $$\cos(x, y)$$ với $$x = (3, 4)$$ và $$y = (4, 3)$$, rồi tính cho $$x$$ và $$-2x$$.</summary>
+
+$$x^\top y = 12 + 12 = 24$$ và cả hai chuẩn đều bằng 5, nên $$\cos(x, y) = 24/25 = 0.96$$. Với $$-2x$$, tích vô hướng là $$-2 \lVert x \rVert^2 = -50$$ còn hai chuẩn là 5 và 10, nên cosine bằng $$-1$$: tính bất biến theo tỉ lệ chỉ đúng với hệ số dương.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao cosine coi một bài báo mười trang và một ghi chú một trang cùng chủ đề là gần nhau, còn khoảng cách Euclid lại coi chúng là xa nhau?</summary>
+
+Vector đếm từ của chúng chỉ gần như cùng một hướng nhưng có độ dài rất khác nhau. Cosine chỉ so sánh hướng, $$\cos(ax, y) = \cos(x, y)$$ với $$a > 0$$, nên bỏ qua độ dài. Khoảng cách Euclid so sánh đầu mút của các mũi tên, và đầu mút của văn bản dài nằm xa đầu mút của văn bản ngắn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai embedding có độ dài đơn vị có độ tương đồng cosine 0.8. Khoảng cách Euclid giữa chúng là bao nhiêu?</summary>
+
+$$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, nên khoảng cách là $$\sqrt{0.4} \approx 0.63$$. Vì đây là hàm giảm theo cosine, trên các vector đã chuẩn hóa hai cách đo xếp hạng láng giềng giống hệt nhau (xem [Bất biến theo tỉ lệ và mối liên hệ với khoảng cách Euclid](#scale-invariance-and-the-link-to-euclidean-distance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai người dùng chấm cùng ba bộ phim là $$(1, 1, 1)$$ và $$(5, 5, 5)$$ trên thang 1–5. Độ tương đồng cosine nói gì về họ, và điều đó có đúng không?</summary>
+
+Cosine bằng 1, tức "gu giống hệt nhau", trong khi một người ghét mọi bộ phim còn người kia thích tất cả. Ở đây chính độ lớn mang thông tin, và cosine vứt nó đi. Hãy trừ điểm trung bình của từng người trước, hoặc dùng một thước đo giữ lại độ lớn, như khoảng cách Euclid.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một mô hình embedding, gần như mọi cặp câu đều có cosine trên 0.9, nên kết quả tìm kiếm trông như ngẫu nhiên. Nguyên nhân có thể là gì, và cách sửa đơn giản là gì?</summary>
+
+Các embedding có chung một thành phần lớn, nên tất cả chỉ gần cùng một hướng và cosine bị thành phần đó chi phối. Hãy trừ embedding trung bình (căn giữa) trước khi tính cosine; khi đó chính sự khác nhau giữa các câu mới quyết định góc.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry", mục "Angles and Orthogonality".

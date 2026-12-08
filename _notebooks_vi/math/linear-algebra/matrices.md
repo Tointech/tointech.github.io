@@ -121,6 +121,43 @@ Một lớp nơ-ron có 3 đầu vào và 2 đầu ra có ma trận trọng số
 - [[Eigenvalues and Eigenvectors]] và [[Singular Value Decomposition|SVD]] cho thấy những hướng mà ma trận kéo giãn nhiều nhất — nền tảng của [[PCA]].
 - [[How a GPU Works]]: GPU và các Tensor Core của nó được thiết kế để thực hiện thật nhanh những phép nhân ma trận khổng lồ.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính $$A\mathbf{x}$$ với $$A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ và $$\mathbf{x} = (1, -1)$$, một lần theo hàng và một lần theo cột.</summary>
+
+Theo hàng: $$(1 \cdot 1 + 2 \cdot (-1),\ 3 \cdot 1 + 4 \cdot (-1)) = (-1, -1)$$. Theo cột: $$1 \cdot (1, 3) - 1 \cdot (2, 4) = (-1, -1)$$. Hai cách luôn cho cùng kết quả; cách theo cột cho thấy $$A\mathbf{x}$$ là tổ hợp của những nơi các vector cơ sở được đưa tới.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Viết ma trận đưa $$\mathbf{e}_1$$ tới $$(0, 2)$$ và $$\mathbf{e}_2$$ tới $$(1, 0)$$. Định thức của nó cho biết gì về phép biến đổi?</summary>
+
+Ảnh của các vector cơ sở chính là các cột: $$M = \begin{bmatrix} 0 & 1 \\ 2 & 0 \end{bmatrix}$$. $$\det M = 0 \cdot 0 - 1 \cdot 2 = -2$$: phép biến đổi nhân đôi diện tích và lật hướng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn quay các điểm bằng $$R$$ trước rồi kéo giãn chúng bằng $$S$$. Ma trận nào làm việc đó trong một bước, $$SR$$ hay $$RS$$?</summary>
+
+$$SR$$, vì $$(SR)\mathbf{x} = S(R\mathbf{x})$$: ma trận đứng sát vector tác dụng trước. $$RS$$ sẽ kéo giãn trước rồi mới quay, và nói chung đó là một phép biến đổi khác (xem [Thứ tự là quan trọng, và chuyển vị đảo ngược thứ tự](#order-matters-and-the-transpose-reverses-it)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao $$A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ không có ma trận nghịch đảo? Hãy tìm hai đầu vào khác nhau mà nó đưa tới cùng một đầu ra.</summary>
+
+$$\det A = 4 - 4 = 0$$: cột thứ hai gấp đôi cột thứ nhất, nên cả mặt phẳng bị ép xuống đường thẳng qua $$(1, 2)$$. Chẳng hạn $$A(2, -1) = (0, 0) = A(0, 0)$$. Khi hai đầu vào có chung một đầu ra, không ma trận nào biết phải trả về đầu vào nào.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một batch $$X$$ gồm 32 embedding cỡ 768 (xếp theo hàng) đi qua một lớp tuyến tính với $$W \in \mathbb{R}^{256 \times 768}$$. Phép nhân nào cho ra đầu ra, kết quả có kích thước bao nhiêu, và tốn khoảng bao nhiêu FLOP?</summary>
+
+$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, mỗi mẫu một hàng đầu ra. Nó tốn $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOP. Viết `X @ W` sẽ lỗi vì kích thước không khớp, còn `X * W` là phép nhân từng phần tử.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 3 "Linear transformations and matrices", chương 4 "Matrix multiplication as composition", chương 6 "The determinant".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2, mục 2.2 (ma trận) và 2.7 (ánh xạ tuyến tính).

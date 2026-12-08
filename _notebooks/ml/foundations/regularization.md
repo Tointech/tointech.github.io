@@ -336,6 +336,43 @@ using independent masks so the variances add. Summed over the data, dropout mini
 - **In large-scale pretraining.** Many large language models are pretrained with no dropout at all. With a corpus so large that each token is seen about once, there is little to overfit, and dropout's noise only slows learning. Dropout comes back when fine-tuning on small datasets, where overfitting returns.
 - **Uncertainty.** Keeping dropout on at test time and averaging several stochastic forward passes ("Monte Carlo dropout") gives a cheap spread of predictions, sometimes used as a rough uncertainty estimate.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the one-dimensional problem with $$\lambda = 0.5$$, the unpenalized values are $$z = 2, -0.3, -1$$. What weights do the L1 rule and the L2 rule $$w = z/(1 + \lambda)$$ give?</summary>
+
+L1 (soft-thresholding) subtracts 0.5 from $$\lvert z \rvert$$ and clips at zero: $$1.5, 0, -0.5$$. L2 divides by 1.5: $$1.33, -0.2, -0.67$$. Only L1 sets the weak weight exactly to zero.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does ridge regression give stable weights when two features are nearly copies of each other, where least squares gives huge opposite-sign weights?</summary>
+
+Along each eigendirection of $$X^\top X$$, ridge multiplies the least-squares coefficient by $$s_j/(s_j + \lambda)$$. The difference between two near-copies is a direction with tiny $$s_j$$, where least squares divides noise by almost zero; ridge shrinks that direction nearly to zero and leaves the well-determined shared direction almost untouched (see [What ridge does, direction by direction](#what-ridge-does-direction-by-direction)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Someone picks $$\lambda$$ by trying a grid of values and keeping the one with the lowest training loss. What will they get?</summary>
+
+Always the smallest $$\lambda$$ on the grid. The penalty only constrains the fit, so the training loss can only get worse as $$\lambda$$ grows. $$\lambda$$ is a hyperparameter and must be chosen on validation data, on a logarithmic grid.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A network uses inverted dropout with $$p = 0.2$$. Should you multiply the activations by 0.8 at test time?</summary>
+
+No. During training the kept units were already divided by $$1 - p = 0.8$$ (an activation of 4 becomes 5 when kept), so the expected training activation equals the plain one. At test time just switch dropout off (`model.eval()` in PyTorch); scaling again would shrink every activation (see [Inverted dropout keeps the expectation](#inverted-dropout-keeps-the-expectation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train a Transformer with Adam and add $$\tfrac{\lambda}{2}\lVert w \rVert^2$$ to the loss. Why is this not the same as weight decay, and what is the usual fix?</summary>
+
+The L2 gradient $$\lambda w$$ goes through Adam's per-parameter scaling, so weights with large gradients receive much less decay than intended. AdamW decouples the two and applies $$-\eta\lambda w$$ directly, outside the adaptive update; it is the common default for Transformers.
+
+</details>
+
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 6 "Linear Model Selection and Regularization" (ridge and lasso).

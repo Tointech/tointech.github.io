@@ -155,6 +155,43 @@ Figure 2 shows both behaviours on real data: how a few bad targets pull each reg
 
 The loss you train on need not be the metric you report (accuracy, F1, BLEU); it is a smooth stand-in for it.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model may predict only one constant $$c$$ for the targets $$1, 2, 6$$. Which $$c$$ minimizes the MSE, which minimizes the MAE, and what is each loss at its minimizer?</summary>
+
+The MSE is minimized by the mean, $$c = 3$$: squared errors $$4, 1, 9$$, MSE $$= 14/3 \approx 4.67$$. The MAE is minimized by the median, $$c = 2$$: absolute errors $$1, 0, 4$$, MAE $$= 5/3 \approx 1.67$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A sigmoid classifier gives the true class probability $$p = 0.01$$. Compare the gradient with respect to the logit under cross-entropy and under squared error $$(1 - p)^2$$, and say what this means for training.</summary>
+
+Cross-entropy gives $$p - 1 = -0.99$$. Squared error gives $$2(p - 1)\,p(1 - p) = 2 \times (-0.99) \times 0.01 \times 0.99 \approx -0.0196$$, fifty times smaller, because of the sigmoid's slope $$p(1 - p)$$. Cross-entropy pushes hardest on confident mistakes; squared error on probabilities barely moves them (Figure 2c).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"To get a low cross-entropy, a classifier should always put probability 1 on its best guess." What is wrong with this?</summary>
+
+If inputs like this one belong to the guessed class only 70% of the time, the other 30% cost $$-\log 0 = \infty$$. The expected loss is $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, smallest when $$p$$ equals the true probabilities $$q$$, so cross-entropy rewards honest confidence, not maximal confidence (see [What each loss estimates](#what-each-loss-estimates-mean-median-probability)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You predict delivery times; most orders take 20 to 40 minutes but a few are delayed by hours. You want the model to predict the typical time. Which loss should you train with?</summary>
+
+Absolute loss (or Huber). Its minimizer is the conditional median, which ignores how far the rare delays are, while squared loss estimates the conditional mean, which the few huge delays pull upward. In likelihood terms, the Laplace tails tolerate rare large residuals.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Minimizing the squared error amounts to maximum likelihood under which noise model, and why does the noise level $$\sigma$$ not change the fitted predictions?</summary>
+
+Gaussian noise, $$y = \hat y + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. The negative log-likelihood is $$(y - \hat y)^2 / (2\sigma^2)$$ plus a constant; with $$\sigma$$ fixed, the factor $$1/(2\sigma^2)$$ scales the loss without moving its minimum.
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): linear regression's "probabilistic interpretation" (least squares = Gaussian MLE) and the logistic regression section.

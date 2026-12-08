@@ -170,6 +170,43 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 ## Where adversarial training lives today
 For general-purpose image generation, [[Diffusion Models]] have largely replaced GANs: they train with a stable regression loss, cover the data distribution better and scale more predictably. The adversarial idea survives as a component. The autoencoders of latent diffusion are trained with an adversarial loss so that decoded images are sharp ([[Autoencoders and VAEs]]); super-resolution and audio vocoders use discriminators for the same reason; and several methods distil a many-step diffusion model into a one- or few-step generator with an adversarial loss. The lesson carries over too: a learned critic can provide a training signal that a fixed likelihood cannot.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At a point $$x$$ the data density is 0.2 and the generator's density is 0.6. What does the optimal discriminator output there, and what would it output if the two densities were equal?</summary>
+
+$$D^*(x) = 0.2/(0.2 + 0.6) = 0.25$$: the point is more likely to be a fake. With equal densities $$D^* = 1/2$$, and the discriminator cannot tell real from fake.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Early in training the discriminator gives a fake $$D(G(z)) = 0.02$$. How large is the gradient with respect to the logit under the minimax loss $$\log(1 - D)$$, and under the non-saturating loss $$-\log D$$?</summary>
+
+Minimax: magnitude $$D = 0.02$$. Non-saturating: magnitude $$1 - D = 0.98$$, 49 times stronger. Both push the same way, but only the second gives the generator a useful signal when it is at its worst (see [The non-saturating generator loss](#the-non-saturating-generator-loss)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your GAN's generator loss has decreased steadily for hours. Can you conclude that the samples are getting better?</summary>
+
+No. The loss only measures how well the generator fools the current discriminator, which is itself changing, and a GAN has no likelihood to report. Look at the samples and use a sample-based metric such as FID.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A GAN trained on handwritten digits produces sharp, realistic 1s and 7s but never any other digit. What is happening, and why does the training loss not prevent it?</summary>
+
+Mode collapse. The generator is rewarded for samples that fool the current discriminator, not for covering the data, so a few convincing outputs are enough. When the discriminator learns to reject them, the generator may jump to other modes rather than spreading over all of them.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a discriminator that becomes nearly perfect stall the generator's training?</summary>
+
+Real and generated images lie on thin sets that barely overlap, so a strong discriminator separates them almost perfectly. The Jensen–Shannon divergence then sits at its maximum $$\log 2$$ however close the sets are, and the gradient reaching the generator becomes tiny. Wasserstein losses and spectral normalization keep the signal useful (see [Why GANs are hard to train](#why-gans-are-hard-to-train)).
+
+</details>
+
 ## Learn more
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): the notes on generative adversarial networks.
 - [Lilian Weng, "From GAN to WGAN"](https://lilianweng.github.io/posts/2017-08-20-gan/): the JS-divergence view, training problems, and the Wasserstein fix.

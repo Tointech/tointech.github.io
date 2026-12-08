@@ -209,6 +209,43 @@ Với huấn luyện, đây là lựa chọn đúng. Activation và gradient tr�
 - [[How a GPU Works#Tensor Cores|Tensor Core]] nhân các đầu vào bf16/fp16/fp8 nhưng cộng dồn tổng ở fp32, vì cộng hàng nghìn tích ở bf16 sẽ làm mất phần lớn chữ số.
 - [[FLOPs and Memory of a Transformer]]: số byte mỗi tham số (4, 2 hoặc 1) trực tiếp quyết định một mô hình cần bao nhiêu GPU; trạng thái của [[Momentum and Adam|Adam]] thường được giữ ở fp32.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mã hóa 0.75 ở bf16: cho biết bit dấu, trường số mũ, trường mantissa, và 16 bit viết ở hệ hex.</summary>
+
+$$0.75 = 1.1_2 \times 2^{-1}$$, nên bit dấu là 0, trường số mũ là $$-1 + 127 = 126 = 01111110_2$$, còn mantissa là $$1000000$$ (số 1 đứng đầu được ẩn đi). Dãy bit `0 01111110 1000000` là `0x3F40`, cũng chính là nửa trên của `0x3F400000` ở fp32.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">fp16 có nhiều hơn bf16 ba bit mantissa. Vậy tại sao các mô hình lớn vẫn huấn luyện bằng bf16?</summary>
+
+bf16 giữ 8 bit số mũ của fp32, nên giữ luôn phạm vi tới khoảng $$3.4 \times 10^{38}$$, trong khi fp16 tràn khi vượt 65,504 và không có số nào nằm giữa 0 và khoảng $$6 \times 10^{-8}$$. Trong huấn luyện, chỉ một giá trị ra ngoài phạm vi cũng thành `inf` hoặc 0 và có thể làm hỏng cả lượt chạy, còn sai số làm tròn thô hơn của bf16 thì nhỏ so với nhiễu của stochastic gradient ([Phạm vi hay độ chính xác](#range-versus-precision-choosing-a-format)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có người chạy toàn bộ bước cập nhật Adam ở fp16, kể cả mẫu số $$\sqrt{v} + \epsilon$$ với $$\epsilon = 10^{-8}$$ mặc định. Chuyện gì sẽ hỏng?</summary>
+
+Số dưới chuẩn nhỏ nhất của fp16 là $$2^{-24} \approx 6 \times 10^{-8}$$, nên $$10^{-8}$$ bị làm tròn về 0 và $$\epsilon$$ không còn bảo vệ phép chia: chỗ nào $$v$$ tràn dưới về 0 thì bước cập nhật thành `inf` hoặc NaN. Các bình phương gradient nhỏ trong $$v$$ cũng tràn dưới vì cùng lý do. Đó là lý do trạng thái optimizer được giữ ở fp32.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ở bf16, $$1.0 + 0.001$$ bị làm tròn về lại $$1.0$$. Vậy $$0.01 + 0.001$$ ở bf16 cho kết quả gì, và vì sao khác nhau?</summary>
+
+Khoảng 0.011: $$0.01$$ nằm giữa $$2^{-7}$$ và $$2^{-6}$$, nơi khoảng cách giữa hai số liền nhau là $$2^{-7} \cdot 2^{-7} = 2^{-14} \approx 6.1 \times 10^{-5}$$, nên bước cập nhật $$0.001$$ rộng bằng nhiều khoảng cách và vẫn được giữ lại (chỉ bị làm tròn tối đa nửa khoảng cách). Độ chính xác là tương đối: một bước cập nhật bị mất khi nó nhỏ hơn khoảng $$\varepsilon/2 \approx 0.4\%$$ của số mà nó được cộng vào, chứ không phải khi nó nhỏ theo nghĩa tuyệt đối.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai lần chạy trên GPU với cùng seed và cùng dữ liệu cho giá trị loss khác nhau ở chữ số thứ sáu. Đó có phải là bug không?</summary>
+
+Chưa chắc. Phép cộng số float không có tính kết hợp, và các phép rút gọn song song trên GPU có thể cộng cùng những con số theo thứ tự khác nhau giữa các lần chạy, nên kết quả lệch nhau do làm tròn ([Cập nhật bị mất và phép cộng không kết hợp](#lost-updates-and-non-associative-sums)). Muốn các lần chạy giống nhau đến từng bit thì cần kernel tất định (deterministic), thường phải trả giá bằng tốc độ.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 4 (Numerical Computation): tràn số, tràn dưới và điều kiện của bài toán (conditioning) dưới góc nhìn ML.
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): các mục về phạm vi của fp16, trọng số chính và loss scaling, kèm histogram của gradient.

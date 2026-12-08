@@ -362,6 +362,43 @@ Các lệnh trong bài này, để tra cứu nhanh.
 | `bash -n script.sh`, `shellcheck script.sh` | kiểm tra script trước khi chạy |
 | `crontab -e` | lên lịch các lệnh định kỳ |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn `results.csv` thì bạn đọc và ghi được, nhóm của bạn chỉ đọc được, còn những người khác không thấy gì. Bạn đưa cho `chmod` giá trị octal nào?</summary>
+
+640. Chủ sở hữu có rw là 4 + 2 = 6, nhóm có r là 4, người khác được 0, nên `chmod 640 results.csv`, và khi đó `ls -l` hiện `-rw-r-----`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy `CUDA_VISIBLE_DEVICES=2,3 python train.py`. Bên trong tiến trình đó, `torch.cuda.device_count()` trả về gì, và `cuda:0` là GPU vật lý nào?</summary>
+
+Nó trả về 2, và `cuda:0` là GPU vật lý số 2 (`cuda:1` là GPU 3): các GPU được thấy sẽ được đánh số lại từ 0. Nếu máy có nhiều loại GPU khác nhau, hãy đặt `CUDA_DEVICE_ORDER=PCI_BUS_ID` để số vật lý khớp với cách đánh số của `nvidia-smi`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bạn cùng nhóm bị "Permission denied" khi mở `/data/shared/images/img1.jpg`, dù bản thân file có quyền `-rw-r--r--`. Bạn kiểm tra gì?</summary>
+
+Các thư mục trên đường dẫn. Muốn truy cập một file theo tên thì cần quyền `x` trên mọi thư mục dọc đường, nên hãy chạy `ls -ld` cho `/data`, `/data/shared` và `/data/shared/images`, và nhờ bạn ấy chạy `id` để xem các nhóm của mình. Chỉ cần một thư mục thiếu `x` với họ là mọi thứ bên dưới đều bị chặn (xem [r, w và x có nghĩa gì](#what-r-w-and-x-mean-for-files-and-directories)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một script dọn dẹp chạy tốt khi bạn tự khởi động bằng tay, nhưng chạy từ cron thì báo "python: command not found". Vì sao, và sửa thế nào?</summary>
+
+cron khởi động lệnh với một môi trường tối thiểu: nó không đọc `~/.bashrc`, `PATH` rất ngắn và không có môi trường conda nào được kích hoạt. Hãy dùng đường dẫn tuyệt đối, kể cả đường dẫn đầy đủ tới `python` của môi trường, hoặc đặt các biến ở đầu script, và chuyển hướng output của nó vào một file log.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một script có dòng `rm -rf "$OUTDIR"/checkpoints`, và một lỗi gõ ở chỗ khác khiến `OUTDIR` chưa được đặt. Chuyện gì xảy ra khi không có và khi có `set -u`?</summary>
+
+Khi không có, `$OUTDIR` khai triển thành chuỗi rỗng và lệnh trở thành `rm -rf /checkpoints`. Khi có `set -u`, dùng biến chưa đặt là một lỗi, và script dừng lại trước khi `rm` kịp chạy. Viết `"${OUTDIR:?}"` cũng thêm đúng lớp bảo vệ đó cho riêng dòng này.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Shell Tools and Scripting" về script, và "Command-line Environment" về biến môi trường và dotfile.

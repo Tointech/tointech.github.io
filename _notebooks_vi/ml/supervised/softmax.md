@@ -191,6 +191,43 @@ Với loss, đừng bao giờ tính $$\log(\operatorname{softmax}(z))$$ thành h
 - Xác suất softmax thường tự tin thái quá; chúng không tự động được hiệu chuẩn (calibrated).
 - Softmax chọn đúng một lớp; với bài toán đa nhãn (một ảnh có nhiều thẻ), hãy dùng một sigmoid độc lập cho mỗi lớp.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các logit là $$z = (\log 2, 0, 0)$$ và lớp đúng là lớp thứ hai. Hãy tính $$p$$, loss cross-entropy và gradient theo $$z$$.</summary>
+
+Các giá trị hàm mũ là $$(2, 1, 1)$$ với tổng bằng 4, nên $$p = (0.5, 0.25, 0.25)$$. Loss bằng $$-\log 0.25 = \log 4 = 1.386$$, và gradient là $$p - e_2 = (0.5, -0.75, 0.25)$$, có tổng bằng 0.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với float32, làm sao tính softmax của các logit $$(1000, 998)$$ mà không ra NaN, và kết quả là bao nhiêu?</summary>
+
+Trừ đi giá trị lớn nhất trước; softmax không đổi khi dịch các logit. Các logit thành $$(0, -2)$$, các giá trị hàm mũ là $$(1, 0.135)$$, nên $$p = (0.881, 0.119)$$. Nếu tính thẳng, $$e^{1000}$$ tràn số thành $$\infty$$ và tỉ số là $$\infty/\infty$$ (xem [mẹo log-sum-exp](#computing-it-safely-the-log-sum-exp-trick)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với nhãn one-hot, vì sao khoảng cách giữa các logit vẫn cứ tăng ngay cả khi mọi ví dụ huấn luyện đã được phân loại đúng, và label smoothing ngăn điều đó thế nào?</summary>
+
+Loss $$-\log p_y$$ chỉ bằng 0 khi $$p_y = 1$$, đòi hỏi $$z_y - z_k \to \infty$$, nên gradient $$p - e_y$$ không bao giờ triệt tiêu và cứ tiếp tục đẩy. Với nhãn mục tiêu đã làm mềm $$q$$, gradient trở thành $$p - q$$, bằng 0 tại khoảng cách hữu hạn $$\log(q_y/q_k)$$, chẳng hạn $$\log 28 = 3.33$$ khi $$K = 3$$ và $$\varepsilon = 0.1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bức ảnh có thể mang nhiều thẻ cùng lúc ("bãi biển", "chó", "hoàng hôn"). Bộ gắn thẻ có nên kết thúc bằng một softmax trên tất cả các thẻ không?</summary>
+
+Không. Softmax buộc các thẻ tranh nhau một đơn vị xác suất, nên nó mô hình hóa trường hợp chỉ có đúng một thẻ đúng. Với bài toán đa nhãn, hãy dùng một sigmoid độc lập kèm cross-entropy nhị phân cho mỗi thẻ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chia các logit của một bộ phân loại cho nhiệt độ $$T = 0.5$$ trước softmax: lớp được dự đoán có thay đổi không?</summary>
+
+Không. Chia mọi logit cho cùng một số dương $$T$$ giữ nguyên thứ tự của chúng, nên argmax không đổi; chỉ độ tự tin thay đổi (nhọn hơn khi $$T < 1$$, phẳng hơn khi $$T > 1$$). Vì thế temperature scaling sửa được độ hiệu chuẩn mà không làm đổi accuracy, và khi lấy mẫu, nhiệt độ quyết định các lựa chọn táo bạo đến đâu chứ không đổi token có xác suất cao nhất.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): bộ phân loại softmax, loss cross-entropy của nó, và mục "practical issues: numeric stability".

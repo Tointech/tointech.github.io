@@ -266,6 +266,43 @@ The Euler step predicts the clean sample and the noise, then re-mixes them at th
 ## Likelihoods and other uses
 Because the sampler is an invertible ODE, a flow-matching model also gives exact log-likelihoods through the change-of-variables formula above (integrate the divergence of $$v_\theta$$ along the trajectory), which GANs cannot and diffusion models can only through their probability-flow ODE. The framework does not need Gaussian noise at $$t = 0$$ either: any source distribution and any coupling with the data work, so the same recipe learns maps between two data distributions (image-to-image translation, or moving cell-state distributions in biology), and it extends to data on manifolds and to discrete tokens. Like diffusion models, flow models can also be fine-tuned toward a reward by treating the sampling trajectory as a sequence of actions ([[Policy Gradients]]).
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">One training step on the linear path draws noise $$x_0 = (-1, 0.5)$$, data $$x_1 = (3, 1)$$ and $$t = 0.25$$. What input $$x_t$$ does the network see, and what is its regression target?</summary>
+
+$$x_t = 0.75 \cdot (-1, 0.5) + 0.25 \cdot (3, 1) = (0, 0.625)$$. The target is the constant velocity $$x_1 - x_0 = (4, 0.5)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The regression target $$x_1 - x_0$$ depends on a random pairing of noise and data, and different pairs can pass through the same $$x_t$$ with different targets. Why does the network still learn the right field?</summary>
+
+Squared-error regression on noisy targets learns their conditional mean, and the mean of the conditional velocities given $$x_t = x$$ is exactly the marginal field $$u_t(x)$$. Formally, the conditional loss differs from the intractable marginal one by a constant, so both have the same gradient (see [Why the conditional loss has the same gradient](#why-the-conditional-loss-has-the-same-gradient)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Every conditional path is a straight line. Does that mean a trained flow-matching model can generate with a single Euler step?</summary>
+
+No. Conditional paths cross, and an ODE gives each point one velocity, so the marginal trajectories bend where they would cross. A single step from $$t = 0$$ follows the first velocity, which points at the average of the data, and lands on a blurry mean rather than on a data point.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On the linear path at $$t = 0.5$$, the network sees $$x_t = 1$$ and predicts velocity $$v = 2$$. What clean sample and what noise does this imply?</summary>
+
+$$\hat x_1 = x_t + (1 - t)\, v = 1 + 0.5 \cdot 2 = 2$$ and $$\hat x_0 = x_t - t\, v = 1 - 0.5 \cdot 2 = 0$$. Check: $$0.5 \cdot 2 + 0.5 \cdot 0 = 1 = x_t$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How does reflow make a trained flow need fewer sampling steps?</summary>
+
+It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories do not cross, so the straight lines between these pairs cross much less than lines between random pairs. Retraining on them gives straighter marginal trajectories, and on a straight trajectory traversed at constant speed one Euler step is exact.
+
+</details>
+
 ## Learn more
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): the FM and CFM objectives, the equal-gradient theorem and Gaussian paths.
 - Liu, Gong and Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): the linear path, reflow and its straightening.

@@ -134,6 +134,11 @@ Phần giá trị lớn là $$m$$ được cộng ở ngoài hàm mũ; chỉ nh�
 
 **Sigmoid trong fp32.** Với $$x = -100$$, công thức trực tiếp $$1/(1 + e^{100})$$ làm tràn mẫu số ($$e^{100} \approx 2.7 \times 10^{43}$$), trả về 0, và $$\log 0 = -\infty$$. Dạng ổn định cho $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$. Hãy dùng `BCEWithLogitsLoss` (có $$\log \sigma$$ ổn định) thay vì gọi sigmoid rồi mới dùng `BCELoss`.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="logsumexp" data-config='{"format":"fp16","max":12,"gap":1}'></div>
+<figcaption>Thử xem: softmax, log-sum-exp và loss cross-entropy của ba logit cách nhau 1, tính trực tiếp và tính sau khi trừ max, với mọi kết quả trung gian được làm tròn về định dạng đã chọn. Trong fp16, các logit (10, 11, 12) đã làm hỏng softmax tính trực tiếp, vì e¹² ≈ 1.6 × 10⁵ vượt giá trị lớn nhất 65,504 của fp16; bản trừ max vẫn cho (0.090, 0.245, 0.665). Chuyển sang fp32 rồi kéo m lên 89 để thấy tràn, hoặc xuống −104 để thấy tràn dưới và 0/0. Với m = 0 và khoảng cách 100, loss tính trực tiếp −log p₁ thành inf, còn LSE − z₁ = 200 vẫn chính xác. Trong bf16, ngay cả các logit (1000, 1001, 1002) cũng bị làm tròn, tất cả thành 1000.</figcaption>
+</figure>
+
 ### LSE là một hàm max trơn {#lse-is-a-smooth-maximum}
 Gọi tổng sau khi dịch là $$S = \sum_j e^{z_j - m}$$. Một số hạng (số hạng ứng với max) bằng 1 và mỗi số hạng trong $$K$$ số hạng đều không quá 1, nên
 
@@ -233,6 +238,43 @@ Hình 3 so sánh các cách viết lại này với cách tính trực tiếp tr
 
 ## Những gì vẫn giữ ở fp32 {#what-stays-in-fp32}
 Các cách viết lại loại bỏ được phần lớn lỗi, nhưng một số phép toán vẫn được giữ ở độ chính xác cao hơn. [[Mixed-Precision Training|Huấn luyện mixed precision]] chạy softmax, thống kê của bước chuẩn hóa và loss bằng fp32 kể cả khi matmul chạy bằng bf16, còn [[Initialization and Normalization|LayerNorm]] cộng thêm một $$\epsilon$$ bên trong căn bậc hai để tránh chia cho 0.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai lớp có logit $$z = (500, 500)$$ và lớp thứ nhất là lớp đúng. Công thức softmax trong sách cho kết quả gì ở fp32, và cross-entropy tính theo $$\mathrm{LSE}(z) - z_y$$ bằng bao nhiêu?</summary>
+
+$$e^{500}$$ tràn fp32 (giới hạn là khoảng $$e^{88.7}$$), nên công thức trong sách cho `inf / inf` = `NaN`. Với phép dịch, $$\mathrm{LSE}(z) = 500 + \log(1 + 1) = 500 + \log 2$$, và loss bằng $$\log 2 \approx 0.693$$, đúng như hai lớp ngang nhau phải cho.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trừ đi logit lớn nhất làm thay đổi mọi số được đưa vào $$e^x$$. Vì sao softmax không đổi, và vì sao lại chọn max chứ không chọn, chẳng hạn, giá trị trung bình?</summary>
+
+Dịch đi một hằng số $$c$$ bất kỳ là nhân cả tử lẫn mẫu với cùng một số $$e^{-c}$$, và hai thừa số này triệt tiêu nhau ([Vì sao phép dịch là chính xác](#why-the-shift-is-exact)). Với $$c = \max_j z_j$$, mọi số mũ đều không vượt quá 0 nên không gì bị tràn, và số hạng lớn nhất đúng bằng 1 nên tổng ít nhất là 1, không bao giờ bằng 0. Giá trị trung bình không đảm bảo được điều nào: các logit cao hơn hẳn trung bình vẫn có thể tràn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Để tránh `log(0)`, một đồng nghiệp tính loss bằng `-log(p + 1e-8)` từ xác suất softmax. Cách đó sai ở đâu?</summary>
+
+Nó không bao giờ báo lỗi, nhưng chặn loss ở $$-\log 10^{-8} \approx 18.4$$, nên với những dự đoán sai nặng, cả loss lẫn gradient đều sai mà không ai hay, và mọi $$p$$ nhỏ đều bị lệch. Cách sửa là tính từ logit, $$-\log p_y = \mathrm{LSE}(z) - z_y$$, đúng như `cross_entropy` vẫn làm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chạy online softmax trên $$z = (2 \mid 0, 4)$$ theo hai block. Giá trị max và tổng tích lũy sau mỗi block là bao nhiêu, và $$\mathrm{LSE}(z)$$ bằng bao nhiêu?</summary>
+
+Sau block thứ nhất, $$m = 2$$ và $$\ell = 1$$. Block thứ hai có max bằng 4, nên $$m' = 4$$ và $$\ell' = 1 \cdot e^{2-4} + e^{0-4} + e^{4-4} \approx 0.1353 + 0.0183 + 1 = 1.1536$$. Khi đó $$\mathrm{LSE}(z) = 4 + \log 1.1536 \approx 4.143$$, trùng với $$\log(e^2 + e^0 + e^4)$$ tính trực tiếp.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Số đo của một cảm biến quanh 1000, dao động với độ lệch chuẩn 0.01. Vì sao $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ ở fp32 cho phương sai vô nghĩa, và nên dùng cách nào thay thế?</summary>
+
+Cả hai số hạng đều quanh $$10^6$$, nơi khoảng cách giữa hai số fp32 liền nhau là $$2^{-4} = 0.0625$$, nên mỗi số hạng mang sai số làm tròn lớn hơn phương sai thật $$10^{-4}$$ hàng trăm lần; phép trừ chỉ làm lộ sai số đó ra. Hãy dùng công thức hai lượt $$\mathbb{E}[(x - \bar x)^2]$$ hoặc thuật toán Welford, vốn trừ giá trị trung bình trước khi bình phương ([Triệt tiêu nghiêm trọng](#catastrophic-cancellation)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 4 (Numerical Computation), mục 4.1 (Overflow and Underflow): phép dịch softmax được giải thích gọn trong hai đoạn văn.

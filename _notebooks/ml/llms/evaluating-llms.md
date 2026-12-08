@@ -246,6 +246,47 @@ When a decision matters, such as shipping a model to users or comparing two fine
 
 Finally, report enough for someone else to reproduce the number: the prompt and number of shots, the scoring rule, the decoding settings and number of samples, the benchmark version, a confidence interval, and what was done about contamination. Holistic suites such as HELM make this explicit by evaluating many models under one fixed harness across many scenarios and metrics (accuracy, calibration, robustness, and more), because a single number on a single benchmark hides most of what matters.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On one problem you draw $$n = 5$$ samples and $$c = 1$$ passes. Compute the unbiased estimate of pass@2 and compare it with the naive plug-in estimate.</summary>
+
+$$
+\widehat{\text{pass@}2} = 1 - \frac{\binom{4}{2}}{\binom{5}{2}} = 1 - \frac{6}{10} = 0.4 .
+$$
+
+The naive estimate is $$1 - (1 - 0.2)^2 = 0.36$$, lower, as Jensen's inequality predicts for $$k \ge 2$$ (see [The unbiased estimator](#the-unbiased-estimator)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is comparing two models question by question more precise than comparing their two accuracies with separate confidence intervals?</summary>
+
+Both models answer the same questions, and easy and hard questions make their errors correlated. The variance of the per-question difference subtracts twice that positive covariance, so it is smaller than the sum of the two separate variances. Only the questions where the models disagree carry information about which is better (see [Comparing two models: pair the questions](#comparing-two-models-pair-the-questions)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A team samples 20 answers per question on a 164-question benchmark and concludes the score is now as precise as on a 14,000-question one. What is wrong?</summary>
+
+More samples per question only shrink the decoding-noise term $$\mathbb{E}[p_i(1 - p_i)]/m$$. The term $$\mathrm{Var}(p_i)$$, from which questions happen to be in the benchmark, is divided only by the number of questions $$n$$, so with 164 questions it stays large (see [More questions beat more samples](#more-questions-beat-more-samples)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You plan to use a strong LLM to judge which of two chatbot versions answers your users' prompts better. What should you do before trusting its verdicts?</summary>
+
+Run every comparison twice with the answer order swapped and count only consistent wins, to cancel position bias; give the judge a rubric or reference answer; and watch for verbosity and self-enhancement bias. Above all, have people label a sample of your own prompts and measure the judge's agreement with them, then read the disagreements.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model scores 90% on an old public coding benchmark but 60% on similar problems published after its training cutoff. What is the likely explanation, and how could you test it?</summary>
+
+Contamination: the old problems, or discussions of them, were probably in the training data, so part of the score is recall. Test it by giving the model the first half of a problem and checking whether it completes the rest verbatim, or by comparing its loss on the original wording with its loss on paraphrases (see [Contamination](#contamination)).
+
+</details>
+
 ## Learn more
 - [Chen et al., Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374): HumanEval, pass@k and the derivation and numerically stable form of the unbiased estimator.
 - [Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): judge agreement with humans, position, verbosity and self-enhancement biases, and mitigations.

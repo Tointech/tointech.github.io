@@ -278,6 +278,43 @@ Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Ca
 
 One GPU's 80 GB is not enough for big models: [[Data Parallelism]] and [[Tensor and Pipeline Parallelism]] split work across GPUs linked by NVLink.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ReLU reads and writes a bf16 tensor of $$5 \times 10^8$$ elements on an A100 (2.0 TB/s, 19.5 TFLOP/s on the FP32 cores). Roughly how long do the memory traffic and the arithmetic each take?</summary>
+
+It reads 1 GB and writes 1 GB, so memory takes $$2 \times 10^9 / 2.0 \times 10^{12} = 1$$ ms. The $$5 \times 10^8$$ comparisons take $$5 \times 10^8 / 19.5 \times 10^{12} \approx 26\ \mu\text{s}$$, about 40 times less. The kernel's time is set by memory, as for the vector add.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Both an elementwise add and a matmul read their inputs from the same HBM. Why can a matmul run near the Tensor Core peak while the add never can?</summary>
+
+Reuse. In an add each input is used once, so it gets at most one FLOP per number loaded, far below the 156 FLOPs per byte an A100 needs. In a matmul each entry of $$A$$ is needed by a whole row of outputs, and a tiled kernel keeps slices in shared memory and registers so that each number loaded from HBM is used $$T$$ times ([Tiling](#tiling-how-a-matmul-reuses-data)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You time a matmul in PyTorch with two calls to `time.time()` around it and get 20 microseconds for a huge matrix. What went wrong?</summary>
+
+GPU calls are asynchronous: Python returns as soon as the kernel is launched, so you measured the launch, not the work. Call `torch.cuda.synchronize()` before reading the clock each time (or use CUDA events).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Doubling the tile from $$T = 128$$ to $$T = 256$$ would double the reuse. Why does it not fit on an A100 SM?</summary>
+
+The fp32 accumulator tile would be $$256 \times 256 \times 4$$ bytes $$= 256$$ KB, the whole 256 KB register file of the SM, leaving nothing for anything else (the $$T = 128$$ tile needs 64 KB). Tile size is capped by registers and shared memory, which is why real kernels also lean on the L2 cache for further reuse.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In a kernel, even-numbered threads take one branch of an `if` and odd-numbered threads take the other, both of similar length. What happens to its speed?</summary>
+
+Every warp of 32 threads contains both kinds, and a warp runs one instruction stream, so it executes both branches one after the other with half its threads idle each time (warp divergence). That branch region runs about twice as slowly; arranging the work so that whole warps take the same branch avoids it.
+
+</details>
+
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute vs memory bandwidth vs overhead, and operator fusion — the best first read.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on GPU architecture and CUDA programming (SIMD/SIMT, warps, latency hiding).

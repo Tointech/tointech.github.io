@@ -9,7 +9,7 @@ aliases: [Statistical Significance, Ablations, Random Seeds]
 ---
 > **Vì sao quan trọng?** Huấn luyện cùng một mô hình hai lần với hai random seed khác nhau, accuracy trên tập test sẽ thay đổi, và mức thay đổi thường còn lớn hơn mức cải thiện mà một bài báo tuyên bố. Thiếu một chút thống kê, bạn không thể phân biệt một cải thiện thật với một seed may mắn, một tập test may mắn, hay một lựa chọn may mắn trong số rất nhiều lần thử. Bài này trình bày vài công cụ giải quyết được phần lớn các câu hỏi đó: sai số chuẩn qua nhiều seed, so sánh ghép cặp, bootstrap, hiệu chỉnh khi so sánh nhiều lần, và cách thiết kế cũng như báo cáo ablation.
 
-**Cần biết trước:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Đọc tiếp:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]]
+**Cần biết trước:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Đọc tiếp:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Một lần chạy là một mẫu {#one-run-is-one-sample}
@@ -208,6 +208,11 @@ $$
 
 Muốn phát hiện một mức cải thiện bằng một độ lệch chuẩn theo seed ($$\delta = \sigma$$) cần khoảng 16 seed cho mỗi phương pháp. Nửa độ lệch chuẩn thì cần khoảng 63. Đó là lý do các so sánh một seed cho những cải thiện nhỏ phần lớn chỉ là nhiễu. Ghép cặp giúp ích rất nhiều: công thức trở thành $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, với $$\sigma_d$$ là độ lệch chuẩn của các hiệu (thường nhỏ hơn nhiều). Khi mỗi lần chạy tốn kém, hãy dồn công sức vào việc ghép cặp các phép so sánh và làm tập test lớn lên trước khi chi thêm cho nhiều seed hơn.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
+<figcaption>Thử xem: hai phương pháp có accuracy thật chênh nhau δ = 0.4 điểm, độ lệch chuẩn giữa các seed σ = 0.35 (mô phỏng, điểm số phân phối Gaussian). Bên trái: một thí nghiệm, mỗi seed là một chấm, kèm trung bình và khoảng t 95% của nó. Bên phải: hiệu hai trung bình qua 2,000 lần lặp lại thí nghiệm; các cột cam là những lần phương pháp kém hơn là A lại thắng. Với 3 seed, chuyện đó xảy ra khoảng 8% số lần, và t-test chỉ xác nhận được mức cải thiện thật khoảng một lần trong bảy. Giảm xuống 1 seed (A thắng 21% số lần, và không có thanh sai số nào), thêm seed cho tới khi histogram tách hẳn khỏi 0, hoặc tăng tương quan cùng seed ρ lên 0.9 để thấy kiểm định ghép cặp cần ít seed đến mức nào. Đặt chênh lệch về 0 để đếm số dương tính giả.</figcaption>
+</figure>
+
 ## So sánh nhiều lần {#many-comparisons}
 
 Thử 20 ý tưởng hoàn toàn không có tác dụng, mỗi ý tưởng ở mức $$\alpha = 0.05$$. Xác suất để ít nhất một ý tưởng trông có vẻ có ý nghĩa thống kê là
@@ -279,6 +284,43 @@ Một bảng kết quả mà người khác có thể tin cậy cần ghi rõ:
 - lý tưởng nhất là **mọi seed**, trong phụ lục hoặc dưới dạng các chấm trên biểu đồ, chứ không chỉ giá trị trung bình: Hình 1 nói được nhiều hơn bất kỳ con số tóm tắt nào.
 
 Làm tròn đến độ chính xác mà thanh sai số cho phép. "85.283 ± 0.356" tuyên bố một độ chính xác mà thí nghiệm không có; "85.3 ± 0.4 (5 seed, độ lệch chuẩn)" mới là trung thực.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bốn seed cho accuracy 90.1, 90.5, 89.9 và 90.3. Hãy tính trung bình, độ lệch chuẩn và sai số chuẩn của trung bình.</summary>
+
+Trung bình $$\bar x = 360.8 / 4 = 90.2$$. Các độ lệch là $$-0.1, 0.3, -0.3, 0.1$$, tổng bình phương bằng $$0.20$$, nên $$s = \sqrt{0.20 / 3} = 0.258$$ (chia cho $$n - 1 = 3$$). Sai số chuẩn là $$0.258 / \sqrt 4 = 0.129$$. Con số đầu mô tả độ dao động của một lần chạy, con số sau cho biết ta biết trung bình chính xác đến đâu ([Sai số chuẩn của trung bình qua các seed](#the-standard-error-of-a-mean-over-seeds)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai mô hình cố định được chấm trên cùng 1,000 ca test: A đúng còn B sai ở 10 ca, B đúng còn A sai ở 26 ca. Bạn dùng kiểm định nào, và nó cho kết quả gì?</summary>
+
+Kiểm định McNemar, chỉ dùng 36 ca bất đồng: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, p hai phía khoảng 0.008. Những ca mà hai mô hình cùng đúng hoặc cùng sai không nói gì về việc mô hình nào tốt hơn ([Ghép cặp trên từng mẫu kiểm tra: kiểm định McNemar](#pairing-over-test-examples-mcnemars-test)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tập test của bạn có 5,000 ảnh từ 100 người dùng, và bootstrap theo từng ảnh cho một khoảng tin cậy hẹp đến đáng ngờ cho accuracy. Sai ở đâu, và sửa thế nào?</summary>
+
+Các ảnh của cùng một người dùng tương quan với nhau, nên chúng không phải những đơn vị độc lập, và rút lại từng ảnh riêng lẻ sẽ đánh giá thấp phương sai đúng bằng hệ số thiết kế $$1 + (m - 1)\rho$$. Hãy dùng cluster bootstrap: rút người dùng có hoàn lại và giữ toàn bộ ảnh của mỗi người ([Rút lại những gì độc lập: theo nhóm, không theo từng mẫu](#resample-what-is-independent-groups-not-items)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy 20 ablation và một trong số đó cải thiện điểm số với $$p = 0.03$$. Bạn có thể báo cáo đó là một cải thiện có ý nghĩa thống kê không?</summary>
+
+Chỉ dựa vào đó thì chưa. Nếu cả 20 đều không có tác dụng gì, xác suất để ít nhất một cái đạt $$p < 0.05$$ là $$1 - 0.95^{20} = 0.64$$. Theo Bonferroni, mỗi phép kiểm định phải vượt ngưỡng $$0.05 / 20 = 0.0025$$, mà $$0.03$$ thì không; hãy báo cáo cả 20 và coi kết quả này là một manh mối cần kiểm tra lại với seed mới ([So sánh nhiều lần](#many-comparisons)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao phép so sánh ghép cặp theo seed chung thường phát hiện được khác biệt mà kiểm định không ghép cặp bỏ lỡ, dù trên cùng các lần chạy?</summary>
+
+$$\operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x^B) - 2\operatorname{Cov}(x^A, x^B)$$. Khi seed nào tốt cho A thì cũng tốt cho B, hiệp phương sai dương và triệt tiêu phần lớn nhiễu giữa các seed; kiểm định không ghép cặp bỏ qua nó nên phóng đại nhiễu ([Vì sao ghép cặp có ích](#why-pairing-helps)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

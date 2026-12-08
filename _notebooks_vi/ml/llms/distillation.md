@@ -208,6 +208,43 @@ Cực đại hóa biểu thức này chính là reinforcement learning (học t�
 - **Đánh giá student một cách trung thực.** Một student được distill từ câu trả lời của mô hình mạnh hơn có thể trông rất tốt trên các benchmark mà teacher đã được tối ưu riêng cho, và việc rò rỉ dữ liệu test (contamination) cũng truyền sang: nếu teacher đã học thuộc các câu hỏi kiểm tra, đầu ra của nó có thể làm lộ chúng ([[Evaluating LLMs]]).
 - **Distillation so với các cách nén khác.** [[Quantization|Lượng tử hóa]] giữ nguyên kiến trúc và hạ độ chính xác của từng trọng số; pruning (cắt tỉa) loại bỏ bớt trọng số; distillation thì huấn luyện một kiến trúc khác, nhỏ hơn. Chúng có thể kết hợp với nhau: một student đã distill vẫn có thể được lượng tử hóa tiếp. Các mô hình nháp (draft model) cho [[Speculative Decoding|speculative decoding]] cũng thường được distill từ mô hình đích, vì mức tăng tốc phụ thuộc vào tần suất các token của mô hình nháp trùng với token của mô hình đích.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một teacher có logit $$(2, 0)$$ cho hai lớp. Nhãn mềm của nó ở $$T = 1$$ và ở $$T = 2$$ là gì?</summary>
+
+Ở $$T = 1$$: $$e^{2}/(e^{2} + 1) = 7.389/8.389 \approx 0.881$$, tức $$(0.881, 0.119)$$. Ở $$T = 2$$ các logit thành $$(1, 0)$$: $$e/(e + 1) \approx 0.731$$, tức $$(0.731, 0.269)$$. Thứ tự vẫn như cũ, nhưng lớp sai giờ đã có đủ xác suất để ảnh hưởng tới loss của student.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao loss trên nhãn mềm lại được nhân với $$T^2$$?</summary>
+
+Gradient của loss mềm theo logit của student nhỏ đi cỡ $$1/T^2$$ (một thừa số $$1/T$$ đến từ quy tắc chuỗi, một thừa số nữa vì các xác suất đã làm mềm chỉ chênh nhau cỡ $$1/T$$). Nhân với $$T^2$$ triệt tiêu điều đó, nên tỉ lệ giữa số hạng nhãn cứng và số hạng mềm do $$\alpha$$ đặt ra không đổi khi bạn đổi $$T$$ (xem [Hệ số T² từ đâu ra](#where-the-t-comes-from)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Teacher của bạn chỉ dùng được qua một API trả về văn bản, và nó dùng tokenizer khác với student. Bạn vẫn làm được kiểu distillation nào?</summary>
+
+Sequence-level distillation: cho teacher viết câu trả lời cho các prompt của bạn rồi fine-tune student trên đó bằng cross-entropy thông thường. Logit distillation thì không được, vì hai lẽ: nó cần phân phối token tiếp theo của teacher, và cần hai mô hình dùng chung bộ từ vựng. Bạn còn có thể lọc câu trả lời của teacher, chẳng hạn chỉ giữ những đoạn code chạy qua được test.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một student được fine-tune trên câu trả lời do teacher viết, nhưng khi suy luận thì hay đi chệch hướng ở các câu trả lời dài. Vì sao, và on-policy distillation thay đổi điều gì?</summary>
+
+Nó chỉ được huấn luyện trên các tiền tố do teacher viết, còn khi suy luận nó lại dựa trên văn bản của chính mình; sau lần lệch đầu tiên, nó ở vùng chưa từng được học, và lỗi cứ thế tích lũy. On-policy distillation lấy mẫu từ student và cho teacher chấm từng token của văn bản đó, nhờ vậy student học được cách gỡ lại từ chính lỗi của mình (xem [On-policy distillation: chấm điểm chính văn bản của student](#on-policy-distillation-grade-the-students-own-text)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Teacher mạnh nhất hiện có có luôn là lựa chọn tốt nhất cho một student nhỏ không?</summary>
+
+Không. Khi khoảng cách năng lực quá lớn, student không bắt chước nổi hàm của teacher, và distill qua một teacher assistant cỡ trung gian, hoặc từ một teacher yếu hơn một chút, có thể cho student tốt hơn. Student nhỏ cũng thường hợp với KL ngược hơn, vì nó cho phép student bám vào những mode nó biểu diễn được thay vì làm nhòe tất cả các mode.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): nhãn mềm, temperature, hệ số T² và giới hạn temperature cao chính là khớp logit.
 - [Kim and Rush, Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947): distillation mức từ so với mức chuỗi, và phép xấp xỉ bằng beam search.

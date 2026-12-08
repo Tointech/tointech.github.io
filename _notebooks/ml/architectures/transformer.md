@@ -185,6 +185,43 @@ The rule gives $$12 \cdot 512^2 = 3{,}145{,}728$$, within 0.2%. The MLP holds ab
 
 Total **6,738,415,616**, the "7B" model. The rule gives $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, within 0.5%. [[FLOPs and Memory of a Transformer]] turns such counts into training cost (about 6 FLOPs per parameter per token), and [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Estimate the parameter count of a Transformer with $$N = 24$$ blocks, $$d = 1024$$, a $$4d$$ MLP and a tied vocabulary of 50,000 tokens.</summary>
+
+Blocks: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, about 302M. Embeddings: $$V d = 50{,}000 \cdot 1024 = 51.2$$M. Total about 353M parameters, ignoring biases and norms.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a deep pre-norm Transformer train more stably than the same model in post-norm?</summary>
+
+In pre-norm, LayerNorm is applied only to the copy each sublayer reads, so the residual stream is a plain sum and the gradient reaches the embedding through the identity with no normalization in between. Post-norm puts a LayerNorm on the residual path after every sublayer, so the gradient passes through $$2N$$ normalization Jacobians, and deep stacks often diverge without careful warm-up (see [Pre-norm, post-norm and RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A decoder-only model trained without a causal mask reaches a remarkably low training loss. Why is that bad news?</summary>
+
+Without the mask, position $$t$$ can attend to token $$t + 1$$, the very token it must predict, so it learns to copy it. At generation time that token does not exist yet, and the output is garbage.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You double a model's context length from 4,096 to 8,192 tokens. How do its parameter count and its attention cost change?</summary>
+
+With RoPE or sinusoidal positions the parameter count does not change at all; a learned position table would add $$d$$ parameters per new position. Attention compute and the size of the score matrix grow with $$n^2$$, so that part costs about four times as much.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Suppose you delete every attention sublayer from a trained decoder-only model and keep the MLPs. What can it still use to predict the next token?</summary>
+
+Only the current token itself (plus its position, if positions are added to the input). The MLP processes each token on its own, and attention is the only place where information moves between tokens, so the model loses all context and can at best guess the next token from the current one.
+
+</details>
+
 ## Learn more
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): the whole post, the best first read.
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): the original paper interleaved with a complete PyTorch implementation.

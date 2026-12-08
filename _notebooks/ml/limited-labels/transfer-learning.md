@@ -8,7 +8,7 @@ aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Dom
 ---
 > **Why it matters.** Almost no one trains a vision or language model from random weights for a task with a few thousand labels. They start from a network pretrained on a large dataset and adapt it: freeze it and fit a classifier on its features, or fine-tune some or all of its weights. Doing this well is mostly a matter of a few choices (what to freeze, which learning rates, how to keep the inputs consistent with pretraining), and doing it badly can cost more accuracy than any architecture change.
 
-**Builds on:** [[Overfitting and Generalization]] · [[Regularization]] · [[Initialization and Normalization]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[Pretraining and Scaling Laws]] · [[Fine-Tuning and LoRA]]<br>**Leads to:** [[Self-Supervised Learning]] · [[Semi-Supervised Learning]] · [[Active Learning]] · [[Distribution Shift]] · [[Multiple Instance Learning]]
+**Builds on:** [[Overfitting and Generalization]] · [[Regularization]] · [[Initialization and Normalization]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[Pretraining and Scaling Laws]] · [[Fine-Tuning and LoRA]]<br>**Leads to:** [[Self-Supervised Learning]] · [[Semi-Supervised Learning]] · [[Active Learning]] · [[Distribution Shift]] · [[Multiple Instance Learning]] · [[Object Detection]] · [[Image Segmentation]]
 {: .nb-path}
 
 ## Reusing what another task learned
@@ -248,6 +248,43 @@ Transfer can hurt: a pretrained model can end up worse than one trained from scr
 Transfer learning assumes labelled target data. **Domain adaptation** is the related setting where the task stays the same but the input distribution changes, and the target domain has few or no labels: a model trained on photos from one camera must work on another, a sentiment model trained on product reviews must work on film reviews. Its methods (importance weighting, aligning feature distributions, test-time adaptation) are covered in [[Distribution Shift]]. In practice the two combine: pretrain broadly, fine-tune on the labelled source domain, then adapt to the target domain with its unlabelled data, often using [[Semi-Supervised Learning]].
 
 Very large pretrained models, often called **foundation models**, push transfer to its limit. [[CLIP]] classifies into new classes with no target training at all (zero-shot), by turning class names into classifier weights; a linear probe or fine-tune on top usually improves further. [[Language Models]] are adapted by prompting ([[In-Context Learning and Prompting]]), parameter-efficient fine-tuning, or full fine-tuning, in increasing order of cost and of how far the behaviour can move. The ladder is the same as in Figure 2: start with the cheapest option that might work (zero-shot, then a linear probe), and move down only when validation accuracy says so.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With layer-wise learning-rate decay $$\gamma = 0.7$$ and top-block learning rate $$\eta$$, what rates do the blocks one, two and four below the top get?</summary>
+
+Block $$l$$ gets $$\eta\,\gamma^{L-l}$$, so one below the top gets $$0.7\,\eta$$, two below $$0.7^2 \eta = 0.49\,\eta$$, and four below $$0.7^4 \eta \approx 0.24\,\eta$$. Early, general layers move little; late, specific ones move more (see [Learning rates](#learning-rates-small-for-the-backbone-smaller-for-early-layers)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can full fine-tuning from a randomly initialized head end up less robust to distribution shift than a linear probe, and what does LP-FT change?</summary>
+
+A random head makes the early residuals large, so the backbone moves a lot, but only along the directions spanned by the training inputs. Features outside that span keep their pretrained values while the head is fitted to the changed ones, so shifted inputs meet inconsistent features. LP-FT trains the head first on frozen features, so fine-tuning starts with small residuals and distorts the features less (see [LP-FT](#lp-ft-why-a-random-head-distorts-the-features)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You fine-tune a ResNet with BatchNorm at batch size 8 and accumulate gradients over 8 steps to get an effective batch of 64. Does this fix the BatchNorm problem?</summary>
+
+No. Accumulation enlarges the batch for the gradient, but each BatchNorm layer still computes its statistics from each micro-batch of 8. The usual fix is to keep BatchNorm in eval mode and use the stored pretrained statistics (see [BatchNorm with small batches](#batchnorm-with-small-batches)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ViT-B/16 pretrained at 224 by 224 is fine-tuned at 448 by 448. How many tokens does it now process, and what must be done to its position embeddings?</summary>
+
+The grid is $$448/16 = 28$$ patches per side, $$28^2 = 784$$ patches plus [CLS], 785 tokens instead of 197: about 4 times the tokens and 16 times the attention cost. The $$14 \times 14$$ grid of learned position embeddings is reshaped to an image and interpolated to $$28 \times 28$$, the [CLS] embedding is kept, and the model is fine-tuned at the new resolution (see [Inputs must look like pretraining inputs](#inputs-must-look-like-pretraining-inputs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have about 30 labelled images per class and a strong pretrained backbone. Which strategy should you try first, and why?</summary>
+
+A linear probe on frozen features. With tens of examples per class, fine-tuning millions of parameters overfits the little signal there is, while the probe fits only a few thousand weights and rarely overfits. Move to partial or full fine-tuning only if validation accuracy says the features need adapting (see [Learning curves](#learning-curves)).
+
+</details>
 
 ## Learn more
 - [CS231n, Transfer Learning](https://cs231n.github.io/transfer-learning/): the short course note on feature extraction versus fine-tuning, and when to use which given dataset size and similarity.

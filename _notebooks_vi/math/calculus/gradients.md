@@ -155,6 +155,43 @@ Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán câ
 - [[Jacobian, Hessian and Matrix Calculus]]: xếp chồng gradient của nhiều đầu ra thành ma trận Jacobian; lấy gradient của gradient để có ma trận Hessian (độ cong).
 - [[Momentum and Adam]] biến đổi gradient thô (lấy trung bình, co giãn từng tọa độ) trước khi cập nhật; [[Convexity]] cho biết khi nào đi theo gradient chắc chắn tìm được điểm cực tiểu.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$f(x, y) = x^2 y + y$$, hãy tính $$\nabla f(2, 1)$$ rồi dùng nó để dự đoán $$f$$ thay đổi bao nhiêu khi dịch một bước $$\mathbf{h} = (0.01, 0.02)$$.</summary>
+
+$$\partial f/\partial x = 2xy = 4$$ và $$\partial f/\partial y = x^2 + 1 = 5$$, nên $$\nabla f = (4, 5)$$. Thay đổi dự đoán: $$4 \cdot 0.01 + 5 \cdot 0.02 = 0.14$$. Tính chính xác thì $$f(2.01, 1.02) = 5.140902$$, tăng $$0.1409$$ so với $$f(2, 1) = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vẫn tại điểm đó. Đi theo những hướng đơn vị nào thì $$f$$ không đổi (xét đến bậc một)?</summary>
+
+Những hướng có $$\nabla f \cdot \mathbf{u} = 0$$, tức vuông góc với $$(4, 5)$$: $$\mathbf{u} = \pm (5, -4)/\sqrt{41}$$. Đó là hai chiều đi dọc theo đường đồng mức qua $$(2, 1)$$ (xem [Vì sao gradient vuông góc với các đường đồng mức](#why-the-gradient-is-perpendicular-to-the-contours)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao gradient là hướng tăng nhanh nhất, chứ không chỉ là một hướng lên dốc bất kỳ?</summary>
+
+Độ dốc theo một hướng đơn vị $$\mathbf{u}$$ là $$\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta$$. Chỉ có $$\cos\theta$$ phụ thuộc vào việc chọn $$\mathbf{u}$$, và nó lớn nhất, bằng 1, khi $$\mathbf{u}$$ cùng hướng với $$\nabla f$$. Mọi hướng khác đều cho độ dốc nhỏ hơn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$-\nabla f$$ có chỉ thẳng về điểm cực tiểu của hàm không?</summary>
+
+Nói chung là không: đó là hướng dốc nhất tại chỗ, không phải mũi tên chỉ tới đích. Với $$f = x^2 + 3y^2$$ tại $$(1, 1)$$, $$-\nabla f = (-2, -6)$$, trong khi điểm cực tiểu nằm theo hướng $$(-1, -1)$$. Khi các đường đồng mức bị kéo dài, sự lệch này khiến gradient descent đi zig-zag.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đặc trưng đầu vào đo bằng mét, một đặc trưng khác đo bằng milimét. Gradient descent trên một mô hình tuyến tính sẽ ra sao, và cách sửa thường dùng là gì?</summary>
+
+Loss trở thành một thung lũng dài và hẹp, nên gradient chủ yếu chỉ ngang qua thung lũng: learning rate đủ nhỏ cho hướng dốc thì lại làm việc tiến dọc theo hướng thoải rất chậm, và các bước đi zig-zag. Chuẩn hóa từng đặc trưng làm các đường đồng mức tròn hơn; trong Hình 2, việc này giảm số bước cần thiết từ 256 xuống 13.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.2 (đạo hàm riêng và gradient) và 5.3 (gradient của hàm có giá trị vector).
 - [CS229](https://cs229.stanford.edu/): tài liệu bài giảng chính (lecture notes), chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.

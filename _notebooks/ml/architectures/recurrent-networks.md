@@ -177,6 +177,47 @@ In the 2014 **encoder–decoder** (sequence-to-sequence) model for translation, 
 
 The trade goes the other way at inference. An RNN carries a fixed-size state, so generating each new token costs the same and memory does not grow with context; a Transformer must keep a [[KV Cache]] that grows linearly with context. Recent **linear recurrent** architectures (state-space models such as Mamba, and RNN-like models such as RWKV) try to get both: their recurrences are linear in the state, which lets training run in parallel over the sequence (as a scan), while generation keeps a constant-size state. Whether they can fully match attention on tasks that need precise recall from long contexts is an active research question.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An LSTM cell entry has $$c_{t-1} = 2$$, forget gate $$f_t = 0.9$$, input gate $$i_t = 0.5$$ and candidate $$\tilde c_t = -0.4$$. What is $$c_t$$, and what is $$\partial c_t / \partial c_{t-1}$$ along the cell path?</summary>
+
+$$c_t = 0.9 \cdot 2 + 0.5 \cdot (-0.4) = 1.8 - 0.2 = 1.6$$. Along the cell path the derivative is just the forget gate, $$0.9$$: no weight matrix and no tanh slope.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In a plain RNN the largest singular value of $$W_{hh}$$ is 0.8. How much can the gradient from 20 steps back be at most, and what does that mean for learning?</summary>
+
+At most $$0.8^{20} \approx 0.012$$ of its size. Training still runs, but the signal linking an output to an input 20 steps earlier is drowned by local signals, so the network rarely learns such long-range dependencies (see [Why gradients vanish or explode](#why-gradients-vanish-or-explode)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Does gradient clipping help a vanilla RNN learn long-range dependencies?</summary>
+
+No. Clipping only caps the length of very large gradients, which handles exploding gradients. Vanishing gradients are small, so clipping leaves them untouched; they need a change of architecture such as the LSTM's additive cell.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How many parameters does an LSTM layer with hidden size $$d_h = 128$$ and input size $$d_x = 64$$ have?</summary>
+
+Four gates, each with a $$d_h \times (d_h + d_x)$$ matrix and a bias:
+
+$$
+4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">When generating a very long text token by token, what advantage does an RNN keep over a Transformer?</summary>
+
+Its state has a fixed size, so each new token costs the same and memory does not grow with the context. A Transformer must keep a [[KV Cache]] that grows linearly with the context. Linear recurrent models such as [[State-Space Models]] aim to keep this advantage while training in parallel.
+
+</details>
+
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 10 (Sequence Modeling: Recurrent and Recursive Nets).
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): lectures and notes on recurrent networks, vanishing gradients and LSTMs.

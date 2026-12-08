@@ -85,6 +85,11 @@ Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp 
 
 Khi mỗi bước có đủ tính toán, mọi giao tiếp trừ bucket cuối cùng đều được giấu sau backward pass. **Gradient accumulation** (cộng dồn gradient) giúp theo cùng hướng: chạy vài micro-batch, cộng dồn gradient của chúng tại chỗ (trong PyTorch, bên trong `no_sync()`), rồi all-reduce một lần. Tính toán mỗi bước tăng lên, còn giao tiếp thì không.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dp-step" data-config='{"params_b":7,"gpus":8,"micro":4,"accum":1,"gpu":"a100","net":"25"}'></div>
+<figcaption>Thử xem: một bước DDP của mô hình 7B ở trên, trên 8 GPU A100, mỗi GPU 4 chuỗi 4,096 token: khoảng 5.5 s tính toán so với 82 ms all-reduce. Vượt quá 8 GPU thì all-reduce phải đi qua nhiều server (trong mỗi server qua NVLink, rồi một phần tám dữ liệu qua mạng), nên chi phí của nó tăng trong khi phần tính toán mỗi GPU giữ nguyên; giảm xuống 1 chuỗi mỗi GPU thì phần giao tiếp còn chiếm nhiều hơn. Nút chồng lấp và gradient accumulation lại giấu nó đi, và dòng kết quả cho thấy batch toàn cục lớn lên theo mỗi GPU thêm vào. Giả định: tính toán = 6 × số tham số × số token ở 40% đỉnh bf16, gradient bf16, 8 GPU mỗi server, thời gian all-reduce chỉ tính theo băng thông đỉnh của đường truyền, không kiểm tra bộ nhớ.</figcaption>
+</figure>
+
 ## Bộ nhớ đi đâu {#where-the-memory-goes}
 Song song dữ liệu chia *tính toán*, nhưng không chia *bộ nhớ*: GPU nào cũng giữ toàn bộ mô hình. Với [[Momentum and Adam|Adam]] và [[Mixed-Precision Training|mixed precision]], đó là 16 byte mỗi tham số ([[FLOPs and Memory of a Transformer#Bytes per parameter|số byte mỗi tham số]]):
 
@@ -226,6 +231,43 @@ Hình 3 cho thấy hai trong các giới hạn này qua một phép đo: bộ nh
 </figure>
 
 **Một lớp vẫn phải vừa một GPU.** ZeRO-3 gom trọng số của cả một lớp lên mọi GPU, và GPU nào cũng tính mọi lớp cho các mẫu của riêng mình. Khi từng phép matmul trở nên quá lớn hoặc quá chậm cho một GPU, bản thân mô hình phải được chia ra, và đó là [[Tensor and Pipeline Parallelism]]. Trong thực tế, cả ba được kết hợp, với song song dữ liệu là chiều ngoài cùng vì nó giao tiếp ít thường xuyên nhất.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 7B dùng Adam mixed precision bị hết bộ nhớ trên một GPU 80 GB. Dùng DDP trên 8 GPU như vậy có giúp nó vừa không?</summary>
+
+Không. DDP chia phần tính toán chứ không chia bộ nhớ: mỗi bản sao vẫn giữ trọn 112 GB gồm trọng số, gradient, bản chính và trạng thái Adam ($$16N$$ byte), cộng thêm activation của riêng nó. Chia nhỏ phần trạng thái đó bằng ZeRO hoặc FSDP mới giúp mô hình vừa ([Bộ nhớ đi đâu](#where-the-memory-goes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tám GPU, mỗi GPU tính gradient trên 4 chuỗi của riêng nó rồi lấy trung bình. Vì sao đó đúng là một bước optimizer trên batch 32 chuỗi, chứ không phải một phép xấp xỉ?</summary>
+
+Khi các phần batch có cùng kích thước, loss của cả batch bằng trung bình các loss trung bình của từng phần, và gradient là tuyến tính, nên trung bình các gradient của từng phần bằng gradient của cả batch. Chỉ thứ tự cộng các số float là khác ([Vì sao gradient trung bình đúng bằng gradient của batch lớn](#why-the-averaged-gradient-is-exactly-the-big-batch-gradient)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">GPU A có 1000 token thật với loss trung bình 2.0, GPU B có 3000 token với loss trung bình 1.0. DDP lấy trung bình hai giá trị trung bình đó. Nó báo con số nào, và trung bình thật theo token là bao nhiêu?</summary>
+
+Trung bình của hai giá trị trung bình là $$(2.0 + 1.0)/2 = 1.5$$, nhưng trung bình theo token là $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; các token của A bị tính nặng gấp ba lần, cả trong loss lẫn trong gradient. Hãy all-reduce riêng tổng loss và số token, hoặc nhân giá trị trung bình của mỗi GPU với trọng số $$n_k / \sum_j n_j$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dùng các công thức bộ nhớ trên mỗi GPU của ZeRO, trạng thái huấn luyện của mô hình 13B cần bao nhiêu bộ nhớ trên mỗi GPU trong 8 GPU, với DDP và với ZeRO stage 1, 2 và 3?</summary>
+
+Với $$N = 1.3 \times 10^{10}$$: DDP cần $$16N = 208$$ GB; stage 1 cần $$4N + 12N/8 = 52 + 19.5 = 71.5$$ GB; stage 2 cần $$2N + 14N/8 = 26 + 22.75 = 48.75$$ GB; stage 3 cần $$16N/8 = 26$$ GB. Chỉ stage 2 và 3 mới chừa lại chỗ đáng kể cho activation trên một GPU 80 GB.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lượt chạy dùng 256 GPU, mỗi GPU có micro-batch 2 chuỗi 4096 token, và 4 bước gradient accumulation. Batch toàn cục là bao nhiêu, và vì sao thêm GPU có thể không làm huấn luyện nhanh hơn?</summary>
+
+$$B = 256 \times 2 \times 4 \times 4096 \approx 8.4$$M token mỗi bước. Thêm GPU thì $$B$$ còn tăng nữa, mà vượt quá critical batch size thì batch lớn hơn không còn giảm được số bước cần thiết, nên GPU thêm vào gần như không mua được tốc độ; learning rate và warmup cũng phải chỉnh lại khi $$B$$ thay đổi ([Giới hạn của song song dữ liệu](#the-limits-of-data-parallelism)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): bảng phân tích bộ nhớ và ba stage chia nhỏ, kèm chi phí giao tiếp của chúng.

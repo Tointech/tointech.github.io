@@ -115,6 +115,11 @@ Requests do not arrive in tidy groups, and their outputs have very different len
 <figcaption>Figure 3. Eight requests (lengths 6, 3, 8, 4, 5, 3, 4, 2 decode steps) on four batch slots. Static batching needs 13 steps, because the first batch waits for C (8 steps) and the second for E; only 35 of its 52 slot-steps do work. Continuous batching starts E as soon as B finishes, and so on: 10 steps, 35 of 40 slot-steps busy, and every waiting request starts earlier.</figcaption>
 </figure>
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="batching" data-config='{"slots":4,"lengths":[6,3,8,4,5,3,4,2],"gap":0}'></div>
+<figcaption>Try it: the eight requests of Figure 3 on four slots, 13 steps static against 10 continuous. Raise the number of requests and the longest output: the more the lengths vary, the more slot-steps static batching wastes waiting for the longest request of each batch. Give the requests a gap between arrivals to see waiting times: a static batch keeps newcomers outside until it has finished, continuous batching takes them in at the next step. Lengths are counted in decode steps and drawn uniformly at random; prefill is left out (simulation).</figcaption>
+</figure>
+
 Three things make continuous batching work in practice:
 
 - **Ragged batches.** The sequences in one step have different lengths, so attention cannot be one rectangular matmul. Kernels such as PagedAttention take a list of sequences, each with its own cache length; the weight matmuls just stack the $$B$$ current tokens, whatever their positions.
@@ -183,6 +188,43 @@ Figure 4 shows these effects measured on a 70B target model with a 4B draft mode
 - **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). A 70B model's 140 GB of bf16 weights do not fit on one 80 GB GPU. Splitting every layer over 8 GPUs in one server divides the bytes each GPU reads per step by 8, which cuts TPOT, at the cost of two small, latency-bound all-reduces per layer per token ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
 - **Prefix caching.** Many requests share a long system prompt or document. Keeping its KV blocks lets later requests skip that part of the prefill, cutting TTFT and compute.
 - **Admission and scheduling policy.** What to run when memory is full (preempt the newest request, or the longest?), and how to trade TTFT for TPOT with service-level targets, are where production servers such as vLLM, SGLang and TensorRT-LLM differ most.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Take the note's 7B model on an A100, but with every sequence at 4096 tokens of context (2 GiB of cache each). What are the step time and throughput at batch 16?</summary>
+
+The cache read is $$16 \times 2.15 \approx 34.4$$ GB on top of 14 GB of weights, so the memory time is $$48.4 / 2000$$ s $$\approx 24$$ ms, while compute is only $$2 \cdot 7 \times 10^9 \cdot 16 / 312 \times 10^{12} \approx 0.7$$ ms. Throughput is $$16 / 24.2\ \text{ms} \approx 660$$ tokens/s, against about 1,750 at 512 tokens of context: at long context the cache, not the weights, sets the step time.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does going from batch 1 to batch 32 raise a decode server's throughput about 20× while each user's stream slows only from 7 to 11 ms per token?</summary>
+
+A decode step is memory-bound: its time is mostly reading the weights, and those are read once per step whatever the batch, then used for every sequence in it. Adding sequences adds only their own cache reads and a little compute, so the step time grows slowly while the tokens per step grow linearly ([Why batching is nearly free in decode](#why-batching-is-nearly-free-in-decode)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A draft model is accepted with probability $$\alpha = 0.9$$ per token, proposes $$k = 4$$ tokens, and costs 10% of a target step per token. What speedup should you expect?</summary>
+
+The expected tokens per target pass are $$(1 - 0.9^5)/(1 - 0.9) \approx 4.1$$, and a round costs $$1 + 4 \cdot 0.1 = 1.4$$ target steps, so the speedup is about $$4.1 / 1.4 \approx 2.9\times$$, against 2.4× at $$\alpha = 0.8$$ ([How much faster](#how-much-faster)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague worries that a weak draft model will make speculative decoding produce worse answers. Is that right?</summary>
+
+No. Accepting with probability $$\min(1, p/q)$$ and resampling rejected positions from the residual $$\max(0, p - q)$$ makes every output token follow the target's distribution $$p$$ exactly. A weak draft only lowers the acceptance rate, and with it the speedup ([Why the output distribution is exactly the target's](#why-the-output-distribution-is-exactly-the-targets)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On a continuous-batching server, every user's stream freezes for a moment whenever someone submits a long document. What is happening, and what fixes it?</summary>
+
+The new request's prefill is long and compute-bound, and run as one piece it occupies the GPU while the running sequences wait for their next decode step, a TPOT spike. Chunked prefill splits the prompt and adds one chunk to each decode step, using the compute decode leaves idle; large deployments put prefill and decode on separate GPUs.
+
+</details>
 
 ## Learn more
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): latency and throughput of prefill and decode, and how batch size moves you along the roofline.

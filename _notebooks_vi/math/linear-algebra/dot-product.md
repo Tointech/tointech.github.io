@@ -144,6 +144,43 @@ Hình 2c kiểm tra điều này bằng mô phỏng, bên cạnh đường đi c
 <span class="nb-credit">Dữ liệu (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này (c: mô phỏng).</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chiếu $$\mathbf{b} = (2, 1)$$ lên $$\mathbf{a} = (4, 3)$$, rồi kiểm tra rằng phần còn lại vuông góc với $$\mathbf{a}$$.</summary>
+
+$$\mathbf{a} \cdot \mathbf{b} = 8 + 3 = 11$$ và $$\lVert \mathbf{a} \rVert^2 = 25$$, nên $$\mathbf{p} = \tfrac{11}{25}(4, 3) = (1.76, 1.32)$$, với độ dài bóng là $$11/5 = 2.2$$. Phần còn lại là $$\mathbf{b} - \mathbf{p} = (0.24, -0.32)$$, và $$\mathbf{a} \cdot (0.24, -0.32) = 0.96 - 0.96 = 0$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai vector có độ dài $$\lVert \mathbf{a} \rVert = 2$$ và $$\lVert \mathbf{b} \rVert = 3$$. Có thể có $$\mathbf{a} \cdot \mathbf{b} = 7$$ không?</summary>
+
+Không. Theo Cauchy–Schwarz, $$\lvert \mathbf{a} \cdot \mathbf{b} \rvert \le \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert = 6$$, và chỉ đạt được khi hai vector song song. Mọi giá trị trong $$[-6, 6]$$ đều có thể xảy ra, tùy theo góc.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một công cụ tìm kiếm xếp hạng tài liệu theo tích vô hướng thô với truy vấn $$\mathbf{q} = (1, 0)$$. Tài liệu A là $$(1, 0)$$, tài liệu B là $$(3, 3)$$. Tài liệu nào đứng đầu, và đó có phải điều bạn muốn?</summary>
+
+B, với $$\mathbf{q} \cdot B = 3$$ so với $$\mathbf{q} \cdot A = 1$$, dù A chỉ đúng theo hướng của truy vấn (cosine 1, còn B là 0.71). Tích vô hướng tăng theo độ dài, nên vector dài được điểm cao với mọi thứ. Nếu chỉ hướng mới quan trọng, hãy chuẩn hóa trước và dùng [[Cosine Similarity|độ tương đồng cosine]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao hình phạt L1 đưa một số trọng số về đúng 0, còn hình phạt L2 chỉ làm chúng nhỏ đi?</summary>
+
+Lực kéo của hình phạt L2 lên một trọng số, $$2\lambda w_i$$, yếu dần khi trọng số nhỏ lại, nên nó không bao giờ về hẳn 0. Hình phạt L1 kéo với lực không đổi $$\lambda$$ dù trọng số nhỏ đến đâu, nên trọng số nào có gradient của loss yếu hơn $$\lambda$$ sẽ bị đẩy hẳn về 0. Về hình học, các đường đồng mức của loss thường chạm hình thoi L1 ở một đỉnh (xem [Vì sao L1 cho trọng số thưa](#why-l1-gives-sparse-weights)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các head attention dùng $$d = 64$$, với các thành phần của query và key có trung bình 0 và phương sai 1. Điểm thô $$\mathbf{q} \cdot \mathbf{k}$$ lớn cỡ nào, và nếu không chia cho $$\sqrt{d}$$ thì chuyện gì xảy ra?</summary>
+
+Điểm số có phương sai $$d = 64$$, tức độ lớn điển hình là $$\sqrt{64} = 8$$. Khi các điểm trải ra hàng chục đơn vị, softmax gần như thành one-hot, nên attention dính chặt vào một key và gradient của nó trở nên rất nhỏ. Chia cho $$\sqrt{d} = 8$$ đưa phương sai về lại 1.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 9, "Dot products and duality".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 3 (Analytic Geometry) — chuẩn, tích trong, độ dài, góc và phép chiếu trực giao.

@@ -333,6 +333,43 @@ The commands from this note, for quick lookup.
 | `lsof +L1` | deleted files still held open |
 | `fuser -v /dev/nvidia*` | every process that has a GPU open |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A training run disappeared overnight with no Python traceback, and the shell reports exit status 137. What most likely happened, and what do you run to confirm it?</summary>
+
+137 is 128 + 9, so the process was killed by SIGKILL, which no handler can catch; if you did not send it, the out-of-memory killer probably did. Look for it in the kernel log with `dmesg -T | grep -i -E 'out of memory|killed process'` (see [Memory](#memory-ram-the-page-cache-and-the-oom-killer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You need to stop your own training run with PID 48213. Should you start with `kill 48213` or `kill -9 48213`, and why?</summary>
+
+`kill 48213`. It sends SIGTERM, which a training script can handle to save a checkpoint, flush its logs and stop its data loader workers. `kill -9` sends SIGKILL, which skips all cleanup and can leave a half-written checkpoint and orphaned workers; use it only if the process is still there after a few seconds.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You started `python train.py &` in an SSH session, your laptop went to sleep, and the run is gone. Why did it die, and how should you start it next time?</summary>
+
+When the connection dropped, the login shell received SIGHUP and passed it on to its jobs, and SIGHUP terminates a process by default. Start long runs inside tmux, whose server is not attached to the SSH session, or at least with `nohup ... > train.log 2>&1 &` (see [Why your job dies when you log out](#why-your-job-dies-when-you-log-out)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`free -h` on a 503 GiB server shows 180 GiB free and 430 GiB available. How much memory can a new job use, and where did the rest go?</summary>
+
+About 430 GiB: read the available column. Most of the difference is the page cache (`buff/cache`), files read recently that the kernel keeps in RAM and gives back as soon as programs need memory.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After you killed a training run with `kill -9`, `nvidia-smi` still shows GPU memory in use. What is the likely cause and what do you check?</summary>
+
+Orphaned children, such as data loader workers or a multi-GPU launcher's processes, outlived the main process and still hold the GPU. `fuser -v /dev/nvidia*` (or `lsof /dev/nvidia0`) lists every process with a GPU device open, including ones `nvidia-smi` does not show; check them with `ps`, then send them SIGTERM.
+
+</details>
+
 ## Learn more
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Command-line Environment" covers job control, signals and terminal multiplexers.

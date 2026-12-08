@@ -8,7 +8,7 @@ aliases: [Learning Rate Search, muP, Hyperparameter Search]
 ---
 > **Why it matters.** The same architecture can look broken or state of the art depending on its learning rate. Tuning is where most of a project's compute goes, and badly tuned baselines are among the most common reasons a "new method" seems to win. Knowing which settings matter, how to search them, and how to move them to a larger model saves both compute and false conclusions.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Leads to:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Leads to:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]] · [[Gaussian Processes]] · [[Reading Papers]]
 {: .nb-path}
 
 ## Not all hyperparameters are equal
@@ -297,6 +297,43 @@ Figure 5 shows the check for the learning rate on real trials: when the best tri
 <figcaption>Figure 5. Validation error against peak learning rate for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so the optimum has not been bracketed. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
 <span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (two panels side by side). CC BY 4.0.</span></figcaption>
 </figure>
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You can afford 20 random trials. What is the probability that at least one lands in the best 5% of the search space?</summary>
+
+$$1 - 0.95^{20} \approx 1 - 0.358 = 0.64$$. To reach 90% you need $$0.95^{n} \le 0.1$$, that is $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, so 45 trials.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague samples the learning rate uniformly from $$[10^{-5}, 10^{-1}]$$. What is wrong with that?</summary>
+
+About 90% of the draws land in the top decade $$[10^{-2}, 10^{-1}]$$, and the three decades below share the other 10%. The learning rate acts multiplicatively, so sample $$\log_{10} \eta$$ uniformly from $$[-5, -1]$$ instead, which gives each decade 25% (see [Search on a log scale](#search-on-a-log-scale)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After a search, the best learning rate is the largest value you tried. What do you do before reporting it?</summary>
+
+Extend the range upward and search again. The optimum has not been bracketed: the error may still be falling past the edge, as in Figure 5(a). Only a best value inside the range, with worse trials on both sides, shows that the search covered the good region.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train with plain SGD at batch 256 and learning rate 0.1, and you move to batch 1,024. Where should the new learning-rate search start?</summary>
+
+Around 0.4, by the linear scaling rule (batch times 4, rate times 4), with a warmup because the rule fails early in training. With Adam, the square-root heuristic would suggest doubling the rate instead ($$\sqrt{4} = 2$$). Either way it is only a starting point, and neither rule holds beyond the critical batch size.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With the same number of trials, why does random search usually beat a grid?</summary>
+
+Usually only a few hyperparameters matter, and you do not know which in advance. A grid of $$n$$ trials in $$d$$ dimensions tests only $$n^{1/d}$$ values of each one, so the important one gets few distinct values; random search gives every hyperparameter $$n$$ distinct values (Figure 3).
+
+</details>
 
 ## Learn more
 

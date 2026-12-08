@@ -208,6 +208,43 @@ For training this is the right trade. Activations and gradients span many orders
 - [[How a GPU Works#Tensor Cores|Tensor Cores]] multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.
 - [[FLOPs and Memory of a Transformer]]: bytes per parameter (4, 2 or 1) directly set how many GPUs a model needs; [[Momentum and Adam|Adam]] states are usually kept in fp32.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Encode 0.75 in bf16: give the sign, exponent field and mantissa field, and the 16 bits in hex.</summary>
+
+$$0.75 = 1.1_2 \times 2^{-1}$$, so the sign is 0, the exponent field is $$-1 + 127 = 126 = 01111110_2$$, and the mantissa is $$1000000$$ (the leading 1 is hidden). The bits `0 01111110 1000000` are `0x3F40`, which is also the top half of fp32's `0x3F400000`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">fp16 has three more mantissa bits than bf16. Why do large models train in bf16 anyway?</summary>
+
+bf16 keeps fp32's 8 exponent bits and so its range, up to about $$3.4 \times 10^{38}$$, while fp16 overflows above 65,504 and has nothing between 0 and about $$6 \times 10^{-8}$$. In training a single value out of range becomes `inf` or 0 and can wreck the run, whereas bf16's coarser rounding is small next to the noise of stochastic gradients ([Range versus precision](#range-versus-precision-choosing-a-format)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Someone runs the whole Adam update in fp16, including the denominator $$\sqrt{v} + \epsilon$$ with the default $$\epsilon = 10^{-8}$$. What goes wrong?</summary>
+
+The smallest fp16 subnormal is $$2^{-24} \approx 6 \times 10^{-8}$$, so $$10^{-8}$$ rounds to 0 and $$\epsilon$$ no longer protects the division: where $$v$$ underflows to 0 the update becomes `inf` or NaN. Small squared gradients in $$v$$ underflow for the same reason. This is why optimizer state is kept in fp32.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In bf16, $$1.0 + 0.001$$ rounds back to $$1.0$$. What does $$0.01 + 0.001$$ give in bf16, and why the difference?</summary>
+
+About 0.011: $$0.01$$ lies between $$2^{-7}$$ and $$2^{-6}$$, where the gap is $$2^{-7} \cdot 2^{-7} = 2^{-14} \approx 6.1 \times 10^{-5}$$, so an update of $$0.001$$ is many gaps wide and survives (rounded by at most half a gap). Precision is relative: an update is lost when it is smaller than about $$\varepsilon/2 \approx 0.4\%$$ of the number it is added to, not when it is small in absolute terms.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two GPU runs with the same seed and data give losses that differ in the sixth digit. Is that a bug?</summary>
+
+Not necessarily. Float addition is not associative, and parallel reductions on a GPU may add the same numbers in a different order from run to run, so results differ by rounding ([Lost updates and non-associative sums](#lost-updates-and-non-associative-sums)). Bitwise-identical runs need deterministic kernels, usually at some cost in speed.
+
+</details>
+
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation): overflow, underflow and conditioning in ML terms.
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): sections on fp16 range, master weights and loss scaling, with gradient histograms.

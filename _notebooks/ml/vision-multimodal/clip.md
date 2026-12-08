@@ -137,6 +137,43 @@ For specialised domains the fix is to retrain. The same recipe has been applied 
 - [[Diffusion Models]] for text-to-image generation condition on CLIP-style text embeddings, and CLIP similarity is used to filter web image–text datasets.
 - [[Multiple Instance Learning]]: for images too large to embed at once, a domain CLIP model can score each tile against class prompts, and the tile scores are aggregated into an image-level prediction.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An image has cosines $$(0.30, 0.20, 0.10)$$ with the prompts for "cat", "dog" and "car". With $$1/\tau = 10$$, what are the zero-shot class probabilities?</summary>
+
+The logits are $$(3, 2, 1)$$. Then $$e^3 = 20.09$$, $$e^2 = 7.39$$, $$e^1 = 2.72$$, which sum to $$30.19$$, so $$p = (0.665,\ 0.245,\ 0.090)$$ and the prediction is "cat".
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why did CLIP train with a batch of 32,768 rather than a few hundred pairs?</summary>
+
+Every off-diagonal cell of the $$N \times N$$ matrix is a negative, so the batch size sets how many wrong captions each image must beat: 32,767 here. With a small batch the matching game is much easier and teaches less; the loss at chance, $$\log N$$, grows with $$N$$ (see [Training at web scale](#training-at-web-scale)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague lowers $$\tau$$ at test time hoping zero-shot CLIP will pick the right class more often. Will it?</summary>
+
+No. Dividing every logit by the same positive $$\tau$$ keeps their order, so the top class never changes; only the confidence does. In this note's worked example the same cosines give 0.993 for "dog" at $$1/\tau = 100$$ and 0.615 at $$\tau = 0.07$$, with the same ranking.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You need to sort photos into "crane", "heron" and "stork" with no labelled examples. How do you build the classifier with CLIP, and what could go wrong?</summary>
+
+Embed one or several prompts per class ("a photo of a {class}.", averaged over templates) with the text encoder; these vectors are the classifier's weights, and each photo goes to the class with the highest cosine. "Crane" is ambiguous (a bird or a machine), so give context in the prompt, such as "a photo of a crane, a type of bird."
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Can you rely on CLIP's similarity to tell "a dog to the left of a cat" from "a cat to the left of a dog"?</summary>
+
+Not reliably. CLIP embeddings behave partly like a bag of concepts, and both captions contain the same concepts; spatial relations, counting and negation are known weak points (see [Where CLIP falls short](#where-clip-falls-short)).
+
+</details>
+
 ## Learn more
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts "Contrastive Representation Learning" and "Generalized Visual Language Models" place CLIP among related methods.

@@ -263,6 +263,43 @@ These are the commands and keys used above; "C-b" means press Ctrl-b, release, t
 | `tee -a run.log` | after a pipe: show output and append it to a log |
 | `tmux send-keys -t name 'cmd' Enter` | type a command into a detached session |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your Wi-Fi dropped while you were attached to the tmux session `vit`. After logging in again, what do you type to get back to it?</summary>
+
+`tmux ls` to see the sessions, then `tmux attach -t vit`. `tmux new -A -s vit` does both in one command: it attaches if `vit` exists and creates it otherwise.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A run started with plain `python train.py` in an SSH shell dies when the connection drops, while the same run inside tmux survives. Why?</summary>
+
+When the connection closes, the kernel sends SIGHUP to the login shell, which passes it to every job it started, and SIGHUP terminates them by default. Inside tmux, the job is a child of the tmux server, which has no controlling terminal and never gets the hang-up; only the tmux client in the SSH session dies (see [Why your job dies when the connection drops](#why-your-job-dies-when-the-connection-drops)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You log with `python train.py 2>&1 | tee -a run.log`. The log lags minutes behind the run, and after a crash its last lines are missing. What do you change?</summary>
+
+Add `-u` (or `export PYTHONUNBUFFERED=1`). When stdout is a pipe, Python buffers output in 8 KB chunks, so lines reach `tee` late and the buffer is lost when the process dies.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In `python -u train.py 2>&1 | tee -a run.log`, what would the log lack if you left out `2>&1`?</summary>
+
+Everything written to stderr: Python's tracebacks and most library warnings. Without `2>&1` only stdout goes through the pipe into `tee`, so the log would end without saying why the run crashed.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You started a run with `tmux new -d -s run 'python train.py'`. When you attach later, the session is gone and so is any error message. What happened, and what should you do instead?</summary>
+
+A session started with a command closes the moment that command exits, taking its output with it. Create the session empty and type the command into its shell: `tmux new -d -s run`, then `tmux send-keys -t run 'python -u train.py 2>&1 | tee -a logs/run.log' Enter`. The shell stays, and so does the traceback.
+
+</details>
+
 ## Learn more
 
 - [tmux wiki: Getting Started](https://github.com/tmux/tmux/wiki/Getting-Started): the official introduction to sessions, windows, panes, copy mode and the configuration file.

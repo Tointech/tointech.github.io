@@ -122,6 +122,43 @@ Summing thousands of bf16 numbers in bf16 loses most digits; softmax, norms, the
 - [[Quantization]] pushes the same idea further for inference: no master copy is needed, so weights can drop to int8 or int4.
 - fp8 training on H100-class GPUs uses the same recipe with per-tensor scale factors — loss scaling generalized to every tensor.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For a 13B model trained with mixed-precision Adam, how many GB do the bf16 weights and gradients take, and how many the fp32 master copy and Adam states?</summary>
+
+The bf16 weights and gradients are $$13 \times 10^9 \times 4 = 52$$ GB; the master copy and $$m, v$$ are $$13 \times 10^9 \times 12 = 156$$ GB, 208 GB in all. Three quarters of the training state is fp32 bookkeeping, which is why ZeRO and FSDP shard it first.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">If the forward pass only ever sees bf16 weights, why keep an fp32 copy at all?</summary>
+
+Because the updates accumulate there. A typical update is far smaller than half the gap between bf16 numbers near the weight ($$0.0039$$ near 1.0), so added to a bf16 weight it rounds away and the model stops learning. In fp32 a hundred updates of $$5 \times 10^{-4}$$ add up to 0.05, and the bf16 copy cast from it carries that progress ([Why the master weights must be fp32](#why-the-master-weights-must-be-fp32)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague switches from fp32 to mixed-precision Adam to fit a model that is out of memory because of its parameters and optimizer state. Will that help?</summary>
+
+No. Mixed precision still needs 16 bytes per parameter, the same as fp32 training: the 16-bit weights and gradients save 4 bytes, and the fp32 master copy adds them back. It halves the activations and runs the matmuls on Tensor Cores, but parameter memory needs sharding ([[ZeRO and FSDP]]) or fewer trainable parameters ([Memory](#memory-still-16-bytes-per-parameter)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In fp16 training, the largest gradient is about 0.5 and the smallest that matters is about $$10^{-7}$$. Which power-of-two loss scale $$S$$ is the largest that avoids overflow, and does it rescue the small gradients?</summary>
+
+$$S = 2^{16} = 65{,}536$$: the largest gradient becomes 32,768, below 65,504, while $$2^{17}$$ would give 65,536 and overflow. The smallest becomes $$6.6 \times 10^{-3}$$, a normal fp16 number, far above the $$6 \times 10^{-8}$$ underflow limit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A training run moves from fp16 to bf16. Which part of the recipe can usually be dropped, and which parts must stay?</summary>
+
+Loss scaling can go: bf16 has fp32's exponent range, so gradients rarely underflow. The fp32 master weights, fp32 optimizer states and fp32 reductions (softmax, norms, the loss) must stay, because bf16 has even less precision than fp16, 8 significant bits against 11.
+
+</details>
+
 ## Learn more
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): the original recipe — fp32 master weights, loss scaling, fp32 accumulation — with the gradient histogram that motivates scaling.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the section on mixed-precision training (fp16, bf16, fp8) and its memory accounting.

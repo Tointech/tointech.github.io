@@ -414,6 +414,43 @@ These are the commands from this note you will use most often.
 | `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | reduce fragmentation-induced out-of-memory errors |
 | `pgrep -u "$USER" -af train.py` | list your matching processes before you kill them |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">nvidia-smi shows GPU 1 busy, but its process table has no user column. What would you type to find out who owns that process and how long it has run?</summary>
+
+Get the PID with `nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader`, then `ps -o user=,etime=,args= -p PID`. `etime` is the elapsed time and `args` the full command line. `nvtop`, if installed, shows the user directly.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You launch with `CUDA_VISIBLE_DEVICES=2,3` and your code calls `.to("cuda:2")`. It fails with "invalid device ordinal". Why?</summary>
+
+Visible GPUs are renumbered from 0, so your process sees only `cuda:0` (physical GPU 2) and `cuda:1` (physical GPU 3). Write `cuda` or `cuda:0` in the code and choose the GPUs from outside (see [CUDA_VISIBLE_DEVICES: choosing GPUs](#cuda_visible_devices-choosing-gpus)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 7B-parameter model trains at 1,500 tokens/s on one A100 (peak 312 TFLOP/s in dense bf16). What is its MFU?</summary>
+
+About 6 FLOPs per parameter per token: $$6 \times 7 \times 10^{9} \times 1{,}500 = 6.3 \times 10^{13}$$ FLOP/s = 63 TFLOP/s, and $$63 / 312 \approx 20\%$$. nvidia-smi could still show a GPU-Util near 100% for this run.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">GPU-Util keeps jumping between 0% and 100% during training. What do you measure first?</summary>
+
+Time each step's wait for data and its compute separately, with `torch.cuda.synchronize()` before reading the clock. If the wait is comparable to the compute, the input pipeline is the bottleneck; `htop` then tells CPU bound (workers at 100%) from I/O bound (idle CPUs, processes in state `D`). See [Low utilization](#low-utilization-where-the-time-goes).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your live tensors need 35 GB, yet nvidia-smi shows your process holding 60 GB. Why?</summary>
+
+PyTorch's caching allocator keeps freed blocks reserved for reuse, because asking the driver for memory is slow, and each process also pays for its CUDA context. nvidia-smi sees the reserved memory; `torch.cuda.memory_allocated()` and `memory_reserved()` show the split.
+
+</details>
+
 ## Learn more
 
 - [nvidia-smi documentation (NVIDIA)](https://docs.nvidia.com/deploy/nvidia-smi/index.html): the official description of every field, including the exact definition of GPU-Util and the query options.

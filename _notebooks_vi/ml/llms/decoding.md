@@ -156,6 +156,43 @@ Với con mèo và $$p_{\min} = 0.1$$, ngưỡng là $$0.1 \times 0.417 = 0.042$
 - [[KV Cache]]: mỗi bước giải mã dùng lại key và value của phần tiền tố; beam search cần một cache cho mỗi beam.
 - [[Inference Serving]]: giải mã là một lượt forward tuần tự cho mỗi token, vì vậy batching và speculative decoding mới quan trọng đến thế.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ba token có xác suất $$(0.5, 0.3, 0.2)$$. Lấy mẫu top-p với $$p = 0.75$$ giữ lại những token nào, với xác suất bao nhiêu?</summary>
+
+Tổng tích lũy là 0.5 rồi 0.8. Riêng token đầu chưa đạt 0.75, nên nucleus gồm hai token đầu, khối lượng 0.8. Chuẩn hóa lại: $$(0.5, 0.3)/0.8 = (0.625, 0.375)$$, còn token thứ ba không bao giờ được chọn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Logit của hai token chênh nhau 1. Tỉ lệ cược giữa chúng ở $$T = 1$$ và ở $$T = 0.5$$ là bao nhiêu, và hạ temperature có làm đổi token khả dĩ nhất không?</summary>
+
+Tỉ lệ cược là $$e^{1} \approx 2.72$$ ở $$T = 1$$ và $$e^{2} \approx 7.39$$ ở $$T = 0.5$$, vì chia cho $$T$$ làm khoảng cách tăng gấp đôi. Temperature chỉ kéo giãn hay co lại các khoảng cách nên thứ hạng không bao giờ đổi; nó chỉ đổi lượng xác suất dồn vào các token đứng đầu (xem [Temperature: co giãn các logit](#temperature-rescaling-the-logits)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao giải mã greedy cho văn bản mở hay rơi vào vòng lặp, và vì sao lấy mẫu lại thoát ra được?</summary>
+
+Mô hình đã học rằng những gì đã có trong ngữ cảnh thì dễ xuất hiện lại, nên mỗi lần lặp lại làm lần lặp sau càng dễ xảy ra hơn. Greedy luôn lấy token đứng đầu, nên một khi vòng lặp là phần tiếp nối khả dĩ nhất thì nó không bao giờ thoát ra. Lấy mẫu thì ở mỗi bước vẫn chọn token khác với phần xác suất còn lại, nên một vòng lặp có xác suất 90% vẫn bị phá 10% số lần ở mỗi bước.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp đặt $$T = 0$$ và nghĩ rằng lần chạy nào cũng cho đầu ra giống hệt nhau đến từng bit. Có đúng không?</summary>
+
+Không hẳn. $$T = 0$$ không phải là một temperature thật; các API coi nó là giải mã greedy. Greedy là tất định nếu tính toán chính xác tuyệt đối, nhưng trên GPU các phép cộng dồn số dấu phẩy động và cách gom batch thì không, nên khi hai token gần như ngang nhau thì kết quả có thể nghiêng về bên nào cũng được và đầu ra có thể khác nhau.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn cần một hệ thống dịch câu và một hệ thống nghĩ ra tên sản phẩm. Mỗi hệ thống nên dùng cách giải mã nào?</summary>
+
+Dịch gần như chỉ có một đáp án đúng, nên hợp với tìm kiếm: beam search có chuẩn hóa theo độ dài, hoặc greedy. Nghĩ tên sản phẩm cần sự đa dạng, nên hãy lấy mẫu, chẳng hạn $$T$$ từ 0.7 đến 1 và top-p từ 0.9 đến 0.95, để vừa giữ được sự phong phú giữa các token hợp lý vừa cắt bỏ phần đuôi vô nghĩa (xem [Cắt đuôi: top-k, top-p và min-p](#cutting-the-tail-top-k-top-p-and-min-p)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Holtzman et al., The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751): vì sao giải mã theo độ hợp lý cực đại làm văn bản bị thoái hóa, và nucleus sampling (top-p).
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về sinh ngôn ngữ tự nhiên (các thuật toán giải mã).

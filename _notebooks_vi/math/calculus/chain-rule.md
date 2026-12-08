@@ -202,6 +202,43 @@ Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra
 - [[Recurrent Neural Networks]]: chuỗi theo thời gian nhân rất nhiều ma trận Jacobian với nhau — gốc rễ của hiện tượng gradient biến mất (vanishing) và bùng nổ (exploding).
 - [[VAE|VAE]] dựa vào reparameterization trick (thủ thuật tái tham số hóa) để quy tắc chuỗi đi xuyên qua được bước lấy mẫu ngẫu nhiên.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính đạo hàm của $$h(x) = (x^2 + 1)^3$$ và giá trị $$h'(1)$$.</summary>
+
+Hàm ngoài $$f(u) = u^3$$, hàm trong $$u = x^2 + 1$$, nên $$h'(x) = 3(x^2 + 1)^2 \cdot 2x$$. Tại $$x = 1$$: $$3 \cdot 4 \cdot 2 = 24$$. Nếu quên thừa số $$2x$$ của hàm trong, bạn sẽ được 12, đúng cái lỗi kinh điển.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cho $$z = u_1 u_2$$ với $$u_1 = x^2$$ và $$u_2 = 3x$$. Hãy tính $$dz/dx$$ tại $$x = 1$$ bằng cách cộng theo các đường đi, rồi kiểm tra lại bằng cách nhân thẳng ra.</summary>
+
+Có hai đường đi: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Tính thẳng: $$z = 3x^3$$ nên $$z' = 9x^2 = 9$$. Chỉ giữ một đường đi (được 6 hoặc 3) chính là lỗi đã nói ở mục [Nhiều đường đi: cộng tất cả lại](#many-paths-add-them-up).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cho $$g: \mathbb{R}^5 \to \mathbb{R}^3$$ và $$f: \mathbb{R}^3 \to \mathbb{R}^2$$. Ma trận Jacobian của $$f \circ g$$ có kích thước bao nhiêu, và hai ma trận Jacobian được nhân theo thứ tự nào?</summary>
+
+$$J_{f \circ g} = J_f\, J_g$$, một ma trận $$(2 \times 3)(3 \times 5) = 2 \times 5$$: mỗi đầu ra một hàng, mỗi đầu vào một cột. Nhân theo thứ tự ngược lại, $$J_g J_f$$, sẽ là $$(3 \times 5)(2 \times 3)$$, kích thước còn không khớp.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chế độ xuôi và chế độ ngược cho cùng một gradient. Vậy vì sao các framework deep learning lại huấn luyện bằng chế độ ngược?</summary>
+
+Chế độ xuôi tốn khoảng một lượt cho mỗi đầu vào, chế độ ngược khoảng một lượt cho mỗi đầu ra. Loss chỉ là một con số nhưng phụ thuộc vào hàng triệu, hàng tỷ tham số, nên chế độ ngược lấy được cả gradient chỉ trong một backward pass, và suốt chuỗi chỉ phải mang theo một vector hàng (xem [Chế độ xuôi và chế độ ngược](#forward-mode-and-reverse-mode-why-backprop-is-cheap)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Huấn luyện bị hết bộ nhớ GPU dù các tham số chỉ chiếm một phần nhỏ. Backward pass cần thứ gì khiến chuyện này xảy ra?</summary>
+
+Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (nút $$\times$$ cần $$w$$ và $$x$$), nên activation của mọi lớp phải được giữ lại cho đến khi backward pass đi tới chúng. Phần bộ nhớ này tăng theo kích thước batch và độ sâu của mạng. Giảm batch, hoặc tính lại activation thay vì lưu (activation checkpointing), sẽ làm nó nhỏ đi.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [colah's blog](https://colah.github.io/): "Calculus on Computational Graphs: Backpropagation" — hình ảnh rõ ràng nhất về chế độ xuôi so với chế độ ngược và về việc cộng theo các đường đi.
 - [CS231n](https://cs231n.github.io/): bài giảng "Backpropagation, Intuitions" (các cổng, gradient cục bộ, những quy luật hay gặp khi gradient chảy ngược).

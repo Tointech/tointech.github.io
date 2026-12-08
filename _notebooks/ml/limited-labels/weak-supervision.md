@@ -304,6 +304,49 @@ A practical order of questions, for a new task with weak labels:
 4. **Check the assumptions.** Conditional independence of LFs, class-conditional rather than instance-dependent noise, SCAR for PU, the cluster assumption for semi-supervised learning: each method is exact under its assumption and can fail quietly without it.
 5. **Report the cost.** The number of hand labels used anywhere (including for tuning) is part of the result.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Three conditionally independent labelling functions with accuracies 0.9, 0.8 and 0.9 vote spam, spam and not spam on a comment, with balanced classes. What is $$P(\text{spam})$$ under the label model?</summary>
+
+The weights are $$\ln(0.9/0.1) = \ln 9 = 2.197$$ and $$\ln(0.8/0.2) = \ln 4 = 1.386$$, so the log-odds of spam are $$2.197 + 1.386 - 2.197 = 1.386$$ and $$P = 1/(1 + e^{-1.386}) = 1/(1 + 0.25) = 0.8$$. From the likelihoods directly: $$0.9 \cdot 0.8 \cdot 0.1 = 0.072$$ against $$0.1 \cdot 0.2 \cdot 0.9 = 0.018$$, and $$0.072/0.090 = 0.8$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With the noise transition matrix $$T = \begin{pmatrix} 0.9 & 0.1 \\ 0.4 & 0.6 \end{pmatrix}$$ and clean posterior $$p = (0.4, 0.6)$$, what does a model trained on the noisy labels predict?</summary>
+
+It learns the noisy posterior
+
+$$
+\tilde p = T^\top p = (0.9 \cdot 0.4 + 0.4 \cdot 0.6,\; 0.1 \cdot 0.4 + 0.6 \cdot 0.6) = (0.6, 0.4) ,
+$$
+
+so it predicts class 0 although class 1 is more likely. Forward correction trains through $$T^\top$$ so that the softmax output recovers $$p$$ (see [The noise transition matrix](#the-noise-transition-matrix)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Once the label model gives every example a probabilistic label, why train a separate end model instead of using the label model as the classifier?</summary>
+
+The label model sees only the votes of the labelling functions, so it can say nothing about examples where every function abstains. The end model sees the whole input: it generalizes to examples no function covers and picks up features correlated with the label that no function encodes, which is why it often beats the label model that trained it (see [Why train an end model on the soft labels](#why-train-an-end-model-on-the-soft-labels)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have known fraud cases and a large set of unverified transactions. What goes wrong if you train a classifier with the unverified transactions as negatives?</summary>
+
+Some unverified transactions are fraud, so hidden positives are trained as negatives and the model underestimates the probability of fraud everywhere. The unbiased PU risk corrects this with the class prior $$\pi$$, by subtracting the share of the unlabelled loss that comes from hidden positives; it assumes the labelled positives are a random sample of all positives (see [The unbiased PU risk](#the-unbiased-pu-risk)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On web-scraped labels with about 30% noise, accuracy on a clean validation set peaks after a few epochs and then falls. What is happening, and what can you do?</summary>
+
+The network first learns the patterns shared by many examples and later memorizes individual labels, including the wrong ones. Stop early at the validation peak, or keep training only on the small-loss part of each batch (co-teaching), or treat the high-loss examples as unlabelled and use a semi-supervised method (see [Early learning, memorisation and small-loss selection](#early-learning-memorisation-and-small-loss-selection)).
+
+</details>
+
 ## Learn more
 - [Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision](https://arxiv.org/abs/1711.10160): the label model, the end model and user studies of the labelling-function workflow.
 - Zhou, "A Brief Introduction to Weakly Supervised Learning" (National Science Review, 2018): the incomplete / inexact / inaccurate taxonomy, with the classical methods for each.

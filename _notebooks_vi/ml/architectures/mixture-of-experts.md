@@ -245,6 +245,43 @@ $$
 
 Với Mixtral ($$E = 8$$, $$k = 2$$), con số này là 2 expert khi $$B = 1$$, 5.5 khi $$B = 4$$ và 7.9 khi $$B = 16$$: chỉ cần batch lớn hơn một chút là gần như mọi expert đều bị đọc ở mỗi bước, và bước giải mã tốn lưu lượng bộ nhớ gần bằng một mô hình dense có kích thước bằng tổng số tham số. Vì vậy MoE được phục vụ hiệu quả nhất khi batch lớn và có song song expert, lúc đó expert nào cũng có đủ token để bị giới hạn bởi tính toán (compute-bound); đây cũng là cách các mô hình MoE lớn được triển khai.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một router top-2 trên 4 expert cho ra logit $$s = (0.0, 2.0, 1.0, -1.0)$$. Những expert nào được chạy, với trọng số cổng bao nhiêu?</summary>
+
+Expert 2 và 3 có hai logit lớn nhất. Chuẩn hóa lại trên hai expert này, $$g_2 = e^{2}/(e^{2} + e^{1}) = 1/(1 + e^{-1}) \approx 0.731$$ và $$g_3 \approx 0.269$$. Chỉ hiệu của hai logit được chọn là quan trọng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nếu không có loss cân bằng, vì sao việc định tuyến có xu hướng dồn hết vào một vài expert?</summary>
+
+Đó là vòng lặp "giàu càng giàu thêm": một expert tình cờ tốt hơn một chút lúc đầu sẽ nhận nhiều token hơn, nên học nhanh hơn, càng tốt hơn và càng hút thêm token. Các expert khác trở thành tham số lãng phí, và GPU chứa các expert bận rộn quyết định tốc độ của tất cả (xem [Cân bằng tải](#load-balancing)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mixtral 8x7B tốn lượng tính toán cho mỗi token gần bằng một mô hình dense 13B. Nó có vừa với một GPU chỉ vừa đủ chứa một mô hình dense 13B không?</summary>
+
+Không. Mọi expert đều phải nằm trong bộ nhớ, vì token tiếp theo có thể được gửi tới bất kỳ expert nào, nên bộ nhớ tính theo tổng khoảng 46.7B tham số, tức khoảng 93 GB ở dạng bf16. Tính thưa tiết kiệm FLOP chứ không tiết kiệm bộ nhớ (xem [Tham số hoạt động và tổng số tham số](#active-versus-total-parameters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một batch 2,048 token đi qua một lớp MoE có 16 expert, định tuyến top-2 và capacity factor 1.25. Buffer của mỗi expert chứa được bao nhiêu chỗ cho token?</summary>
+
+Tải trung bình là $$kT/E = 2 \cdot 2048 / 16 = 256$$ chỗ, nên $$C = 1.25 \cdot 256 = 320$$. Một token được gửi tới expert đã đầy 320 chỗ sẽ bị loại và chỉ đi qua kết nối tắt (residual connection).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với định tuyến top-1, vì sao Switch Transformer nhân đầu ra của expert với xác suất thô $$p_i$$ của router chứ không dùng trọng số cổng đã chuẩn hóa lại?</summary>
+
+Chuẩn hóa lại trên một expert duy nhất luôn cho $$g = 1$$, một hằng số, nên router sẽ không nhận được gradient nào. Với $$y = p_i \, \mathrm{FFN}_i(x)$$, loss có thể tăng hoặc giảm $$p_i$$ tùy theo expert được chọn có ích hay không.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Shazeer et al., [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538): cổng top-$$k$$, cổng có nhiễu và các loss cân bằng đầu tiên.
 - Fedus, Zoph and Shazeer, [Switch Transformers](https://arxiv.org/abs/2101.03961): định tuyến top-1, loss cân bằng $$f_i P_i$$, capacity factor và việc chỉ tính router ở fp32.

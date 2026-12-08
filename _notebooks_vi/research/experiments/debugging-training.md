@@ -9,7 +9,7 @@ aliases: [Training Instability, Loss Spikes]
 ---
 > **Vì sao quan trọng?** Một lần huấn luyện có bug hiếm khi bị crash. Nó vẫn chạy, loss vẫn giảm, và mô hình chỉ kém hơn mức đáng có vài điểm, hoặc lặng lẽ học một lối tắt. Phần lớn những tuần làm việc bị lãng phí trong một dự án nghiên cứu đến từ những bug kiểu này, chứ không phải từ ý tưởng tồi. Một trình tự cố định gồm các phép kiểm tra rẻ, cộng với vài tín hiệu theo dõi trong lúc huấn luyện, sẽ bắt được phần lớn chúng trước khi bạn phải trả giá bằng cả một lần chạy đầy đủ.
 
-**Cần biết trước:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]]
+**Cần biết trước:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Vì sao bug khi huấn luyện lại im lặng {#why-training-bugs-are-silent}
@@ -267,6 +267,43 @@ Hãy ghi lại mọi đỉnh nhọn, bước xảy ra và những gì bạn đã
 - **Cố định seed và ghi lại mọi thứ**: phiên bản code, cấu hình, phiên bản dữ liệu, seed, các đường cong loss. Lưu ý rằng tái lập chính xác đến từng bit trên GPU cần kernel tất định, vốn chạy chậm hơn; chỉ cố định seed thì các lần chạy so sánh được với nhau *về mặt thống kê*, chứ không giống hệt nhau.
 - **Làm cho lần chạy nhỏ thật nhanh.** Một cấu hình huấn luyện xong trong 5 phút trên một GPU cho phép bạn thử 50 giả thuyết trong một ngày; một cấu hình mất cả ngày chỉ cho bạn thử được một.
 - **Hãy nghi ngờ những kết quả tốt đến mức khó tin.** Một mô hình đạt AUC 0.99 trên một nhiệm vụ mà ngay cả các chuyên gia cũng bất đồng với nhau thì nhiều khả năng đã tìm ra một lối tắt: thiết bị dùng để thu đầu vào, chữ in chìm trong ảnh, một watermark, cùng một người dùng hay bệnh nhân nằm ở cả hai phần chia. [[Distribution Shift]] trình bày cách kiểm tra điều này.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại 100 lớp vừa khởi tạo ghi ra loss đầu tiên là 19. Lẽ ra nó phải là bao nhiêu, và con số 19 gợi ý điều gì?</summary>
+
+Khoảng $$\ln 100 = 4.61$$, tức cross-entropy của một dự đoán đều. Loss 19 nghĩa là logit ban đầu lớn và mạng đang sai một cách rất tự tin: thường do lớp đầu ra được khởi tạo với thang quá lớn, hoặc đầu vào chưa được chuẩn hóa. Hãy khởi tạo lớp cuối thật nhỏ và chuẩn hóa đầu vào ([Loss ở bước 0 có thể đoán trước](#the-loss-at-step-0-is-predictable)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Đã tắt augmentation, dropout và weight decay, mà mạng của bạn vẫn không đưa được loss về gần 0 trên một batch bốn mẫu. Bước tiếp theo có nên là tinh chỉnh learning rate không?</summary>
+
+Phần lớn là không: một mạng hàng triệu tham số phải học thuộc được bốn mẫu, nên đây là dấu hiệu của bug. Lần lượt kiểm tra nhãn có khớp với đầu vào không, loss có so sánh đúng thứ không (softmax không bị áp dụng hai lần, chỉ số lớp không lệch một), mọi tham số đã nằm trong optimizer và không bị đóng băng hay `detach` chưa, và gradient có được đặt về 0 đúng một lần mỗi bước không. Chỉ một learning rate lệch đi nhiều bậc độ lớn mới giải thích được hiện tượng này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Để kiểm tra, bạn huấn luyện với nhãn bị xáo ngẫu nhiên, và accuracy trên validation lại cao hơn hẳn mức đoán mò. Điều đó nói lên gì?</summary>
+
+Thông tin đang rò rỉ từ tập huấn luyện sang tập validation: có mẫu trùng hoặc gần trùng, hoặc cùng một người dùng, một video hay một nguồn nào đó nằm ở cả hai phía. Với nhãn ngẫu nhiên thì chẳng có gì thật để học, nên chỉ những mẫu huấn luyện đã học thuộc rồi xuất hiện lại trong validation mới cho điểm cao hơn mức đoán mò.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Loss của bạn thành NaN ở bước 41,200. Sau khi đã lưu checkpoint và batch ngay trước đó, lệnh PyTorch nào giúp tìm phép toán backward sinh ra NaN đầu tiên, và vì sao không bật nó suốt cả lần chạy?</summary>
+
+`torch.autograd.set_detect_anomaly(True)`. Nó kiểm tra từng phép toán backward và báo phép nào sinh ra giá trị không hữu hạn, nhưng làm huấn luyện chậm đi rất nhiều, nên chỉ bật khi chạy lại batch đã lưu. Hãy kiểm tra đầu vào của batch đó trước, và dùng forward hook cho lượt forward ([Truy tìm NaN](#nan-hunting)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao hạ $$\beta_2$$ của Adam từ 0.999 xuống 0.95 có thể làm giảm các đỉnh nhọn của loss?</summary>
+
+Adam chia cho $$\sqrt{v}$$, một trung bình trượt chậm của bình phương gradient. Khi một tọa độ vốn có gradient rất nhỏ bỗng nhận một gradient lớn, trí nhớ dài khiến $$v$$ vẫn còn quá nhỏ và bước nhảy lớn gấp mấy lần $$\eta$$: khoảng $$0.1/\sqrt{0.001} = 3.2\,\eta$$ nếu lịch sử bằng 0. Với $$\beta_2 = 0.95$$, $$v$$ đuổi kịp ngay và bước nhảy chỉ còn khoảng $$0.45\,\eta$$ ([Vì sao Adam có thể bước một bước rất lớn](#why-adam-can-take-a-huge-step)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

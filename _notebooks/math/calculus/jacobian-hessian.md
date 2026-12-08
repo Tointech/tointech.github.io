@@ -224,6 +224,43 @@ The same analysis works on a real regression with 12 features (Figure 2). The He
 <span class="nb-credit">Data: Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A linear layer $$\mathbf{y} = W\mathbf{x}$$ has $$W = \begin{bmatrix} 1 & 0 & 2 \\ 1 & 1 & 0 \end{bmatrix}$$, input $$\mathbf{x} = (3, 1, 0)$$, and receives $$\boldsymbol\delta = \partial L / \partial \mathbf{y} = (2, -1)$$. Compute $$\partial L / \partial W$$ and $$\partial L / \partial \mathbf{x}$$.</summary>
+
+$$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top = \begin{bmatrix} 6 & 2 & 0 \\ -3 & -1 & 0 \end{bmatrix}$$, a $$2 \times 3$$ matrix like $$W$$. $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta = (2 - 1,\ 0 - 1,\ 4 + 0) = (1, -1, 4)$$, three entries like $$\mathbf{x}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At a point with zero gradient, the Hessian is $$H = \begin{bmatrix} 2 & 4 \\ 4 & 2 \end{bmatrix}$$. Both diagonal entries are positive; is the point a minimum?</summary>
+
+No. The eigenvalues are $$2 + 4 = 6$$ (eigenvector $$(1, 1)$$) and $$2 - 4 = -2$$ (eigenvector $$(1, -1)$$). Mixed signs make it a saddle: for $$f = x^2 + 4xy + y^2$$, moving along $$(1, -1)$$ gives $$f(t, -t) = -2t^2$$. The signs of the eigenvalues decide, not the diagonal entries.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A quadratic loss has Hessian eigenvalues 0.5 and 50. What is the largest stable learning rate for gradient descent, and roughly how fast does the error shrink with the best fixed one?</summary>
+
+Stability needs $$\eta < 2/\lambda_{\max} = 0.04$$. The condition number is $$\kappa = 100$$, so even the best fixed step $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$ shrinks the error only by $$99/101 \approx 0.98$$ per step: about 230 steps for a 100-fold reduction (see [Why a large condition number slows gradient descent](#why-a-large-condition-number-slows-gradient-descent)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Newton's method solves a quadratic in one step whatever its condition number. Why do deep networks still train with first-order methods?</summary>
+
+Newton needs the Hessian, which has $$n^2$$ entries for $$n$$ parameters: $$10^{18}$$ for a billion parameters, far too many to store, let alone invert. Gradient methods need only $$n$$ numbers per step, and optimizers such as Adam add a cheap per-coordinate rescaling instead of true curvature.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ReLU layer of width 4096 sits inside a network. What does backpropagation do with its Jacobian?</summary>
+
+It never builds it. The Jacobian is diagonal, with 1 where the input was positive and 0 elsewhere, so the vector–Jacobian product $$\boldsymbol\delta^\top J$$ is just $$\boldsymbol\delta$$ with a mask applied element by element. Building it would mean about 16.8 million entries, all but 4096 of them zero.
+
+</details>
+
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), the sections on gradients of vector-valued functions (Jacobian), gradients of matrices, useful identities, and higher-order derivatives.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (Beyond the Gradient: Jacobian and Hessian Matrices); chapter 6, section 6.5 (Back-Propagation) for gradients of tensors.

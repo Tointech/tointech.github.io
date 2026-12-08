@@ -132,6 +132,43 @@ In-context learning is not free; it moves the cost from training time to every i
 ## Prompting or fine-tuning?
 Start with prompting: it is the fastest way to find out whether the model can do the task at all. Move to [[Fine-Tuning and LoRA|fine-tuning]] when (a) you have hundreds or more labelled examples, more than a prompt can hold; (b) you need consistently reliable formatting or behaviour that prompting gets right only most of the time; (c) the per-call cost or latency of long prompts matters at your volume; or (d) the task needs knowledge or a skill the model does not have, which a few examples cannot teach. If the gap is missing *facts* rather than missing *skill*, [[Retrieval-Augmented Generation|retrieval]] is usually the better tool. In practice the approaches combine: fine-tune for format and skill, retrieve for facts, prompt for the specific request.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With the content-free query "N/A" a prompt gives $$p(\text{positive}) = 0.8$$ and $$p(\text{negative}) = 0.2$$; a real review gives $$(0.7, 0.3)$$. What does contextual calibration predict?</summary>
+
+Divide elementwise by the bias: $$(0.7/0.8,\ 0.3/0.2) = (0.875,\ 1.5)$$, then renormalize by the sum 2.375 to get about $$(0.37,\ 0.63)$$. The calibrated prediction is negative, because 0.7 is less positive than this prompt's default of 0.8.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nobody trains a language model to learn from demonstrations. Why does next-token prediction produce this ability anyway?</summary>
+
+Web text is full of repeated structure: lists of question–answer pairs, tables, glossaries, translated sentence pairs. Predicting the next entry well rewards inferring what the earlier entries have in common and continuing the pattern, which is exactly what a few-shot prompt asks for (see [Why it works](#why-it-works)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Half the labels in a set of demonstrations turn out to be wrong. Should you expect few-shot accuracy to collapse?</summary>
+
+Often not by much. Experiments with randomly wrong labels found that much of the benefit of demonstrations comes from showing the format, the label words and the kind of inputs, not the exact input–label mapping. Larger models do follow the mapping more, so fix the labels anyway (see [What matters in a prompt](#what-matters-in-a-prompt)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ten demonstrations of 40 tokens each are added to every request to a 7B model. Roughly how many extra prefill FLOPs does each call cost, and what avoids paying them every time?</summary>
+
+About $$2N$$ FLOPs per token: $$2 \cdot 7 \times 10^9 \cdot 400 = 5.6 \times 10^{12}$$ extra FLOPs per call, plus KV cache memory for those 400 tokens. Prefix caching in the serving system reuses the KV cache of the shared demonstrations across requests (see [What a prompt costs](#what-a-prompt-costs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have 5,000 labelled support tickets, need output in an exact format every time, and expect millions of calls a day. Prompting or fine-tuning?</summary>
+
+Fine-tuning. You have far more examples than a prompt can hold, you need behaviour that prompting gets right only most of the time, and at that volume long prompts cost real money and latency. Prompting is still the quick first test of whether the model can do the task at all (see [Prompting or fine-tuning?](#prompting-or-fine-tuning)).
+
+</details>
+
 ## Learn more
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): the zero-, one- and few-shot evaluation setup and how in-context learning grows with model size.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on prompting, instruction fine-tuning and RLHF.

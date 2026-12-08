@@ -156,6 +156,43 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 
 Loss bạn dùng để huấn luyện không nhất thiết phải là thước đo bạn báo cáo (accuracy, F1, BLEU); loss chỉ là một đại lượng thay thế (surrogate) trơn và dễ tối ưu cho thước đo đó.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình chỉ được dự đoán một hằng số $$c$$ cho các giá trị đích $$1, 2, 6$$. Giá trị $$c$$ nào cực tiểu hóa MSE, giá trị nào cực tiểu hóa MAE, và mỗi loss bằng bao nhiêu tại điểm cực tiểu của nó?</summary>
+
+MSE đạt cực tiểu tại trung bình, $$c = 3$$: các bình phương sai số là $$4, 1, 9$$, MSE $$= 14/3 \approx 4.67$$. MAE đạt cực tiểu tại trung vị, $$c = 2$$: các sai số tuyệt đối là $$1, 0, 4$$, MAE $$= 5/3 \approx 1.67$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại dùng sigmoid gán cho lớp đúng xác suất $$p = 0.01$$. Hãy so sánh gradient theo logit khi dùng cross-entropy và khi dùng sai số bình phương $$(1 - p)^2$$, rồi cho biết điều đó ảnh hưởng thế nào tới việc huấn luyện.</summary>
+
+Cross-entropy cho $$p - 1 = -0.99$$. Sai số bình phương cho $$2(p - 1)\,p(1 - p) = 2 \times (-0.99) \times 0.01 \times 0.99 \approx -0.0196$$, nhỏ hơn năm mươi lần, vì bị nhân với độ dốc $$p(1 - p)$$ của sigmoid. Cross-entropy đẩy mạnh nhất ở các lỗi sai tự tin; sai số bình phương trên xác suất thì gần như không nhúc nhích được chúng (Hình 2c).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Muốn cross-entropy thấp, bộ phân loại nên luôn đặt xác suất 1 cho lớp nó đoán." Câu này sai ở đâu?</summary>
+
+Nếu các đầu vào kiểu này chỉ thuộc lớp được đoán trong 70% trường hợp, thì 30% còn lại sẽ bị phạt $$-\log 0 = \infty$$. Loss kỳ vọng bằng $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, nhỏ nhất khi $$p$$ bằng đúng xác suất thật $$q$$, nên cross-entropy thưởng cho sự tự tin trung thực chứ không phải tự tin tối đa (xem [Mỗi loss ước lượng điều gì](#what-each-loss-estimates-mean-median-probability)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn dự đoán thời gian giao hàng; phần lớn đơn mất 20 đến 40 phút nhưng có vài đơn bị trễ hàng giờ. Bạn muốn mô hình dự đoán thời gian điển hình. Nên huấn luyện bằng loss nào?</summary>
+
+Loss trị tuyệt đối (hoặc Huber). Điểm cực tiểu của nó là trung vị có điều kiện, không quan tâm các ca trễ hiếm hoi xa đến đâu, còn loss bình phương ước lượng trung bình có điều kiện, vốn bị vài ca trễ rất lớn kéo lên. Nói theo likelihood, phần đuôi của phân phối Laplace chấp nhận được những phần dư lớn nhưng hiếm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cực tiểu hóa sai số bình phương tương đương với ước lượng hợp lý cực đại dưới mô hình nhiễu nào, và vì sao mức nhiễu $$\sigma$$ không làm thay đổi các dự đoán khớp được?</summary>
+
+Nhiễu Gauss, $$y = \hat y + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. Negative log-likelihood bằng $$(y - \hat y)^2 / (2\sigma^2)$$ cộng một hằng số; khi $$\sigma$$ cố định, thừa số $$1/(2\sigma^2)$$ chỉ co giãn loss chứ không dịch chuyển điểm cực tiểu.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): phần "probabilistic interpretation" của linear regression (bình phương tối thiểu = MLE với nhiễu Gauss) và mục logistic regression.

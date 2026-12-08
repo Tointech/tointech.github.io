@@ -311,6 +311,43 @@ Các lệnh dưới đây bao gần hết công việc SSH hằng ngày; tên m�
 | `chmod 700 ~/.ssh` | sửa quyền thư mục theo yêu cầu của sshd |
 | `ssh gpu01 nvidia-smi` | chạy một lệnh trên máy xa rồi quay về |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Jupyter đang chạy trên `gpu01` ở cổng 8888. Bạn gõ gì trên laptop để mở `http://localhost:8888` trong trình duyệt là vào được nó?</summary>
+
+`ssh -N -L 8888:localhost:8888 gpu01`. `-L` chuyển cổng 8888 của laptop qua SSH tới `localhost:8888` theo góc nhìn của server, còn `-N` chỉ mở đường hầm, không mở shell trên máy xa (xem [Chuyển tiếp cục bộ với -L](#local-forwarding-with--l)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi mở đường hầm đó, máy báo `bind [127.0.0.1]:8888: Address already in use`. Có gì sai, và bạn xoay xở thế nào?</summary>
+
+Trên laptop đã có thứ khác chiếm cổng 8888, thường là một Jupyter chạy cục bộ hoặc một đường hầm cũ. Hãy chọn cổng cục bộ khác, `ssh -N -L 8899:localhost:8888 gpu01`, rồi mở `localhost:8899`; phía server vẫn là 8888.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`ssh gpu01` trả lời `Permission denied (publickey)`. Bạn chạy gì trước tiên, và tìm điều gì trong kết quả?</summary>
+
+`ssh -v gpu01`. Kết quả chi tiết cho biết khối config nào được áp dụng và những file key nào đã được đưa ra, nên bạn thấy được key đúng có được thử hay không. Sau đó kiểm tra public key của nó đã nằm trong `~/.ssh/authorized_keys` trên server chưa, và quyền của `~/.ssh` có phải 700, của `authorized_keys` có phải 600 không.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`rsync -a data/ gpu01:~/dst/` và `rsync -a data gpu01:~/dst/` khác nhau thế nào?</summary>
+
+Có dấu gạch chéo ở cuối thì nội dung của `data` được chép vào `dst`; không có thì rsync tạo ra `dst/data`. Khi không chắc, hãy chạy lệnh với `--dry-run` trước và đọc danh sách.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các máy GPU nằm sau một gateway. Vì sao `ProxyJump` tốt hơn việc đăng nhập vào gateway rồi chạy `ssh` thêm lần nữa từ đó?</summary>
+
+Với `ProxyJump`, gateway chỉ chuyển tiếp một luồng TCP, còn laptop của bạn mở một phiên được mã hóa từ đầu đến cuối tới máy GPU xuyên qua luồng đó. Private key không bao giờ phải nằm trên gateway, gateway không thấy dữ liệu của bạn ở dạng rõ, và `scp` hay `rsync` tới thẳng máy GPU chỉ trong một bước.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" nói về SSH key, file config, chuyển tiếp cổng và chép file, có kèm bài tập.

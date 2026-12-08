@@ -169,6 +169,43 @@ Hãy debug riêng từng nửa. Nếu đoạn văn đúng không nằm trong top
 
 Truy xuất cũng là bộ nhớ dài hạn tự nhiên cho các [[LLM Agents and Tool Use|agent]], nơi "tìm kiếm" chỉ là một công cụ mà mô hình có thể quyết định gọi.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một câu hỏi được embed thành $$q = (0.6, 0.8, 0)$$, ba chunk thành $$e_1 = (0, 1, 0)$$, $$e_2 = (0.6, 0, 0.8)$$ và $$e_3 = (0.8, 0.6, 0)$$, đều có độ dài 1. Với $$k = 2$$, hai chunk nào được truy xuất?</summary>
+
+Với vector đơn vị, độ tương đồng cosine chính là tích vô hướng: $$q^\top e_1 = 0.8$$, $$q^\top e_2 = 0.36$$, $$q^\top e_3 = 0.48 + 0.48 = 0.96$$. Hai chunk đứng đầu là $$e_3$$ rồi đến $$e_1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao nên bổ sung kiến thức cho mô hình bằng truy xuất thay vì fine-tune nó trên các tài liệu mới?</summary>
+
+Chỉ mục có thể cập nhật trong vài phút mà không đụng tới trọng số, dữ liệu riêng tư không bao giờ đi vào mô hình, và câu trả lời có thể trích dẫn các đoạn đã dùng để người đọc kiểm tra lại. Fine-tune thì tốn kém, phải làm lại mỗi khi tài liệu thay đổi, và không ngăn được mô hình đoán bừa một cách tự tin khi nó không biết.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một hệ thống RAG trả lời sai, và một đồng nghiệp đề xuất đổi sang một LLM lớn hơn. Bạn nên kiểm tra gì trước?</summary>
+
+Xem đoạn văn chứa câu trả lời có được truy xuất hay không: đo recall@k trên các câu hỏi đã biết đoạn văn nguồn. Nếu nó không nằm trong top $$k$$, không generator nào sửa được, và việc cần làm nằm ở cách chia chunk, mô hình embedding, hybrid search hoặc xếp hạng lại (xem [RAG thất bại ở đâu](#where-rag-fails)). Chỉ khi đoạn đúng đã được truy xuất mà câu trả lời vẫn sai thì lỗi mới thuộc về generator.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Người dùng tìm trong kho tài liệu hỗ trợ theo đúng mã lỗi như "E-4012", nhưng retriever dense cứ trả về các đoạn nói về lỗi khác. Bạn sẽ thay đổi gì?</summary>
+
+Thêm truy xuất sparse bằng BM25 và trộn hai bảng xếp hạng (hybrid retrieval). Embedding dense nắm được đoạn văn nói về chủ đề gì nhưng có thể làm nhòe các chuỗi hiếm cần khớp chính xác, còn khớp từ khóa thì rất giỏi với tên riêng, mã lỗi và mã sản phẩm (xem [Retriever: sparse và dense](#retrievers-sparse-and-dense)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tăng $$k$$ từ 5 lên 50 giúp đoạn văn đúng được truy xuất thường xuyên hơn. Vì sao câu trả lời có thể không tốt lên?</summary>
+
+Recall tiếp tục tăng theo $$k$$, nhưng độ chính xác của câu trả lời thường ngừng cải thiện sau khoảng mười đoạn. Các chunk thêm vào mang theo yếu tố gây nhiễu và tốn thêm token trong prompt, và mô hình dùng phần giữa của một ngữ cảnh dài kém tin cậy hơn phần đầu và phần cuối. Xếp hạng lại rồi chỉ giữ vài đoạn tốt nhất, đặt lên đầu, thường hiệu quả hơn.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): mô hình RAG gồm retriever cộng generator, và kết quả của nó trên bài toán hỏi–đáp miền mở.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về hỏi–đáp và truy xuất.

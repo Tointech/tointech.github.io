@@ -154,6 +154,43 @@ Mô hình chỉ học được những góc mà nó đã thấy trong lúc huấ
 | RoPE | xoay q và k ở mọi lớp | tương đối | họ Llama, hầu hết LLM mở |
 | ALiBi | bias trên mọi điểm attention | tương đối | BLOOM |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với mã hóa hình sin và $$d = 8$$, bốn tần số $$\omega_i$$ là bao nhiêu, và bước sóng của tần số chậm nhất là bao nhiêu?</summary>
+
+$$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, nên $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ ứng với $$i = 0, 1, 2, 3$$. Cặp chậm nhất lặp lại sau mỗi $$2\pi / 0.001 \approx 6{,}283$$ vị trí.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao mã hóa hình sin giúp attention dễ diễn đạt "nhìn lùi lại 3 token"?</summary>
+
+Tiến lên $$k$$ bước làm mỗi cặp sin–cos quay một góc cố định, không phụ thuộc vị trí xuất phát. Do đó $$PE(p)^\top PE(p + k) = \sum_i \cos(\omega_i k)$$ chỉ phụ thuộc khoảng cách $$k$$, và một điểm tính bằng tích vô hướng có thể nhận ra cùng một độ lệch ở mọi vị trí (xem [Vị trí tương đối là phép xoay](#relative-positions-are-rotations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình dùng bảng vị trí học được, huấn luyện trên đầu vào 1,024 token. Có chạy nó trên một văn bản 2,000 token được không?</summary>
+
+Không chạy thẳng được. Bảng chỉ có một hàng cho mỗi vị trí đã huấn luyện, nên các vị trí từ 1,024 trở đi không có vector nào. Bạn phải cắt bớt hoặc chia nhỏ văn bản, hoặc mở rộng bảng rồi fine-tune; những cách như RoPE thì ít ra vẫn cho ra một vector ở mọi vị trí.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với RoPE trên một cặp tọa độ, $$\omega = \pi/2$$ và $$q = k = (1, 0)$$, điểm $$\tilde q_m^\top \tilde k_n$$ bằng bao nhiêu với các độ lệch $$n - m = 0, 1, 2$$?</summary>
+
+Điểm là $$q^\top R\big((n - m)\,\omega\big)\, k = \cos\big((n - m)\,\pi/2\big)$$, nên lần lượt bằng $$1$$, $$0$$ và $$-1$$. Nó chỉ phụ thuộc độ lệch, không phụ thuộc $$m$$ và $$n$$ nằm ở đâu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bản cài đặt RoPE xoay cả query, key lẫn value. Sai ở đâu?</summary>
+
+RoPE chỉ xoay query và key, vì chỉ tích vô hướng của chúng mới cần đến vị trí, và ở đó các phép xoay triệt tiêu nhau, chỉ còn lại độ lệch tương đối. Xoay cả value sẽ trộn vị trí tuyệt đối của mỗi token vào nội dung mà nó gửi đi, và không có phép triệt tiêu nào gỡ được phần đó.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): phần "Representing the order of the sequence using positional encoding", có bản đồ nhiệt của toàn bộ mã hóa.
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): module `PositionalEncoding` và đồ thị của nó.

@@ -234,6 +234,43 @@ Với $$\gamma = 2$$, loss của một mẫu dễ ở $$p_t = 0.9$$ bị nhân v
 
 Mọi vấn đề trên đều dễ phát hiện hơn khi tập dữ liệu được ghi chép đầy đủ. **Datasheets for datasets** (Gebru và cộng sự) đề xuất một bộ câu hỏi chuẩn: vì sao dữ liệu được thu thập, ai thu thập, từ quần thể nào, được gán nhãn thế nào và bởi bao nhiêu người, những gì đã bị loại bỏ, các thiên lệch đã biết và mục đích sử dụng dự kiến. **Model cards** (Mitchell và cộng sự) làm điều tương tự cho một mô hình đã huấn luyện, bao gồm kết quả chia theo nhóm con và theo cơ sở. Trong thực tế, một data card ngắn cho mỗi phiên bản tập dữ liệu nên ghi lại: nguồn của mỗi phần chia và đơn vị dùng để chia (người dùng hay bệnh nhân, không phải từng ảnh riêng lẻ), phương pháp và ngưỡng khử trùng lặp, nguồn nhãn và mức đồng thuận giữa những người gán nhãn nếu có, số mẫu mỗi lớp theo từng phần chia và từng cơ sở, và một mã băm của danh sách file để "tập test" vẫn mang cùng một nghĩa sau sáu tháng. Hãy quản lý phiên bản dữ liệu như quản lý code; phần lớn các kết quả không tái lập được đều bắt nguồn từ một tập dữ liệu bị âm thầm thay đổi.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nhãn nhị phân của tập test bị lật ngẫu nhiên với tỉ lệ $$\varepsilon = 0.1$$. Bạn sẽ đo được accuracy bao nhiêu cho một mô hình có accuracy thật là $$0.92$$?</summary>
+
+$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon = 0.92 \cdot 0.9 + 0.08 \cdot 0.1 = 0.828 + 0.008 = 0.836$$. Ngay cả một mô hình hoàn hảo cũng chỉ đạt $$0.9$$, và khoảng cách giữa các mô hình bị thu hẹp theo hệ số $$1 - 2\varepsilon = 0.8$$ ([Nhãn test bị nhiễu giới hạn những gì bạn đo được](#noisy-test-labels-cap-what-you-can-measure)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại huấn luyện trên dữ liệu chỉ có 1% mẫu dương đạt accuracy 99% trên tập test có cùng tỉ lệ đó. Con số này nói lên điều gì?</summary>
+
+Gần như không gì cả: luôn đoán "âm tính" cũng được đúng 99%. Hãy xem recall của từng lớp, balanced accuracy hoặc macro-F1 và đường cong precision-recall, trên một tập test giữ nguyên tỉ lệ thật.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bộ phân loại ảnh của bạn đạt điểm cao vượt xa các kết quả đã công bố trên tập test chia ngẫu nhiên, nhưng lại kém hẳn trên ảnh thu sau đó từ người dùng mới. Bạn kiểm tra gì trước tiên?</summary>
+
+Rò rỉ qua cách chia tập. Tìm các bản trùng lặp và gần trùng lặp giữa tập huấn luyện và tập test, và xem cùng một người dùng, một video hay một nguồn nào đó có xuất hiện ở cả hai phía không; dữ liệu như vậy phải được gom vào cùng một phần. Sau đó phân tầng điểm số theo nguồn và thử một mô hình chỉ dùng metadata để loại trừ lối tắt ([Rò rỉ và lối tắt](#leakage-and-shortcuts)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bỏ sót một ca dương tốn gấp bốn lần một lần báo động nhầm, và xác suất của bạn đã được hiệu chuẩn theo tỉ lệ lúc triển khai. Từ xác suất nào trở lên thì nên đoán dương?</summary>
+
+Đoán dương khi $$p > c_{\text{FP}} / (c_{\text{FP}} + c_{\text{FN}}) = 1/(1 + 4) = 0.2$$, chứ không phải 0.5 ([Dời ngưỡng](#threshold-moving)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao early stopping trên một tập validation sạch là cách phòng vệ rẻ trước nhãn huấn luyện bị sai?</summary>
+
+Mạng học các mẫu sạch, nhất quán trước, và chỉ học thuộc các nhãn sai về sau, vì chúng mâu thuẫn với phần còn lại của dữ liệu. Dừng lại khi loss trên tập validation sạch thôi giảm sẽ chặn mô hình trước khi phần lớn việc học thuộc đó xảy ra, còn những mẫu có loss mãi cao là ứng viên tốt để gán nhãn lại.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499): khử trùng lặp chính xác và bằng MinHash ở quy mô web, và tác động của nó lên việc học thuộc.

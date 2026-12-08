@@ -239,6 +239,43 @@ Có hai hệ quả. Thứ nhất, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ v�
 - [[Initialization and Normalization]]: cách khởi tạo trọng số được chọn sao cho phương sai của các activation giữ gần như không đổi qua các lớp; batch norm và layer norm chuẩn hóa các activation về trung bình 0, phương sai 1.
 - [[Entropy]] cũng là một kỳ vọng: độ bất ngờ trung bình $$\mathbb{E}[-\log p(X)]$$.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ bằng 0 với xác suất 0.5, bằng 2 với xác suất 0.3 và bằng 10 với xác suất 0.2. Tính kỳ vọng, phương sai và độ lệch chuẩn của nó.</summary>
+
+$$\mathbb{E}[X] = 0 + 0.6 + 2 = 2.6$$. $$\mathbb{E}[X^2] = 0 + 0.3 \cdot 4 + 0.2 \cdot 100 = 21.2$$, nên $$\operatorname{Var}(X) = 21.2 - 2.6^2 = 21.2 - 6.76 = 14.44$$ và $$\sigma = 3.8$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ và $$Y$$ độc lập, với $$\operatorname{Var}(X) = 1$$ và $$\operatorname{Var}(Y) = 2$$. $$\operatorname{Var}(2X - 3Y + 5)$$ bằng bao nhiêu?</summary>
+
+$$4 \cdot 1 + 9 \cdot 2 = 22$$. Hệ số nhân làm phương sai nhân theo bình phương của nó, phép cộng 5 không thay đổi gì, và dấu trừ không làm các phương sai trừ nhau: $$(-3)^2 = 9$$. Tính độc lập làm số hạng hiệp phương sai biến mất.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn gieo một con xúc xắc cân đối 60 lần. Trung bình có bao nhiêu lần mặt 6 xuất hiện ngay sau một mặt 6 khác?</summary>
+
+Có 59 cặp lần gieo liền nhau, và mỗi cặp là "6 rồi 6" với xác suất $$1/36$$. Gọi $$I_k$$ là biến chỉ báo của cặp thứ $$k$$; các cặp chồng lên nhau thì phụ thuộc nhau, nhưng tính tuyến tính không quan tâm điều đó: $$\mathbb{E}\big[\sum_k I_k\big] = 59/36 \approx 1.64$$ (xem [Tính tuyến tính của kỳ vọng](#linearity-of-expectation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn tăng batch size từ 32 lên 128 mẫu độc lập. Độ lệch chuẩn của gradient mini-batch thay đổi bao nhiêu lần, và vì sao?</summary>
+
+Nó giảm một nửa. Phương sai của trung bình $$B$$ số hạng độc lập là $$\sigma^2 / B$$, nên độ lệch chuẩn tỉ lệ với $$1/\sqrt{B}$$, và $$\sqrt{128/32} = 2$$. Tính toán gấp bốn mà nhiễu chỉ giảm một nửa.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lớp có fan-in 256, đầu vào có trung bình 0 và phương sai 1, trọng số độc lập với trung bình 0. $$\operatorname{Var}(z)$$ bằng bao nhiêu nếu trọng số có phương sai 1, và nếu có phương sai $$1/256$$?</summary>
+
+$$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. Với $$s^2 = 1$$, nó bằng 256 (độ lệch chuẩn 16), và cứ qua mỗi lớp lại tăng theo hệ số đó. Với $$s^2 = 1/256$$, nó giữ ở mức 1; đó chính là lý do chia phương sai khởi tạo cho fan-in.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về kỳ vọng và phương sai, và về tổng các biến ngẫu nhiên.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục về các thống kê tóm tắt và tính độc lập (trung bình, hiệp phương sai, tổng các biến ngẫu nhiên).

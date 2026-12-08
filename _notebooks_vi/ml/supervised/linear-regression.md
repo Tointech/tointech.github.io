@@ -171,6 +171,43 @@ Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặ
 
 Linear regression xuất hiện trở lại nhiều lần bên trong các mô hình lớn hơn. [[Neural Networks|Mạng nơ-ron]] kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là linear regression trên các đặc trưng mà nó tự học ra. [[Principal Component Analysis]] cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn [[Logistic Regression]] giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hãy khớp một đường thẳng bình phương tối thiểu cho các điểm $$(0, 1), (1, 2), (2, 6)$$ và kiểm tra rằng các phần dư trực giao với cả hai cột của $$X$$.</summary>
+
+Với $$\bar x = 1$$ và $$\bar y = 3$$, hệ số góc là $$\frac{(-1)(-2) + 0 + (1)(3)}{1 + 0 + 1} = 2.5$$ và hệ số chặn là $$3 - 2.5 = 0.5$$. Các dự đoán $$0.5, 3, 5.5$$ cho phần dư $$0.5, -1, 0.5$$: tổng của chúng bằng 0 (cột toàn số 1), và $$0 \times 0.5 + 1 \times (-1) + 2 \times 0.5 = 0$$ (cột $$x$$).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao phần dư của bình phương tối thiểu phải trực giao với mọi cột đặc trưng?</summary>
+
+Các dự đoán $$X\theta$$ chạy khắp không gian cột của $$X$$, và điểm gần $$y$$ nhất trong một không gian con là chân đường vuông góc. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, dịch $$\theta$$ theo đặc trưng đó sẽ làm nó nhỏ đi. Viết điều kiện này ra, $$X^\top(y - X\hat\theta) = 0$$, ta được chính hệ phương trình chuẩn (xem [Góc nhìn hình học](#the-geometric-view-projection-onto-the-column-space)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Linear regression chỉ khớp được đường thẳng." Có đúng không?</summary>
+
+Không. "Tuyến tính" nghĩa là tuyến tính theo tham số $$\theta$$, không phải theo $$x$$. Với các đặc trưng $$1, x, x^2, x^3$$, mô hình khớp một đa thức bậc ba, và vẫn giải bằng đúng hệ phương trình chuẩn đó; các đường cong đa thức trong bài [[Overfitting and Generalization]] được khớp theo cách này.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có hệ số chặn dùng hai đặc trưng: nhiệt độ theo °C và cũng nhiệt độ đó theo °F. Hệ phương trình chuẩn gặp chuyện gì, và bạn có thể làm gì?</summary>
+
+Vì $$F = 1.8\,C + 32$$, cột °F là tổ hợp của cột °C và cột toàn số 1, nên $$X$$ không có hạng cột đầy đủ và $$X^\top X$$ suy biến: có vô số $$\theta$$ khớp tốt như nhau. Hãy bỏ một trong hai cột, dùng giả nghịch đảo (nghiệm có chuẩn nhỏ nhất), hoặc thêm phạt ridge để $$X^\top X + \lambda I$$ khả nghịch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có một triệu đặc trưng và mười triệu ví dụ. Vì sao nên khớp bằng gradient descent thay vì nghiệm dạng đóng?</summary>
+
+Nghiệm dạng đóng cần $$X^\top X$$, tốn khoảng $$n d^2 = 10^{19}$$ phép tính và một ma trận $$10^6 \times 10^6$$, rồi còn thêm bước giải tốn $$d^3$$. Một bước gradient chỉ tốn khoảng $$nd = 10^{13}$$, một bước mini-batch còn ít hơn nhiều, và vì loss lồi nên chúng đến cùng một điểm cực tiểu.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): Phần I, linear regression (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).

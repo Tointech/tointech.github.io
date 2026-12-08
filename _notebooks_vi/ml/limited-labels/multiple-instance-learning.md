@@ -185,6 +185,43 @@ Việc đánh giá cần cẩn thận như với mọi bài toán MIL khác, ch�
 - **Chia theo nguồn gốc của túi.** Một bệnh nhân thường có nhiều slide (và mỗi slide có hàng nghìn tile), cũng như một người dùng tải lên nhiều ảnh hay một camera ghi nhiều đoạn video. Hãy chia tập huấn luyện, validation và test theo nguồn gốc đó (ở đây là **theo bệnh nhân**), không bao giờ chia theo tile hay theo slide; nếu không, nội dung gần trùng lặp từ cùng một nguồn sẽ rơi vào cả hai phía và kết quả bị thổi phồng ([[Train, Validation and Test Sets]]). Các fold của cross-validation cũng phải tuân theo cùng quy tắc này.
 - **Ảnh hưởng của cơ sở và thiết bị.** Cách nhuộm, loại máy quét và cách chuẩn bị mô khác nhau giữa các phòng xét nghiệm, và mô hình có thể học chúng như những lối tắt (shortcut) khi tỉ lệ nhãn khác nhau giữa các cơ sở ([[Distribution Shift]]). Hãy kiểm tra trên một tập bên ngoài từ cơ sở khác, chứ không chỉ trên một phần chia ngẫu nhiên của dữ liệu huấn luyện.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một túi có điểm của các thể hiện là $$s = (0.2, 0.2, 0.8)$$ và logit attention là $$e = (0, 0, \ln 4)$$. Hãy tính điểm sau max pooling, mean pooling và attention pooling (với đầu phân loại tuyến tính).</summary>
+
+Max cho $$0.8$$, mean cho $$1.2/3 = 0.4$$. Trọng số softmax tỉ lệ với $$(1, 1, 4)$$, nên $$a = (1/6, 1/6, 2/3)$$, và điểm sau attention pooling là $$0.2/6 + 0.2/6 + 0.8 \cdot 2/3 = 0.067 + 0.533 = 0.6$$: nằm giữa mean và max, gần max hơn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao hàm ở mức túi phải cho cùng kết quả khi ta xáo trộn các thể hiện, và vì sao attention pooling thỏa điều đó?</summary>
+
+Các thể hiện trong túi không có thứ tự tự nhiên: đọc các patch của ảnh theo hàng hay theo cột thì dự đoán cũng không được đổi. Attention pooling là một tổng $$\sum_k a_k h_k$$, và mỗi điểm $$e_k$$ chỉ phụ thuộc vào embedding của chính thể hiện đó, nên xáo trộn các thể hiện chỉ đổi chỗ các số hạng trong tổng mà thôi (xem [Pooling không được phụ thuộc thứ tự](#pooling-must-ignore-order)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình ABMIL dồn attention cao vào vài thể hiện của một túi. Có thể kết luận các thể hiện đó là dương không?</summary>
+
+Không. Attention cao nghĩa là thể hiện đó ảnh hưởng nhiều đến vector sau pooling, chứ không có nghĩa nó là dương: mô hình có thể chú ý vào nền vì nền giúp nó kết luận túi là âm, hoặc vào những nhiễu tình cờ tương quan với nhãn. Hãy đối chiếu trọng số với chú thích ở mức thể hiện trên một tập giữ riêng trước khi coi chúng là kết quả định vị (xem [Trọng số attention dưới dạng heatmap](#attention-weights-as-a-heatmap)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một túi có 101 thể hiện, 100 thể hiện có điểm attention bằng 0. Thể hiện mang thông tin duy nhất cần điểm bao nhiêu để nhận một nửa trọng số, và so với túi 5 thể hiện thì sao?</summary>
+
+Cần $$e^{e_{\text{pos}}} = 100$$, tức $$e_{\text{pos}} = \ln 100 \approx 4.6$$. Với túi 5 thể hiện, điều kiện tương tự là $$e^{e_{\text{pos}}} = 4$$, chỉ cần chênh $$\ln 4 \approx 1.4$$. Khoảng chênh cần có tăng theo $$\log K$$, nên túi lớn mà ít thể hiện mang thông tin sẽ khó học hơn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn huấn luyện MIL trên các đoạn video được gán nhãn theo sự kiện, mỗi camera có nhiều đoạn. Nên chia tập huấn luyện và tập test thế nào?</summary>
+
+Chia theo camera, tức theo nguồn gốc của túi, chứ không chia theo đoạn video hay theo phân đoạn. Các đoạn từ cùng một camera có chung khung nền và ánh sáng, nên chia ngẫu nhiên sẽ đặt những mẫu gần trùng lặp ở cả hai phía và thổi phồng điểm test ([[Train, Validation and Test Sets]]). Các fold của cross-validation cũng phải chia theo nhóm như vậy.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Dietterich, Lathrop and Lozano-Pérez, "Solving the multiple instance problem with axis-parallel rectangles" (Artificial Intelligence, 1997): cách phát biểu MIL ban đầu, cho bài toán dự đoán hoạt tính thuốc.
 - [Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning](https://arxiv.org/abs/1802.04712): cách phát biểu MIL, pooling bất biến với hoán vị, và các toán tử attention và gated attention.

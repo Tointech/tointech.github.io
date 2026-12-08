@@ -207,6 +207,43 @@ The **WILDS** benchmark collects real shifts of this kind, with domains such as 
 <span class="nb-credit">Source: Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After a guideline change, reviews that annotators used to label "neutral" are now labelled "negative", while the reviews themselves look the same. Which kind of shift is this, and can unlabelled new data correct it?</summary>
+
+Concept shift: $$p(y \mid x)$$ itself changed. Unlabelled inputs cannot reveal it, because their distribution $$p(x)$$ did not move; you need labelled data under the new guideline ([Three kinds of shift](#three-kinds-of-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On source validation data a detector flags 90% of frames that contain an animal and 20% of empty frames. On a batch of target photos it flags 34%. Under label shift, what fraction of target frames contain an animal?</summary>
+
+Solve $$0.9\,\pi + 0.2\,(1 - \pi) = 0.34$$: $$0.7\,\pi = 0.14$$, so $$\pi = 0.2$$. Check: $$0.9 \cdot 0.2 + 0.2 \cdot 0.8 = 0.18 + 0.16 = 0.34$$. The naive answer of 34% counts the false alarms on empty frames as animals ([Correcting label shift](#correcting-label-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A domain classifier separates your training inputs from new deployment inputs with an AUC of 0.99. Does that mean your model's accuracy has dropped, and what do you do next?</summary>
+
+Not necessarily: detectable shift is not always harmful, since the domain classifier may only be picking up camera model or image size. Look at the inputs it is most confident about to see what changed, and label even a few dozen deployment cases to measure the accuracy directly ([Detecting shift](#detecting-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Importance weighting gives an unbiased estimate of deployment risk under covariate shift. Why can it still work badly when the shift is large?</summary>
+
+Unbiased is not the same as precise. The weights $$q(x)/p(x)$$ become huge on the few training points in the region the deployment data favours, so they dominate the loss and the effective sample size collapses: for a Gaussian mean shift of $$\mu$$ standard deviations it is about $$n\,e^{-\mu^2}$$. And where training data has no support at all, no weight can help ([Weights cost samples](#weights-cost-samples)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have labelled data from six sites and want to estimate how the model will do at a seventh site it has never seen. How do you set up the evaluation?</summary>
+
+Leave-one-site-out cross-validation: train on five sites, test on the held-out one, and repeat for each site; report every site's metric and the worst one, not only the mean. If possible, add an external test set from a source that played no part in training or model selection, and re-check calibration and thresholds per site ([Evaluating across sites](#evaluating-across-sites)).
+
+</details>
+
 ## Learn more
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapter on distribution shift (covariate, label and concept shift, detection and adaptation).

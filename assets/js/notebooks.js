@@ -23,17 +23,161 @@
     return !filter || key === filter || key.indexOf(filter + "/") === 0;
   }
 
+  // Search ignores case and Vietnamese accents: "hoi quy" finds "hồi quy".
+  function fold(s) {
+    return (s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d");
+  }
+  items.forEach(function (li) {
+    li._text = fold(li.dataset.text);
+  });
+
+  // Full text of every note, split into sections ([id, heading, text]); written by SearchIndex in
+  // _plugins/notebooks.rb and loaded the first time the reader types. A note found only in its text gets a line
+  // under its row: the section it was found in (a link to it) and the words around the match.
+  var full = null;
+  var fullState = 0; // 0 not loaded, 1 loading, 2 done
+  var byUrl = {};
+  function loadFull() {
+    if (fullState) return;
+    fullState = 1;
+    fetch(search.dataset.index)
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (notes) {
+        notes.forEach(function (n) {
+          n.folded = n.s.map(function (x) {
+            return fold(x[1] + " " + x[2]);
+          });
+          n.folded = n.folded.map(function (t) {
+            return t.replace(/\s+/g, " ");
+          });
+          n.all = n.folded.join(" ");
+          byUrl[n.u] = n;
+        });
+        full = notes;
+        fullState = 2;
+        apply(false);
+      })
+      .catch(function () {
+        fullState = 2;
+      });
+  }
+
+  function bestSection(n, words) {
+    var best = 0;
+    var bestScore = -1;
+    n.folded.forEach(function (t, i) {
+      var score = words.filter(function (w) {
+        return t.indexOf(w) > -1;
+      }).length;
+      if (score > bestScore) {
+        best = i;
+        bestScore = score;
+      }
+    });
+    return best;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Excerpt of `text` around the first match, with every query word marked.
+  function excerpt(text, words) {
+    var folded = "";
+    var map = [];
+    for (var i = 0; i < text.length; i++) {
+      var f = fold(text[i]);
+      for (var j = 0; j < f.length; j++) {
+        folded += f[j];
+        map.push(i);
+      }
+    }
+    map.push(text.length);
+    var first = -1;
+    words.forEach(function (w) {
+      var k = folded.indexOf(w);
+      if (k > -1 && (first < 0 || k < first)) first = k;
+    });
+    var at = first < 0 ? 0 : map[first];
+    var from = Math.max(0, at - 70);
+    var to = Math.min(text.length, at + 150);
+    if (from > 0) from = text.indexOf(" ", from) + 1 || from;
+    if (to < text.length) to = text.lastIndexOf(" ", to) > at ? text.lastIndexOf(" ", to) : to;
+    var marks = [];
+    words.forEach(function (w) {
+      for (var k = folded.indexOf(w); k > -1; k = folded.indexOf(w, k + w.length)) {
+        var a = map[k];
+        var b = map[k + w.length];
+        if (a >= from && b <= to) marks.push([a, b]);
+      }
+    });
+    marks.sort(function (x, y) {
+      return x[0] - y[0];
+    });
+    var html = "";
+    var pos = from;
+    marks.forEach(function (m) {
+      if (m[0] < pos) return;
+      html += esc(text.slice(pos, m[0])) + "<mark>" + esc(text.slice(m[0], m[1])) + "</mark>";
+      pos = m[1];
+    });
+    html += esc(text.slice(pos, to));
+    return (from > 0 ? "… " : "") + html + (to < text.length ? " …" : "");
+  }
+
+  function hitRow(li, n, words) {
+    var i = bestSection(n, words);
+    var sec = n.s[i];
+    var row = document.createElement("li");
+    row.className = "nb-hit";
+    var href = (search.dataset.base || "") + n.u + (sec[0] ? "#" + sec[0] : "");
+    row.innerHTML =
+      '<a class="nb-hit-sec" href="' + esc(href) + '">' + esc(sec[1] || n.t) + "</a>" + '<span class="nb-hit-text">' + excerpt(sec[2], words) + "</span>";
+    return row;
+  }
+
   function apply(fromUser) {
     var filter = currentFilter();
     var q = (search.value || "").trim().toLowerCase();
+    var fq = fold(q);
+    var words = fq.split(/\s+/).filter(Boolean);
+    var deep = fq.length >= 3;
+    if (deep) loadFull();
+    // Several words: if some notes contain them as a phrase ("hồi quy", "attention mask"), show only those;
+    // otherwise notes that contain every word anywhere.
+    if (deep && full && words.length > 1) {
+      var phrase = words.join(" ");
+      var any = full.some(function (n) {
+        return n.all.indexOf(phrase) > -1;
+      });
+      if (any) words = [phrase];
+    }
     var shown = 0;
     catLinks.forEach(function (a) {
       a.classList.toggle("active", a.dataset.filter === filter);
     });
+    document.querySelectorAll("#nb-list .nb-hit").forEach(function (row) {
+      row.remove();
+    });
     items.forEach(function (li) {
-      var ok = matches(li.dataset.key, filter) && (!q || li.dataset.text.indexOf(q) > -1);
+      var inPart = matches(li.dataset.key, filter);
+      var byTitle = !q || li._text.indexOf(fq) > -1;
+      var n = !byTitle && inPart && deep && full && byUrl[li.dataset.url];
+      var byText =
+        n &&
+        words.every(function (w) {
+          return n.all.indexOf(w) > -1;
+        });
+      var ok = inPart && (byTitle || byText);
       li.hidden = !ok;
       if (ok) shown++;
+      if (byText) li.insertAdjacentElement("afterend", hitRow(li, n, words));
     });
     // Hide chapters and parts with nothing left to show.
     document.querySelectorAll(".nb-chapter, .nb-part").forEach(function (box) {

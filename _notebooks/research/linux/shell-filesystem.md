@@ -387,6 +387,43 @@ The commands from this note that you will use every day.
 | Tab, Tab Tab | complete, list completions |
 | `echo *.log` | preview what a glob expands to |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What single command lists the `.ckpt` files under `~/runs` that are larger than 1 GiB and were last modified more than 30 days ago?</summary>
+
+`find ~/runs -name '*.ckpt' -size +1G -mtime +30`. The tests are combined with "and", and the quotes stop the shell from expanding `*.ckpt` before `find` sees it.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With `f="my run.log"`, what does `rm $f` try to delete, and how do you fix it?</summary>
+
+Two files, `my` and `run.log`: after expanding `$f`, bash splits the result into words at the space. Write `rm "$f"`, and put double quotes around every variable (see [Quoting](#quoting-and-why-spaces-in-names-hurt)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`pip install` reports success, but `python -c 'import foo'` then fails with "No module named foo". What do you check first?</summary>
+
+Whether `pip` and `python` are from the same place: `which python` and `which pip` (or `type -a python`). They usually point to two different environments, because a different `bin` directory comes first on `PATH` for each (see [PATH](#path-how-the-shell-finds-a-program)). `python -m pip install foo` installs for exactly the `python` you run.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You created a `~/.bash_profile` to set one variable, and since then the aliases in your `~/.bashrc` are missing whenever you log in over SSH. Why?</summary>
+
+A login shell reads `~/.bash_profile` if it exists and then no longer reads `~/.profile`, which on Ubuntu is the file that loads `~/.bashrc`. Add `[ -f ~/.bashrc ] && . ~/.bashrc` to `~/.bash_profile`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is `cd` built into the shell instead of being a program like `ls`, and why must you `source ~/.bashrc` rather than run it as `bash ~/.bashrc`?</summary>
+
+Both come from the same rule: a child process gets a copy of its parent's working directory and variables and cannot change the parent's. A separate `cd` program would change only its own directory and then exit; running `bash ~/.bashrc` sets everything in a child shell that exits at once, while `source` runs the file inside the current shell.
+
+</details>
+
 ## Learn more
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): lectures "Course overview + the shell" and "Shell Tools and Scripting", short and practical, with exercises.

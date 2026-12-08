@@ -9,7 +9,7 @@ aliases: [Slurm, sbatch, srun, Cluster]
 ---
 > **Vì sao quan trọng?** Trên cluster của trường đại học hay công ty, hàng trăm người dùng chung vài trăm GPU. Bạn không đăng nhập vào một máy GPU rồi chạy Python; bạn mô tả job (bao nhiêu GPU, bao nhiêu CPU, bao nhiêu bộ nhớ, chạy trong bao lâu) và một bộ lập lịch (scheduler) quyết định job chạy khi nào và ở đâu. Slurm là bộ lập lịch trên hầu hết các cluster học thuật. Nắm vững nó thì job của bạn bắt đầu sớm hơn, một đợt quét 50 lần chạy chỉ cần một lệnh, huấn luyện nhiều node khởi động đúng cách, và giới hạn thời gian 24 giờ không còn giết chết một lần chạy kéo dài 3 ngày.
 
-**Cần biết trước:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]]
+**Cần biết trước:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]] · [[Containers and Docker]]
 {: .nb-path}
 
 ## Vì sao cluster cần bộ lập lịch {#why-clusters-use-a-scheduler}
@@ -336,6 +336,43 @@ Các lệnh dưới đây bao quát công việc hằng ngày với Slurm; thay 
 | `scontrol show hostnames "$SLURM_JOB_NODELIST"` | khai triển danh sách node của một job |
 | `#SBATCH --signal=B:USR1@300` | báo cho script 5 phút trước khi hết giờ |
 | `scontrol requeue 4815162` | đưa một job trở lại hàng đợi |
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Script đánh giá của bạn chỉ được bắt đầu sau khi job huấn luyện 4815162 kết thúc thành công. Bạn gõ lệnh gì?</summary>
+
+`sbatch --dependency=afterok:4815162 eval.sbatch`. Job đánh giá chờ trong hàng đợi và chỉ chạy nếu job huấn luyện kết thúc với exit code 0; nếu dùng `afterany` thì nó chạy bất kể job huấn luyện kết thúc ra sao.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong đợt quét learning rate ở bài này, với `LRS=(1e-4 3e-4 1e-3)` và `SEEDS=(0 1 2)`, task 7 của job array chạy cấu hình nào?</summary>
+
+`7 / 3 = 2` (chia lấy phần nguyên) và `7 % 3 = 1`, nên nó chạy `lr=1e-3` với `seed=1` (xem [Job array cho nhiều seed và các đợt quét](#job-arrays-for-seeds-and-sweeps)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`squeue -u $USER` cho thấy job của bạn ở trạng thái `PD` với lý do `(QOSMaxGRESPerUser)`. Điều đó nghĩa là gì, và cứ chờ thì có được không?</summary>
+
+Bạn đã chạm giới hạn số GPU cho mỗi người dùng, nên job đang bị chính các job khác của bạn chặn lại, chứ không phải do thiếu GPU trống. Nó sẽ tự chạy khi một job khác của bạn kết thúc; muốn nhanh hơn thì chỉ có cách hủy hoặc chờ xong một trong các job đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn nộp một script mới, vài giây sau nó biến mất khỏi `squeue` và không hề có file log nào. Bạn kiểm tra gì trước tiên?</summary>
+
+Kiểm tra thư mục trong `--output` có tồn tại không. Slurm không tự tạo thư mục này, và một job thiếu thư mục log sẽ thất bại mà không ghi lại log nào. Hãy chạy `mkdir -p logs` trước `sbatch`, và dùng `sacct -j JOBID` để xem job đã kết thúc ở trạng thái nào.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một job khai `--time` trung thực là 2 giờ thường được chạy sớm hơn chính job đó khi xin 72 giờ?</summary>
+
+Nhờ backfill. Khi bộ lập lịch đang giữ trống các node cho một job lớn sẽ chạy sau, nó cho các job nhỏ chạy ngay trên đó nếu giới hạn thời gian của chúng cho thấy chúng sẽ xong trước lúc giữ chỗ ấy. Giới hạn 2 giờ lọt vừa khoảng trống như vậy; giới hạn 72 giờ thì không, nên job đó phải chờ đến lượt (Hình 2).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

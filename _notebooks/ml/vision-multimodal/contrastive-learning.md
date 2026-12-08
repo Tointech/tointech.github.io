@@ -139,6 +139,43 @@ Other families keep the idea but change the negatives: MoCo keeps a queue of pas
 - [[Multiple Instance Learning]] needs an embedding for every instance; when the instances are patches of very large images, self-supervised encoders trained on millions of unlabelled patches from the same domain (contrastive or teacher–student) usually beat ImageNet features.
 - [[Retrieval-Augmented Generation]] retrievers are trained the same way: a question and its relevant passage are the positive pair, the other passages in the batch are negatives.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An anchor has cosine 0.8 with its positive and 0.4 and 0.0 with two negatives. With $$\tau = 0.5$$, what is its InfoNCE loss, and which negative is pushed harder?</summary>
+
+The logits are $$(1.6, 0.8, 0.0)$$, with exponentials $$4.953 + 2.226 + 1.000 = 8.179$$. So $$p^+ = 0.606$$ and $$\mathcal{L} = -\log 0.606 = 0.50$$. The negatives get probabilities 0.272 and 0.122, so the 0.4 negative receives more than twice the push (gradient $$0.544$$ against $$0.245$$).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can't a contrastive method simply pull the two views of each image together and leave out the negatives?</summary>
+
+Because the encoder could then map every image to the same point: all positive pairs would match perfectly and the representation would carry no information. The negatives in the denominator of InfoNCE are what keep different images apart and the embedding space spread out. Methods without negatives, such as BYOL and DINO, need another mechanism (a teacher network) to avoid this collapse.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Run A, with 255 negatives per anchor, ends at loss 2.0; run B, with 16,382 negatives, ends at 3.0. Is A's encoder better?</summary>
+
+You cannot tell from the losses. The chance level $$\log(K+1)$$ is 5.55 nats for A and 9.70 nats for B, so B is solving a harder task. Compare the encoders with a linear probe on a labelled task instead (see [Batch size: why more negatives help](#batch-size-why-more-negatives-help)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After SimCLR training, which vector should you feed to a downstream classifier: the projection output $$z$$ or the encoder output $$h$$?</summary>
+
+$$h = f(x)$$. The loss makes $$z$$ invariant to the augmentations, so it throws away information (such as colour or orientation) that a downstream task may need; the projection head $$g$$ is discarded after training.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train SimCLR with random crops as the only augmentation. What shortcut is the encoder likely to find?</summary>
+
+Two crops of the same photo share its colour distribution, so the encoder can find the partner by comparing colour histograms instead of learning shapes and objects. This is why SimCLR pairs cropping with colour distortion (see [Shortcuts and false negatives](#shortcuts-and-false-negatives)).
+
+</details>
+
 ## Learn more
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Figure 2 and Section 2.1 for the framework and NT-Xent; the augmentation and projection-head ablations are the best part.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post "Contrastive Representation Learning" surveys the losses (triplet, NCE, InfoNCE) and methods (SimCLR, MoCo, BYOL, CLIP).

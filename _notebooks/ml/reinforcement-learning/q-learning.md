@@ -266,6 +266,43 @@ If the two networks' errors are roughly independent, the action that looks best 
 
 All three push toward optimizing the policy directly, which is the subject of [[Policy Gradients]]. Q-learning's ideas live on there: the critic in actor–critic methods is a learned value function trained with TD targets.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Currently $$Q(s, a) = 2$$. The agent takes $$a$$, receives $$r = 1$$ and lands in a non-terminal $$s'$$ with $$Q(s', \cdot) = (3, 5)$$. With $$\alpha = 0.1$$ and $$\gamma = 0.9$$, what is the new $$Q(s, a)$$?</summary>
+
+The TD target is $$1 + 0.9 \cdot \max(3, 5) = 5.5$$, so the TD error is $$5.5 - 2 = 3.5$$ and the new value is $$2 + 0.1 \cdot 3.5 = 2.35$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">DQN trains on transitions that older versions of the policy collected. Why is this valid for Q-learning but not for SARSA?</summary>
+
+The Q-learning target $$r + \gamma \max_{a'} Q(s', a')$$ uses only $$(s, a, r, s')$$ and evaluates the greedy action in $$s'$$, whatever policy produced the transition, so old data are still correct samples of the Bellman optimality equation. SARSA's target uses the next action $$a'$$ that the behaving policy actually took, so a transition from an old policy describes the value of that old policy (see [Off-policy learning: Q-learning versus SARSA](#off-policy-learning-q-learning-versus-sarsa)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the corridor, someone starts with $$Q = 0$$, always acts greedily ($$\varepsilon = 0$$) and breaks ties by picking L. What happens?</summary>
+
+From S1 the agent picks L, bumps the wall and stays in S1 with reward 0. The update leaves $$Q(S1, L) = 0$$, the tie is broken the same way again, and the agent never reaches the goal, so it never learns anything. Exploration (ε-greedy, or optimistic initial values) is what makes every action keep being tried.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two actions are both truly worth 0, and their estimates carry independent noise with standard deviation 1. By how much does $$\max_{a'} \hat Q(s', a')$$ overestimate on average?</summary>
+
+Write $$\max(X_1, X_2) = (X_1 + X_2)/2 + \lvert X_1 - X_2 \rvert / 2$$. The first term has mean 0, and $$X_1 - X_2$$ is normal with variance 2, so $$\mathbb{E}\lvert X_1 - X_2 \rvert = \sqrt{2} \cdot \sqrt{2/\pi}$$. The bias is therefore $$1/\sqrt{\pi} \approx 0.56$$, about half the noise level (see [Overestimation and Double DQN](#overestimation-and-double-dqn)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The corridor is lengthened to ten cells S1 to S10, with the reward for entering S10. If the agent walks straight right every episode starting from $$Q = 0$$, after how many episodes is $$Q(S1, R)$$ first nonzero, and what is $$Q^*(S1, R)$$?</summary>
+
+The reward travels back one cell per episode: $$Q(S9, R)$$ becomes nonzero in episode 1, $$Q(S8, R)$$ in episode 2, and $$Q(S1, R)$$ in episode 9. The optimal value is the discounted distance to the goal, $$0.9^8 \approx 0.43$$ (see [A corridor, three episodes by hand](#a-corridor-three-episodes-by-hand)).
+
+</details>
+
 ## Learn more
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 6 (Temporal-Difference Learning), section on Q-learning; ch. 5 for Monte Carlo methods as background.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): lectures on model-free control and deep Q-learning.

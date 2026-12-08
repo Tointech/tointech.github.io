@@ -189,6 +189,43 @@ Running hundreds of steps on full-resolution pixels is expensive. **Latent diffu
 
 Diffusion also links to reinforcement learning, the next chapter. The chain of denoising steps can be treated as a sequence of actions, which lets a trained model be fine-tuned with [[Policy Gradients]] to maximize a reward (aesthetic scores, prompt alignment), and diffusion models are used in robotics to model multi-modal action distributions.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A scalar data point $$x_0 = 2$$ is noised to a step with $$\bar\alpha_t = 0.64$$ using $$\epsilon = 0.5$$. What is $$x_t$$, and what estimate of $$x_0$$ does a network that predicts this $$\epsilon$$ exactly give back?</summary>
+
+$$x_t = \sqrt{0.64} \cdot 2 + \sqrt{0.36} \cdot 0.5 = 1.6 + 0.3 = 1.9$$. Inverting, $$\hat x_0 = (1.9 - 0.6 \cdot 0.5)/0.8 = 1.6/0.8 = 2$$: knowing the noise is the same as knowing the clean data.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does each forward step shrink the image by $$\sqrt{1 - \beta_t}$$ before adding noise of variance $$\beta_t$$?</summary>
+
+To keep the variance fixed: with unit-variance input, $$(1 - \beta_t) + \beta_t = 1$$. Without the shrink the variance would grow at every step; with it the signal fades while the scale stays put, and the chain ends at a standard Gaussian, which is exactly what sampling starts from.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Does training a DDPM with $$T = 1000$$ require running the noising chain step by step, or the sampling chain, for every training image?</summary>
+
+Neither. The closed form $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \epsilon$$ jumps to a random step in one line, and the network is evaluated once per example to predict $$\epsilon$$. The 1,000 steps are paid only at sampling time (see [Why the loss is just noise prediction](#why-the-loss-is-just-noise-prediction)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At one step, the unconditional noise prediction for a coordinate is 0.2 and the prompt-conditioned one is 0.5. What does classifier-free guidance with $$w = 3$$ use?</summary>
+
+$$\hat\epsilon = 0.2 + 3 \cdot (0.5 - 0.2) = 1.1$$. Guidance extrapolates past the conditional prediction, pushing harder in the direction the prompt changes it.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can DDIM sample in 20 to 50 steps with a network trained for a 1,000-step DDPM, without retraining?</summary>
+
+The training loss depends only on the marginals $$q(x_t \mid x_0)$$, not on the step-by-step chain. Any reverse process with the same marginals can use the same noise predictor, and DDIM's deterministic one estimates $$\hat x_0$$ and jumps directly to a much earlier step.
+
+</details>
+
 ## Learn more
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): the forward/reverse processes, the loss derivation, DDIM and guidance.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): score-based and diffusion model lectures/notes.

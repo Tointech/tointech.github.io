@@ -137,6 +137,43 @@ Với các miền chuyên ngành, cách khắc phục là huấn luyện lại. 
 - [[Diffusion Models]] sinh ảnh từ văn bản nhận điều kiện là các embedding văn bản kiểu CLIP, và độ tương đồng CLIP được dùng để lọc các tập dữ liệu ảnh–văn bản thu thập từ web.
 - [[Multiple Instance Learning]]: với những ảnh quá lớn để embed một lần, một mô hình CLIP chuyên ngành có thể chấm điểm từng ô ảnh (tile) theo các prompt của từng lớp, rồi gộp điểm của các ô thành một dự đoán cho cả bức ảnh.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ảnh có cosine $$(0.30, 0.20, 0.10)$$ với các prompt của "cat", "dog" và "car". Với $$1/\tau = 10$$, xác suất zero-shot của từng lớp là bao nhiêu?</summary>
+
+Các logit là $$(3, 2, 1)$$. Ta có $$e^3 = 20.09$$, $$e^2 = 7.39$$, $$e^1 = 2.72$$, tổng là $$30.19$$, nên $$p = (0.665,\ 0.245,\ 0.090)$$ và mô hình đoán "cat".
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao CLIP huấn luyện với batch 32,768 chứ không phải vài trăm cặp?</summary>
+
+Mọi ô ngoài đường chéo của ma trận $$N \times N$$ đều là mẫu âm, nên kích thước batch quyết định mỗi ảnh phải thắng bao nhiêu chú thích sai: ở đây là 32,767. Với batch nhỏ, trò ghép cặp dễ hơn nhiều và mô hình học được ít hơn; loss khi đoán ngẫu nhiên, $$\log N$$, tăng theo $$N$$ (xem [Huấn luyện ở quy mô web](#training-at-web-scale)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp giảm $$\tau$$ lúc test, mong CLIP zero-shot chọn đúng lớp thường hơn. Có được không?</summary>
+
+Không. Chia mọi logit cho cùng một số dương $$\tau$$ thì thứ tự của chúng giữ nguyên, nên lớp đứng đầu không bao giờ đổi; chỉ độ tự tin thay đổi. Trong ví dụ tính tay của bài, cùng các cosine đó cho "dog" xác suất 0.993 khi $$1/\tau = 100$$ và 0.615 khi $$\tau = 0.07$$, với cùng một thứ hạng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn cần xếp ảnh vào ba lớp "crane", "heron" và "stork" mà không có ví dụ nào có nhãn. Bạn dựng bộ phân loại bằng CLIP thế nào, và điều gì có thể sai?</summary>
+
+Dùng text encoder embed một hoặc vài prompt cho mỗi lớp ("a photo of a {class}.", lấy trung bình qua các mẫu câu); các vector này là trọng số của bộ phân loại, và mỗi ảnh được gán vào lớp có cosine cao nhất. "Crane" mơ hồ (con sếu hay cần cẩu), nên hãy thêm ngữ cảnh vào prompt, chẳng hạn "a photo of a crane, a type of bird."
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có thể dựa vào độ tương đồng của CLIP để phân biệt "a dog to the left of a cat" với "a cat to the left of a dog" không?</summary>
+
+Không đáng tin. Embedding của CLIP phần nào giống một túi khái niệm, mà hai câu này chứa đúng cùng các khái niệm; quan hệ không gian, đếm số lượng và phủ định là những điểm yếu đã biết (xem [Những chỗ CLIP còn yếu](#where-clip-falls-short)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): xem Hình 1 về phương pháp và bộ phân loại zero-shot, đoạn mã giả kiểu NumPy của hàm loss, và các phần về prompt engineering và độ bền vững (robustness).
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): các bài "Contrastive Representation Learning" và "Generalized Visual Language Models" đặt CLIP vào bối cảnh các phương pháp liên quan.

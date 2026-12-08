@@ -197,6 +197,43 @@ Một cache lớn dần từng token một rất khó cấp phát. Một server 
 
 Khi ngay cả bộ nhớ GPU phân trang cũng cạn, server hoặc tạm dừng (preempt) một request (bỏ cache của nó rồi tính lại sau, hoặc chuyển các khối của nó sang bộ nhớ CPU (host)), hoặc từ chối nhận thêm việc. Việc lập lịch đó là chủ đề của bài [[Inference Serving]].
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có 40 lớp và 8 KV head kích thước 128, cache lưu ở bf16. Cache cho mỗi token lớn bao nhiêu, và cho một context 32,768 token là bao nhiêu?</summary>
+
+$$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ byte, tức 160 KiB mỗi token. Một context 32,768 token khi đó cần $$32{,}768 \times 160$$ KiB $$= 5$$ GiB, chỉ cho một chuỗi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao key và value của các token trước lại có thể lưu vào cache, thay vì phải tính lại mỗi khi thêm một token mới?</summary>
+
+Với causal mask, hidden state của token $$i$$ ở mọi lớp chỉ phụ thuộc vào các token $$1, \dots, i$$, nên thêm token $$t+1$$ không làm thay đổi gì ở các vị trí $$1, \dots, t$$. Key và value của chúng là cùng những con số ở mọi bước sau; phần việc mới duy nhất là đường đi của chính token mới qua mạng ([Quá trình sinh văn bản tính lại những gì](#what-generation-recomputes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gom batch 64 chuỗi giúp mỗi byte trọng số phục vụ 64 token. Vậy nó có làm việc đọc KV cache rẻ hơn trên mỗi token theo cùng cách đó không?</summary>
+
+Không. Mỗi chuỗi attend tới cache của riêng nó, nên batch 64 phải đọc 64 cache. Cường độ của attention là $$h / n_{\text{kv}}$$ FLOP mỗi byte (bằng 1 với multi-head attention đầy đủ), bất kể batch hay độ dài context, nên ở context dài và batch lớn, cache chiếm phần lớn số byte của mỗi bước ([Batching giúp phần trọng số, không giúp phần cache](#batching-helps-the-weights-not-the-cache)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Llama 2 70B (320 KB cache mỗi token) được phục vụ ở bf16 trên hai GPU 80 GB. Bỏ qua các chi phí khác, cùng lúc chứa được bao nhiêu request 4096 token?</summary>
+
+Trọng số chiếm 140 GB trong 160 GB, còn lại khoảng 20 GB. Mỗi request cần $$4096 \times 320$$ KiB $$= 1.25$$ GiB $$\approx 1.34$$ GB, nên chứa được $$\lfloor 20 / 1.34 \rfloor = 14$$ request. Nếu không dùng grouped-query attention (64 KV head thay vì 8), mỗi request sẽ cần gấp 8 lần, và chỉ vừa đúng một request.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một server dành sẵn một vùng cache liền mạch 8192 token cho mỗi request, nhưng trung bình mỗi request chỉ dùng 1000 token. Bao nhiêu phần bộ nhớ đã dành bị lãng phí, và PagedAttention tránh điều đó thế nào?</summary>
+
+Khoảng $$7192 / 8192 \approx 88\%$$ mỗi vùng không bao giờ được dùng, và khoảng trống giữa các vùng còn làm phân mảnh phần còn lại. PagedAttention lưu cache thành các khối cố định 16 token, ánh xạ qua bảng khối của từng chuỗi, và chỉ lấy khối mới khi khối cuối đã đầy, nên phần lãng phí dưới một khối cho mỗi chuỗi ([Bộ nhớ phân trang](#paged-memory)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): kích thước KV cache, prefill so với decode, và khi nào decode bị giới hạn bởi bộ nhớ hay bởi tính toán.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): cách chia mô hình và multi-query attention khi phục vụ ở quy mô lớn, cùng các đánh đổi giữa độ trễ và thông lượng.

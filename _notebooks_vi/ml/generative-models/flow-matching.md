@@ -266,6 +266,43 @@ Bước Euler đoán mẫu sạch và nhiễu, rồi trộn chúng lại ở m�
 ## Likelihood và các ứng dụng khác {#likelihoods-and-other-uses}
 Vì bộ lấy mẫu là một ODE khả nghịch, mô hình flow matching cũng cho log-likelihood chính xác thông qua công thức đổi biến ở trên (tích phân độ phân kỳ của $$v_\theta$$ dọc theo quỹ đạo). GAN không làm được điều này, còn diffusion model chỉ làm được thông qua ODE probability flow của nó. Khung lý thuyết này cũng không đòi hỏi nhiễu Gauss tại $$t = 0$$: phân phối nguồn nào và cách ghép cặp nào với dữ liệu cũng được, nên cùng công thức đó học được ánh xạ giữa hai phân phối dữ liệu (chuyển ảnh sang ảnh, hay dịch chuyển phân phối trạng thái tế bào trong sinh học), và mở rộng được cho dữ liệu trên đa tạp lẫn token rời rạc. Giống diffusion model, mô hình flow cũng có thể được fine-tuning hướng tới một phần thưởng bằng cách xem quỹ đạo lấy mẫu như một dãy hành động ([[Policy Gradients]]).
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bước huấn luyện trên đường thẳng lấy nhiễu $$x_0 = (-1, 0.5)$$, dữ liệu $$x_1 = (3, 1)$$ và $$t = 0.25$$. Mạng nhận đầu vào $$x_t$$ nào, và mục tiêu hồi quy là gì?</summary>
+
+$$x_t = 0.75 \cdot (-1, 0.5) + 0.25 \cdot (3, 1) = (0, 0.625)$$. Mục tiêu là vận tốc không đổi $$x_1 - x_0 = (4, 0.5)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mục tiêu hồi quy $$x_1 - x_0$$ phụ thuộc vào một cách ghép ngẫu nhiên giữa nhiễu và dữ liệu, và các cặp khác nhau có thể đi qua cùng một $$x_t$$ với mục tiêu khác nhau. Vì sao mạng vẫn học được đúng trường vận tốc?</summary>
+
+Hồi quy sai số bình phương trên các mục tiêu nhiễu sẽ học được kỳ vọng có điều kiện của chúng, và kỳ vọng của các vận tốc có điều kiện khi biết $$x_t = x$$ chính là trường biên $$u_t(x)$$. Nói chặt chẽ hơn, loss có điều kiện chỉ khác loss biên (vốn không tính được) một hằng số, nên hai loss có cùng gradient (xem [Vì sao loss có điều kiện cho cùng gradient](#why-the-conditional-loss-has-the-same-gradient)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mọi đường có điều kiện đều là đường thẳng. Vậy một mô hình flow matching đã huấn luyện có sinh dữ liệu được chỉ với một bước Euler không?</summary>
+
+Không. Các đường có điều kiện cắt nhau, mà một ODE chỉ gán cho mỗi điểm một vận tốc, nên các quỹ đạo biên bị uốn cong ở chỗ lẽ ra chúng cắt nhau. Một bước duy nhất từ $$t = 0$$ đi theo vận tốc đầu tiên, vốn chỉ về trung bình của dữ liệu, nên rơi vào một trung bình nhòe chứ không phải một điểm dữ liệu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên đường thẳng tại $$t = 0.5$$, mạng nhận $$x_t = 1$$ và đoán vận tốc $$v = 2$$. Điều đó ứng với mẫu sạch nào và nhiễu nào?</summary>
+
+$$\hat x_1 = x_t + (1 - t)\, v = 1 + 0.5 \cdot 2 = 2$$ và $$\hat x_0 = x_t - t\, v = 1 - 0.5 \cdot 2 = 0$$. Kiểm tra: $$0.5 \cdot 2 + 0.5 \cdot 0 = 1 = x_t$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Reflow làm thế nào để một flow đã huấn luyện cần ít bước lấy mẫu hơn?</summary>
+
+Nó lấy các cặp $$(x_0, \Phi(x_0))$$ từ flow đã huấn luyện, mà quỹ đạo của flow này không cắt nhau, nên các đoạn thẳng nối những cặp đó cắt nhau ít hơn hẳn so với đoạn thẳng nối các cặp ngẫu nhiên. Huấn luyện lại trên chúng cho các quỹ đạo biên thẳng hơn, và trên một quỹ đạo thẳng đi với tốc độ không đổi thì một bước Euler là chính xác.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): các mục tiêu FM và CFM, định lý về gradient bằng nhau và các đường Gauss.
 - Liu, Gong và Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): đường thẳng, reflow và cách nó làm thẳng quỹ đạo.

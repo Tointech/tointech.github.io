@@ -217,6 +217,43 @@ Tính PCA bằng SVD của $$X$$ thay vì phân tích trị riêng của $$X^\to
 - **Adapter hạng thấp.** [[Fine-Tuning and LoRA|LoRA]] học trực tiếp phần cập nhật $$\Delta W$$ dưới dạng tích của hai ma trận mỏng, với giả định rằng thay đổi cần cho một tác vụ mới có phổ giảm nhanh, ngay cả khi $$W$$ không như vậy.
 - **Chẩn đoán quá trình huấn luyện.** Phổ giá trị kỳ dị của các ma trận trọng số, hoặc của một batch biểu diễn, là một công cụ chẩn đoán phổ biến: chỉ vài giá trị kỳ dị áp đảo nghĩa là lớp đó, hay biểu diễn đó, thực chất chỉ dùng rất ít chiều (ví dụ hiện tượng sụp đổ biểu diễn, collapse, trong [[Contrastive Learning]]).
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tìm các giá trị kỳ dị và vector kỳ dị của $$A = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}$$.</summary>
+
+$$A^\top A = \begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix}$$, nên $$\sigma_1 = 2$$ với $$\mathbf{v}_1 = (0, 1)$$ và $$\sigma_2 = 1$$ với $$\mathbf{v}_2 = (1, 0)$$. Khi đó $$\mathbf{u}_1 = A\mathbf{v}_1 / 2 = (1, 0)$$ và $$\mathbf{u}_2 = A\mathbf{v}_2 / 1 = (0, 1)$$. Kiểm tra: $$\sigma_1 \sigma_2 = 2 = \lvert \det A \rvert$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Phép trượt $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ có cả hai trị riêng bằng 1. Điều đó có nghĩa là nó không kéo giãn vector nào không?</summary>
+
+Không. Các giá trị kỳ dị của nó là căn bậc hai các trị riêng của $$A^\top A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$, tức $$(3 \pm \sqrt5)/2$$, nên $$\sigma_1 \approx 1.618$$ và $$\sigma_2 \approx 0.618$$. Trị riêng mô tả những hướng nằm yên trên đường thẳng của chúng; giá trị kỳ dị mô tả độ kéo giãn lớn nhất và nhỏ nhất, và với ma trận không đối xứng hai thứ này có thể khác nhau.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ma trận có các giá trị kỳ dị 10, 4, 2 và 1. Xấp xỉ hạng 2 tốt nhất của nó có sai số chuẩn phổ và sai số Frobenius bằng bao nhiêu, và chiếm bao nhiêu phần chuẩn Frobenius của ma trận?</summary>
+
+Theo Eckart–Young, sai số chuẩn phổ là $$\sigma_3 = 2$$ và sai số Frobenius là $$\sqrt{2^2 + 1^2} = \sqrt5 \approx 2.24$$. Cả ma trận có $$\lVert A \rVert_F = \sqrt{100 + 16 + 4 + 1} = 11$$, nên sai số tương đối khoảng 20% (xem [Xấp xỉ hạng thấp tốt nhất](#the-best-low-rank-approximation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn lưu một ma trận $$1000 \times 800$$ dưới dạng SVD cắt bớt hạng 30. Bạn giữ bao nhiêu con số, so với cả ma trận?</summary>
+
+$$30 \cdot (1000 + 800 + 1) = 54{,}030$$ số so với $$800{,}000$$, khoảng 6.8%. Xấp xỉ đó tốt hay không phụ thuộc vào việc các giá trị kỳ dị sau cái thứ 30 giảm nhanh đến đâu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Giải bài toán bình phương tối thiểu bằng giả nghịch đảo cho ra các trọng số rất lớn và không ổn định. Giá trị kỳ dị khác 0 nhỏ nhất của $$A$$ là $$10^{-6}$$. Vì sao điều đó quan trọng, và bạn có thể làm gì?</summary>
+
+Giả nghịch đảo chia thành phần $$\mathbf{u}_i^\top \mathbf{b}$$ cho $$\sigma_i$$, nên nhiễu theo hướng đó bị nhân lên $$10^6$$ lần. Hãy coi các giá trị kỳ dị quá nhỏ là 0 (cắt bớt), hoặc dùng ridge regression, vốn thay $$1/\sigma_i$$ bằng $$\sigma_i / (\sigma_i^2 + \lambda)$$ và nhờ đó làm yếu dần các hướng nhỏ một cách êm.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 4 (Matrix Decompositions), các mục về phân tích giá trị kỳ dị và xấp xỉ ma trận.

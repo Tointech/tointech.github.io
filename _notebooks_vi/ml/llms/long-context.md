@@ -313,6 +313,43 @@ Từ đó suy ra ngay vài hệ quả thực tế:
 ### Ngữ cảnh dài hay truy xuất? {#long-context-or-retrieval}
 Hai cách này bổ sung cho nhau nhiều hơn là cạnh tranh. Truy xuất mở rộng được cho kho tài liệu cỡ nào cũng được và giữ cho prompt rẻ, nhưng có thể bỏ sót những gì nó không truy xuất được. Ngữ cảnh dài cho mô hình nhìn thấy mọi thứ và suy luận xuyên qua những phần cách xa nhau (cả một codebase, cả một bản hợp đồng), với cái giá là chi phí prefill bậc hai và một cache lớn; [[KV Cache#Paged memory|prefix caching]] giúp chia nhỏ chi phí này khi cùng một tài liệu dài được hỏi nhiều lần. Các agent ([[LLM Agents and Tool Use]]) nằm ở giữa: chúng tích lũy những bản ghi dài về các lần gọi công cụ và phải quyết định giữ lại, tóm tắt hay bỏ đi phần nào.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình có 40 lớp, 8 KV head kích thước 128, và lưu cache ở bf16. KV cache của nó cho một chuỗi 64K token (65,536) lớn bao nhiêu?</summary>
+
+Mỗi token cần $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ byte, tức 160 KiB. Nhân với 65,536 token được $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, tức 10 GiB, chỉ cho một chuỗi (xem [Bộ nhớ: KV cache](#memory-the-kv-cache)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một prompt dài thêm từ 32K lên 64K token. FLOPs cho trọng số và FLOPs cho attention ở bước prefill thay đổi thế nào, và FlashAttention có làm câu trả lời khác đi không?</summary>
+
+FLOPs cho trọng số tăng gấp đôi, vì đó là chi phí cố định cho mỗi token. FLOPs cho attention tăng gấp bốn, vì có gấp đôi số token và mỗi token attend tới gấp đôi số token đứng trước. FlashAttention không thay đổi điều này: nó tránh phải lưu ma trận điểm $$n \times n$$, nhưng khối lượng tính toán vẫn là bậc hai.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi mở rộng một mô hình RoPE từ 4K lên 32K token, vì sao có thể để nguyên các cặp quay nhanh nhất, còn các cặp chậm nhất thì phải co giãn lại?</summary>
+
+Một cặp nhanh quay hàng trăm vòng trong 4,096 token, nên lúc huấn luyện nó đã gặp mọi góc, và khoảng cách dài hơn không cho nó thấy gì mới. Một cặp chậm quay chưa tới một vòng trong độ dài huấn luyện, nên khoảng cách lớn hơn sẽ sinh ra những góc nó chưa từng thấy. NTK-aware scaling và YaRN chủ yếu co giãn các cặp chậm đó (xem [Vì sao RoPE thất bại khi vượt quá độ dài đã huấn luyện](#why-rope-fails-past-the-trained-length)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Model card ghi context 128K token, nên một đồng nghiệp dán 100K token tài liệu trước câu hỏi và tin rằng mô hình sẽ dùng hết. Điều gì có thể sai?</summary>
+
+Độ dài quảng cáo chỉ cho biết mô hình chạy được; ngữ cảnh hiệu dụng phải đo mới biết. Độ chính xác thường giảm từ trước khi chạm giới hạn, và thông tin nằm ở giữa một đầu vào dài được dùng kém nhất (lost in the middle). Hãy đặt câu hỏi sau tài liệu, dùng retriever để chỉ giữ các đoạn liên quan, và kiểm tra ở đúng độ dài bạn thực sự dùng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình dùng sliding-window attention với $$W = 1024$$ ở cả 24 lớp. Về lý thuyết thông tin đi ngược lại được bao xa, và bạn nên trông cậy vào nó đến mức nào?</summary>
+
+Khoảng $$\ell\,W = 24 \times 1024 = 24{,}576$$ token, vì mỗi lớp nới vùng nhìn thêm một cửa sổ. Trên thực tế, thông tin phải đi qua nhiều lớp sẽ bị nén lại sau mỗi lần chuyển, nên việc nhớ chính xác những gì ở xa hơn một cửa sổ là yếu (xem [Cửa sổ trượt](#sliding-windows)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Su et al., RoFormer](https://arxiv.org/abs/2104.09864): bài báo về RoPE, gồm cách suy ra phép quay và lập luận về sự suy giảm theo khoảng cách xa.
 - [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595): position interpolation, và vì sao ngoại suy RoPE thất bại.

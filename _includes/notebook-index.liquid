@@ -17,6 +17,7 @@
   {% assign graph = site.data.notebook_graph %}
   {% assign statuses = site.data.notebooks.statuses %}
 {% endif %}
+{% if lang == 'vi' %}{% assign front = '/vi/notebooks/' %}{% else %}{% assign front = '/notebooks/' %}{% endif %}
 {% assign cats = site.data.notebooks.categories %}
 {% assign total = 0 %}{% for part in book %}{% assign total = total | plus: part.count %}{% endfor %}
 
@@ -74,7 +75,11 @@
 </div>
 
 <div class="nb-list-head">
-  <input type="search" id="nb-search" class="nb-search" placeholder="{{ t.search }}" aria-label="{{ t.search }}">
+  <input type="search" id="nb-search" class="nb-search" placeholder="{{ t.search }}" aria-label="{{ t.search }}" data-index="{{ front | append: 'search.json' | relative_url }}" data-base="{{ site.baseurl }}">
+  <span class="nb-extra">
+    <a href="{{ front | append: 'notation/' | relative_url }}"><i class="fa-solid fa-square-root-variable fa-xs"></i> {{ t.notation }}</a>
+    <a href="{{ front | append: 'glossary/' | relative_url }}"><i class="fa-solid fa-language fa-xs"></i> {{ t.glossary }}</a>
+  </span>
   <span class="nb-legend">
     {% for s in statuses %}<span title="{{ s[1].label }}">{{ s[1].icon }} {{ s[1].short | default: s[0] }}</span>{% endfor %}
     <span title="{{ rv.label }}">{{ rv.icon }} {{ rv.short }}</span>
@@ -107,7 +112,7 @@
           <ul class="nb-entries">
             {% for e in ch.entries %}
               {% assign st = statuses[e.status] %}
-              <li data-key="{{ ch.filter }}" data-text="{{ e.text | escape }}"{% unless e.status == 'seed' %} data-review-url="{{ e.url }}"{% endunless %} class="nb-toc-row nb-depth-{{ e.depth }}{% if e.status == 'seed' %} nb-seed{% endif %}">
+              <li data-key="{{ ch.filter }}" data-url="{{ e.url }}" data-text="{{ e.text | escape }}"{% unless e.status == 'seed' %} data-review-url="{{ e.url }}"{% endunless %} class="nb-toc-row nb-depth-{{ e.depth }}{% if e.status == 'seed' %} nb-seed{% endif %}">
                 <span class="nb-toc-num">{{ e.num }}</span>
                 <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
                 {% if e.subtitle %}<span class="nb-toc-sub">{{ e.subtitle }}</span>{% endif %}

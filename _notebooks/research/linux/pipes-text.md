@@ -396,6 +396,43 @@ The commands from this note in one place.
 | `xargs -0 -P 8 -n 1 cmd` | run `cmd` on each input, 8 at a time |
 | `jq -c 'select(.split == "val")'` | filter JSON lines |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want both the output and the tracebacks of `python train.py` in one file, `all.log`. What do you type, and why does `python train.py 2>&1 > all.log` leave the errors on the screen?</summary>
+
+`python train.py > all.log 2>&1` (or `&> all.log` in bash). The shell applies redirections left to right, and `2>&1` copies wherever fd 1 points at that moment: in the wrong order that is still the terminal, and only afterwards is stdout moved to the file (see [Redirection](#redirection-sending-a-stream-to-a-file)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After running `sort data.txt > data.txt`, what is left in `data.txt`?</summary>
+
+Nothing: the file is empty. The shell truncates `data.txt` to zero bytes before it starts `sort`, so `sort` reads an empty file. Write to a new file and rename it, or use `sort -o data.txt data.txt`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You start `python train.py > train.log`, and `tail -f train.log` shows nothing for several minutes although the job is running. What is the likely cause and the fix?</summary>
+
+Output buffering. When stdout is a file rather than a terminal, Python collects output in a buffer of several kilobytes and writes it in chunks. Run `python -u train.py`, set `PYTHONUNBUFFERED=1`, or use `print(..., flush=True)`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On this note's `train.log`, what does `awk '{print $3}' train.log | sort | uniq -c` print, and why is the `sort` needed?</summary>
+
+Two lines, `16 train` and `4 val`. `uniq` only merges *adjacent* identical lines; without `sort`, the alternating blocks of train and val lines would each be counted separately.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a pipeline of `grep`, `awk` and `wc` run over a 50 GB log with almost no memory, and which common stage breaks that rule?</summary>
+
+The stages run at the same time and pass lines through a small kernel pipe buffer (64 KiB), so each one holds only a few lines and nothing is written to disk. `sort` is the exception: it must see all of its input before printing anything, so it keeps a large buffer or spills to temporary files (Figure 2).
+
+</details>
+
 ## Learn more
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Data Wrangling" does exactly this kind of log analysis with `grep`, `sed`, `awk`, `sort` and `uniq`.

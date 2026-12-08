@@ -179,6 +179,43 @@ To write text (*autoregressive generation*), sample from the model's own predict
 
 Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix ([[KV Cache]]) makes each step cheap.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model gives the two true tokens of a short text probabilities 0.5 and 0.125. What are the loss per token and the perplexity?</summary>
+
+The per-token losses are $$-\ln 0.5 = 0.693$$ and $$-\ln 0.125 = 2.079$$, so the loss is $$(0.693 + 2.079)/2 = 1.386$$ nats and the perplexity is $$e^{1.386} = 4$$. Check: the geometric mean of the probabilities is $$\sqrt{0.5 \times 0.125} = 0.25 = 1/4$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can even a perfect language model not reach a loss of zero on ordinary text?</summary>
+
+The expected loss splits as $$H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta)$$. A perfect model removes the KL term, but the entropy of the text remains: many contexts genuinely allow several good continuations, and no model can know which one the writer chose (see [The loss: next-token cross-entropy](#the-loss-next-token-cross-entropy)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your new training script drives the loss on ordinary web text to almost zero within a few hundred steps. What bug should you suspect first?</summary>
+
+A missing shift between inputs and targets. If the logits at position $$t$$ are scored against token $$t$$ instead of token $$t+1$$, the model only has to copy its input, which the attention can do almost perfectly. A loss far below the entropy of text is a sign of a bug, not of a great model.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Model A reaches a perplexity of 10 per token with about 4 bytes per token; model B reaches 20 per token with about 8 bytes per token. Which models the text better?</summary>
+
+Compare bits per byte, which is $$\log_2 \mathrm{PPL}$$ divided by the bytes per token. A: $$3.32 / 4 = 0.83$$; B: $$4.32 / 8 = 0.54$$. Model B is better, despite its higher per-token perplexity, because each of its tokens covers twice as much text.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Training computes the predictions for all $$T$$ positions in one forward pass, but generating $$T$$ tokens takes $$T$$ passes. Why the difference?</summary>
+
+In training the whole true sequence is known in advance, and the causal mask stops each position from seeing its future, so all predictions can run in parallel (teacher forcing). In generation, token $$t+1$$ depends on the token the model has just chosen at $$t$$, which does not exist until that step has run.
+
+</details>
+
 ## Learn more
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): "makemore" (bigram to MLP character models, with the loss and sampling loop) and "Let's build GPT".

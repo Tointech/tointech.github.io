@@ -197,6 +197,43 @@ Hình 2 kiểm chứng bằng số đo ba nhận định chính của bài này:
 <span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Đại lượng $$f(X)$$ có độ lệch chuẩn 2. Cần bao nhiêu mẫu độc lập để sai số chuẩn của ước lượng Monte Carlo là 0.01, và bao nhiêu để là 0.001?</summary>
+
+Sai số chuẩn là $$\sigma/\sqrt{n}$$, nên $$n = (\sigma / \text{error})^2$$: $$(2/0.01)^2 = 40{,}000$$ mẫu, và $$(2/0.001)^2 = 4{,}000{,}000$$ mẫu để có thêm một chữ số thập phân. Giảm sai số mười lần tốn gấp trăm lần số mẫu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Biến số ngẫu nhiên đều $$u = 0.75$$ thành một mẫu của phân phối mũ với tham số $$\lambda = 0.5$$.</summary>
+
+Lấy hàm ngược của $$F(x) = 1 - e^{-\lambda x}$$: $$x = -\ln(1 - u)/\lambda = -\ln(0.25)/0.5 = 1.386/0.5 \approx 2.77$$. Vì $$F(2.77) = 0.75$$, đây là phân vị thứ 75 của phân phối (xem [Lấy mẫu bằng hàm ngược của CDF](#inverse-cdf-sampling)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một VAE lấy mẫu mã ẩn theo $$x \sim \mathcal{N}(\mu, \sigma^2)$$. Vì sao lại viết mẫu dưới dạng $$\mu + \sigma\varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, 1)$$ thay vì lấy mẫu trực tiếp?</summary>
+
+Một mẫu lấy trực tiếp từ $$\mathcal{N}(\mu, \sigma^2)$$ đi ra từ bộ sinh số ngẫu nhiên, nơi quy tắc chuỗi không đi xuyên qua được, nên loss không có gradient theo $$\mu$$ và $$\sigma$$. Trong $$\mu + \sigma\varepsilon$$, phần ngẫu nhiên nằm ở $$\varepsilon$$, vốn không phụ thuộc vào tham số, và mẫu trở thành một hàm khả vi bình thường của $$\mu$$ và $$\sigma$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bốn mẫu importance sampling có trọng số 1, 1, 1 và 7. Cỡ mẫu hiệu dụng của chúng là bao nhiêu, và con số đó cho biết điều gì?</summary>
+
+$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. Bốn mẫu chỉ đáng giá khoảng hai mẫu độc lập, vì một mẫu nặng chi phối cả ước lượng. Cỡ mẫu hiệu dụng nhỏ là dấu hiệu phân phối đề xuất $$q$$ bỏ sót vùng mà $$p\,\lvert f \rvert$$ lớn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một chuỗi Metropolis–Hastings chấp nhận 95% số đề xuất. Đó có phải dấu hiệu nó đang lấy mẫu tốt không?</summary>
+
+Không. Tỉ lệ chấp nhận rất cao thường nghĩa là bước đề xuất quá nhỏ: gần như mọi bước đều được chấp nhận, nhưng chuỗi hầu như không di chuyển, các mẫu tương quan mạnh với nhau và có thể không bao giờ tới được các đỉnh khác. Trong Hình 2c, chuỗi có tỉ lệ chấp nhận 90% chỉ có cỡ mẫu hiệu dụng khoảng 4 trong 5,000 bước; chuỗi có 37% thì khoảng 311.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 17 (Monte Carlo Methods), lấy mẫu, importance sampling và Markov chain Monte Carlo.

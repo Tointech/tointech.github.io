@@ -109,6 +109,43 @@ Exact speedups exist for low dimensions: **k-d trees** and ball trees prune whol
 
 Libraries such as FAISS implement these; vector databases are built on them. This is how [[Retrieval-Augmented Generation]] finds the passages most similar to a question among millions: a kNN query with cosine similarity over embeddings. The trade-off is measured as **recall@k**, the fraction of the true $$k$$ nearest neighbours the index returns, against queries per second.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Training pairs $$(x, y)$$ are $$(1, 2), (4, 6), (6, 8), (7, 9), (10, 20)$$. What does kNN regression predict at $$x = 4.6$$ with $$k = 1$$ and with $$k = 3$$?</summary>
+
+Distances are $$3.6, 0.6, 1.4, 2.4, 5.4$$. With $$k = 1$$ the nearest point is $$x = 4$$, so predict $$6$$. With $$k = 3$$ the neighbours are $$x = 4, 6, 7$$, so predict $$(6 + 8 + 9)/3 = 7.67$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">1-NN has zero training error on almost any dataset. Why does that tell you nothing about how well it will do on new points?</summary>
+
+Every training point is its own nearest neighbour, so 1-NN simply looks up the stored label: zero training error is guaranteed, not earned. It also copies every noisy or mislabelled point, which is high variance, so its error must be measured on held-out data (see [k is a capacity knob](#k-is-a-capacity-knob)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With noise variance $$\sigma^2 = 4$$, how large must $$k$$ be for the variance of the kNN regression prediction to be at most 0.25, and what do you pay for it?</summary>
+
+The variance is $$\sigma^2/k$$, so $$4/k \le 0.25$$ gives $$k \ge 16$$. The price is bias: the 16th neighbour is farther away, so the average includes values of $$f$$ from places where it differs from $$f(x)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Adding more features can only help kNN, since it gives the distance more information." Is this right?</summary>
+
+No. Every feature adds to the distance whether or not it predicts the label, so irrelevant features drown the useful ones and make the neighbours nearly random. In high dimensions distances also concentrate, so the nearest point is barely nearer than the farthest (see [The curse of dimensionality](#the-curse-of-dimensionality)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want exact nearest-neighbour search over 10 million 512-dimensional float32 embeddings. How much memory do the vectors take, and why do vector databases not search them by brute force?</summary>
+
+$$10^7 \times 512 \times 4$$ bytes $$\approx 20.5$$ GB, and each query costs about 5 billion multiply-adds. Approximate search (IVF clusters, product quantization codes, HNSW graphs) returns most of the true neighbours for a small fraction of that work and memory.
+
+</details>
+
 ## Learn more
 
 - [CS231n notes: Image Classification](https://cs231n.github.io/classification/): nearest neighbour and kNN classifiers, with validation for choosing $$k$$.

@@ -247,6 +247,47 @@ Khi một quyết định thực sự quan trọng, chẳng hạn đưa một m�
 
 Cuối cùng, hãy báo cáo đủ thông tin để người khác tái tạo được con số: prompt và số shot, quy tắc chấm, thiết lập giải mã và số mẫu, phiên bản benchmark, một khoảng tin cậy, và những gì đã làm để xử lý contamination. Các bộ đánh giá toàn diện như HELM làm điều này một cách tường minh: đánh giá nhiều mô hình dưới cùng một harness cố định, trên nhiều kịch bản và nhiều thước đo (độ chính xác, độ hiệu chuẩn (calibration), độ bền vững (robustness), và hơn nữa), vì một con số duy nhất trên một benchmark duy nhất che khuất phần lớn những gì quan trọng.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với một bài, bạn lấy $$n = 5$$ mẫu và có $$c = 1$$ mẫu đạt. Hãy tính ước lượng không chệch của pass@2 và so sánh với ước lượng thay thế trực tiếp (naive).</summary>
+
+$$
+\widehat{\text{pass@}2} = 1 - \frac{\binom{4}{2}}{\binom{5}{2}} = 1 - \frac{6}{10} = 0.4 .
+$$
+
+Ước lượng naive là $$1 - (1 - 0.2)^2 = 0.36$$, thấp hơn, đúng như bất đẳng thức Jensen dự đoán khi $$k \ge 2$$ (xem [Bộ ước lượng không chệch](#the-unbiased-estimator)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao so sánh hai mô hình theo từng câu hỏi lại chính xác hơn so sánh hai độ chính xác với hai khoảng tin cậy riêng?</summary>
+
+Hai mô hình trả lời cùng một bộ câu hỏi, và câu dễ câu khó khiến lỗi của chúng tương quan với nhau. Phương sai của hiệu theo từng câu bị trừ đi hai lần hiệp phương sai dương đó, nên nhỏ hơn tổng hai phương sai riêng. Chỉ những câu mà hai mô hình trả lời khác nhau mới cho biết mô hình nào tốt hơn (xem [So sánh hai mô hình: ghép cặp theo câu hỏi](#comparing-two-models-pair-the-questions)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nhóm lấy 20 câu trả lời cho mỗi câu hỏi trên một benchmark 164 câu và kết luận rằng điểm số giờ đã chính xác ngang với một benchmark 14,000 câu. Sai ở đâu?</summary>
+
+Thêm mẫu cho mỗi câu chỉ làm nhỏ số hạng nhiễu do giải mã, $$\mathbb{E}[p_i(1 - p_i)]/m$$. Số hạng $$\mathrm{Var}(p_i)$$, đến từ việc những câu nào tình cờ có mặt trong benchmark, chỉ được chia cho số câu hỏi $$n$$, nên với 164 câu nó vẫn lớn (xem [Thêm câu hỏi có lợi hơn thêm mẫu](#more-questions-beat-more-samples)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn định dùng một LLM mạnh làm giám khảo để xem phiên bản chatbot nào trả lời prompt của người dùng tốt hơn. Cần làm gì trước khi tin vào phán quyết của nó?</summary>
+
+Chạy mỗi phép so sánh hai lần với thứ tự câu trả lời đảo ngược và chỉ tính những lần thắng nhất quán, để khử thiên kiến vị trí; đưa cho giám khảo một bộ tiêu chí (rubric) hoặc câu trả lời mẫu; và để ý thiên kiến độ dài cùng thiên kiến tự đề cao. Quan trọng nhất là nhờ người gán nhãn một mẫu prompt của chính bạn, đo mức đồng thuận của giám khảo với họ, rồi đọc kỹ những chỗ bất đồng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình đạt 90% trên một benchmark lập trình công khai đã cũ, nhưng chỉ 60% trên các bài tương tự được công bố sau mốc dữ liệu huấn luyện của nó. Lời giải thích khả dĩ là gì, và kiểm tra bằng cách nào?</summary>
+
+Contamination: các bài cũ, hoặc những bài viết bàn về chúng, nhiều khả năng đã nằm trong dữ liệu huấn luyện, nên một phần điểm số chỉ là trí nhớ. Hãy kiểm tra bằng cách đưa cho mô hình nửa đầu của một bài và xem nó có viết tiếp nguyên văn phần còn lại không, hoặc so loss của nó trên câu chữ gốc với loss trên các bản diễn đạt lại (xem [Contamination](#contamination)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Chen et al., Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374): HumanEval, pass@k, cùng chứng minh và dạng ổn định số của bộ ước lượng không chệch.
 - [Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): mức đồng thuận của giám khảo với con người, các thiên kiến vị trí, dài dòng và tự đề cao, cùng cách giảm thiểu.

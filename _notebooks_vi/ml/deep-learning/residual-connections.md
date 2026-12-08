@@ -197,6 +197,43 @@ Không phải đường tắt nào cũng là một phép cộng residual:
 - **Ghép nối (concatenation).** DenseNet đưa vào mỗi lớp phép ghép nối của tất cả các bản đồ đặc trưng trước đó. U-Net, dùng cho phân đoạn ảnh và làm bộ khử nhiễu trong nhiều [[Diffusion Models]], ghép các đặc trưng của encoder vào decoder ở cùng độ phân giải, để các chi tiết không gian nhỏ đi tắt qua phần bottleneck. Những đường tắt này mang *thông tin*; lập luận về đường đi của gradient chỉ áp dụng cho chúng một cách lỏng lẻo.
 - **Đường tắt có cổng.** Highway network, ra đời cùng năm với ResNet, dùng $$y = T(x) \odot F(x) + (1 - T(x)) \odot x$$ với một cổng $$T$$ được học. Trạng thái ô (cell state) của [[RNN|LSTM]] là cùng ý tưởng đó nhưng theo thời gian: một phép cập nhật chủ yếu là cộng, giúp thông tin và gradient đi qua nhiều bước mà không bị mất. Đóng góp của ResNet là chỉ ra rằng hàm đồng nhất *không có cổng* là đủ, và đơn giản hơn.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng vô hướng có 10 khối residual, nhánh của mỗi khối có đạo hàm $$F' = -0.2$$. Bao nhiêu phần gradient ở đỉnh đến được đầu vào, và một chuỗi thường gồm 10 lớp, mỗi lớp có đạo hàm $$0.2$$, thì cho bao nhiêu?</summary>
+
+Mỗi khối residual góp thừa số $$1 + F' = 0.8$$, và $$0.8^{10} \approx 0.107$$, nên còn lại khoảng 11%. Chuỗi thường cho $$0.2^{10} \approx 1.0 \times 10^{-7}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng thường 56 lớp kết thúc với lỗi huấn luyện cao hơn mạng 20 lớp. Vì sao đây không phải là overfitting?</summary>
+
+Overfitting nghĩa là lỗi huấn luyện thấp mà lỗi kiểm tra cao; ở đây chính lỗi huấn luyện đã tệ hơn. Mạng 56 lớp có thể chép mạng 20 lớp và cho 36 lớp thừa tính hàm đồng nhất, nên chắc chắn tồn tại một lời giải ít nhất tốt bằng. Bộ tối ưu không tìm ra nó: đó là bài toán suy giảm, một thất bại về tối ưu (xem [Mạng sâu hơn mà huấn luyện tệ hơn](#deeper-networks-that-train-worse)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có người thay mọi đường tắt đồng nhất trong ResNet bằng một phép tích chập $$1 \times 1$$ được học, "cho linh hoạt hơn". Họ mất gì?</summary>
+
+Mất đường đi thông suốt cho gradient. Với đường tắt đồng nhất, Jacobian của khối là $$I + \partial F / \partial x$$, nên gradient thượng nguồn đi qua nguyên vẹn; nếu mọi đường tắt đều có một $$W_s$$ được học, gradient lại bị nhân với một ma trận trọng số ở mỗi khối. Đường tắt chiếu chỉ nên đặt ở những chỗ kích thước thay đổi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ResNet có 6 khối residual. Có bao nhiêu đường đi từ đầu vào đến đầu ra, và bao nhiêu trong số đó đi qua đúng 3 nhánh?</summary>
+
+Ở mỗi khối ta chọn đi đường tắt hoặc đi nhánh, nên có $$2^6 = 64$$ đường đi. Số đường đi qua đúng 3 nhánh là $$\binom{6}{3} = 20$$, cũng là độ dài hay gặp nhất (xem [Nhiều đường đi với độ dài khác nhau](#many-paths-of-different-lengths)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Luồng residual bắt đầu với phương sai 1, và mỗi khối trong 24 khối cộng thêm một đầu ra độc lập có phương sai 1. Cuối cùng phương sai bằng bao nhiêu, và cách khởi tạo kiểu GPT-2 thay đổi điều đó thế nào?</summary>
+
+Các phương sai cộng lại: $$1 + 24 = 25$$. Nhân trọng số đầu ra của mỗi nhánh với $$1/\sqrt{24}$$ làm phương sai của mỗi nhánh giảm còn $$1/24$$, nên cuối cùng luồng residual chỉ còn khoảng $$1 + 1 = 2$$, dù mạng sâu đến đâu.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): chương 11 (Residual networks), gồm cả lý do chúng giúp gradient và cách chúng tương tác với chuẩn hóa.
 - [Dive into Deep Learning](https://d2l.ai/): chương Modern Convolutional Neural Networks, phần về mạng residual (ResNet), kèm code.

@@ -8,7 +8,7 @@ aliases: [Training Instability, Loss Spikes]
 ---
 > **Why it matters.** A buggy training run rarely crashes. It trains, the loss goes down, and the model is a few points worse than it should be, or quietly learns a shortcut. Most lost weeks in a research project come from bugs like these, not from bad ideas. A fixed order of cheap checks, plus a few signals watched during training, catches most of them before they cost a full run.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Why training bugs are silent
@@ -266,6 +266,43 @@ Write down every spike, its step and what you changed. If spikes keep appearing 
 - **Fix seeds and log everything**: the code version, the config, the data version, the seed, the loss curves. Note that bitwise reproducibility on GPUs needs deterministic kernels, which are slower; seeds alone make runs *statistically* comparable, not identical.
 - **Make the small run fast.** A configuration that trains in 5 minutes on one GPU lets you test 50 hypotheses in a day; one that takes a day lets you test one.
 - **Distrust results that are too good.** A model that reaches 0.99 AUC on a task where experts disagree has probably found a shortcut: the device that captured the input, text burned into the image, a watermark, the same user or patient in both splits. [[Distribution Shift]] covers how to test for this.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A freshly initialised 100-class classifier logs a first loss of 19. What should it have been, and what does 19 suggest?</summary>
+
+About $$\ln 100 = 4.61$$, the cross-entropy of a uniform prediction. A loss of 19 means the initial logits are large and the network is confidently wrong: usually an output layer initialised at too large a scale, or unnormalised inputs. Initialise the last layer small and normalise the inputs ([The loss at step 0 is predictable](#the-loss-at-step-0-is-predictable)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With augmentation, dropout and weight decay switched off, your network cannot drive the loss to near zero on a batch of four examples. Should you tune the learning rate next?</summary>
+
+Mostly no: a network with millions of parameters should memorise four examples, so this points to a bug. Check, in order, that the labels match the inputs, that the loss compares the right things (no softmax applied twice, no off-by-one class indices), that all parameters are in the optimizer and not frozen or detached, and that gradients are zeroed once per step. Only a learning rate wildly off by orders of magnitude would explain it ([Overfit a single batch](#overfit-a-single-batch)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train on randomly shuffled labels as a check, and validation accuracy comes out clearly above chance. What does that tell you?</summary>
+
+Information leaks from training into validation: duplicates or near-duplicates, or the same user, video or other source on both sides of the split. With random labels nothing real can be learned, so only memorised training items that reappear in validation can score above chance.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your loss turns NaN at step 41,200. After saving the checkpoint and the batch from just before it, which PyTorch call helps find the backward operation that produced the first NaN, and why not leave it on for the whole run?</summary>
+
+`torch.autograd.set_detect_anomaly(True)`. It checks every backward operation and reports the one that produced a non-finite value, but it slows training a lot, so turn it on only while replaying the saved batch. Check that batch's inputs first, and use forward hooks for the forward pass ([NaN hunting](#nan-hunting)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can lowering Adam's $$\beta_2$$ from 0.999 to 0.95 reduce loss spikes?</summary>
+
+Adam divides by $$\sqrt{v}$$, a slow running average of squared gradients. When a coordinate that had tiny gradients suddenly gets a large one, a long memory leaves $$v$$ too small and the step becomes several times $$\eta$$: about $$0.1/\sqrt{0.001} = 3.2\,\eta$$ from a zero history. With $$\beta_2 = 0.95$$, $$v$$ catches up at once and the step is about $$0.45\,\eta$$ ([Why Adam can take a huge step](#why-adam-can-take-a-huge-step)).
+
+</details>
 
 ## Learn more
 

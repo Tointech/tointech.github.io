@@ -123,6 +123,43 @@ Cộng hàng nghìn số bf16 bằng bf16 sẽ mất gần hết các chữ số
 - [[Quantization|Lượng tử hóa]] đẩy cùng ý tưởng này đi xa hơn cho suy luận: không cần bản chính, nên trọng số có thể giảm xuống int8 hoặc int4.
 - Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số scale riêng cho từng tensor; về bản chất đó là loss scaling áp dụng cho mọi tensor.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với mô hình 13B huấn luyện bằng Adam mixed precision, trọng số và gradient bf16 chiếm bao nhiêu GB, còn bản chính fp32 và trạng thái Adam chiếm bao nhiêu?</summary>
+
+Trọng số và gradient bf16 chiếm $$13 \times 10^9 \times 4 = 52$$ GB; bản chính cùng $$m, v$$ chiếm $$13 \times 10^9 \times 12 = 156$$ GB, tổng cộng 208 GB. Ba phần tư trạng thái huấn luyện là phần sổ sách fp32, nên ZeRO và FSDP chia nhỏ phần này trước tiên.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nếu lượt forward chỉ dùng trọng số bf16, tại sao vẫn phải giữ một bản fp32?</summary>
+
+Vì các bước cập nhật được cộng dồn ở đó. Một bước cập nhật thông thường nhỏ hơn nhiều so với nửa khoảng cách giữa hai số bf16 gần trọng số ($$0.0039$$ quanh 1.0), nên cộng thẳng vào trọng số bf16 thì nó bị làm tròn mất và mô hình ngừng học. Ở fp32, một trăm bước cập nhật $$5 \times 10^{-4}$$ cộng lại thành 0.05, và bản bf16 ép kiểu từ đó mang theo tiến triển này ([Vì sao trọng số chính phải ở fp32](#why-the-master-weights-must-be-fp32)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp chuyển từ fp32 sang Adam mixed precision để nhét vừa một mô hình đang hết bộ nhớ vì tham số và trạng thái optimizer. Cách đó có giúp được không?</summary>
+
+Không. Mixed precision vẫn cần 16 byte mỗi tham số, bằng với huấn luyện fp32: trọng số và gradient 16 bit tiết kiệm được 4 byte, rồi bản chính fp32 lại cộng thêm đúng 4 byte đó. Nó giảm một nửa activation và cho phép nhân ma trận chạy trên Tensor Core, còn bộ nhớ cho tham số thì cần chia nhỏ ([[ZeRO and FSDP]]) hoặc giảm số tham số cần huấn luyện ([Bộ nhớ](#memory-still-16-bytes-per-parameter)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi huấn luyện fp16, gradient lớn nhất khoảng 0.5 và gradient nhỏ nhất còn quan trọng khoảng $$10^{-7}$$. Loss scale $$S$$ là lũy thừa của 2 lớn nhất nào không gây tràn, và nó có cứu được các gradient nhỏ không?</summary>
+
+$$S = 2^{16} = 65{,}536$$: gradient lớn nhất thành 32,768, dưới 65,504, còn $$2^{17}$$ sẽ cho 65,536 và bị tràn. Gradient nhỏ nhất thành $$6.6 \times 10^{-3}$$, một số fp16 bình thường, cao hơn rất xa ngưỡng tràn dưới $$6 \times 10^{-8}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lượt huấn luyện chuyển từ fp16 sang bf16. Phần nào trong công thức thường bỏ được, và những phần nào phải giữ?</summary>
+
+Bỏ được loss scaling: bf16 có cùng phạm vi số mũ với fp32, nên gradient hiếm khi tràn dưới. Trọng số chính fp32, trạng thái optimizer fp32 và các phép rút gọn fp32 (softmax, chuẩn hóa, loss) phải giữ lại, vì bf16 còn kém chính xác hơn fp16: 8 bit có nghĩa so với 11.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): công thức gốc (trọng số chính fp32, loss scaling, cộng dồn fp32), kèm histogram gradient cho thấy vì sao cần loss scaling.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về huấn luyện mixed precision (fp16, bf16, fp8) và cách tính bộ nhớ.

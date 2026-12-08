@@ -149,6 +149,43 @@ Forward KL prefers the spread-out $$q$$ (it covers both modes, at the price of m
 - [[Autoencoders and VAEs]]: the VAE loss has a KL term $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ pulling the encoder toward the prior.
 - [[Numerical Stability]]: computing $$-\log \mathrm{softmax}$$ directly from logits with the log-sum-exp trick avoids $$\log 0$$ and overflow — use the fused `cross_entropy(logits, y)`, never `log(softmax(logits))`. This is why PyTorch's `F.cross_entropy` takes logits, not probabilities: it applies log-softmax itself.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In bits, compute $$H(p)$$, $$H(p, q)$$ and $$\mathrm{KL}(p \,\Vert\, q)$$ for $$p = (\tfrac12, \tfrac14, \tfrac18, \tfrac18)$$ and the uniform $$q = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$$.</summary>
+
+$$H(p) = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + 2 \cdot \tfrac18 \cdot 3 = 1.75$$ bits. Every outcome costs $$-\log_2 \tfrac14 = 2$$ bits under $$q$$, so $$H(p, q) = 2$$ bits. The difference, $$\mathrm{KL}(p \,\Vert\, q) = 0.25$$ bits, is what a code built for $$q$$ wastes on data from $$p$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A freshly initialized classifier over 1000 classes reports a cross-entropy of 45 nats on its first batch. What would you expect, and what does the gap suggest?</summary>
+
+A model that knows nothing should predict roughly uniformly, giving $$\ln 1000 \approx 6.91$$ nats. A loss of 45 means it is confidently wrong from the start, for instance because the initial logits are far too large, the wrong labels are fed in, or probabilities are passed where logits are expected.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Test accuracy has been flat for many epochs while the test cross-entropy rises. Can both be true, and what is happening?</summary>
+
+Yes. Cross-entropy also scores confidence: as the model grows more confident, the loss on correct answers shrinks a little and the loss on the remaining mistakes grows a lot, while the set of correct answers barely changes. Figure 1b shows exactly this. The loss is not the accuracy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You fit a single Gaussian $$q$$ to data with two well-separated clumps. Where does it end up if you minimize $$\mathrm{KL}(p \,\Vert\, q)$$, and where if you minimize $$\mathrm{KL}(q \,\Vert\, p)$$?</summary>
+
+Forward KL averages over the data, so $$q$$ must cover both clumps and spreads across the gap between them (mass-covering); this is what maximum likelihood does. Reverse KL averages over $$q$$, so putting mass in the empty gap is punished and $$q$$ settles on one clump (mode-seeking). See [Forward and reverse KL](#forward-and-reverse-kl).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is it a serious problem if a model assigns probability exactly 0 to an outcome that can occur?</summary>
+
+If that outcome turns up, its loss $$-\log 0$$ is infinite, and so is $$\mathrm{KL}(p \,\Vert\, q)$$: one example ruins the whole average. Softmax never gives exactly 0 in exact arithmetic, but rounding can, which is one reason to compute the loss from logits with a fused `cross_entropy`.
+
+</details>
+
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), sections on relative entropy (KL divergence).

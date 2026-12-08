@@ -239,6 +239,43 @@ which is the group-average baseline from above, plus a rescaling. With a PPO-sty
 <span class="nb-credit">Source: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A softmax policy has two actions with logits $$(0, 0)$$. You sample $$a_1$$, which earns reward 3, and use baseline $$b = 1$$ and step size $$\eta = 0.5$$. What are the new logits and the new $$\pi(a_1)$$?</summary>
+
+The score is $$e_1 - \pi = (0.5, -0.5)$$, so the step is $$0.5 \cdot (3 - 1) \cdot (0.5, -0.5) = (0.5, -0.5)$$. The new logits are $$(0.5, -0.5)$$, and $$\pi(a_1) = 1/(1 + e^{-1}) \approx 0.731$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The environment's transition probabilities $$P(s' \mid s, a)$$ are unknown. Why can REINFORCE still compute an unbiased gradient?</summary>
+
+The log-derivative trick turns $$\nabla_\theta J$$ into an expectation of $$\nabla_\theta \log p_\theta(\tau)\, R(\tau)$$, and the log of the trajectory probability splits into a sum in which the $$\log P$$ terms do not depend on $$\theta$$. Their gradient is zero, so only $$\nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ is left, which you can compute from sampled episodes (see [The log-derivative trick](#the-log-derivative-trick)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">To cut variance further, someone uses a baseline $$b(s, a)$$ that depends on the action as well as the state. What goes wrong?</summary>
+
+The gradient becomes biased. The proof that a baseline costs nothing pulls $$b(s)$$ out of the sum over actions and uses $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; with $$b(s, a)$$ inside the sum the extra term $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ is in general not zero (see [Baselines: same mean, less variance](#baselines-same-mean-less-variance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In PPO with $$\epsilon = 0.2$$, a token has advantage $$\hat A = +2$$ and ratio $$\rho = 0.7$$. What is its term in $$L^{\text{CLIP}}$$, and does it give a gradient?</summary>
+
+The term is $$\min(0.7 \cdot 2,\ 0.8 \cdot 2) = \min(1.4,\ 1.6) = 1.4$$, the unclipped branch, so the gradient flows. A good action has become less likely, and the objective pulls it back up: the clip only caps improvements, never regressions (see [PPO's clipped objective](#ppos-clipped-objective)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In GRPO, four responses to one prompt get verifiable rewards $$(1, 0, 0, 0)$$. Using the population standard deviation, what are their advantages, and what happens for a prompt where all four responses fail?</summary>
+
+The mean is 0.25 and the standard deviation is $$\sqrt{0.25 \cdot 0.75} \approx 0.433$$, so the correct response gets $$0.75 / 0.433 \approx 1.73$$ and each wrong one gets $$-0.25 / 0.433 \approx -0.58$$. If all four fail, every reward equals the mean, all advantages are zero (implementations add a small constant to the standard deviation to avoid dividing by zero), and that prompt contributes no learning signal.
+
+</details>
+
 ## Learn more
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 13 (Policy Gradient Methods): REINFORCE, baselines, actor–critic.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the policy gradient lectures (REINFORCE, baselines, PPO).

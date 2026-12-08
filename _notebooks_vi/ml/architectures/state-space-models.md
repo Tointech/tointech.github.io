@@ -233,6 +233,43 @@ So sánh với [[Attention]] nhân quả, $$y_t = \sum_{j \le t} \alpha_{tj} v_j
 ## Mô hình lai {#hybrids}
 Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Tỉ lệ và vị trí đặt hợp lý vẫn đang được nghiên cứu; điều được quan sát nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một SSM vô hướng có $$\bar a = 0.5$$, $$\bar b = 1$$, $$c = 1$$ và $$h_0 = 0$$. Với đầu vào $$x = (2, 0, 1)$$, hãy tính $$y_3$$ một lần bằng phép hồi quy và một lần bằng kernel tích chập.</summary>
+
+Hồi quy: $$h_1 = 2$$, $$h_2 = 1$$, $$h_3 = 0.5 + 1 = 1.5$$. Kernel: $$K = (1, 0.5, 0.25)$$, nên $$y_3 = 1 \cdot 1 + 0.5 \cdot 0 + 0.25 \cdot 2 = 1.5$$. Cách nào cũng ra cùng một số.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Rời rạc hóa $$h' = -2h + x$$ với bước $$\Delta = 1.5$$. Phương pháp Euler xuôi cho $$\bar a$$ bằng bao nhiêu, còn zero-order hold cho bao nhiêu?</summary>
+
+Euler: $$\bar a = 1 + \Delta a = 1 - 3 = -2$$, nên phép hồi quy bùng nổ dù phương trình vi phân ổn định. Zero-order hold: $$\bar a = e^{\Delta a} = e^{-3} \approx 0.05$$, có trị tuyệt đối nhỏ hơn 1 với mọi $$\Delta > 0$$ (xem [Rời rạc hóa](#discretization)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">S4 huấn luyện bằng một phép tích chập FFT dài. Vì sao Mamba không làm như vậy được?</summary>
+
+Phép tích chập cần một kernel cố định, và kernel đó chỉ tồn tại khi $$\bar A$$, $$\bar B$$ và $$C$$ giống nhau ở mọi bước. Mamba cho $$\Delta_t$$, $$B_t$$ và $$C_t$$ phụ thuộc vào token, nên kernel đổi ở mỗi bước. Thay vào đó, nó tính phép hồi quy song song bằng một phép quét có tính kết hợp.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong trường hợp vô hướng có chọn lọc, $$h_t = (1 - z_t)\, h_{t-1} + z_t \, x_t$$ với $$z_t = 1 - e^{-\Delta_t}$$. Lớp này làm gì với một token có $$\Delta_t = 0.01$$, và với một token có $$\Delta_t = 5$$?</summary>
+
+$$\Delta_t = 0.01$$ cho $$z_t \approx 0.01$$: token gần như bị bỏ qua và bộ nhớ được giữ nguyên. $$\Delta_t = 5$$ cho $$z_t = 1 - e^{-5} \approx 0.993$$: trạng thái bị xóa và gần như chỉ còn chứa token hiện tại. Tính chọn lọc chính là cơ chế cổng, giống như trong GRU.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình ngôn ngữ thuần SSM có perplexity ngang một Transformer cùng cỡ. Vậy nó có giỏi ngang như thế trong việc tra một số điện thoại từ một danh sách dài nằm trong ngữ cảnh không?</summary>
+
+Không chắc, và trong thực tế thường kém hơn. Mọi thứ nó biết về quá khứ phải nằm gọn trong một trạng thái cố định, nên nó phải quyết định ngay lúc mỗi số đi qua xem cần giữ gì, trong khi attention có thể lấy lại chính xác bất kỳ token nào trước đó từ cache. Vì vậy các mô hình lai thêm vào vài lớp attention (xem [Điều mà một trạng thái cố định không làm được](#what-a-fixed-state-cannot-do)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Gu, Goel và Ré, [Efficiently Modeling Long Sequences with Structured State Spaces](https://arxiv.org/abs/2111.00396) (S4): khởi tạo HiPPO, cách nhìn tích chập và cách tính kernel có cấu trúc.
 - Gu và Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752): tính chọn lọc, phép quét tính đến phần cứng và khối Mamba.

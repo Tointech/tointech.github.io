@@ -237,6 +237,43 @@ Trong các dự án gán nhãn thật, lý thuyết phải tính đến những 
 
 Những ý tưởng này cũng xuất hiện trong pipeline dữ liệu của các mô hình ngôn ngữ lớn. Dữ liệu sở thích của con người cho [[RLHF and DPO|RLHF]] rất đắt, và việc chọn prompt cùng cặp câu trả lời nào để gửi cho người gán nhãn, chẳng hạn những chỗ mà một ensemble các reward model bất đồng, chính là một bài toán active learning. Chọn mẫu fine-tuning từ một kho văn bản lớn chưa gán nhãn theo độ bất định hoặc loss của mô hình cũng mượn chính các điểm số đó, dù không cần hỏi nhãn nào. Và khi một mô hình mạnh được dùng làm người gán nhãn tự động, một cách làm phổ biến là chỉ chuyển cho con người những trường hợp nó kém tự tin hoặc có bất đồng: đó là uncertainty sampling với LLM đóng vai mô hình.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 3 lớp dự đoán $$(0.50, 0.25, 0.25)$$ cho một mẫu trong pool và $$(0.50, 0.45, 0.05)$$ cho một mẫu khác. Least confidence, margin và entropy, mỗi điểm số ưu tiên mẫu nào?</summary>
+
+Least confidence cho cả hai cùng giá trị $$1 - 0.50 = 0.50$$: hòa nhau. Margin ưu tiên mẫu thứ hai, vì khoảng cách giữa hai lớp đầu chỉ là 0.05 so với 0.25. Entropy ưu tiên mẫu thứ nhất: $$0.5 \cdot 1 + 2 \cdot 0.25 \cdot 2 = 1.5$$ bit, so với khoảng 1.23 bit của mẫu thứ hai (xem [Tính tay bốn dự đoán](#four-predictions-by-hand)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mọi thành viên của một ensemble đều dự đoán 0.5 cho một mẫu nhị phân. Vì sao BALD cho mẫu này điểm 0, dù entropy dự đoán của nó đạt cực đại?</summary>
+
+BALD chỉ đo phần bất định đến từ sự bất đồng giữa các mô hình hợp lý: entropy tổng (1 bit) trừ entropy trung bình của các thành viên (cũng 1 bit). Ở đây mọi mô hình đều đồng ý rằng mẫu này là một lần tung đồng xu, tức là nhiễu, và bao nhiêu nhãn cũng không xóa được. Nếu các thành viên dự đoán $$(1.0, 0.0, 0.5)$$, entropy tổng vẫn là 1 bit nhưng BALD bằng $$1 - 1/3 = 0.667$$ bit, vì một nhãn sẽ loại được một số mô hình.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn gửi cho người gán nhãn 500 mẫu có entropy cao nhất trong pool và thấy nhiều mẫu gần như là bản sao của cùng một bức ảnh khó. Bạn nên thay đổi gì?</summary>
+
+Hãy chọn cả batch cùng lúc thay vì lấy 500 điểm cao nhất một cách riêng lẻ: kết hợp độ bất định với tính đa dạng, chẳng hạn bằng BADGE, bằng cách chọn core-set (k-center greedy) trong một không gian embedding, hoặc phân cụm các mẫu điểm cao rồi lấy vài mẫu mỗi cụm. Một nhãn cho một nhóm gần trùng nhau thường đã giải quyết được cả nhóm (xem [Lấy top b thì dư thừa](#top-b-queries-are-redundant)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi active learning đã dùng hết ngân sách, một đồng nghiệp ước lượng accuracy cuối cùng bằng cross-validation trên tập có nhãn. Cách làm này sai ở đâu?</summary>
+
+Tập có nhãn do mô hình chọn ra nên không còn i.i.d.: nó nặng về các trường hợp khó gần biên quyết định và có tỉ lệ lớp bị lệch, nên accuracy đo trên đó không ước lượng được accuracy trên dữ liệu thật. Hãy dùng một tập test cố định, lấy ngẫu nhiên và không bao giờ đi vào vòng lặp (xem [Độ chệch lấy mẫu: tập có nhãn không còn i.i.d.](#sampling-bias-the-labelled-set-is-not-iid)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một dự án mới có một pool lớn chưa gán nhãn và chưa có nhãn nào. Bạn nên chọn batch đầu tiên để gán nhãn thế nào?</summary>
+
+Đừng chọn theo độ bất định: một mô hình huấn luyện trên vài nhãn cho điểm số không đáng tin. Hãy lấy một tập khởi đầu ngẫu nhiên, hoặc embed pool bằng một mô hình đã pretrain hay self-supervised, phân cụm, rồi gán nhãn mẫu gần tâm mỗi cụm nhất, để những nhãn đầu tiên là các mẫu điển hình và phủ được dữ liệu (xem [Cold start](#the-cold-start)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Burr Settles, "Active Learning Literature Survey": bài tổng quan kinh điển về các bối cảnh và chiến lược truy vấn (uncertainty sampling, query by committee, expected model change, đánh trọng số theo mật độ).
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Learning with not Enough Data Part 2: Active Learning" trình bày các phương pháp active learning cho mạng sâu, gồm BALD, core-set và BADGE.

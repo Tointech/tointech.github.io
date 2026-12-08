@@ -7,7 +7,7 @@ tags: [deep-learning, nlp]
 ---
 > **Why it matters.** The meaning of a word depends on other words, sometimes far away: in "the animal didn't cross the street because it was too tired", *it* refers to *animal*. Attention lets every token look directly at every other token and pull in information from the relevant ones, with weights learned from data. It replaced the step-by-step memory of [[RNN|recurrent networks]] and is the core operation of the [[Transformer]].
 
-**Builds on:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Leads to:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]]
+**Builds on:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Leads to:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## A soft dictionary lookup
@@ -238,6 +238,43 @@ Each query head still forms its own scores and weights; it simply reads the shar
 $$Q K^\top$$ is an $$n \times n$$ matrix, and each entry is a dot product, so attention costs $$O(n^2 d)$$ time and stores $$O(n^2)$$ scores per head. Doubling the context length quadruples this part. Concretely, per layer the two products $$Q K^\top$$ and $$\alpha V$$ cost about $$4 n^2 d$$ FLOPs, against $$8 n d^2$$ for the four projections, so the quadratic term dominates once $$n$$ exceeds about $$2d$$ (8,192 tokens for $$d = 4096$$). This quadratic term is why long contexts are expensive.
 
 [[FlashAttention]] computes exactly the same result without ever storing the $$n \times n$$ score matrix, which removes the memory problem (though not the $$n^2$$ FLOPs). During generation, the [[KV Cache]] of the previous section means each new token costs $$O(n d)$$ instead of recomputing everything.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With $$d_k = 4$$, a query $$q = (1, 1, 0, 0)$$ attends to two tokens with keys $$k_1 = (1, 1, 0, 0)$$, $$k_2 = (0, 0, 1, 1)$$ and values $$v_1 = (1, 0)$$, $$v_2 = (0, 1)$$. Compute the output.</summary>
+
+Scaled scores: $$q^\top k_1 / \sqrt 4 = 2/2 = 1$$ and $$q^\top k_2 / 2 = 0$$. Softmax: $$e/(e + 1) \approx 0.731$$ and $$1/(e + 1) \approx 0.269$$. Output: $$0.731\, v_1 + 0.269\, v_2 = (0.731, 0.269)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">If query and key components are independent with mean 0 and variance 1, and $$d_k = 256$$, what is the standard deviation of a raw score $$q^\top k$$, and why is that a problem?</summary>
+
+The variance is $$d_k = 256$$, so the standard deviation is 16. Scores that far apart make the softmax nearly one-hot, and a one-hot softmax passes almost no gradient back to the queries and keys. Dividing by $$\sqrt{d_k} = 16$$ brings the scores back to variance 1 (see [Why divide by √d_k](#why-divide-by-d_k)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">To make attention causal, someone computes the softmax as usual and then sets the weights of future tokens to 0. What is wrong?</summary>
+
+The remaining weights in each row no longer sum to 1, so the output is a shrunken average. Mask the scores instead: set $$s_{ij} = -\infty$$ for $$j > i$$ before the softmax, which gives those tokens weight exactly 0 and renormalizes over the visible ones.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model has 32 layers, 32 query heads of size 128 and 8 key/value heads, and stores its cache in bf16. How large is the KV cache for one 8,192-token sequence, and how large would it be with plain multi-head attention?</summary>
+
+Per token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ bytes (128 KB). For 8,192 tokens that is $$2^{17} \cdot 2^{13} = 2^{30}$$ bytes, 1 GB. With 32 KV heads it would be 4 times larger, 4 GB.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You feed a self-attention layer with no positional information the tokens "dog bites man" and then "man bites dog". How do the two outputs relate?</summary>
+
+They contain the same three output vectors, just reordered: the output for "dog" is identical in both sentences. Attention treats its input as a set, so word order is invisible to it until [[Positional Encoding]] adds position information.
+
+</details>
 
 ## Learn more
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): the self-attention and multi-head sections, step by step with pictures.

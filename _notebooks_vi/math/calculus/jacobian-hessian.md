@@ -225,6 +225,43 @@ Phân tích tương tự áp dụng được cho một bài hồi quy thật v�
 <span class="nb-credit">Dữ liệu: Wine recognition data, Forina và cộng sự, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lớp tuyến tính $$\mathbf{y} = W\mathbf{x}$$ có $$W = \begin{bmatrix} 1 & 0 & 2 \\ 1 & 1 & 0 \end{bmatrix}$$, đầu vào $$\mathbf{x} = (3, 1, 0)$$, và nhận về $$\boldsymbol\delta = \partial L / \partial \mathbf{y} = (2, -1)$$. Hãy tính $$\partial L / \partial W$$ và $$\partial L / \partial \mathbf{x}$$.</summary>
+
+$$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top = \begin{bmatrix} 6 & 2 & 0 \\ -3 & -1 & 0 \end{bmatrix}$$, một ma trận $$2 \times 3$$ giống $$W$$. $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta = (2 - 1,\ 0 - 1,\ 4 + 0) = (1, -1, 4)$$, có ba phần tử giống $$\mathbf{x}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tại một điểm có gradient bằng 0, ma trận Hessian là $$H = \begin{bmatrix} 2 & 4 \\ 4 & 2 \end{bmatrix}$$. Cả hai phần tử trên đường chéo đều dương; điểm đó có phải cực tiểu không?</summary>
+
+Không. Các trị riêng là $$2 + 4 = 6$$ (vector riêng $$(1, 1)$$) và $$2 - 4 = -2$$ (vector riêng $$(1, -1)$$). Trị riêng trái dấu nên đây là điểm yên ngựa: với $$f = x^2 + 4xy + y^2$$, đi theo hướng $$(1, -1)$$ cho $$f(t, -t) = -2t^2$$. Dấu của các trị riêng mới là thứ quyết định, không phải các phần tử trên đường chéo.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một loss bậc hai có ma trận Hessian với các trị riêng 0.5 và 50. Learning rate lớn nhất để gradient descent còn ổn định là bao nhiêu, và với learning rate cố định tốt nhất thì sai số giảm nhanh cỡ nào?</summary>
+
+Để ổn định cần $$\eta < 2/\lambda_{\max} = 0.04$$. Số điều kiện là $$\kappa = 100$$, nên ngay cả bước cố định tốt nhất $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$ cũng chỉ làm sai số co lại $$99/101 \approx 0.98$$ lần mỗi bước: cần khoảng 230 bước để giảm sai số 100 lần (xem [Vì sao số điều kiện lớn làm gradient descent chậm lại](#why-a-large-condition-number-slows-gradient-descent)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Phương pháp Newton giải một bài toán bậc hai trong một bước, bất kể số điều kiện. Vậy vì sao các mạng sâu vẫn huấn luyện bằng phương pháp bậc một?</summary>
+
+Newton cần ma trận Hessian, mà ma trận này có $$n^2$$ phần tử với $$n$$ tham số: $$10^{18}$$ phần tử cho một tỷ tham số, quá nhiều để lưu, nói gì đến nghịch đảo. Các phương pháp gradient chỉ cần $$n$$ con số mỗi bước, và các optimizer như Adam thêm một phép co giãn rẻ theo từng tọa độ thay cho độ cong thật.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lớp ReLU rộng 4096 nằm giữa một mạng. Backpropagation làm gì với ma trận Jacobian của nó?</summary>
+
+Nó không bao giờ dựng ma trận đó ra. Ma trận Jacobian là ma trận chéo, bằng 1 ở chỗ đầu vào dương và 0 ở chỗ còn lại, nên tích vector–Jacobian $$\boldsymbol\delta^\top J$$ chỉ là $$\boldsymbol\delta$$ được nhân với một mặt nạ theo từng phần tử. Dựng nó ra nghĩa là khoảng 16.8 triệu phần tử, trong đó chỉ 4096 phần tử khác 0.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), các mục về gradient của hàm có giá trị vector (ma trận Jacobian), gradient của ma trận, các đẳng thức hữu ích và đạo hàm bậc cao.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4, mục 4.3.1 (Beyond the Gradient: Jacobian and Hessian Matrices); chương 6, mục 6.5 (Back-Propagation) về gradient của tensor.

@@ -235,6 +235,43 @@ GD dẫn tới đâu tiếp theo:
 - [[Backpropagation]] là thuật toán tính $$\nabla_\theta L$$ cho một [[Neural Networks|mạng nơ-ron]] một cách hiệu quả; [[Stochastic Gradient Descent]] thay gradient chính xác bằng một ước lượng rẻ trên mini-batch, và đó mới là thứ thực sự được chạy trong thực tế.
 - [[Convexity|Tính lồi]] là điều kiện để GD chắc chắn tìm ra cực tiểu toàn cục; [[Policy Gradients]] áp dụng cùng ý tưởng đó nhưng đi lên dốc (gradient *ascent*) trên phần thưởng kỳ vọng.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chạy hai bước gradient descent trên $$L(w) = 2(w - 1)^2$$ từ $$w_0 = 3$$ với $$\eta = 0.1$$. Learning rate vượt quá bao nhiêu thì thuật toán phân kỳ?</summary>
+
+Gradient là $$4(w - 1)$$. Bước 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; bước 2: $$w_2 = 2.2 - 0.1 \times 4.8 = 1.72$$. Khoảng cách tới 1 bị nhân với $$1 - 4\eta = 0.6$$ sau mỗi bước. Độ cong bằng 4, nên thuật toán phân kỳ khi $$\eta > 2/4 = 0.5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một bước đủ nhỏ theo hướng $$-\nabla L$$ chắc chắn làm giảm loss khi gradient khác 0?</summary>
+
+Xấp xỉ bậc nhất cho $$L(\theta - \eta g) \approx L(\theta) - \eta \lVert g \rVert^2$$, nhỏ hơn $$L(\theta)$$ khi $$g \ne 0$$ và $$\eta$$ đủ nhỏ để xấp xỉ tuyến tính còn đúng. Bổ đề giảm dần làm điều này trở nên chính xác với loss $$\beta$$-trơn: mọi $$\eta < 2/\beta$$ đều được (xem [Vượt ra ngoài hàm bậc hai](#beyond-quadratics-smoothness-and-the-descent-lemma)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent trên một mạng nơ-ron đã đưa chuẩn của gradient về gần 0. Nó đã tìm ra cực tiểu toàn cục chưa?</summary>
+
+Chưa chắc. Bổ đề giảm dần chỉ đảm bảo gradient trở nên nhỏ, tức là tới một điểm bằng phẳng: đó có thể là cực tiểu cục bộ, điểm yên ngựa hay một vùng phẳng. Chỉ với loss lồi thì gradient bằng 0 mới chứng nhận được cực tiểu toàn cục.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một loss bậc hai có các trị riêng của Hessian là 0.5 và 50. Learning rate ổn định lớn nhất, learning rate cố định tốt nhất, và hệ số thu nhỏ sai số mỗi bước tại learning rate tốt nhất đó là bao nhiêu?</summary>
+
+Điều kiện ổn định là $$\eta < 2/50 = 0.04$$. Learning rate tốt nhất là $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, cho $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ với $$\kappa = 100$$: cần khoảng 340 bước để sai số giảm 1000 lần (xem [Thung lũng hẹp](#narrow-valleys-one-eigen-direction-at-a-time)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đặc trưng là độ dài tính bằng milimét (giá trị hàng nghìn), đặc trưng kia là một tỉ số từ 0 đến 1. Vì sao gradient descent trên một mô hình tuyến tính lại huấn luyện chậm, và sửa thế nào?</summary>
+
+Loss cong dốc hơn nhiều theo trọng số của đặc trưng có giá trị lớn, nên số điều kiện của Hessian rất lớn: learning rate phải đủ nhỏ cho hướng dốc, rồi lại bò rất chậm theo hướng phẳng. Hãy chuẩn hóa các đặc trưng trước; Hình 2 cho thấy $$\kappa$$ giảm từ 78 xuống 3.8.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS229 lecture notes](https://cs229.stanford.edu/): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.1 về gradient descent và kích thước bước.

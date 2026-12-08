@@ -8,7 +8,7 @@ aliases: [SVM]
 ---
 > **Why it matters.** Among all lines that separate two classes, the SVM picks the one with the widest margin, which tends to generalize well; with the kernel trick it draws non-linear boundaries while still solving a convex problem. It was the state of the art before deep learning and is still the cleanest example of margins, duality and kernels.
 
-**Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]]
+**Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## Which separating line?
@@ -204,6 +204,43 @@ The SVM optimization is convex, so there are no local minima and no initializati
 The cost is the kernel matrix: $$n^2$$ entries to store and, for standard solvers, between roughly $$n^2$$ and $$n^3$$ operations to train. At $$n = 100{,}000$$ the Gram matrix alone has $$10^{10}$$ entries. And the kernel is fixed by hand before training, while [[Neural Networks]] learn their feature map $$\phi$$ from the data and train with SGD in time linear in $$n$$. On large datasets of images, audio and text, learned features won. A neural network's last layer is still a linear classifier on learned features, and some are even trained with a hinge loss; the margin idea survives inside metric learning and [[Contrastive Learning]], whose losses ask that matching pairs score higher than non-matching ones by some margin.
 
 For more than two classes, the usual approaches combine binary SVMs: **one-vs-rest** trains one classifier per class against all others and predicts the class with the largest $$f(x)$$.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A linear SVM has $$w = (2, 0)$$ and $$b = -4$$. How wide is its margin corridor, and what hinge loss do the points $$(3, 1)$$ with $$y = +1$$, $$(2.25, 0)$$ with $$y = +1$$ and $$(2.2, 3)$$ with $$y = -1$$ incur?</summary>
+
+The corridor is $$2/\lVert w \rVert = 1$$ wide, between $$x_1 = 1.5$$ and $$x_1 = 2.5$$. The scores $$f = 2x_1 - 4$$ are $$2, 0.5, 0.4$$, so the margins $$y f$$ are $$2, 0.5, -0.4$$ and the hinge losses $$\max(0, 1 - yf)$$ are $$0$$, $$0.5$$ (inside the corridor) and $$1.4$$ (misclassified).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does deleting every training point that is not a support vector and refitting give exactly the same SVM?</summary>
+
+Complementary slackness gives $$\alpha_i = 0$$ for every point strictly outside the margin, and $$w = \sum_i \alpha_i y_i x_i$$ involves only points with $$\alpha_i > 0$$. In loss terms, the hinge loss of those points is exactly zero, so they exert no pull on the solution (see [What the dual says](#what-the-dual-says)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"A larger $$C$$ is always better, because fewer training points violate the margin." Is that right?</summary>
+
+No. $$C$$ trades margin width against violations, which is a bias-variance knob: large $$C$$ chases individual points with a narrow corridor, small $$C$$ accepts violations for a wider one. In Figure 2, $$C = 0.03$$ and $$C = 100$$ give the same 96% held-out accuracy; tune $$C$$ by cross-validation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Class $$+1$$ lies inside the circle $$x_1^2 + x_2^2 = 1$$ and class $$-1$$ outside it. A linear SVM fails. Why does the kernel $$K(x, z) = (x^\top z)^2$$ work?</summary>
+
+It equals $$\phi(x)^\top \phi(z)$$ with $$\phi(x) = (x_1^2, \sqrt2\, x_1 x_2, x_2^2)$$. In that feature space the circle $$x_1^2 + x_2^2 = 1$$ is a plane, linear in the new coordinates, so a linear separator there is a circle in the original space, and the dual only ever needs $$K$$, never $$\phi$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How much memory does the full kernel matrix take for $$n = 200{,}000$$ training points in float64?</summary>
+
+$$n^2 = 4 \times 10^{10}$$ entries of 8 bytes, about 320 GB. That is why kernel SVMs struggle beyond about $$10^5$$ examples, while linear models and neural networks trained with SGD scale linearly in $$n$$.
+
+</details>
 
 ## Learn more
 

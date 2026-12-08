@@ -201,6 +201,43 @@ Forward mode is still useful when there are few inputs and many outputs, and for
 - [[Recurrent Neural Networks]]: the chain through time multiplies many Jacobians — the root of vanishing and exploding gradients.
 - [[VAE|VAEs]] rely on the reparameterization trick so that the chain rule can pass through random sampling.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Differentiate $$h(x) = (x^2 + 1)^3$$ and evaluate $$h'(1)$$.</summary>
+
+Outer $$f(u) = u^3$$, inner $$u = x^2 + 1$$, so $$h'(x) = 3(x^2 + 1)^2 \cdot 2x$$. At $$x = 1$$: $$3 \cdot 4 \cdot 2 = 24$$. Leaving out the inner factor $$2x$$ would give 12, the classic slip.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Let $$z = u_1 u_2$$ with $$u_1 = x^2$$ and $$u_2 = 3x$$. Find $$dz/dx$$ at $$x = 1$$ by summing over paths, then check by multiplying out.</summary>
+
+Two paths: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Directly, $$z = 3x^3$$ and $$z' = 9x^2 = 9$$. Keeping only one path (6 or 3) is the bug from [Many paths: add them up](#many-paths-add-them-up).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$g: \mathbb{R}^5 \to \mathbb{R}^3$$ and $$f: \mathbb{R}^3 \to \mathbb{R}^2$$. What is the shape of the Jacobian of $$f \circ g$$, and in which order are the two Jacobians multiplied?</summary>
+
+$$J_{f \circ g} = J_f\, J_g$$, a $$(2 \times 3)(3 \times 5) = 2 \times 5$$ matrix: one row per output, one column per input. The other order, $$J_g J_f$$, would be $$(3 \times 5)(2 \times 3)$$, which does not even have matching shapes.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why do deep learning frameworks train with reverse mode rather than forward mode, when both give the same gradient?</summary>
+
+Forward mode costs about one pass per input, reverse mode about one pass per output. A loss is a single number that depends on millions or billions of parameters, so reverse mode gets the whole gradient in one backward pass, carrying only a row vector through the chain (see [Forward mode and reverse mode](#forward-mode-and-reverse-mode-why-backprop-is-cheap)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Training runs out of GPU memory although the parameters take only a small part of it. What does the backward pass need that explains this?</summary>
+
+The local derivatives depend on forward values (the $$\times$$ node needs $$w$$ and $$x$$), so every layer's activations must be kept until the backward pass reaches them. This memory grows with batch size and depth. Lowering the batch size, or recomputing activations instead of storing them (activation checkpointing), reduces it.
+
+</details>
+
 ## Learn more
 - [colah's blog](https://colah.github.io/): "Calculus on Computational Graphs: Backpropagation" — the clearest picture of forward vs. reverse mode and summing over paths.
 - [CS231n](https://cs231n.github.io/): the course notes "Backpropagation, Intuitions" (gates, local gradients, patterns in backward flow).

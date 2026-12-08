@@ -159,6 +159,43 @@ Everything above concerns **hidden** layers, where the goal is gradient flow. Th
 
 In each case the gradient with respect to the logits is "prediction minus target", because the derivative of the log in the loss cancels the derivative of the output activation (derived in [[Logistic Regression]] and [[Softmax]]). That cancellation is also why a sigmoid is fine at the output even though it is a poor hidden activation: there the saturation is undone by the loss.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Compute the sigmoid's slope $$\sigma'(z)$$ at $$z = 0$$ and at $$z = \ln 3$$.</summary>
+
+Use $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. At $$z = 0$$, $$\sigma = 1/2$$ and the slope is $$1/4$$, its maximum. At $$z = \ln 3$$, $$e^{-z} = 1/3$$, so $$\sigma = 1/(1 + 1/3) = 3/4$$ and the slope is $$3/4 \cdot 1/4 = 3/16 \approx 0.19$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a network of twenty linear layers with no activation function represent nothing more than a single linear layer?</summary>
+
+A composition of linear maps is linear: $$W^{(2)} W^{(1)} x = W x$$ with $$W = W^{(2)} W^{(1)}$$, and with biases the result is still one affine map. Any non-polynomial $$\phi$$ between the layers breaks the collapse (see [Two jobs for one small function](#two-jobs-for-one-small-function)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sigmoids are a poor choice for hidden layers. Should you therefore also remove the sigmoid from the output of a binary classifier?</summary>
+
+No. At the output the sigmoid is paired with binary cross-entropy, and the gradient with respect to the logit is simply $$p - y$$: the log in the loss cancels the sigmoid's flat tails. The saturation problem only bites when sigmoids are stacked in hidden layers (see [Output activations are a different question](#output-activations-are-a-different-question)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After a gradient spike, a third of the units in a ReLU layer output 0 on every training example. Why do they not recover on their own, and what would prevent this?</summary>
+
+When $$z = w^\top x + b < 0$$ for every input, the unit's slope is 0 everywhere, so every weight feeding it gets zero gradient and nothing can move it back: the units are dead. A smaller learning rate (or gradient clipping) avoids the spike, and Leaky ReLU, ELU, GELU or SiLU keep a non-zero slope for negative inputs.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A Transformer with $$d = 768$$ has a ReLU MLP of hidden width $$4d$$. What hidden width keeps the parameter count the same if you switch to SwiGLU?</summary>
+
+The ReLU MLP has two $$d \times 4d$$ matrices, $$8d^2$$ weights. SwiGLU has three $$d \times h$$ matrices, $$3dh$$ weights, so $$h = 8d/3 = 2048$$.
+
+</details>
+
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1", section on commonly used activation functions.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 6 (Deep Feedforward Networks), section on hidden units.

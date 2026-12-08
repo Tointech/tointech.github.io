@@ -9,7 +9,7 @@ aliases: [SGD, Mini-batch]
 ---
 > **Vì sao quan trọng?** Gradient chính xác của loss huấn luyện là trung bình trên *mọi* mẫu dữ liệu. Với hàng triệu mẫu, mỗi bước cập nhật chính xác phải duyệt qua toàn bộ dữ liệu. Stochastic gradient descent (SGD, gradient descent ngẫu nhiên) thì ước lượng gradient từ một **mini-batch** nhỏ chọn ngẫu nhiên. Nhờ vậy, trong thời gian [[Gradient Descent]] đi được một bước, SGD đi được hàng nghìn bước rẻ, dù hơi nhiễu. Gần như mọi mạng nơ-ron sâu đều được huấn luyện theo cách này.
 
-**Cần biết trước:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]]
+**Cần biết trước:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## Gradient là một trung bình, nên có thể lấy mẫu {#a-gradient-is-an-average-so-sample-it}
@@ -165,6 +165,43 @@ $$
 Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
 
 Batch lớn quan trọng vì phần cứng: [[Data Parallelism]] chia một mini-batch lớn ra nhiều GPU, mỗi GPU tính gradient trên phần của mình, rồi các gradient được lấy trung bình, đúng bằng ước lượng $$\hat g$$ ở trên. Ý tưởng ước lượng gradient bằng lấy mẫu này cũng là cốt lõi của reinforcement learning (học tăng cường), nơi [[Q-Learning]] và [[Policy Gradients]] ước lượng gradient từ kinh nghiệm được lấy mẫu.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tại tham số hiện tại, bốn ví dụ huấn luyện có gradient $$-4, 0, 2, 6$$. Gradient đầy đủ, phương sai của ước lượng từ một ví dụ, và độ lệch chuẩn của ước lượng mini-batch với $$b = 4$$ (lấy có hoàn lại) là bao nhiêu?</summary>
+
+Gradient đầy đủ là trung bình, $$4/4 = 1$$. Các độ lệch là $$-5, -1, 1, 5$$, nên $$\sigma^2 = (25 + 1 + 1 + 25)/4 = 13$$. Với $$b = 4$$, phương sai là $$13/4 = 3.25$$, tức độ lệch chuẩn khoảng $$1.8$$, vẫn lớn hơn cả bản thân gradient.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với learning rate cố định, loss của SGD ngừng cải thiện và cứ dao động ở giai đoạn cuối huấn luyện. Vì sao, và có hai cách khắc phục nào?</summary>
+
+Tại điểm cực tiểu, gradient trung bình bằng 0 nhưng gradient của từng ví dụ thì không, nên bước nào cũng vẫn dịch chuyển: SGD rung lắc trong một quả cầu nhiễu có phương sai tỉ lệ với $$\eta/b$$ (xem [Quả cầu nhiễu](#the-noise-ball-why-sgd-never-quite-settles)). Hãy giảm dần learning rate về cuối quá trình huấn luyện, hoặc dùng batch lớn hơn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">File huấn luyện được sắp xếp theo lớp (toàn mèo, rồi toàn chó), và các mini-batch được lấy theo đúng thứ tự trong file, không xáo trộn. Sai ở đâu?</summary>
+
+Các mini-batch liên tiếp không còn là mẫu ngẫu nhiên, nên mỗi gradient là một ước lượng bị chệch của gradient đầy đủ: một thời gian mô hình chỉ thấy mèo và bị đẩy về phía "mèo", rồi lại chỉ thấy chó. Quá trình huấn luyện dao động mạnh. Hãy xáo trộn dữ liệu ở mỗi epoch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chuyển một thiết lập SGD đang chạy tốt từ batch size 256 lên 2048 để dùng thêm GPU, giữ nguyên learning rate. Nên dự đoán điều gì, và người ta thường điều chỉnh thế nào?</summary>
+
+Với cùng $$\eta$$, mỗi bước đi được quãng đường gần như cũ nhưng số bước mỗi epoch ít đi 8 lần, nên tiến độ trên mỗi epoch giảm. Linear scaling rule nhân $$\eta$$ lên 8 lần, thường kèm warmup, và còn đúng chừng nào batch chưa vượt batch size tới hạn và $$8\eta$$ chưa vượt ngưỡng ổn định.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao hầu hết các lần huấn luyện tăng dần learning rate trong những bước đầu thay vì bắt đầu ngay từ giá trị đỉnh?</summary>
+
+Lúc khởi tạo, gradient và độ cong có thể lớn, mà một bước chỉ ổn định khi $$\eta$$ nhỏ hơn khoảng $$2/\lambda_{\max}$$, nên learning rate đỉnh có thể làm những bước đầu phân kỳ. Warmup cho tham số thời gian đi tới một vùng êm hơn trước; với Adam, nó còn cho các trung bình trượt của bình phương gradient thời gian để trở nên đáng tin.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS229 lecture notes](https://cs229.stanford.edu/): so sánh batch gradient descent và stochastic gradient descent cho bình phương tối thiểu, trong chương linear regression.

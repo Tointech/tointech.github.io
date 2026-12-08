@@ -195,6 +195,43 @@ tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm)
 
 Chi phí mỗi vòng lặp là $$O(nKd^2)$$ với ma trận hiệp phương sai đầy đủ (cộng thêm $$O(Kd^3)$$ để phân rã chúng): nhiều hơn k-means, nhưng đổi lại ta có phép gán mềm, các cụm thuôn dài và một mô hình xác suất đúng nghĩa có thể chấm điểm mức độ hợp lý của một điểm mới, rất hữu ích cho việc phát hiện bất thường (anomaly detection).
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai thành phần một chiều có $$\mu = (0, 4)$$ và $$\sigma = (1, 1)$$. Hãy tính các responsibility của điểm $$x = 2$$ khi $$\pi = (0.5, 0.5)$$, rồi khi $$\pi = (0.8, 0.2)$$.</summary>
+
+Điểm này cách đều hai kỳ vọng, nên hai mật độ Gauss bằng nhau và triệt tiêu trong tỉ số. Khi đó các responsibility chỉ còn là các xác suất tiên nghiệm đã chuẩn hóa: $$(0.5, 0.5)$$ trong trường hợp đầu và $$(0.8, 0.2)$$ trong trường hợp sau.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một vòng lặp EM không bao giờ làm giảm log-likelihood?</summary>
+
+Bước E đặt $$q$$ bằng đúng phân phối hậu nghiệm, nên cận dưới $$\mathcal F$$ chạm vào log-likelihood tại $$\theta^{\text{old}}$$. Bước M nâng $$\mathcal F$$ lên, và log-likelihood tại tham số mới không nhỏ hơn $$\mathcal F$$, vì khoảng chênh là một KL divergence, luôn không âm (xem [Vì sao EM không bao giờ làm giảm hàm hợp lý](#why-em-never-decreases-the-likelihood)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong lúc chạy EM, kỳ vọng của một thành phần nằm đúng trên một điểm dữ liệu và phương sai của nó cứ co lại, còn log-likelihood thì tăng dần ra vô cùng. EM đã tìm được một mô hình xuất sắc chưa?</summary>
+
+Chưa. Hàm hợp lý của mô hình hỗn hợp Gauss không bị chặn: một thành phần có phương sai tiến về 0 tại một điểm sẽ cho điểm đó mật độ vô hạn. Đây là một nghiệm suy biến chứ không phải khớp tốt; hãy ngăn nó bằng cách cộng một hằng số nhỏ vào đường chéo của mỗi ma trận hiệp phương sai hoặc dùng một phân phối tiên nghiệm (MAP).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn khớp các mô hình hỗn hợp với $$K = 1, \dots, 10$$ và giữ mô hình có log-likelihood huấn luyện cao nhất. Sai ở đâu, và nên so sánh bằng gì?</summary>
+
+Hàm hợp lý trên tập huấn luyện luôn tăng theo $$K$$, vì hỗn hợp lớn hơn làm được mọi thứ hỗn hợp nhỏ hơn làm được, nên bạn sẽ luôn chọn $$K = 10$$. Hãy so sánh log-likelihood trên dữ liệu giữ lại, hoặc một tiêu chí có phạt như $$\mathrm{BIC} = -2\log\hat L + p\log n$$, và chọn BIC thấp nhất.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với cách chọn tham số GMM nào thì EM trở thành đúng k-means, và điều đó cho biết khi nào nên dùng một GMM đầy đủ?</summary>
+
+Trọng số bằng nhau và ma trận hiệp phương sai $$\varepsilon I$$ với $$\varepsilon \to 0$$: các responsibility trở thành phép gán cứng vào tâm gần nhất và bước M chỉ còn là trung bình thông thường. Vậy k-means giả định các cụm tròn, kích thước tương tự nhau; khi các cụm thuôn dài, nghiêng, độ phân tán khác nhau, hoặc chồng lấn đến mức phép gán mềm trở nên quan trọng, một GMM với ma trận hiệp phương sai đầy đủ sẽ khớp tốt hơn (xem [k-means là trường hợp giới hạn của EM](#k-means-as-a-limit-of-em)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): các chương về thuật toán EM (hỗn hợp Gauss, EM tổng quát và ELBO).

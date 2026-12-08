@@ -273,6 +273,43 @@ Tổng cộng là $$8 \times 4 \times 16 = 512$$ GPU. Mỗi lựa chọn đều 
 <figcaption>Thử xem: một mô hình 70B chia 8 phần bằng tensor parallelism vẫn còn 140 GB trạng thái huấn luyện trên mỗi GPU, nên các lần chạy thật kết hợp nó với các stage pipeline và ZeRO giữa các node. Hãy so sánh tensor parallelism với pipeline parallelism: cả hai đều chia nhỏ trọng số, nhưng tensor parallelism còn chia cả activation, trong khi một stage pipeline phải giữ nhiều micro-batch đang chạy cùng lúc.</figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một pipeline có $$p = 8$$ stage. Mỗi GPU rảnh bao nhiêu phần thời gian khi mỗi batch có $$m = 16$$ micro-batch, và khi có $$m = 64$$?</summary>
+
+Tỉ lệ bubble là $$(p - 1)/(m + p - 1)$$: $$7/23 \approx 30\%$$ với 16 micro-batch và $$7/71 \approx 10\%$$ với 64. Pipeline càng sâu càng cần nhiều micro-batch tương ứng, và điều đó buộc phải dùng batch toàn cục lớn ([Bubble](#the-bubble)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một MLP dùng tensor parallelism, vì sao ma trận thứ nhất được chia theo cột và ma trận thứ hai theo hàng, chứ không phải ngược lại?</summary>
+
+Chia $$A$$ theo cột cho mỗi GPU những cột trọn vẹn của $$XA$$, mà GELU tác động theo từng phần tử, nên mỗi GPU áp dụng nó lên phần của mình mà không cần giao tiếp; đầu ra bị chia theo cột đó lại đúng là đầu vào mà phép chia $$B$$ theo hàng cần, nên chỉ cần một all-reduce ở cuối. Chia $$A$$ theo hàng sẽ để lại các tổng từng phần, mà $$\mathrm{GELU}$$ của một tổng không bằng tổng các GELU, nên sẽ cần thêm một all-reduce trước hàm phi tuyến ([MLP](#the-mlp-column-first-then-row)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với độ rộng cỡ mô hình 7B, $$d = 4096$$, và $$t = 8$$ trên một server A100 (khoảng 1,040 FLOP mỗi byte NVLink), phần giao tiếp của tensor parallelism mất bao lâu so với phần tính toán?</summary>
+
+Tỉ lệ của mỗi lớp là $$3d/(t - 1) = 3 \cdot 4096 / 7 \approx 1{,}760$$ FLOP cho mỗi byte truyền đi, nên phần giao tiếp mất khoảng $$1{,}040 / 1{,}760 \approx 0.6$$ lần thời gian tính toán, gấp đôi tỉ lệ ở độ rộng cỡ 70B. Mô hình hẹp được lợi ít hơn từ tensor parallelism, vì $$F/C$$ tăng theo $$d$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nhóm hết bộ nhớ ở $$t = 8$$ nên tăng tensor parallelism lên $$t = 16$$ trải trên hai server 8 GPU. Họ nên chờ đợi điều gì?</summary>
+
+Thông lượng giảm mạnh. Các all-reduce ở mọi lớp giờ phải đi qua mạng giữa các server, chậm hơn NVLink khoảng 12 lần trên mỗi GPU, và $$F/C = 3d/(t-1)$$ cũng giảm khi $$t$$ tăng; số đo trong Hình 4 mất 43% trên mỗi GPU ở $$t = 16$$. Cách thường dùng để có thêm bộ nhớ là các stage pipeline giữa các server, hoặc ZeRO cho phần trạng thái ([Vì sao tensor parallelism chỉ nằm trong một node](#why-tensor-parallelism-stays-inside-a-node)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một pipeline với $$p = 4$$ stage cho chạy $$m = 32$$ micro-batch. Ở thời điểm cao nhất, một stage giữ activation của bao nhiêu micro-batch với GPipe, và với 1F1B?</summary>
+
+GPipe chạy hết các forward rồi mới tới backward, nên stage đầu tiên giữ cả 32. 1F1B bắt đầu mỗi backward sớm nhất có thể và chỉ giữ tối đa khoảng $$p = 4$$, ít hơn tám lần, với cùng bubble $$3/35 \approx 8.6\%$$.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): song song bên trong lớp (tensor parallelism) cho các khối MLP và attention của Transformer, với hai toán tử f và g.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về tensor parallelism, sequence parallelism, context parallelism và pipeline parallelism, và cách kết hợp chúng.

@@ -102,6 +102,43 @@ Memory time $$\approx 16.8\ \mu\text{s}$$; math time $$\approx 0.11\ \mu\text{s}
 - [[FlashAttention]] does not reduce attention FLOPs; it raises intensity by keeping the $$n \times n$$ scores in on-chip SRAM instead of writing them to HBM.
 - Kernel fusion (e.g. `torch.compile`) merges elementwise ops such as [[Activation Functions]] and [[Initialization and Normalization|Layer Normalization]] so their data crosses HBM once.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What is the arithmetic intensity of a square $$64 \times 64$$ bf16 matmul, and what FLOP rate can it reach at best on an A100?</summary>
+
+$$I = n/3 \approx 21$$ FLOPs per byte ($$2 \cdot 64^3 = 524{,}288$$ FLOPs over $$3 \cdot 2 \cdot 64^2 = 24{,}576$$ bytes). That is below the ridge of 156, so it is memory-bound and reaches at most $$\beta I \approx 2.0 \times 10^{12} \times 21.3 \approx 43$$ TFLOP/s, about 14% of the 312 TFLOP/s peak.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A matmul multiplies a $$1 \times 8192$$ vector by an $$8192 \times 8192$$ matrix. The matrix is huge, so why is the kernel still memory-bound?</summary>
+
+The intensity is $$1 / (1/m + 1/k + 1/n)$$, and the term for the smallest dimension dominates, so $$I < \min(m, k, n) = 1$$. Each weight is loaded and used for a single multiply-add; making the other two dimensions larger adds bytes and FLOPs in the same proportion ([Only as intense as the smallest dimension](#only-as-intense-as-the-smallest-dimension)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An H100 SXM has about 3.2 times the A100's bf16 FLOP/s. How much faster should a large, memory-bound LayerNorm run on it?</summary>
+
+About $$3.35 / 2.0 \approx 1.7$$ times, the ratio of bandwidths. A memory-bound kernel sits on the slanted part of the roofline, where attained FLOP/s is $$\beta I$$, so the peak compute does not enter at all.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With $$d = 4096$$, about how many tokens $$b$$ must share each weight before decoding stops being bandwidth-bound on an H100 SXM (ridge about 295)?</summary>
+
+Solve $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, so $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ tokens, about twice the 170 an A100 needs. Because the ridge of newer GPUs keeps rising, they need even bigger batches to use their compute.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The weights of example 3 (one token through a $$4096 \times 4096$$ weight) are stored in int4 instead of bf16. What happens to the intensity and to the time?</summary>
+
+The FLOPs stay $$2 \cdot 4096^2$$ but the weight shrinks to 0.5 bytes per number, so $$I \approx 4$$ FLOPs per byte. That is still far below the ridge, so the kernel stays memory-bound, and its time drops with the bytes, from about 16.8 µs to about 4.2 µs.
+
+</details>
+
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): the compute-bound / memory-bound / overhead-bound picture with PyTorch examples.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the opening chapter on rooflines (arithmetic intensity of matmuls, communication rooflines).

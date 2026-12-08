@@ -190,6 +190,43 @@ $$
 - **It is a loose estimator.** For truly high mutual information the $$\log N$$ cap bites, so InfoNCE is a poor tool for *measuring* MI. Its value is as a training signal.
 - **Maximizing MI is not the whole story.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Binary $$X, Y$$ have $$p(0, 0) = p(0, 1) = 0.25$$, $$p(1, 0) = 0$$ and $$p(1, 1) = 0.5$$. Compute $$I(X; Y)$$ in bits.</summary>
+
+$$P(Y = 1) = 0.75$$, so $$H(Y) = H_2(0.75) \approx 0.811$$ bits. Given $$X = 0$$, $$Y$$ is a fair coin (1 bit); given $$X = 1$$, $$Y = 1$$ for sure (0 bits). So $$H(Y \mid X) = 0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ and $$I = 0.811 - 0.5 = 0.311$$ bits. The other side, $$H(X) - H(X \mid Y) = 1 - 0.75\, H_2(\tfrac13) \approx 1 - 0.689$$, gives the same.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ is uniform on $$\{-2, -1, 1, 2\}$$ and $$Y = \lvert X \rvert$$. What are their correlation and their mutual information?</summary>
+
+The correlation is 0: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[X \lvert X \rvert] = 0$$ by symmetry. But $$Y$$ is a function of $$X$$, so $$H(Y \mid X) = 0$$ and $$I(X; Y) = H(Y) = 1$$ bit ($$Y$$ is 1 or 2 with equal probability). Zero correlation does not mean independence.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Can a deep layer of a trained network carry more information about the label than the raw input does?</summary>
+
+No. The layer is computed from the input alone, so label → input → layer is a Markov chain and the data processing inequality gives $$I(\text{label}; \text{layer}) \le I(\text{label}; \text{input})$$. Layers can make the information easier to use, for example linearly separable, but cannot create it.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You change a temperature feature from Celsius to Fahrenheit. What happens to its mutual information with the label, and to a covariance with the label?</summary>
+
+The mutual information is unchanged, because a one-to-one relabeling of values does not change any of the probabilities involved. The covariance is multiplied by $$9/5$$, because it depends on units; only the correlation, which divides the units out, stays the same.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A contrastive model trained with $$N = 1024$$ candidates per anchor reaches an InfoNCE loss of 2.0 nats. What does that certify about the mutual information, and what is the most it could ever certify?</summary>
+
+$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss cannot go below 0, the bound can never certify more than $$\ln 1024 \approx 6.93$$ nats, however dependent the two views really are (see [InfoNCE: a bound you can optimize](#infonce-a-bound-you-can-optimize)).
+
+</details>
+
 ## Learn more
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, ch. 6 (Information theory), the section on mutual information.

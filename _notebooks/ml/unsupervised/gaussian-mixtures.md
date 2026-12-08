@@ -194,6 +194,43 @@ a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. A
 
 The cost per iteration is $$O(nKd^2)$$ with full covariances (plus $$O(Kd^3)$$ to factor them): more than k-means, for soft assignments, elongated clusters and a proper probability model that can score how likely a new point is, which is useful for anomaly detection.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two 1D components have $$\mu = (0, 4)$$ and $$\sigma = (1, 1)$$. Compute the responsibilities for the point $$x = 2$$ when $$\pi = (0.5, 0.5)$$, and again when $$\pi = (0.8, 0.2)$$.</summary>
+
+The point is equally far from both means, so the two Gaussian densities are equal and cancel in the ratio. The responsibilities are then just the normalized priors: $$(0.5, 0.5)$$ in the first case and $$(0.8, 0.2)$$ in the second.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can an EM iteration never decrease the log-likelihood?</summary>
+
+The E-step sets $$q$$ to the exact posterior, so the lower bound $$\mathcal F$$ touches the log-likelihood at $$\theta^{\text{old}}$$. The M-step raises $$\mathcal F$$, and the log-likelihood at the new parameters is at least $$\mathcal F$$, because the gap is a KL divergence, which is never negative (see [Why EM never decreases the likelihood](#why-em-never-decreases-the-likelihood)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">During EM one component's mean sits on a single data point and its variance keeps shrinking, while the log-likelihood climbs toward infinity. Has EM found an excellent model?</summary>
+
+No. The likelihood of a Gaussian mixture is unbounded: a component of variance tending to 0 on one point gives that point infinite density. This is a degenerate solution, not a good fit; prevent it by adding a small constant to each covariance's diagonal or by using a prior (MAP).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You fit mixtures with $$K = 1, \dots, 10$$ and keep the one with the highest training log-likelihood. What goes wrong, and what should you compare instead?</summary>
+
+The training likelihood always grows with $$K$$, since a bigger mixture can do everything a smaller one can, so you will always pick $$K = 10$$. Compare held-out log-likelihood, or a penalized criterion such as $$\mathrm{BIC} = -2\log\hat L + p\log n$$, and pick the lowest BIC.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For which choice of GMM parameters does EM become exactly k-means, and what does that tell you about when to prefer a full GMM?</summary>
+
+Equal weights and covariances $$\varepsilon I$$ with $$\varepsilon \to 0$$: the responsibilities become a hard nearest-centre assignment and the M-step a plain mean. So k-means assumes round clusters of similar size; when clusters are elongated, tilted, of different spread, or overlap so that soft assignments matter, a GMM with full covariances fits better (see [k-means as a limit of EM](#k-means-as-a-limit-of-em)).
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapters on EM algorithms (mixtures of Gaussians, the general EM and the ELBO).

@@ -133,6 +133,43 @@ In-context learning không miễn phí: nó chuyển chi phí từ lúc huấn l
 ## Prompting hay fine-tuning? {#prompting-or-fine-tuning}
 Hãy bắt đầu bằng prompting: đó là cách nhanh nhất để biết mô hình có làm được tác vụ hay không. Chuyển sang [[Fine-Tuning and LoRA|fine-tuning]] khi (a) bạn có từ vài trăm ví dụ có nhãn trở lên, nhiều hơn mức một prompt chứa được; (b) bạn cần định dạng hoặc hành vi ổn định, đáng tin cậy, trong khi prompting chỉ làm đúng phần lớn thời gian; (c) chi phí hoặc độ trễ mỗi lần gọi của prompt dài trở nên đáng kể ở quy mô của bạn; hoặc (d) tác vụ cần kiến thức hay kỹ năng mà mô hình không có, thứ mà vài ví dụ không dạy được. Nếu cái thiếu là *dữ kiện* chứ không phải *kỹ năng*, [[Retrieval-Augmented Generation|truy xuất]] thường là công cụ phù hợp hơn. Trong thực tế, các cách này được kết hợp với nhau: fine-tune cho định dạng và kỹ năng, truy xuất cho dữ kiện, và prompt cho yêu cầu cụ thể.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với truy vấn không có nội dung "N/A", một prompt cho $$p(\text{positive}) = 0.8$$ và $$p(\text{negative}) = 0.2$$; một bài đánh giá thật cho $$(0.7, 0.3)$$. Contextual calibration dự đoán gì?</summary>
+
+Chia từng thành phần cho độ lệch: $$(0.7/0.8,\ 0.3/0.2) = (0.875,\ 1.5)$$, rồi chuẩn hóa lại bằng tổng 2.375 thì được khoảng $$(0.37,\ 0.63)$$. Dự đoán sau hiệu chuẩn là negative, vì 0.7 còn kém "positive" hơn mức mặc định 0.8 của chính prompt này.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Không ai huấn luyện mô hình ngôn ngữ để học từ các ví dụ minh họa. Vậy sao việc dự đoán token tiếp theo vẫn sinh ra khả năng này?</summary>
+
+Văn bản trên web đầy những cấu trúc lặp lại: danh sách câu hỏi và câu trả lời, bảng, bảng thuật ngữ, các cặp câu đã dịch. Muốn đoán tốt mục tiếp theo thì mô hình được lợi khi suy ra điểm chung của các mục trước rồi tiếp tục theo mẫu đó, và đó chính là điều một prompt few-shot đòi hỏi (xem [Vì sao nó hoạt động](#why-it-works)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hóa ra một nửa nhãn trong các ví dụ minh họa bị sai. Có nên chờ đợi độ chính xác few-shot sụp đổ không?</summary>
+
+Thường là không giảm nhiều. Các thí nghiệm với nhãn sai ngẫu nhiên cho thấy phần lớn lợi ích của ví dụ minh họa đến từ việc cho thấy định dạng, các từ nhãn và kiểu đầu vào, chứ không phải đúng ánh xạ từ đầu vào sang nhãn. Dù vậy, mô hình lớn hơn bám theo ánh xạ đó nhiều hơn, nên cứ sửa nhãn cho đúng (xem [Điều gì quan trọng trong một prompt](#what-matters-in-a-prompt)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mỗi request gửi tới một mô hình 7B được thêm mười ví dụ minh họa, mỗi ví dụ 40 token. Mỗi lần gọi tốn thêm khoảng bao nhiêu FLOP cho prefill, và làm sao để khỏi phải trả lần nào cũng như lần nào?</summary>
+
+Khoảng $$2N$$ FLOP cho mỗi token: $$2 \cdot 7 \times 10^9 \cdot 400 = 5.6 \times 10^{12}$$ FLOP thêm cho mỗi lần gọi, cộng với bộ nhớ KV cache cho 400 token đó. Prefix caching trong hệ thống phục vụ dùng lại KV cache của phần ví dụ chung cho mọi request (xem [Một prompt tốn bao nhiêu](#what-a-prompt-costs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có 5,000 phiếu hỗ trợ đã gán nhãn, cần đầu ra đúng một định dạng cố định mọi lúc, và dự kiến hàng triệu lượt gọi mỗi ngày. Nên dùng prompting hay fine-tuning?</summary>
+
+Fine-tuning. Bạn có nhiều ví dụ hơn hẳn mức một prompt chứa được, bạn cần một hành vi mà prompting chỉ làm đúng phần lớn thời gian, và với khối lượng đó thì prompt dài tốn tiền và độ trễ thật sự. Prompting vẫn là phép thử nhanh đầu tiên để biết mô hình có làm được tác vụ hay không (xem [Prompting hay fine-tuning?](#prompting-or-fine-tuning)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): cách đánh giá zero-shot, one-shot và few-shot, và cách khả năng in-context learning tăng theo kích thước mô hình.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về prompting, instruction fine-tuning và RLHF.

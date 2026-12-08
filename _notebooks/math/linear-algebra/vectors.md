@@ -72,6 +72,43 @@ Lengths: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ an
 - [[Linear Regression]] stores the input features and the weights as vectors and predicts with a linear combination.
 - [[Gradient Descent]] updates the parameter vector by adding a scaled vector: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For $$\mathbf{a} = (2, -1, 2)$$ and $$\mathbf{b} = (1, 0, 3)$$, compute $$3\mathbf{a} - 2\mathbf{b}$$ and its length.</summary>
+
+$$3\mathbf{a} = (6, -3, 6)$$ and $$2\mathbf{b} = (2, 0, 6)$$, so $$3\mathbf{a} - 2\mathbf{b} = (4, -3, 0)$$. Its length is $$\sqrt{16 + 9 + 0} = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A neuron has weights $$\mathbf{w} = (2, -1, 0.5)$$ and receives the input $$\mathbf{x} = (1, 4, 6)$$. What linear combination does it compute before its activation?</summary>
+
+$$2 \cdot 1 + (-1) \cdot 4 + 0.5 \cdot 6 = 2 - 4 + 3 = 1$$: each input entry is scaled by its weight and the results are added (see [Linear combinations: what a neuron computes](#linear-combinations-what-a-neuron-computes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two vectors have lengths 3 and 4. What values can $$\lVert \mathbf{a} + \mathbf{b} \rVert$$ take?</summary>
+
+Anything from 1 to 7. The triangle inequality caps it at $$3 + 4 = 7$$, reached when the arrows point the same way; it is smallest, $$4 - 3 = 1$$, when they point in opposite directions. Perpendicular arrows give $$\sqrt{9 + 16} = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In NumPy, `a` has shape `(3,)` and `b` has shape `(3, 1)`. You write `a - b` expecting the difference of two vectors. What do you get?</summary>
+
+A $$3 \times 3$$ matrix, without any error: broadcasting pairs every entry of `b` with every entry of `a`. A length-3 array, a column and a row are different objects in code, so check shapes (or reshape both to the same shape) before combining vectors.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A $$28 \times 28$$ grayscale image is stored as a vector. What is its dimension, and what is the average of 100 such vectors?</summary>
+
+It has $$28 \cdot 28 = 784$$ entries. The average, $$\tfrac{1}{100}(\mathbf{x}_1 + \dots + \mathbf{x}_{100})$$, is a linear combination with all weights $$\tfrac1{100}$$, computed pixel by pixel, so it is again a $$28 \times 28$$ image, as the class means in Figure 1 show.
+
+</details>
+
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 1 "Vectors, what even are they?" and chapter 2 "Linear combinations, span, and basis vectors".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2 (Linear Algebra), section 2.4 on vector spaces.

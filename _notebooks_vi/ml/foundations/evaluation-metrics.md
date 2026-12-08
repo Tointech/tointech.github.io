@@ -9,7 +9,7 @@ aliases: [Precision and Recall, ROC, AUC]
 ---
 > **Vì sao quan trọng?** Loss dùng để huấn luyện hiếm khi là con số mà ta thực sự quan tâm. Một xét nghiệm sàng lọc ung thư đạt accuracy 99% vẫn có thể bỏ sót mọi bệnh nhân khi chỉ 1% số người bị bệnh; precision, recall và đường cong ROC cho biết mô hình thực sự làm đúng điều gì, và chọn sai thước đo là một trong những cách phổ biến nhất để tự lừa mình.
 
-**Cần biết trước:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]]
+**Cần biết trước:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]] · [[Object Detection]]
 {: .nb-path}
 
 ## Khi accuracy 99% chẳng nói lên điều gì {#when-99-accuracy-means-nothing}
@@ -201,6 +201,49 @@ Một mô hình phân phối đều trên bộ từ vựng gồm $$V$$ token có
 ## Chọn thước đo {#choosing-a-metric}
 
 Thước đo nên xuất phát từ quyết định mà mô hình hỗ trợ, và nên được cố định trước khi nhìn vào kết quả test. Từ các phần ở trên có thể rút ra vài quy tắc kinh nghiệm. Khi các lớp cân bằng và chi phí của các loại sai lầm như nhau, accuracy là đủ. Khi lớp dương hiếm, hãy báo cáo precision và recall tại ngưỡng vận hành, kèm đường cong PR hoặc AP; dùng ROC AUC để so sánh khả năng xếp hạng giữa các thiết lập. Khi xác suất được dùng để ra quyết định, hãy báo cáo thêm độ hiệu chuẩn và log loss. Và dù dùng thước đo nào, hãy báo cáo cả độ bất định của nó: như bài [[Train, Validation and Test Sets]] đã cho thấy, accuracy đo trên 1,000 ví dụ có khoảng tin cậy 95% vào khoảng $$\pm 2$$ điểm.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong 200 email có 40 email rác. Một bộ lọc đánh dấu 25 email, trong đó 20 email là rác thật. Hãy tính precision, recall và F1 của nó.</summary>
+
+$$\mathrm{TP} = 20$$, $$\mathrm{FP} = 5$$, $$\mathrm{FN} = 20$$. Precision $$= 20/25 = 0.8$$, recall $$= 20/40 = 0.5$$, và $$F_1 = 2 \times 0.8 \times 0.5 / 1.3 = 0.62$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao F1 là trung bình điều hòa của precision và recall chứ không phải trung bình cộng thông thường?</summary>
+
+Trung bình điều hòa bị kéo về phía giá trị nhỏ hơn, nên mô hình không thể đạt điểm cao khi giỏi một vế mà vô dụng ở vế kia. Đánh dấu tất cả mọi người khi tỉ lệ mẫu dương là 0.01 cho $$R = 1$$ và $$P = 0.01$$: trung bình cộng là 0.505, còn $$F_1 = 0.0198$$ (xem [F1 và ngưỡng](#f1-and-the-threshold)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại có AUC trên tập test là 0.99. Như vậy có thể tin ngay các xác suất mà nó dự đoán không?</summary>
+
+Không. AUC chỉ phụ thuộc vào cách điểm số xếp các ca dương so với các ca âm; mọi phép biến đổi đơn điệu của điểm số đều giữ nguyên nó. Trong Hình 2, random forest có AUC tốt hơn nhưng lại hiệu chuẩn kém hơn. Hãy xem biểu đồ độ tin cậy hoặc ECE (xem [Hiệu chuẩn](#are-the-probabilities-right-calibration)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một tập validation cân bằng (một nửa là ca dương), một bộ phát hiện có recall 0.9 và tỉ lệ dương tính giả 0.1, nên precision là 0.9. Khi triển khai thật, chỉ 1% số ca là dương, precision sẽ còn khoảng bao nhiêu?</summary>
+
+Recall và FPR không phụ thuộc vào tỉ lệ mẫu dương, nên chỉ cần thay chúng vào công thức với $$\pi = 0.01$$:
+
+$$
+\text{precision} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.1 \times 0.99} = \frac{0.009}{0.108} \approx 0.083 .
+$$
+
+Cứ khoảng mười hai lần báo động thì chỉ một lần là thật, dù mô hình không hề thay đổi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các ca dương có điểm số 0.8 và 0.4; các ca âm có điểm số 0.6, 0.3 và 0.1. Hãy tính AUC mà không cần vẽ đường cong.</summary>
+
+Đếm các cặp dương–âm mà ca dương có điểm cao hơn. Có $$2 \times 3 = 6$$ cặp; 0.8 thắng cả ba ca âm, 0.4 thắng hai, nên $$\mathrm{AUC} = 5/6 \approx 0.83$$.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

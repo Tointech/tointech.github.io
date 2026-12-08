@@ -268,6 +268,43 @@ Nếu sai số của hai mạng gần như độc lập, hành động trông c�
 
 Cả ba điều này đều đẩy ta tới việc tối ưu trực tiếp policy, chủ đề của bài [[Policy Gradients]]. Các ý tưởng của Q-learning vẫn sống tiếp ở đó: critic trong các phương pháp actor–critic là một hàm giá trị được học bằng TD target.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hiện tại $$Q(s, a) = 2$$. Agent chọn $$a$$, nhận $$r = 1$$ và đến một trạng thái không kết thúc $$s'$$ với $$Q(s', \cdot) = (3, 5)$$. Với $$\alpha = 0.1$$ và $$\gamma = 0.9$$, $$Q(s, a)$$ mới là bao nhiêu?</summary>
+
+TD target là $$1 + 0.9 \cdot \max(3, 5) = 5.5$$, nên TD error là $$5.5 - 2 = 3.5$$ và giá trị mới là $$2 + 0.1 \cdot 3.5 = 2.35$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">DQN huấn luyện trên các bước chuyển do những phiên bản cũ hơn của policy thu thập. Vì sao điều này hợp lệ với Q-learning nhưng không hợp lệ với SARSA?</summary>
+
+Target của Q-learning $$r + \gamma \max_{a'} Q(s', a')$$ chỉ dùng $$(s, a, r, s')$$ và đánh giá hành động tham lam ở $$s'$$, bất kể policy nào đã tạo ra bước chuyển, nên dữ liệu cũ vẫn là mẫu đúng của phương trình Bellman tối ưu. Target của SARSA dùng hành động tiếp theo $$a'$$ mà policy đang hành động thực sự đã chọn, nên một bước chuyển từ policy cũ mô tả giá trị của chính policy cũ đó (xem [Học off-policy: Q-learning và SARSA](#off-policy-learning-q-learning-versus-sarsa)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong ví dụ hành lang, ai đó khởi tạo $$Q = 0$$, luôn hành động tham lam ($$\varepsilon = 0$$) và phá thế hòa bằng cách chọn L. Chuyện gì xảy ra?</summary>
+
+Từ S1 agent chọn L, đụng tường và đứng yên ở S1 với phần thưởng 0. Phép cập nhật giữ nguyên $$Q(S1, L) = 0$$, thế hòa lại được phá theo cùng một cách, và agent không bao giờ đến được đích, nên nó không học được gì cả. Chính việc khám phá (ε-greedy, hoặc khởi tạo lạc quan) mới giúp mọi hành động tiếp tục được thử.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai hành động đều có giá trị thật bằng 0, và ước lượng của chúng mang nhiễu độc lập với độ lệch chuẩn 1. Trung bình $$\max_{a'} \hat Q(s', a')$$ ước lượng cao hơn bao nhiêu?</summary>
+
+Viết $$\max(X_1, X_2) = (X_1 + X_2)/2 + \lvert X_1 - X_2 \rvert / 2$$. Số hạng đầu có trung bình 0, còn $$X_1 - X_2$$ có phân phối chuẩn với phương sai 2, nên $$\mathbb{E}\lvert X_1 - X_2 \rvert = \sqrt{2} \cdot \sqrt{2/\pi}$$. Do đó độ chệch là $$1/\sqrt{\pi} \approx 0.56$$, khoảng một nửa mức nhiễu (xem [Ước lượng quá cao và Double DQN](#overestimation-and-double-dqn)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hành lang được kéo dài thành mười ô S1 đến S10, với phần thưởng khi đi vào S10. Nếu agent luôn đi thẳng sang phải ở mọi episode, bắt đầu từ $$Q = 0$$, thì sau bao nhiêu episode $$Q(S1, R)$$ lần đầu khác 0, và $$Q^*(S1, R)$$ bằng bao nhiêu?</summary>
+
+Phần thưởng lan ngược mỗi episode một ô: $$Q(S9, R)$$ khác 0 từ episode 1, $$Q(S8, R)$$ từ episode 2, và $$Q(S1, R)$$ từ episode 9. Giá trị tối ưu là khoảng cách tới đích sau chiết khấu, $$0.9^8 \approx 0.43$$ (xem [Tính tay: một hành lang, ba episode](#a-corridor-three-episodes-by-hand)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): chương 6 (Temporal-Difference Learning), phần về Q-learning; chương 5 về các phương pháp Monte Carlo làm kiến thức nền.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về điều khiển không cần mô hình (model-free control) và deep Q-learning.

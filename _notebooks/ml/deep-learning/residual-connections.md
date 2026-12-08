@@ -196,6 +196,43 @@ Not every skip is a residual addition:
 - **Concatenation.** DenseNet feeds each layer the concatenation of all previous feature maps. The U-Net, used for segmentation and as the denoiser in many [[Diffusion Models]], concatenates encoder features onto the decoder at the same resolution, so fine spatial detail skips the bottleneck. These skips carry *information*; the gradient-path argument applies to them only loosely.
 - **Gated skips.** Highway networks, from the same year as ResNet, use $$y = T(x) \odot F(x) + (1 - T(x)) \odot x$$ with a learned gate $$T$$. The [[RNN|LSTM]] cell state is the same idea along time: a mostly-additive update that lets information and gradients survive many steps. ResNet's contribution was to show that the *ungated* identity is enough, and simpler.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A scalar network has 10 residual blocks whose branches each have derivative $$F' = -0.2$$. What fraction of the top gradient reaches the input, and what would a plain chain of 10 layers with derivative $$0.2$$ each give?</summary>
+
+Each residual block contributes $$1 + F' = 0.8$$, and $$0.8^{10} \approx 0.107$$, so about 11% survives. The plain chain gives $$0.2^{10} \approx 1.0 \times 10^{-7}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A plain 56-layer network ends with higher training error than a 20-layer one. Why is this not overfitting?</summary>
+
+Overfitting means low training error and high test error; here the training error itself is worse. A 56-layer network could copy the 20-layer one and make its 36 extra layers compute the identity, so a solution at least as good exists. The optimizer fails to find it: this is the degradation problem, an optimization failure (see [Deeper networks that train worse](#deeper-networks-that-train-worse)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Someone replaces every identity skip in a ResNet with a learned $$1 \times 1$$ convolution "for extra flexibility". What do they lose?</summary>
+
+The clean gradient path. With an identity skip the block's Jacobian is $$I + \partial F / \partial x$$, so the upstream gradient passes through unchanged; with a learned $$W_s$$ on every skip, the gradient is multiplied by a weight matrix at every block again. Projection shortcuts belong only where the shape changes.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ResNet has 6 residual blocks. How many paths lead from input to output, and how many of them pass through exactly 3 branches?</summary>
+
+Each block offers a choice of skip or branch, so there are $$2^6 = 64$$ paths. Those through exactly 3 branches number $$\binom{6}{3} = 20$$, the most common length (see [Many paths of different lengths](#many-paths-of-different-lengths)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A residual stream starts with variance 1, and each of 24 blocks adds an independent output of variance 1. What is the variance at the end, and how does GPT-2-style initialization change it?</summary>
+
+The variances add: $$1 + 24 = 25$$. Scaling each branch's output weights by $$1/\sqrt{24}$$ cuts each branch's variance to $$1/24$$, so the stream ends near $$1 + 1 = 2$$, whatever the depth.
+
+</details>
+
 ## Learn more
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): ch. 11 (Residual networks), including why they help gradients and how they interact with normalization.
 - [Dive into Deep Learning](https://d2l.ai/): the Modern Convolutional Neural Networks chapter, section on residual networks (ResNet), with code.

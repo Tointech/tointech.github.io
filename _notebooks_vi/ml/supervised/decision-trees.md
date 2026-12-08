@@ -229,6 +229,43 @@ Các thư viện hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước b
 
 Một rừng 500 cây thì không còn đọc được nữa. Có hai cách tóm tắt thông dụng. **Độ quan trọng dựa trên độ hỗn tạp (impurity-based importance)**: với mỗi đặc trưng, cộng mức giảm độ hỗn tạp của mọi phép tách có dùng đặc trưng đó; cách này có sẵn, không tốn thêm chi phí, nhưng thiên vị các đặc trưng có nhiều giá trị khác nhau, vì chúng cho nhiều ngưỡng ứng viên hơn. **Permutation importance** (độ quan trọng hoán vị): xáo trộn cột của một đặc trưng trong dữ liệu validation rồi đo điểm số giảm bao nhiêu; cách này chậm hơn và trung thực hơn, nhưng nó chia công lao giữa các đặc trưng tương quan với nhau, vì mô hình có thể dựa vào đặc trưng tương quan còn lại thay thế.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nút chứa 5 mẫu dương và 5 mẫu âm. Một phép tách đưa (4+, 1−) sang trái và (1+, 4−) sang phải. Hãy tính mức giảm độ hỗn tạp Gini.</summary>
+
+Nút cha có $$G = 0.5$$. Mỗi nút con có tỉ lệ $$(0.8, 0.2)$$, nên $$G = 1 - 0.64 - 0.04 = 0.32$$. Cả hai nút con đều có trọng số $$5/10$$, nên độ hỗn tạp có trọng số của các nút con là 0.32 và $$\Delta_G = 0.5 - 0.32 = 0.18$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dự đoán của mỗi cây có phương sai $$\sigma^2$$ và hai cây bất kỳ có hệ số tương quan $$\rho = 0.5$$. Phương sai của trung bình 10 cây là bao nhiêu, và của vô số cây? Random forest xử lý chuyện này thế nào?</summary>
+
+$$\rho\sigma^2 + (1 - \rho)\sigma^2/B$$ cho $$0.5\sigma^2 + 0.05\sigma^2 = 0.55\,\sigma^2$$ khi $$B = 10$$, và giới hạn chỉ là $$0.5\,\sigma^2$$. Thêm cây không vượt qua được số hạng tương quan, nên random forest giảm $$\rho$$ bằng cách cho mỗi phép tách chỉ xét một tập con ngẫu nhiên của các đặc trưng (xem [Vì sao tương quan giữa các cây hạn chế lợi ích](#why-correlation-limits-the-gain)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trước khi huấn luyện một cây quyết định, có nên chuẩn hóa các đặc trưng hay lấy log một đặc trưng bị lệch không?</summary>
+
+Không có gì khác biệt. Một phép tách chỉ hỏi $$x_j$$ có nhỏ hơn một ngưỡng hay không, và mọi phép biến đổi tăng của một đặc trưng đều giữ nguyên thứ tự các giá trị, nên ra đúng các phân hoạch đó và đúng cây đó. Việc co giãn thang đo quan trọng với các mô hình dựa trên khoảng cách hay gradient, không phải với cây.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Thêm cây có làm một random forest bị overfit không? Còn thêm vòng cho gradient boosting thì sao?</summary>
+
+Thêm cây vào rừng không bao giờ có hại; trung bình chỉ đơn giản là ngừng cải thiện. Boosting thì khác: mỗi vòng khớp sâu thêm vào phần dư hiện tại, nên với đủ nhiều vòng nó sẽ khớp cả nhiễu, và số vòng phải được chọn bằng early stopping trên dữ liệu validation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong gradient boosting cho phân loại nhị phân với loss logistic, mỗi cây mới khớp với giá trị mục tiêu nào?</summary>
+
+Gradient âm của loss theo các giá trị dự đoán hiện tại, mà với loss logistic là $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán. Với loss bình phương, cùng công thức đó cho ra các phần dư thông thường (xem [Gradient descent trong không gian hàm](#gradient-descent-in-function-space)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 8 "Tree-Based Methods" (cây, bagging, random forest, boosting).

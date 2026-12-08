@@ -181,6 +181,43 @@ Khi dữ liệu quá ít để dành riêng một tập test, **CV lồng nhau (
 
 Trong deep learning, CV hiếm khi được dùng vì một lần huấn luyện có thể mất nhiều ngày. Cách làm thông thường là một tập validation cố định, dùng cho early stopping (epoch có loss validation thấp nhất cũng là một siêu tham số) và cho việc tìm siêu tham số, cùng một tập test hoặc benchmark công khai được động đến càng ít càng tốt. Các benchmark dùng chung có kiểu rò rỉ chậm của riêng chúng: khi cả một cộng đồng nghiên cứu tinh chỉnh trên cùng một tập test suốt nhiều năm, các con số được báo cáo trôi dần lên, một phần là do chọn lọc, tức lời nguyền của người thắng ở quy mô cộng đồng. Các tập test mới, bảng xếp hạng có dữ liệu giữ kín, và [[Evaluation Metrics|thước đo]] mà bạn chọn đều giúp hạn chế điều này.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại đạt accuracy 0.80 trên 400 ví dụ test. Sai số chuẩn là bao nhiêu, và một mô hình thứ hai đạt 0.82 trên cùng tập test đó có tốt hơn một cách thuyết phục không?</summary>
+
+$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, nên khoảng tin cậy 95% vào khoảng $$\pm 0.04$$, tức 4 điểm. Chênh lệch 2 điểm nằm gọn trong mức nhiễu đó; cần một tập test lớn hơn nhiều mới phân biệt được hai mô hình.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn đã thử 50 bộ siêu tham số và giữ bộ có điểm validation tốt nhất. Vì sao không thể báo cáo điểm validation đó như hiệu năng kỳ vọng của mô hình?</summary>
+
+Người thắng được chọn một phần vì may mắn trên đúng những điểm validation đó, nên điểm của nó bị lệch theo hướng có lợi: giá trị nhỏ nhất của các ước lượng có nhiễu, tính trung bình, thấp hơn giá trị nhỏ nhất của các kỳ vọng của chúng (xem [Lời nguyền của người thắng](#how-big-the-winners-curse-is)). Hãy báo cáo điểm trên một tập test không tham gia vào việc lựa chọn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trước khi chạy cross-validation 5-fold, một người chuẩn hóa mọi đặc trưng và giữ lại 100 đặc trưng tương quan mạnh nhất với nhãn, dùng toàn bộ tập dữ liệu. Sai ở đâu?</summary>
+
+Các fold validation đã kịp ảnh hưởng tới mô hình, tức là rò rỉ dữ liệu. Chọn đặc trưng là trường hợp tệ nhất: trên dữ liệu thuần nhiễu, nó có thể đẩy accuracy CV lên 1.00 (Hình 2c). Mọi bước học từ dữ liệu phải được khớp chỉ trên các fold huấn luyện, bên trong vòng lặp.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình giọng nói được huấn luyện trên 2,000 đoạn ghi âm của 40 người nói và sẽ được dùng bởi những người nó chưa từng nghe. Nên chia dữ liệu thế nào?</summary>
+
+Chia theo người nói: mọi đoạn ghi âm của một người nằm trọn trong một tập (group k-fold khi làm cross-validation). Chia ngẫu nhiên sẽ đặt cùng một giọng nói vào cả hai phía, nên mô hình có thể đạt điểm cao nhờ nhận ra người nói và micro, điều không giúp gì với người dùng mới.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Cross-validation 5-fold đã chọn được bộ siêu tham số tốt nhất. Bạn sẽ triển khai mô hình nào?</summary>
+
+Không phải mô hình nào trong năm mô hình của các fold. Hãy huấn luyện lại với bộ siêu tham số đã chọn trên toàn bộ dữ liệu không thuộc tập test; các mô hình của từng fold chỉ là công cụ để chấm điểm, mỗi mô hình chỉ được huấn luyện trên 80% dữ liệu.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 5 "Resampling Methods" (tập validation, LOOCV, k-fold).

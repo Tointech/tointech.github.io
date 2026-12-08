@@ -233,6 +233,43 @@ Never rebalance the test set: it must reflect deployment prevalence, because pre
 
 Every one of these problems is easier to catch when the dataset is documented. **Datasheets for datasets** (Gebru et al.) propose a standard set of questions: why the data was collected, by whom, from which population, how it was labelled and by how many annotators, what was removed, known biases and intended uses. **Model cards** (Mitchell et al.) do the same for a trained model, including results broken down by subgroup and site. In practice, a short data card per dataset version should record: the source of every split and the unit it was split by (user or patient, not individual image), the deduplication method and threshold, the label source and any inter-annotator agreement, class counts per split and per site, and a hash of the file list so that "the test set" means the same thing six months later. Version the data like code; most irreproducible results trace back to a silently changed dataset.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Binary test labels are flipped at random with rate $$\varepsilon = 0.1$$. What accuracy will you measure for a model whose true accuracy is $$0.92$$?</summary>
+
+$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon = 0.92 \cdot 0.9 + 0.08 \cdot 0.1 = 0.828 + 0.008 = 0.836$$. Even a perfect model would score only $$0.9$$, and gaps between models shrink by the factor $$1 - 2\varepsilon = 0.8$$ ([Noisy test labels cap what you can measure](#noisy-test-labels-cap-what-you-can-measure)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A classifier trained on 1% positives reports 99% accuracy on a test set with the same prevalence. What does that number tell you?</summary>
+
+Almost nothing: always predicting "negative" scores exactly 99%. Look at per-class recall, balanced accuracy or macro-F1 and the precision-recall curve instead, on a test set that keeps the real prevalence.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your photo classifier scores far above published results on your random test split, and then does much worse on images collected later from new users. What do you check first?</summary>
+
+Leakage across the split. Look for exact and near-duplicates between train and test, and check whether the same user, video or other source appears on both sides; such material must be grouped into one split. Then stratify the score by source and try a metadata-only model, to rule out a shortcut ([Leakage and shortcuts](#leakage-and-shortcuts)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A missed positive costs four times as much as a false alarm, and your probabilities are calibrated for the deployment prevalence. Above which probability should you predict positive?</summary>
+
+Predict positive when $$p > c_{\text{FP}} / (c_{\text{FP}} + c_{\text{FN}}) = 1/(1 + 4) = 0.2$$, not 0.5 ([Threshold moving](#threshold-moving)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is early stopping on a clean validation set a cheap defence against wrong training labels?</summary>
+
+A network fits the clean, consistent examples first and memorizes the wrong labels only later, because they contradict the rest of the data. Stopping when the clean validation loss stops improving catches the model before most of that memorization, and the examples whose loss stays high are good candidates for relabelling.
+
+</details>
+
 ## Learn more
 
 - Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499): exact and MinHash deduplication at web scale and its effect on memorization.

@@ -213,6 +213,43 @@ Cùng bộ máy này còn huấn luyện được nhiều thứ hơn là hành v
 - [[Reasoning and Chain-of-Thought]]: các reasoning model được huấn luyện bằng RL với phần thưởng kiểm chứng được (đáp án cuối có đúng không?), vẫn là bộ máy policy gradient đó nhưng phần thưởng được tính bằng chương trình thay vì học ra.
 - [[LLM Agents and Tool Use]]: preference fine-tuning và RL dạy mô hình khi nào nên gọi công cụ và định dạng lời gọi ra sao.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một prompt có hai câu trả lời khả dĩ với xác suất tham chiếu $$(0.5, 0.5)$$ và phần thưởng $$r = (0, \ln 3)$$. Policy tối ưu có chính quy hóa KL với $$\beta = 1$$ là gì?</summary>
+
+Nghiêng mô hình tham chiếu theo $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Chuẩn hóa với $$Z = 2$$ được $$\pi^* = (0.25, 0.75)$$. Với $$\beta = 2$$, hệ số nghiêng chỉ còn $$\sqrt{3}$$ và $$\pi^* \approx (0.37, 0.63)$$, gần mô hình tham chiếu hơn (xem [Policy tối ưu là mô hình tham chiếu được "nghiêng" đi](#the-optimal-policy-is-a-tilted-reference)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao RLHF phạt độ lệch KL so với mô hình SFT thay vì chỉ cực đại hóa phần thưởng?</summary>
+
+Reward model được khớp trên những câu trả lời giống câu trả lời của mô hình SFT, và chỉ đáng tin ở vùng đó. Không có khoản phạt, policy sẽ trôi về những văn bản mà reward model tình cờ chấm quá cao (reward hacking) và co cụm vào vài câu trả lời điểm cao; quá một mức nào đó, điểm của reward model vẫn tăng trong khi chất lượng thật lại giảm (Hình 3).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Policy tối ưu có chứa $$Z(x)$$, một tổng trên mọi câu trả lời khả dĩ. Vì sao DPO không bao giờ phải tính nó?</summary>
+
+Viết phần thưởng theo policy ta được $$r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$, và $$\beta \log Z(x)$$ giống nhau cho cả hai câu trả lời của cùng một prompt. Mô hình Bradley–Terry chỉ dùng hiệu $$r(x, y_w) - r(x, y_l)$$, nên số hạng này triệt tiêu (xem [Suy ra loss của DPO](#deriving-the-dpo-loss)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong lúc huấn luyện DPO, log xác suất của các câu trả lời được ưa thích lại giảm. Quá trình huấn luyện có bị hỏng không?</summary>
+
+Chưa chắc. DPO chỉ xét các phần thưởng ngầm định trong tương quan với nhau, nên loss vẫn giảm được trong khi cả hai câu trả lời đều kém khả năng hơn, miễn là câu bị loại giảm nhanh hơn. Hãy đánh giá mô hình qua văn bản nó sinh ra, không qua loss hay xác suất của câu được ưa thích (xem [Những điều loss của DPO không cho bạn biết](#what-the-dpo-loss-does-not-tell-you)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau RLHF, câu trả lời của mô hình dài gấp đôi và đầy lời khen câu hỏi, nhưng người chấm không thích chúng hơn. Chuyện gì đã xảy ra, và bạn có thể làm gì?</summary>
+
+Reward hacking: policy đã tìm ra những đặc điểm, độ dài và sự tâng bốc, mà reward model chấm quá cao. Các cách phòng thủ thường dùng là tăng khoản phạt KL, kiểm soát độ dài, kiểm tra policy bằng một reward model giữ riêng hoặc bằng người thật, rồi sửa lại dữ liệu của reward model.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): pipeline ba bước SFT, reward model, PPO và các đánh giá bởi con người.
 - [Rafailov et al., Direct Preference Optimization](https://arxiv.org/abs/2305.18290): cách suy ra loss của DPO từ mục tiêu có chính quy hóa KL, và gradient của nó.

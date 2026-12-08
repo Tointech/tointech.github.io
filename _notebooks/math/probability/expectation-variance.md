@@ -238,6 +238,43 @@ Two consequences. First, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ for every $
 - [[Initialization and Normalization]]: weight initializations are chosen so activations keep roughly constant variance from layer to layer; batch/layer norm rescale activations to mean 0, variance 1.
 - [[Entropy]] is an expectation too: the average surprise $$\mathbb{E}[-\log p(X)]$$.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ is 0 with probability 0.5, 2 with probability 0.3 and 10 with probability 0.2. Compute its mean, variance and standard deviation.</summary>
+
+$$\mathbb{E}[X] = 0 + 0.6 + 2 = 2.6$$. $$\mathbb{E}[X^2] = 0 + 0.3 \cdot 4 + 0.2 \cdot 100 = 21.2$$, so $$\operatorname{Var}(X) = 21.2 - 2.6^2 = 21.2 - 6.76 = 14.44$$ and $$\sigma = 3.8$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$X$$ and $$Y$$ are independent with $$\operatorname{Var}(X) = 1$$ and $$\operatorname{Var}(Y) = 2$$. What is $$\operatorname{Var}(2X - 3Y + 5)$$?</summary>
+
+$$4 \cdot 1 + 9 \cdot 2 = 22$$. Constants scale the variance by their square, the shift by 5 changes nothing, and the minus sign does not make variances subtract: $$(-3)^2 = 9$$. Independence removes the covariance term.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You roll a fair die 60 times. On average, how many times does a 6 come right after another 6?</summary>
+
+There are 59 neighbouring pairs, and each is "6 then 6" with probability $$1/36$$. Let $$I_k$$ indicate pair $$k$$; overlapping pairs are dependent, but linearity does not care: $$\mathbb{E}\big[\sum_k I_k\big] = 59/36 \approx 1.64$$ (see [Linearity of expectation](#linearity-of-expectation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You raise the batch size from 32 to 128 independent examples. By what factor does the standard deviation of the mini-batch gradient change, and why?</summary>
+
+It halves. The variance of an average of $$B$$ independent terms is $$\sigma^2 / B$$, so the standard deviation goes like $$1/\sqrt{B}$$, and $$\sqrt{128/32} = 2$$. Four times the compute buys only half the noise.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A layer has fan-in 256, inputs with mean 0 and variance 1, and independent weights with mean 0. What is $$\operatorname{Var}(z)$$ if the weights have variance 1, and if they have variance $$1/256$$?</summary>
+
+$$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. With $$s^2 = 1$$ that is 256 (standard deviation 16), and it grows by that factor at every layer. With $$s^2 = 1/256$$ it stays at 1, which is the point of scaling the initialization by the fan-in.
+
+</details>
+
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on expectation and variance, and on the sum of random variables.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section on summary statistics and independence (means, covariances, sums of random variables).

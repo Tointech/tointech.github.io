@@ -9,7 +9,7 @@ aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Dom
 ---
 > **Vì sao quan trọng?** Hầu như không ai huấn luyện một mô hình thị giác hay ngôn ngữ từ trọng số ngẫu nhiên cho một bài toán chỉ có vài nghìn nhãn. Người ta bắt đầu từ một mạng đã được pretrain trên một tập dữ liệu lớn rồi điều chỉnh nó cho bài toán mới: hoặc đóng băng mạng và học một bộ phân loại trên các đặc trưng của nó, hoặc fine-tune một phần hay toàn bộ trọng số. Làm tốt việc này chủ yếu là chọn đúng vài thứ (đóng băng phần nào, dùng learning rate bao nhiêu, giữ đầu vào nhất quán với lúc pretrain ra sao). Làm sai thì có thể mất nhiều accuracy hơn bất kỳ thay đổi kiến trúc nào.
 
-**Cần biết trước:** [[Overfitting and Generalization]] · [[Regularization]] · [[Initialization and Normalization]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[Pretraining and Scaling Laws]] · [[Fine-Tuning and LoRA]]<br>**Đọc tiếp:** [[Self-Supervised Learning]] · [[Semi-Supervised Learning]] · [[Active Learning]] · [[Distribution Shift]] · [[Multiple Instance Learning]]
+**Cần biết trước:** [[Overfitting and Generalization]] · [[Regularization]] · [[Initialization and Normalization]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[Pretraining and Scaling Laws]] · [[Fine-Tuning and LoRA]]<br>**Đọc tiếp:** [[Self-Supervised Learning]] · [[Semi-Supervised Learning]] · [[Active Learning]] · [[Distribution Shift]] · [[Multiple Instance Learning]] · [[Object Detection]] · [[Image Segmentation]]
 {: .nb-path}
 
 ## Dùng lại những gì một bài toán khác đã học {#reusing-what-another-task-learned}
@@ -249,6 +249,43 @@ Chuyển giao có thể gây hại: một mô hình đã pretrain có thể cho 
 Transfer learning giả định có dữ liệu đích được gán nhãn. **Domain adaptation** (thích nghi miền) là bối cảnh liên quan, trong đó bài toán giữ nguyên nhưng phân phối đầu vào thay đổi, và miền đích có ít hoặc không có nhãn: một mô hình huấn luyện trên ảnh từ một máy ảnh phải chạy được trên ảnh từ máy khác, một mô hình phân tích cảm xúc huấn luyện trên đánh giá sản phẩm phải chạy được trên đánh giá phim. Các phương pháp của nó (importance weighting, căn chỉnh phân phối đặc trưng, test-time adaptation) được trình bày trong bài [[Distribution Shift]]. Trong thực tế, hai hướng này kết hợp với nhau: pretrain rộng, fine-tune trên miền nguồn có nhãn, rồi thích nghi sang miền đích bằng dữ liệu không nhãn của nó, thường dùng [[Semi-Supervised Learning]].
 
 Các mô hình pretrain rất lớn, thường gọi là **foundation model** (mô hình nền tảng), đẩy chuyển giao đến giới hạn. [[CLIP]] phân loại được vào những lớp mới mà không cần huấn luyện gì trên bài toán đích (zero-shot), bằng cách biến tên lớp thành trọng số của bộ phân loại; thêm một linear probe hoặc fine-tune lên trên thường cải thiện thêm. [[Language Models]] được điều chỉnh bằng prompt ([[In-Context Learning and Prompting]]), fine-tune tiết kiệm tham số, hoặc fine-tune toàn bộ, theo thứ tự chi phí tăng dần và mức độ thay đổi hành vi tăng dần. Nấc thang vẫn giống như ở Hình 2: bắt đầu với lựa chọn rẻ nhất có khả năng hiệu quả (zero-shot, rồi linear probe), và chỉ đi xuống nấc tiếp theo khi accuracy trên tập validation cho thấy cần thiết.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với layer-wise learning-rate decay $$\gamma = 0.7$$ và learning rate $$\eta$$ ở block trên cùng, các block nằm dưới block trên cùng một, hai và bốn bậc nhận learning rate bao nhiêu?</summary>
+
+Block $$l$$ nhận $$\eta\,\gamma^{L-l}$$, nên block dưới một bậc nhận $$0.7\,\eta$$, dưới hai bậc nhận $$0.7^2 \eta = 0.49\,\eta$$, và dưới bốn bậc nhận $$0.7^4 \eta \approx 0.24\,\eta$$. Các lớp đầu, mang tính tổng quát, thay đổi ít; các lớp cuối, chuyên biệt, thay đổi nhiều hơn (xem [Learning rate](#learning-rates-small-for-the-backbone-smaller-for-early-layers)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao fine-tune toàn bộ từ một head khởi tạo ngẫu nhiên có thể kém bền vững trước distribution shift hơn linear probe, và LP-FT thay đổi điều gì?</summary>
+
+Head ngẫu nhiên làm phần dư lúc đầu rất lớn, nên backbone thay đổi nhiều, nhưng chỉ theo những hướng nằm trong không gian sinh (span) của các đầu vào huấn luyện. Đặc trưng ngoài không gian đó giữ nguyên giá trị đã pretrain trong khi head được khớp với các đặc trưng đã bị đổi, nên đầu vào bị dịch chuyển gặp phải những đặc trưng không nhất quán. LP-FT huấn luyện head trước trên đặc trưng đóng băng, nên fine-tune bắt đầu với phần dư nhỏ và ít làm méo đặc trưng hơn (xem [LP-FT](#lp-ft-why-a-random-head-distorts-the-features)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn fine-tune một ResNet có BatchNorm với batch size 8, và cộng dồn gradient qua 8 bước để có batch hiệu dụng 64. Làm vậy có giải quyết được vấn đề của BatchNorm không?</summary>
+
+Không. Cộng dồn gradient làm batch lớn hơn với gradient, nhưng mỗi lớp BatchNorm vẫn tính thống kê trên từng micro-batch 8 ví dụ. Cách thường dùng là để BatchNorm ở chế độ eval và dùng thống kê đã lưu từ lúc pretrain (xem [BatchNorm với batch nhỏ](#batchnorm-with-small-batches)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ViT-B/16 pretrain ở 224 x 224 được fine-tune ở 448 x 448. Lúc này nó xử lý bao nhiêu token, và cần làm gì với position embedding?</summary>
+
+Lưới có $$448/16 = 28$$ patch mỗi cạnh, tức $$28^2 = 784$$ patch cộng [CLS], là 785 token thay vì 197: khoảng gấp 4 lần số token và gấp 16 lần chi phí attention. Lưới $$14 \times 14$$ position embedding đã học được sắp lại thành một ảnh rồi nội suy lên $$28 \times 28$$, embedding của [CLS] giữ nguyên, và mô hình được fine-tune ở độ phân giải mới (xem [Đầu vào phải giống đầu vào lúc pretrain](#inputs-must-look-like-pretraining-inputs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có khoảng 30 ảnh có nhãn cho mỗi lớp và một backbone pretrain mạnh. Nên thử cách nào trước, và vì sao?</summary>
+
+Linear probe trên đặc trưng đóng băng. Với vài chục ví dụ mỗi lớp, fine-tune hàng triệu tham số sẽ overfit chút tín hiệu ít ỏi đó, còn probe chỉ khớp vài nghìn trọng số nên hiếm khi overfit. Chỉ chuyển sang fine-tune một phần hoặc toàn bộ khi accuracy trên tập validation cho thấy đặc trưng cần được điều chỉnh (xem [Đường cong học](#learning-curves)).
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n, Transfer Learning](https://cs231n.github.io/transfer-learning/): bài giảng ngắn về trích xuất đặc trưng so với fine-tune, và nên dùng cách nào tùy theo kích thước tập dữ liệu và mức độ giống nhau.

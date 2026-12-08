@@ -192,6 +192,43 @@ Figure 3 runs all of this on real data: the probabilities the model outputs, whe
 - [[Language Models]] and [[Attention]] rely on the same "score, then normalize to probabilities" pattern.
 - Binary classifiers everywhere (click prediction, medical risk scores) are still often logistic regression, because the weights are easy to interpret as log-odds.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A one-feature model has $$\theta = (\theta_0, \theta_1) = (-1, 2)$$. For the example $$x = 1$$ with label $$y = 0$$, compute $$p$$, the loss and the gradient.</summary>
+
+$$z = -1 + 2 = 1$$, so $$p = \sigma(1) = 0.731$$. The loss is $$-\log(1 - 0.731) = -\log 0.269 = 1.31$$. With $$x_0 = 1$$ the gradient is $$(p - y)\,x = 0.731 \times (1, 1) = (0.731, 0.731)$$, so a gradient step lowers both weights.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In a fitted model the weight of one feature is $$0.7$$. What happens to the predicted odds $$p/(1 - p)$$ when that feature increases by 1 and the others stay fixed?</summary>
+
+The log-odds $$z = \theta^\top x$$ rise by 0.7, so the odds are multiplied by $$e^{0.7} \approx 2.0$$. The probability itself changes by an amount that depends on where you start, because the sigmoid is flat at both ends.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On a training set where the two classes are perfectly separable, plain gradient descent on the log-loss never seems to converge. Why?</summary>
+
+There is no finite minimum. Scaling $$\theta$$ up keeps the boundary where it is but makes every prediction more confident, so the loss keeps falling toward 0 as $$\lVert \theta \rVert \to \infty$$. An L2 penalty restores a finite optimum (Figure 3c).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Can gradient descent on the logistic loss get stuck in a bad local minimum?</summary>
+
+No. The Hessian is $$\frac1n X^\top S X$$ with non-negative weights $$p_i(1 - p_i)$$, so $$v^\top H v \ge 0$$ in every direction and the loss is convex: every minimum is global (see [Convex, so gradient descent finds the optimum](#convex-so-gradient-descent-finds-the-optimum)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A logistic model flags fraudulent transactions; missing a fraud costs far more than checking an honest one. Should it flag when $$p \ge 0.5$$?</summary>
+
+Not necessarily. The 0.5 threshold only minimizes the error count when both mistakes cost the same. Here a lower threshold catches more fraud at the price of more checks; choose it on validation data according to the costs.
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): "Classification and logistic regression" (sigmoid, likelihood, gradient ascent, Newton's method).

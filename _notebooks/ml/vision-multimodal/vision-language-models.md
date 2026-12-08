@@ -121,6 +121,43 @@ Resolution is the other side of the trade-off. At 336 pixels, small text and fin
 - [[LLM Agents and Tool Use]]: agents that read screenshots, charts and documents are VLMs; the visual tokens are part of their working context.
 - [[Multiple Instance Learning]]: assistants for gigapixel images (satellite scenes, microscopy scans) encode tiles, aggregate them into one image representation, and only then hand a few tokens to the LLM.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A LLaVA-style model uses a ViT with 14-pixel patches on 448×448 images and feeds every patch to a 7B LLM with a 4,096-token context. How many visual tokens is that, and how many after merging each 2×2 group of patches?</summary>
+
+$$(448/14)^2 = 32^2 = 1024$$ visual tokens, a quarter of the context, and at 0.5 MiB per token they take 512 MiB of [[KV Cache]] per sequence. Merging 2×2 groups gives $$1024/4 = 256$$ tokens, at the cost of fine detail.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the first training stage only the projector is trained. Why keep the LLM frozen then?</summary>
+
+The projector starts random, so the visual tokens are meaningless and the loss is large. If the LLM were trainable, those large gradients would also change its weights and damage its language skills while it chases noise. With the LLM frozen, the only way to lower the loss is to make $$W$$ produce vectors the LLM already reads correctly; once they carry meaning, stage 2 can unfreeze the LLM safely (see [Two training stages](#two-training-stages)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Is the VLM also trained to predict the visual tokens, as it predicts the next word?</summary>
+
+No. The loss is computed only on the answer tokens. Visual tokens are not in the vocabulary, so there is no "next visual token" to predict; they only serve as context that the text tokens attend to.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your VLM scores 70% on a visual question-answering benchmark. How do you check that it actually looks at the images?</summary>
+
+Run the same questions with a blank image, or with the images shuffled between questions. If the score stays near 70%, many questions can be answered from the text and the language prior alone, and the benchmark says little about vision (see [Hallucination and answering without looking](#hallucination-and-answering-without-looking)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Asked to describe a kitchen photo, a VLM mentions a toaster that is not in the picture. What causes this, and how would you test for it?</summary>
+
+The language prior: toasters often appear in kitchen scenes, and the LLM fills in what is usual rather than what is visible. This is hallucination; probe it by asking directly about objects you know are absent and counting how often the model says yes.
+
+</details>
+
 ## Learn more
 - [Liu et al., Visual Instruction Tuning (LLaVA)](https://arxiv.org/abs/2304.08485): the architecture figure, the two-stage training procedure, and how the instruction data was generated with a text-only model.
 - [Radford et al., CLIP](https://arxiv.org/abs/2103.00020): where the image encoder comes from and why its features already align with language.

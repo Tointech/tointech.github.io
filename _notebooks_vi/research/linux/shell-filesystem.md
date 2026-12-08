@@ -388,6 +388,43 @@ Các lệnh trong bài mà bạn sẽ dùng hằng ngày.
 | Tab, Tab Tab | hoàn thành, liệt kê các khả năng |
 | `echo *.log` | xem trước một glob khai triển thành gì |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lệnh nào, chỉ trong một dòng, liệt kê các file `.ckpt` trong `~/runs` lớn hơn 1 GiB và được sửa lần cuối cách đây hơn 30 ngày?</summary>
+
+`find ~/runs -name '*.ckpt' -size +1G -mtime +30`. Các điều kiện được ghép với nhau theo kiểu "và", còn dấu nháy ngăn shell khai triển `*.ckpt` trước khi `find` nhìn thấy nó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với `f="my run.log"`, lệnh `rm $f` sẽ cố xóa những gì, và sửa thế nào?</summary>
+
+Hai file, `my` và `run.log`: sau khi khai triển `$f`, bash tách kết quả thành các từ tại dấu cách. Hãy viết `rm "$f"`, và đặt dấu nháy kép quanh mọi biến (xem [Dấu nháy](#quoting-and-why-spaces-in-names-hurt)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`pip install` báo thành công, nhưng sau đó `python -c 'import foo'` lại lỗi "No module named foo". Bạn kiểm tra gì đầu tiên?</summary>
+
+Xem `pip` và `python` có cùng một chỗ không: `which python` và `which pip` (hoặc `type -a python`). Thường thì chúng trỏ tới hai môi trường khác nhau, vì với mỗi lệnh, một thư mục `bin` khác nhau đứng trước trên `PATH` (xem [PATH](#path-how-the-shell-finds-a-program)). `python -m pip install foo` cài đúng cho `python` mà bạn đang chạy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn tạo `~/.bash_profile` để đặt một biến, và từ đó các alias trong `~/.bashrc` biến mất mỗi lần bạn đăng nhập qua SSH. Vì sao?</summary>
+
+Login shell đọc `~/.bash_profile` nếu file này tồn tại, và khi đó không đọc `~/.profile` nữa, mà trên Ubuntu chính `~/.profile` là file nạp `~/.bashrc`. Hãy thêm `[ -f ~/.bashrc ] && . ~/.bashrc` vào `~/.bash_profile`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao `cd` được xây sẵn trong shell chứ không phải một chương trình như `ls`, và vì sao phải `source ~/.bashrc` thay vì chạy `bash ~/.bashrc`?</summary>
+
+Cả hai đều do cùng một quy tắc: tiến trình con nhận một bản sao thư mục làm việc và các biến của tiến trình cha, và không thể thay đổi những thứ đó của cha. Một chương trình `cd` riêng chỉ đổi được thư mục của chính nó rồi thoát; chạy `bash ~/.bashrc` thì mọi thiết lập nằm trong một shell con thoát ngay sau đó, còn `source` chạy file ngay bên trong shell hiện tại.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): các bài giảng "Course overview + the shell" và "Shell Tools and Scripting", ngắn gọn, thực tế, có bài tập.

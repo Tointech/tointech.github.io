@@ -120,6 +120,43 @@ A neural layer with 3 inputs and 2 outputs has a weight matrix $$W \in \mathbb{R
 - [[Eigenvalues and Eigenvectors]] and [[Singular Value Decomposition|SVD]] reveal the directions a matrix stretches most — the basis of [[PCA]].
 - [[How a GPU Works]]: GPUs and their tensor cores are designed to do huge matrix multiplications fast.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Compute $$A\mathbf{x}$$ for $$A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ and $$\mathbf{x} = (1, -1)$$, once with the row view and once with the column view.</summary>
+
+Rows: $$(1 \cdot 1 + 2 \cdot (-1),\ 3 \cdot 1 + 4 \cdot (-1)) = (-1, -1)$$. Columns: $$1 \cdot (1, 3) - 1 \cdot (2, 4) = (-1, -1)$$. The two views always agree; the column view shows $$A\mathbf{x}$$ as a combination of where the basis vectors went.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Write the matrix that sends $$\mathbf{e}_1$$ to $$(0, 2)$$ and $$\mathbf{e}_2$$ to $$(1, 0)$$. What does its determinant say about the map?</summary>
+
+The images are the columns: $$M = \begin{bmatrix} 0 & 1 \\ 2 & 0 \end{bmatrix}$$. $$\det M = 0 \cdot 0 - 1 \cdot 2 = -2$$: the map doubles areas and flips orientation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want to rotate points with $$R$$ first and then stretch them with $$S$$. Which single matrix does that, $$SR$$ or $$RS$$?</summary>
+
+$$SR$$, because $$(SR)\mathbf{x} = S(R\mathbf{x})$$: the matrix next to the vector acts first. $$RS$$ would stretch first and then rotate, which is a different map in general (see [Order matters, and the transpose reverses it](#order-matters-and-the-transpose-reverses-it)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does $$A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ have no inverse? Find two different inputs that it sends to the same output.</summary>
+
+$$\det A = 4 - 4 = 0$$: the second column is twice the first, so the whole plane is squashed onto the line through $$(1, 2)$$. For example $$A(2, -1) = (0, 0) = A(0, 0)$$. Once two inputs share an output, no matrix can tell which one to return.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A batch $$X$$ of 32 embeddings of size 768 (stored as rows) goes through a linear layer with $$W \in \mathbb{R}^{256 \times 768}$$. Which product gives the outputs, what shape is the result, and about how many FLOPs does it take?</summary>
+
+$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, one output row per example. It costs $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOPs. Writing `X @ W` would fail on the shapes, and `X * W` would be an element-wise product.
+
+</details>
+
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 3 "Linear transformations and matrices", chapter 4 "Matrix multiplication as composition", chapter 6 "The determinant".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2, sections 2.2 (matrices) and 2.7 (linear mappings).

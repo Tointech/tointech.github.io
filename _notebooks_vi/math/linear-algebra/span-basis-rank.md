@@ -192,6 +192,43 @@ Các ma trận trọng số lớn có hạng đầy đủ theo nghĩa chính xá
 - **Embedding.** Ma trận đồng xuất hiện từ–ngữ cảnh xấp xỉ có hạng thấp; phân tích nhân tử nó cho ra các [[Embeddings|word vector]] dày đặc, con đường kinh điển để có word embedding.
 - **Nút thắt cổ chai (bottleneck).** Nếu tuyến tính, bất kỳ lớp nào nén $$d$$ chiều xuống $$r < d$$ rồi đưa trở lại (như trong một attention head với $$d_k < d$$ hay một [[Autoencoders and VAEs|autoencoder]]) đều tính một hàm có hạng tối đa $$r$$: thông tin buộc phải đi qua $$r$$ con số.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tìm hạng của $$A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 0 \\ 3 & 6 & 1 \end{bmatrix}$$ và một vector khác 0 trong không gian null của nó.</summary>
+
+Hàng 3 bằng hàng 1 cộng hàng 2, còn hàng 1 và hàng 2 không tỉ lệ với nhau, nên hạng bằng 2. Theo định lý hạng–số chiều null, không gian null có số chiều $$3 - 2 = 1$$. Cột 2 gấp đôi cột 1, nên $$A(2, -1, 0) = \mathbf{0}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Viết $$\mathbf{x} = (4, 5)$$ theo cơ sở $$\mathbf{b}_1 = (1, 2)$$, $$\mathbf{b}_2 = (1, -1)$$.</summary>
+
+Giải $$c_1 + c_2 = 4$$ và $$2c_1 - c_2 = 5$$: cộng hai phương trình được $$3c_1 = 9$$, nên $$c_1 = 3$$ và $$c_2 = 1$$. Kiểm tra: $$3(1, 2) + 1(1, -1) = (4, 5)$$. Điểm vẫn là điểm đó; chỉ cách mô tả nó thay đổi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">$$(1, 2, 3)$$, $$(4, 5, 6)$$ và $$(7, 8, 9)$$ có tạo thành một cơ sở của $$\mathbb{R}^3$$ không?</summary>
+
+Không. $$(7, 8, 9) = 2\,(4, 5, 6) - (1, 2, 3)$$, nên ba vector này phụ thuộc tuyến tính và chỉ sinh ra một mặt phẳng. Ba vector trong $$\mathbb{R}^3$$ chỉ là cơ sở khi chúng độc lập, và "trông chúng khác nhau" không phải là chứng minh.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình hồi quy có cột hệ số chặn (intercept) cùng các cột one-hot cho cả ba loại của một đặc trưng. Vì sao trọng số của nó không duy nhất, và cách sửa đơn giản nhất là gì?</summary>
+
+Ba cột one-hot luôn cộng lại bằng cột intercept, nên ma trận dữ liệu có một hướng trong không gian null và $$X^\top X$$ suy biến. Cộng hướng đó vào trọng số không làm thay đổi dự đoán nào. Hãy bỏ một cột one-hot, hoặc dùng ridge regression hay giả nghịch đảo (xem [Đặc trưng cộng tuyến trong hồi quy tuyến tính](#collinear-features-in-linear-regression)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">LoRA với hạng $$r = 16$$ được áp dụng cho một ma trận trọng số $$1024 \times 1024$$. Có bao nhiêu số được huấn luyện, và bản cập nhật có hạng lớn nhất là bao nhiêu?</summary>
+
+$$B$$ cỡ $$1024 \times 16$$ và $$A$$ cỡ $$16 \times 1024$$: $$2 \cdot 1024 \cdot 16 = 32{,}768$$ số, so với $$1024^2 = 1{,}048{,}576$$ của cả ma trận (khoảng 3%). Vì $$\operatorname{rank}(BA) \le 16$$, bản cập nhật chỉ thay đổi lớp theo tối đa 16 hướng độc lập.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 2 "Linear combinations, span, and basis vectors" và chương 7 "Inverse matrices, column space and null space".

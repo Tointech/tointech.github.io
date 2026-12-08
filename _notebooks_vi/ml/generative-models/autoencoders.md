@@ -204,6 +204,43 @@ Ngày nay, công dụng quan trọng nhất của VAE là làm **bộ nén** cho
 
 Phép suy ra ELBO ở trên cũng là điểm khởi đầu của các mô hình diffusion, vốn có thể hiểu như một VAE với nhiều tầng biến ẩn và một encoder cố định, không được học.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Encoder của một VAE cho ra $$\mu = (2, 0)$$ và $$\log \sigma^2 = (0, -2)$$ với một ảnh. Số hạng KL so với $$\mathcal{N}(0, I)$$ bằng bao nhiêu?</summary>
+
+Dùng $$\tfrac12 (\mu^2 + \sigma^2 - 1 - \log \sigma^2)$$ cho từng chiều. Chiều thứ nhất: $$\tfrac12 (4 + 1 - 1 - 0) = 2$$. Chiều thứ hai: $$\sigma^2 = e^{-2} \approx 0.135$$, nên $$\tfrac12 (0 + 0.135 - 1 + 2) \approx 0.568$$. Tổng cộng khoảng 2.57 nat.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao không thể sinh ảnh mới bằng cách giải mã các mã ngẫu nhiên từ một autoencoder thường?</summary>
+
+Hàm loss của nó không nói gì về việc mã nên nằm ở đâu, nên mã của dữ liệu huấn luyện tạo thành các cụm méo mó, có khe hở và những vùng trống, và không có phân phối nào đã biết để lấy mẫu. Một mã ngẫu nhiên thường rơi vào chỗ decoder chưa từng được huấn luyện và giải mã ra một vệt mờ. Số hạng KL của VAE kéo các mã về phía $$\mathcal{N}(0, I)$$ để mẫu lấy từ prior giải mã ra thứ trông hợp lý (xem [Vì sao autoencoder không sinh được dữ liệu](#why-an-autoencoder-cannot-generate)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao VAE tính $$z = \mu + \sigma \odot \epsilon$$ với $$\epsilon \sim \mathcal{N}(0, I)$$ thay vì lấy mẫu $$z$$ trực tiếp từ $$\mathcal{N}(\mu, \sigma^2)$$?</summary>
+
+Bước lấy mẫu không có đạo hàm theo tham số của encoder. Đưa phần ngẫu nhiên ra thành một đầu vào riêng $$\epsilon$$ làm $$z$$ trở thành một hàm tất định, khả vi theo $$\mu$$ và $$\sigma$$, với $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$, nên backpropagation đi tới được encoder.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi huấn luyện một VAE với decoder tự hồi quy rất mạnh, bạn thấy số hạng KL tụt xuống gần 0 ở mọi chiều ẩn. Đó có phải dấu hiệu tốt không?</summary>
+
+Không. Điều đó nghĩa là $$q_\phi(z \mid x) \approx p(z)$$ với mọi đầu vào, nên mã không mang thông tin gì về $$x$$ và decoder tự mô hình hóa dữ liệu một mình: đó là posterior collapse. Làm yếu decoder hoặc tăng dần trọng số KL từ 0 lên là những cách chữa thường dùng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn huấn luyện một autoencoder có encoder và decoder tuyến tính, mã 10 chiều và sai số bình phương trên dữ liệu đã trừ trung bình. Nó học được gì?</summary>
+
+Phép tái tạo tuyến tính hạng 10 tốt nhất, tức phép chiếu lên 10 hướng chính đầu tiên: nó tái tạo tốt đúng bằng PCA với 10 thành phần, và decoder của nó sinh ra cùng không gian con đó, dù các cột của nó không nhất thiết là chính các hướng chính (xem [Autoencoder tuyến tính chính là PCA](#a-linear-autoencoder-is-pca)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): phần ghi chú về variational autoencoder và ELBO.
 - [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): đi gọn gàng một lượt từ autoencoder đến VAE và các biến thể của nó.

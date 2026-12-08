@@ -245,6 +245,43 @@ Hard constraints are rarer in deep learning than in classical ML, but the ideas 
 - **KL constraints.** Trust-region methods in [[Policy Gradients]] and the KL penalty of [[RLHF and DPO|RLHF]] keep a new policy close to an old one; the penalty coefficient plays the role of a multiplier, and some methods adapt it like a dual variable.
 - **Projections.** Simple constraints (a probability simplex, a norm ball) are often handled by taking a gradient step and projecting back onto the feasible set, which is what the KKT conditions of "nearest feasible point" compute.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Use a Lagrange multiplier to minimize $$x^2 + y^2$$ subject to $$x + 2y = 5$$.</summary>
+
+With $$\mathcal{L} = x^2 + y^2 + \lambda(x + 2y - 5)$$: $$2x + \lambda = 0$$ and $$2y + 2\lambda = 0$$, so $$x = -\lambda/2$$ and $$y = -\lambda$$. The constraint gives $$-5\lambda/2 = 5$$, so $$\lambda = -2$$, the point is $$(1, 2)$$ and the minimum is 5. Check: $$\nabla f = (2, 4)$$ is a multiple of $$\nabla g = (1, 2)$$, as tangency requires.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why must $$\nabla f$$ be a multiple of $$\nabla g$$ at a constrained optimum?</summary>
+
+$$\nabla g$$ is perpendicular to the constraint surface. If $$\nabla f$$ had a component along the surface, you could move a little in that direction (or the opposite one), stay feasible and improve $$f$$. So at the optimum $$\nabla f$$ has no tangent part, which means it is parallel to $$\nabla g$$ (see [At the optimum the gradients line up](#at-the-optimum-the-gradients-line-up)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You solve the Lagrange equations and find a stationary point. Can you conclude that it is the minimum?</summary>
+
+Not by itself. The conditions are necessary, not sufficient: maxima, minima and saddle points on the constraint all satisfy them. In the PCA problem, for example, both eigenvectors are stationary but one is the maximum and the other the minimum. Compare the candidates, or use [[Convexity]]: for a convex problem the KKT conditions are also sufficient.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the fence problem the multiplier is $$\lambda = 5$$. Without solving again, about how much area do you gain if $$x + y$$ may be 10.2 instead of 10?</summary>
+
+The multiplier is the price of the constraint, $$df^\ast/dc = 5$$, so the gain is about $$5 \times 0.2 = 1$$ m². The exact value is $$5.1^2 - 25 = 1.01$$ m².
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After training a hard-margin SVM, you delete a training point whose multiplier is $$\alpha_i = 0$$ and train again. What changes?</summary>
+
+Nothing. By complementary slackness, $$\alpha_i = 0$$ means the point is not a support vector, and $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ does not use it. Only points on the margin, with $$\alpha_i > 0$$, hold the solution in place.
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.2 on constrained optimization and Lagrange multipliers.

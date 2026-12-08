@@ -73,6 +73,11 @@ Khi có nhiều GPU, còn hai đường kết nối nữa đáng quan tâm. Các
 
 **Sao không làm toàn bộ bằng SRAM?** SRAM lưu một bit bằng sáu transistor và nằm ngay cạnh mạch logic, nên rất nhanh nhưng tốn nhiều diện tích chip cho mỗi byte. DRAM lưu một bit dưới dạng điện tích trong một tụ điện, nên mật độ lưu trữ cao nhưng truy cập chậm, và nằm ngoài chip. Diện tích chip có hạn, nên các tầng nhanh chỉ tính bằng megabyte, còn các tầng lớn tính bằng gigabyte. Mỗi tầng là một sự thỏa hiệp giữa dung lượng và tốc độ, và đó là lý do có nhiều tầng đến vậy.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="data-movement" data-config='{"bytes":14000000000,"latency":true}'></div>
+<figcaption>Thử xem: thời gian chuyển cùng một lượng byte ở mỗi tầng, tính bằng độ trễ cố định cộng số byte chia cho băng thông, trên trục thời gian log (A100 80GB, số liệu gần đúng; độ trễ là các số tròn giả định). 14 GB trọng số bf16 của một mô hình 7B mất 7 ms khi đọc từ HBM và khoảng 0.44 s khi chép từ bộ nhớ host qua PCIe. Chọn tile 32 KB thì ở mọi tầng độ trễ lại chiếm phần lớn; bỏ chọn độ trễ để chỉ xem phần băng thông. Băng thông thanh ghi chỉ tính toán hạng của các đơn vị FP32 nên là cận dưới, và thanh mờ đánh dấu lượng dữ liệu lớn hơn sức chứa của tầng đó.</figcaption>
+</figure>
+
 ## Băng thông và độ trễ là hai giới hạn khác nhau {#bandwidth-and-latency-are-different-limits}
 Có hai con số mô tả một bộ nhớ, và chúng gây chậm theo hai kiểu khác nhau.
 
@@ -161,6 +166,43 @@ Mọi cách tăng tốc đều hoặc giảm mẫu số, hoặc tăng mức dùn
 - **Nhiều token hơn cho mỗi bước**: [[Inference Serving|Speculative Decoding]] kiểm tra nhiều token nháp chỉ trong một lượt đi qua trọng số.
 
 Cũng lối suy nghĩ đó, "đếm số byte phải đi qua đường truyền chậm nhất", sẽ trả lời được gần như mọi câu hỏi về hệ thống trong phần còn lại của cuốn sách này.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 7B ở bf16 không vừa bộ nhớ cùng với KV cache của nó, nên có người để trọng số trong bộ nhớ host và truyền chúng qua PCIe 4.0 x16 (32 GB/s) cho mỗi token. Tốc độ sinh token đạt được bao nhiêu?</summary>
+
+Mỗi token cần toàn bộ 14 GB trọng số, và $$14 / 32 \approx 0.44$$ s cho một token, tức khoảng 2 token mỗi giây, so với 140 khi đọc từ HBM. Vì vậy mô hình không vừa thì được chia ra nhiều GPU chứ không truyền từ bộ nhớ host, và việc chuyển dữ liệu sang host (offload) chỉ được dùng khi phần truyền có thể chạy chồng với việc khác.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Kernel A, khởi chạy với ít thread, chỉ đạt 20% băng thông HBM. Kernel B đạt 95% nhưng vẫn chạy quá lâu. Kernel nào nhanh lên khi có thêm thread hoặc thêm các lệnh đọc độc lập?</summary>
+
+Chỉ A. Nó có quá ít byte "đang trên đường" để che độ trễ, nên theo định luật Little, thêm lệnh đọc đang chờ sẽ lấp đầy đường ống. B đã bị giới hạn bởi băng thông; thêm việc song song không giúp gì, cách duy nhất là di chuyển ít byte hơn: gộp kernel, dùng lại dữ liệu bằng tiling, hoặc kiểu dữ liệu nhỏ hơn ([Băng thông và độ trễ là hai giới hạn khác nhau](#bandwidth-and-latency-are-different-limits)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Thread $$i$$ của một warp đọc phần tử fp32 thứ $$32i$$ thay vì phần tử thứ $$i$$. Warp vẫn chỉ dùng 128 byte, vậy tốc độ có như cũ không?</summary>
+
+Không. Bộ nhớ trả dữ liệu theo từng sector 32 byte, và 4 byte của mỗi thread giờ rơi vào một sector khác nhau, nên warp phải lấy $$32 \times 32 = 1024$$ byte để dùng 128: băng thông hiệu dụng giảm 8 lần. Đọc liền nhau, hoặc gọi `.contiguous()` để sao chép lại sau một phép chuyển vị, sẽ khôi phục truy cập coalesced ([Kiểu truy cập](#access-patterns-coalescing)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Decode batch size 1 mô hình 7B trên A100 cho khoảng 140 token/s. Phục vụ cùng lúc 8 người dùng thì tổng tốc độ cỡ bao nhiêu, và cuối cùng cái gì giới hạn nó?</summary>
+
+Mỗi trọng số đọc từ HBM giờ được dùng cho 8 token, còn mỗi bước vẫn mất khoảng 7 ms, nên tổng tốc độ vào khoảng $$8 \times 140 \approx 1100$$ token/s, trong khi mỗi người dùng vẫn thấy khoảng 140. KV cache, thứ mà mỗi chuỗi phải đọc ở mọi bước, tăng theo batch và dần chiếm phần lớn số byte của mỗi bước.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Giả sử một lần đọc HBM trên H100 cũng mất khoảng 425 ns. Cần bao nhiêu byte "đang trên đường" để giữ cho 3.35 TB/s luôn bận, và tính ra mỗi SM bao nhiêu (132 SM)?</summary>
+
+Theo định luật Little, $$3.35 \times 10^{12} \times 425 \times 10^{-9} \approx 1.4$$ MB, khoảng 10.8 KB mỗi SM, so với 7.9 KB trên A100. Bộ nhớ càng nhanh thì càng cần nhiều việc song song mới đạt được băng thông của nó, nên các kernel nhỏ trên GPU mới còn tụt xa trần hơn nữa.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): mục "memory bandwidth" và lý do việc gộp toán tử (operator fusion) có ích.

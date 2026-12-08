@@ -232,6 +232,43 @@ This "duality" has two uses. Conceptually, it shows SSMs and attention as two wa
 ## Hybrids
 Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with [[Mixture of Experts|MoE]] MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer's. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. The right ratio and placement are still being explored; the consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A scalar SSM has $$\bar a = 0.5$$, $$\bar b = 1$$, $$c = 1$$ and $$h_0 = 0$$. For inputs $$x = (2, 0, 1)$$, compute $$y_3$$ once with the recurrence and once with the convolution kernel.</summary>
+
+Recurrence: $$h_1 = 2$$, $$h_2 = 1$$, $$h_3 = 0.5 + 1 = 1.5$$. Kernel: $$K = (1, 0.5, 0.25)$$, so $$y_3 = 1 \cdot 1 + 0.5 \cdot 0 + 0.25 \cdot 2 = 1.5$$. Same number either way.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Discretize $$h' = -2h + x$$ with step $$\Delta = 1.5$$. What $$\bar a$$ does forward Euler give, and what does the zero-order hold give?</summary>
+
+Euler: $$\bar a = 1 + \Delta a = 1 - 3 = -2$$, so the recurrence explodes although the ODE is stable. Zero-order hold: $$\bar a = e^{\Delta a} = e^{-3} \approx 0.05$$, which has modulus below 1 for every $$\Delta > 0$$ (see [Discretization](#discretization)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">S4 trains with one long FFT convolution. Why can Mamba not do the same?</summary>
+
+The convolution needs one fixed kernel, which exists only when $$\bar A$$, $$\bar B$$ and $$C$$ are the same at every step. Mamba makes $$\Delta_t$$, $$B_t$$ and $$C_t$$ depend on the token, so the kernel changes at every step. It evaluates the recurrence in parallel with an associative scan instead.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In the scalar selective case, $$h_t = (1 - z_t)\, h_{t-1} + z_t \, x_t$$ with $$z_t = 1 - e^{-\Delta_t}$$. What does the layer do with a token for which $$\Delta_t = 0.01$$, and with one for which $$\Delta_t = 5$$?</summary>
+
+$$\Delta_t = 0.01$$ gives $$z_t \approx 0.01$$: the token is nearly ignored and the memory is kept. $$\Delta_t = 5$$ gives $$z_t = 1 - e^{-5} \approx 0.993$$: the state is reset and holds almost only the current token. Selection is gating, as in a GRU.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A pure SSM language model matches a Transformer of the same size on perplexity. Should it then be equally good at looking up one phone number in a long list given in its context?</summary>
+
+Not necessarily, and in practice it is usually worse. Everything it knows about the past must fit in a fixed state, so it must decide as each number goes by what to keep, while attention can retrieve any earlier token exactly from its cache. This is why hybrids add a few attention layers (see [What a fixed state cannot do](#what-a-fixed-state-cannot-do)).
+
+</details>
+
 ## Learn more
 - Gu, Goel and Ré, [Efficiently Modeling Long Sequences with Structured State Spaces](https://arxiv.org/abs/2111.00396) (S4): HiPPO initialization, the convolutional view and the structured kernel computation.
 - Gu and Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752): selectivity, the hardware-aware scan and the Mamba block.

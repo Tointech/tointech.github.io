@@ -1,0 +1,32 @@
+name: Notebook Vietnamese edition
+
+# Fails when an English notebook note changed and its Vietnamese twin was not updated to match
+# (see docs/notebook-vietnamese.md and bin/check_vi_all.py).
+on:
+  push:
+    paths:
+      - "_notebooks/**"
+      - "_notebooks_vi/**"
+      - "bin/check_vi_*.py"
+      - ".github/workflows/notebook-vi.yml"
+  pull_request:
+    paths:
+      - "_notebooks/**"
+      - "_notebooks_vi/**"
+      - "bin/check_vi_*.py"
+      - ".github/workflows/notebook-vi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python3 bin/check_vi_all.py

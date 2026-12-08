@@ -180,6 +180,43 @@ Ta có thể đo những đại lượng này trên một mô hình thật. Hìn
 
 Huấn luyện chạy song song trên mọi vị trí; còn sinh văn bản thì về bản chất là tuần tự, mỗi token mới cần một forward pass. Lưu lại key và value của tiền tố ([[KV Cache]]) giúp mỗi bước trở nên rẻ.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình gán cho hai token đúng của một đoạn văn ngắn các xác suất 0.5 và 0.125. Loss trên mỗi token và perplexity là bao nhiêu?</summary>
+
+Loss của từng token là $$-\ln 0.5 = 0.693$$ và $$-\ln 0.125 = 2.079$$, nên loss bằng $$(0.693 + 2.079)/2 = 1.386$$ nat và perplexity bằng $$e^{1.386} = 4$$. Kiểm tra lại: trung bình nhân của hai xác suất là $$\sqrt{0.5 \times 0.125} = 0.25 = 1/4$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao ngay cả một mô hình ngôn ngữ hoàn hảo cũng không thể đưa loss trên văn bản thông thường về 0?</summary>
+
+Loss kỳ vọng tách thành $$H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta)$$. Mô hình hoàn hảo xóa được số hạng KL, nhưng entropy của văn bản thì vẫn còn: nhiều ngữ cảnh thực sự có vài cách viết tiếp đều hợp lý, và không mô hình nào biết trước người viết đã chọn cách nào (xem [Hàm mất mát: cross-entropy trên token kế tiếp](#the-loss-next-token-cross-entropy)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Script huấn luyện mới của bạn kéo loss trên văn bản web thông thường xuống gần 0 chỉ sau vài trăm bước. Bạn nên nghi ngờ bug nào trước tiên?</summary>
+
+Quên dịch đầu vào so với đích. Nếu logit ở vị trí $$t$$ được so với token $$t$$ thay vì token $$t+1$$, mô hình chỉ cần chép lại đầu vào, việc mà attention làm gần như hoàn hảo. Loss thấp hơn hẳn entropy của văn bản là dấu hiệu của bug, không phải của một mô hình xuất sắc.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mô hình A đạt perplexity 10 trên mỗi token, mỗi token khoảng 4 byte; mô hình B đạt 20 trên mỗi token, mỗi token khoảng 8 byte. Mô hình nào mô tả văn bản tốt hơn?</summary>
+
+Hãy so bit trên mỗi byte, tức $$\log_2 \mathrm{PPL}$$ chia cho số byte mỗi token. A: $$3.32 / 4 = 0.83$$; B: $$4.32 / 8 = 0.54$$. Mô hình B tốt hơn dù perplexity trên mỗi token cao hơn, vì mỗi token của nó phủ một đoạn văn bản dài gấp đôi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi huấn luyện, dự đoán cho cả $$T$$ vị trí được tính trong một forward pass, nhưng sinh $$T$$ token lại cần $$T$$ lượt. Vì sao có sự khác biệt này?</summary>
+
+Khi huấn luyện, toàn bộ chuỗi đúng đã có sẵn, và causal mask ngăn mỗi vị trí nhìn thấy tương lai của nó, nên mọi dự đoán chạy song song được (teacher forcing). Khi sinh, token $$t+1$$ phụ thuộc vào token mà mô hình vừa chọn ở bước $$t$$, và token đó chưa tồn tại cho đến khi bước ấy chạy xong.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng về mô hình ngôn ngữ (n-gram, mô hình ngôn ngữ RNN, perplexity) và về Transformer.
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): "makemore" (từ bigram đến mô hình ký tự dùng MLP, kèm loss và vòng lặp lấy mẫu) và "Let's build GPT".

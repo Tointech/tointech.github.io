@@ -334,6 +334,43 @@ Các lệnh trong bài, để tra cứu nhanh.
 | `lsof +L1` | các file đã xóa nhưng vẫn đang bị giữ mở |
 | `fuser -v /dev/nvidia*` | mọi tiến trình đang mở một GPU |
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lần huấn luyện biến mất qua đêm, không có traceback Python nào, và shell báo trạng thái thoát 137. Nhiều khả năng chuyện gì đã xảy ra, và bạn chạy lệnh gì để kiểm chứng?</summary>
+
+137 là 128 + 9, nên tiến trình đã bị kill bằng SIGKILL, tín hiệu không handler nào bắt được; nếu bạn không gửi nó thì nhiều khả năng OOM killer đã làm. Hãy tìm dấu vết trong log của kernel bằng `dmesg -T | grep -i -E 'out of memory|killed process'` (xem [Bộ nhớ](#memory-ram-the-page-cache-and-the-oom-killer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn cần dừng lần huấn luyện của chính mình, PID 48213. Nên bắt đầu bằng `kill 48213` hay `kill -9 48213`, và vì sao?</summary>
+
+`kill 48213`. Lệnh này gửi SIGTERM, tín hiệu mà script huấn luyện có thể xử lý để lưu checkpoint, đẩy log ra và tắt các worker của data loader. `kill -9` gửi SIGKILL, bỏ qua mọi bước dọn dẹp và có thể để lại một checkpoint ghi dở cùng các worker mồ côi; chỉ dùng nó nếu vài giây sau tiến trình vẫn còn.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy `python train.py &` trong một phiên SSH, laptop chuyển sang chế độ ngủ, và lần chạy biến mất. Vì sao nó chết, và lần sau nên khởi động nó thế nào?</summary>
+
+Khi kết nối rớt, shell đăng nhập nhận SIGHUP và chuyển tiếp cho các job của nó, mà hành động mặc định của SIGHUP là kết thúc tiến trình. Hãy chạy các job dài bên trong tmux, vì tmux server không gắn với phiên SSH, hoặc ít nhất dùng `nohup ... > train.log 2>&1 &` (xem [Vì sao job chết khi bạn đăng xuất](#why-your-job-dies-when-you-log-out)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một server 503 GiB, `free -h` báo free 180 GiB và available 430 GiB. Một job mới dùng được bao nhiêu bộ nhớ, và phần còn lại đã đi đâu?</summary>
+
+Khoảng 430 GiB: hãy đọc cột available. Phần chênh lệch chủ yếu là page cache (`buff/cache`), tức các file vừa đọc mà kernel giữ trong RAM và trả lại ngay khi chương trình cần bộ nhớ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi bạn kill một lần huấn luyện bằng `kill -9`, `nvidia-smi` vẫn báo bộ nhớ GPU đang bị dùng. Nguyên nhân thường gặp là gì và bạn kiểm tra gì?</summary>
+
+Các tiến trình con mồ côi, như worker của data loader hay các tiến trình của một launcher đa GPU, sống lâu hơn tiến trình chính và vẫn giữ GPU. `fuser -v /dev/nvidia*` (hoặc `lsof /dev/nvidia0`) liệt kê mọi tiến trình đang mở một thiết bị GPU, kể cả những tiến trình `nvidia-smi` không hiện; kiểm tra chúng bằng `ps` rồi gửi SIGTERM.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" trình bày điều khiển job, tín hiệu và terminal multiplexer.

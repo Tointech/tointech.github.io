@@ -110,6 +110,43 @@ Có những cách tăng tốc chính xác cho số chiều thấp: **k-d tree** 
 
 Các thư viện như FAISS cài đặt những phương pháp này; các cơ sở dữ liệu vector được xây dựng trên chúng. Đây là cách [[Retrieval-Augmented Generation]] tìm ra những đoạn văn giống câu hỏi nhất trong hàng triệu đoạn: một truy vấn kNN với độ tương đồng cosine trên các embedding. Ta đánh đổi giữa **recall@k** (tỉ lệ trong số $$k$$ láng giềng gần nhất thật mà chỉ mục trả về được) và số truy vấn mỗi giây.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Các cặp huấn luyện $$(x, y)$$ là $$(1, 2), (4, 6), (6, 8), (7, 9), (10, 20)$$. Hồi quy kNN dự đoán gì tại $$x = 4.6$$ với $$k = 1$$ và với $$k = 3$$?</summary>
+
+Các khoảng cách là $$3.6, 0.6, 1.4, 2.4, 5.4$$. Với $$k = 1$$, điểm gần nhất là $$x = 4$$, nên dự đoán $$6$$. Với $$k = 3$$, các láng giềng là $$x = 4, 6, 7$$, nên dự đoán $$(6 + 8 + 9)/3 = 7.67$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">1-NN có lỗi huấn luyện bằng 0 trên hầu như mọi tập dữ liệu. Vì sao điều đó không nói gì về chất lượng của nó trên các điểm mới?</summary>
+
+Mỗi điểm huấn luyện là láng giềng gần nhất của chính nó, nên 1-NN chỉ việc tra lại nhãn đã lưu: lỗi huấn luyện bằng 0 là chuyện đương nhiên, không phải thành quả. Nó còn sao chép mọi điểm nhiễu hay bị gán nhãn sai, tức phương sai cao, nên phải đo lỗi của nó trên dữ liệu giữ lại (xem [k là nút vặn điều chỉnh năng lực mô hình](#k-is-a-capacity-knob)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với phương sai nhiễu $$\sigma^2 = 4$$, cần $$k$$ lớn đến đâu để phương sai của dự đoán hồi quy kNN không quá 0.25, và phải trả giá gì?</summary>
+
+Phương sai bằng $$\sigma^2/k$$, nên $$4/k \le 0.25$$ cho $$k \ge 16$$. Cái giá là độ chệch: láng giềng thứ 16 ở xa hơn, nên phép lấy trung bình gộp cả những giá trị của $$f$$ ở những nơi nó khác với $$f(x)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Thêm đặc trưng chỉ có thể giúp kNN, vì khoảng cách có thêm thông tin." Câu này có đúng không?</summary>
+
+Không. Mọi đặc trưng đều góp vào khoảng cách dù có dự đoán được nhãn hay không, nên các đặc trưng không liên quan nhấn chìm các đặc trưng hữu ích và làm các láng giềng gần như ngẫu nhiên. Ở số chiều cao, các khoảng cách còn tập trung lại, nên điểm gần nhất chỉ gần hơn điểm xa nhất một chút (xem [Lời nguyền số chiều](#the-curse-of-dimensionality)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn muốn tìm láng giềng gần nhất chính xác trong 10 triệu embedding 512 chiều dạng float32. Các vector này chiếm bao nhiêu bộ nhớ, và vì sao các cơ sở dữ liệu vector không tìm kiếm chúng bằng cách vét cạn?</summary>
+
+$$10^7 \times 512 \times 4$$ byte $$\approx 20.5$$ GB, và mỗi truy vấn tốn khoảng 5 tỉ phép nhân-cộng. Tìm kiếm xấp xỉ (các cụm IVF, mã product quantization, đồ thị HNSW) trả về phần lớn các láng giềng thật với chỉ một phần nhỏ khối lượng tính toán và bộ nhớ đó.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS231n notes: Image Classification](https://cs231n.github.io/classification/): bộ phân loại nearest neighbor và kNN, kèm cách dùng validation để chọn $$k$$.

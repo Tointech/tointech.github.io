@@ -245,6 +245,43 @@ $$
 
 For Mixtral ($$E = 8$$, $$k = 2$$) that is 2 experts at $$B = 1$$, 5.5 at $$B = 4$$ and 7.9 at $$B = 16$$: beyond a small batch nearly every expert is read at every step, and the decode step costs about as much memory traffic as a dense model of the total size. MoE serving is therefore at its best at large batch with expert parallelism, where every expert has enough tokens to be compute-bound, which is how large MoE models are deployed.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A top-2 router over 4 experts outputs logits $$s = (0.0, 2.0, 1.0, -1.0)$$. Which experts run, and with what gate weights?</summary>
+
+Experts 2 and 3 have the two largest logits. Renormalized over them, $$g_2 = e^{2}/(e^{2} + e^{1}) = 1/(1 + e^{-1}) \approx 0.731$$ and $$g_3 \approx 0.269$$. Only the difference of the two chosen logits matters.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Without a balancing loss, why does routing tend to collapse onto a few experts?</summary>
+
+It is a rich-get-richer loop: an expert that is slightly better early gets more tokens, so it trains faster, gets better still and attracts even more tokens. The other experts become wasted parameters, and the GPU holding the busy experts sets the pace for everyone (see [Load balancing](#load-balancing)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mixtral 8x7B costs about as much compute per token as a 13B dense model. Will it fit on a GPU that can just hold a 13B dense model?</summary>
+
+No. All experts must be in memory, because the next token may be routed to any of them, so memory follows the total of about 46.7B parameters, roughly 93 GB in bf16. Sparsity saves FLOPs, not memory (see [Active versus total parameters](#active-versus-total-parameters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A batch of 2,048 tokens goes through an MoE layer with 16 experts, top-2 routing and capacity factor 1.25. How many token slots does each expert's buffer hold?</summary>
+
+The average load is $$kT/E = 2 \cdot 2048 / 16 = 256$$ slots, so $$C = 1.25 \cdot 256 = 320$$. A token routed to an expert whose 320 slots are full is dropped and passes through the residual connection only.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With top-1 routing, why does the Switch Transformer multiply the expert output by the raw router probability $$p_i$$ instead of a renormalized gate?</summary>
+
+Renormalizing over a single expert always gives $$g = 1$$, a constant, so the router would get no gradient at all. With $$y = p_i \, \mathrm{FFN}_i(x)$$, the loss can raise or lower $$p_i$$ according to whether the chosen expert helped.
+
+</details>
+
 ## Learn more
 - Shazeer et al., [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538): top-$$k$$ gating, noisy gating and the first balancing losses.
 - Fedus, Zoph and Shazeer, [Switch Transformers](https://arxiv.org/abs/2101.03961): top-1 routing, the $$f_i P_i$$ balancing loss, capacity factor and selective fp32 router.

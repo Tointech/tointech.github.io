@@ -361,6 +361,43 @@ The commands from this note, for quick lookup.
 | `bash -n script.sh`, `shellcheck script.sh` | check a script before running it |
 | `crontab -e` | schedule periodic commands |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You want `results.csv` readable and writable by you, readable by your group, and invisible to everyone else. Which octal mode do you pass to `chmod`?</summary>
+
+640. Owner rw is 4 + 2 = 6, group r is 4, others get 0, so `chmod 640 results.csv`, and `ls -l` then shows `-rw-r-----`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You start `CUDA_VISIBLE_DEVICES=2,3 python train.py`. What does `torch.cuda.device_count()` return inside it, and which physical GPU is `cuda:0`?</summary>
+
+It returns 2, and `cuda:0` is physical GPU 2 (`cuda:1` is GPU 3): the visible GPUs are renumbered from 0. If the machine mixes GPU models, set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so that the physical numbers match those of `nvidia-smi`.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A labmate in your group gets "Permission denied" opening `/data/shared/images/img1.jpg`, although the file itself is `-rw-r--r--`. What do you check?</summary>
+
+The directories on the path. Reaching a file by name needs `x` on every directory along it, so run `ls -ld` on `/data`, `/data/shared` and `/data/shared/images`, and `id` on their side to see their groups. One directory without `x` for them blocks everything below it (see [What r, w and x mean](#what-r-w-and-x-mean-for-files-and-directories)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A cleanup script runs fine when you start it by hand but fails from cron with "python: command not found". Why, and how do you fix it?</summary>
+
+cron starts commands with a minimal environment: it does not read `~/.bashrc`, `PATH` is short and no conda environment is active. Use absolute paths, including the full path of the environment's `python`, or set the variables at the top of the script, and redirect its output to a log file.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A script contains `rm -rf "$OUTDIR"/checkpoints`, and a typo elsewhere left `OUTDIR` unset. What happens without and with `set -u`?</summary>
+
+Without it, `$OUTDIR` expands to an empty string and the command becomes `rm -rf /checkpoints`. With `set -u`, using the unset variable is an error and the script stops before `rm` runs. Writing `"${OUTDIR:?}"` adds the same guard to that one line.
+
+</details>
+
 ## Learn more
 
 - [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Shell Tools and Scripting" for scripts, and "Command-line Environment" for environment variables and dotfiles.

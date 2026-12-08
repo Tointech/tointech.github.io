@@ -72,6 +72,43 @@ Các độ dài: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3
 - [[Linear Regression]] lưu các đặc trưng đầu vào và các trọng số dưới dạng vector, rồi dự đoán bằng một tổ hợp tuyến tính.
 - [[Gradient Descent]] cập nhật vector tham số bằng cách cộng thêm một vector đã nhân với số: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$\mathbf{a} = (2, -1, 2)$$ và $$\mathbf{b} = (1, 0, 3)$$, hãy tính $$3\mathbf{a} - 2\mathbf{b}$$ và độ dài của nó.</summary>
+
+$$3\mathbf{a} = (6, -3, 6)$$ và $$2\mathbf{b} = (2, 0, 6)$$, nên $$3\mathbf{a} - 2\mathbf{b} = (4, -3, 0)$$. Độ dài của nó là $$\sqrt{16 + 9 + 0} = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một nơ-ron có trọng số $$\mathbf{w} = (2, -1, 0.5)$$ và nhận đầu vào $$\mathbf{x} = (1, 4, 6)$$. Trước hàm kích hoạt, nó tính tổ hợp tuyến tính nào?</summary>
+
+$$2 \cdot 1 + (-1) \cdot 4 + 0.5 \cdot 6 = 2 - 4 + 3 = 1$$: mỗi thành phần đầu vào được nhân với trọng số của nó rồi cộng tất cả lại (xem [Tổ hợp tuyến tính: điều một nơ-ron tính](#linear-combinations-what-a-neuron-computes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai vector có độ dài 3 và 4. $$\lVert \mathbf{a} + \mathbf{b} \rVert$$ có thể nhận những giá trị nào?</summary>
+
+Bất kỳ giá trị nào từ 1 đến 7. Bất đẳng thức tam giác chặn trên ở $$3 + 4 = 7$$, đạt được khi hai mũi tên cùng hướng; giá trị nhỏ nhất, $$4 - 3 = 1$$, xảy ra khi chúng ngược hướng. Hai mũi tên vuông góc cho $$\sqrt{9 + 16} = 5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong NumPy, `a` có shape `(3,)` và `b` có shape `(3, 1)`. Bạn viết `a - b` và chờ đợi hiệu của hai vector. Bạn nhận được gì?</summary>
+
+Một ma trận $$3 \times 3$$, mà không có lỗi nào: broadcasting ghép từng phần tử của `b` với từng phần tử của `a`. Mảng độ dài 3, vector cột và vector hàng là những đối tượng khác nhau trong code, nên hãy kiểm tra shape (hoặc đưa cả hai về cùng shape) trước khi kết hợp các vector.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một ảnh xám $$28 \times 28$$ được lưu dưới dạng vector. Vector đó có bao nhiêu chiều, và trung bình của 100 vector như vậy là gì?</summary>
+
+Nó có $$28 \cdot 28 = 784$$ thành phần. Trung bình, $$\tfrac{1}{100}(\mathbf{x}_1 + \dots + \mathbf{x}_{100})$$, là một tổ hợp tuyến tính với mọi trọng số bằng $$\tfrac1{100}$$, tính theo từng pixel, nên nó lại là một ảnh $$28 \times 28$$, giống các ảnh trung bình của từng lớp trong Hình 1.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 1 "Vectors, what even are they?" và chương 2 "Linear combinations, span, and basis vectors".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2 (Linear Algebra), mục 2.4 về không gian vector.

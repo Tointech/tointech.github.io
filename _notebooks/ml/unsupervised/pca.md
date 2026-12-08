@@ -160,6 +160,43 @@ A common rule is to keep enough components for 90% or 95%; another is to plot th
 
 Probabilistic PCA writes the same model as a [[Gaussian Distribution|Gaussian]] latent variable, $$x = W z + \mu + \varepsilon$$ with $$z \sim \mathcal{N}(0, I)$$, fitted by maximum likelihood. Mixtures of such models and the EM algorithm that fits them lead to [[Gaussian Mixture Models and EM]], and replacing $$W z$$ by a neural network leads to the VAE.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Find the principal components of the covariance matrix $$S = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$, the share of variance PC1 keeps, and the mean squared error of a one-component reconstruction.</summary>
+
+$$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ gives $$\lambda_1 = 3$$ and $$\lambda_2 = 1$$, with eigenvectors $$u_1 = (1, 1)/\sqrt2$$ and $$u_2 = (1, -1)/\sqrt2$$. PC1 keeps $$3/4 = 75\%$$ of the variance, and keeping only PC1 leaves a mean squared error of $$\lambda_2 = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does the direction that keeps the most variance also give the smallest reconstruction error?</summary>
+
+The residual of a projection is perpendicular to the kept direction, so by Pythagoras each $$\lVert x_i \rVert^2$$ splits into kept and lost parts. The total $$\frac1n\sum_i \lVert x_i \rVert^2$$ is fixed by the data, so the mean error is that total minus $$u^\top S u$$: maximizing one minimizes the other (see [Second view](#second-view-minimize-the-reconstruction-error)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Before training a classifier you reduce the features with PCA to the top 10 components. Is it safe to assume the information that separates the classes was kept?</summary>
+
+No. PCA never looks at the labels and keeps the directions of largest variance, which need not be the ones that separate the classes; a low-variance discriminative direction can be the first one dropped. Treat the number of components as a hyperparameter and check it on validation data.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your features are height in millimetres and weight in kilograms. What will PC1 mostly be, and what should you do?</summary>
+
+Mostly height, only because its numbers, and hence its variance, are far larger. Standardize each feature to unit variance first (PCA of the correlation matrix) whenever the features have different units.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The covariance eigenvalues of a 5-feature dataset are $$5, 3, 1, 0.5, 0.5$$. How many components keep at least 90% of the variance, and what is then the mean squared reconstruction error?</summary>
+
+The total is 10. Two components keep $$8/10 = 80\%$$ and three keep $$9/10 = 90\%$$, so $$k = 3$$. The error is the sum of the dropped eigenvalues, $$0.5 + 0.5 = 1$$.
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 10 "Dimensionality Reduction with Principal Component Analysis".

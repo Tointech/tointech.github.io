@@ -238,6 +238,43 @@ GPU nhanh nhất không phải lúc nào cũng là lựa chọn tốt nhất cho
 
 Hãy so chi phí trên mỗi kết quả, đừng so chi phí trên mỗi giờ: một chiếc H100 có giá thuê theo giờ gấp ba A100 vẫn rẻ hơn nếu nó hoàn thành một job compute-bound nhanh hơn quá ba lần, và đắt hơn nếu job của bạn bị giới hạn bởi bộ nhớ hoặc bởi khâu nạp dữ liệu đầu vào.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với batch size 1, trần tốc độ token của một mô hình 13B ở bf16 trên A100 80GB (2.0 TB/s) và trên H100 SXM (3.35 TB/s) là bao nhiêu?</summary>
+
+Trọng số nặng $$13 \times 10^9 \times 2 = 26$$ GB và được đọc một lần cho mỗi token. A100 đạt $$2.0 \times 10^{12} / (26 \times 10^9) \approx 77$$ token/s, còn H100 đạt $$3.35 \times 10^{12} / (26 \times 10^9) \approx 129$$ token/s. Tỉ lệ giữa hai card là 1.7, và nó chỉ do băng thông quyết định.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">RTX A6000 có khả năng tính toán bf16 cao hơn RTX A5000 40%. Vậy tại sao khi decode một mô hình 7B với batch size 1, nó lại không nhanh hơn?</summary>
+
+Với batch size 1, mỗi trọng số được đọc một lần cho mỗi token và chỉ dùng cho khoảng một phép nhân-cộng, nên decode bị giới hạn bởi bộ nhớ: tốc độ bằng băng thông chia cho số byte trọng số. Hai card có cùng bộ nhớ GDDR6 0.77 TB/s, nên cả hai đều dừng ở khoảng 55 token/s; số Tensor Core dư ra chỉ ngồi chờ (xem [Băng thông](#bandwidth-why-decoding-cares-only-about-memory-speed)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp ước lượng thời gian huấn luyện trên A100 bằng con số "624 TFLOP/s bf16" trong bảng thông số. Ước lượng này cần sửa hai chỗ nào?</summary>
+
+Thứ nhất, 624 là con số "with sparsity", giả định sparsity có cấu trúc 2:4 mà huấn luyện thông thường không dùng; đỉnh dense chỉ là 312. Thứ hai, huấn luyện thực tế chỉ đạt một phần của đỉnh, tức MFU, thường 30–50%. Với MFU 40%, A100 cho khoảng 125 TFLOP/s, ít hơn năm lần so với con số đồng nghiệp đã dùng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">H200 là chip H100 với 141 GB HBM3e, 4.8 TB/s. Lần huấn luyện mô hình 1B tham số trên 20B token trong bài mất bao lâu trên một H200, và H200 thực ra tăng tốc được việc gì?</summary>
+
+Lần chạy này bị giới hạn bởi tính toán, mà H200 có cùng 989 TFLOP/s như H100, nên với MFU 40% nó vẫn mất $$1.2 \times 10^{20} / (0.4 \times 989 \times 10^{12}) \approx 3.0 \times 10^5$$ s, khoảng 3.5 ngày. Bộ nhớ lớn hơn và băng thông cao hơn giúp các việc bị giới hạn bởi bộ nhớ: decode nhanh hơn khoảng $$4.8 / 3.35 \approx 1.4$$ lần, và mô hình hay KV cache lớn hơn vẫn vừa trên một card.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Giá thuê H100 theo giờ gấp ba A100. Với huấn luyện compute-bound, và với decode batch size 1, H100 có phải lựa chọn rẻ hơn không?</summary>
+
+Với huấn luyện compute-bound ở cùng MFU, H100 nhanh hơn khoảng $$989 / 312 \approx 3.2$$ lần, nên rẻ hơn một chút trên mỗi kết quả (với điều kiện nó thực sự đạt được MFU đó). Với decode batch size 1, nó chỉ nhanh hơn $$3.35 / 2.0 \approx 1.7$$ lần, nên mỗi token tốn gần gấp đôi. Hãy so chi phí trên mỗi kết quả, đừng so theo giờ ([Khi nào card chậm hơn lại là lựa chọn đúng](#when-a-slower-card-is-the-right-choice)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về roofline và về phần cứng (TPU và GPU), áp dụng cùng lối suy luận "đếm FLOP và đếm byte" cho cả một mô hình.
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): các chế độ bị giới hạn bởi tính toán, bởi bộ nhớ và bởi chi phí phụ (overhead), cách nhìn giúp đọc hiểu bất kỳ bảng thông số nào.

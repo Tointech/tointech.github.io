@@ -134,6 +134,43 @@ Finite differences are for checking, not training. They need one extra evaluatio
 - [[Backpropagation]] computes derivatives of the loss with respect to millions of weights using the [[Chain Rule]].
 - [[Taylor Series]] extends $$f(x + h) \approx f(x) + f'(x) h$$ with curvature terms.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For $$f(x) = x^3$$ at $$x = 2$$, compute the secant slope $$\frac{f(x + h) - f(x)}{h}$$ with $$h = 0.1$$ and compare it with $$f'(2)$$.</summary>
+
+$$(2.1^3 - 8)/0.1 = (9.261 - 8)/0.1 = 12.61$$, while $$f'(2) = 3 \cdot 2^2 = 12$$. The quotient is exactly $$3x^2 + 3xh + h^2$$, so the gap $$0.61$$ is the error term, which shrinks as $$h \to 0$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Same function and point: what does the central difference $$\frac{f(x + h) - f(x - h)}{2h}$$ give with $$h = 0.1$$?</summary>
+
+$$(9.261 - 6.859)/0.2 = 2.402/0.2 = 12.01$$, an error of $$0.01$$ instead of $$0.61$$. The $$h^2$$ terms of the two sides cancel, so the error shrinks like $$h^2$$ rather than $$h$$, which is why gradient checking uses it ([Checking derivatives numerically](#checking-derivatives-numerically)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent reaches a point where $$f'(x) = 0$$. Is it a minimum?</summary>
+
+Not necessarily. A zero slope only says the function is flat there: it can be a minimum, a maximum, a plateau or a flat inflection point, like $$f(x) = x^3$$ at 0. You need more information, such as the sign of $$f''$$ or the values around the point.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The derivative points downhill locally. Why can't you then take a very large step against it and reach the minimum at once?</summary>
+
+The step trusts the tangent line $$f(x + h) \approx f(x) + f'(x)\, h$$, and the neglected error grows like $$\tfrac12 f''(x)\, h^2$$. For small $$h$$ it is negligible; for large $$h$$ it can be as big as the loss itself, and the step may overshoot and increase the loss (see [One step of learning](#one-step-of-learning)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A sigmoid unit outputs $$\sigma(z) = 0.9$$, and another outputs $$0.999$$. What is $$\sigma'(z)$$ for each, and what does that mean for learning?</summary>
+
+With $$\sigma' = \sigma(1 - \sigma)$$: $$0.9 \cdot 0.1 = 0.09$$ and $$0.999 \cdot 0.001 \approx 0.001$$, against the maximum of 0.25 at $$\sigma = 0.5$$. A saturated unit passes back almost no gradient, so its inputs barely learn.
+
+</details>
+
 ## Learn more
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chapter 2 "The paradox of the derivative" and chapter 3 "Derivative formulas through geometry".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), section 5.1 on differentiation of univariate functions.

@@ -149,6 +149,43 @@ Hình 3 dùng hai tập dữ liệu thật cỡ nhỏ để đo cụ thể lưu 
 - [[Attention]] chấm điểm query với các key bằng tích vô hướng (có chia tỉ lệ).
 - [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$, một độ tương đồng xây dựng từ khoảng cách Euclid.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$x = (1, 0, 5)$$ và $$y = (3, 3, 4)$$, hãy tính khoảng cách Manhattan, Euclid và Chebyshev.</summary>
+
+Hiệu hai vector là $$(-2, -3, 1)$$. Manhattan: $$2 + 3 + 1 = 6$$. Euclid: $$\sqrt{4 + 9 + 1} = \sqrt{14} \approx 3.74$$. Chebyshev: $$\max(2, 3, 1) = 3$$. Như mọi khi, $$L_\infty \le L_2 \le L_1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khoảng cách cosine $$1 - \cos(x, y)$$ có phải là một metric không? Hãy thử với $$x = (1, 0)$$, $$y = (1, 1)/\sqrt2$$ và $$z = (0, 1)$$.</summary>
+
+Không. $$d(x, z) = 1 - 0 = 1$$, nhưng $$d(x, y) = d(y, z) = 1 - 0.707 = 0.293$$, và $$0.293 + 0.293 = 0.586 < 1$$: bất đẳng thức tam giác bị vi phạm. Còn góc $$\arccos(\cos(x, y))$$ thì là một metric (ở đây $$90° = 45° + 45°$$).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hai đặc trưng có phương sai 4 và 1 và không tương quan, nên $$\Sigma = \mathrm{diag}(4, 1)$$. Với $$x - y = (2, 1)$$, hãy so sánh khoảng cách Euclid và khoảng cách Mahalanobis.</summary>
+
+Euclid: $$\sqrt{4 + 1} = \sqrt5 \approx 2.24$$. Mahalanobis: $$\sqrt{2^2/4 + 1^2/1} = \sqrt2 \approx 1.41$$. Mỗi chênh lệch được đo bằng số độ lệch chuẩn của chính đặc trưng đó, nên chênh 2 ở đặc trưng có phương sai lớn chỉ tính bằng 1.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một cuộc tấn công đối kháng (adversarial attack) lên ảnh được phép thay đổi mọi pixel, nhưng không pixel nào quá $$8/255$$. Khoảng cách nào mô tả giới hạn này, và vì sao?</summary>
+
+Chebyshev ($$L_\infty$$): nó chỉ giữ lại chênh lệch lớn nhất giữa các tọa độ, nên "không pixel nào thay đổi quá $$\epsilon$$" đúng là $$\lVert x' - x \rVert_\infty \le \epsilon$$. Với giới hạn này mọi pixel đều có thể thay đổi cùng lúc, điều mà $$L_2$$ hay $$L_1$$ với cùng $$\epsilon$$ không cho phép.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên dữ liệu rượu vang, đổi từ L2 sang khoảng cách cosine trên đặc trưng gốc làm accuracy của 5-NN tăng từ 70% lên 84%, nhưng chuẩn hóa đặc trưng thì đưa cả bốn khoảng cách lên trên 90%. Bài học là gì?</summary>
+
+Thang đo của các đặc trưng quan trọng hơn việc chọn giữa các khoảng cách này: với đơn vị gốc, một đặc trưng có giá trị lớn (proline) lấn át mọi chuẩn của hiệu. Hãy chuẩn hóa trước, rồi mới chọn thước đo (xem [Hai lưu ý: thang đo và số chiều](#two-cautions-scale-and-dimension)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry": chuẩn, tích trong, độ dài và khoảng cách, góc.

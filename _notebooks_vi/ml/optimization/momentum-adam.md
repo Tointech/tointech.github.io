@@ -210,6 +210,43 @@ với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây
 - **Bộ nhớ.** Adam lưu thêm hai số cho mỗi tham số. Với huấn luyện mixed precision, cách tính thông thường là 16 byte mỗi tham số: 2 cho trọng số bf16, 2 cho gradient bf16, và 12 cho bản trọng số chính fp32, $$m$$ và $$v$$. Với một mô hình 7 tỷ tham số, con số đó là 112 GB, chưa tính activation, và đó là lý do trạng thái của optimizer là thứ đầu tiên được chia nhỏ (shard) ra nhiều GPU ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
 - **SGD vẫn có chỗ đứng.** Với nhiều mô hình thị giác huấn luyện từ đầu, SGD với momentum được tinh chỉnh kỹ cho accuracy trên tập test ngang bằng hoặc hơn Adam. Ưu thế của Adam là ít kén thiết lập (robust): nó chạy tốt trên những lớp rất khác nhau (embedding, attention, chuẩn hóa) chỉ với một learning rate, và đó là lý do nó thống trị với Transformer.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với momentum $$\beta = 0.5$$ và gradient không đổi $$g = 2$$, hãy tính vận tốc ở ba bước đầu. Nó tiến tới giá trị nào, và sau ba bước với $$\eta = 0.1$$ tham số đã đi được bao xa?</summary>
+
+$$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, tiến tới $$g/(1 - \beta) = 4$$. Tham số đã đi được $$0.1 \times (2 + 3 + 3.5) = 0.85$$, so với $$0.6$$ của gradient descent thông thường.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao momentum giúp ích nhiều nhất trong một thung lũng dài và hẹp?</summary>
+
+Vận tốc là tổng các gradient quá khứ với trọng số giảm theo cấp số nhân. Dọc đáy thung lũng, gradient giữ nguyên dấu nên cộng dồn tới khoảng $$g/(1 - \beta)$$ (lớn gấp 10 lần với $$\beta = 0.9$$); theo chiều ngang thung lũng, gradient đổi dấu liên tục nên triệt tiêu một phần, còn khoảng $$g/(1 + \beta)$$. Hướng chậm được tăng tốc và đường zig-zag được dập bớt (xem [Gradient nhất quán thì cộng dồn](#consistent-gradients-add-up-oscillating-ones-cancel)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ở bước đầu tiên của Adam, gradient của một tham số là $$0.002$$ và $$\eta = 0.01$$. Tham số di chuyển bao xa, và nếu không hiệu chỉnh độ chệch thì sẽ di chuyển bao xa (với $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$)?</summary>
+
+Có hiệu chỉnh độ chệch thì $$\hat m_1 = g_1$$ và $$\sqrt{\hat v_1} = \lvert g_1 \rvert$$, nên bước đi đúng bằng $$\eta = 0.01$$, bất kể $$g_1$$ lớn hay nhỏ. Không hiệu chỉnh thì tỉ số là $$0.1\,g_1 / \sqrt{0.001\, g_1^2} = 0.1/0.0316 \approx 3.16$$, tức bước đi khoảng $$0.032$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn nhân loss lên 100 lần (chẳng hạn lấy tổng trên batch 100 ví dụ thay vì lấy trung bình). Việc huấn luyện bằng SGD thông thường và bằng Adam sẽ ra sao nếu giữ nguyên learning rate?</summary>
+
+Các bước của SGD lớn gấp 100 lần, nhiều khả năng sẽ phân kỳ nếu không chia $$\eta$$ cho 100. Các bước cập nhật của Adam không đổi: $$\hat m$$ và $$\sqrt{\hat v}$$ cùng tăng 100 lần nên tỉ số giữ nguyên (trừ ảnh hưởng rất nhỏ của $$\epsilon$$), vì $$\eta$$ của nó là độ dài bước tính theo đơn vị của tham số.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Theo cách tính thông thường 16 byte mỗi tham số cho AdamW với mixed precision, trọng số, gradient và trạng thái optimizer của một mô hình 13 tỷ tham số cần bao nhiêu bộ nhớ?</summary>
+
+$$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa tính activation: nhiều hơn dung lượng của hai GPU 80 GB. Trong 16 byte đó, 12 byte là bản trọng số chính fp32, $$m$$ và $$v$$, và đó là lý do trạng thái optimizer được chia nhỏ ra các GPU trước tiên.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): toàn bộ bài viết; phân tích tương tác về momentum trên hàm bậc hai.

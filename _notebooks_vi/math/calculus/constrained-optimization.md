@@ -246,6 +246,43 @@ Ràng buộc cứng hiếm gặp trong học sâu hơn là trong học máy cổ
 - **Ràng buộc KL.** Các phương pháp trust region trong [[Policy Gradients]] và số hạng phạt KL của [[RLHF and DPO|RLHF]] giữ cho policy mới ở gần policy cũ; hệ số phạt đóng vai trò của một nhân tử, và một số phương pháp điều chỉnh nó như một biến đối ngẫu.
 - **Phép chiếu.** Các ràng buộc đơn giản (một đơn hình xác suất, một quả cầu chuẩn) thường được xử lý bằng cách đi một bước gradient rồi chiếu ngược về tập khả thi; phép chiếu này chính là lời giải mà các điều kiện KKT của bài toán "tìm điểm khả thi gần nhất" cho ra.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dùng nhân tử Lagrange để cực tiểu hóa $$x^2 + y^2$$ với ràng buộc $$x + 2y = 5$$.</summary>
+
+Với $$\mathcal{L} = x^2 + y^2 + \lambda(x + 2y - 5)$$: $$2x + \lambda = 0$$ và $$2y + 2\lambda = 0$$, nên $$x = -\lambda/2$$ và $$y = -\lambda$$. Thay vào ràng buộc được $$-5\lambda/2 = 5$$, tức $$\lambda = -2$$, điểm tối ưu là $$(1, 2)$$ và giá trị nhỏ nhất là 5. Kiểm tra: $$\nabla f = (2, 4)$$ là bội của $$\nabla g = (1, 2)$$, đúng như điều kiện tiếp xúc đòi hỏi.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao tại điểm tối ưu có ràng buộc, $$\nabla f$$ phải là bội của $$\nabla g$$?</summary>
+
+$$\nabla g$$ vuông góc với mặt ràng buộc. Nếu $$\nabla f$$ còn một thành phần nằm dọc theo mặt đó, bạn có thể dịch một chút theo hướng ấy (hoặc hướng ngược lại), vẫn thỏa ràng buộc mà làm $$f$$ tốt hơn. Vậy tại điểm tối ưu $$\nabla f$$ không còn phần tiếp tuyến nào, tức là nó song song với $$\nabla g$$ (xem [Tại điểm tối ưu, các gradient thẳng hàng](#at-the-optimum-the-gradients-line-up)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn giải hệ phương trình Lagrange và tìm được một điểm dừng. Có thể kết luận đó là điểm cực tiểu không?</summary>
+
+Chỉ riêng điều đó thì chưa. Các điều kiện này là cần chứ không đủ: điểm cực đại, cực tiểu và điểm yên ngựa trên ràng buộc đều thỏa chúng. Chẳng hạn trong bài toán PCA, cả hai vector riêng đều là điểm dừng, nhưng một cái là cực đại, cái kia là cực tiểu. Hãy so sánh các ứng viên, hoặc dùng [[Convexity|tính lồi]]: với bài toán lồi, các điều kiện KKT cũng là điều kiện đủ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong bài toán hàng rào, nhân tử là $$\lambda = 5$$. Không cần giải lại, nếu $$x + y$$ được phép bằng 10.2 thay vì 10 thì diện tích tăng thêm khoảng bao nhiêu?</summary>
+
+Nhân tử là cái giá của ràng buộc, $$df^\ast/dc = 5$$, nên diện tích tăng khoảng $$5 \times 0.2 = 1$$ m². Giá trị chính xác là $$5.1^2 - 25 = 1.01$$ m².
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi huấn luyện một SVM lề cứng, bạn xóa một điểm huấn luyện có nhân tử $$\alpha_i = 0$$ rồi huấn luyện lại. Điều gì thay đổi?</summary>
+
+Không có gì thay đổi. Theo điều kiện bù, $$\alpha_i = 0$$ nghĩa là điểm đó không phải vector hỗ trợ, và $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ không dùng đến nó. Chỉ những điểm nằm đúng trên lề, với $$\alpha_i > 0$$, mới giữ lời giải ở đúng chỗ.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.2 về tối ưu có ràng buộc và nhân tử Lagrange.

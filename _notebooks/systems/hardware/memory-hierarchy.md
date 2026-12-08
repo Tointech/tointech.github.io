@@ -72,6 +72,11 @@ Two more links matter once there are several GPUs. GPUs in one server talk over 
 
 **Why not make everything SRAM?** SRAM stores a bit in six transistors and sits next to the logic, so it is fast but takes a lot of chip area per byte. DRAM stores a bit as charge in one capacitor, so it is dense but slow to access, and it sits off the chip. Chip area is finite, so the fast levels are measured in megabytes and the large ones in gigabytes. Every level is a compromise between capacity and speed, which is why there are so many of them.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="data-movement" data-config='{"bytes":14000000000,"latency":true}'></div>
+<figcaption>Try it: the time to move the same bytes at each level, computed as a fixed latency plus bytes divided by bandwidth, on a log time axis (A100 80GB, approximate figures; the latencies are assumed round numbers). The 14 GB of a 7B model's bf16 weights take 7 ms from HBM and about 0.44 s from host memory over PCIe. Pick the 32 KB tile and every level is dominated by latency instead; untick the latency to see the bandwidth term alone. The register bandwidth counts only the operands of the FP32 units, so it is a lower bound, and faded bars mark payloads larger than the level can hold.</figcaption>
+</figure>
+
 ## Bandwidth and latency are different limits
 Two numbers describe a memory, and they fail in different ways.
 
@@ -160,6 +165,43 @@ Each way to go faster attacks the denominator or adds reuse:
 - **More tokens per step**: [[Inference Serving|Speculative Decoding]] checks several drafted tokens in one pass over the weights.
 
 The same reasoning, "count the bytes that cross the slowest link", decides almost every systems question in the rest of this part of the book.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 7B model in bf16 does not fit next to its KV cache, so someone keeps the weights in host memory and streams them over PCIe 4.0 x16 (32 GB/s) for every token. What token rate can that reach?</summary>
+
+Each token needs all 14 GB of weights, and $$14 / 32 \approx 0.44$$ s per token, about 2 tokens per second against 140 from HBM. That is why models that do not fit are sharded over GPUs rather than streamed from host memory, and why offloading is used only when the transfer can overlap with other work.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Kernel A, launched with few threads, reaches 20% of HBM bandwidth. Kernel B reaches 95% but still takes too long. Which one gets faster with more threads or more independent loads?</summary>
+
+Only A. It has too few bytes in flight to cover the latency, so by Little's law more outstanding loads fill the pipe. B is already bandwidth-bound; more parallel work cannot help, and the only fix is to move fewer bytes: fusion, reuse through tiling, or a smaller data type ([Bandwidth and latency are different limits](#bandwidth-and-latency-are-different-limits)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Thread $$i$$ of a warp reads fp32 element $$32i$$ instead of element $$i$$. The warp still uses 128 bytes, so is the speed the same?</summary>
+
+No. Memory is served in 32-byte sectors, and each thread's 4 bytes now land in a different sector, so the warp fetches $$32 \times 32 = 1024$$ bytes to use 128: effective bandwidth drops 8×. Contiguous reads, or a `.contiguous()` copy after a transpose, restore coalesced access ([Access patterns](#access-patterns-coalescing)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Batch-1 decoding of a 7B model on an A100 gives about 140 tokens/s. Roughly what total rate do you get when serving 8 users at once, and what eventually limits it?</summary>
+
+Each weight read from HBM is now used for 8 tokens, and the step still takes about 7 ms, so the total is about $$8 \times 140 \approx 1100$$ tokens/s while each user still sees about 140. The KV cache, which every sequence must read at every step, grows with the batch and eventually dominates the bytes per step.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Assume an HBM load on an H100 also takes about 425 ns. How many bytes must be in flight to keep its 3.35 TB/s busy, and how much is that per SM (132 SMs)?</summary>
+
+By Little's law, $$3.35 \times 10^{12} \times 425 \times 10^{-9} \approx 1.4$$ MB, about 10.8 KB per SM, against 7.9 KB on an A100. A faster memory needs more parallel work to reach its bandwidth, so small kernels fall even further below the roof on newer GPUs.
+
+</details>
 
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): the "memory bandwidth" section and why operator fusion helps.

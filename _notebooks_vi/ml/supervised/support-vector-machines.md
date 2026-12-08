@@ -9,7 +9,7 @@ aliases: [SVM]
 ---
 > **Vì sao quan trọng?** Trong tất cả các đường thẳng tách được hai lớp, Support Vector Machine (SVM) chọn đường có lề rộng nhất, và đường này thường tổng quát hóa tốt; nhờ kernel trick, nó vẽ được các biên phi tuyến mà vẫn chỉ phải giải một bài toán lồi. SVM từng là phương pháp tốt nhất trước thời deep learning, và đến nay vẫn là ví dụ gọn gàng nhất để hiểu về lề, đối ngẫu và kernel.
 
-**Cần biết trước:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Đọc tiếp:** [[Convexity]] · [[Neural Networks]]
+**Cần biết trước:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Đọc tiếp:** [[Convexity]] · [[Neural Networks]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## Chọn đường tách nào? {#which-separating-line}
@@ -205,6 +205,43 @@ Bài toán tối ưu của SVM là lồi, nên không có cực tiểu cục b�
 Cái giá phải trả là ma trận kernel: $$n^2$$ phần tử cần lưu trữ và, với các bộ giải tiêu chuẩn, khoảng từ $$n^2$$ đến $$n^3$$ phép tính để huấn luyện. Với $$n = 100{,}000$$, riêng ma trận Gram đã có $$10^{10}$$ phần tử. Hơn nữa, kernel phải được chọn tay từ trước khi huấn luyện, trong khi [[Neural Networks]] tự học ánh xạ đặc trưng $$\phi$$ từ dữ liệu và huấn luyện bằng SGD với thời gian tuyến tính theo $$n$$. Trên các tập dữ liệu lớn về ảnh, âm thanh và văn bản, đặc trưng học được đã thắng. Lớp cuối của một mạng nơ-ron vẫn là một bộ phân loại tuyến tính trên các đặc trưng học được, và một số mạng thậm chí còn được huấn luyện với hinge loss; ý tưởng về lề vẫn sống tiếp trong metric learning và [[Contrastive Learning]], nơi các hàm loss đòi hỏi những cặp khớp nhau phải có điểm số cao hơn những cặp không khớp ít nhất một khoảng lề nào đó.
 
 Khi có nhiều hơn hai lớp, cách thông thường là kết hợp các SVM nhị phân: **one-vs-rest** (một lớp với phần còn lại) huấn luyện mỗi lớp một bộ phân loại để tách lớp đó khỏi tất cả các lớp khác, rồi dự đoán lớp có $$f(x)$$ lớn nhất.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một SVM tuyến tính có $$w = (2, 0)$$ và $$b = -4$$. Hành lang lề của nó rộng bao nhiêu, và các điểm $$(3, 1)$$ với $$y = +1$$, $$(2.25, 0)$$ với $$y = +1$$ và $$(2.2, 3)$$ với $$y = -1$$ chịu hinge loss bao nhiêu?</summary>
+
+Hành lang rộng $$2/\lVert w \rVert = 1$$, nằm giữa $$x_1 = 1.5$$ và $$x_1 = 2.5$$. Các điểm số $$f = 2x_1 - 4$$ là $$2, 0.5, 0.4$$, nên các lề $$y f$$ là $$2, 0.5, -0.4$$ và hinge loss $$\max(0, 1 - yf)$$ lần lượt là $$0$$, $$0.5$$ (nằm trong hành lang) và $$1.4$$ (bị phân loại sai).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao xóa mọi điểm huấn luyện không phải support vector rồi khớp lại vẫn cho đúng SVM cũ?</summary>
+
+Điều kiện bù (complementary slackness) cho $$\alpha_i = 0$$ với mọi điểm nằm hẳn ngoài lề, và $$w = \sum_i \alpha_i y_i x_i$$ chỉ gồm các điểm có $$\alpha_i > 0$$. Nói theo loss, hinge loss của những điểm đó bằng đúng 0, nên chúng không kéo nghiệm đi chút nào (xem [Bài toán đối ngẫu cho ta biết gì](#what-the-dual-says)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"$$C$$ càng lớn càng tốt, vì sẽ có ít điểm huấn luyện vi phạm lề hơn." Câu này có đúng không?</summary>
+
+Không. $$C$$ đánh đổi độ rộng của lề với số vi phạm, tức là một nút vặn độ chệch – phương sai: $$C$$ lớn chạy theo từng điểm với hành lang hẹp, $$C$$ nhỏ chấp nhận vi phạm để có hành lang rộng hơn. Trong Hình 2, $$C = 0.03$$ và $$C = 100$$ cho cùng accuracy 96% trên dữ liệu giữ lại; hãy chọn $$C$$ bằng cross-validation.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lớp $$+1$$ nằm trong đường tròn $$x_1^2 + x_2^2 = 1$$ và lớp $$-1$$ nằm ngoài. Một SVM tuyến tính thất bại. Vì sao kernel $$K(x, z) = (x^\top z)^2$$ lại làm được?</summary>
+
+Nó bằng $$\phi(x)^\top \phi(z)$$ với $$\phi(x) = (x_1^2, \sqrt2\, x_1 x_2, x_2^2)$$. Trong không gian đặc trưng đó, đường tròn $$x_1^2 + x_2^2 = 1$$ là một mặt phẳng, tuyến tính theo các tọa độ mới, nên một mặt tách tuyến tính ở đó chính là một đường tròn trong không gian gốc, và bài toán đối ngẫu chỉ cần $$K$$, không bao giờ cần $$\phi$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ma trận kernel đầy đủ cho $$n = 200{,}000$$ điểm huấn luyện ở dạng float64 chiếm bao nhiêu bộ nhớ?</summary>
+
+$$n^2 = 4 \times 10^{10}$$ phần tử, mỗi phần tử 8 byte, khoảng 320 GB. Đó là lý do SVM dùng kernel gặp khó khi vượt quá khoảng $$10^5$$ ví dụ, trong khi mô hình tuyến tính và mạng nơ-ron huấn luyện bằng SGD có chi phí tăng tuyến tính theo $$n$$.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

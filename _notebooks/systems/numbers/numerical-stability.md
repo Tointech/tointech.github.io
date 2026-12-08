@@ -133,6 +133,11 @@ The large part, $$m$$, is added outside the exponential; only moderate numbers a
 
 **Sigmoid in fp32.** For $$x = -100$$, the naive $$1/(1 + e^{100})$$ overflows the denominator ($$e^{100} \approx 2.7 \times 10^{43}$$), returns 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$. Use `BCEWithLogitsLoss` (stable $$\log \sigma$$) rather than a sigmoid followed by `BCELoss`.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="logsumexp" data-config='{"format":"fp16","max":12,"gap":1}'></div>
+<figcaption>Try it: softmax, log-sum-exp and the cross-entropy loss of three logits spaced 1 apart, computed naively and with the max shift, with every intermediate result rounded to the chosen format. In fp16 the logits (10, 11, 12) already break the naive softmax, because e¹² ≈ 1.6 × 10⁵ is above the fp16 maximum of 65,504; the shifted version still gives (0.090, 0.245, 0.665). Switch to fp32 and slide m to 89 for overflow, or down to −104 for underflow and 0/0. With m = 0 and a spacing of 100, the naive loss −log p₁ is inf while LSE − z₁ = 200 is exact. In bf16 even the logits (1000, 1001, 1002) are rounded, all to 1000.</figcaption>
+</figure>
+
 ### LSE is a smooth maximum
 Write the sum after the shift as $$S = \sum_j e^{z_j - m}$$. One term (the max) equals 1 and each of the $$K$$ terms is at most 1, so
 
@@ -232,6 +237,43 @@ Figure 3 runs these rewrites against their naive versions over a whole range of 
 
 ## What stays in fp32
 Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] runs softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16, and [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two classes have logits $$z = (500, 500)$$ and the first class is true. What does the textbook softmax give in fp32, and what is the cross-entropy computed as $$\mathrm{LSE}(z) - z_y$$?</summary>
+
+$$e^{500}$$ overflows fp32 (the limit is about $$e^{88.7}$$), so the textbook formula gives `inf / inf` = `NaN`. With the shift, $$\mathrm{LSE}(z) = 500 + \log(1 + 1) = 500 + \log 2$$, and the loss is $$\log 2 \approx 0.693$$, exactly what two tied classes should give.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Subtracting the largest logit changes every number that goes into $$e^x$$. Why does it not change the softmax, and why pick the max rather than, say, the mean?</summary>
+
+Shifting by any constant $$c$$ multiplies the numerator and the denominator by the same $$e^{-c}$$, which cancels ([Why the shift is exact](#why-the-shift-is-exact)). With $$c = \max_j z_j$$ every exponent is at most 0, so nothing overflows, and the largest term is exactly 1, so the sum is at least 1 and never 0. The mean gives neither guarantee: logits far above it can still overflow.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">To avoid `log(0)`, a colleague computes the loss as `-log(p + 1e-8)` from softmax probabilities. What is wrong with that?</summary>
+
+It never fails loudly but caps the loss at $$-\log 10^{-8} \approx 18.4$$, so for very wrong predictions both the loss and its gradient are silently wrong, and every small $$p$$ is biased. The fix is to compute from logits, $$-\log p_y = \mathrm{LSE}(z) - z_y$$, which is what `cross_entropy` does.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Run the online softmax on $$z = (2 \mid 0, 4)$$ in two blocks. What are the running max and sum after each block, and what is $$\mathrm{LSE}(z)$$?</summary>
+
+After the first block, $$m = 2$$ and $$\ell = 1$$. The second block has max 4, so $$m' = 4$$ and $$\ell' = 1 \cdot e^{2-4} + e^{0-4} + e^{4-4} \approx 0.1353 + 0.0183 + 1 = 1.1536$$. Then $$\mathrm{LSE}(z) = 4 + \log 1.1536 \approx 4.143$$, the same as $$\log(e^2 + e^0 + e^4)$$ computed directly.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sensor readings near 1000 vary with a standard deviation of 0.01. Why does $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ in fp32 give garbage for their variance, and what should you use instead?</summary>
+
+Both terms are near $$10^6$$, where the gap between fp32 numbers is $$2^{-4} = 0.0625$$, so each carries a rounding error hundreds of times larger than the true variance of $$10^{-4}$$; the subtraction only reveals it. Use the two-pass formula $$\mathbb{E}[(x - \bar x)^2]$$ or Welford's algorithm, which subtract the mean before squaring ([Catastrophic cancellation](#catastrophic-cancellation)).
+
+</details>
 
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation), section 4.1 (Overflow and Underflow): the softmax shift explained in two paragraphs.

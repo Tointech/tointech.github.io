@@ -127,6 +127,43 @@ Figure 3 measures the three pictures of this note on real data: the U-curve, its
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">At some input the true value is $$f(x) = 3$$ and the noise variance is $$\sigma^2 = 0.5$$. Four training sets give predictions $$4, 4, 5, 3$$ there. Compute bias², variance and the expected test error.</summary>
+
+The mean prediction is $$4$$, so $$\text{bias}^2 = (4 - 3)^2 = 1$$. The deviations are $$0, 0, 1, -1$$, so the variance is $$2/4 = 0.5$$. Expected test error $$= 1 + 0.5 + 0.5 = 2$$; directly, the squared errors $$1, 1, 4, 0$$ average to $$1.5$$, plus the noise $$0.5$$. Bias dominates here, so a more flexible model would help more than averaging.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is the training error of a fitted model an optimistic estimate of its error on new data?</summary>
+
+The parameters $$\hat\theta$$ were chosen because they score well on these particular points, noise included. For a parameter fixed in advance the training error would be unbiased, but $$\hat R(\hat\theta) \le \hat R(\theta^\ast)$$, and on average that sits at or below $$R(\theta^\ast) \le R(\hat\theta)$$ (see [The generalization gap](#the-generalization-gap)). Only data the model never saw gives an honest estimate.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model has high error on both the training and the validation set. A colleague suggests stronger weight decay. Is that a good idea?</summary>
+
+No. High error on both sets means underfitting (high bias), and regularization limits capacity further, so it will make things worse. Use a more flexible model or better features; regularize when training error is low but validation error is high.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bagging averages many deep trees, each trained on a different resample of the data. Which term of the bias-variance decomposition does it reduce, and why would it do little for depth-1 stumps?</summary>
+
+It reduces variance: the average of many fits keeps their common bias and cancels part of their scatter. Deep trees are low bias and high variance, so they gain a lot (Figure 3b halves their error). Stumps are high bias and low variance, and averaging leaves the bias untouched.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You fit a correct linear model with $$d = 10$$ parameters by least squares. Roughly how many training points do you need for the expected test MSE to be within 10% of the noise level $$\sigma^2$$?</summary>
+
+Test MSE is $$\sigma^2(1 + d/n)$$, so you need $$d/n \le 0.1$$, that is $$n \ge 100$$. At that size the training MSE is $$0.9\,\sigma^2$$ and the gap $$2\sigma^2 d/n = 0.2\,\sigma^2$$.
+
+</details>
+
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2, section 2.2 "Assessing Model Accuracy" (including the bias-variance trade-off).

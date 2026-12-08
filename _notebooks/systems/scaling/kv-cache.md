@@ -197,6 +197,43 @@ vLLM's **PagedAttention** borrows virtual memory from operating systems: the cac
 
 When even paged GPU memory runs out, servers either preempt a request (drop its cache and recompute it later, or swap its blocks to host memory) or refuse new work. That scheduling is the subject of [[Inference Serving]].
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model has 40 layers and 8 KV heads of size 128, with the cache in bf16. How large is its cache per token, and for one 32,768-token context?</summary>
+
+$$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ bytes, 160 KiB per token. A 32,768-token context then needs $$32{,}768 \times 160$$ KiB $$= 5$$ GiB, for one sequence.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why may the keys and values of earlier tokens be cached at all, instead of being recomputed when a new token is appended?</summary>
+
+With a causal mask, the hidden state of token $$i$$ in every layer depends only on tokens $$1, \dots, i$$, so appending token $$t+1$$ changes nothing at positions $$1, \dots, t$$. Their keys and values are the same numbers at every later step; only the new token's own path is new work ([What generation recomputes](#what-generation-recomputes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Batching 64 sequences makes each weight byte serve 64 tokens. Does it make the KV-cache reads cheaper per token in the same way?</summary>
+
+No. Each sequence attends to its own cache, so a batch of 64 reads 64 caches. The attention intensity is $$h / n_{\text{kv}}$$ FLOPs per byte (1 with full multi-head attention), whatever the batch or the context, so at long contexts and large batches the cache dominates the bytes of every step ([Batching helps the weights, not the cache](#batching-helps-the-weights-not-the-cache)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Llama 2 70B (320 KB of cache per token) is served in bf16 on two 80 GB GPUs. Ignoring other overheads, how many 4096-token requests fit at once?</summary>
+
+The weights take 140 GB of the 160 GB, leaving about 20 GB. Each request needs $$4096 \times 320$$ KiB $$= 1.25$$ GiB $$\approx 1.34$$ GB, so $$\lfloor 20 / 1.34 \rfloor = 14$$ requests. Without grouped-query attention (64 KV heads instead of 8) each would need 8 times as much, and only one would fit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A server reserves a contiguous 8192-token cache buffer per request, but requests use 1000 tokens on average. What share of the reserved memory is wasted, and how does PagedAttention avoid it?</summary>
+
+About $$7192 / 8192 \approx 88\%$$ of each buffer is never used, and the gaps between buffers fragment the rest. PagedAttention stores the cache in fixed blocks of 16 tokens mapped by a per-sequence block table and takes a new block only when the last one is full, so the waste is under one block per sequence ([Paged memory](#paged-memory)).
+
+</details>
+
 ## Learn more
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): KV cache size, prefill vs decode, and when decoding is memory- or compute-bound.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): partitioning and multi-query attention for large-scale serving, with latency/throughput trade-offs.

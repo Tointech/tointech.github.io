@@ -356,6 +356,43 @@ Cả hai đều thấy được trong **phổ của ma trận hiệp phương sa
 
 Có hai đại lượng tóm tắt thường dùng. **Hạng hiệu dụng (effective rank)** biến các giá trị kỳ dị đã chuẩn hóa $$p_k = \sigma_k / \sum_j \sigma_j$$ thành số chiều đang được dùng, $$\exp(-\sum_k p_k \log p_k)$$ (hàm mũ của [[Entropy|entropy]] của chúng; RankMe, Garrido et al. 2023, cho thấy đại lượng này bám sát accuracy ở bài toán downstream khi thay đổi siêu tham số, mà không cần nhãn). Với các phổ trong Hình 11, nó vào khoảng 32 cho trường hợp bình thường và 8.6 cho sụp đổ chiều. Tuy vậy, hạng hiệu dụng bỏ qua thang đo: embedding sụp đổ hoàn toàn có phổ nhiễu phẳng và hạng hiệu dụng gần 64, nên luôn phải xem cả tổng phương sai. Một cách theo dõi rẻ hơn, được dùng trong SimSiam, là độ lệch chuẩn của từng tọa độ của đầu ra đã chuẩn hóa L2. Nếu các vector đơn vị trải đều trên mặt cầu, tổng bình phương $$d$$ tọa độ bằng 1, nên mỗi tọa độ có bình phương trung bình $$1/d$$ và độ lệch chuẩn khoảng $$1/\sqrt{d}$$; một encoder sụp đổ cho độ lệch chuẩn gần 0. Hãy ghi log một trong các đại lượng này trong mọi lần chạy SSL; chỉ nhìn đường cong loss sẽ không cho bạn biết encoder đang sụp đổ.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">MAE chia một ảnh 256 x 256 thành các patch 16 x 16 và che 75% số patch. Encoder nhìn thấy bao nhiêu patch, và ma trận attention của nó nhỏ hơn bao nhiêu lần so với khi dùng hết các patch?</summary>
+
+Ảnh có $$16 \times 16 = 256$$ patch, và encoder chỉ thấy 25% trong số đó, tức 64 patch. Ma trận attention có một phần tử cho mỗi cặp token, nên nó giảm từ $$256^2$$ xuống $$64^2$$ phần tử, ít hơn 16 lần; các lớp xử lý từng token thì rẻ hơn 4 lần (xem [MAE: che 75% bức ảnh](#mae-mask-75-of-an-image)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao không thể huấn luyện một phương pháp joint embedding chỉ bằng loss bất biến $$\lVert f(x_1) - f(x_2) \rVert^2$$?</summary>
+
+Một encoder hằng $$f(x) = c$$ làm loss bằng đúng 0, tức cực tiểu toàn cục, nhưng lại không mang chút thông tin nào về đầu vào. Vì thế mọi phương pháp joint embedding đều thêm một thành phần để loại trừ nghiệm này: mẫu âm, thiết kế student–teacher bất đối xứng, hoặc một mức phạt cho phương sai thấp và các chiều tương quan với nhau (xem [Joint embedding và vấn đề sụp đổ](#joint-embeddings-and-the-collapse-problem)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Phương pháp A kết thúc pretraining với loss thấp hơn phương pháp B. Như vậy có nghĩa là đặc trưng của A tốt hơn không?</summary>
+
+Không. Loss của các phương pháp SSL khác nhau đo những thứ khác nhau nên không so sánh được, và ngay trong một phương pháp, loss thấp vẫn có thể là dấu hiệu sụp đổ. Hãy đánh giá encoder qua những gì nó làm được ở bài toán downstream: accuracy của linear probe, k-NN, fine-tuning hoặc low-shot trên một benchmark có nhãn (xem [Đánh giá biểu diễn SSL như thế nào](#how-ssl-representations-are-evaluated)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn pretrain một encoder contrastive với colour jitter mạnh, rồi dùng nó để phân biệt trái cây chín và chưa chín. Điều gì có thể sai?</summary>
+
+Các phép augmentation quy định những gì đặc trưng học cách bỏ qua. Colour jitter mạnh khiến đặc trưng không nhạy với màu sắc, mà màu lại chính là dấu hiệu cho biết trái cây đã chín hay chưa, nên linear probe có thể cho kết quả kém. Với bài toán kiểu này, hãy giảm hoặc bỏ augmentation màu, hoặc dùng một mục tiêu che giấu (masked) vốn ít giả định về bất biến hơn (xem [Vì sao biểu diễn chuyển giao được](#why-the-representations-transfer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một teacher EMA dùng momentum $$m = 0.99$$. Nó lấy trung bình trên khoảng bao nhiêu bước gần đây của student, và sau bao nhiêu bước thì trọng số của một student giảm còn một nửa?</summary>
+
+Tuổi trung bình của các student được lấy trung bình là $$m/(1-m) = 0.99/0.01 = 99$$, khoảng 100 bước. Trọng số giảm một nửa sau $$\ln 0.5 / \ln 0.99 \approx 69$$ bước (xem [Phép cập nhật EMA và thứ mà nó lấy trung bình](#the-ema-update-and-what-it-averages)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): hai bài "Self-Supervised Representation Learning" (pretext task) và "Contrastive Representation Learning" (SimCLR, MoCo, BYOL, Barlow Twins và nhiều phương pháp khác) dẫn bạn đi lần lượt qua các phương pháp trong bài này.
 - [Grill et al., BYOL](https://arxiv.org/abs/2006.07733): predictor, nhãn đích EMA và lịch của nó; các thí nghiệm ablation về điều gì ngăn sụp đổ.

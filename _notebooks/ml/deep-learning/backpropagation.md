@@ -7,7 +7,7 @@ tags: [deep-learning, optimization]
 ---
 > **Why it matters.** [[Gradient Descent]] needs the derivative of the loss with respect to *every* weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It is nothing more than the [[Chain Rule]] applied in a clever order, and it is what every deep learning framework does when you call `loss.backward()`.
 
-**Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]]
+**Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]] · [[PyTorch Essentials]]
 {: .nb-path}
 
 ## Gradients flow backwards through a graph
@@ -132,6 +132,47 @@ $$
 so the upstream gradient always reaches $$x$$ unchanged through the identity term, however small $$J_f$$ is.
 
 Recurrent networks are trained by *backpropagation through time*: unroll the loop over the sequence and backprop through the unrolled graph. In an [[RNN]] the *same* matrix is therefore multiplied at every time step, so the gradient behaves like powers of that matrix and grows or shrinks with the magnitude of its largest [[Eigenvalues|eigenvalue]].
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ with $$L = \tfrac12 (\hat y - y)^2$$, take $$x = 1$$, $$y = 1$$, $$w_1 = 2$$, $$b_1 = 0$$, $$w_2 = 1$$. Compute $$\partial L / \partial w_2$$ and $$\partial L / \partial w_1$$.</summary>
+
+Forward: $$z = 2$$, $$h = 2$$, $$\hat y = 2$$, $$L = 0.5$$. Backward: $$\partial L / \partial \hat y = 2 - 1 = 1$$, so $$\partial L / \partial w_2 = 1 \cdot h = 2$$ and $$\partial L / \partial h = 1 \cdot w_2 = 1$$. The ReLU is active ($$z > 0$$), so $$\partial L / \partial z = 1$$ and $$\partial L / \partial w_1 = 1 \cdot x = 1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why do we compute derivatives backwards from the loss rather than forwards from the inputs?</summary>
+
+There is one scalar loss and many parameters. One backward sweep from the loss gives the derivative with respect to every parameter at once, while a forward sweep gives the derivatives with respect to only one input, so forward mode would need one sweep per parameter (see [Why backwards, and what it costs in memory](#why-backwards-and-what-it-costs-in-memory)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A training loop in PyTorch calls `loss.backward()` and `optimizer.step()` every step but never calls `optimizer.zero_grad()`. What goes wrong?</summary>
+
+Frameworks accumulate gradients with `+=`, so each step's gradient is added to all the previous ones. The update then uses the running sum of every past gradient instead of the current one, and training soon behaves erratically.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A value $$v = 2$$ feeds two nodes, $$c_1 = 3v$$ and $$c_2 = v^2$$. If $$\partial L / \partial c_1 = 1$$ and $$\partial L / \partial c_2 = 0.5$$, what is $$\partial L / \partial v$$?</summary>
+
+Gradients from the branches of a fan-out are added:
+
+$$
+\frac{\partial L}{\partial v} = 1 \cdot 3 + 0.5 \cdot 2v = 3 + 2 = 5 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does training a network on a batch need far more memory than running inference on the same batch?</summary>
+
+The backward pass needs the forward values of every layer (for example $$h$$ in $$\partial L / \partial W = \delta h^\top$$), so all activations must be kept until it uses them. Inference can discard each activation as soon as the next layer has read it. Activation checkpointing trades this memory for recomputation.
+
+</details>
 
 ## Learn more
 - [colah, Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/): why reverse mode beats forward mode, with clear graph pictures.

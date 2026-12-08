@@ -4,8 +4,10 @@ The notebook has a Vietnamese edition at `/vi/notebooks/`. Every note in `_noteb
 `_notebooks_vi/<path>.md` (same folders, same file name). The EN/VI switch in the notebook's top bar links a page to the
 same page in the other language. Notes without a translation yet are simply missing from the Vietnamese book.
 
-Interface strings (top bar, index page, statuses, chapter titles) live in `_data/notebooks.yml` under `vi:`; strings
-drawn by the interactive widgets are translated at run time by `assets/js/notebook-widgets-vi.js`.
+Interface strings (index page, statuses, reading time, search) live in `_data/notebooks.yml` under `ui: vi:` and `vi:`;
+strings drawn by the interactive widgets are translated at run time by `assets/js/notebook-widgets-vi-<file>.js`. The
+English–Vietnamese glossary page (/notebooks/glossary/) is built from `_data/notebook_glossary.yml`: add a row there when
+you settle on a new term. The notation page is `_pages/notebooks-notation.md` and its twin `notebooks-notation-vi.md`.
 
 ## How to translate a note
 
@@ -60,6 +62,7 @@ description after them.
 | `**Leads to:**`                           | `**Đọc tiếp:**`                             |
 | nothing — start here                      | không cần gì — bắt đầu từ đây               |
 | `## Learn more`                           | `## Tìm hiểu thêm`                          |
+| `## Check yourself`                       | `## Tự kiểm tra {#check-yourself}`          |
 | `## Cheat sheet`                          | `## Tóm tắt nhanh`                          |
 | `## In practice`                          | `## Trong thực tế`                          |
 | See also:                                 | Xem thêm:                                   |
@@ -145,8 +148,17 @@ widget file, keyed by the exact English string; see `T()` in `assets/js/notebook
 takes from its `data-config` (`labels`, `names`, `rows`, …) stay in English in the note and are translated through
 the same dictionaries.
 
+### Check yourself
+
+Every note ends, just before "Learn more", with 4–5 questions in `<details class="nb-check" markdown="1">` blocks (see
+`_notebooks/math/linear-algebra/euclidean-distance.md`): the question in `<summary markdown="span">`, the answer under
+it. Aim for a mix: a small calculation by hand, a "why", a common mistake, and the idea applied to a new case. The
+Vietnamese twin has the same questions, written naturally, with the same math, links and anchors.
+
 ### Checks
 
 - `python3 bin/check_vi_note.py _notebooks/<path>.md` compares a translation with its English note.
+- `python3 bin/check_vi_all.py` checks every note at once and fails if an English note has no twin or a twin no longer
+  matches; CI runs it on every push that touches the notes (`.github/workflows/notebook-vi.yml`).
 - After building the site, `python3 bin/vi_heading_ids.py <site-dir>` gives the Vietnamese headings the English ids
   (build again afterwards).

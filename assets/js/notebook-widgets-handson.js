@@ -1,5 +1,5 @@
 // Interactive figures: hands-on widgets (Part V). Registered with the core in notebook-widgets.js.
-// Widgets: vim-motions
+// Widgets: vim-motions, seed-variance
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -580,5 +580,376 @@
       draw();
       return { lines: lines.slice(), r: r, col: col, mode: mode };
     };
+  });
+  // ---------- seed-variance: two methods, a true gap and seed noise ----------
+  // Student t and normal tails for the tests and intervals.
+  function lgamma(x) {
+    var cof = [
+      0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+      9.9843695780195716e-6, 1.5056327351493116e-7,
+    ];
+    if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+    x -= 1;
+    var a = cof[0],
+      t = x + 7.5;
+    for (var i = 1; i < 9; i++) a += cof[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  // continued fraction of the regularized incomplete beta function (Numerical Recipes, betacf)
+  function betacf(a, b, x) {
+    var qab = a + b,
+      qap = a + 1,
+      qam = a - 1,
+      c = 1,
+      d = 1 - (qab * x) / qap;
+    if (Math.abs(d) < 1e-300) d = 1e-300;
+    d = 1 / d;
+    var h = d;
+    for (var m = 1; m <= 300; m++) {
+      var m2 = 2 * m,
+        aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+      d = 1 + aa * d;
+      if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = 1 + aa / c;
+      if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d;
+      h *= d * c;
+      aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+      d = 1 + aa * d;
+      if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = 1 + aa / c;
+      if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d;
+      var del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 3e-12) break;
+    }
+    return h;
+  }
+  function ibeta(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? (bt * betacf(a, b, x)) / a : 1 - (bt * betacf(b, a, 1 - x)) / b;
+  }
+  // two-sided p-value of a t statistic with df degrees of freedom
+  function tP2(t, df) {
+    return ibeta(df / 2, 0.5, df / (df + t * t));
+  }
+  // t quantile for a 95% interval, t_{df, 0.975}
+  function tCrit(df) {
+    var lo = 0,
+      hi = 200;
+    for (var i = 0; i < 60; i++) {
+      var mid = (lo + hi) / 2;
+      if (tP2(mid, df) > 0.05) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  function Phi(x) {
+    // Abramowitz and Stegun 7.1.26, absolute error below 1.5e-7
+    var z = Math.abs(x) / Math.SQRT2,
+      t = 1 / (1 + 0.3275911 * z);
+    var erfc = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z);
+    return x >= 0 ? 1 - erfc / 2 : erfc / 2;
+  }
+  function gauss(r) {
+    var u = 1 - r(),
+      v = r();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function meanSd(x) {
+    var n = x.length,
+      m = 0,
+      s = 0;
+    x.forEach(function (v) {
+      m += v;
+    });
+    m /= n;
+    x.forEach(function (v) {
+      s += (v - m) * (v - m);
+    });
+    return { m: m, v: n > 1 ? s / (n - 1) : NaN };
+  }
+
+  // config: gap (true B − A in points), sd (seed-to-seed standard deviation), seeds (per method), rho (correlation of A and B on the same seed)
+  window.NBWidgets.register("seed-variance", function (root, c) {
+    var gap = c.gap >= 0 ? c.gap : 0.4,
+      sd = c.sd > 0 ? c.sd : 0.35,
+      n = c.seeds >= 1 ? Math.min(30, Math.round(c.seeds)) : 3,
+      rho = c.rho >= 0 ? Math.min(0.95, c.rho) : 0,
+      run = 0;
+    var MU = 85,
+      EXPS = 2000;
+    var box = H.controls(root);
+    function f2(v) {
+      return v.toFixed(2);
+    }
+    H.slider(box, {
+      label: "true gap B − A (points)",
+      min: 0,
+      max: 1.5,
+      step: 0.05,
+      value: gap,
+      fmt: f2,
+      oninput: function (v) {
+        gap = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "seed-to-seed s.d. σ",
+      min: 0.05,
+      max: 1.5,
+      step: 0.05,
+      value: sd,
+      fmt: f2,
+      oninput: function (v) {
+        sd = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "seeds per method",
+      min: 1,
+      max: 30,
+      step: 1,
+      value: n,
+      oninput: function (v) {
+        n = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "correlation of A and B on the same seed ρ",
+      min: 0,
+      max: 0.95,
+      step: 0.05,
+      value: rho,
+      fmt: f2,
+      oninput: function (v) {
+        rho = v;
+        draw();
+      },
+    });
+    var btns = htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box);
+    H.button(btns, "Run the experiment again", function () {
+      run++;
+      draw();
+    });
+    var Wd = 540,
+      Hd = 270;
+    var svg = H.makeSvg(root, Wd, Hd, "seeds of two methods, and the difference of their means over many repeated experiments");
+    var out = H.readout(root);
+    // one experiment: n seeds of A and of B
+    function experiment(r) {
+      var a = [],
+        b = [],
+        sr = Math.sqrt(rho),
+        si = Math.sqrt(1 - rho);
+      for (var i = 0; i < n; i++) {
+        var u = gauss(r);
+        a.push(MU + sd * (sr * u + si * gauss(r)));
+        b.push(MU + gap + sd * (sr * u + si * gauss(r)));
+      }
+      return { a: a, b: b };
+    }
+    function draw() {
+      clear(svg);
+      var ex = experiment(H.rng(9001 + 7 * run)),
+        A = meanSd(ex.a),
+        B = meanSd(ex.b);
+      var tc = n > 1 ? tCrit(n - 1) : NaN;
+      // ----- left: this experiment -----
+      var lo = MU - 3.2 * sd,
+        hi = MU + gap + 3.2 * sd,
+        py0 = 30,
+        py1 = 220;
+      function Y(v) {
+        return py1 - ((v - lo) / (hi - lo)) * (py1 - py0);
+      }
+      text(svg, 125, 16, "one experiment (accuracy, %)", "tb tc", { "font-size": 12 });
+      var step = Math.pow(10, Math.floor(Math.log(hi - lo) / Math.LN10)) / 2;
+      if ((hi - lo) / step > 8) step *= 2;
+      for (var g = Math.ceil(lo / step) * step; g <= hi; g += step) {
+        svgEl("line", { class: "grid", x1: 46, y1: Y(g), x2: 220, y2: Y(g) }, svg);
+        text(svg, 40, Y(g) + 4, g.toFixed(step < 0.1 ? 2 : 1), "ts", { "text-anchor": "end" });
+      }
+      var xa = 95,
+        xb = 175,
+        jw = Math.min(5, 36 / Math.max(1, n - 1));
+      for (var i = 0; i < n; i++) {
+        var dx = (i - (n - 1) / 2) * jw;
+        if (rho > 0) svgEl("line", { class: "cm thin", x1: xa + dx, y1: Y(ex.a[i]), x2: xb + dx, y2: Y(ex.b[i]) }, svg);
+      }
+      for (i = 0; i < n; i++) {
+        dx = (i - (n - 1) / 2) * jw;
+        svgEl("circle", { cx: xa + dx, cy: Y(ex.a[i]), r: 3, class: "f1", "fill-opacity": 0.75 }, svg);
+        svgEl("circle", { cx: xb + dx, cy: Y(ex.b[i]), r: 3, class: "f2", "fill-opacity": 0.75 }, svg);
+      }
+      [
+        [xa, A, "c1"],
+        [xb, B, "c2"],
+      ].forEach(function (it) {
+        var x = it[0] + 30,
+          s = it[1];
+        svgEl("line", { class: it[2] + " thick", x1: x - 7, y1: Y(s.m), x2: x + 7, y2: Y(s.m) }, svg);
+        if (n > 1) {
+          var h = (tc * Math.sqrt(s.v)) / Math.sqrt(n);
+          svgEl("line", { class: it[2], x1: x, y1: Y(Math.min(hi + 10, s.m + h)), x2: x, y2: Y(Math.max(lo - 10, s.m - h)) }, svg);
+        }
+      });
+      text(svg, xa + 12, 240, "method A", "t tc");
+      text(svg, xb + 12, 240, "method B", "t tc");
+      text(svg, xa + 12, 256, A.m.toFixed(2), "ts tc");
+      text(svg, xb + 12, 256, B.m.toFixed(2), "ts tc");
+      // ----- right: many repeated experiments -----
+      var rs = H.rng(424242),
+        dms = [],
+        worse = 0,
+        sigU = 0,
+        sigP = 0;
+      var tcP = tc;
+      for (var k = 0; k < EXPS; k++) {
+        var e = experiment(rs),
+          a = meanSd(e.a),
+          b = meanSd(e.b),
+          dm = b.m - a.m;
+        dms.push(dm);
+        if (dm < 0) worse++;
+        if (n > 1) {
+          var va = a.v / n,
+            vb = b.v / n,
+            se = Math.sqrt(va + vb);
+          var df = ((va + vb) * (va + vb)) / ((va * va + vb * vb) / (n - 1));
+          if (se > 0 && dm > 0 && tP2(dm / se, df) < 0.05) sigU++;
+          var d = e.b.map(function (v, j) {
+            return v - e.a[j];
+          });
+          var ds = meanSd(d),
+            sed = Math.sqrt(ds.v / n);
+          if (sed > 0 && ds.m > 0 && ds.m / sed > tcP) sigP++;
+        }
+      }
+      var half = 3.5 * sd * Math.SQRT2,
+        hx0 = Math.min(gap - half, -0.1 * half),
+        hx1 = gap + half,
+        nb = 40,
+        bw = (hx1 - hx0) / nb;
+      hx0 = Math.floor(hx0 / bw) * bw;
+      var bins = [];
+      for (k = 0; k < nb + 1; k++) bins.push(0);
+      dms.forEach(function (v) {
+        var j = Math.floor((v - hx0) / bw);
+        if (j >= 0 && j <= nb) bins[j]++;
+      });
+      var gx0 = 268,
+        gx1 = 530,
+        gy1 = 220,
+        gy0 = 36;
+      function GX(v) {
+        return gx0 + ((v - hx0) / (bw * (nb + 1))) * (gx1 - gx0);
+      }
+      var sdm = sd * Math.sqrt((2 * (1 - rho)) / n);
+      var peak = Math.max(Math.max.apply(null, bins), (EXPS * bw) / (sdm * Math.sqrt(2 * Math.PI)));
+      function GY(cnt) {
+        return gy1 - (cnt / peak) * (gy1 - gy0);
+      }
+      text(svg, 399, 16, tr2(EXPS), "tb tc", { "font-size": 12 });
+      bins.forEach(function (cnt, j) {
+        var x = hx0 + j * bw;
+        if (cnt > 0)
+          svgEl(
+            "rect",
+            {
+              x: GX(x) + 0.5,
+              y: GY(cnt),
+              width: Math.max(0.5, GX(x + bw) - GX(x) - 1),
+              height: gy1 - GY(cnt),
+              class: x + bw / 2 < 0 ? "f2" : "f1",
+              "fill-opacity": 0.55,
+            },
+            svg
+          );
+      });
+      var dpath = "";
+      for (var xs = hx0; xs <= hx0 + bw * (nb + 1) + 1e-9; xs += bw / 4) {
+        var dens = (EXPS * bw * Math.exp(-0.5 * Math.pow((xs - gap) / sdm, 2))) / (sdm * Math.sqrt(2 * Math.PI));
+        dpath += (dpath ? " L" : "M") + GX(xs).toFixed(1) + "," + Math.max(gy0 - 4, GY(dens)).toFixed(1);
+      }
+      svgEl("path", { d: dpath, class: "cm dash" }, svg);
+      svgEl("line", { class: "ax", x1: gx0, y1: gy1, x2: gx1, y2: gy1 }, svg);
+      svgEl("line", { class: "c2 thick", x1: GX(0), y1: gy0 - 4, x2: GX(0), y2: gy1 }, svg);
+      text(svg, GX(0) - 4, gy0 + 6, "A ahead", "ts", { "text-anchor": "end" });
+      text(svg, GX(0) + 4, gy0 + 6, "B ahead", "ts");
+      var tstep = Math.pow(10, Math.floor(Math.log(hx1 - hx0) / Math.LN10));
+      if ((hx1 - hx0) / tstep < 4) tstep /= 2;
+      for (var tv = Math.ceil(hx0 / tstep) * tstep; tv <= hx0 + bw * (nb + 1); tv += tstep) {
+        svgEl("line", { class: "ax", x1: GX(tv), y1: gy1, x2: GX(tv), y2: gy1 + 4 }, svg);
+        text(
+          svg,
+          GX(tv),
+          gy1 + 16,
+          (tv > 1e-9 ? "+" : "") + (Math.abs(tv) < 1e-9 ? "0" : tv.toFixed(tstep < 0.1 ? 2 : 1)).replace("-", "−"),
+          "ts tc"
+        );
+      }
+      text(svg, (gx0 + gx1) / 2, 248, "difference of the means, B − A (points)", "ts tc");
+      // ----- readout -----
+      var theory = Phi(-gap / sdm);
+      var msg =
+        T("This experiment (") +
+        n +
+        T(n === 1 ? " seed each" : " seeds each") +
+        "): A " +
+        A.m.toFixed(2) +
+        (n > 1 ? " ± " + ((tc * Math.sqrt(A.v)) / Math.sqrt(n)).toFixed(2) : "") +
+        ", B " +
+        B.m.toFixed(2) +
+        (n > 1 ? " ± " + ((tc * Math.sqrt(B.v)) / Math.sqrt(n)).toFixed(2) : "") +
+        (n > 1 ? T(" (mean ± 95% confidence interval, t = ") + tc.toFixed(3) + ")" : T(" (one seed: no error bar is possible)")) +
+        ". ";
+      if (gap > 0)
+        msg +=
+          T("Over ") +
+          commas(EXPS) +
+          T(" repeated experiments the worse method A comes out ahead in ") +
+          H.pct(worse / EXPS) +
+          T(" of them (in theory Φ(−δ / (σ√(2(1 − ρ)/n))) = ") +
+          H.pct(theory) +
+          ")";
+      else msg += T("There is no real difference, so each method comes out ahead in about half of the ") + commas(EXPS) + T(" repeated experiments");
+      if (n > 1)
+        msg +=
+          T(gap > 0 ? "; a t-test at p < 0.05 finds B better in " : "; a t-test at p < 0.05 still declares B better in ") +
+          H.pct(sigU / EXPS) +
+          T(" unpaired (Welch) and ") +
+          H.pct(sigP / EXPS) +
+          T(" paired by seed") +
+          (gap > 0 ? "" : T(", all false positives")) +
+          ".";
+      else msg += T("; with one seed per method no test is possible.");
+      if (gap > 0) {
+        var nU = (15.7 * sd * sd) / (gap * gap),
+          nP = (7.84 * 2 * sd * sd * (1 - rho)) / (gap * gap);
+        msg +=
+          T(" For 80% power you need about 15.7σ²/δ² = ") +
+          (nU < 1000 ? Math.ceil(nU) : "> 1000") +
+          T(" seeds per method unpaired, or 7.8σ_d²/δ² = ") +
+          (nP < 1000 ? Math.max(2, Math.ceil(nP)) : "> 1000") +
+          T(
+            " paired, where σ_d² = 2σ²(1 − ρ) is the variance of a per-seed difference (normal approximation, optimistic when only a few seeds are needed)."
+          );
+      }
+      out.textContent = msg;
+    }
+    function commas(v) {
+      return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function tr2(k) {
+      return commas(k) + T(" repeated experiments");
+    }
+    draw();
   });
 })();

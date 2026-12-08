@@ -8,7 +8,7 @@ aliases: [ViT]
 ---
 > **Why it matters.** For a decade, vision meant [[Convolutional Neural Networks|CNNs]]. The Vision Transformer showed that you can cut an image into patches, treat each patch as a word, and feed the sequence to an almost unmodified [[Transformer]]. With enough data it matches or beats CNNs, and because images now look like token sequences, the same machinery powers [[CLIP]], [[Vision-Language Models]] and the patch encoders used in [[Multiple Instance Learning]].
 
-**Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]] · [[Transfer Learning]]
+**Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]] · [[Transfer Learning]] · [[Object Detection]] · [[Image Segmentation]]
 {: .nb-path}
 
 ## An image as a sentence of patches
@@ -154,6 +154,43 @@ The practical rule: on a small dataset, do not train a ViT from scratch. Without
 - [[Contrastive Learning]] and other self-supervised methods pre-train ViTs without labels; domain foundation models (for satellite, medical and other imagery) are often ViTs pre-trained this way on millions of unlabelled images.
 - [[Multiple Instance Learning]] can run a ViT on each 224×224 tile of a gigapixel image and aggregate the tile embeddings, because the full image would be millions of tokens.
 - [[FLOPs and Memory of a Transformer]] and [[FlashAttention]] apply unchanged: a ViT is just a Transformer with a short, fixed-length sequence.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A ViT takes 32×32 RGB images with patch size $$P = 8$$ and width $$D = 256$$. How many tokens enter the encoder, and how many parameters does the patch projection $$E$$ have (with bias)?</summary>
+
+$$N = (32/8)^2 = 16$$ patches, plus [CLS], gives 17 tokens. Each patch has $$8 \cdot 8 \cdot 3 = 192$$ numbers, so $$E$$ has $$192 \cdot 256 + 256 = 49{,}408$$ parameters.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a ViT trained from scratch on ImageNet alone trail a comparable ResNet, while it overtakes it after pre-training on hundreds of millions of images?</summary>
+
+A CNN has locality and translation equivariance built in, so one example of an edge teaches every location. A ViT has almost no such inductive bias: it must learn from data that nearby patches matter more and that position does not change what an object is. Its larger hypothesis class has lower bias but higher variance, which only pays off with enough data (see [Inductive bias: why ViTs need more data](#inductive-bias-why-vits-need-more-data)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Going from 16×16 to 8×8 patches doubles the resolution of the token grid. Does it double the attention cost?</summary>
+
+No. The token count grows by $$2^2 = 4$$ (196 to 784 at 224 pixels), and attention cost grows with the square of the token count, so it rises $$4^2 = 16$$ times. The MLPs and projections, linear in $$N$$, grow only 4 times.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You fine-tune a ViT-B/16 pre-trained at 224×224 on images of 448×448. What changes, and what must you do to the model?</summary>
+
+The grid grows from 14×14 to 28×28, so there are 784 patch tokens instead of 196 and attention costs $$(784/196)^2 = 16$$ times as much. The learned position embeddings cover only a 14×14 grid, so resize them to 28×28 by 2D interpolation; skipping this breaks the model or fails on a shape mismatch (see [Changing resolution after pre-training](#changing-resolution-after-pre-training)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A team has 5,000 labelled images and plans to train a ViT-B/16 from scratch. What would you advise?</summary>
+
+Not to. With so little data and no CNN priors, the ViT will overfit. Start from a pre-trained checkpoint (supervised or self-supervised) and fine-tune it, or use a CNN; see [[Transfer Learning]].
+
+</details>
 
 ## Learn more
 - [Dosovitskiy et al., An Image is Worth 16x16 Words (ViT)](https://arxiv.org/abs/2010.11929): Figure 1 and Section 3.1 for the model and equations; the experiments on pre-training data size for the inductive-bias story.

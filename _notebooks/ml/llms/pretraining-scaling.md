@@ -189,6 +189,43 @@ Even within the fitted range, the constants are uncertain. A replication that re
 
 Finally, scaling laws predict *loss*, not abilities. [[In-Context Learning]] and other skills appear as pretraining loss falls, but when a specific downstream skill appears is much harder to predict than the loss itself.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have $$1.2 \times 10^{20}$$ FLOPs and follow the rule of about 20 tokens per parameter. How large a model, and how many tokens?</summary>
+
+With $$D = 20N$$, $$C = 6 \cdot N \cdot 20N = 120 N^2$$, so $$N^2 = 1.2 \times 10^{20} / 120 = 10^{18}$$. That gives $$N = 10^9$$ (a 1B model) and $$D = 2 \times 10^{10}$$ (20B tokens).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Where does the 6 in $$C \approx 6ND$$ come from?</summary>
+
+Each parameter takes part in one multiply and one add per token in each of three matrix products: the forward pass, the backward product that gives the gradient for the input, and the backward product that gives the gradient for the weights. That is $$2 + 2 + 2 = 6$$ FLOPs per parameter per token; attention scores and the optimizer step are small extras.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Your compute budget grows 100×. Under the Chinchilla prescription, how should the model size and the number of tokens change?</summary>
+
+Both exponents are about 0.5, so each grows by $$\sqrt{100} = 10$$: a 10× larger model on 10× more tokens, keeping about 20 tokens per parameter. Kaplan's older rule would instead have grown the model about 29× and the data only 3.5×.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A team will serve its model to millions of users, so it picks the Chinchilla-optimal size for its training budget. Why may that be the wrong choice?</summary>
+
+Chinchilla minimizes training compute for a given loss and ignores the cost of inference. A smaller model trained on many more tokens than 20 per parameter loses only a little loss but is much cheaper per generated token, and when the model serves far more tokens than it was trained on, that saving dominates (see [Over-training for cheaper inference](#over-training-for-cheaper-inference)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Kaplan et al. concluded that most extra compute should go into parameters. What flaw in their experiments pushed the fit that way?</summary>
+
+They used one learning-rate schedule length for all runs, so runs on fewer tokens were evaluated before their learning rate had decayed and looked worse than they were. That biased the fit toward bigger models on fewer tokens; Chinchilla matched each run's schedule to its token count (see [Why Kaplan got a different answer](#why-kaplan-got-a-different-answer)).
+
+</details>
+
 ## Learn more
 - [Kaplan et al., Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361): the power-law plots and the original compute-allocation rule.
 - [Hoffmann et al., Training Compute-Optimal Large Language Models (Chinchilla)](https://arxiv.org/abs/2203.15556): the three estimation approaches, iso-FLOP curves and the 70B vs 280B comparison.

@@ -180,6 +180,43 @@ When data is too scarce to set aside a test set, **nested CV** gives an honest e
 
 In deep learning, CV is rarely used because a single training run can take days. The practice is a single fixed validation set, used for early stopping (the epoch with the lowest validation loss is a hyperparameter too) and for hyperparameter search, and a test set or public benchmark touched as little as possible. Shared benchmarks have their own slow leak: when a whole research community tunes on the same test set for years, the reported numbers drift up partly through selection, the winner's curse at community scale. Fresh test sets, held-out leaderboards and the [[Evaluation Metrics|metrics]] you choose all help.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A classifier scores 0.80 accuracy on 400 test examples. What is the standard error, and is a second model at 0.82 on the same test set convincingly better?</summary>
+
+$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, so a 95% interval is about $$\pm 0.04$$, or 4 points. A 2-point gap is well inside that noise; you would need a much larger test set to tell the two apart.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You tried 50 hyperparameter settings and kept the one with the best validation score. Why can you not report that validation score as the model's expected performance?</summary>
+
+The winner was chosen partly because it got lucky on those particular validation points, so its score is biased upward: the minimum of noisy estimates is on average below the minimum of their means (see [How big the winner's curse is](#how-big-the-winners-curse-is)). Report the score on a test set that played no part in the choice.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Before running 5-fold cross-validation, someone standardizes all features and keeps the 100 most correlated with the label, using the whole dataset. What goes wrong?</summary>
+
+The validation folds have already shaped the model, which is leakage. Feature selection is the worst case: on pure noise it can push the CV accuracy to 1.00 (Figure 2c). Every step that learns from data must be fitted on the training folds only, inside the loop.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A speech model is trained on 2,000 clips from 40 speakers and will be used by people it has never heard. How should you split the data?</summary>
+
+By speaker: all clips of a speaker go into one set (group k-fold for cross-validation). A random split puts the same voices on both sides, so the model can score well by recognizing speakers and microphones, which will not help with new users.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">5-fold cross-validation has picked the best hyperparameters. Which model do you deploy?</summary>
+
+None of the five fold models. Refit with the chosen settings on all the non-test data; the fold models were only instruments for scoring, each trained on 80% of the data.
+
+</details>
+
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 5 "Resampling Methods" (validation set, LOOCV, k-fold).

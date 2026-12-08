@@ -172,6 +172,43 @@ Chọn một loss, rồi cực tiểu hóa nó trên mọi trọng số bằng [
 
 Cùng một khối cơ bản này xuất hiện lại ở khắp nơi: [[CNN]] và [[RNN]] là các MLP có trọng số dùng chung theo không gian hoặc thời gian, và mỗi khối [[Transformer]] đều chứa một MLP áp dụng riêng cho từng token, chiếm khoảng hai phần ba số tham số của khối.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một MLP có 20 đầu vào, một lớp ẩn 64 nơ-ron và 3 đầu ra thì có bao nhiêu tham số?</summary>
+
+Lớp thứ nhất: $$20 \cdot 64 + 64 = 1{,}344$$ (trọng số cộng bias). Lớp thứ hai: $$64 \cdot 3 + 3 = 195$$. Tổng cộng: $$1{,}539$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng ReLU có độ rộng $$n = 256$$ ở mọi lớp. Phương sai trọng số bằng bao nhiêu thì activation giữ nguyên thang đo, và nếu dùng $$\sigma^2 = 1/n$$ thì sau 50 lớp chuyện gì xảy ra?</summary>
+
+Khởi tạo He, $$\sigma^2 = 2/n = 1/128$$, làm hệ số mỗi lớp $$n\sigma^2/2$$ đúng bằng 1. Với $$\sigma^2 = 1/n$$, hệ số này là $$1/2$$, nên sau 50 lớp phương sai bị co lại $$2^{-50} \approx 10^{-15}$$ lần (xem [Khởi tạo](#initialisation-why-the-scale-of-the-weights-matters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chỉ một lớp ẩn đã đủ để xấp xỉ mọi hàm liên tục. Vậy sao ta vẫn xây mạng sâu?</summary>
+
+Định lý không nói cần bao nhiêu nơ-ron. Ghép hàm thì số mảnh tuyến tính được nhân lên, còn tăng độ rộng chỉ cộng thêm: ghép $$k$$ hàm hình lều tốn $$2k$$ ReLU cho $$2^k$$ mảnh, trong khi một lớp ẩn cần ít nhất $$2^k - 1$$ nơ-ron. Mạng sâu dùng lại các đặc trưng trung gian và đạt cùng độ chính xác với ít tham số hơn nhiều (xem [Rộng hay sâu](#width-versus-depth)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn kết thúc bộ phân loại bằng một lớp softmax rồi đưa đầu ra vào hàm loss cross-entropy của thư viện. Sai ở đâu?</summary>
+
+Phần lớn các hàm cross-entropy trong thư viện nhận logit thô và tự áp dụng softmax bên trong, nên softmax bị áp dụng hai lần. Điểm số bị nén lại cho ra loss sai và gradient yếu; hãy bỏ lớp softmax của bạn và đưa thẳng logit vào.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mạng ReLU $$2 \to m \to 1$$ phải tách các điểm nằm trong một hình tròn khỏi vành khuyên bao quanh chúng. Vì sao $$m = 2$$ không làm được?</summary>
+
+Mỗi nơ-ron ReLU ẩn tạo ra một đường cắt thẳng, và ở vùng mà mọi nơ-ron đều tắt thì đầu ra là tuyến tính. Với hai đường cắt, vùng đó là một hình nêm kéo dài vô hạn mà trên đó đầu ra không đổi, nên không thể có một ranh giới khép kín quanh tâm. Ba nơ-ron đã có thể tạo một tam giác bao quanh tâm, và càng nhiều nơ-ron thì ranh giới càng tròn dần thành một đa giác.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (nơ-ron, lớp, khả năng biểu diễn).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 6 (Deep Feedforward Networks); mục 6.1 giải XOR bằng đúng các trọng số ở trên.

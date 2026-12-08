@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "cgi"
+require "fileutils"
+require "json"
 
 # Notebooks: Obsidian-style knowledge notes in the `notebooks` collection.
 #
@@ -40,6 +42,13 @@ module Notebooks
     site.data.dig("notebooks", "ui", lang.to_s, key) || site.data.dig("notebooks", "ui", "en", key) || key
   end
 
+  # Minutes to read a note at about 200 words a minute: prose, code and quiz text count; SVG drawings, HTML tags
+  # and the inside of formulas do not (a formula counts as one word).
+  def self.read_minutes(markdown)
+    text = markdown.to_s.gsub(%r{<svg\b.*?</svg>}m, " ").gsub(/\$\$.*?\$\$/m, " x ").gsub(/<[^>]+>/, " ")
+    [(text.scan(/[[:alnum:]][[:alnum:]'’-]*/).size / 200.0).round, 1].max
+  end
+
   def self.lang_of(item)
     item.data["lang"].to_s == "vi" ? "vi" : "en"
   end
@@ -68,6 +77,15 @@ module Notebooks
         @fallback = en_index
         twins = vi_docs.to_h { |d| [d, en_by_path[Notebooks.rel_path(d)]] }
         build(vi_docs, "vi", twins)
+      end
+
+      # Reading time from the English text (both languages show the same number).
+      en_docs.each { |d| d.data["read_min"] = Notebooks.read_minutes(d.content) unless d.data["hub"] }
+      vi_docs.each do |d|
+        next if d.data["hub"]
+
+        twin = en_by_path[Notebooks.rel_path(d)]
+        d.data["read_min"] = twin ? twin.data["read_min"] : Notebooks.read_minutes(d.content)
       end
 
       en_docs.each do |d|
@@ -454,11 +472,79 @@ module Notebooks
       item.output = out
     end
   end
+
+  # Full-text search on the front pages: every note's text, split into its sections, written to
+  # /notebooks/search.json and /vi/notebooks/search.json after the site is written. assets/js/notebooks.js loads
+  # it the first time a reader types in the search box.
+  module SearchIndex
+    module_function
+
+    FILES = { "en" => "notebooks/search.json", "vi" => "vi/notebooks/search.json" }.freeze
+
+    def reset
+      @notes = { "en" => [], "vi" => [] }
+    end
+
+    def plain(html)
+      text = html.gsub(%r{<(svg|script|style|math)\b.*?</\1>}m, " ")
+                 .gsub(%r{<span class="nb-sec-num">.*?</span>}m, " ")
+                 .gsub(/\\\(.*?\\\)|\\\[.*?\\\]/m, " ")
+                 .gsub(/<[^>]+>/, " ")
+      CGI.unescapeHTML(text).gsub(/\s+/, " ").strip
+    end
+
+    def add(doc)
+      return unless doc.respond_to?(:collection) && doc.collection && %w[notebooks notebooks_vi].include?(doc.collection.label)
+      return if doc.data["hub"] || doc.output.nil?
+
+      reset unless @notes
+      out = doc.output
+      a = out.index('<article class="post-content">')
+      b = a && out.index("</article>", a)
+      return unless a && b
+
+      body = out[a...b]
+      sections = []
+      parts = body.split(%r{(<h[23] id="[^"]+"[^>]*>.*?</h[23]>)}m)
+      id = ""
+      head = ""
+      parts.each do |part|
+        if (m = part.match(%r{\A<h[23] id="([^"]+)"[^>]*>(.*?)</h[23]>\z}m))
+          id = m[1]
+          head = plain(m[2])
+        else
+          text = plain(part)
+          sections << [id, head, text] unless text.empty?
+        end
+      end
+      @notes[Notebooks.lang_of(doc)] << { "u" => doc.url, "t" => doc.data["title"].to_s, "s" => sections }
+    end
+
+    def write(site)
+      return unless @notes
+
+      FILES.each do |lang, rel|
+        path = File.join(site.dest, rel)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, JSON.generate(@notes[lang].sort_by { |n| n["u"] }))
+      end
+      reset
+    end
+  end
+end
+
+Jekyll::Hooks.register :site, :pre_render do |_site, _payload|
+  Notebooks::SearchIndex.reset
 end
 
 Jekyll::Hooks.register :documents, :post_render do |doc|
   Notebooks::PageToc.apply(doc)
   Notebooks::ShareTitles.apply(doc)
+  Notebooks::SearchIndex.add(doc)
+end
+
+Jekyll::Hooks.register :site, :post_write do |site|
+  Notebooks::SearchIndex.write(site)
 end
 
 Jekyll::Hooks.register :pages, :post_render do |page|

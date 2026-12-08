@@ -8,7 +8,7 @@ aliases: [Embedding, Word Embeddings]
 ---
 > **Vì sao quan trọng?** Mạng nơ-ron tính toán bằng vector, nhưng từ ngữ, người dùng, sản phẩm hay các mảnh ảnh lại là những thứ rời rạc. Embedding ánh xạ mỗi phần tử rời rạc thành một vector học được, sao cho các phần tử giống nhau có vector giống nhau. Nó là lớp đầu tiên của mọi mô hình ngôn ngữ, và "tìm embedding gần nhất" là cốt lõi của tìm kiếm, gợi ý và truy xuất (retrieval).
 
-**Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Đọc tiếp:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]]
+**Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Đọc tiếp:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## Từ vector one-hot đến vector học được {#from-one-hot-vectors-to-learned-vectors}
@@ -117,6 +117,43 @@ Việc dùng chung trọng số này (weight tying) giúp tiết kiệm tham s�
 Khi các phần tử đã nằm trong cùng một không gian vector, bài toán "tìm phần tử giống" trở thành "tìm vector gần nhất". Các hệ thống truy xuất và gợi ý embed cả truy vấn lẫn phần tử vào một không gian, rồi trả về [[k-Nearest Neighbors|các láng giềng gần nhất]] theo [[Cosine Similarity|độ tương đồng cosine]]. [[Contrastive Learning]] huấn luyện embedding mà không cần nhãn, bằng cách kéo các cặp khớp nhau lại gần nhau; [[CLIP]] đặt ảnh và chú thích ảnh vào cùng một không gian embedding chung.
 
 Có một lưu ý áp dụng ở mọi nơi: embedding học từ văn bản sẽ hấp thụ các mối liên tưởng có trong văn bản đó, kể cả những định kiến xã hội, và phép tìm láng giềng gần nhất sẽ tái hiện y nguyên chúng.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ba phần tử có embedding $$a = (1, 2, 2)$$, $$b = (2, 1, 2)$$ và $$c = (2, -2, 1)$$. Tính độ tương đồng cosine giữa $$a$$ với $$b$$ và giữa $$a$$ với $$c$$.</summary>
+
+Cả ba vector đều có chuẩn bằng 3. $$a \cdot b = 2 + 2 + 4 = 8$$, nên $$\cos(a, b) = 8/9 \approx 0.89$$. $$a \cdot c = 2 - 4 + 2 = 0$$, nên $$\cos(a, c) = 0$$: $$a$$ và $$c$$ vuông góc, giống như mọi cặp vector one-hot.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Không ai nói cho word2vec biết "cat" và "dog" có liên quan. Vậy vì sao vector của chúng vẫn nằm gần nhau?</summary>
+
+Mỗi bước gradient kéo vector của một từ về phía vector ngữ cảnh của những từ hay đi cùng nó. "cat" và "dog" xuất hiện trong những ngữ cảnh giống nhau ("fed", "pet", "vet"), nên chúng bị kéo về cùng các đích và cuối cùng nằm gần nhau (xem [Hình học này từ đâu mà có](#where-the-geometry-comes-from)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bảng embedding của một mô hình ngôn ngữ có cho "bank" hai vector khác nhau trong "river bank" và "bank account" không?</summary>
+
+Không. Bảng có một hàng cho mỗi token, nên cả hai nhận cùng một vector tĩnh, pha trộn cả hai nghĩa. Sự khác biệt chỉ xuất hiện ở các trạng thái ẩn, sau khi các lớp [[Attention]] đã trộn thông tin từ các token xung quanh vào: đó mới là embedding theo ngữ cảnh.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình ngôn ngữ có bộ từ vựng 32,000 token và $$d = 4096$$. Bảng embedding có bao nhiêu tham số, và một lớp đầu ra không dùng chung trọng số thêm vào bao nhiêu?</summary>
+
+$$32{,}000 \times 4096 = 131{,}072{,}000$$, khoảng 131 triệu tham số (khoảng 262 MB ở dạng bf16). Lớp đầu ra không dùng chung là thêm một ma trận cùng kích thước, nên weight tying tiết kiệm được 131 triệu tham số đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một hệ thống tìm kiếm xếp hạng tài liệu theo tích vô hướng thô của embedding, và gần như với truy vấn nào cũng chỉ vài phần tử rất phổ biến đứng đầu. Nguyên nhân có thể là gì, và sửa thế nào?</summary>
+
+Tích vô hướng tăng theo chuẩn của vector, mà các phần tử phổ biến thường có chuẩn lớn hơn, nên chúng được điểm cao với mọi truy vấn. Hãy xếp hạng theo [[Cosine Similarity|độ tương đồng cosine]] (hoặc chuẩn hóa mọi embedding về độ dài 1), tức là chỉ so sánh hướng.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng và ghi chú đầu tiên về vector từ và word2vec.

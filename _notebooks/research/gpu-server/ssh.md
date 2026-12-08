@@ -310,6 +310,43 @@ The commands below cover nearly all daily SSH work; host names refer to the conf
 | `chmod 700 ~/.ssh` | fix directory permissions sshd requires |
 | `ssh gpu01 nvidia-smi` | run one command remotely and return |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Jupyter runs on `gpu01` at port 8888. What do you type on your laptop so that `http://localhost:8888` in your browser reaches it?</summary>
+
+`ssh -N -L 8888:localhost:8888 gpu01`. `-L` forwards laptop port 8888 through SSH to `localhost:8888` as seen from the server, and `-N` opens only the tunnel, no remote shell (see [Local forwarding with -L](#local-forwarding-with--l)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Starting that tunnel prints `bind [127.0.0.1]:8888: Address already in use`. What is wrong, and how do you get around it?</summary>
+
+Something on your laptop already listens on 8888, often a local Jupyter or an old tunnel. Pick another local port, `ssh -N -L 8899:localhost:8888 gpu01`, and browse to `localhost:8899`; the server side stays 8888.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`ssh gpu01` answers `Permission denied (publickey)`. What do you run first, and what are you looking for?</summary>
+
+`ssh -v gpu01`. The verbose output shows which config block applied and which key files were offered, so you see whether the right key was tried at all. Then check that its public key is in the server's `~/.ssh/authorized_keys` and that `~/.ssh` is 700 and `authorized_keys` 600.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What is the difference between `rsync -a data/ gpu01:~/dst/` and `rsync -a data gpu01:~/dst/`?</summary>
+
+With the trailing slash, the contents of `data` go into `dst`; without it, rsync creates `dst/data`. When unsure, run the command with `--dry-run` first and read the list.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The GPU machines sit behind a gateway. Why is `ProxyJump` better than logging into the gateway and running `ssh` again from there?</summary>
+
+With `ProxyJump` the gateway only forwards a TCP stream, and your laptop runs an end-to-end encrypted session to the GPU machine through it. Your private key never has to live on the gateway, the gateway never sees your traffic in the clear, and `scp` or `rsync` reach the GPU machine in one step.
+
+</details>
+
 ## Learn more
 
 - [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the "Command-line Environment" lecture covers SSH keys, config, port forwarding and file copying, with exercises.

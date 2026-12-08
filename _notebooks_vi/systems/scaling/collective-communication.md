@@ -175,6 +175,11 @@ $$
 
 byte, và nhận cũng chừng đó. Với $$p = 2$$ là $$N$$; với $$p = 8$$ là $$1.75N$$; với $$p = 1024$$ là $$1.998N$$. Không bao giờ vượt quá $$2N$$. Mọi đường truyền đều bận ở mọi bước, nên nếu mỗi đường truyền mang được $$\beta$$ byte mỗi giây, phần thời gian do băng thông là $$2\frac{p-1}{p} N / \beta$$, về cơ bản không phụ thuộc vào số GPU.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="ring-allreduce" data-config='{"gpus":4,"gb":14,"link":"nvlink3"}'></div>
+<figcaption>Thử xem: ring all-reduce gradient bf16 của một mô hình 7B (N = 14 GB) trên 4 GPU. Nhấn Bước để xem reduce-scatter cộng thêm giá trị của một GPU sau mỗi chặng, cho tới khi mỗi GPU giữ một mảnh đã cộng đủ (xanh lá), rồi all-gather chép các mảnh đã xong đi khắp vòng. Tổng cộng mỗi GPU gửi 2(p − 1)/p · N, ở đây là 21 GB; tăng vòng lên 8 GPU thì con số này chỉ lên 24.5 GB, còn cách ngây thơ qua GPU 0 tăng tỉ lệ với p. Thời gian chỉ ước lượng theo băng thông đỉnh của đường truyền (NVLink trên A100, khoảng 300 GB/s mỗi chiều), bỏ qua phần độ trễ.</figcaption>
+</figure>
+
 ### Vì sao không thể làm tốt hơn {#why-you-cannot-do-better}
 $$2\frac{p-1}{p}N$$ chỉ là một thuật toán tốt, hay là tối ưu? Hãy xét nửa reduce-scatter. GPU $$j$$ giữ giá trị riêng của nó cho cả $$p$$ mảnh. Tổng cuối cùng của mỗi mảnh trong $$p - 1$$ mảnh mà nó không sở hữu đều phụ thuộc vào giá trị của GPU $$j$$, theo từng phần tử. Vì thế với mỗi phần tử như vậy, ít nhất một con số phải rời khỏi GPU $$j$$ (có thể đã được cộng với số khác, nhưng các phần tử khác nhau không thể dùng chung một con số). Tức là mỗi GPU phải gửi ít nhất $$(p - 1) N / p$$ byte. Ở nửa all-gather, mỗi GPU phải *nhận* $$p - 1$$ mảnh mà nó không tự hoàn thành: thêm $$(p-1)N/p$$ byte nữa. Ring đạt đúng cả hai cận này, nên nó tối ưu về băng thông.
 
@@ -240,6 +245,43 @@ $$
 3. all-gather bên trong mỗi node: thêm 41 ms.
 
 Tổng cộng khoảng 0.2 s, nhanh hơn vòng phẳng khoảng 5 lần, vì chỉ một phần tám dữ liệu phải đi qua các đường truyền chậm. (Đây là các ước tính chỉ tính băng thông; thông lượng thực tế thấp hơn mức đỉnh của đường truyền.)
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mười sáu GPU cần all-reduce một gradient 2 GB qua các đường truyền 300 GB/s. GPU bận nhất phải gửi bao nhiêu byte nếu theo cách "mọi GPU gửi về GPU 0", và nếu dùng ring?</summary>
+
+Theo cách gửi về một gốc, GPU 0 nhận $$15 \times 2 = 30$$ GB rồi gửi ngược lại 30 GB, mỗi chiều mất khoảng 100 ms ở 300 GB/s. Với ring, mỗi GPU gửi $$2 \cdot \tfrac{15}{16} \cdot 2 = 3.75$$ GB, khoảng 12.5 ms, và mọi đường truyền cùng làm việc một lúc.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao thời gian băng thông của ring all-reduce gần như không đổi dù có 8 hay 1024 GPU?</summary>
+
+Mỗi GPU gửi $$2\tfrac{p-1}{p}N$$ byte, con số này luôn ở ngay dưới $$2N$$ dù $$p$$ là bao nhiêu, và ở mỗi bước mọi đường truyền đều chở đúng một mảnh, nên không đường nào bị dồn tải. Lượng đó cũng chính là cận dưới: mỗi GPU phải gửi đi phần đóng góp của nó cho những mảnh nó không giữ, và phải nhận những mảnh nó không tự hoàn tất ([Vì sao không thể làm tốt hơn](#why-you-cannot-do-better)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Phần băng thông của ring không phụ thuộc vào $$p$$, vậy mở rộng một job DDP từ 8 lên 512 GPU có miễn phí về mặt truyền thông không?</summary>
+
+Không. Số hạng độ trễ $$2(p-1)\alpha$$ tăng tuyến tính: với giả định $$\alpha = 5\ \mu\text{s}$$, một vòng phẳng qua 512 GPU tốn khoảng 5 ms cho mỗi lần all-reduce, nên 560 bucket 25 MB sẽ mất vài giây mỗi bước chỉ riêng cho độ trễ. Vòng ring còn phải đi qua các đường mạng chậm. Vì thế các thư viện chuyển sang thuật toán dạng cây và phân cấp khi quy mô lớn ([Mô hình chi phí](#a-cost-model-latency-plus-bandwidth)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một server 8 A100 (NVLink 300 GB/s), với mô hình 7B dùng FSDP / ZeRO-3, mỗi GPU gửi bao nhiêu dữ liệu mỗi bước, so với DDP?</summary>
+
+FSDP all-gather trọng số hai lần và reduce-scatter gradient một lần, khoảng $$3 \cdot \tfrac{7}{8} \cdot 14 \approx 37$$ GB mỗi GPU, so với $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB của DDP: khoảng 0.12 s so với 82 ms thời gian băng thông. Các lần all-gather còn nằm trên đường găng, nên phải được nạp trước (prefetch).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình 13B ($$d = 5120$$, 40 lớp) được phục vụ bằng tensor parallelism với batch size 1. Mỗi lần all-reduce khi decode lớn bao nhiêu, và chúng tốn bao nhiêu cho mỗi token nếu giả định mỗi lần mất 20 µs?</summary>
+
+Mỗi lần chở $$b \cdot d = 5120$$ số bf16, khoảng 10 KB, nên thời gian của nó hoàn toàn là độ trễ. Với hai lần all-reduce mỗi lớp, mỗi token cần 80 lần, khoảng $$80 \times 20\ \mu\text{s} = 1.6$$ ms, bất kể băng thông của đường truyền là bao nhiêu.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về các phép tập thể và chi phí của chúng, và cách chúng xuất hiện trong mỗi chiến lược song song.

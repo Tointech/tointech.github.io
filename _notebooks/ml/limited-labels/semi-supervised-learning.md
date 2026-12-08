@@ -8,7 +8,7 @@ aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regulariz
 ---
 > **Why it matters.** Often a few hundred examples are labelled and a million are not: transcribed speech versus hours of raw audio, a few tagged product photos versus the whole catalogue, a handful of rated reviews versus the whole site. Semi-supervised learning uses the unlabelled pile to shape the decision boundary, and the best methods reach nearly fully supervised accuracy with a few percent of the labels. Knowing when it helps, and how to evaluate it honestly, matters as much as the methods.
 
-**Builds on:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]]
+**Builds on:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## A few labels, many unlabelled examples
@@ -401,6 +401,47 @@ Semi-supervised papers are easy to over-read. Oliver et al. (2018), "Realistic E
 - **Compare against transfer.** Fine-tuning a pretrained model on the same labels is the baseline to beat in practice.
 - **Test with realistic unlabelled data.** Unlabelled sets with extra classes or a different class balance than the labelled set are the normal case outside benchmarks; check that the method does not get worse than ignoring them.
 - **Report the label count, not just the percentage**, and the accuracy with all labels as the ceiling.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">FixMatch with $$\tau = 0.95$$ sees four unlabelled images whose top weak-view probabilities are 0.98, 0.93, 0.96 and 0.50. On the strong views, the two images that pass give probabilities 0.8 and 0.5 to their pseudo-labels. Compute $$\ell_u$$.</summary>
+
+Only the images at 0.98 and 0.96 pass the threshold. Their losses are $$-\ln 0.8 = 0.223$$ and $$-\ln 0.5 = 0.693$$, and the sum is divided by all four images, not by the two that pass:
+
+$$
+\ell_u = \frac{0.223 + 0.693 + 0 + 0}{4} = 0.229 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does FixMatch take the pseudo-label from the weak view and train on the strong view, rather than the other way round?</summary>
+
+The weak view is close to the training distribution, so its prediction is the most trustworthy label the model can produce. Matching that label on a heavily distorted view forces invariance to large changes, which is the consistency part. Predicting on the same easy view would let the model just confirm its own guess (see [FixMatch](#fixmatch-pseudo-labels-from-weak-views-consistency-on-strong-views)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Adding unlabelled data cannot hurt: at worst the model ignores it." What is wrong with this?</summary>
+
+Every method builds in a link between $$p(x)$$ and $$p(y \mid x)$$, such as the cluster assumption, and uses it. If a class boundary runs through a dense region, or the unlabelled set contains classes missing from the labelled set or a different class balance, that link pushes the boundary to the wrong place and accuracy can drop below the labelled-only model (see [When it cannot help](#when-it-cannot-help)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On a path of five nodes $$1 - 2 - 3 - 4 - 5$$ with unit edge weights, node 1 is labelled $$f_1 = 1$$ and node 5 is labelled $$f_5 = 0$$. What scores does label propagation give nodes 2, 3 and 4?</summary>
+
+Each unlabelled score is the average of its neighbours, so the labels interpolate linearly along the chain: $$f_2 = 0.75$$, $$f_3 = 0.5$$, $$f_4 = 0.25$$. Check: $$(1 + 0.5)/2 = 0.75$$, $$(0.75 + 0.25)/2 = 0.5$$ and $$(0.5 + 0)/2 = 0.25$$ (see [The iterative update](#the-iterative-update)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You have 100 labelled and a million unlabelled product photos, plus a good pretrained image encoder. What should you try first, and what baseline must any semi-supervised method beat?</summary>
+
+Start from the pretrained encoder: a linear probe or fine-tuning on the 100 labels, or label propagation on its features. That transfer baseline, tuned as carefully as the method, is what a semi-supervised loss must beat; FixMatch-style consistency on top of the pretrained backbone can still add accuracy when the unlabelled photos come from the same task (see [Modern practice](#modern-practice-pretrain-first-then-use-the-labels)).
+
+</details>
 
 ## Learn more
 - [Sohn et al., FixMatch](https://arxiv.org/abs/2001.07685): Figure 1 and Algorithm 1 are the whole method; the ablations on threshold and augmentation are worth reading.

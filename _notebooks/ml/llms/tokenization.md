@@ -134,6 +134,43 @@ So never assume one token is one word when you estimate cost or context length; 
 
 Several tricks work around these effects: splitting numbers into single digits, and writing out intermediate digits in [[Reasoning and Chain-of-Thought|chain-of-thought]] reasoning, which sidesteps awkward number tokens.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Train BPE on the corpus "hug" ×5, "pug" ×2, "hugs" ×3. What are the first two merges, and how many tokens is the corpus after them?</summary>
+
+The pair (u, g) occurs in every word, $$5 + 2 + 3 = 10$$ times, so merge 1 is u + g. Then (h, ug) occurs $$5 + 3 = 8$$ times, against 3 for (ug, s) and 2 for (p, ug), so merge 2 is h + ug. The corpus goes from $$15 + 6 + 12 = 33$$ tokens to $$33 - 10 - 8 = 15$$: "hug" ×5, "p ug" ×2, "hug s" ×3.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can a byte-level BPE tokenizer encode any string, even one with characters it never saw in training?</summary>
+
+Its base vocabulary is the 256 possible byte values, and every string is a sequence of UTF-8 bytes. Merges only glue symbols together, so in the worst case a string is encoded as its raw bytes, and nothing is ever out of vocabulary (see [Bytes, not characters](#bytes-not-characters)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">To budget an API bill, a colleague assumes that a 10,000-word document is 10,000 tokens. What is wrong with that?</summary>
+
+A token is not a word. For English with a modern vocabulary the rule of thumb is about 1.3 tokens per word, so around 13,000 tokens, and code, rare words and many non-English languages need more. Measure with the model's actual tokenizer (see [What a token costs](#what-a-token-costs)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A strong LLM miscounts the letter r in "strawberry". Why is this hard for it, even though it writes the word correctly?</summary>
+
+The model never sees the letters: " strawberry" reaches it as one or a few token ids. To count letters it must know the spelling of each token, which it only learns indirectly. Asking it to spell the word out first, one letter per step, puts the letters into the context where it can count them.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model with $$d = 4096$$ and separate input and output tables grows its vocabulary from 50,000 to 100,000 tokens. How many parameters does that add, and what does it buy?</summary>
+
+Each table grows by $$50{,}000 \times 4096 \approx 205$$ million parameters, so about 410 million in all. In return the same text takes fewer tokens: cheaper attention, more text per context window and fewer generation steps, with diminishing returns because the extra merges glue rarer pairs (see [Choosing the vocabulary size](#choosing-the-vocabulary-size)).
+
+</details>
+
 ## Learn more
 - [Andrej Karpathy, Let's build the GPT Tokenizer](https://karpathy.ai/zero-to-hero.html) (in Neural Networks: Zero to Hero): byte-level BPE from scratch, the GPT-2/GPT-4 regex, and a long list of tokenization-caused failures.
 - [Sennrich, Haddow, Birch, Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909): the BPE paper; the toy corpus above comes from it.

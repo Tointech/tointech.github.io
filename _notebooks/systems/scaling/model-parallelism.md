@@ -272,6 +272,43 @@ That is $$8 \times 4 \times 16 = 512$$ GPUs. Every choice is a trade: a smaller 
 <figcaption>Try it: a 70B model split 8 ways with tensor parallelism still holds 140 GB of training state per GPU, so real runs combine it with pipeline stages and ZeRO across nodes. Compare tensor and pipeline parallelism: both divide the weights, but tensor parallelism also splits activations, while a pipeline stage keeps several micro-batches in flight.</figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A pipeline has $$p = 8$$ stages. What fraction of the time is each GPU idle with $$m = 16$$ micro-batches per batch, and with $$m = 64$$?</summary>
+
+The bubble fraction is $$(p - 1)/(m + p - 1)$$: $$7/23 \approx 30\%$$ with 16 micro-batches and $$7/71 \approx 10\%$$ with 64. Deeper pipelines need proportionally more micro-batches, which ties them to a large global batch ([The bubble](#the-bubble)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In a tensor-parallel MLP, why is the first matrix split by columns and the second by rows, rather than the other way round?</summary>
+
+A column split of $$A$$ gives each GPU whole columns of $$XA$$, and GELU acts elementwise, so each GPU applies it to its own slice with no communication; that column-split output is exactly the input a row split of $$B$$ needs, so one all-reduce at the end suffices. Splitting $$A$$ by rows would leave partial sums, and $$\mathrm{GELU}$$ of a sum is not the sum of the GELUs, so a second all-reduce would be needed before the nonlinearity ([The MLP](#the-mlp-column-first-then-row)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For a 7B-class width $$d = 4096$$ with $$t = 8$$ on an A100 server (about 1,040 FLOPs per byte of NVLink), how long does tensor-parallel communication take relative to compute?</summary>
+
+The layer's ratio is $$3d/(t - 1) = 3 \cdot 4096 / 7 \approx 1{,}760$$ FLOPs per byte communicated, so communication takes about $$1{,}040 / 1{,}760 \approx 0.6$$ times as long as compute, twice the share of a 70B-class width. Narrow models get less out of tensor parallelism, because $$F/C$$ grows with $$d$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A team runs out of memory at $$t = 8$$ and raises tensor parallelism to $$t = 16$$ across two 8-GPU servers. What should they expect?</summary>
+
+A sharp loss of throughput. The all-reduces in every layer now cross the network between servers, about 12× slower per GPU than NVLink, and $$F/C = 3d/(t-1)$$ also falls as $$t$$ grows; the measurement in Figure 4 loses 43% per GPU at $$t = 16$$. Pipeline stages across servers, or ZeRO for the state, are the usual way to gain memory instead ([Why tensor parallelism stays inside a node](#why-tensor-parallelism-stays-inside-a-node)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A pipeline with $$p = 4$$ stages streams $$m = 32$$ micro-batches. How many micro-batches of activations does a stage hold at the peak under GPipe and under 1F1B?</summary>
+
+GPipe runs all forwards before any backward, so the first stage holds all 32. 1F1B starts each backward as soon as possible and holds at most about $$p = 4$$, eight times less, with the same bubble of $$3/35 \approx 8.6\%$$.
+
+</details>
+
 ## Learn more
 - [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): intra-layer (tensor) parallelism of Transformer MLP and attention blocks, with the f and g operators.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the tensor, sequence, context and pipeline parallelism sections, and how to combine them.

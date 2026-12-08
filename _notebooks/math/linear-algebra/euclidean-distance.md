@@ -147,6 +147,43 @@ Raw pixels show a second problem: the distance between two inputs need not track
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$; the margin is a Euclidean distance too.
 - [[Gaussian Mixture Models and EM]]: an isotropic Gaussian density depends on $$x$$ only through $$\lVert x - \mu \rVert^2$$.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Compute the Euclidean distance between $$x = (1, 2, 2)$$ and $$y = (4, 6, 2)$$.</summary>
+
+The difference is $$(3, 4, 0)$$, so $$d = \sqrt{9 + 16 + 0} = 5$$. The third coordinate agrees and adds nothing.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">k-nearest neighbours only needs to rank distances. Does it matter whether you use $$d$$ or $$d^2$$?</summary>
+
+No. Squaring is increasing for non-negative numbers, so it keeps the order of the distances and the same neighbours come out. Using $$d^2$$ saves a square root per comparison. It does matter when distances are added up or weighted, as in k-means' objective or an RBF kernel (see [Squared or not squared](#squared-or-not-squared)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two features: income in dollars (range about 100,000) and age in years (range about 60). Which one decides who is nearest, and what is the fix?</summary>
+
+Income. A gap of a few thousand dollars outweighs any possible gap in age, because each coordinate enters in its own units. Standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For unit vectors $$\lVert x \rVert = \lVert y \rVert = 1$$, write $$\lVert x - y \rVert^2$$ using the cosine similarity.</summary>
+
+$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y = 2 - 2\cos\theta$$. On normalized embeddings, ranking by Euclidean distance and ranking by [[Cosine Similarity]] give the same order.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is nearest-neighbour search on raw pixels a poor way to find similar images?</summary>
+
+Two reasons from this note. In high dimensions the nearest and farthest points end up at almost the same distance, so "nearest" carries little information. And pixel distance measures pixel overlap, not content: a shifted copy of an image can be as far away as one with the eyes blacked out (Figure 2). Compare learned [[Embeddings]] instead.
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 3 "Analytic Geometry": norms and "Lengths and Distances".

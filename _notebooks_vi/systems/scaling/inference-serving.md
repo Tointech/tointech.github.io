@@ -116,6 +116,11 @@ Request không đến theo từng nhóm gọn gàng, và output của chúng dà
 <figcaption>Hình 3. Tám request (dài 6, 3, 8, 4, 5, 3, 4, 2 bước decode) trên bốn slot của batch. Static batching cần 13 bước, vì batch đầu phải chờ C (8 bước) và batch sau phải chờ E; chỉ 35 trong 52 slot-bước làm việc thật. Continuous batching bắt đầu E ngay khi B xong, và cứ thế tiếp tục: 10 bước, 35 trong 40 slot-bước bận rộn, và mọi request đang chờ đều được bắt đầu sớm hơn.</figcaption>
 </figure>
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="batching" data-config='{"slots":4,"lengths":[6,3,8,4,5,3,4,2],"gap":0}'></div>
+<figcaption>Thử xem: tám request của Hình 3 trên bốn slot, static mất 13 bước còn continuous mất 10 bước. Tăng số request và độ dài đầu ra lớn nhất: độ dài càng chênh lệch, static batching càng phí nhiều slot-bước để chờ request dài nhất của mỗi batch. Cho các request đến cách nhau một khoảng để xem thời gian chờ: một batch static để request mới đứng ngoài cho tới khi cả batch xong, còn continuous batching nhận chúng vào ngay ở bước kế tiếp. Độ dài tính bằng bước decode và được chọn ngẫu nhiên đều; bỏ qua prefill (mô phỏng).</figcaption>
+</figure>
+
 Ba điều giúp continuous batching chạy được trong thực tế:
 
 - **Batch không đều (ragged batch).** Các chuỗi trong cùng một bước có độ dài khác nhau, nên attention không thể là một phép nhân ma trận hình chữ nhật duy nhất. Các kernel như PagedAttention nhận vào một danh sách chuỗi, mỗi chuỗi có độ dài cache riêng; còn các phép nhân với ma trận trọng số chỉ việc xếp chồng $$B$$ token hiện tại, bất kể chúng đang ở vị trí nào.
@@ -184,6 +189,43 @@ Hình 4 cho thấy các hiệu ứng này, đo trên mô hình đích 70B với 
 - **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). 140 GB trọng số bf16 của mô hình 70B không vừa một GPU 80 GB. Chia mỗi lớp lên 8 GPU trong một server sẽ chia số byte mỗi GPU phải đọc mỗi bước cho 8, giúp giảm TPOT. Đổi lại, mỗi lớp phải làm hai phép all-reduce nhỏ cho mỗi token, và các phép này bị giới hạn bởi độ trễ ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
 - **Prefix caching.** Nhiều request dùng chung một system prompt hay tài liệu dài. Giữ lại các khối KV của phần đó giúp những request sau bỏ qua phần prefill tương ứng, giảm TTFT và lượng tính toán.
 - **Chính sách nhận request và lập lịch.** Nên chạy gì khi bộ nhớ đầy (tạm dừng request mới nhất, hay request dài nhất?), và đánh đổi TTFT với TPOT ra sao theo các mục tiêu chất lượng dịch vụ (service-level target): đây là chỗ các server trong thực tế như vLLM, SGLang và TensorRT-LLM khác nhau nhiều nhất.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lấy mô hình 7B trên A100 như trong bài, nhưng mỗi chuỗi có context 4096 token (mỗi chuỗi 2 GiB cache). Với batch 16, thời gian mỗi bước và thông lượng là bao nhiêu?</summary>
+
+Lượng cache phải đọc là $$16 \times 2.15 \approx 34.4$$ GB, cộng thêm 14 GB trọng số, nên thời gian bộ nhớ là $$48.4 / 2000$$ s $$\approx 24$$ ms, trong khi phần tính toán chỉ $$2 \cdot 7 \times 10^9 \cdot 16 / 312 \times 10^{12} \approx 0.7$$ ms. Thông lượng là $$16 / 24.2\ \text{ms} \approx 660$$ token/s, so với khoảng 1,750 khi context là 512 token: ở context dài, chính cache chứ không phải trọng số quyết định thời gian mỗi bước.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao tăng từ batch 1 lên batch 32 làm thông lượng của server decode tăng khoảng 20 lần, trong khi luồng của mỗi người dùng chỉ chậm đi từ 7 lên 11 ms mỗi token?</summary>
+
+Một bước decode bị giới hạn bởi bộ nhớ: thời gian của nó chủ yếu là đọc trọng số, mà trọng số được đọc một lần mỗi bước dù batch lớn bao nhiêu, rồi dùng cho mọi chuỗi trong batch. Thêm chuỗi chỉ thêm phần đọc cache của chính chuỗi đó và một chút tính toán, nên thời gian mỗi bước tăng chậm trong khi số token mỗi bước tăng tuyến tính ([Vì sao batching gần như miễn phí khi decode](#why-batching-is-nearly-free-in-decode)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình nháp được chấp nhận với xác suất $$\alpha = 0.9$$ mỗi token, đề xuất $$k = 4$$ token, và mỗi token tốn 10% một bước của mô hình đích. Bạn nên kỳ vọng tăng tốc bao nhiêu?</summary>
+
+Số token kỳ vọng cho mỗi lượt của mô hình đích là $$(1 - 0.9^5)/(1 - 0.9) \approx 4.1$$, và mỗi vòng tốn $$1 + 4 \cdot 0.1 = 1.4$$ bước của mô hình đích, nên tăng tốc khoảng $$4.1 / 1.4 \approx 2.9\times$$, so với 2.4 lần khi $$\alpha = 0.8$$ ([Nhanh hơn bao nhiêu](#how-much-faster)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp lo rằng mô hình nháp yếu sẽ khiến speculative decoding cho ra câu trả lời kém hơn. Lo như vậy có đúng không?</summary>
+
+Không. Chấp nhận với xác suất $$\min(1, p/q)$$ và lấy mẫu lại những vị trí bị từ chối từ phần dư $$\max(0, p - q)$$ khiến mọi token đầu ra tuân theo đúng phân phối $$p$$ của mô hình đích. Mô hình nháp yếu chỉ làm giảm tỉ lệ chấp nhận, và kéo theo giảm mức tăng tốc ([Vì sao phân phối output đúng bằng phân phối của mô hình đích](#why-the-output-distribution-is-exactly-the-targets)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên một server dùng continuous batching, luồng của mọi người dùng đều khựng lại một lúc mỗi khi có ai đó gửi một tài liệu dài. Chuyện gì đang xảy ra, và sửa bằng cách nào?</summary>
+
+Prefill của request mới vừa dài vừa bị giới hạn bởi tính toán, và nếu chạy liền một mạch thì nó chiếm GPU trong khi các chuỗi đang chạy phải chờ bước decode kế tiếp, gây ra một đỉnh TPOT. Chunked prefill chia prompt thành từng mẩu và ghép một mẩu vào mỗi bước decode, tận dụng phần tính toán mà decode để trống; các hệ thống lớn thì đặt prefill và decode trên các GPU riêng.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): độ trễ và thông lượng của prefill và decode, và việc tăng batch size đưa bạn đi dọc theo roofline ra sao.

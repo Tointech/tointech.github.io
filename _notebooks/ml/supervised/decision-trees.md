@@ -228,6 +228,43 @@ Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, 
 
 A forest of 500 trees is no longer readable. Two common summaries: **impurity-based importance** adds up, for each feature, the impurity decrease of every split that used it; it is free but biased toward features with many distinct values, which offer more candidate thresholds. **Permutation importance** shuffles one feature's column in the validation data and measures how much the score drops; it is slower and more honest, but it splits credit between correlated features, since the model can fall back on the copy.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A node holds 5 positive and 5 negative examples. A split sends (4+, 1−) left and (1+, 4−) right. Compute the Gini impurity decrease.</summary>
+
+The parent has $$G = 0.5$$. Each child has proportions $$(0.8, 0.2)$$, so $$G = 1 - 0.64 - 0.04 = 0.32$$. Both children weigh $$5/10$$, so the weighted child impurity is 0.32 and $$\Delta_G = 0.5 - 0.32 = 0.18$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Each tree's prediction has variance $$\sigma^2$$ and any two trees have correlation $$\rho = 0.5$$. What is the variance of the average of 10 trees, and of infinitely many? What do random forests do about it?</summary>
+
+$$\rho\sigma^2 + (1 - \rho)\sigma^2/B$$ gives $$0.5\sigma^2 + 0.05\sigma^2 = 0.55\,\sigma^2$$ for $$B = 10$$, and only $$0.5\,\sigma^2$$ in the limit. More trees cannot beat the correlation term, so random forests lower $$\rho$$ by letting each split consider only a random subset of the features (see [Why correlation limits the gain](#why-correlation-limits-the-gain)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Before training a decision tree, should you standardize the features or take the log of a skewed one?</summary>
+
+It makes no difference. A split only asks whether $$x_j$$ is below a threshold, and any increasing transformation of a feature keeps the order of the values, so the same partitions and the same tree come out. Scaling matters for distance- and gradient-based models, not for trees.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Can adding more trees make a random forest overfit? What about adding more rounds to gradient boosting?</summary>
+
+Adding trees to a forest never hurts; the average just stops improving. Boosting is different: each round fits the current residuals further, so with enough rounds it fits the noise, and the number of rounds must be chosen by early stopping on validation data.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In gradient boosting for binary classification with the logistic loss, what target does each new tree fit?</summary>
+
+The negative gradient of the loss with respect to the current predictions, which for the logistic loss is $$y_i - \hat p_i$$, the label minus the predicted probability. For squared loss the same recipe gives the ordinary residuals (see [Gradient descent in function space](#gradient-descent-in-function-space)).
+
+</details>
+
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 8 "Tree-Based Methods" (trees, bagging, random forests, boosting).

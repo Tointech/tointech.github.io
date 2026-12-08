@@ -171,6 +171,43 @@ Phần chứng minh ở trên giả sử discriminator tối ưu và generator d
 ## Huấn luyện đối kháng ngày nay nằm ở đâu {#where-adversarial-training-lives-today}
 Với bài toán sinh ảnh tổng quát, [[Diffusion Models]] phần lớn đã thay thế GAN: chúng huấn luyện bằng một loss hồi quy ổn định, phủ phân phối dữ liệu tốt hơn và mở rộng quy mô dễ dự đoán hơn. Ý tưởng đối kháng vẫn tồn tại như một thành phần trong các hệ khác. Các autoencoder của latent diffusion được huấn luyện với adversarial loss để ảnh giải mã ra được sắc nét ([[Autoencoders and VAEs]]); các mô hình super-resolution và vocoder âm thanh dùng discriminator vì cùng lý do đó; và một số phương pháp distill một diffusion model nhiều bước thành một generator chỉ cần một hoặc vài bước, nhờ adversarial loss. Bài học rút ra cũng vẫn đúng: một critic được học có thể mang lại tín hiệu huấn luyện mà một hàm likelihood cố định không làm được.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tại một điểm $$x$$, mật độ dữ liệu là 0.2 còn mật độ của generator là 0.6. Discriminator tối ưu cho ra bao nhiêu ở đó, và nếu hai mật độ bằng nhau thì nó cho ra bao nhiêu?</summary>
+
+$$D^*(x) = 0.2/(0.2 + 0.6) = 0.25$$: điểm này nhiều khả năng là đồ giả hơn. Khi hai mật độ bằng nhau, $$D^* = 1/2$$, và discriminator không phân biệt được thật hay giả.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Đầu quá trình huấn luyện, discriminator cho một mẫu giả $$D(G(z)) = 0.02$$. Gradient theo logit lớn bao nhiêu với loss minimax $$\log(1 - D)$$, và với loss non-saturating $$-\log D$$?</summary>
+
+Minimax: độ lớn $$D = 0.02$$. Non-saturating: độ lớn $$1 - D = 0.98$$, mạnh hơn 49 lần. Cả hai đẩy cùng một hướng, nhưng chỉ loss thứ hai cho generator một tín hiệu dùng được đúng lúc nó tệ nhất (xem [Loss non-saturating cho generator](#the-non-saturating-generator-loss)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Loss của generator trong GAN của bạn giảm đều suốt nhiều giờ. Có thể kết luận là mẫu sinh ra đang tốt lên không?</summary>
+
+Không. Loss chỉ đo generator lừa được discriminator hiện tại đến đâu, mà bản thân discriminator cũng đang thay đổi, và GAN không có likelihood nào để báo cáo. Hãy nhìn vào các mẫu và dùng một thước đo dựa trên mẫu như FID.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một GAN huấn luyện trên chữ số viết tay sinh ra những chữ 1 và 7 sắc nét, giống thật, nhưng không bao giờ sinh ra chữ số nào khác. Chuyện gì đang xảy ra, và vì sao loss huấn luyện không ngăn được điều đó?</summary>
+
+Đó là mode collapse. Generator được thưởng khi mẫu của nó lừa được discriminator hiện tại, chứ không phải khi nó phủ hết dữ liệu, nên chỉ cần vài đầu ra thuyết phục là đủ. Khi discriminator học được cách loại chúng, generator có thể nhảy sang mode khác thay vì trải đều ra mọi mode.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một discriminator gần như hoàn hảo lại có thể làm việc huấn luyện generator bị đình trệ?</summary>
+
+Ảnh thật và ảnh sinh ra nằm trên những tập mỏng gần như không chồng lên nhau, nên một discriminator mạnh tách chúng ra gần như hoàn toàn. Khi đó độ phân kỳ Jensen–Shannon nằm ở giá trị lớn nhất $$\log 2$$ dù hai tập gần nhau đến đâu, và gradient đến được generator trở nên rất nhỏ. Loss Wasserstein và spectral normalization giữ cho tín hiệu còn dùng được (xem [Vì sao GAN khó huấn luyện](#why-gans-are-hard-to-train)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): ghi chép về generative adversarial network.
 - [Lilian Weng, "From GAN to WGAN"](https://lilianweng.github.io/posts/2017-08-20-gan/): góc nhìn độ phân kỳ JS, các vấn đề khi huấn luyện và cách khắc phục bằng Wasserstein.

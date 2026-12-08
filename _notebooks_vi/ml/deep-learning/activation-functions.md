@@ -160,6 +160,43 @@ Mọi điều ở trên nói về các lớp **ẩn**, nơi mục tiêu là cho 
 
 Trong mỗi trường hợp, gradient theo logit đều là "dự đoán trừ mục tiêu", vì đạo hàm của hàm log trong loss triệt tiêu đạo hàm của hàm kích hoạt đầu ra (được chứng minh trong [[Logistic Regression]] và [[Softmax]]). Sự triệt tiêu này cũng giải thích vì sao sigmoid dùng ở đầu ra vẫn ổn dù nó là một lựa chọn tồi cho lớp ẩn: ở đầu ra, loss xóa đi tác hại của hiện tượng bão hòa.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính độ dốc $$\sigma'(z)$$ của sigmoid tại $$z = 0$$ và tại $$z = \ln 3$$.</summary>
+
+Dùng $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. Tại $$z = 0$$, $$\sigma = 1/2$$ nên độ dốc là $$1/4$$, cũng là giá trị lớn nhất. Tại $$z = \ln 3$$, $$e^{-z} = 1/3$$, nên $$\sigma = 1/(1 + 1/3) = 3/4$$ và độ dốc là $$3/4 \cdot 1/4 = 3/16 \approx 0.19$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một mạng gồm hai mươi lớp tuyến tính, không có hàm kích hoạt, cũng chỉ biểu diễn được những gì một lớp tuyến tính làm được?</summary>
+
+Hợp của các ánh xạ tuyến tính vẫn là tuyến tính: $$W^{(2)} W^{(1)} x = W x$$ với $$W = W^{(2)} W^{(1)}$$, và khi có bias thì kết quả vẫn chỉ là một ánh xạ affine. Chỉ cần đặt một hàm $$\phi$$ không phải đa thức giữa các lớp là phép gộp này không còn đúng nữa (xem [Một hàm nhỏ, hai nhiệm vụ](#two-jobs-for-one-small-function)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sigmoid là lựa chọn tồi cho lớp ẩn. Vậy có nên bỏ luôn sigmoid ở đầu ra của một bộ phân loại nhị phân không?</summary>
+
+Không. Ở đầu ra, sigmoid đi cặp với binary cross-entropy, và gradient theo logit chỉ đơn giản là $$p - y$$: hàm log trong loss triệt tiêu hai đuôi phẳng của sigmoid. Bão hòa chỉ gây hại khi sigmoid được xếp chồng trong các lớp ẩn (xem [Hàm kích hoạt ở đầu ra là chuyện khác](#output-activations-are-a-different-question)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau một lần gradient tăng vọt, một phần ba số nơ-ron trong một lớp ReLU cho ra 0 với mọi mẫu huấn luyện. Vì sao chúng không tự hồi phục, và làm gì để tránh chuyện này?</summary>
+
+Khi $$z = w^\top x + b < 0$$ với mọi đầu vào, độ dốc của nơ-ron bằng 0 ở khắp nơi, nên mọi trọng số đi vào nó đều nhận gradient bằng 0 và không gì kéo nó về được: các nơ-ron đó đã chết. Learning rate nhỏ hơn (hoặc cắt gradient) giúp tránh cú tăng vọt, còn Leaky ReLU, ELU, GELU hay SiLU giữ độ dốc khác 0 cho đầu vào âm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một Transformer với $$d = 768$$ có MLP dùng ReLU với chiều ẩn $$4d$$. Nếu chuyển sang SwiGLU, chiều ẩn phải là bao nhiêu để số tham số không đổi?</summary>
+
+MLP dùng ReLU có hai ma trận $$d \times 4d$$, tức $$8d^2$$ trọng số. SwiGLU có ba ma trận $$d \times h$$, tức $$3dh$$ trọng số, nên $$h = 8d/3 = 2048$$.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1", phần nói về các hàm kích hoạt thường dùng.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 6 (Deep Feedforward Networks), phần về các nơ-ron ẩn (hidden units).

@@ -267,6 +267,43 @@ Reinforcement learning giữ lại các phương trình Bellman nhưng thay các
 - **Dựa trên giá trị (value-based)**: ước lượng $$Q^*$$ từ các bước chuyển được lấy mẫu rồi hành động tham lam. [[Q-Learning]] chính là phương trình tối ưu Bellman được biến thành một phép cập nhật ngẫu nhiên; DQN thêm vào một mạng nơ-ron.
 - **Dựa trên policy (policy-based)**: tham số hóa trực tiếp $$\pi_\theta$$ và leo theo gradient của $$V^{\pi_\theta}$$, ước lượng từ các return được lấy mẫu. [[Policy Gradients]] (REINFORCE, actor–critic, PPO) đi theo hướng này, và đây là thứ [[RLHF and DPO|RLHF]] dùng để fine-tune mô hình ngôn ngữ: trạng thái là đoạn văn bản đã có, hành động là token tiếp theo, bước chuyển là tất định (nối thêm token đó), và phần thưởng đến ở cuối câu trả lời.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một trạng thái chỉ có một hành động, cho phần thưởng 3 và luôn quay về chính trạng thái đó. Với $$\gamma = 0.8$$, giá trị của nó là bao nhiêu?</summary>
+
+Phương trình Bellman là $$V = 3 + 0.8\, V$$, nên $$0.2\, V = 3$$ và $$V = 15$$. Tính bằng tổng cấp số nhân $$3/(1 - 0.8)$$ cũng ra cùng kết quả.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một agent chơi một trò chơi bóng và chỉ quan sát được khung hình hiện tại. Vì sao quan sát này có thể không phải là một trạng thái Markov, và cách khắc phục thường dùng là gì?</summary>
+
+Một khung hình cho biết quả bóng ở đâu nhưng không cho biết nó đang đi về đâu: thiếu vận tốc, nên quá khứ vẫn còn mang thông tin về tương lai. Xếp chồng vài khung hình gần nhất (hay nói chung, dùng lịch sử các quan sát) sẽ khôi phục tính Markov.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$\gamma = 0.95$$ và phần thưởng bị chặn $$\lvert r \rvert \le 1$$, tầm nhìn hiệu dụng là bao nhiêu, và return lớn nhất có thể là bao nhiêu?</summary>
+
+Tầm nhìn hiệu dụng là $$1/(1 - \gamma) = 20$$ bước, và chuỗi cấp số nhân chặn return bởi $$\lvert G_t \rvert \le 1/(1 - 0.95) = 20$$ (xem [Policy và return](#policies-and-returns)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Có phải chạy value iteration cho đến khi các giá trị hội tụ thì policy tham lam mới tối ưu không?</summary>
+
+Không. Policy tham lam thường đã tối ưu từ rất lâu trước khi các giá trị ổn định: trong gridworld 2×2, argmax đã đúng từ lượt quét 2, trong khi các giá trị vẫn còn thay đổi. Chính nhận xét này dẫn tới policy iteration.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao các phương pháp học mà không có mô hình của môi trường thường ước lượng $$Q^*(s, a)$$ chứ không phải $$V^*(s)$$?</summary>
+
+Muốn hành động tham lam từ $$V^*$$, bạn phải nhìn trước một bước, $$\max_a [R(s,a) + \gamma \sum_{s'} P(s' \mid s, a) V^*(s')]$$, và điều đó cần xác suất chuyển trạng thái. Với $$Q^*$$, hành động tốt nhất đơn giản là $$\arg\max_a Q^*(s, a)$$, không cần mô hình nào.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): chương 3 (Finite MDPs) và chương 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng đầu tiên về MDP, đánh giá policy và lập kế hoạch.

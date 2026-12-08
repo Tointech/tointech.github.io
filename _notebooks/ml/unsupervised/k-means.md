@@ -128,6 +128,43 @@ The same idea runs through modern systems:
 
 k-means and [[Principal Component Analysis|PCA]] are two answers to the same question: how to approximate each point with fewer numbers while keeping the squared error small. k-means reconstructs a point by one of $$k$$ prototypes; PCA reconstructs it by its projection onto a low-dimensional subspace.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Run Lloyd's algorithm on $$x = (0, 1, 5, 6, 7)$$ with $$k = 2$$ and initial centres $$\mu = (0, 1)$$. Where does it stop, and with what $$J$$?</summary>
+
+First assignment: $$\{0\}$$ and $$\{1, 5, 6, 7\}$$, so the centres move to $$0$$ and $$19/4 = 4.75$$. Now 1 is closer to 0, giving $$\{0, 1\}$$ and $$\{5, 6, 7\}$$, with centres $$0.5$$ and $$6$$. The next assignment changes nothing, so it stops with $$J = 0.25 + 0.25 + 1 + 0 + 1 = 2.5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is Lloyd's algorithm guaranteed to stop, and why is the result not guaranteed to be the best clustering?</summary>
+
+Neither step can increase $$J$$: each point takes its nearest centre, and the mean is the best centre for a fixed cluster. There are finitely many assignments, so the algorithm must stop. But it only reaches a point that no single step can improve, a local optimum; a different start can end at a much lower $$J$$, which is why k-means++ and several restarts are used (see [Why each step can only lower J](#why-each-step-can-only-lower-j)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Someone picks $$k$$ by running k-means for $$k = 2, \dots, 20$$ and keeping the $$k$$ with the smallest $$J$$. What will happen?</summary>
+
+They will pick $$k = 20$$. More centres can always fit at least as well, and $$k = n$$ gives $$J = 0$$. Use the elbow of the $$J$$ curve, the average silhouette, or what the clusters are for.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The data form two long, thin, parallel clusters lying side by side, close together. Why might k-means with $$k = 2$$ cut across them instead of separating them, and what would work better?</summary>
+
+k-means splits space at the hyperplane halfway between the two centres and judges a split only by squared distance to the centres. Cutting each long cluster crosswise into two halves can give a smaller $$J$$ than following the true groups, since each half is shorter. A Gaussian mixture with full covariances can model elongated clusters (see [What k-means assumes](#what-k-means-assumes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You store one million 128-dimensional float32 vectors by vector quantization with a codebook of $$k = 256$$ centres. How many bits does each vector take, and what is the compression factor?</summary>
+
+Each vector becomes one index of $$\log_2 256 = 8$$ bits, against $$128 \times 32 = 4{,}096$$ bits before: a factor of 512. The codebook adds only $$256 \times 128 \times 4$$ bytes, about 131 kB, once. The price is the reconstruction error $$J$$.
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on clustering and the k-means algorithm.

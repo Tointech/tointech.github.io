@@ -190,6 +190,43 @@ Chạy hàng trăm bước trên ảnh ở độ phân giải đầy đủ rất
 
 Diffusion còn liên quan đến reinforcement learning (học tăng cường), chủ đề của chương tiếp theo. Chuỗi các bước khử nhiễu có thể được xem như một dãy hành động, nhờ đó một mô hình đã huấn luyện có thể được fine-tuning bằng [[Policy Gradients]] để tối đa hóa một phần thưởng (điểm thẩm mỹ, mức khớp với prompt). Diffusion model cũng được dùng trong robotics để mô hình hóa các phân phối hành động đa mode (multimodal).
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một điểm dữ liệu vô hướng $$x_0 = 2$$ được thêm nhiễu tới bước có $$\bar\alpha_t = 0.64$$, với $$\epsilon = 0.5$$. $$x_t$$ bằng bao nhiêu, và một mạng đoán đúng $$\epsilon$$ này sẽ cho lại ước lượng nào của $$x_0$$?</summary>
+
+$$x_t = \sqrt{0.64} \cdot 2 + \sqrt{0.36} \cdot 0.5 = 1.6 + 0.3 = 1.9$$. Tính ngược lại, $$\hat x_0 = (1.9 - 0.6 \cdot 0.5)/0.8 = 1.6/0.8 = 2$$: biết nhiễu cũng chính là biết dữ liệu sạch.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao mỗi bước thuận lại co ảnh lại theo hệ số $$\sqrt{1 - \beta_t}$$ trước khi cộng nhiễu có phương sai $$\beta_t$$?</summary>
+
+Để giữ phương sai không đổi: với đầu vào phương sai 1, $$(1 - \beta_t) + \beta_t = 1$$. Không co lại thì phương sai tăng sau mỗi bước; có co lại thì tín hiệu mờ dần trong khi thang đo giữ nguyên, và chuỗi kết thúc đúng ở một phân phối Gauss chuẩn tắc, cũng là nơi bước lấy mẫu bắt đầu.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Huấn luyện một DDPM với $$T = 1000$$ có cần chạy từng bước của chuỗi thêm nhiễu, hay của chuỗi lấy mẫu, cho mỗi ảnh huấn luyện không?</summary>
+
+Không cần cái nào. Công thức tường minh $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \epsilon$$ nhảy thẳng tới một bước ngẫu nhiên chỉ trong một dòng, và mạng chỉ chạy một lần cho mỗi ví dụ để đoán $$\epsilon$$. 1,000 bước chỉ phải trả khi lấy mẫu (xem [Vì sao loss chỉ là đoán nhiễu](#why-the-loss-is-just-noise-prediction)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ở một bước, nhiễu đoán không điều kiện của một tọa độ là 0.2, còn nhiễu đoán có điều kiện theo prompt là 0.5. Classifier-free guidance với $$w = 3$$ dùng giá trị nào?</summary>
+
+$$\hat\epsilon = 0.2 + 3 \cdot (0.5 - 0.2) = 1.1$$. Guidance ngoại suy vượt qua cả dự đoán có điều kiện, đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao DDIM lấy mẫu được trong 20 đến 50 bước bằng chính mạng đã huấn luyện cho DDPM 1,000 bước, không cần huấn luyện lại?</summary>
+
+Loss huấn luyện chỉ phụ thuộc vào các phân phối biên $$q(x_t \mid x_0)$$, không phụ thuộc vào chuỗi từng bước. Mọi quá trình ngược có cùng các phân phối biên đó đều dùng được cùng một mạng đoán nhiễu, và quá trình tất định của DDIM ước lượng $$\hat x_0$$ rồi nhảy thẳng về một bước sớm hơn nhiều.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): quá trình thuận và ngược, cách suy ra loss, DDIM và guidance.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): bài giảng và ghi chép về score-based model và diffusion model.

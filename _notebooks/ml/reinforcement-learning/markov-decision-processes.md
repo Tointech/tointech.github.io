@@ -266,6 +266,43 @@ Reinforcement learning keeps the Bellman equations but replaces the sums over $$
 - **Value-based**: estimate $$Q^*$$ from sampled transitions and act greedily. [[Q-Learning]] is the Bellman optimality equation turned into a stochastic update; DQN adds a neural network.
 - **Policy-based**: parameterize $$\pi_\theta$$ directly and climb the gradient of $$V^{\pi_\theta}$$ estimated from sampled returns. [[Policy Gradients]] (REINFORCE, actor–critic, PPO) take this route, and they are what [[RLHF and DPO|RLHF]] uses to fine-tune language models, where the state is the text so far, the action is the next token, transitions are deterministic (append the token), and the reward arrives at the end of the response.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A state has a single action that pays reward 3 and always returns to the same state. With $$\gamma = 0.8$$, what is its value?</summary>
+
+The Bellman equation reads $$V = 3 + 0.8\, V$$, so $$0.2\, V = 3$$ and $$V = 15$$. The same follows from the geometric series $$3/(1 - 0.8)$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An agent plays a ball game and observes only the current video frame. Why may this observation not be a Markov state, and what is a standard fix?</summary>
+
+A single frame shows where the ball is but not where it is going: the velocity is missing, so the past still carries information about the future. Stacking the last few frames (or, in general, using the history of observations) restores the Markov property.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With $$\gamma = 0.95$$ and rewards bounded by $$\lvert r \rvert \le 1$$, what is the effective horizon, and how large can a return be?</summary>
+
+The effective horizon is $$1/(1 - \gamma) = 20$$ steps, and the geometric series bounds the return by $$\lvert G_t \rvert \le 1/(1 - 0.95) = 20$$ (see [Policies and returns](#policies-and-returns)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Must you run value iteration until the values have converged before the greedy policy is optimal?</summary>
+
+No. The greedy policy often becomes optimal long before the values settle: in the 2×2 gridworld the argmax is already right from sweep 2, while the values keep changing. This observation is what motivates policy iteration.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why do methods that learn without a model of the environment usually estimate $$Q^*(s, a)$$ rather than $$V^*(s)$$?</summary>
+
+To act greedily from $$V^*$$ you must look one step ahead, $$\max_a [R(s,a) + \gamma \sum_{s'} P(s' \mid s, a) V^*(s')]$$, which needs the transition probabilities. With $$Q^*$$ the best action is simply $$\arg\max_a Q^*(s, a)$$, with no model required.
+
+</details>
+
 ## Learn more
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the opening lectures on MDPs, policy evaluation and planning.

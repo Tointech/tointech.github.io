@@ -129,6 +129,43 @@ Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **ve
 
 k-means và [[Principal Component Analysis|PCA]] là hai câu trả lời cho cùng một câu hỏi: làm sao xấp xỉ mỗi điểm bằng ít con số hơn mà vẫn giữ sai số bình phương nhỏ. k-means tái tạo một điểm bằng một trong $$k$$ nguyên mẫu (prototype); PCA tái tạo nó bằng hình chiếu lên một không gian con ít chiều.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chạy thuật toán Lloyd trên $$x = (0, 1, 5, 6, 7)$$ với $$k = 2$$ và các tâm ban đầu $$\mu = (0, 1)$$. Thuật toán dừng ở đâu, với $$J$$ bằng bao nhiêu?</summary>
+
+Lần gán đầu tiên: $$\{0\}$$ và $$\{1, 5, 6, 7\}$$, nên các tâm dời về $$0$$ và $$19/4 = 4.75$$. Lúc này điểm 1 gần 0 hơn, cho $$\{0, 1\}$$ và $$\{5, 6, 7\}$$, với các tâm $$0.5$$ và $$6$$. Lần gán tiếp theo không thay đổi gì, nên thuật toán dừng với $$J = 0.25 + 0.25 + 1 + 0 + 1 = 2.5$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao thuật toán Lloyd chắc chắn dừng, và vì sao kết quả không chắc là cách phân cụm tốt nhất?</summary>
+
+Không bước nào làm $$J$$ tăng: mỗi điểm chọn tâm gần nhất, và với một cụm cố định thì trung bình là tâm tốt nhất. Số cách gán là hữu hạn, nên thuật toán phải dừng. Nhưng nó chỉ đến được một điểm mà không bước đơn lẻ nào cải thiện được, tức một cực tiểu cục bộ; một điểm xuất phát khác có thể cho $$J$$ thấp hơn nhiều, vì thế người ta dùng k-means++ và chạy lại nhiều lần (xem [Vì sao mỗi bước chỉ có thể làm giảm J](#why-each-step-can-only-lower-j)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một người chọn $$k$$ bằng cách chạy k-means với $$k = 2, \dots, 20$$ và giữ $$k$$ cho $$J$$ nhỏ nhất. Điều gì sẽ xảy ra?</summary>
+
+Họ sẽ chọn $$k = 20$$. Thêm tâm thì luôn khớp được ít nhất là tốt như cũ, và $$k = n$$ cho $$J = 0$$. Hãy dùng điểm khuỷu của đường $$J$$, silhouette trung bình, hoặc mục đích sử dụng các cụm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dữ liệu gồm hai cụm dài, mảnh, song song và nằm sát cạnh nhau. Vì sao k-means với $$k = 2$$ có thể cắt ngang chúng thay vì tách đúng hai cụm, và cách nào tốt hơn?</summary>
+
+k-means chia không gian bằng siêu phẳng nằm giữa hai tâm và chỉ đánh giá một cách chia qua bình phương khoảng cách tới các tâm. Cắt ngang mỗi cụm dài thành hai nửa có thể cho $$J$$ nhỏ hơn so với đi theo đúng hai nhóm thật, vì mỗi nửa ngắn hơn. Một Gaussian Mixture Model với ma trận hiệp phương sai đầy đủ mô hình hóa được các cụm thuôn dài (xem [k-means giả định những gì](#what-k-means-assumes)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn lưu một triệu vector float32 128 chiều bằng vector quantization với codebook gồm $$k = 256$$ tâm. Mỗi vector chiếm bao nhiêu bit, và tỉ lệ nén là bao nhiêu?</summary>
+
+Mỗi vector trở thành một chỉ số $$\log_2 256 = 8$$ bit, so với $$128 \times 32 = 4{,}096$$ bit trước đó: nén 512 lần. Codebook chỉ tốn thêm $$256 \times 128 \times 4$$ byte, khoảng 131 kB, lưu một lần. Cái giá là sai số tái tạo $$J$$.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): chương về phân cụm và thuật toán k-means.

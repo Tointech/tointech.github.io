@@ -201,6 +201,43 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 <figcaption>Try it: the 7B model of step 6, serving a batch of 16 requests of 4096 tokens: 0.5 MiB per token, 32 GiB of cache on top of 14 GB of weights. Cut the KV heads from 32 to 8 (grouped-query attention) or the bytes from 2 to 1 (fp8 cache) and see how many more requests or tokens fit in 80 GB.</figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">About how many parameters does a Transformer with $$d = 8192$$, $$L = 80$$ and a 32,000-token vocabulary have?</summary>
+
+The layers hold $$12 \cdot 8192^2 \cdot 80 \approx 6.4 \times 10^{10}$$ parameters, and the input embedding $$32{,}000 \cdot 8192 \approx 0.26$$B (as much again for a separate output layer): about 65B in all, the scale of 70B-class models.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does training cost about $$6N$$ FLOPs per token when the forward pass costs $$2N$$?</summary>
+
+For each linear layer the backward pass does two matmuls of the same size as the forward one: $$G W^\top$$, the gradient passed back to earlier layers, and $$X^\top G$$, the weight gradient the optimizer needs. That is $$4N$$ per token on top of the forward $$2N$$ ([Backward pass: why training is 6N](#backward-pass-why-training-is-6n)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For the 7B model ($$d = 4096$$), attention added about 15% to the FLOPs at 4096 tokens of context. How much does it add at 32,768 tokens?</summary>
+
+The ratio is $$n_{\text{ctx}} / (6d) = 32{,}768 / 24{,}576 \approx 1.33$$: attention now costs a third more than all the parameter matmuls together, so a step does more than twice the FLOPs of the $$2N$$ estimate. Past $$n_{\text{ctx}} \approx 6d$$ the $$6ND$$ rule badly underestimates ([Attention FLOPs](#attention-flops)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">How long does training a 13B model on $$10^{12}$$ tokens take on 512 H100s (989 TFLOP/s dense bf16) at 40% MFU?</summary>
+
+$$6 \cdot 1.3 \times 10^{10} \cdot 10^{12} = 7.8 \times 10^{22}$$ FLOPs. The cluster delivers $$512 \times 0.4 \times 989 \times 10^{12} \approx 2.0 \times 10^{17}$$ FLOP/s, so the run takes about $$3.9 \times 10^5$$ s, roughly 4.5 days.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">ZeRO-3 on 8 GPUs cuts the 7B model's 112 GB of training state to 14 GB per GPU. Will a micro-batch of 4 sequences of 4096 tokens per GPU fit in 80 GB, with FlashAttention?</summary>
+
+No. Each sequence stores about $$34\,sbd \cdot L \approx 18$$ GB of activations, so four need about 73 GB, and with the 14 GB of state that is about 87 GB. Use fewer sequences per micro-batch with gradient accumulation, or activation checkpointing ([Activation memory](#activation-memory)).
+
+</details>
+
 ## Learn more
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lecture on resource accounting (counting FLOPs and memory for training).
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapter on Transformer math (parameter, FLOP and memory counts) and the one on inference.

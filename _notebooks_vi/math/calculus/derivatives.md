@@ -135,6 +135,43 @@ Sai phân hữu hạn (finite difference) chỉ dùng để kiểm tra, không d
 - [[Backpropagation]] tính đạo hàm của loss theo hàng triệu trọng số bằng [[Chain Rule|quy tắc chuỗi]].
 - [[Taylor Series]] mở rộng $$f(x + h) \approx f(x) + f'(x) h$$ bằng các số hạng độ cong.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với $$f(x) = x^3$$ tại $$x = 2$$, hãy tính độ dốc cát tuyến $$\frac{f(x + h) - f(x)}{h}$$ với $$h = 0.1$$ rồi so với $$f'(2)$$.</summary>
+
+$$(2.1^3 - 8)/0.1 = (9.261 - 8)/0.1 = 12.61$$, còn $$f'(2) = 3 \cdot 2^2 = 12$$. Thương này đúng bằng $$3x^2 + 3xh + h^2$$, nên phần chênh $$0.61$$ là số hạng sai số, và nó co lại khi $$h \to 0$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vẫn hàm và điểm đó: sai phân trung tâm $$\frac{f(x + h) - f(x - h)}{2h}$$ với $$h = 0.1$$ cho kết quả bao nhiêu?</summary>
+
+$$(9.261 - 6.859)/0.2 = 2.402/0.2 = 12.01$$, sai số chỉ $$0.01$$ thay vì $$0.61$$. Các số hạng $$h^2$$ của hai phía triệt tiêu nhau, nên sai số co lại theo $$h^2$$ chứ không theo $$h$$; vì thế khi kiểm tra gradient người ta dùng công thức này ([Kiểm tra đạo hàm bằng số](#checking-derivatives-numerically)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent đi tới một điểm có $$f'(x) = 0$$. Đó có phải điểm cực tiểu không?</summary>
+
+Chưa chắc. Độ dốc bằng 0 chỉ cho biết hàm bằng phẳng tại đó: có thể là cực tiểu, cực đại, một vùng bằng phẳng hay một điểm uốn nằm ngang, như $$f(x) = x^3$$ tại 0. Bạn cần thêm thông tin, chẳng hạn dấu của $$f''$$ hoặc giá trị của hàm quanh điểm đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Đạo hàm chỉ hướng xuống dốc tại chỗ. Vậy sao không đi một bước thật lớn ngược hướng đạo hàm để tới ngay điểm cực tiểu?</summary>
+
+Mỗi bước dựa vào tiếp tuyến $$f(x + h) \approx f(x) + f'(x)\, h$$, và phần sai số bị bỏ qua tăng theo $$\tfrac12 f''(x)\, h^2$$. Với $$h$$ nhỏ, phần này không đáng kể; với $$h$$ lớn, nó có thể lớn ngang chính loss, và bước đi có thể vượt quá điểm cực tiểu, làm loss tăng lên (xem [Một bước học](#one-step-of-learning)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đơn vị sigmoid cho ra $$\sigma(z) = 0.9$$, một đơn vị khác cho ra $$0.999$$. Tính $$\sigma'(z)$$ cho từng đơn vị; điều đó có ý nghĩa gì với việc học?</summary>
+
+Dùng $$\sigma' = \sigma(1 - \sigma)$$: $$0.9 \cdot 0.1 = 0.09$$ và $$0.999 \cdot 0.001 \approx 0.001$$, trong khi giá trị lớn nhất là 0.25 tại $$\sigma = 0.5$$. Một đơn vị đã bão hòa gần như không truyền ngược gradient nào, nên các đầu vào của nó hầu như không học được.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chương 2 "The paradox of the derivative" và chương 3 "Derivative formulas through geometry".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.1 về đạo hàm của hàm một biến.

@@ -208,6 +208,43 @@ Benchmark **WILDS** tập hợp các dịch chuyển thực tế kiểu này, v�
 <span class="nb-credit">Nguồn: Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption>
 </figure>
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sau khi đổi hướng dẫn gán nhãn, những bài đánh giá trước đây được gán "trung lập" nay bị gán "tiêu cực", dù bản thân các bài đánh giá trông vẫn y như cũ. Đây là loại dịch chuyển nào, và dữ liệu mới chưa gán nhãn có sửa được không?</summary>
+
+Concept shift: chính $$p(y \mid x)$$ đã thay đổi. Đầu vào chưa gán nhãn không thể làm lộ ra điều đó, vì phân phối $$p(x)$$ của chúng không hề dịch chuyển; bạn cần dữ liệu có nhãn theo hướng dẫn mới ([Ba loại dịch chuyển](#three-kinds-of-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trên dữ liệu validation của miền nguồn, một bộ phát hiện gắn cờ 90% khung hình có động vật và 20% khung hình trống. Trên một loạt ảnh của miền đích, nó gắn cờ 34%. Giả sử là label shift, bao nhiêu phần khung hình ở miền đích có động vật?</summary>
+
+Giải $$0.9\,\pi + 0.2\,(1 - \pi) = 0.34$$: $$0.7\,\pi = 0.14$$, nên $$\pi = 0.2$$. Thử lại: $$0.9 \cdot 0.2 + 0.2 \cdot 0.8 = 0.18 + 0.16 = 0.34$$. Câu trả lời ngây thơ 34% đã tính cả những lần báo nhầm trên khung hình trống thành động vật ([Sửa label shift](#correcting-label-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại miền tách được đầu vào huấn luyện khỏi đầu vào mới lúc triển khai với AUC 0.99. Điều đó có nghĩa là accuracy của mô hình đã giảm không, và bạn làm gì tiếp theo?</summary>
+
+Chưa chắc: dịch chuyển phát hiện được không phải lúc nào cũng gây hại, vì bộ phân loại miền có thể chỉ đang nhận ra đời máy ảnh hay kích thước ảnh. Hãy xem những đầu vào mà nó tự tin nhất để biết cái gì đã thay đổi, và gán nhãn dù chỉ vài chục ca lúc triển khai để đo trực tiếp accuracy ([Phát hiện dịch chuyển](#detecting-shift)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dưới covariate shift, importance weighting cho một ước lượng không chệch của rủi ro lúc triển khai. Vì sao nó vẫn có thể hoạt động tệ khi dịch chuyển lớn?</summary>
+
+Không chệch chưa có nghĩa là chính xác. Trọng số $$q(x)/p(x)$$ trở nên rất lớn ở vài điểm huấn luyện nằm trong vùng mà dữ liệu triển khai ưa chuộng, nên chúng lấn át loss và số mẫu hiệu dụng sụt mạnh: với một dịch chuyển trung bình Gauss $$\mu$$ độ lệch chuẩn, nó còn khoảng $$n\,e^{-\mu^2}$$. Còn ở những vùng dữ liệu huấn luyện hoàn toàn không phủ tới thì không trọng số nào cứu được ([Trọng số làm giảm số mẫu hiệu dụng](#weights-cost-samples)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn có dữ liệu có nhãn từ sáu địa điểm và muốn ước lượng mô hình sẽ làm tốt đến đâu ở địa điểm thứ bảy chưa từng thấy. Bạn bố trí việc đánh giá thế nào?</summary>
+
+Dùng cross-validation kiểu leave-one-site-out: huấn luyện trên năm địa điểm, test trên địa điểm còn lại, và lặp lại cho từng địa điểm; báo cáo metric của mọi địa điểm và của địa điểm tệ nhất, không chỉ giá trị trung bình. Nếu được, thêm một tập test bên ngoài từ một nguồn không tham gia vào việc huấn luyện hay chọn mô hình, và kiểm tra lại hiệu chuẩn cùng ngưỡng cho từng địa điểm ([Đánh giá qua nhiều địa điểm](#evaluating-across-sites)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, chương về dịch chuyển phân phối (covariate shift, label shift và concept shift, cách phát hiện và thích nghi).

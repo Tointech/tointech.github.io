@@ -1,0 +1,75 @@
+# English–Vietnamese glossary of the AI Notebook (pages /notebooks/glossary/ and /vi/notebooks/glossary/).
+# en: the English term; vi: the word the Vietnamese edition uses (same as en when the term stays English);
+# gloss: a short Vietnamese explanation for terms kept in English; note: path of the note that explains it.
+# Keep in step with the glossary in docs/notebook-vietnamese.md.
+- { en: accuracy, vi: accuracy, gloss: tỉ lệ dự đoán đúng, note: ml/foundations/evaluation-metrics }
+- { en: activation function, vi: hàm kích hoạt, note: ml/deep-learning/activation-functions }
+- { en: attention, vi: attention, gloss: cơ chế cho mỗi token "nhìn" và lấy thông tin từ các token khác, note: ml/architectures/attention }
+- { en: backpropagation, vi: backpropagation (lan truyền ngược), note: ml/deep-learning/backpropagation }
+- { en: bandwidth, vi: băng thông, note: systems/hardware/memory-hierarchy }
+- { en: batch / mini-batch, vi: batch / mini-batch, gloss: nhóm mẫu được xử lý cùng lúc trong một bước, note: ml/optimization/stochastic-gradient-descent }
+- { en: benchmark, vi: benchmark, gloss: bộ bài kiểm tra chuẩn để so sánh mô hình, note: ml/llms/evaluating-llms }
+- { en: bias (statistics), vi: độ chệch (bias), note: ml/foundations/generalization }
+- { en: calibration, vi: hiệu chuẩn (calibration), note: research/data-reliability/calibration-uncertainty }
+- { en: chain rule, vi: quy tắc chuỗi (chain rule), note: math/calculus/chain-rule }
+- { en: checkpoint, vi: checkpoint, gloss: bản lưu trạng thái mô hình giữa chừng huấn luyện, note: systems/scaling/activation-checkpointing }
+- { en: convex, vi: lồi, note: ml/optimization/convexity }
+- { en: cross-entropy, vi: cross-entropy, gloss: hàm mất mát đo độ khác giữa phân phối dự đoán và nhãn, note: math/information-theory/cross-entropy }
+- { en: data parallelism, vi: song song dữ liệu, note: systems/scaling/data-parallelism }
+- { en: dataset / training set, vi: tập dữ liệu / tập huấn luyện, note: ml/foundations/train-validation-test }
+- { en: decoder / encoder, vi: decoder / encoder, gloss: phần sinh đầu ra / phần mã hóa đầu vào của mô hình, note: ml/architectures/transformer }
+- { en: derivative, vi: đạo hàm, note: math/calculus/derivatives }
+- { en: distribution, vi: phân phối, note: math/probability/random-variables }
+- { en: dot product, vi: tích vô hướng (dot product), note: math/linear-algebra/dot-product }
+- { en: dropout, vi: dropout, gloss: tắt ngẫu nhiên một số nơ-ron khi huấn luyện để chống overfitting, note: ml/foundations/regularization }
+- { en: eigenvalue / eigenvector, vi: trị riêng / vector riêng, note: math/linear-algebra/eigenvalues }
+- { en: embedding, vi: embedding, gloss: vector số biểu diễn một token, ảnh hay đối tượng, note: ml/architectures/embeddings }
+- { en: entropy, vi: entropy, gloss: độ bất định trung bình của một phân phối, note: math/information-theory/entropy }
+- { en: epoch, vi: epoch, gloss: một lượt đi qua toàn bộ tập huấn luyện, note: ml/optimization/stochastic-gradient-descent }
+- { en: expectation / variance, vi: kỳ vọng / phương sai, note: math/probability/expectation-variance }
+- { en: feature, vi: đặc trưng (feature), note: ml/foundations/what-is-machine-learning }
+- { en: fine-tuning, vi: fine-tuning, gloss: huấn luyện tiếp một mô hình đã pretrain cho một việc cụ thể, note: ml/llms/fine-tuning-lora }
+- { en: floating-point, vi: số dấu phẩy động (floating-point), note: systems/numbers/floating-point }
+- { en: gradient, vi: gradient, gloss: vector các đạo hàm riêng, chỉ hướng hàm tăng nhanh nhất, note: math/calculus/gradients }
+- { en: gradient descent, vi: gradient descent, gloss: đi từng bước ngược hướng gradient để giảm loss, note: ml/optimization/gradient-descent }
+- { en: hyperparameter, vi: siêu tham số (hyperparameter), note: research/experiments/hyperparameter-tuning }
+- { en: inference, vi: suy luận (inference), note: systems/scaling/inference-serving }
+- { en: kernel (GPU), vi: kernel, gloss: một hàm chạy song song trên GPU, note: systems/hardware/kernels-compilers }
+- { en: KV cache, vi: KV cache, gloss: bộ nhớ lưu key và value đã tính để sinh token nhanh hơn, note: systems/scaling/kv-cache }
+- { en: label, vi: nhãn, note: ml/foundations/what-is-machine-learning }
+- { en: latency / throughput, vi: độ trễ (latency) / thông lượng (throughput), note: systems/scaling/inference-serving }
+- { en: layer, vi: lớp (layer), note: ml/deep-learning/neural-networks }
+- { en: learning rate, vi: learning rate, gloss: độ dài mỗi bước cập nhật tham số, note: ml/optimization/gradient-descent }
+- { en: logit, vi: logit, gloss: điểm số thô trước softmax, note: ml/supervised/softmax }
+- { en: loss function, vi: hàm mất mát (loss function), note: ml/foundations/loss-functions }
+- { en: matrix, vi: ma trận, note: math/linear-algebra/matrices }
+- { en: maximum likelihood, vi: ước lượng hợp lý cực đại (maximum likelihood), note: math/probability/maximum-likelihood }
+- { en: memory, vi: bộ nhớ, note: systems/hardware/memory-hierarchy }
+- { en: mixed precision, vi: mixed precision, gloss: huấn luyện với số 16 bit ở phần lớn phép tính, note: systems/numbers/mixed-precision }
+- { en: model, vi: mô hình, note: ml/foundations/what-is-machine-learning }
+- { en: mutual information, vi: thông tin tương hỗ (mutual information), note: math/information-theory/mutual-information }
+- { en: neural network, vi: mạng nơ-ron, note: ml/deep-learning/neural-networks }
+- { en: norm, vi: chuẩn (norm), note: math/linear-algebra/dot-product }
+- { en: optimizer, vi: optimizer, gloss: thuật toán cập nhật tham số (SGD, Adam…), note: ml/optimization/momentum-adam }
+- { en: overfitting / underfitting, vi: overfitting / underfitting, gloss: học thuộc dữ liệu huấn luyện / học chưa đủ, note: ml/foundations/generalization }
+- { en: parameter / weight, vi: tham số / trọng số, note: ml/deep-learning/neural-networks }
+- { en: partial derivative, vi: đạo hàm riêng, note: math/calculus/gradients }
+- { en: precision / recall, vi: precision / recall, gloss: tỉ lệ đúng trong số dự đoán dương / tỉ lệ tìm ra trong số mẫu dương thật, note: ml/foundations/evaluation-metrics }
+- { en: pretraining, vi: pretraining, gloss: huấn luyện ban đầu trên rất nhiều dữ liệu chưa gán nhãn, note: ml/llms/pretraining-scaling }
+- { en: probability, vi: xác suất, note: math/probability/random-variables }
+- { en: process, vi: tiến trình (process), note: research/linux/processes }
+- { en: prompt, vi: prompt, gloss: đoạn văn bản đưa vào để yêu cầu mô hình ngôn ngữ, note: ml/llms/in-context-learning }
+- { en: quantization, vi: lượng tử hóa (quantization), note: systems/numbers/quantization }
+- { en: random variable, vi: biến ngẫu nhiên, note: math/probability/random-variables }
+- { en: rank / basis / span, vi: hạng / cơ sở / không gian sinh (span), note: math/linear-algebra/span-basis-rank }
+- { en: reasoning, vi: suy luận, note: ml/llms/reasoning }
+- { en: regularization, vi: chính quy hóa (regularization), note: ml/foundations/regularization }
+- { en: residual connection, vi: kết nối tắt (residual connection), note: ml/deep-learning/residual-connections }
+- { en: scalar, vi: số vô hướng (scalar), note: math/linear-algebra/vectors }
+- { en: singular value, vi: giá trị kỳ dị, note: math/linear-algebra/svd }
+- { en: softmax, vi: softmax, gloss: biến một vector điểm số thành xác suất, note: ml/supervised/softmax }
+- { en: test / validation set, vi: tập test / tập validation, note: ml/foundations/train-validation-test }
+- { en: token / tokenizer, vi: token / tokenizer, gloss: đơn vị văn bản mô hình đọc / bộ tách văn bản thành token, note: ml/llms/tokenization }
+- { en: training, vi: huấn luyện, note: ml/foundations/what-is-machine-learning }
+- { en: transformer, vi: transformer, gloss: kiến trúc dựa trên attention, nền tảng của LLM, note: ml/architectures/transformer }
+- { en: vector, vi: vector, gloss: dãy số có thứ tự, note: math/linear-algebra/vectors }

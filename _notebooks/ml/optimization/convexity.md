@@ -196,6 +196,43 @@ The slow-down near a saddle is easy to see on a two-dimensional example (Figure 
 
 So the practical lesson: for convex models, trust the optimizer and tune for speed; for neural networks, the convex picture explains the local behaviour (step sizes, conditioning, why [[Momentum and Adam]] help), while initialization, normalization and architecture take care of the global landscape.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Is $$f(x, y) = x^2 + 3xy + y^2$$ convex?</summary>
+
+No. Its Hessian is $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$$, with eigenvalues $$2 \pm 3$$, that is $$5$$ and $$-1$$. Along $$(1, -1)$$ the function curves down: $$f(t, -t) = -t^2$$. A positive diagonal is not enough; all eigenvalues must be non-negative.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient descent with $$\eta = 1/\beta$$ on a strongly convex loss with condition number $$\kappa = 100$$: roughly how many steps cut the gap to the optimum by a factor of $$10^4$$?</summary>
+
+Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. You need $$0.99^T \le 10^{-4}$$, so $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ steps.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For a convex differentiable loss, why is a point with zero gradient guaranteed to be a global minimum?</summary>
+
+Convexity means every tangent plane lies below the graph: $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$ for all $$y$$. With $$\nabla f(x) = 0$$ this reads $$f(y) \ge f(x)$$ everywhere (see [Why every local minimum is global](#why-every-local-minimum-is-global)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Least squares is convex, so it always has exactly one best weight vector." Is that right?</summary>
+
+No. Convex guarantees that every minimum is global, not that there is only one. With collinear features $$X^\top X$$ is singular and the minimizers form a whole line or plane. An L2 penalty makes the problem strongly convex and the minimizer unique.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Squared error is convex in the prediction. Why is the training loss of a two-layer network with squared error still not convex in its weights?</summary>
+
+Convexity survives composition with an affine map of the parameters, but the network's prediction is not affine in its weights: layers multiply weights together. Already $$(w_1 w_2 - 1)^2$$ has minima at $$(1, 1)$$ and $$(-1, -1)$$ and loss 1 at their midpoint. Training only a linear head on frozen features, by contrast, is convex.
+
+</details>
+
 ## Learn more
 
 - [EE364a Convex Optimization](https://web.stanford.edu/class/ee364a/) and [Boyd & Vandenberghe's book](https://web.stanford.edu/~boyd/cvxbook/): ch. 2 (Convex sets) and ch. 3 (Convex functions).

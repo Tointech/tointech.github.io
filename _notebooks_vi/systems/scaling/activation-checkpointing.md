@@ -211,6 +211,43 @@ Checkpointing tốn tính toán thật, nên chỉ đáng dùng khi bộ nhớ l
 
 Một thứ tự hợp lý: dùng FlashAttention (miễn phí), rồi tính lại có chọn lọc các phép toán rẻ, rồi checkpoint toàn bộ theo từng lớp, rồi chuyển checkpoint ra CPU; và thu nhỏ micro-batch kết hợp gradient accumulation nếu ở kích thước nhỏ hơn hiệu suất sử dụng vẫn cao.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình cỡ 13B có $$d = 5120$$ và $$L = 40$$ lớp, dùng FlashAttention. Một chuỗi 4096 token cần bao nhiêu bộ nhớ activation khi không checkpoint, và khi checkpoint ở mọi lớp?</summary>
+
+Ở đây $$sbd = 4096 \cdot 5120 \approx 2.1 \times 10^7$$. Không checkpoint thì cần $$34\,sbd \cdot 40 \approx 28.5$$ GB. Checkpoint ở mọi lớp thì cần $$(2 \cdot 40 + 34)\, sbd = 114\, sbd \approx 2.4$$ GB, ít hơn khoảng 12 lần.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chuyển từ DDP sang ZeRO-3 trên 8 GPU làm trạng thái huấn luyện trên mỗi GPU giảm tám lần. Vì sao bộ nhớ activation trên mỗi GPU lại không giảm chút nào?</summary>
+
+ZeRO và FSDP chia nhỏ trọng số, gradient và trạng thái optimizer, nhưng mỗi GPU vẫn chạy forward và backward của cả mô hình trên các chuỗi của riêng nó, nên vẫn giữ toàn bộ activation của các chuỗi đó. Chỉ có tính lại, micro-batch nhỏ hơn, hoặc chia activation của từng chuỗi ra nhiều GPU (tensor parallelism và sequence parallelism) mới giảm được chúng.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Lượt chạy A báo mức sử dụng FLOP 50% khi checkpoint toàn bộ; lượt chạy B báo 42% khi không checkpoint. Lượt nào huấn luyện nhanh hơn trên mỗi token?</summary>
+
+Lượt B, nếu con số 50% của A có tính cả lượt forward chạy lại (hardware FLOPs utilization). Tính lại toàn bộ tốn $$8N$$ FLOP mỗi token cho $$6N$$ FLOP mà bước huấn luyện thực sự cần, nên model FLOPs utilization của A là $$50\% \times 6/8 = 37.5\%$$, thấp hơn 42% của B. Hãy so các lượt chạy bằng MFU ([Cái giá](#what-it-costs-one-more-forward-pass)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với một chuỗi các lớp giống nhau, độ dài đoạn tốt nhất là $$\sqrt{L}$$, khoảng 6 với 32 lớp. Vậy tại sao Transformer lại checkpoint ở mọi lớp?</summary>
+
+Activation bên trong một lớp Transformer ($$34\,sbd$$) gấp 17 lần đầu vào của nó ($$2sbd$$), nên tính lại một đoạn dài rất tốn bộ nhớ, còn checkpoint thì rẻ. Khi đó $$k^\star = \sqrt{Lc/A} = \sqrt{32 \cdot 2/34} \approx 1.4$$; với $$k = 6$$, mức đỉnh sẽ vào khoảng $$(32/6) \cdot 2 + 6 \cdot 34 \approx 215\, sbd$$, so với $$98\, sbd$$ khi $$k = 1$$ ([Vì sao Transformer checkpoint ở mọi lớp](#why-transformers-checkpoint-every-layer)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Mô hình của bạn huấn luyện ở context 4k với micro-batch 12k token mỗi GPU, các phép matmul đã chạy gần mức đỉnh, và bộ nhớ vẫn đủ. Có nên bật checkpoint toàn bộ để nhét được micro-batch lớn hơn không?</summary>
+
+Không. Khi các phép matmul đã đủ lớn, micro-batch lớn hơn hầu như không tăng hiệu suất sử dụng, trong khi tính lại toàn bộ tốn thêm khoảng một phần ba tính toán cho mỗi token, nên mỗi token chậm đi mà chẳng được gì. Hãy để tắt, hoặc dùng tính lại có chọn lọc; chỉ bật checkpoint toàn bộ khi bộ nhớ là ràng buộc chặt nhất, như khi context dài ([Khi nào nên bật](#when-to-turn-it-on)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - Chen, Xu, Zhang and Guestrin, "Training Deep Nets with Sublinear Memory Cost" ([arXiv 1604.06174](https://arxiv.org/abs/1604.06174)): cách chia đoạn √L và phiên bản đệ quy O(log L) của nó.
 - Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models" ([arXiv 2205.05198](https://arxiv.org/abs/2205.05198)): phép đếm 34sbd + 5as²b, tính lại có chọn lọc, và sequence parallelism.

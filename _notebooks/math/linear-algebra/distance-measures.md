@@ -148,6 +148,43 @@ Figure 3 puts numbers on the first caution and on the catalogue above, using two
 - [[Attention]] scores queries against keys with a (scaled) dot product.
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$, a similarity built from Euclidean distance.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For $$x = (1, 0, 5)$$ and $$y = (3, 3, 4)$$, compute the Manhattan, Euclidean and Chebyshev distances.</summary>
+
+The difference is $$(-2, -3, 1)$$. Manhattan: $$2 + 3 + 1 = 6$$. Euclidean: $$\sqrt{4 + 9 + 1} = \sqrt{14} \approx 3.74$$. Chebyshev: $$\max(2, 3, 1) = 3$$. As always, $$L_\infty \le L_2 \le L_1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Is the cosine distance $$1 - \cos(x, y)$$ a metric? Test it on $$x = (1, 0)$$, $$y = (1, 1)/\sqrt2$$ and $$z = (0, 1)$$.</summary>
+
+No. $$d(x, z) = 1 - 0 = 1$$, but $$d(x, y) = d(y, z) = 1 - 0.707 = 0.293$$, and $$0.293 + 0.293 = 0.586 < 1$$: the triangle inequality fails. The angle $$\arccos(\cos(x, y))$$ is a metric ($$90° = 45° + 45°$$ here).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two features have variances 4 and 1 and are uncorrelated, so $$\Sigma = \mathrm{diag}(4, 1)$$. For $$x - y = (2, 1)$$, compare the Euclidean and Mahalanobis distances.</summary>
+
+Euclidean: $$\sqrt{4 + 1} = \sqrt5 \approx 2.24$$. Mahalanobis: $$\sqrt{2^2/4 + 1^2/1} = \sqrt2 \approx 1.41$$. Each difference is measured in standard deviations of its own feature, so the gap of 2 in the high-variance feature counts only as 1.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An adversarial attack on images may change every pixel, but none by more than $$8/255$$. Which distance describes this budget, and why?</summary>
+
+Chebyshev ($$L_\infty$$): it keeps only the largest coordinate difference, so "no pixel moves by more than $$\epsilon$$" is exactly $$\lVert x' - x \rVert_\infty \le \epsilon$$. Under this budget all pixels may change at once, which $$L_2$$ or $$L_1$$ with the same $$\epsilon$$ would not allow.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">On the wine data, switching from L2 to cosine distance on raw features raised 5-NN accuracy from 70% to 84%, but standardizing raised all four distances above 90%. What is the lesson?</summary>
+
+The scale of the features matters more than the choice among these distances: in raw units one large-valued feature (proline) dominates every norm of the difference. Standardize first, then choose the measure (see [Two cautions: scale and dimension](#two-cautions-scale-and-dimension)).
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 3 "Analytic Geometry": norms, inner products, lengths and distances, angles.

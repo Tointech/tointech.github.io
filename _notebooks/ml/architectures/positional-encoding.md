@@ -153,6 +153,43 @@ A model only learns the angles it sees during training. Beyond the trained lengt
 | RoPE | rotates q and k in every layer | relative | Llama family, most open LLMs |
 | ALiBi | bias on every attention score | relative | BLOOM |
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">For the sinusoidal encoding with $$d = 8$$, what are the four frequencies $$\omega_i$$, and what is the wavelength of the slowest one?</summary>
+
+$$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, so $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ for $$i = 0, 1, 2, 3$$. The slowest pair repeats every $$2\pi / 0.001 \approx 6{,}283$$ positions.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does the sinusoidal encoding make "look 3 tokens back" easy for attention to express?</summary>
+
+Moving $$k$$ steps ahead turns each sine–cosine pair by a fixed rotation that does not depend on the starting position. So $$PE(p)^\top PE(p + k) = \sum_i \cos(\omega_i k)$$ depends only on the distance $$k$$, and a dot-product score can pick out an offset the same way at every position (see [Relative positions are rotations](#relative-positions-are-rotations)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A model with a learned position table was trained on 1,024-token inputs. Can you run it on a 2,000-token document?</summary>
+
+Not directly. The table has one row per trained position, so positions from 1,024 on have no vector at all. You would have to truncate or split the document, or extend the table and fine-tune; schemes such as RoPE at least produce a vector at every position.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With RoPE on one coordinate pair, $$\omega = \pi/2$$ and $$q = k = (1, 0)$$, what is the score $$\tilde q_m^\top \tilde k_n$$ for offsets $$n - m = 0, 1, 2$$?</summary>
+
+The score is $$q^\top R\big((n - m)\,\omega\big)\, k = \cos\big((n - m)\,\pi/2\big)$$, so it is $$1$$, $$0$$ and $$-1$$. It depends only on the offset, not on where $$m$$ and $$n$$ sit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">An implementation of RoPE rotates the queries, the keys and the values. What is wrong?</summary>
+
+RoPE rotates only queries and keys, because only their dot product needs the position, and the rotations cancel to the relative offset there. Rotating the values would mix each token's absolute position into the content it sends, which no cancellation removes.
+
+</details>
+
 ## Learn more
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): the section "Representing the order of the sequence using positional encoding", with a heatmap of the full encoding.
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): the `PositionalEncoding` module and its plot.

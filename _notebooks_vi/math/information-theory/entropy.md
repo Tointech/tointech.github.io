@@ -142,6 +142,43 @@ Hình 2 đo các ý tưởng của bài này trên văn bản thật: entropy c�
 - [[Language Models]]: loss trên mỗi token được đo bằng nat (hoặc bit); perplexity $$= e^{\text{loss}}$$ là "số lựa chọn hiệu dụng" cho mỗi token.
 - [[Policy Gradients]] thường cộng thêm một phần thưởng entropy để policy không trở nên tất định quá sớm.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính entropy theo bit của $$(\tfrac12, \tfrac18, \tfrac18, \tfrac18, \tfrac18)$$, và đưa ra một bộ mã tiền tố đạt đúng mức đó.</summary>
+
+$$H = \tfrac12 \cdot 1 + 4 \cdot \tfrac18 \cdot 3 = 0.5 + 1.5 = 2$$ bit. Cho mỗi kết quả một từ mã dài đúng bằng độ bất ngờ của nó: `0` cho kết quả đầu, và `100`, `101`, `110`, `111` cho các kết quả còn lại. Độ dài trung bình là $$0.5 \cdot 1 + 0.5 \cdot 3 = 2$$ bit, nên không bộ mã nào làm tốt hơn được.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao độ bất ngờ được đo bằng $$-\log p$$ mà không phải, chẳng hạn, $$1 - p$$?</summary>
+
+Độ bất ngờ của các sự kiện độc lập phải cộng được với nhau: thấy hai kết quả độc lập, với xác suất chung $$pq$$, phải bất ngờ đúng bằng thấy kết quả này rồi đến kết quả kia. Chỉ có logarit biến tích thành tổng, $$-\log(pq) = -\log p - \log q$$; với $$1 - p$$ thì các độ bất ngờ không cộng lại như vậy (xem [Vì sao độ bất ngờ là một logarit](#why-surprise-is-a-logarithm)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tung một đồng xu cân đối và gieo một con xúc xắc bốn mặt cân đối: entropy của cả hai là bao nhiêu, và kiểm tra lại theo cách thứ hai thế nào?</summary>
+
+Hai việc này độc lập nên entropy cộng lại: $$1 + 2 = 3$$ bit. Kiểm tra: cặp kết quả có $$2 \times 4 = 8$$ khả năng đồng xác suất, và $$\log_2 8 = 3$$ bit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính trung bình, biết $$X$$ không bao giờ làm tăng độ bất định về $$Y$$. Vậy một quan sát cụ thể $$X = x$$ có thể khiến bạn bất định về $$Y$$ hơn trước không?</summary>
+
+Có thể; chỉ giá trị trung bình $$H(Y \mid X)$$ mới chắc chắn không vượt quá $$H(Y)$$. Nếu 10% số ngày có mưa thì $$H(Y) = H_2(0.1) \approx 0.47$$ bit, nhưng nếu trời tối sầm làm khả năng mưa lên 50% thì $$H(Y \mid X = \text{dark}) = 1$$ bit. Các giá trị khác của $$X$$ phải bù lại phần đó.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình ngôn ngữ có loss trên tập validation là 2.0 nat mỗi token. Con số này tương đương với việc chọn đều trong bao nhiêu khả năng cho mỗi token?</summary>
+
+Perplexity là $$e^{2.0} \approx 7.4$$: trung bình, mô hình bất định như thể đang chọn đều trong khoảng 7 token. Tính theo bit, cùng loss đó là $$2.0/\ln 2 \approx 2.9$$ bit mỗi token.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory) — lượng thông tin riêng (self-information), entropy Shannon, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về entropy.

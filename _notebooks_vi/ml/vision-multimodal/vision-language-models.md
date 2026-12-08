@@ -122,6 +122,43 @@ Thay vì đưa vào mọi patch, một *resampler* có thể nén chúng thành 
 - [[LLM Agents and Tool Use]]: các agent đọc ảnh chụp màn hình, biểu đồ và tài liệu chính là VLM; visual token là một phần ngữ cảnh làm việc của chúng.
 - [[Multiple Instance Learning]]: các trợ lý cho ảnh gigapixel (cảnh vệ tinh, bản quét kính hiển vi) mã hóa từng ô, tổng hợp chúng thành một biểu diễn cho cả ảnh, rồi mới chuyển một vài token cho LLM.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình kiểu LLaVA dùng ViT với patch 14 pixel trên ảnh 448×448 và đưa mọi patch vào một LLM 7B có context 4,096 token. Có bao nhiêu visual token, và còn bao nhiêu nếu gộp mỗi nhóm 2×2 patch thành một?</summary>
+
+$$(448/14)^2 = 32^2 = 1024$$ visual token, tức một phần tư context; với 0.5 MiB mỗi token, chúng chiếm 512 MiB [[KV Cache]] cho mỗi chuỗi. Gộp theo nhóm 2×2 còn $$1024/4 = 256$$ token, đổi lại mất bớt chi tiết nhỏ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ở giai đoạn huấn luyện đầu tiên, chỉ projector được huấn luyện. Vì sao lúc đó phải đóng băng LLM?</summary>
+
+Projector khởi đầu ngẫu nhiên, nên các visual token chưa mang nghĩa gì và loss rất lớn. Nếu LLM cũng được huấn luyện, các gradient lớn đó sẽ làm thay đổi trọng số của nó và làm hỏng khả năng ngôn ngữ trong khi nó chạy theo nhiễu. Khi LLM bị đóng băng, cách duy nhất để giảm loss là để $$W$$ tạo ra những vector mà LLM vốn đã đọc đúng; khi chúng đã có nghĩa, giai đoạn 2 mới có thể mở băng LLM một cách an toàn (xem [Hai giai đoạn huấn luyện](#two-training-stages)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">VLM có được huấn luyện để dự đoán cả các visual token, giống như dự đoán từ tiếp theo không?</summary>
+
+Không. Loss chỉ được tính trên các token của câu trả lời. Visual token không nằm trong bộ từ vựng, nên không có "visual token tiếp theo" nào để dự đoán; chúng chỉ đóng vai trò ngữ cảnh để các token văn bản attend tới.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">VLM của bạn đạt 70% trên một benchmark hỏi đáp về ảnh. Làm sao kiểm tra rằng nó thực sự nhìn vào ảnh?</summary>
+
+Chạy lại cùng các câu hỏi với một ảnh trống, hoặc với ảnh bị xáo trộn giữa các câu hỏi. Nếu điểm vẫn quanh 70%, thì nhiều câu hỏi trả lời được chỉ nhờ văn bản và hiểu biết sẵn có về ngôn ngữ, và benchmark nói được rất ít về khả năng nhìn (xem [Ảo giác và trả lời mà không nhìn ảnh](#hallucination-and-answering-without-looking)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi được yêu cầu mô tả một bức ảnh nhà bếp, VLM nhắc đến một chiếc máy nướng bánh mì không hề có trong ảnh. Nguyên nhân là gì, và bạn kiểm tra hiện tượng này thế nào?</summary>
+
+Do thói quen sẵn có của mô hình ngôn ngữ (language prior): máy nướng bánh mì thường có trong cảnh nhà bếp, và LLM điền vào những gì thường gặp chứ không phải những gì nhìn thấy. Đây là ảo giác (hallucination); hãy thăm dò bằng cách hỏi thẳng về những vật bạn biết là không có trong ảnh và đếm xem mô hình trả lời "có" bao nhiêu lần.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Liu et al., Visual Instruction Tuning (LLaVA)](https://arxiv.org/abs/2304.08485): hình kiến trúc, quy trình huấn luyện hai giai đoạn, và cách dữ liệu chỉ dẫn được sinh ra bằng một mô hình chỉ đọc văn bản.
 - [Radford et al., CLIP](https://arxiv.org/abs/2103.00020): image encoder đến từ đâu và vì sao đặc trưng của nó vốn đã khớp với ngôn ngữ.

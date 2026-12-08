@@ -149,6 +149,43 @@ KL xuôi ưa $$q$$ trải rộng (nó phủ cả hai mode, với cái giá là c
 - [[Autoencoders and VAEs]]: loss của VAE có một số hạng KL $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ kéo encoder về phía phân phối tiên nghiệm (prior).
 - [[Numerical Stability]]: tính $$-\log \mathrm{softmax}$$ trực tiếp từ logit bằng log-sum-exp trick tránh được $$\log 0$$ và tràn số (overflow) — hãy dùng hàm gộp `cross_entropy(logits, y)`, đừng bao giờ dùng `log(softmax(logits))`. Đó là lý do `F.cross_entropy` của PyTorch nhận logit chứ không nhận xác suất: nó tự áp dụng log-softmax.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tính theo bit $$H(p)$$, $$H(p, q)$$ và $$\mathrm{KL}(p \,\Vert\, q)$$ với $$p = (\tfrac12, \tfrac14, \tfrac18, \tfrac18)$$ và phân phối đều $$q = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$$.</summary>
+
+$$H(p) = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + 2 \cdot \tfrac18 \cdot 3 = 1.75$$ bit. Dưới $$q$$, kết quả nào cũng tốn $$-\log_2 \tfrac14 = 2$$ bit, nên $$H(p, q) = 2$$ bit. Phần chênh, $$\mathrm{KL}(p \,\Vert\, q) = 0.25$$ bit, là lượng mà một bộ mã thiết kế cho $$q$$ lãng phí khi mã hóa dữ liệu đến từ $$p$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một bộ phân loại 1000 lớp vừa khởi tạo báo cross-entropy 45 nat ở batch đầu tiên. Bạn chờ đợi con số nào, và khoảng chênh này gợi ý điều gì?</summary>
+
+Một mô hình chưa biết gì nên dự đoán gần như đều, cho $$\ln 1000 \approx 6.91$$ nat. Loss 45 nghĩa là ngay từ đầu nó đã sai một cách rất tự tin, chẳng hạn vì logit ban đầu quá lớn, đưa nhầm nhãn, hoặc truyền xác suất vào chỗ cần logit.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Accuracy trên tập test đứng yên nhiều epoch, trong khi cross-entropy trên tập test lại tăng. Hai điều này có thể cùng đúng không, và chuyện gì đang xảy ra?</summary>
+
+Có. Cross-entropy còn chấm điểm cả độ tự tin: khi mô hình tự tin hơn, loss trên các câu trả lời đúng giảm một chút, còn loss trên những lỗi còn lại tăng rất nhiều, trong khi tập câu trả lời đúng hầu như không đổi. Hình 1b cho thấy đúng điều đó. Loss không phải là accuracy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn khớp một Gaussian duy nhất $$q$$ với dữ liệu gồm hai cụm tách xa nhau. Nó sẽ nằm ở đâu nếu bạn cực tiểu hóa $$\mathrm{KL}(p \,\Vert\, q)$$, và ở đâu nếu cực tiểu hóa $$\mathrm{KL}(q \,\Vert\, p)$$?</summary>
+
+KL xuôi lấy trung bình theo dữ liệu, nên $$q$$ phải phủ cả hai cụm và trải rộng qua cả khoảng trống giữa chúng (mass-covering); ước lượng hợp lý cực đại làm đúng như vậy. KL ngược lấy trung bình theo $$q$$, nên đặt khối lượng vào khoảng trống bị phạt nặng, và $$q$$ bám vào một cụm (mode-seeking). Xem [KL xuôi và KL ngược](#forward-and-reverse-kl).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao việc mô hình gán xác suất đúng bằng 0 cho một kết quả có thể xảy ra là vấn đề nghiêm trọng?</summary>
+
+Nếu kết quả đó xuất hiện, loss của nó là $$-\log 0$$, tức vô cùng, và $$\mathrm{KL}(p \,\Vert\, q)$$ cũng vậy: chỉ một mẫu đã làm hỏng cả giá trị trung bình. Về lý thuyết softmax không bao giờ cho đúng 0, nhưng làm tròn số thì có thể, và đó là một lý do để tính loss từ logit bằng hàm gộp `cross_entropy`.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory), về KL divergence và cross-entropy; chương 5, mục 5.5 về mối liên hệ với ước lượng hợp lý cực đại.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), các mục về entropy tương đối (KL divergence).

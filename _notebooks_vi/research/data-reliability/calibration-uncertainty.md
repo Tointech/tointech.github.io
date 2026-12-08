@@ -9,7 +9,7 @@ aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Pr
 ---
 > **Vì sao quan trọng?** Một bộ phát hiện gian lận nói "92% là gian lận" chỉ có ích nếu, trong tất cả các giao dịch mà nó nói 92%, có khoảng 92% thật sự là gian lận, và nếu nó biết nói "tôi không biết" với những đầu vào khác hẳn mọi thứ nó từng thấy. Các mạng nơ-ron hiện đại có accuracy cao nhưng quá tự tin một cách có hệ thống, và độ tự tin của chúng tệ nhất đúng ở chỗ chúng sai: trên những đầu vào bất thường hoặc đã bị dịch chuyển phân phối. Bài này nói về cách đo điều đó, cách sửa nó với chi phí thấp, cách tách các loại độ bất định (uncertainty), và cách biến điểm số thành những cam kết có bảo đảm.
 
-**Cần biết trước:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Interpretability]] · [[Active Learning]]
+**Cần biết trước:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## Thế nào là được hiệu chuẩn {#what-calibrated-means}
@@ -271,6 +271,43 @@ $$
 $$
 
 Mô hình xử lý bốn trong năm ca với tỉ lệ lỗi 2.5%, và một chuyên gia xem ca thứ năm. Chấp nhận được hay không là quyết định của từng ứng dụng; việc của khâu đánh giá là báo cáo toàn bộ đường cong, chọn $$\tau$$ trên dữ liệu validation, rồi kiểm tra rủi ro có chọn lọc trên tập test và, tốt nhất, tại một cơ sở bên ngoài, vì thứ tự xếp hạng theo độ tự tin cũng có thể xấu đi khi dữ liệu dịch chuyển.
+
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chạy temperature scaling trên tập validation, bạn được $$T = 1.8$$. Accuracy trên tập test thay đổi thế nào, và giá trị này cho biết gì về mô hình?</summary>
+
+Accuracy (và AUC) giữ nguyên hoàn toàn: chia mọi logit cho cùng một hằng số dương không làm đổi thứ tự của chúng, nên không dự đoán nào thay đổi. Chỉ độ tự tin thay đổi. $$T > 1$$ làm softmax dẹt ra, nghĩa là trước đó mô hình đang quá tự tin (xem [Temperature scaling](#temperature-scaling)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn chạy split conformal với $$n = 500$$ mẫu hiệu chuẩn và $$\alpha = 0.1$$. Điểm hiệu chuẩn nào được lấy làm ngưỡng $$\hat q$$?</summary>
+
+$$k = \lceil (n + 1)(1 - \alpha) \rceil = \lceil 501 \cdot 0.9 \rceil = \lceil 450.9 \rceil = 451$$, nên $$\hat q$$ là giá trị nhỏ thứ 451 trong 500 điểm bất phù hợp. Mọi nhãn có điểm không vượt quá $$\hat q$$ đều được đưa vào tập dự đoán.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình được hiệu chuẩn bằng temperature scaling trên dữ liệu validation lấy từ một nguồn (một cơ sở, một máy ảnh hay một khoảng thời gian) có ECE thấp ở đó, nhưng khi triển khai ở nơi mới thì mắc rất nhiều lỗi mà vẫn tự tin. Nguyên nhân nhiều khả năng là gì, và bạn làm gì trước tiên?</summary>
+
+[[Distribution Shift|Dịch chuyển phân phối]]: nhiệt độ (và cả ngưỡng conformal $$\hat q$$ nếu có) được khớp trên một phân phối, mà hiệu chuẩn thường xấu đi khi dữ liệu dịch chuyển, nhiều khi còn nhanh hơn accuracy. Hãy thu vài trăm mẫu có nhãn ở nơi mới, xem biểu đồ độ tin cậy trên đó, rồi khớp lại $$T$$ trên chính các mẫu này.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Tập test có 200 mẫu và bạn tính ECE với 15 bin cho một mô hình mà bạn tin là đã hiệu chuẩn tốt. Vì sao kết quả vẫn có thể lớn hơn không một cách đáng kể?</summary>
+
+Mỗi bin chỉ có khoảng chục dự đoán, nên accuracy của bin rất nhiễu, và dấu giá trị tuyệt đối $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ biến nhiễu đó thành một khoảng chênh dương không bao giờ triệt tiêu. Trên mẫu nhỏ, ECE bị chệch lên, vì vậy hãy báo cáo thêm biểu đồ độ tin cậy và NLL hoặc Brier score ([Đọc ECE cho cẩn thận](#reading-ece-with-care)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Vì sao một mạng lớn huấn luyện với cross-entropy thường trở nên quá tự tin, ngay cả khi accuracy trên tập validation vẫn đang tăng?</summary>
+
+Khi một mẫu đã được phân loại đúng, loss $$-\log \hat p_y$$ của nó vẫn giảm được nếu đẩy $$\hat p_y$$ về gần 1, tức là nới rộng khoảng cách giữa các logit. Đủ năng lực và huấn luyện đủ lâu, mạng sẽ thổi phồng logit: thứ hạng thì tốt lên, nhưng xác suất nó đưa ra lại quá cực đoan, và NLL trên tập validation xấu đi.
+
+</details>
 
 ## Tìm hiểu thêm {#learn-more}
 

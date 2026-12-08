@@ -8,7 +8,7 @@ aliases: [Embedding, Word Embeddings]
 ---
 > **Why it matters.** Networks compute with vectors, but words, users, products and image patches are discrete things. An embedding maps each discrete item to a learned vector so that similar items get similar vectors. It is the first layer of every language model, and "find the nearest embedding" is the core of search, recommendation and retrieval.
 
-**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Leads to:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]]
+**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Leads to:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## From one-hot vectors to learned vectors
@@ -117,6 +117,43 @@ Weight tying saves parameters, which matters because the table is large. A vocab
 Once items live in one vector space, "find similar items" becomes "find the nearest vectors". Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]]. [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
 
 One caution applies everywhere: embeddings learned from text absorb the associations in that text, including social stereotypes, and nearest-neighbour search faithfully reproduces them.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Three items have embeddings $$a = (1, 2, 2)$$, $$b = (2, 1, 2)$$ and $$c = (2, -2, 1)$$. Compute the cosine similarity of $$a$$ with $$b$$ and of $$a$$ with $$c$$.</summary>
+
+All three have norm 3. $$a \cdot b = 2 + 2 + 4 = 8$$, so $$\cos(a, b) = 8/9 \approx 0.89$$. $$a \cdot c = 2 - 4 + 2 = 0$$, so $$\cos(a, c) = 0$$: $$a$$ and $$c$$ are orthogonal, as every pair of one-hot vectors would be.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nobody tells word2vec that "cat" and "dog" are related. Why do their vectors still end up close?</summary>
+
+Each gradient step pulls a word's vector toward the context vectors of the words it appears with. "cat" and "dog" occur in similar contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up near each other (see [Where the geometry comes from](#where-the-geometry-comes-from)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Does a language model's embedding table give "bank" different vectors in "river bank" and in "bank account"?</summary>
+
+No. The table has one row per token, so both get the same static vector, a blend of both senses. The difference appears only in the hidden states after the [[Attention]] layers have mixed in the surrounding tokens: those are the contextual embeddings.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A language model has a vocabulary of 32,000 tokens and $$d = 4096$$. How many parameters does its embedding table hold, and how much does an untied output layer add?</summary>
+
+$$32{,}000 \times 4096 = 131{,}072{,}000$$, about 131 million parameters (about 262 MB in bf16). An untied output layer is another matrix of the same size, so tying the two saves those 131 million.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A search system ranks documents by the raw dot product of embeddings, and the same few very common items come out on top for almost every query. What is a likely cause and fix?</summary>
+
+The dot product grows with the vectors' norms, and frequent items often get larger norms, so they score high against everything. Rank by [[Cosine Similarity]] instead (or normalize all embeddings to unit length), which compares only directions.
+
+</details>
 
 ## Learn more
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the first lectures and notes on word vectors and word2vec.

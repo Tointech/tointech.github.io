@@ -166,6 +166,43 @@ Tiên nghiệm càng chặt ($$\tau$$ nhỏ) thì weight decay càng mạnh. M�
 - [[Regularization]]: weight decay và hình phạt L1 chính là MAP với tiên nghiệm Gauss và tiên nghiệm Laplace.
 - [[Gaussian Mixture Models and EM]] cực đại hóa một likelihood có biến ẩn; ở đó không có nghiệm dạng đóng, nên EM tăng dần likelihood từng bước một.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khớp $$\mathcal{N}(\mu, \sigma^2)$$ bằng ước lượng hợp lý cực đại với dữ liệu $$\{1, 3, 8\}$$.</summary>
+
+$$\hat\mu = (1 + 3 + 8)/3 = 4$$. Các bình phương độ lệch là 9, 1 và 16, nên $$\hat\sigma^2 = 26/3 \approx 8.67$$. MLE chia cho $$n$$; ước lượng không chệch, chia cho $$n - 1$$, sẽ là 13.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng xu ra mặt sấp cả 4 lần tung. MLE và ước lượng MAP với tiên nghiệm $$\text{Beta}(2, 2)$$ cho $$P(\text{heads})$$, xác suất ra mặt ngửa, là bao nhiêu?</summary>
+
+MLE là $$0/4 = 0$$: một mô hình coi mặt ngửa là không thể, và NLL của nó sẽ thành vô cùng nếu mặt ngửa xuất hiện. Ước lượng MAP là $$(0 + 1)/(4 + 2) = 1/6$$: một lần ngửa "ảo" và một lần sấp "ảo" giữ nó tránh xa 0 (xem [MAP: thêm một tiên nghiệm](#map-adding-a-prior)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng xu cho 40 lần ngửa trong 100 lần tung. Sai số chuẩn của $$\hat\theta$$ là bao nhiêu, và cần bao nhiêu lần tung để giảm nó đi một nửa?</summary>
+
+$$\sqrt{\hat\theta(1 - \hat\theta)/n} = \sqrt{0.4 \cdot 0.6 / 100} = \sqrt{0.0024} \approx 0.049$$. Nó co lại theo $$1/\sqrt{n}$$, nên muốn giảm một nửa cần gấp 4 lần dữ liệu, tức 400 lần tung.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với 7 lần ngửa trong 10 lần tung, $$L(0.7) \approx 0.0022$$. Điều đó có nghĩa là xác suất để $$\theta = 0.7$$ là 0.2% không?</summary>
+
+Không. Likelihood là xác suất của dữ liệu khi đã cho $$\theta$$, không phải một phân phối theo $$\theta$$; nó không nhất thiết có tích phân bằng 1, và chỉ các tỉ số như $$L(0.7)/L(0.5) \approx 2.3$$ mới có ý nghĩa. Muốn có xác suất cho $$\theta$$ thì cần một tiên nghiệm và [[Bayes' Theorem|định lý Bayes]].
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Nhãn trong bài toán hồi quy của bạn thỉnh thoảng có những giá trị ngoại lai (outlier) rất lớn. Ước lượng hợp lý cực đại gợi ý mô hình nhiễu nào, và do đó hàm loss nào, và vì sao?</summary>
+
+Mô hình nhiễu Laplace, mà NLL của nó là sai số tuyệt đối $$\sum_i \lvert y_i - f(\mathbf{x}_i) \rvert$$ (bỏ qua hằng số). Đuôi dày hơn khiến một phần dư lớn chỉ tốn tỉ lệ với độ lớn của nó chứ không phải bình phương, nên vài giá trị ngoại lai không thể chi phối kết quả khớp như dưới sai số bình phương (nhiễu Gauss).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về ước lượng tham số — maximum likelihood, rồi MAP với tiên nghiệm Beta.
 - [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, phần diễn giải xác suất của linear regression và cách suy ra logistic regression bằng maximum likelihood.

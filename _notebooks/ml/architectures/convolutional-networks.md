@@ -8,7 +8,7 @@ aliases: [CNN]
 ---
 > **Why it matters.** An image has hundreds of thousands of pixel values, and a fully connected layer on it would need hundreds of millions of weights. A convolutional layer slides one small filter across the image, sharing its weights across positions, which builds in two facts about images: nearby pixels belong together, and a cat is a cat wherever it appears. CNNs powered the deep learning breakthrough in vision in 2012 and remain the backbone of many image, video and [[Diffusion Models|diffusion]] models.
 
-**Builds on:** [[Neural Networks]] · [[Backpropagation]] · [[Dot Product]] · [[Initialization and Normalization]] · [[Residual Connections]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]] · [[Vision Transformer]]
+**Builds on:** [[Neural Networks]] · [[Backpropagation]] · [[Dot Product]] · [[Initialization and Normalization]] · [[Residual Connections]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]] · [[Vision Transformer]] · [[Object Detection]] · [[Image Segmentation]] · [[Graph Neural Networks]]
 {: .nb-path}
 
 ## What a dense layer gets wrong about images
@@ -161,6 +161,43 @@ Two later building blocks are worth knowing. A **1×1 convolution** mixes channe
 
 ## CNNs and the Vision Transformer
 Locality and weight sharing are strong **inductive biases**: assumptions built into the architecture. They help most when data is limited, because the model does not have to learn from examples that the same edge detector applies everywhere. The [[Vision Transformer]] drops most of these assumptions: it cuts the image into patches (its patch embedding is itself a convolution with kernel size and stride equal to the patch size) and lets [[Attention]] relate any patch to any other from the first layer. Trained on enough data, ViTs match or beat CNNs, and they scale in the same way as language models. Modernized CNNs (for example ConvNeXt, which borrows larger kernels, LayerNorm and other Transformer design choices) remain competitive, and convolutions survive inside many hybrid models: U-Net denoisers, the encoders and decoders of [[Autoencoders and VAEs|image VAEs]], and the early layers of some vision backbones.
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A 32×32 input goes through a 5×5 convolution with padding 2 and stride 2. What is the output's height and width?</summary>
+
+$$n_{\text{out}} = \lfloor (32 + 4 - 5)/2 \rfloor + 1 = \lfloor 15.5 \rfloor + 1 = 16$$, so the output is 16×16.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A convolutional layer is translation equivariant. Why does that not make the classifier's prediction shift-invariant by itself, and where does the invariance come from?</summary>
+
+Equivariance means the feature maps shift along with the input, so they still change when the object moves. Invariance comes later, from pooling, which ignores small shifts within a window, and from global average pooling at the end, which discards position entirely (see [Weight sharing: parameters and equivariance](#weight-sharing-parameters-and-equivariance)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Weight sharing makes convolutions cheap." Check this for a 3×3 convolution from 32 to 32 channels on a 28×28 map with same padding.</summary>
+
+It has only $$9 \cdot 32 \cdot 32 = 9{,}216$$ weights, but each is used at all $$28 \cdot 28 = 784$$ positions, so the layer costs $$2 \cdot 9{,}216 \cdot 784 \approx 14.5$$ million FLOPs. Weight sharing saves parameters, not compute.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">What receptive field do three stacked 3×3 convolutions with stride 1 have, and why prefer them to a single layer of that kernel size?</summary>
+
+Each layer adds 2, so the receptive field is $$3, 5, 7$$: 7×7. Three 3×3 layers use $$27$$ weights per channel pair against $$49$$ for one 7×7 layer, and they put two extra nonlinearities in between.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A CNN was trained on 224×224 images. Can you run it unchanged on 448×448 images?</summary>
+
+The convolutional layers, yes: their parameters do not depend on the image size, and they simply produce larger feature maps. Whether the whole network works depends on the head. With global average pooling before the classifier it runs as is; a dense layer on the flattened feature map expects a fixed size and breaks.
+
+</details>
 
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Convolutional Neural Networks: Architectures, Convolution / Pooling Layers".

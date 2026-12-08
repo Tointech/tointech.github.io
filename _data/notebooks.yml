@@ -134,7 +134,11 @@ ui:
     legend_link: link
     legend_category: in category
     legend_seed: not written yet
-    search: Search notes…
+    search: Search titles and text…
+    notation: Notation
+    glossary: English–Vietnamese glossary
+    min_read: "%n min read"
+    keys_hint: "Keys: j next note, k previous note"
     progress: Your progress
     progress_title: Your reading progress, saved in this browser. Click for your history.
     no_match: No notes match.
@@ -178,7 +182,11 @@ ui:
     legend_link: liên kết
     legend_category: cùng phần
     legend_seed: chưa viết
-    search: Tìm bài…
+    search: Tìm theo tên bài hoặc nội dung…
+    notation: Bảng ký hiệu
+    glossary: Thuật ngữ Anh–Việt
+    min_read: "%n phút đọc"
+    keys_hint: "Phím tắt: j bài sau, k bài trước"
     progress: Tiến độ của bạn
     progress_title: Tiến độ đọc của bạn, lưu trong trình duyệt này. Bấm để xem lịch sử.
     no_match: Không có bài nào khớp.

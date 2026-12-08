@@ -1,0 +1,11 @@
+---
+layout: notebook-book
+title: Glossary
+description: Thuật ngữ Anh–Việt của AI Notebook.
+permalink: /vi/notebooks/glossary/
+alt_url: /notebooks/glossary/
+lang: vi
+nav: false
+---
+
+{% include notebook-glossary.liquid %}

@@ -155,6 +155,43 @@ For the cat with $$p_{\min} = 0.1$$ the bar is $$0.1 \times 0.417 = 0.042$$. "ro
 - [[KV Cache]]: every decoding step reuses the keys and values of the prefix; beam search needs one cache per beam.
 - [[Inference Serving]]: decoding is one sequential forward pass per token, which is why batching and speculative decoding matter.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Three tokens have probabilities $$(0.5, 0.3, 0.2)$$. Which tokens does top-p sampling with $$p = 0.75$$ keep, and with what probabilities?</summary>
+
+The cumulative sums are 0.5 and 0.8. The first token alone does not reach 0.75, so the nucleus is the first two, with mass 0.8. Renormalized: $$(0.5, 0.3)/0.8 = (0.625, 0.375)$$, and the third token is never sampled.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Two tokens' logits differ by 1. What are their odds at $$T = 1$$ and at $$T = 0.5$$, and can lowering the temperature change which token is most likely?</summary>
+
+The odds are $$e^{1} \approx 2.72$$ at $$T = 1$$ and $$e^{2} \approx 7.39$$ at $$T = 0.5$$, because dividing by $$T$$ doubles the gap. Temperature only stretches or shrinks the gaps, so the ranking never changes; it changes how much mass the top tokens get (see [Temperature: rescaling the logits](#temperature-rescaling-the-logits)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does greedy decoding of open-ended text fall into loops, and why does sampling get out of them?</summary>
+
+The model learned that text already in the context is likely to appear again, so each repetition makes the next one more probable. Greedy always takes the top token, so once the loop is the most likely continuation it never leaves. Sampling still picks something else with the remaining probability at every step, so a loop at 90% is escaped 10% of the time per step.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague sets $$T = 0$$ and expects bit-for-bit identical outputs on every run. Is that right?</summary>
+
+Not quite. $$T = 0$$ is not a real temperature; APIs treat it as greedy decoding. Greedy is deterministic in exact arithmetic, but on GPUs floating-point reductions and batching are not, so a near-tie between two tokens can go either way and the outputs can differ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You need one system to translate sentences and another to brainstorm product names. Which decoding would you use for each?</summary>
+
+Translation has essentially one right answer, so search fits: beam search with length normalization, or greedy. Brainstorming needs diversity, so sample, for example with $$T$$ between 0.7 and 1 and top-p between 0.9 and 0.95, which keeps variety among plausible tokens and cuts the junk tail (see [Cutting the tail: top-k, top-p and min-p](#cutting-the-tail-top-k-top-p-and-min-p)).
+
+</details>
+
 ## Learn more
 - [Holtzman et al., The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751): why likelihood-maximizing decoding degenerates, and nucleus (top-p) sampling.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on natural language generation (decoding algorithms).

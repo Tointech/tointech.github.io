@@ -216,6 +216,43 @@ Computing PCA by an SVD of $$X$$ rather than an eigendecomposition of $$X^\top X
 - **Low-rank adapters.** [[Fine-Tuning and LoRA|LoRA]] learns the update $$\Delta W$$ directly as a product of two thin matrices, betting that the change needed for a new task has a fast-decaying spectrum even if $$W$$ does not.
 - **Diagnosing training.** The singular value spectrum of weight matrices or of a batch of representations is a common diagnostic: a few dominant singular values mean the layer, or the representation, effectively uses few dimensions (for example, collapse in [[Contrastive Learning]]).
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Find the singular values and singular vectors of $$A = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}$$.</summary>
+
+$$A^\top A = \begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix}$$, so $$\sigma_1 = 2$$ with $$\mathbf{v}_1 = (0, 1)$$ and $$\sigma_2 = 1$$ with $$\mathbf{v}_2 = (1, 0)$$. Then $$\mathbf{u}_1 = A\mathbf{v}_1 / 2 = (1, 0)$$ and $$\mathbf{u}_2 = A\mathbf{v}_2 / 1 = (0, 1)$$. Check: $$\sigma_1 \sigma_2 = 2 = \lvert \det A \rvert$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has both eigenvalues equal to 1. Does that mean it stretches no vector?</summary>
+
+No. Its singular values are the square roots of the eigenvalues of $$A^\top A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$, namely $$(3 \pm \sqrt5)/2$$, so $$\sigma_1 \approx 1.618$$ and $$\sigma_2 \approx 0.618$$. Eigenvalues describe directions that stay on their line; singular values describe the largest and smallest stretch, and for a non-symmetric matrix they can differ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A matrix has singular values 10, 4, 2 and 1. What are the spectral and Frobenius errors of its best rank-2 approximation, and what fraction of its Frobenius norm is that?</summary>
+
+By Eckart–Young, the spectral error is $$\sigma_3 = 2$$ and the Frobenius error is $$\sqrt{2^2 + 1^2} = \sqrt5 \approx 2.24$$. The whole matrix has $$\lVert A \rVert_F = \sqrt{100 + 16 + 4 + 1} = 11$$, so the relative error is about 20% (see [The best low-rank approximation](#the-best-low-rank-approximation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You store a $$1000 \times 800$$ matrix as its rank-30 truncated SVD. How many numbers do you keep, compared with the full matrix?</summary>
+
+$$30 \cdot (1000 + 800 + 1) = 54{,}030$$ numbers against $$800{,}000$$, about 6.8%. Whether that is a good approximation depends on how fast the singular values after the 30th fall off.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Solving a least-squares problem with the pseudo-inverse gives huge, unstable weights. The smallest nonzero singular value of $$A$$ is $$10^{-6}$$. Why does that matter, and what can you do?</summary>
+
+The pseudo-inverse divides the component $$\mathbf{u}_i^\top \mathbf{b}$$ by $$\sigma_i$$, so noise along that direction is multiplied by $$10^6$$. Treat tiny singular values as zero (truncation), or use ridge regression, which replaces $$1/\sigma_i$$ by $$\sigma_i / (\sigma_i^2 + \lambda)$$ and so damps small directions smoothly.
+
+</details>
+
 ## Learn more
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 4 (Matrix Decompositions), the sections on singular value decomposition and matrix approximation.

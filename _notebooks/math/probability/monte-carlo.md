@@ -196,6 +196,43 @@ Figure 2 measures the three main claims of this note: the $$1/\sqrt{n}$$ law, th
 <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
 </figure>
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The quantity $$f(X)$$ has standard deviation 2. How many independent samples do you need for a Monte Carlo standard error of 0.01, and how many for 0.001?</summary>
+
+The standard error is $$\sigma/\sqrt{n}$$, so $$n = (\sigma / \text{error})^2$$: $$(2/0.01)^2 = 40{,}000$$ samples, and $$(2/0.001)^2 = 4{,}000{,}000$$ for one more decimal. Ten times less error costs a hundred times more samples.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Turn the uniform draw $$u = 0.75$$ into a sample from the exponential distribution with rate $$\lambda = 0.5$$.</summary>
+
+Invert $$F(x) = 1 - e^{-\lambda x}$$: $$x = -\ln(1 - u)/\lambda = -\ln(0.25)/0.5 = 1.386/0.5 \approx 2.77$$. Since $$F(2.77) = 0.75$$, this is the distribution's 75th percentile (see [Inverse-CDF sampling](#inverse-cdf-sampling)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A VAE samples its latent code as $$x \sim \mathcal{N}(\mu, \sigma^2)$$. Why write the sample as $$\mu + \sigma\varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, 1)$$ instead of drawing it directly?</summary>
+
+A sample drawn directly from $$\mathcal{N}(\mu, \sigma^2)$$ comes out of a random number generator that the chain rule cannot pass through, so the loss gets no gradient with respect to $$\mu$$ and $$\sigma$$. In $$\mu + \sigma\varepsilon$$ the randomness sits in $$\varepsilon$$, which does not depend on the parameters, and the sample is an ordinary differentiable function of $$\mu$$ and $$\sigma$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Four importance-sampling samples have weights 1, 1, 1 and 7. What is their effective sample size, and what does it tell you?</summary>
+
+$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. The four samples are worth about two independent ones, because one heavy sample dominates the estimate. A small effective sample size warns that the proposal $$q$$ misses where $$p\,\lvert f \rvert$$ is large.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A Metropolis–Hastings chain accepts 95% of its proposals. Is that a sign that it is sampling well?</summary>
+
+No. A very high acceptance rate usually means the proposal steps are tiny: almost every move is accepted, but the chain barely moves, its samples are strongly correlated and it may never reach other modes. In Figure 2c the chain with 90% acceptance has an effective sample size of about 4 in 5,000 steps; the one with 37% has about 311.
+
+</details>
+
 ## Learn more
 
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 17 (Monte Carlo Methods), sampling, importance sampling and Markov chain Monte Carlo.

@@ -137,6 +137,43 @@ Phần lớn các quyết định trong thực tế là đánh đổi số hạn
 
 Trong **unsupervised learning** (học không giám sát) không có nhãn: ta tìm cấu trúc chỉ dựa trên $$x$$, chẳng hạn các cụm ([[k-Means Clustering]]) hay các hướng biến thiên ([[Principal Component Analysis]]). Trong **reinforcement learning** (học tăng cường), một agent hành động và chỉ nhận về một tín hiệu phần thưởng ([[Markov Decision Processes]]).
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với loss bình phương, hãy tính rủi ro thực nghiệm của đường thẳng $$h_\theta(x) = 1 + 1.5x$$ trên các cặp huấn luyện $$(0, 1), (1, 2), (2, 5)$$.</summary>
+
+Dự đoán là $$1, 2.5, 4$$; sai số là $$0, 0.5, -1$$; nên $$\hat R = \tfrac13(0 + 0.25 + 1) = 0.417$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Ta không tính được rủi ro $$R(\theta)$$. Vì sao cực tiểu hóa rủi ro thực nghiệm thay cho nó lại là hợp lý?</summary>
+
+Với một $$\theta$$ cố định, các loss huấn luyện là những mẫu độc lập có trung bình $$R(\theta)$$, nên $$\hat R(\theta)$$ là ước lượng không chệch của nó, với phương sai $$\operatorname{Var}[\ell]/n$$. Khi đủ dữ liệu, trung bình mẫu sát với kỳ vọng ở mọi chỗ ta xét, nên điểm cực tiểu của nó cũng nằm gần một mô hình tốt (xem [Vì sao trung bình mẫu là một đại diện tốt](#why-the-average-is-a-good-stand-in)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Rủi ro thực nghiệm không chệch, nên sai số huấn luyện của mô hình đã học là ước lượng không chệch cho rủi ro thật của nó." Câu này sai ở đâu?</summary>
+
+Tính không chệch chỉ đúng với một $$\theta$$ được cố định trước khi nhìn dữ liệu. Quá trình huấn luyện tìm $$\theta$$ cho $$\hat R$$ nhỏ nhất trên chính các ví dụ này và tận dụng cả nhiễu của chúng, nên sai số huấn luyện của mô hình đã học lạc quan quá mức (0.124 so với rủi ro thật 0.195 khi $$n = 10$$ trong Hình 2b).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với một $$\theta$$ cố định, cần nhiều dữ liệu hơn bao nhiêu lần để độ lệch chuẩn của $$\hat R(\theta)$$ giảm một nửa?</summary>
+
+Bốn lần. Phương sai bằng $$\operatorname{Var}[\ell]/n$$, nên độ lệch chuẩn tỉ lệ với $$1/\sqrt{n}$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một mô hình tuyến tính huấn luyện trên một triệu ví dụ có sai số huấn luyện và sai số validation gần bằng nhau và đều cao, còn loss huấn luyện đã ngừng giảm từ lâu. Thành phần nào trong ba nguồn sai số chiếm ưu thế, và nên thay đổi gì?</summary>
+
+Sai số xấp xỉ. Sai số ước lượng nhỏ (huấn luyện và validation khớp nhau, dữ liệu lại dồi dào) và việc tối ưu hóa đã hội tụ, nên chính họ mô hình không biểu diễn được hàm cần học. Hãy dùng mô hình linh hoạt hơn hoặc đặc trưng tốt hơn (xem [Ba nguồn sai số](#three-sources-of-error)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): phần mở đầu của Part I (thiết lập bài toán supervised learning, giả thuyết, ví dụ về giá nhà).

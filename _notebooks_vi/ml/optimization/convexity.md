@@ -197,6 +197,43 @@ Sự chậm lại gần điểm yên ngựa dễ thấy trên một ví dụ hai
 
 Vậy bài học thực tế là: với mô hình lồi, hãy tin optimizer và chỉ cần tinh chỉnh để nó chạy nhanh hơn; với mạng nơ-ron, bức tranh lồi giải thích hành vi cục bộ (kích thước bước, điều kiện của bài toán, vì sao [[Momentum and Adam]] giúp ích), còn khởi tạo, chuẩn hóa và kiến trúc quyết định hình dạng toàn cục của hàm loss.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Hàm $$f(x, y) = x^2 + 3xy + y^2$$ có lồi không?</summary>
+
+Không. Ma trận Hessian của nó là $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$$, có các trị riêng $$2 \pm 3$$, tức $$5$$ và $$-1$$. Theo hướng $$(1, -1)$$, hàm cong xuống: $$f(t, -t) = -t^2$$. Đường chéo dương là chưa đủ; mọi trị riêng đều phải không âm.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Chạy gradient descent với $$\eta = 1/\beta$$ trên một loss lồi mạnh có số điều kiện $$\kappa = 100$$: cần khoảng bao nhiêu bước để khoảng cách tới giá trị tối ưu giảm đi $$10^4$$ lần?</summary>
+
+Mỗi bước nhân khoảng cách với nhiều nhất $$1 - 1/\kappa = 0.99$$. Cần $$0.99^T \le 10^{-4}$$, nên $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ bước.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với một loss lồi khả vi, vì sao một điểm có gradient bằng 0 chắc chắn là cực tiểu toàn cục?</summary>
+
+Tính lồi nghĩa là mọi mặt phẳng tiếp xúc đều nằm dưới đồ thị: $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$ với mọi $$y$$. Khi $$\nabla f(x) = 0$$, bất đẳng thức này thành $$f(y) \ge f(x)$$ ở mọi nơi (xem [Vì sao mọi cực tiểu cục bộ đều là toàn cục](#why-every-local-minimum-is-global)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">"Bình phương tối thiểu là bài toán lồi, nên nó luôn có đúng một vector trọng số tốt nhất." Có đúng không?</summary>
+
+Không. Tính lồi đảm bảo mọi cực tiểu đều là toàn cục, chứ không đảm bảo chỉ có một. Khi các đặc trưng cộng tuyến, $$X^\top X$$ suy biến và các điểm cực tiểu tạo thành cả một đường thẳng hay mặt phẳng. Thêm phạt L2 sẽ làm bài toán lồi mạnh và điểm cực tiểu trở nên duy nhất.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Sai số bình phương là hàm lồi theo giá trị dự đoán. Vì sao loss huấn luyện của một mạng hai lớp dùng sai số bình phương vẫn không lồi theo các trọng số?</summary>
+
+Tính lồi được giữ khi hợp với một ánh xạ affine của tham số, nhưng dự đoán của mạng không affine theo trọng số: các lớp nhân các trọng số với nhau. Ngay cả $$(w_1 w_2 - 1)^2$$ đã có cực tiểu tại $$(1, 1)$$ và $$(-1, -1)$$ nhưng loss bằng 1 tại trung điểm của chúng. Ngược lại, chỉ huấn luyện một lớp đầu ra tuyến tính trên các đặc trưng đã đóng băng thì là bài toán lồi.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [EE364a Convex Optimization](https://web.stanford.edu/class/ee364a/) và [Boyd & Vandenberghe's book](https://web.stanford.edu/~boyd/cvxbook/): chương 2 (Convex sets) và chương 3 (Convex functions).

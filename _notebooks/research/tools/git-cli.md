@@ -8,7 +8,7 @@ aliases: [Git, Branches, Commits]
 ---
 > **Why it matters.** A result you cannot reproduce is not a result. Git records exactly which code produced each run, lets you try an idea on a branch without breaking the version that works, and brings back last Tuesday's code when today's change made accuracy drop. Most people use five Git commands and fear the rest. The rest stop being scary once you see the simple model underneath: snapshots, pointers to snapshots, and a staging area in between.
 
-**Builds on:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]]
+**Builds on:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## The model: snapshots, not diffs
@@ -368,7 +368,7 @@ A "dirty" run is not reproducible from its hash alone, because the hash does not
 **Tag the commits behind reported results.** When a table goes into a paper, tag the commit:
 
 ```bash
-git tag -a paper-v1-table2 -m "Numbers in Table 2 of the MICCAI submission"
+git tag -a paper-v1-table2 -m "Numbers in Table 2 of the conference submission"
 git push origin paper-v1-table2      # tags are not pushed by plain git push
 git tag                              # list tags
 ```
@@ -417,6 +417,43 @@ The commands below cover nearly all daily Git use; anything marked destructive c
 | `git rev-parse --short HEAD` | the current commit hash, for run logs |
 | `git tag -a name -m "msg"` | mark a commit, e.g. the code behind a paper table |
 | `git bisect start` | binary search for the commit that broke something |
+
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You edit `train.py`, run `git add train.py`, and now `git diff` prints nothing. Where is your change, and which command shows it?</summary>
+
+It is in the staging area. Plain `git diff` compares the working tree with the staging area, which now agree; `git diff --staged` compares the staging area with the last commit and shows the change.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You ran `git reset --hard HEAD~3` and then realised you need those three commits. How do you get them back?</summary>
+
+Run `git reflog`, find the line where HEAD was at the newest of the three commits, and make a branch there with `git switch -c rescue <hash>` (or `git reset --hard <hash>` to move the current branch back). Committed work stays in the reflog for weeks (see [The reflog](#the-reflog-the-safety-net)); only uncommitted edits that `--hard` overwrote are lost for good.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">`git push` is rejected with "Updates were rejected because the remote contains work that you do not have". What do you do, and what should you not do?</summary>
+
+Someone pushed first: run `git pull` (or `git fetch`, look, then merge or rebase), resolve any conflicts, and push again. Do not use `git push --force`, which replaces the remote branch with yours and deletes the commits you had not seen.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Accuracy dropped somewhere in the last 200 commits. About how many test runs does `git bisect` need to find the first bad commit?</summary>
+
+About 8, because each test halves the range and $$2^7 = 128 < 200 \le 256 = 2^8$$, so $$\lceil \log_2 200 \rceil = 8$$. Testing the commits one by one could take up to 200 runs.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why is logging `git rev-parse HEAD` alone not enough to reproduce a run started with uncommitted edits?</summary>
+
+The hash names the committed snapshot only; the uncommitted edits are not part of it, so checking out that hash later gives different code. Log `git describe --always --dirty` or `git status --porcelain` to know the run was dirty, and either commit before launching or save `git diff HEAD` with the run (see [A research workflow](#a-research-workflow)).
+
+</details>
 
 ## Learn more
 

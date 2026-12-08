@@ -43,6 +43,7 @@ layout: notebook-book
     <p class="nb-meta">
       {% if status %}<span title="{{ status.label }}"{% unless page.status == 'seed' or page.hub %} data-review-url="{{ page.url }}"{% endunless %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
       {{ t.updated }} {{ page.updated | default: page.date | date: t.date_format }}
+      {% if page.read_min %}&middot; {{ t.min_read | replace: '%n', page.read_min }}{% endif %}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
     </p>
     {% if page.parent_notes.size > 0 %}
@@ -96,12 +97,22 @@ layout: notebook-book
 
   {% if page.prev_note or page.next_note %}
     <nav class="nb-pager" aria-label="{{ t.pager }}">
-      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}"><span>{{ t.prev }}</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
-      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}"><span>{{ t.next }}</span>{{ page.next_note.title }}</a>{% endif %}
+      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.prev }}</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
+      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.next }}</span>{{ page.next_note.title }}</a>{% endif %}
     </nav>
   {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
+<script>
+  // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var el = document.activeElement;
+    if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+    var a = e.key === "j" ? document.querySelector(".nb-pager .nb-next") : e.key === "k" ? document.querySelector(".nb-pager .nb-prev") : null;
+    if (a) location.href = a.href;
+  });
+</script>
 {% if content contains 'nb-widget' %}
   {% if lang == 'vi' %}
     {% comment %} Vietnamese strings for the widgets: one dictionary per widget file, loaded before the widgets. {% endcomment %}

@@ -183,6 +183,43 @@ tức tích vô hướng của hai vector độ dài $$d$$, cả hai đều đã
 - **Các phiên bản sau** giữ nguyên thuật toán và cải thiện cách ánh xạ lên phần cứng: FlashAttention-2 sắp xếp lại các vòng lặp để song song tốt hơn giữa các thread block và warp, còn FlashAttention-3 khai thác các đơn vị bất đồng bộ và Tensor Core fp8 của các GPU cỡ H100.
 - **Bước giải mã (decode) thì khác.** Khi suy luận, một query mới attend tới một [[KV Cache]] dài. Không có ma trận $$n \times n$$ nào cần tránh; chi phí nằm ở việc đọc cache, và các kernel cho trường hợp này chia các key cho nhiều thread block rồi gộp các kết quả từng phần bằng đúng quy tắc hiệu chỉnh tỉ lệ (rescaling) của online softmax.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Attention kiểu ngây thơ gồm ba kernel chạy một head với $$n = 16{,}384$$ và $$d = 128$$ ở bf16 trên A100. Nó di chuyển khoảng bao nhiêu byte, phần bộ nhớ và phần tính toán mất bao lâu, và cường độ số học là bao nhiêu?</summary>
+
+$$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, khoảng 1.1 ms ở 2.0 TB/s, so với $$4n^2 d \approx 1.4 \times 10^{11}$$ FLOP, khoảng 0.44 ms ở 312 TFLOP/s. Cường độ vào khoảng 64 FLOP mỗi byte, giống hệt khi $$n = 4096$$: cả số FLOP lẫn số byte đều tăng theo $$n^2$$, nên cường độ tiến tới $$d/2$$, và chuỗi dài hơn không bao giờ đưa attention ngây thơ vượt qua điểm gãy.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Backward pass cần cả ma trận $$P$$ kích thước $$n \times n$$ mà forward pass chưa từng lưu. FlashAttention giữ lại gì thay vào đó, và vì sao như vậy là đủ?</summary>
+
+Một số cho mỗi hàng, log-sum-exp $$L_i = m_i + \log \ell_i$$. Có nó, từng trọng số được tính lại theo từng ô bằng $$P_{ij} = e^{s_{ij} - L_i}$$ từ $$Q$$ và $$K$$, vốn đã nằm sẵn trong HBM, còn số hạng theo hàng của gradient softmax là $$D_i = dO_i \cdot o_i$$, tích vô hướng của hai vector đã được lưu ([Backward pass](#the-backward-pass-recompute-instead-of-store)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một đồng nghiệp nói FlashAttention nhanh hơn vì nó xấp xỉ attention với ít FLOP hơn. Câu đó sai ở đâu?</summary>
+
+Sai cả hai vế. Đầu ra là chính xác, chỉ khác do thứ tự cộng các số float, vì bước hiệu chỉnh tỉ lệ của online softmax là một đẳng thức chứ không phải phép xấp xỉ. Và nó làm nhiều FLOP hơn chứ không ít hơn: khi huấn luyện, việc tính lại các điểm số nâng số FLOP của attention từ 6 lên 7 phép matmul. Nó nhanh hơn vì di chuyển ít byte qua HBM hơn rất nhiều, trong một bước vốn bị giới hạn bởi bộ nhớ.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Với kích thước head $$d = 256$$, các ô $$B_r = 128$$, $$B_c = 64$$ có còn vừa 192 KB SRAM của một SM trên A100 không? Nếu không, bạn sẽ đổi gì?</summary>
+
+Không: khối $$Q$$ chiếm $$128 \cdot 256 \cdot 2 = 64$$ KB, hai khối $$K$$ và $$V$$ chiếm $$2 \cdot 64 \cdot 256 \cdot 2 = 64$$ KB, ô điểm số fp32 chiếm 32 KB, và bộ tích lũy đầu ra fp32 chiếm $$128 \cdot 256 \cdot 4 = 128$$ KB, tổng cộng 288 KB. Giảm $$B_r$$ xuống 64 cho $$32 + 64 + 16 + 64 = 176$$ KB, vừa đủ, đổi lại phải đọc lại $$K$$ và $$V$$ nhiều lần hơn ([Chia phép tính thành từng ô](#tiling-the-computation)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">FlashAttention có tăng tốc bước decode với batch size 1 trên một KV cache 32k token theo cùng cách nó tăng tốc huấn luyện không?</summary>
+
+Không theo cùng cách. Khi decode, một query mới attend tới cache, nên không có ma trận điểm $$n \times n$$ nào cần giữ ngoài HBM; chi phí là đọc các key và value trong cache một lần. Các kernel cho decode thay vào đó chia các key cho nhiều thread block để dùng hết các SM, rồi gộp các kết quả từng phần bằng phép hiệu chỉnh tỉ lệ của online softmax ([Trong thực tế](#in-practice)).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): phân tích có tính đến IO, thuật toán chia ô với online softmax (Algorithm 1), việc tính lại trong backward pass, và định lý về độ phức tạp IO.
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): vì sao băng thông bộ nhớ, chứ không phải FLOP, giới hạn phần lớn các phép toán, và vì sao gộp kernel (kernel fusion) lại có ích.

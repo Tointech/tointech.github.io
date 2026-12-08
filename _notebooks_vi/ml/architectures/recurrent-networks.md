@@ -178,6 +178,47 @@ Trong mô hình **encoder–decoder** (sequence-to-sequence) cho dịch máy nă
 
 Khi suy luận (inference) thì lợi thế lại đảo chiều. RNN mang một trạng thái kích thước cố định, nên sinh mỗi token mới đều tốn như nhau và bộ nhớ không tăng theo ngữ cảnh; còn Transformer phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các kiến trúc **hồi quy tuyến tính** gần đây (các state-space model như Mamba, và các mô hình giống RNN như RWKV) cố gắng có được cả hai: phép hồi quy của chúng tuyến tính theo trạng thái, cho phép huấn luyện song song trên cả chuỗi (dưới dạng một phép scan), trong khi lúc sinh văn bản vẫn chỉ giữ một trạng thái kích thước không đổi. Liệu chúng có thể theo kịp hoàn toàn attention trong những bài toán cần nhớ lại chính xác từ ngữ cảnh dài hay không vẫn là một câu hỏi nghiên cứu đang mở.
 
+## Tự kiểm tra {#check-yourself}
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một phần tử của cell LSTM có $$c_{t-1} = 2$$, forget gate $$f_t = 0.9$$, input gate $$i_t = 0.5$$ và giá trị ứng viên $$\tilde c_t = -0.4$$. Tính $$c_t$$, và $$\partial c_t / \partial c_{t-1}$$ dọc theo đường cell bằng bao nhiêu?</summary>
+
+$$c_t = 0.9 \cdot 2 + 0.5 \cdot (-0.4) = 1.8 - 0.2 = 1.6$$. Dọc theo đường cell, đạo hàm chỉ là forget gate, $$0.9$$: không có ma trận trọng số, cũng không có độ dốc của tanh.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Trong một RNN thường, giá trị kỳ dị lớn nhất của $$W_{hh}$$ là 0.8. Gradient từ 20 bước trước nhiều nhất còn bao nhiêu, và điều đó có ý nghĩa gì với việc học?</summary>
+
+Nhiều nhất còn $$0.8^{20} \approx 0.012$$ độ lớn ban đầu. Việc huấn luyện vẫn chạy, nhưng tín hiệu nối một đầu ra với một đầu vào cách đó 20 bước bị các tín hiệu cục bộ lấn át, nên mạng hiếm khi học được những phụ thuộc xa như vậy (xem [Vì sao gradient biến mất hoặc bùng nổ](#why-gradients-vanish-or-explode)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Gradient clipping có giúp một RNN thường học được các phụ thuộc xa không?</summary>
+
+Không. Clipping chỉ giới hạn độ dài của những gradient quá lớn, tức là xử lý gradient bùng nổ. Gradient biến mất thì nhỏ, nên clipping không động gì đến chúng; muốn chữa phải đổi kiến trúc, chẳng hạn dùng cell cộng dồn của LSTM.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Một lớp LSTM với kích thước ẩn $$d_h = 128$$ và kích thước đầu vào $$d_x = 64$$ có bao nhiêu tham số?</summary>
+
+Bốn cổng, mỗi cổng có một ma trận $$d_h \times (d_h + d_x)$$ và một bias:
+
+$$
+4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .
+$$
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Khi sinh một văn bản rất dài từng token một, RNN còn giữ được lợi thế gì so với Transformer?</summary>
+
+Trạng thái của nó có kích thước cố định, nên mỗi token mới tốn như nhau và bộ nhớ không tăng theo ngữ cảnh. Transformer thì phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các mô hình hồi quy tuyến tính như [[State-Space Models|state-space model]] nhắm tới giữ lợi thế này mà vẫn huấn luyện song song được.
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 10 (Sequence Modeling: Recurrent and Recursive Nets).
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng và ghi chú về RNN, gradient biến mất và LSTM.

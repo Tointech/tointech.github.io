@@ -191,6 +191,43 @@ For the loss, never compute $$\log(\operatorname{softmax}(z))$$ in two steps; us
 - Softmax probabilities are often overconfident; they are not automatically calibrated.
 - Softmax picks exactly one class; for multi-label problems (several tags per image) use an independent sigmoid per class.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Logits are $$z = (\log 2, 0, 0)$$ and the true class is the second one. Compute $$p$$, the cross-entropy loss and the gradient with respect to $$z$$.</summary>
+
+The exponentials are $$(2, 1, 1)$$ with sum 4, so $$p = (0.5, 0.25, 0.25)$$. The loss is $$-\log 0.25 = \log 4 = 1.386$$, and the gradient $$p - e_2 = (0.5, -0.75, 0.25)$$, which sums to 0.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">In float32, how do you compute the softmax of the logits $$(1000, 998)$$ without getting NaN, and what is the answer?</summary>
+
+Subtract the maximum first; softmax is unchanged by a shift. The logits become $$(0, -2)$$, the exponentials $$(1, 0.135)$$, so $$p = (0.881, 0.119)$$. Computed naively, $$e^{1000}$$ overflows to $$\infty$$ and the ratio is $$\infty/\infty$$ (see [the log-sum-exp trick](#computing-it-safely-the-log-sum-exp-trick)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">With one-hot targets, why do the logit gaps keep growing even after every training example is classified correctly, and how does label smoothing stop this?</summary>
+
+The loss $$-\log p_y$$ is zero only at $$p_y = 1$$, which needs $$z_y - z_k \to \infty$$, so the gradient $$p - e_y$$ never vanishes and keeps pushing. With a smoothed target $$q$$ the gradient becomes $$p - q$$, which is zero at the finite gap $$\log(q_y/q_k)$$, for example $$\log 28 = 3.33$$ with $$K = 3$$ and $$\varepsilon = 0.1$$.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A photo can carry several tags at once ("beach", "dog", "sunset"). Should the tagger end in a softmax over all tags?</summary>
+
+No. Softmax makes the tags compete for one unit of probability, so it models exactly one correct tag. For multi-label problems use an independent sigmoid with binary cross-entropy per tag.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Dividing a classifier's logits by a temperature $$T = 0.5$$ before the softmax: does it change which class is predicted?</summary>
+
+No. Dividing every logit by the same positive $$T$$ keeps their order, so the argmax is the same; only the confidence changes (sharper for $$T < 1$$, flatter for $$T > 1$$). That is why temperature scaling can fix calibration without changing accuracy, and why in sampling it changes how adventurous the choices are, not which token is most likely.
+
+</details>
+
 ## Learn more
 
 - [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): the softmax classifier, its cross-entropy loss, and the "practical issues: numeric stability" note.

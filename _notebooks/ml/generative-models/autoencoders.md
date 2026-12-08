@@ -204,6 +204,43 @@ Today the most important use of the VAE is as a **compressor** for other generat
 
 The ELBO derivation above is also the starting point of diffusion models, which can be read as a VAE with many latent layers and a fixed, non-learned encoder.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A VAE encoder outputs $$\mu = (2, 0)$$ and $$\log \sigma^2 = (0, -2)$$ for one image. What is its KL term against $$\mathcal{N}(0, I)$$?</summary>
+
+Use $$\tfrac12 (\mu^2 + \sigma^2 - 1 - \log \sigma^2)$$ per dimension. First: $$\tfrac12 (4 + 1 - 1 - 0) = 2$$. Second: $$\sigma^2 = e^{-2} \approx 0.135$$, so $$\tfrac12 (0 + 0.135 - 1 + 2) \approx 0.568$$. Total about 2.57 nats.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why can you not generate new images by decoding random codes from a plain autoencoder?</summary>
+
+Nothing in its loss says where the codes should lie, so the training codes form irregular clusters with gaps and empty regions, and there is no known distribution to sample from. A random code usually lands where the decoder was never trained and decodes to a blur. The VAE's KL term pulls the codes toward $$\mathcal{N}(0, I)$$ so that samples from the prior decode to something plausible (see [Why an autoencoder cannot generate](#why-an-autoencoder-cannot-generate)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a VAE compute $$z = \mu + \sigma \odot \epsilon$$ with $$\epsilon \sim \mathcal{N}(0, I)$$ instead of sampling $$z$$ from $$\mathcal{N}(\mu, \sigma^2)$$ directly?</summary>
+
+A sampling step has no derivative with respect to the encoder's parameters. Moving the randomness into a separate input $$\epsilon$$ makes $$z$$ a deterministic, differentiable function of $$\mu$$ and $$\sigma$$, with $$\partial z / \partial \mu = 1$$ and $$\partial z / \partial \sigma = \epsilon$$, so backpropagation reaches the encoder.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Training a VAE with a powerful autoregressive decoder, you notice the KL term has dropped to almost 0 for every latent dimension. Is that a good sign?</summary>
+
+No. It means $$q_\phi(z \mid x) \approx p(z)$$ for every input, so the code carries no information about $$x$$ and the decoder models the data on its own: posterior collapse. Weakening the decoder or annealing the KL weight up from 0 are the usual remedies.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">You train an autoencoder with linear encoder and decoder, a 10-dimensional code and squared error on centred data. What has it learned?</summary>
+
+The best rank-10 linear reconstruction, which is the projection onto the top 10 principal directions: it reconstructs exactly as well as PCA with 10 components, and its decoder spans the same subspace, though its columns need not be the principal directions themselves (see [A linear autoencoder is PCA](#a-linear-autoencoder-is-pca)).
+
+</details>
+
 ## Learn more
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): the notes on variational autoencoders and the ELBO.
 - [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): a clean tour from autoencoders to VAEs and their variants.

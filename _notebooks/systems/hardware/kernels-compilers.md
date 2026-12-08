@@ -340,6 +340,43 @@ Now take a 1B model with 16 layers. The weights are 2 GB, the step is at least 1
 3. **Use library kernels for the hard parts**: fused attention ([[FlashAttention]], through `scaled_dot_product_attention`), fused optimizers, fused cross-entropy.
 4. **Write a Triton kernel** only when profiling shows one fusion the compiler misses that matters.
 
+## Check yourself
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Three elementwise ops (scale, add bias, GELU) run one after another on a bf16 tensor of $$10^9$$ elements on an A100 (2.0 TB/s). How long do they take as three eager kernels, and as one fused kernel?</summary>
+
+Each eager kernel reads and writes the whole tensor, $$4 \times 10^9$$ bytes, so three of them move 12 GB: about 6 ms. The fused kernel reads $$x$$ once and writes the result once, 4 GB: about 2 ms. Same FLOPs, a third of the time, because the time of these ops is their bytes.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">A profiler trace shows short kernels on the GPU row with long gaps between them, and the GPU busy about 20% of the time. Would a faster GPU help?</summary>
+
+No. The GPU is waiting for the CPU to launch the next kernel: the step is overhead-bound, and a faster GPU would only make the gaps relatively longer. The fixes reduce the number of launches or make each one do more work: fusion, CUDA graphs (`mode="reduce-overhead"`) or bigger batches ([When does overhead matter?](#when-does-overhead-matter)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">The note found batch-1 decoding of a 7B model on an A100 barely keeps ahead of a 10 µs launch cost with 480 kernels. Is the same model on an H100 (3.35 TB/s) overhead-bound?</summary>
+
+Yes. Reading 14 GB of weights takes $$14 / 3.35 \approx 4.2$$ ms, so the 480 kernels average about 8.7 µs each, less than the 10 µs launch. The CPU needs $$480 \times 10\ \mu\text{s} = 4.8$$ ms to launch them all, so the faster memory is wasted unless the step is captured in a CUDA graph.
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">After wrapping a model in `torch.compile`, most batches are fast but every batch with a new sequence length stalls for seconds. What is happening?</summary>
+
+Dynamo's guards record the shapes the graph was traced with; a new sequence length fails a guard, so the function is traced and compiled again. Mark the dimension as dynamic, or pad sequences to a few fixed lengths, so that one compiled graph serves them all ([Graph capture](#graph-capture-torchdynamo)).
+
+</details>
+
+<details class="nb-check" markdown="1">
+<summary markdown="span">Why does a server that uses CUDA graphs for decoding capture one graph per batch size (1, 2, 4, 8, ...) and pad each batch up?</summary>
+
+A CUDA graph replays exactly what was recorded, including kernel arguments, grid sizes and the choice of kernel, so its shapes are frozen. A batch of 5 has no graph of its own; padding it to 8 lets the server replay the size-8 graph, which costs some wasted work but far less than launching hundreds of kernels from Python.
+
+</details>
+
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute-, memory- and overhead-bound regimes, operator fusion, and why Python overhead matters, with PyTorch measurements.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the GPU and kernels lectures, and the assignment where you write a Triton kernel for FlashAttention.
