@@ -1,0 +1,1656 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Experiment Tracking and Reproducibility · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Experiment Tracking and Reproducibility · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/experiments/reproducibility/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Experiment Tracking and Reproducibility · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/experiments/reproducibility/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Experiment Tracking and Reproducibility",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/experiments/reproducibility/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/experiments/reproducibility/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/experiments/reproducibility/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <a class="nb-lang nb-lang-vi" href="/notebooks/research/experiments/reproducibility/" hreflang="en" title="Read in English" aria-label="Read in English" data-lang-switch> <span class="nb-lang-coin" aria-hidden="true"> <span class="nb-lang-face"><svg viewbox="5 0 20 20" class="nb-flag"><rect width="30" height="20" fill="#da251d"></rect><polygon fill="#ffcd00" points="15.00,4.00 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15.00,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15"></polygon></svg></span> <span class="nb-lang-face nb-lang-back"><svg viewbox="15 0 30 30" class="nb-flag"><clippath id="nb-flag-uk"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"></path></clippath><rect width="60" height="30" fill="#012169"></rect><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"></path><path d="M0,0L60,30M60,0L0,30" clip-path="url(#nb-flag-uk)" stroke="#c8102e" stroke-width="4"></path><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"></path><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"></path></svg></span> </span> <span class="nb-lang-track" aria-hidden="true"> <span class="nb-lang-thumb"></span> <span class="nb-lang-opt nb-lang-opt-en">EN</span> <span class="nb-lang-opt nb-lang-opt-vi">VI</span> </span> </a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/experiments">Running experiments</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.1.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <div class="nb-title-text"> <h1 class="post-title">Experiment Tracking and Reproducibility</h1> <p class="nb-subtitle">Theo dõi thí nghiệm và khả năng tái lập</p> </div> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/experiments/reproducibility/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/experiments/reproducibility/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 08/12/2026 · 20 phút đọc <span class="nb-tag">#experiments</span><span class="nb-tag">#reproducibility</span><span class="nb-tag">#tools</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.1</span><a href="#why-two-runs-differ">Vì sao hai lần chạy cho kết quả khác nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2</span><a href="#seeding-everything">Đặt seed cho mọi thứ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.1</span><a href="#deterministic-mode-on-gpus">Chế độ tất định trên GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.3</span><a href="#configs-as-files">Cấu hình nằm trong file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.4</span><a href="#logging-metrics-and-artifacts">Ghi log chỉ số và artifact</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.5</span><a href="#versioning-code-data-and-environment">Quản lý phiên bản code, dữ liệu và môi trường</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.6</span><a href="#checkpoints-for-resuming">Checkpoint để tiếp tục huấn luyện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.7</span><a href="#naming-and-organizing-runs">Đặt tên và tổ chức các lần chạy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.8</span><a href="#a-reproducibility-checklist">Danh sách kiểm tra khả năng tái lập</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.9</span><a href="#check-yourself">Tự kiểm tra</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Ba tháng sau một lần chạy, bạn sẽ cần trả lời: code nào, dữ liệu nào, thiết lập nào và phần mềm nào đã tạo ra con số này, và có lấy lại được nó không? Không có ghi chép thì câu trả lời thật lòng là “không”, và một kết quả không chạy lại được thì không thể xây tiếp, không thể debug và không thể bảo vệ. Khả năng tái lập (reproducibility) phần lớn là những thói quen rẻ tiền: đặt seed cho mọi thứ có thể đặt, giữ cấu hình trong một file, ghi log các chỉ số và sản phẩm (artifact), và ghi phiên bản code, phiên bản dữ liệu và môi trường vào mỗi lần chạy. Bài này giải thích vì sao các lần chạy lại khác nhau, việc đặt seed đảm bảo được gì và không đảm bảo được gì, và cách tổ chức thí nghiệm để mọi con số đều truy ngược được về nguồn gốc của nó.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git on the Command Line</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/vi/notebooks/research/tools/pytorch-essentials/">PyTorch Essentials</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></p> <h2 id="why-two-runs-differ"><span class="nb-sec-num">1.4.1</span> Vì sao hai lần chạy cho kết quả khác nhau</h2> <p>Chạy cùng một script huấn luyện hai lần, accuracy cuối cùng thường khác nhau. Các nguyên nhân chia thành vài nhóm, từ dễ kiểm soát nhất tới khó nhất.</p> <ul> <li> <strong>Các lựa chọn ngẫu nhiên trong code.</strong> Khởi tạo trọng số, thứ tự data loader xáo trộn các mẫu, augmentation ngẫu nhiên (cắt, lật, che token), mask của dropout, và việc lấy mẫu ngẫu nhiên các mẫu âm hoặc tập con. Mỗi thứ đến từ một bộ sinh số giả ngẫu nhiên, và mỗi bộ sinh bắt đầu từ một <strong>seed</strong>. Cùng seed thì cùng dãy số “ngẫu nhiên”.</li> <li> <strong>Kernel không tất định.</strong> Phép cộng số dấu phẩy động (floating-point) không có tính kết hợp: kết quả phụ thuộc vào thứ tự cộng. Với float64, \((0.1 + 0.2) + 0.3 = 0.6000000000000001\) nhưng \(0.1 + (0.2 + 0.3) = 0.6\). Với float32 hiệu ứng còn lớn hơn: \(((10^8 + 1) - 10^8) + 1 = 1\), vì \(10^8 + 1\) bị làm tròn về \(10^8\), trong khi \((10^8 - 10^8) + (1 + 1) = 2\) (<a class="wikilink" href="/vi/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> giải thích việc làm tròn). Một phép rút gọn trên GPU cộng bằng các phép cộng nguyên tử (atomic) từ hàng nghìn luồng sẽ cộng theo thứ tự mà các luồng hoàn thành, nên vài bit cuối của gradient có thể đổi giữa các lần chạy ngay cả khi seed cố định. Bộ tự tinh chỉnh của cuDNN (<code class="language-plaintext highlighter-rouge">torch.backends.cudnn.benchmark = True</code>) cũng có thể chọn một thuật toán tích chập khác ở mỗi lần chạy, với thứ tự cộng khác.</li> <li> <strong>Phiên bản phần mềm.</strong> Một bản PyTorch, CUDA hay cuDNN mới có thể thay đổi một kernel, một tham số mặc định, hoặc dòng số ngẫu nhiên đằng sau một hàm. Một phiên bản mới của thư viện xử lý dữ liệu có thể đổi cách resize ảnh hoặc cách tokenize văn bản.</li> <li> <strong>Phần cứng và song song.</strong> Một mẫu GPU khác, một số lượng GPU khác (làm đổi batch trên mỗi thiết bị và thứ tự all-reduce gradient), hay thậm chí một số luồng CPU khác cũng làm đổi cách chia các tổng, và kéo theo đó là cách làm tròn.</li> <li> <strong>Đầu vào thay đổi âm thầm.</strong> Dataset có thêm hoặc mất file, một cache tiền xử lý được dựng lại, một giá trị mặc định trong code bị đổi. Những thứ này hoàn toàn không phải ngẫu nhiên, nhưng chúng là lý do phổ biến nhất khiến một con số không thể tái lập sau vài tháng.</li> </ul> <p>Hình 1 đo các nhóm đầu tiên trên một bài toán nhỏ: một mạng hai lớp được huấn luyện 30 lần trên tập digits của scikit-learn, trên CPU. Accuracy trên tập test có độ lệch chuẩn 0.31 điểm giữa các seed (panel a), và chỉ thay đổi khởi tạo (0.34) hoặc chỉ thay đổi thứ tự dữ liệu (0.30) cũng cho độ phân tán gần bằng khi thay đổi cả hai (panel b): riêng một nguồn thôi đã đủ tạo ra toàn bộ độ dao động giữa các lần chạy. Với cùng seed, 30 lần chạy lại cho trọng số giống hệt nhau đến từng bit. Chạy cùng seed với 2 hoặc 8 luồng CPU thay vì 1 làm trọng số cuối cùng lệch tới \(6 \times 10^{-7}\): một ví dụ thật, đo được, về tác động của thứ tự cộng. Ở đây nó không làm đổi dự đoán nào.</p> <p>Một khác biệt nhỏ như vậy quan trọng tới đâu tùy vào động lực học của quá trình huấn luyện. Panel c cho hai lần chạy bắt đầu từ các trọng số giống hệt nhau, trừ một trọng số bị xê dịch \(10^{-7}\), cỡ một sai số làm tròn float32. Với learning rate 0.05, khoảng cách ở quanh \(10^{-6}\). Với learning rate 0.2, nó tăng năm triệu lần trong vòng 500 bước, thành khoảng cách 0.5 giữa hai vector trọng số, bằng một phần hai mươi khoảng cách do một thứ tự dữ liệu khác gây ra. Với các mạng lớn, nghiên cứu đã thấy rằng chỉ một bit thay đổi lúc khởi tạo có thể tạo ra độ dao động ở mô hình cuối cùng lớn ngang với một random seed mới (Summers và Dinneen, 2021). Đó là lý do “cùng seed” trên GPU không có nghĩa là “cùng kết quả”, trừ khi các kernel cũng tất định.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Ba panel. a: accuracy trên tập test theo epoch cho 30 seed của cùng một script huấn luyện, mỗi seed một đường xanh mảnh, trung bình màu đen; các đường tăng từ khoảng 82% lên khoảng 97.1% đến 98.3% sau 30 epoch. b: accuracy cuối cùng trên tập test của 30 lần chạy trong mỗi điều kiện: cả hai seed thay đổi (độ lệch chuẩn 0.31 điểm), chỉ seed khởi tạo thay đổi (0.34), chỉ seed thứ tự dữ liệu thay đổi (0.30), và cùng seed cho cả 30 lần chạy (0, tất cả đều 97.36%). c: khoảng cách L2 giữa vector tham số của hai lần chạy theo bước huấn luyện, thang log. Với thứ tự dữ liệu khác, khoảng cách tăng nhanh lên khoảng 2.3 ở learning rate 0.05 và khoảng 11.6 ở learning rate 0.2. Với một trọng số bị xê dịch 1e-7, khoảng cách ở dưới 1e-5 với learning rate 0.05, nhưng với learning rate 0.2 nó nhảy vọt sau 150 đến 250 bước rồi đi ngang gần 0.5." width="680" loading="lazy"> <figcaption>Hình 1. Độ phân tán giữa các lần chạy, đo thực tế. Một MLP PyTorch (64 đầu vào, 128 đơn vị ẩn, 10 lớp; SGD với momentum 0.9, learning rate 0.05, batch 32, 30 epoch) trên 1,078 ảnh huấn luyện và 719 ảnh test chữ số viết tay, chỉ dùng CPU, một luồng. Khởi tạo và thứ tự xáo trộn có seed riêng. (a) 30 seed: các đường cong tách ra và kết thúc trong khoảng 97.1% đến 98.3% (trung bình 97.7%). (b) Accuracy cuối cùng khi cả hai seed thay đổi, khi chỉ một trong hai thay đổi, và khi cả hai cố định: riêng một nguồn đã cho toàn bộ độ phân tán, còn seed cố định cho các lần chạy giống hệt nhau. Một ảnh test bằng 0.14 điểm, nên các giá trị nằm trên những mức rời rạc. (c) Hai lần chạy trôi xa nhau tới đâu: cùng khởi tạo nhưng thứ tự dữ liệu khác (xanh lá), hoặc một trọng số đổi 10⁻⁷ (đỏ), ở learning rate của panel a và b (nét đứt) và ở 0.2 (nét liền). <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin và Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, bản đi kèm scikit-learn. Hình vẽ riêng cho notebook này (mô hình được huấn luyện trên CPU của máy chủ).</span></figcaption> </figure> <p>Chữ “tái lập” ẩn chứa hai mục tiêu khác nhau, và nên tách chúng ra:</p> <ul> <li> <strong>Tái lập đến từng bit</strong>: cùng code, dữ liệu, môi trường và phần cứng cho ra đúng các trọng số đó. Hữu ích khi debug (một bug xuất hiện ở bước 31,415 sẽ luôn xuất hiện ở đó) và khi kiểm tra rằng một lần tái cấu trúc code không làm thay đổi gì.</li> <li> <strong>Tái lập về mặt thống kê</strong>: người khác chạy lại phương pháp của bạn, với seed của họ và có thể trên phần cứng khác, và nhận được kết quả nằm trong độ phân tán mà bạn báo cáo. Đây là điều mà một khẳng định khoa học cần, và nó đòi hỏi báo cáo độ phân tán đó qua nhiều seed, như <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> giải thích. Một khẳng định chỉ đúng với seed 42 thì không phải là một kết quả.</li> </ul> <h2 id="seeding-everything"><span class="nb-sec-num">1.4.2</span> Đặt seed cho mọi thứ</h2> <p>Một script huấn luyện dùng nhiều bộ sinh số ngẫu nhiên độc lập, và bộ nào cũng phải được đặt seed: <code class="language-plaintext highlighter-rouge">random</code> của Python, bộ sinh toàn cục của NumPy, bộ sinh CPU của PyTorch và một bộ cho mỗi GPU. Một hàm nhỏ làm việc đó một lần ở đầu chương trình:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span><span class="p">,</span> <span class="n">random</span>
+<span class="kn">import</span> <span class="n">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="n">torch</span>
+
+<span class="k">def</span> <span class="nf">seed_everything</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">random</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">torch</span><span class="p">.</span><span class="nf">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>              <span class="c1"># seeds the CPU generator and every GPU's generator
+</span>    <span class="n">os</span><span class="p">.</span><span class="n">environ</span><span class="p">[</span><span class="sh">"</span><span class="s">PYTHONHASHSEED</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="nf">str</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>   <span class="c1"># only affects subprocesses started after this line
+</span>
+<span class="nf">seed_everything</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">seed</span><span class="sh">"</span><span class="p">])</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">PYTHONHASHSEED</code> điều khiển việc băm ngẫu nhiên các chuỗi, và qua đó là thứ tự duyệt của các tập (set) chuỗi. Nó chỉ có tác dụng khi trình thông dịch Python khởi động, nên hãy đặt nó trong shell (<code class="language-plaintext highlighter-rouge">PYTHONHASHSEED=0 python train.py</code>) nếu code của bạn duyệt qua các set, chẳng hạn khi dựng bộ từ vựng.</p> <p>Data loader cần thêm hai thứ. Việc xáo trộn của nó dùng bộ sinh của PyTorch, và mỗi tiến trình worker của nó (<a class="wikilink" href="/vi/notebooks/research/tools/pytorch-essentials/">PyTorch Essentials</a>) nhận một seed riêng suy ra từ đó. PyTorch đặt seed cho <code class="language-plaintext highlighter-rouge">torch</code> và <code class="language-plaintext highlighter-rouge">random</code> của Python trong mỗi worker, và các phiên bản gần đây làm cả với NumPy; ghi chú về tái lập của PyTorch khuyên nên đặt seed cho chúng một cách tường minh:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">seed_worker</span><span class="p">(</span><span class="n">worker_id</span><span class="p">):</span>
+    <span class="n">worker_seed</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">initial_seed</span><span class="p">()</span> <span class="o">%</span> <span class="mi">2</span><span class="o">**</span><span class="mi">32</span>     <span class="c1"># differs per worker, derived from the loader's seed
+</span>    <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="n">worker_seed</span><span class="p">)</span>
+    <span class="n">random</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="n">worker_seed</span><span class="p">)</span>
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nc">Generator</span><span class="p">()</span>
+<span class="n">g</span><span class="p">.</span><span class="nf">manual_seed</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">seed</span><span class="sh">"</span><span class="p">])</span>
+<span class="n">loader</span> <span class="o">=</span> <span class="nc">DataLoader</span><span class="p">(</span><span class="n">train_set</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                    <span class="n">worker_init_fn</span><span class="o">=</span><span class="n">seed_worker</span><span class="p">,</span> <span class="n">generator</span><span class="o">=</span><span class="n">g</span><span class="p">)</span>
+</code></pre></div></div> <p>Truyền một <code class="language-plaintext highlighter-rouge">generator</code> riêng còn tách thứ tự dữ liệu khỏi việc khởi tạo: thêm một lớp vào mô hình, vốn lấy thêm số ngẫu nhiên từ bộ sinh toàn cục, sẽ không còn làm đổi thứ tự các batch nữa. Dùng các bộ sinh riêng cho các mục đích riêng (khởi tạo, thứ tự dữ liệu, augmentation) giúp ablation sạch hơn, vì thay đổi một phần của hệ thống không xáo trộn lại tính ngẫu nhiên của các phần khác. Hình 1b thay đổi từng nguồn một theo đúng cách này.</p> <p><strong>Đặt seed đảm bảo được gì.</strong> Trên cùng một máy, với cùng phần mềm, cùng dữ liệu và cùng số worker và số luồng, các lần rút ngẫu nhiên là như nhau. Trên CPU, điều đó thường khiến cả lần chạy giống hệt đến từng bit, như ở Hình 1.</p> <p><strong>Điều nó không đảm bảo.</strong> Kết quả giống hệt khi có kernel GPU không tất định, trên phần cứng khác, với phiên bản thư viện khác, với số worker hoặc số GPU khác, hoặc sau khi tiếp tục từ checkpoint mà không khôi phục trạng thái ngẫu nhiên. Và nó không nói gì về việc kết quả có còn đúng với seed khác hay không.</p> <h3 id="deterministic-mode-on-gpus"><span class="nb-sec-num">1.4.2.1</span> Chế độ tất định trên GPU</h3> <p>Để các lần chạy trên GPU lặp lại được đến từng bit, PyTorch có một công tắc chọn các cài đặt tất định và báo lỗi ở chỗ không có cài đặt như vậy:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">torch</span><span class="p">.</span><span class="nf">use_deterministic_algorithms</span><span class="p">(</span><span class="bp">True</span><span class="p">)</span>       <span class="c1"># error on any op without a deterministic version
+</span><span class="n">torch</span><span class="p">.</span><span class="n">backends</span><span class="p">.</span><span class="n">cudnn</span><span class="p">.</span><span class="n">benchmark</span> <span class="o">=</span> <span class="bp">False</span>         <span class="c1"># do not autotune: the chosen algorithm could change
+</span><span class="n">torch</span><span class="p">.</span><span class="n">backends</span><span class="p">.</span><span class="n">cudnn</span><span class="p">.</span><span class="n">deterministic</span> <span class="o">=</span> <span class="bp">True</span>      <span class="c1"># deterministic cuDNN convolutions only
+# cuBLAS also needs this environment variable, set before CUDA is initialised:
+#   export CUBLAS_WORKSPACE_CONFIG=:4096:8
+</span></code></pre></div></div> <p>Cái giá phải trả thì tùy. Một số phép toán chậm đi (phiên bản tất định của scatter-add hay của backward cho embedding có thể phải tuần tự hóa phần việc vốn chạy song song), tắt <code class="language-plaintext highlighter-rouge">cudnn.benchmark</code> có thể làm chậm mạng tích chập, và một số ít phép toán hoàn toàn không có phiên bản tất định, nên công tắc sẽ dừng chương trình với thông báo lỗi nêu tên chúng. Bạn có thể truyền <code class="language-plaintext highlighter-rouge">warn_only=True</code> để chỉ nhận cảnh báo. Một cách dung hòa thường gặp: phát triển và debug ở chế độ tất định trên một cấu hình nhỏ, huấn luyện các lần chạy lớn bằng kernel nhanh, và dựa vào nhiều seed cho phần thống kê.</p> <p>Ngay cả chế độ tất định cũng chỉ hứa cùng kết quả trên cùng phần cứng và phần mềm. Đổi mẫu GPU, phiên bản CUDA hoặc số GPU, và các bit lại thay đổi. Vì vậy khả năng tái lập lâu dài dựa vào các ghi chép mô tả bên dưới, chứ không dựa vào từng bit.</p> <h2 id="configs-as-files"><span class="nb-sec-num">1.4.3</span> Cấu hình nằm trong file</h2> <p>Mọi con số ảnh hưởng tới một lần chạy đều thuộc về cấu hình (config), và config thuộc về một file: <strong>một nguồn sự thật duy nhất</strong> cho learning rate, batch size, độ rộng mô hình, đường dẫn dữ liệu, seed. Hằng số rải rác trong code (“mình đổi dropout thành 0.3 trong <code class="language-plaintext highlighter-rouge">model.py</code> cho lần chạy đó”) là lý do phổ biến nhất khiến một kết quả không chạy lại được.</p> <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># configs/text_cls_base.yaml</span>
+<span class="na">seed</span><span class="pi">:</span> <span class="m">0</span>
+<span class="na">data</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">ag_news</span>
+  <span class="na">max_length</span><span class="pi">:</span> <span class="m">256</span>
+<span class="na">model</span><span class="pi">:</span>
+  <span class="na">dim</span><span class="pi">:</span> <span class="m">256</span>
+  <span class="na">layers</span><span class="pi">:</span> <span class="m">4</span>
+  <span class="na">dropout</span><span class="pi">:</span> <span class="m">0.1</span>
+<span class="na">train</span><span class="pi">:</span>
+  <span class="na">lr</span><span class="pi">:</span> <span class="s">3.0e-4</span>
+  <span class="na">batch_size</span><span class="pi">:</span> <span class="m">64</span>
+  <span class="na">epochs</span><span class="pi">:</span> <span class="m">10</span>
+  <span class="na">warmup_steps</span><span class="pi">:</span> <span class="m">500</span>
+</code></pre></div></div> <p>Vài quy tắc giúp config đáng tin cậy:</p> <ul> <li> <strong>Nạp file, cho phép ghi đè từ dòng lệnh</strong> (<code class="language-plaintext highlighter-rouge">python train.py --config configs/text_cls_base.yaml train.lr=1e-4</code>), rồi <strong>lưu config đã được giải đầy đủ</strong>, với mọi giá trị mặc định đã điền và mọi ghi đè đã áp dụng, vào thư mục của lần chạy. File bạn bắt đầu là chưa đủ: các giá trị mặc định trong code thay đổi theo thời gian.</li> <li> <strong>Báo lỗi với key lạ.</strong> Một lỗi gõ như <code class="language-plaintext highlighter-rouge">learnig_rate</code> nên làm dừng lần chạy, chứ không bị âm thầm bỏ qua trong khi giá trị mặc định được dùng.</li> <li> <strong>Suy ra, đừng lặp lại.</strong> Nếu số bước suy ra được từ số epoch và kích thước dataset, hãy tính nó; đừng lưu cả hai.</li> <li> <strong>Giữ các config gốc trong Git</strong> cạnh code. Các thư viện như Hydra hay OmegaConf lo việc ghép và ghi đè config, nhưng một file YAML, <code class="language-plaintext highlighter-rouge">argparse</code> và một từ điển cũng đã đủ dùng cho nhiều việc.</li> </ul> <h2 id="logging-metrics-and-artifacts"><span class="nb-sec-num">1.4.4</span> Ghi log chỉ số và artifact</h2> <p>Một lần chạy nên để lại đủ thông tin để trả lời cả những câu hỏi bạn chưa nghĩ tới. Cần ghi log những gì:</p> <ul> <li> <strong>Config</strong> (đã giải đầy đủ) và danh tính của lần chạy: tên, thời điểm bắt đầu, máy, loại GPU.</li> <li> <strong>Các giá trị vô hướng theo thời gian</strong>: loss huấn luyện sau mỗi vài bước, learning rate (lịch learning rate cũng có bug), chuẩn (norm) của gradient, các chỉ số validation ở mỗi lần đánh giá, thông lượng (số mẫu mỗi giây) và bộ nhớ GPU. <a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a> giải thích tín hiệu nào cho thấy vấn đề nào.</li> <li> <strong>Artifact</strong>: checkpoint, dự đoán trên tập validation và tập test (để sau này tính chỉ số mới mà không phải chạy lại), ma trận nhầm lẫn và các ví dụ đầu ra, và đầu ra trên console (<code class="language-plaintext highlighter-rouge">python train.py 2&gt;&amp;1 | tee runs/&lt;name&gt;/train.log</code>, như trong <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>).</li> </ul> <p>Ghi <strong>step</strong> kèm mỗi giá trị vô hướng, không chỉ epoch, để căn chỉnh được đường cong của các lần chạy có batch size hoặc kích thước dataset khác nhau. Và hãy ghi log ra đĩa ngay cả khi bạn dùng một công cụ theo dõi, để thư mục của lần chạy tự đầy đủ.</p> <p>Một <strong>công cụ theo dõi thí nghiệm</strong> (experiment tracker) gom tất cả những thứ này qua các lần chạy và cho bạn so sánh đường cong và bảng. Ba công cụ được dùng rộng rãi, mô tả trung lập:</p> <ul> <li> <strong>TensorBoard</strong> ghi các file sự kiện vào một thư mục cục bộ; một web server nhỏ vẽ chúng ra. Không cần tài khoản, không cần server, chạy được khi không có mạng, nhưng việc so sánh nhiều lần chạy và config của chúng còn hạn chế.</li> <li> <strong>Weights &amp; Biases</strong> là một dịch vụ được lưu trữ sẵn (có tùy chọn tự host), lưu config, chỉ số, thống kê hệ thống và artifact, tự ghi lại commit Git, và có bảng, báo cáo và sweep. Dữ liệu rời khỏi máy bạn trừ khi bạn tự host, điều này quan trọng với các dự án nhạy cảm.</li> <li> <strong>MLflow</strong> là mã nguồn mở; nó ghi tham số, chỉ số và artifact vào một thư mục cục bộ hoặc một server do bạn chạy, và có thêm một model registry.</li> </ul> <p>Code của cả ba khá giống nhau:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># TensorBoard
+</span><span class="kn">from</span> <span class="n">torch.utils.tensorboard</span> <span class="kn">import</span> <span class="n">SummaryWriter</span>
+<span class="n">writer</span> <span class="o">=</span> <span class="nc">SummaryWriter</span><span class="p">(</span><span class="n">log_dir</span><span class="o">=</span><span class="n">run_dir</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="nf">add_scalar</span><span class="p">(</span><span class="sh">"</span><span class="s">train/loss</span><span class="sh">"</span><span class="p">,</span> <span class="n">loss</span><span class="p">.</span><span class="nf">item</span><span class="p">(),</span> <span class="n">global_step</span><span class="o">=</span><span class="n">step</span><span class="p">)</span>
+
+<span class="c1"># Weights &amp; Biases
+</span><span class="kn">import</span> <span class="n">wandb</span>
+<span class="n">wandb</span><span class="p">.</span><span class="nf">init</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="sh">"</span><span class="s">text-cls</span><span class="sh">"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">run_name</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+<span class="n">wandb</span><span class="p">.</span><span class="nf">log</span><span class="p">({</span><span class="sh">"</span><span class="s">train/loss</span><span class="sh">"</span><span class="p">:</span> <span class="n">loss</span><span class="p">.</span><span class="nf">item</span><span class="p">()},</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">)</span>
+
+<span class="c1"># MLflow
+</span><span class="kn">import</span> <span class="n">mlflow</span>
+<span class="n">mlflow</span><span class="p">.</span><span class="nf">log_params</span><span class="p">(</span><span class="n">flat_config</span><span class="p">)</span>
+<span class="n">mlflow</span><span class="p">.</span><span class="nf">log_metric</span><span class="p">(</span><span class="sh">"</span><span class="s">train/loss</span><span class="sh">"</span><span class="p">,</span> <span class="n">loss</span><span class="p">.</span><span class="nf">item</span><span class="p">(),</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">)</span>
+</code></pre></div></div> <p>Chọn cái nào không quan trọng bằng việc dùng nó một cách nhất quán. Hãy xóa hoặc đánh dấu các lần chạy thất bại và bị bug, để bảng so sánh chỉ chứa những lần chạy bạn tin tưởng.</p> <h2 id="versioning-code-data-and-environment"><span class="nb-sec-num">1.4.5</span> Quản lý phiên bản code, dữ liệu và môi trường</h2> <p>Config cho biết <em>bạn đã yêu cầu gì</em>. Để chạy lại, bạn còn cần đúng <strong>code</strong>, <strong>dữ liệu</strong> và <strong>phần mềm</strong> mà lần chạy đã dùng.</p> <p><strong>Code.</strong> Ghi lại commit Git và việc thư mục làm việc có thay đổi chưa commit hay không, nếu có thì lưu cả diff (<a class="wikilink" href="/vi/notebooks/research/tools/git-cli/">Git on the Command Line</a> có các lệnh). Tốt hơn nữa: commit trước khi chạy, để chỉ riêng mã hash đã xác định được code. Gắn tag cho các commit đứng sau những bảng kết quả đã công bố.</p> <p><strong>Dữ liệu.</strong> Dataset thay đổi: file được thêm vào, nhãn được sửa, tiền xử lý được chạy lại. Hãy ghi một phiên bản cho mỗi dataset mà lần chạy dùng tới: tên bản phát hành, hoặc một <strong>hash nội dung</strong>. Băm từng file của một dataset lớn thì chậm, nên hãy băm một <strong>manifest</strong>: danh sách đã sắp xếp các đường dẫn tương đối cùng kích thước file (hoặc hash riêng của chúng), cộng với các file chia tập. Lưu đúng danh sách mẫu của tập huấn luyện, validation và test cùng với lần chạy; nếu việc chia tập do code tính ra, seed của nó là một phần của config. Các công cụ như DVC hay lakeFS quản lý phiên bản dữ liệu lớn song song với Git; với nhiều dự án, một hash manifest là đủ.</p> <p><strong>Môi trường.</strong> Lưu phiên bản các gói (<code class="language-plaintext highlighter-rouge">pip freeze</code> hoặc <code class="language-plaintext highlighter-rouge">conda env export</code>), phiên bản Python, PyTorch, CUDA và cuDNN, driver và mẫu GPU. Một container image, xác định bằng digest của nó, ghim lại mọi thứ phía trên driver của kernel (<a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> trình bày về môi trường và container).</p> <p>Vài dòng ở đầu quá trình huấn luyện ghi tất cả những thứ này vào thư mục của lần chạy:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">hashlib</span><span class="p">,</span> <span class="n">json</span><span class="p">,</span> <span class="n">platform</span><span class="p">,</span> <span class="n">subprocess</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">torch</span>
+
+<span class="k">def</span> <span class="nf">sh</span><span class="p">(</span><span class="o">*</span><span class="n">cmd</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">subprocess</span><span class="p">.</span><span class="nf">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">stdout</span><span class="p">.</span><span class="nf">strip</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">manifest_hash</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>              <span class="c1"># root: a pathlib.Path; paths: files relative to it
+</span>    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="p">.</span><span class="nf">sha256</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nf">sorted</span><span class="p">(</span><span class="n">paths</span><span class="p">):</span>
+        <span class="n">h</span><span class="p">.</span><span class="nf">update</span><span class="p">(</span><span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="se">\t</span><span class="si">{</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">p</span><span class="p">).</span><span class="nf">stat</span><span class="p">().</span><span class="n">st_size</span><span class="si">}</span><span class="se">\n</span><span class="sh">"</span><span class="p">.</span><span class="nf">encode</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">h</span><span class="p">.</span><span class="nf">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+
+<span class="n">meta</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="sh">"</span><span class="s">git_commit</span><span class="sh">"</span><span class="p">:</span> <span class="nf">sh</span><span class="p">(</span><span class="sh">"</span><span class="s">git</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">rev-parse</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">HEAD</span><span class="sh">"</span><span class="p">),</span>
+    <span class="sh">"</span><span class="s">git_dirty</span><span class="sh">"</span><span class="p">:</span> <span class="nf">sh</span><span class="p">(</span><span class="sh">"</span><span class="s">git</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">status</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">--porcelain</span><span class="sh">"</span><span class="p">)</span> <span class="o">!=</span> <span class="sh">""</span><span class="p">,</span>
+    <span class="sh">"</span><span class="s">python</span><span class="sh">"</span><span class="p">:</span> <span class="n">sys</span><span class="p">.</span><span class="n">version</span><span class="p">.</span><span class="nf">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span>
+    <span class="sh">"</span><span class="s">torch</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="n">__version__</span><span class="p">,</span>
+    <span class="sh">"</span><span class="s">cuda</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="n">version</span><span class="p">.</span><span class="n">cuda</span><span class="p">,</span>
+    <span class="sh">"</span><span class="s">cudnn</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="n">backends</span><span class="p">.</span><span class="n">cudnn</span><span class="p">.</span><span class="nf">version</span><span class="p">(),</span>
+    <span class="sh">"</span><span class="s">gpu</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">get_device_name</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="bp">None</span><span class="p">,</span>
+    <span class="sh">"</span><span class="s">host</span><span class="sh">"</span><span class="p">:</span> <span class="n">platform</span><span class="p">.</span><span class="nf">node</span><span class="p">(),</span>
+    <span class="sh">"</span><span class="s">data_manifest</span><span class="sh">"</span><span class="p">:</span> <span class="nf">manifest_hash</span><span class="p">(</span><span class="n">data_root</span><span class="p">,</span> <span class="n">train_files</span> <span class="o">+</span> <span class="n">val_files</span> <span class="o">+</span> <span class="n">test_files</span><span class="p">),</span>
+    <span class="sh">"</span><span class="s">command</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s"> </span><span class="sh">"</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">argv</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="p">(</span><span class="n">run_dir</span> <span class="o">/</span> <span class="sh">"</span><span class="s">meta.json</span><span class="sh">"</span><span class="p">).</span><span class="nf">write_text</span><span class="p">(</span><span class="n">json</span><span class="p">.</span><span class="nf">dumps</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="p">(</span><span class="n">run_dir</span> <span class="o">/</span> <span class="sh">"</span><span class="s">requirements.txt</span><span class="sh">"</span><span class="p">).</span><span class="nf">write_text</span><span class="p">(</span><span class="nf">sh</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">,</span> <span class="sh">"</span><span class="s">-m</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">pip</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">freeze</span><span class="sh">"</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">meta</span><span class="p">[</span><span class="sh">"</span><span class="s">git_dirty</span><span class="sh">"</span><span class="p">]:</span>
+    <span class="p">(</span><span class="n">run_dir</span> <span class="o">/</span> <span class="sh">"</span><span class="s">uncommitted.diff</span><span class="sh">"</span><span class="p">).</span><span class="nf">write_text</span><span class="p">(</span><span class="nf">sh</span><span class="p">(</span><span class="sh">"</span><span class="s">git</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">diff</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">HEAD</span><span class="sh">"</span><span class="p">))</span>
+</code></pre></div></div> <h2 id="checkpoints-for-resuming"><span class="nb-sec-num">1.4.6</span> Checkpoint để tiếp tục huấn luyện</h2> <p>Các job dài thì hay bị gián đoạn: giới hạn thời gian trên cluster (<a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>), bị chiếm quyền (preemption), một node bị sập. Một lần chạy biết tiếp tục thì chỉ mất vài phút thay vì vài ngày. Để chạy tiếp <em>như thể chưa có gì xảy ra</em>, checkpoint phải chứa toàn bộ trạng thái huấn luyện, không chỉ trọng số:</p> <ul> <li>trọng số mô hình và <strong>trạng thái optimizer</strong> (các ước lượng moment của Adam; thiếu chúng, những bước đầu sau khi tiếp tục sẽ bị co giãn sai);</li> <li> <strong>bộ lập lịch learning rate</strong> và, với <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> dùng float16, bộ co giãn gradient (gradient scaler);</li> <li>các bộ đếm <strong>step và epoch</strong>, cùng điểm validation tốt nhất cho tới lúc đó nếu bạn giữ một checkpoint “tốt nhất”;</li> <li> <strong>trạng thái ngẫu nhiên</strong> của Python, NumPy, PyTorch (CPU và GPU) và bộ sinh của data loader, cộng với vị trí trong epoch nếu bạn tiếp tục giữa epoch.</li> </ul> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">state</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="sh">"</span><span class="s">model</span><span class="sh">"</span><span class="p">:</span> <span class="n">model</span><span class="p">.</span><span class="nf">state_dict</span><span class="p">(),</span> <span class="sh">"</span><span class="s">optimizer</span><span class="sh">"</span><span class="p">:</span> <span class="n">optimizer</span><span class="p">.</span><span class="nf">state_dict</span><span class="p">(),</span>
+    <span class="sh">"</span><span class="s">scheduler</span><span class="sh">"</span><span class="p">:</span> <span class="n">scheduler</span><span class="p">.</span><span class="nf">state_dict</span><span class="p">(),</span> <span class="sh">"</span><span class="s">step</span><span class="sh">"</span><span class="p">:</span> <span class="n">step</span><span class="p">,</span> <span class="sh">"</span><span class="s">epoch</span><span class="sh">"</span><span class="p">:</span> <span class="n">epoch</span><span class="p">,</span>
+    <span class="sh">"</span><span class="s">rng</span><span class="sh">"</span><span class="p">:</span> <span class="p">{</span><span class="sh">"</span><span class="s">python</span><span class="sh">"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="nf">getstate</span><span class="p">(),</span> <span class="sh">"</span><span class="s">numpy</span><span class="sh">"</span><span class="p">:</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">get_state</span><span class="p">(),</span>
+            <span class="sh">"</span><span class="s">torch</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="nf">get_rng_state</span><span class="p">(),</span> <span class="sh">"</span><span class="s">loader</span><span class="sh">"</span><span class="p">:</span> <span class="n">g</span><span class="p">.</span><span class="nf">get_state</span><span class="p">(),</span>
+            <span class="sh">"</span><span class="s">cuda</span><span class="sh">"</span><span class="p">:</span> <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">get_rng_state_all</span><span class="p">()</span> <span class="k">if</span> <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="bp">None</span><span class="p">},</span>
+<span class="p">}</span>
+<span class="n">tmp</span> <span class="o">=</span> <span class="n">run_dir</span> <span class="o">/</span> <span class="sh">"</span><span class="s">last.pt.tmp</span><span class="sh">"</span>
+<span class="n">torch</span><span class="p">.</span><span class="nf">save</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">tmp</span><span class="p">)</span>
+<span class="n">tmp</span><span class="p">.</span><span class="nf">replace</span><span class="p">(</span><span class="n">run_dir</span> <span class="o">/</span> <span class="sh">"</span><span class="s">last.pt</span><span class="sh">"</span><span class="p">)</span>       <span class="c1"># atomic rename: a crash mid-save leaves the old file intact
+</span></code></pre></div></div> <p>Khi khởi động, script tìm <code class="language-plaintext highlighter-rouge">last.pt</code> trong thư mục lần chạy của nó và, nếu có, nạp mọi thứ rồi tiếp tục từ bước đã lưu. Khôi phục các trạng thái ngẫu nhiên giúp lần chạy tiếp tục đi theo đúng thứ tự dữ liệu như một lần chạy không bị gián đoạn; phần lớn dự án tiếp tục ở ranh giới epoch, cách này đơn giản hơn và thường là đủ. Giữ checkpoint cuối cùng và checkpoint tốt nhất (theo điểm validation), xóa phần còn lại, hoặc giữ một checkpoint sau mỗi N bước nếu sau này bạn có thể cần nghiên cứu động lực học huấn luyện. <a class="wikilink" href="/vi/notebooks/research/tools/pytorch-essentials/">PyTorch Essentials</a> trình bày về <code class="language-plaintext highlighter-rouge">state_dict</code> và việc nạp qua các device.</p> <h2 id="naming-and-organizing-runs"><span class="nb-sec-num">1.4.7</span> Đặt tên và tổ chức các lần chạy</h2> <p>Khi bạn có hàng trăm lần chạy, câu hỏi khó nhất trở thành “lần chạy đó là cái nào?”. Vài quy ước giúp trả lời:</p> <ul> <li> <strong>Một lần chạy, một thư mục, không bao giờ dùng lại.</strong> Mọi thứ lần chạy tạo ra đều vào đó: config, metadata, log, chỉ số, checkpoint, dự đoán. Chạy lại thì có thư mục mới.</li> <li> <strong>Tên sắp xếp được và nói lên điều gì đó</strong>: ngày giờ, tên ngắn của thí nghiệm và những khác biệt chính, ví dụ <code class="language-plaintext highlighter-rouge">2026-03-14_1532_textcls_lr3e-4_drop0.1_s0</code>. Để chi tiết đầy đủ trong config, không phải trong tên, và đặt seed ở cuối để các seed của cùng một thiết lập đứng cạnh nhau.</li> <li> <strong>Gom các lần chạy theo thí nghiệm.</strong> Một thí nghiệm (một câu hỏi, như “label smoothing có giúp ích không?”) là một tập các lần chạy: một baseline và các biến thể, mỗi cái vài seed. Các công cụ theo dõi có nhóm và tag cho việc này; trên đĩa, mỗi thí nghiệm một thư mục là được.</li> <li> <strong>Viết câu hỏi ra trước khi chạy</strong>, và câu trả lời sau khi chạy, trong một ghi chú ngắn cho mỗi thí nghiệm: so sánh cái gì, những lần chạy nào, kết luận gì. Nhiều tháng sau, đây sẽ là file quý giá nhất của bạn.</li> <li> <strong>Giữ một bảng kết quả</strong> (file CSV hoặc một báo cáo trên công cụ theo dõi) trỏ tới các thư mục lần chạy, và làm sao để mọi con số trong bài báo hay báo cáo đều truy ngược được về một hàng của bảng đó.</li> </ul> <p>Một cách bố trí dùng tốt:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>runs/
+  label-smoothing/                       # one experiment = one question
+    NOTES.md                             # hypothesis, runs, conclusion
+    2026-03-14_1532_base_s0/
+      config.yaml   meta.json   requirements.txt   train.log
+      metrics.jsonl   last.pt   best.pt   val_predictions.csv
+    2026-03-14_1533_ls0.1_s0/
+    ...
+</code></pre></div></div> <h2 id="a-reproducibility-checklist"><span class="nb-sec-num">1.4.8</span> Danh sách kiểm tra khả năng tái lập</h2> <p>Trước một lần chạy:</p> <ul> <li>code đã được commit (hoặc diff đã được lưu), và config là một file trong repository;</li> <li>mọi nguồn ngẫu nhiên đều được đặt seed từ seed trong config, với các bộ sinh riêng ở chỗ có lợi;</li> <li>phiên bản dữ liệu và các file chia tập đã cố định và được ghi lại;</li> <li>môi trường đã được ghim (lock file, <code class="language-plaintext highlighter-rouge">environment.yml</code> hoặc container image).</li> </ul> <p>Trong và sau một lần chạy:</p> <ul> <li>config đã giải đầy đủ, commit Git, hash manifest dữ liệu, phiên bản các gói, phần cứng và dòng lệnh đều được lưu trong thư mục lần chạy;</li> <li>các chỉ số được ghi kèm step, ra đĩa và lên công cụ theo dõi;</li> <li>checkpoint chứa toàn bộ trạng thái huấn luyện và được ghi một cách nguyên tử (atomic);</li> <li>dự đoán trên các tập đánh giá được lưu lại.</li> </ul> <p>Với một kết quả bạn báo cáo:</p> <ul> <li>nhiều seed, có báo cáo độ phân tán (trung bình ± độ lệch chuẩn qua \(n\) seed, hoặc một khoảng tin cậy), như trong <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a>;</li> <li>các baseline được tinh chỉnh với cùng ngân sách (<a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a>);</li> <li>commit được gắn tag, và lệnh tạo lại từng bảng hay hình được ghi lại;</li> <li>một bản clone mới, với môi trường đã ghi lại, chạy lại trọn vẹn một cấu hình và cho kết quả nằm trong độ phân tán đã báo cáo.</li> </ul> <h2 id="check-yourself"><span class="nb-sec-num">1.4.9</span> Tự kiểm tra</h2> <details class="nb-check"> <summary>Bạn đặt <code class="language-plaintext highlighter-rouge">torch.manual_seed(0)</code> và huấn luyện cùng một mô hình hai lần trên cùng một GPU. Loss khớp nhau trong 200 bước đầu rồi từ từ lệch ra. Nguyên nhân có thể là gì, và bạn xác nhận thế nào?</summary> <p>Kernel GPU không tất định: một phép rút gọn nào đó (cộng nguyên tử, hoặc một thuật toán cuDNN được tự tinh chỉnh) cộng theo thứ tự khác ở mỗi lần chạy, và các khác biệt làm tròn rất nhỏ lớn dần trong quá trình huấn luyện (Hình 1c). Xác nhận bằng cách đặt <code class="language-plaintext highlighter-rouge">torch.use_deterministic_algorithms(True)</code>, <code class="language-plaintext highlighter-rouge">cudnn.benchmark = False</code> và <code class="language-plaintext highlighter-rouge">CUBLAS_WORKSPACE_CONFIG</code>, rồi chạy lại: hai lần chạy giờ phải khớp hoàn toàn, hoặc công tắc sẽ nêu tên phép toán không có phiên bản tất định.</p> </details> <details class="nb-check"> <summary>Bạn thêm một lớp vào mô hình, và thứ tự dữ liệu của các lần chạy thay đổi dù seed vẫn như cũ. Vì sao, và làm sao ngăn điều đó?</summary> <p>Cả việc khởi tạo lẫn việc xáo trộn của data loader đều lấy số từ bộ sinh toàn cục của PyTorch. Lớp mới tiêu thụ thêm số ngẫu nhiên lúc khởi tạo, nên việc xáo trộn bắt đầu từ một điểm khác trong dòng số. Hãy cho data loader một <code class="language-plaintext highlighter-rouge">torch.Generator</code> riêng, đặt seed từ config, để thứ tự dữ liệu không còn phụ thuộc vào mô hình.</p> </details> <details class="nb-check"> <summary>Vì sao phải lưu config đã giải đầy đủ vào thư mục lần chạy, khi file config bạn bắt đầu đã nằm trong Git?</summary> <p>Vì thiết lập của lần chạy là file đó <em>cộng</em> các ghi đè từ dòng lệnh <em>cộng</em> các giá trị mặc định trong code tại thời điểm đó. Các ghi đè không có trong file, và giá trị mặc định thay đổi ở các commit sau. Chỉ có config đã giải, ghi ra lúc bắt đầu chạy, mới nói chính xác lần chạy đã dùng gì.</p> </details> <details class="nb-check"> <summary>Một job bị dừng sau 30 trong 90 epoch và được tiếp tục từ một checkpoint chỉ chứa trọng số mô hình và số epoch. Nêu hai điều sẽ khác so với một lần chạy không bị gián đoạn.</summary> <p>Optimizer khởi động lại với trạng thái rỗng (với Adam, ước lượng moment bằng 0, nên các bước cập nhật đầu bị co giãn sai), và bộ lập lịch learning rate bắt đầu lại từ bước 0 (lặp lại warm-up hoặc dùng sai learning rate). Các trạng thái ngẫu nhiên cũng mất, nên thứ tự dữ liệu và augmentation của các epoch còn lại sẽ khác. Hãy lưu cả optimizer, scheduler, step và trạng thái ngẫu nhiên.</p> </details> <details class="nb-check"> <summary>Bài báo của đồng nghiệp báo cáo 91.4% từ một seed với kernel tất định, và nói kết quả “tái lập được hoàn toàn”. Nó tái lập được theo nghĩa nào, và còn thiếu gì?</summary> <p>Nó tái lập được đến từng bit: trên cùng phần cứng và phần mềm, cùng lần chạy đó lại cho 91.4%. Nhưng đó chỉ là một lần rút từ phân phối theo seed; một seed khác có thể cho 90.9% hoặc 91.8%. Để khẳng định phương pháp đạt khoảng 91.4%, hay vượt một baseline, bài báo cần nhiều seed và độ phân tán, như trong <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a>.</p> </details> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://pytorch.org/docs/stable/notes/randomness.html" rel="external nofollow noopener" target="_blank">PyTorch: Reproducibility</a>: ghi chú chính thức về đặt seed, <code class="language-plaintext highlighter-rouge">use_deterministic_algorithms</code>, các cờ cuDNN, <code class="language-plaintext highlighter-rouge">CUBLAS_WORKSPACE_CONFIG</code> và worker của data loader.</li> <li>Pineau et al., <a href="https://arxiv.org/abs/2003.12206" rel="external nofollow noopener" target="_blank">Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)</a> (JMLR 2021): danh sách kiểm tra khả năng tái lập trong học máy và những gì rút ra khi áp dụng nó ở một hội nghị lớn.</li> <li>Summers và Dinneen, <a href="https://arxiv.org/abs/2103.04514" rel="external nofollow noopener" target="_blank">Nondeterminism and Instability in Neural Network Optimization</a> (ICML 2021): mọi nguồn không tất định, kể cả chỉ một bit bị lật lúc khởi tạo, đều tạo ra độ dao động giữa các lần chạy tương tự nhau.</li> <li>Bouthillier et al., <a href="https://arxiv.org/abs/2103.03098" rel="external nofollow noopener" target="_blank">Accounting for Variance in Machine Learning Benchmarks</a> (MLSys 2021): việc lấy mẫu dữ liệu, khởi tạo và thứ tự dữ liệu mỗi thứ đóng góp bao nhiêu vào phương sai của benchmark, và cách so sánh các phương pháp khi có phương sai đó.</li> <li> <a href="https://book.the-turing-way.org/" rel="external nofollow noopener" target="_blank">The Turing Way</a>: một cẩm nang mở về nghiên cứu có thể tái lập, với các chương về quản lý phiên bản, quản lý dữ liệu, môi trường tính toán và container.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/vi/notebooks/research/tools/pytorch-essentials/">PyTorch Essentials</a></li> <li><a href="/vi/notebooks/research/experiments/reading-papers/">Reading Papers</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/experiments/experiments-statistics/" title="Phím tắt: j bài sau, k bài trước"><span>← bài trước</span>Experiments and Statistics</a> <a class="nb-next" href="/vi/notebooks/research/experiments/reading-papers/" title="Phím tắt: j bài sau, k bài trước"><span>bài sau →</span>Reading Papers</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script>
+  // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var el = document.activeElement;
+    if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+    var a = e.key === "j" ? document.querySelector(".nb-pager .nb-next") : e.key === "k" ? document.querySelector(".nb-pager .nb-prev") : null;
+    if (a) location.href = a.href;
+  });
+</script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-graph-neural-networks",
+          title: 'Graph Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/graph-neural-networks/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-gaussian-processes",
+          title: 'Gaussian Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/gaussian-processes/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-image-segmentation",
+          title: 'Image Segmentation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/image-segmentation/";
+            },},{id: "notebooks-object-detection",
+          title: 'Object Detection',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/object-detection/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-reading-papers",
+          title: 'Reading Papers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/reading-papers/";
+            },},{id: "notebooks-experiment-tracking-and-reproducibility",
+          title: 'Experiment Tracking and Reproducibility',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/reproducibility/";
+            },},{id: "notebooks-containers-and-docker",
+          title: 'Containers and Docker',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/containers/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-pytorch-essentials",
+          title: 'PyTorch Essentials',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/pytorch-essentials/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-graph-neural-networks",
+          title: 'Graph Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/graph-neural-networks/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-gaussian-processes",
+          title: 'Gaussian Processes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/gaussian-processes/";
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-image-segmentation",
+          title: 'Image Segmentation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/image-segmentation/";
+            },},{id: "notebooks_vi-object-detection",
+          title: 'Object Detection',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/object-detection/";
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-reading-papers",
+          title: 'Reading Papers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/reading-papers/";
+            },},{id: "notebooks_vi-experiment-tracking-and-reproducibility",
+          title: 'Experiment Tracking and Reproducibility',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/reproducibility/";
+            },},{id: "notebooks_vi-containers-and-docker",
+          title: 'Containers and Docker',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/containers/";
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-pytorch-essentials",
+          title: 'PyTorch Essentials',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/pytorch-essentials/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the current section (#hash), play the switch (thumb slides, flag coin flips), then go.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (!a) return;
+        if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        a.classList.add("nb-lang-going");
+        setTimeout(function () {
+          location.href = a.href;
+        }, 300);
+      });
+      // Coming back with the browser's Back button may restore the page mid-slide: undo it.
+      window.addEventListener("pageshow", function () {
+        document.querySelectorAll(".nb-lang-going").forEach(function (a) {
+          a.classList.remove("nb-lang-going");
+        });
+      });
+    </script> </body> </html>

@@ -635,6 +635,13 @@ video {
   box-shadow: none;
 }
 
+div#pager pre {
+  color: #f8f8f0 !important;
+  background: #282828 !important;
+  background-color: #282828 !important;
+  padding: 0.4em;
+}
+
 
 .MathJax {
   border: 0 !important;
