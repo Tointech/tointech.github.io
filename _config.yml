@@ -217,6 +217,9 @@ collections:
     output: true
   teachings:
     output: true
+  travel:
+    output: true
+    permalink: /travel/:name/
 
 # -----------------------------------------------------------------------------
 # Jekyll settings
@@ -329,6 +332,11 @@ defaults:
       layout: notebook
       render_with_liquid: false
       lang: vi
+  - scope:
+      path: ""
+      type: travel
+    values:
+      layout: travel
 
 sass:
   style: compressed

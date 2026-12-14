@@ -1,0 +1,19 @@
+{%- comment -%}
+  A row of 1 to 3 photos in a trip. Files live in assets/img/travel/<trip slug>/.
+  {% include travel/photos.liquid files="01.jpg | 02.jpg" captions="First caption | Second caption" %}
+  Add shape="portrait" for a row of upright photos. A single photo keeps its own proportions.
+{%- endcomment -%}
+{%- assign ph_files = include.files | split: '|' -%}
+{%- assign ph_captions = include.captions | split: '|' -%}
+<div class="trip-row trip-row-{{ ph_files.size }}{% if include.shape == 'portrait' %} trip-portrait{% endif %}">
+  {%- for f in ph_files -%}
+    {%- assign ph_file = f | strip -%}
+    {%- assign ph_caption = ph_captions[forloop.index0] | strip -%}
+    <figure>
+      {%- include travel/picture.liquid trip=page file=ph_file alt=ph_caption zoom=true sizes="(max-width: 576px) 95vw, 930px" -%}
+      {%- if ph_caption != '' -%}
+        <figcaption>{{ ph_caption }}</figcaption>
+      {%- endif -%}
+    </figure>
+  {%- endfor -%}
+</div>

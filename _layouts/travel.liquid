@@ -1,0 +1,36 @@
+---
+layout: default
+---
+<div class="post trip">
+  <p class="trip-back"><a href="{{ '/travel/' | relative_url }}">&larr; all trips</a></p>
+  <header class="post-header">
+    <h1 class="post-title">{{ page.title }}</h1>
+    <p class="trip-meta">
+      {{ page.place }} &middot; {{ page.date | date: '%B %Y' }}
+      {%- if page.days %}
+        &middot; {{ page.days }} day{% if page.days != 1 %}s{% endif -%}
+      {%- endif %}
+    </p>
+  </header>
+
+  <div class="trip-cover">
+    {% include travel/picture.liquid trip=page file=page.cover alt=page.cover_alt zoom=true %}
+  </div>
+
+  <article>{{ content }}</article>
+
+  {% if page.stops.size > 0 %}
+    <h2>Route</h2>
+    <div class="trip-map" data-land="{{ '/assets/js/leaflet/land.json' | relative_url }}"></div>
+    <ol class="trip-stops">
+      {% for s in page.stops %}
+        <li>
+          <button type="button" data-lat="{{ s.lat }}" data-lon="{{ s.lon }}">{{ s.name | escape }}</button>
+        </li>
+      {% endfor %}
+    </ol>
+    <link rel="stylesheet" href="{{ '/assets/js/leaflet/leaflet.css' | relative_url }}">
+    <script defer src="{{ '/assets/js/leaflet/leaflet.js' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/travel-map.js' | relative_url }}"></script>
+  {% endif %}
+</div>
