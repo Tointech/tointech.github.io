@@ -4,7 +4,7 @@ description: A comprehensive, linked notebook on AI, from the mathematics to mac
 permalink: /notebooks/
 title: notebook
 nav: true
-nav_order: 5
+nav_order: 4
 alt_url: /vi/notebooks/
 ---
 

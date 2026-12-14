@@ -1,0 +1,14 @@
+# Journal categories, in the order shown on /journal/.
+# An entry picks one with `category: <key>`. A category with no entries is not shown.
+- key: paper-reading
+  label: paper reading
+  description: Notes on single papers.
+- key: research
+  label: research
+  description: Overviews of a field, open questions and ideas.
+- key: how-to
+  label: how-to
+  description: Practical guides to tools, data and code.
+- key: personal
+  label: personal
+  description: PhD life, things learned and everything else.

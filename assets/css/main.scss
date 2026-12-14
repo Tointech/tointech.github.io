@@ -129,9 +129,49 @@ footer {
   text-transform: uppercase !important;
 }
 
+// Journal: category tabs, one section per category
+.journal-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+.journal-cats a {
+  margin-bottom: -1px;
+  padding: 0.4rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+.journal-cats a:hover,
+.journal-cats a.active {
+  border-bottom-color: var(--global-theme-color);
+  color: var(--global-theme-color);
+}
+.journal-count {
+  margin-left: 0.2rem;
+  font-size: 0.8rem;
+  color: inherit;
+}
+.journal-section h2 {
+  margin: 2rem 0 0.1rem;
+  font-size: 1.35rem;
+}
+.journal-section-desc {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
 // Journal: tag filter bar and tags next to each entry
 .journal-tags {
-  color: var(--global-text-color-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  font-size: 0.9rem;
+}
+.journal-tags a[hidden] {
+  display: none;
 }
 .journal-tags a {
   color: var(--global-text-color-light);

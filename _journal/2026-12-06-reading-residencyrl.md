@@ -2,7 +2,8 @@
 layout: post
 title: "[Paper reading] ResidencyRL"
 date: 2026-12-06
-tags: [paper-reading, medical-agents, reinforcement-learning]
+category: paper-reading
+tags: [medical-agents, reinforcement-learning]
 related_posts: false
 # published: false # DRAFT: remove this line to publish
 ---

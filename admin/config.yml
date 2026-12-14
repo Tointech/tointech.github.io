@@ -44,7 +44,16 @@ collections:
       - { name: layout, widget: hidden, default: post }
       - { name: title, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
-      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated, e.g. paper-reading, llm" }
+      - name: category
+        label: Category
+        widget: select
+        # Same keys as _data/journal.yml
+        options:
+          - { label: Paper reading, value: paper-reading }
+          - { label: Research, value: research }
+          - { label: How-to, value: how-to }
+          - { label: Personal, value: personal }
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics, e.g. pathology, llm" }
       - { name: related_posts, widget: hidden, default: false }
       - { name: published, label: Published, widget: boolean, default: true, hint: "Turn off to keep this entry as a hidden draft." }
       - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
