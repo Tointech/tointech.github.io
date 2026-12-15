@@ -28,12 +28,12 @@ cv:
       - title: Visiting Researcher
         org: "Coordinated Science Laboratory, University of Illinois Urbana-Champaign"
         location: Illinois, USA
-        dates: Jun – Aug 2026
+        dates: Jun 2026 – Aug 2026
 
       - title: Research Assistant
         org: VinUni-Illinois Smart Health Center, VinUniversity
         location: Ha Noi, Viet Nam
-        dates: Jun – Sep 2025
+        dates: Jun 2025 – Sep 2025
 
       - title: Research Assistant
         org: Computer Security Lab, University of Science, VNU-HCM
@@ -50,8 +50,7 @@ cv:
 
     Service:
       - title: Volunteer
-        org: ACM Multimedia Asia
-        dates: "2026"
+        org: ACM Multimedia Asia 2026
 
       - title: Reviewer
         org: To be added
