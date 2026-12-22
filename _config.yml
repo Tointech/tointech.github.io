@@ -338,6 +338,12 @@ defaults:
     values:
       layout: travel
       category: travel
+  # The journal is hidden for now: its entries and trips are not built and not in search.
+  # To show it again, delete this block and `published: false` in _pages/journal.html.
+  - scope:
+      path: "_journal"
+    values:
+      published: false
 
 sass:
   style: compressed
