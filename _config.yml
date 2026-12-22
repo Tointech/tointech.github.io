@@ -198,9 +198,12 @@ newsletter:
 # -----------------------------------------------------------------------------
 
 collections:
+  blog: # paper notes, field overviews, how-to guides (_blog/)
+    output: true
+    permalink: /blog/:name/
   books:
     output: true
-  journal:
+  journal: # personal entries (_journal/) and trips (_journal/travel/)
     output: true
     permalink: /journal/:name/
   notebooks:
@@ -217,9 +220,6 @@ collections:
     output: true
   teachings:
     output: true
-  travel:
-    output: true
-    permalink: /travel/:name/
 
 # -----------------------------------------------------------------------------
 # Jekyll settings
@@ -333,10 +333,11 @@ defaults:
       render_with_liquid: false
       lang: vi
   - scope:
-      path: ""
-      type: travel
+      path: "_journal/travel"
+      type: journal
     values:
       layout: travel
+      category: travel
 
 sass:
   style: compressed

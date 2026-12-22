@@ -6,6 +6,7 @@ category: research
 tags: [pathology, medical-imaging, state-of-the-field]
 related_posts: false
 # published: false # DRAFT: remove this line to publish
+redirect_from: /journal/2026-12-06-computational-pathology-state/ # its address before the journal became the blog
 ---
 
 Computational pathology is the use of machine learning on digitised tissue slides: the glass slides a pathologist looks at under a microscope, scanned into images. In five years it went from task-specific convolutional networks trained on a few hundred slides to **foundation models** trained on millions of slides and reused for almost everything. This note explains how today's systems are built, layer by layer, what each layer is good at, where the field is still weak, and ends with the common pipeline that nearly every current system follows.
@@ -29,7 +30,7 @@ A whole-slide image (WSI) is a scan of a tissue section stained with hematoxylin
 **Appearance varies by hospital.** Staining protocols, section thickness and scanner models change colours and textures. A model that learns "this shade of pink" instead of "this tissue architecture" breaks at the next hospital.
 
 <figure>
-<img src="/assets/img/journal/cpath-slide-to-tiles.jpg" alt="A real lymph-node whole-slide image, its tissue mask, a 20x tile grid over a region, and four example tiles: tumour cells, lymphocytes, fat and connective tissue" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-slide-to-tiles.jpg" alt="A real lymph-node whole-slide image, its tissue mask, a 20x tile grid over a region, and four example tiles: tumour cells, lymphocytes, fat and connective tissue" style="width:100%;height:auto">
 <figcaption>From glass slide to model input, on a real slide. The orange box in panel 1 is the region tiled in panel 3. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
@@ -38,7 +39,7 @@ The standard answer is to **tile** the slide. A simple tissue detector (often a 
 ## The stack: three layers
 
 <figure>
-<img src="/assets/img/journal/cpath-stack.jpg" alt="The three layers on a real slide: tiles go through a frozen tile encoder into a feature matrix; an attention aggregator turns it into one slide vector and a map of where it looked; heads or a language model produce outputs" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-stack.jpg" alt="The three layers on a real slide: tiles go through a frozen tile encoder into a feature matrix; an attention aggregator turns it into one slide vector and a map of where it looked; heads or a language model produce outputs" style="width:100%;height:auto">
 <figcaption>The stack most current systems share, on the slide from above. Layer 1 is the expensive, reusable part; layers 2 and 3 are small and trained per task. The tiles and feature matrix are real Phikon features. No aggregator was trained here, so the map in layer 2 is a stand-in: the first unsupervised feature component, which follows the pathologists' tumour outline closely (AUROC 0.99). Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
@@ -67,7 +68,7 @@ Background: [Self-Supervised Learning](/notebooks/ml/limited-labels/self-supervi
 The vision-only families, as summarised in a 2026 benchmark:
 
 <figure>
-<img src="/assets/img/journal/cpath-models-table.png" alt="Table 1 of Sunny et al. 2026: summary of 11 histopathology foundation models with encoder type, dataset size, image type, self-supervised strategy, magnification, parameters and feature dimension" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-models-table.png" alt="Table 1 of Sunny et al. 2026: summary of 11 histopathology foundation models with encoder type, dataset size, image type, self-supervised strategy, magnification, parameters and feature dimension" style="width:100%;height:auto">
 <figcaption>Table 1 from <a href="https://arxiv.org/abs/2603.15967">A Comprehensive Benchmark of Histopathology Foundation Models for Kidney Digital Pathology Images</a> (2026, CC BY 4.0). † = number of slides, †† = number of tiles.</figcaption>
 </figure>
 
@@ -78,7 +79,7 @@ Three widely used models are not in that table: **CTransPath** (2022, a Swin tra
 To see what these features capture, the 8,052 tissue tiles of the slide above were passed through Phikon (Owkin's ViT-B, one of the models in the benchmark tables below) without any training. Each tile becomes 768 numbers. Two simple unsupervised views of those numbers:
 
 <figure>
-<img src="/assets/img/journal/cpath-features.jpg" alt="The slide, the first principal component of the tile features as a heatmap, tiles grouped into clusters by k-means, and the pathologists tumour outline" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-features.jpg" alt="The slide, the first principal component of the tile features as a heatmap, tiles grouped into clusters by k-means, and the pathologists tumour outline" style="width:100%;height:auto">
 <figcaption>No labels were used for panels 2 and 3. Panel 2: the first principal component of the tile features; bright where it is high. Panel 3: k-means on the features (6 groups), named by looking at tiles from each group. Panel 4: the tumour outline drawn by pathologists. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
@@ -89,17 +90,17 @@ The first feature component alone separates tumour tiles from the rest almost pe
 The largest openly licensed comparison is [Neidlinger et al.](https://arxiv.org/abs/2408.15823): 19 foundation models, each used as a frozen feature extractor with the same attention-MIL aggregator, on 31 slide-level tasks from 13 patient cohorts (lung, colorectal, stomach and breast cancer). Each number is a mean AUROC over five folds; models are sorted by their average.
 
 <figure>
-<img src="/assets/img/journal/cpath-perf-morphology.png" alt="AUROC of 15 foundation models on 5 morphology tasks" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-perf-morphology.png" alt="AUROC of 15 foundation models on 5 morphology tasks" style="width:100%;height:auto">
 <figcaption>Morphology tasks: subtyping, Lauren classification, tumour side. CONCH, DinoSSLPath and Virchow 2 lead the average.</figcaption>
 </figure>
 
 <figure>
-<img src="/assets/img/journal/cpath-perf-biomarker.png" alt="AUROC of 15 foundation models on 19 biomarker tasks" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-perf-biomarker.png" alt="AUROC of 15 foundation models on 19 biomarker tasks" style="width:100%;height:auto">
 <figcaption>Biomarker tasks: predicting molecular status (MSI, EBV, ESR1, KRAS, ...) from H&amp;E. Virchow 2 and CONCH share the top average (0.73).</figcaption>
 </figure>
 
 <figure>
-<img src="/assets/img/journal/cpath-perf-prognosis.png" alt="AUROC of 15 foundation models on 7 prognosis tasks" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-perf-prognosis.png" alt="AUROC of 15 foundation models on 7 prognosis tasks" style="width:100%;height:auto">
 <figcaption>Prognosis tasks: lymph-node and distant metastasis status. All models are close to chance on several tasks. All three tables: Fig. 2C–E of <a href="https://arxiv.org/abs/2408.15823">Neidlinger et al.</a> (CC BY 4.0), redrawn from the published values at higher resolution; colour is normalised per task, as in the original.</figcaption>
 </figure>
 
@@ -120,7 +121,7 @@ The practical conclusion: for most tasks, any of the top encoders is fine. The e
 The slide is treated as a **bag** of tile vectors with one label for the bag. This is called multiple instance learning (MIL). The simplest aggregator averages all tile vectors, but that drowns a small tumour region in healthy tissue. The standard fix is **attention-based MIL** ([ABMIL](https://arxiv.org/abs/1802.04712)):
 
 <figure>
-<img src="/assets/img/journal/cpath-abmil.jpg" alt="Attention MIL on a real slide: five real tiles with their feature vectors and illustrative attention weights, the weighted sum and the classifier, and an unsupervised feature map painted on the slide against the pathologists tumour outline" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-abmil.jpg" alt="Attention MIL on a real slide: five real tiles with their feature vectors and illustrative attention weights, the weighted sum and the classifier, and an unsupervised feature map painted on the slide against the pathologists tumour outline" style="width:100%;height:auto">
 <figcaption>Attention-based MIL on real tiles and their real Phikon feature vectors. The attention weights are illustrative: a trained model gives high weight to tumour tiles and near zero to the rest. Right: what such a heatmap looks like on the slide, using the unsupervised first feature component as a stand-in, against the pathologists' outline in blue. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
@@ -146,7 +147,7 @@ On benchmarks these models are strongest when labelled data is scarce: few-shot 
 ## Layer 3: connecting slides to language
 
 <figure>
-<img src="/assets/img/journal/cpath-vlm.jpg" alt="Top: a real zero-shot run of PLIP on tiles of the slide, with a table of image-text scores for four tiles and a map of tumour scores over the slide. Bottom: a schematic of a generative slide-language model" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-vlm.jpg" alt="Top: a real zero-shot run of PLIP on tiles of the slide, with a table of image-text scores for four tiles and a map of tumour scores over the slide. Bottom: a schematic of a generative slide-language model" style="width:100%;height:auto">
 <figcaption>Two ways to connect slides and language. Top: a real zero-shot run with <a href="https://huggingface.co/vinid/plip">PLIP</a>, a CLIP model trained on pathology image–caption pairs; only the four text prompts were given, no labels and no training. Bottom: generative models, as a schematic; the answer text is an example of the kind of output, not a model output. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
@@ -206,7 +207,7 @@ Background: [Evaluation Metrics](/notebooks/ml/foundations/evaluation-metrics/),
 Putting the layers together, this is the shape almost every current system takes, from research prototypes to commercial products:
 
 <figure>
-<img src="/assets/img/journal/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto">
 <figcaption>The common pipeline on one real slide; panels a–h are steps 1–8 below. Read the top row left to right, then the bottom row right to left. Panels a–d and h show real data: the slide, its tiles, real Phikon features and the pathologists' outline. In panel e the tiles are real but the attention weights are illustrative, and panel g uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 

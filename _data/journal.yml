@@ -1,14 +1,11 @@
 # Journal categories, in the order shown on /journal/.
 # An entry picks one with `category: <key>`. A category with no entries is not shown.
-- key: paper-reading
-  label: paper reading
-  description: Notes on single papers.
-- key: research
-  label: research
-  description: Overviews of a field, open questions and ideas.
-- key: how-to
-  label: how-to
-  description: Practical guides to tools, data and code.
-- key: personal
-  label: personal
+# Trips live in _journal/travel/ and get `category: travel` and the trip layout from _config.yml.
+# view: cards shows the section as photo cards instead of one line per entry.
+- key: life
+  label: life
   description: PhD life, things learned and everything else.
+- key: travel
+  label: travel
+  description: Places I have been, and what I remember of them.
+  view: cards

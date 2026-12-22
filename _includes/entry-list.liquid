@@ -1,11 +1,11 @@
-<ul class="cv-list journal-list">
+<ul class="cv-list entry-list">
   {% for entry in include.entries %}
     {% capture entry_tags %}{% for tag in entry.tags %} {{ tag | slugify }}{% endfor %}{% endcapture %}
     <li data-tags="{{ entry_tags | strip }}">
       <span>
         <a href="{{ entry.url | relative_url }}">{{ entry.title }}</a>
         {% for tag in entry.tags -%}
-          <span class="journal-tag">#{{ tag }}</span>
+          <span class="entry-tag">#{{ tag }}</span>
         {%- endfor %}
       </span>
       <span class="cv-date">{{ entry.date | date: '%b %d, %Y' }}</span>

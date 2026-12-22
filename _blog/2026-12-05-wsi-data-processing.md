@@ -5,11 +5,12 @@ date: 2026-12-05
 category: how-to
 tags: [pathology, medical-imaging, preprocessing]
 related_posts: false
+redirect_from: /journal/2026-12-05-wsi-data-processing/ # its address before the journal became the blog
 ---
 
 A practical, reusable recipe for turning a pathology dataset into tile embeddings that any downstream model can train on: download the slides, find the tissue, cut tiles at a fixed resolution, encode them with a foundation model, and store the result so the work never has to be repeated. The steps are the same for every dataset; what changes is where the data comes from and what form it arrives in. This note covers the general pipeline first, then the three kinds of source you will meet most: a **data portal** (TCGA through the GDC), a **competition** (Kaggle: PANDA, UBC-OCEAN) and an **open bucket** (CAMELYON on AWS).
 
-For why the field works this way (tiles, frozen encoders, attention MIL), see [Where computational pathology stands](/journal/2026-12-06-computational-pathology-state/).
+For why the field works this way (tiles, frozen encoders, attention MIL), see [Where computational pathology stands](/blog/2026-12-06-computational-pathology-state/).
 
 ## TL;DR
 
@@ -22,7 +23,7 @@ For why the field works this way (tiles, frozen encoders, attention MIL), see [W
 ## The pipeline at a glance
 
 <figure>
-<img src="/assets/img/journal/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" style="width:100%;height:auto">
 <figcaption>The six steps on one real slide; read the top row left to right, then the bottom row right to left. (a) A slide file stores the image at several resolutions. (b) Tissue is found on a low-resolution level. (c) A grid of tiles is laid over the tissue, in level-0 pixels. (d) Tiles are read at the target resolution. (e) A frozen encoder turns each tile into a vector; features and coordinates go into one file. (f) A check: the features, painted back on the slide, should follow the tissue structure. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0); features from Phikon.</figcaption>
 </figure>
 
@@ -51,7 +52,7 @@ Some datasets ship **flat images** instead (PNG or JPEG, one level). They have n
 "20×" and "40×" refer to the microscope objective and are only a convention. What a model actually sees is the physical size of a pixel:
 
 <figure>
-<img src="/assets/img/journal/cpath-prep-mpp.jpg" alt="The same tissue region as a 512 by 512 tile at 0.24, 0.49, 0.97 and 1.94 microns per pixel; coloured boxes show the area each finer tile covers" style="width:100%;height:auto">
+<img src="/assets/img/blog/cpath-prep-mpp.jpg" alt="The same tissue region as a 512 by 512 tile at 0.24, 0.49, 0.97 and 1.94 microns per pixel; coloured boxes show the area each finer tile covers" style="width:100%;height:auto">
 <figcaption>The same 512 × 512 tile read at four pyramid levels of one slide. At 0.24 µm/px (≈ 40×) individual nuclei fill the tile; at 1.94 µm/px (≈ 5×) the tile shows tissue architecture. Encoders are trained at one resolution, almost always ≈ 0.5 µm/px (b), and work worse at others. Slide: CAMELYON16 <code>tumor_009</code> (CC0).</figcaption>
 </figure>
 

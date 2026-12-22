@@ -91,7 +91,7 @@ footer {
 }
 
 // Experience page: institution + role block, dates right-aligned
-// One line per entry, title left and date right (journal list)
+// One line per entry, title left and date right (blog and journal lists)
 .cv-list {
   list-style: none;
   padding-left: 0;
@@ -129,59 +129,59 @@ footer {
   text-transform: uppercase !important;
 }
 
-// Journal: category tabs, one section per category
-.journal-cats {
+// Blog and journal (_includes/entry-index.liquid): category tabs, one section per category
+.entry-cats {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--global-divider-color);
 }
-.journal-cats a {
+.entry-cats a {
   margin-bottom: -1px;
   padding: 0.4rem 0;
   border-bottom: 2px solid transparent;
   color: var(--global-text-color);
   text-decoration: none;
 }
-.journal-cats a:hover,
-.journal-cats a.active {
+.entry-cats a:hover,
+.entry-cats a.active {
   border-bottom-color: var(--global-theme-color);
   color: var(--global-theme-color);
 }
-.journal-count {
+.entry-count {
   margin-left: 0.2rem;
   font-size: 0.8rem;
   color: inherit;
 }
-.journal-section h2 {
+.entry-section h2 {
   margin: 2rem 0 0.1rem;
   font-size: 1.35rem;
 }
-.journal-section-desc {
+.entry-section-desc {
   margin-bottom: 0.4rem;
   font-size: 0.9rem;
 }
 
-// Journal: tag filter bar and tags next to each entry
-.journal-tags {
+// Blog and journal: tag filter bar and tags next to each entry
+.entry-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 0.9rem;
   font-size: 0.9rem;
 }
-.journal-tags a[hidden] {
+.entry-tags a[hidden] {
   display: none;
 }
-.journal-tags a {
+.entry-tags a {
   color: var(--global-text-color-light);
 }
-.journal-tags a:hover,
-.journal-tags a.active {
+.entry-tags a:hover,
+.entry-tags a.active {
   color: var(--global-theme-color);
   font-weight: 700;
 }
-.journal-tag {
+.entry-tag {
   margin-left: 0.5rem;
   font-size: 0.8rem;
   color: var(--global-text-color-light);
@@ -1517,7 +1517,7 @@ details.nb-check > :last-child {
   flex-wrap: wrap;
 }
 
-// Travel: photo grid of trips (/travel/) and trip pages (_layouts/travel.liquid)
+// Trips: photo grid in the journal's travel section (/journal/#travel) and trip pages (_layouts/travel.liquid)
 .trip-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

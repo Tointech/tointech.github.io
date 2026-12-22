@@ -1,0 +1,17 @@
+{%- comment -%}
+  Entries as photo cards (the journal's travel section): cover, title, place and month.
+  Each entry needs cover (a file in assets/img/travel/<entry slug>/) and cover_alt; place is optional.
+{%- endcomment -%}
+<div class="trip-grid">
+  {% for trip in include.entries %}
+    {% capture trip_tags %}{% for tag in trip.tags %} {{ tag | slugify }}{% endfor %}{% endcapture %}
+    <a class="trip-card" href="{{ trip.url | relative_url }}" data-tags="{{ trip_tags | strip }}">
+      {% include travel/picture.liquid trip=trip file=trip.cover alt=trip.cover_alt sizes="(max-width: 576px) 95vw, 450px" %}
+      <span class="trip-card-title">{{ trip.title }}</span>
+      <span class="trip-card-meta">
+        {%- if trip.place %}{{ trip.place }} &middot; {% endif -%}
+        {{- trip.date | date: '%B %Y' -}}
+      </span>
+    </a>
+  {% endfor %}
+</div>

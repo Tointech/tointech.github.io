@@ -2,9 +2,11 @@
 layout: post
 title: Where simulated patients for training AI doctors stand (end of 2026)
 date: 2026-12-21
+category: research
 tags: [medical-agents, reinforcement-learning, state-of-the-field]
 related_posts: false
 # published: false # DRAFT: remove this line to publish
+redirect_from: /journal/2026-12-21-simulated-patients-state/ # its address before the journal became the blog
 ---
 
 To learn how to take a history, a medical student practises on actors who play patients. AI doctors now learn in a similar way, except that the patient is another language model. In about two years this **simulated patient** went from a way to test chatbots to the environment in which they are trained with reinforcement learning. This note explains how these patients are built, what the evidence says about them, and where the field is still weak. It ends with the common pipeline of current systems.
@@ -71,7 +73,7 @@ Most designs combine the same four parts.
 4. **A checker.** Small models leak facts, contradict the record or fail to end the conversation. [Baichuan-M2](https://arxiv.org/abs/2509.02208) therefore checks each reply against the record before sending it, and [Doctor-R1](https://arxiv.org/abs/2510.04284) automatically discarded 13.8% of its simulated conversations.
 
 <figure>
-<img src="/assets/img/journal/patient-sim-residencyrl-case.png" alt="A patient case from ResidencyRL: summary, demographics, personality and a block of critical hidden information with the trigger that reveals it" style="width:100%;height:auto">
+<img src="/assets/img/blog/patient-sim-residencyrl-case.png" alt="A patient case from ResidencyRL: summary, demographics, personality and a block of critical hidden information with the trigger that reveals it" style="width:100%;height:auto">
 <figcaption>What a patient simulator is given. This patient volunteers little, and her new blood-pressure drug, the cause of her swelling, comes out only if the doctor asks for its exact name or class. Fig. 2 of <a href="https://arxiv.org/abs/2608.07418">ResidencyRL</a> (Liévin et al., 2026, CC BY 4.0).</figcaption>
 </figure>
 
@@ -97,7 +99,7 @@ Two patterns stand out. First, **the effort goes into the reward**. Papers compa
 
 There is also a practical reason to keep the patient simple: Baichuan-M3 went back to a mostly passive patient because more proactive ones made the simulator unstable.
 
-For a closer look at one system, see the [ResidencyRL note](/journal/2026-12-06-reading-residencyrl/).
+For a closer look at one system, see the [ResidencyRL note](/blog/2026-12-06-reading-residencyrl/).
 
 ### 2. Patients built to test doctors
 
@@ -109,7 +111,7 @@ A second group builds much richer patients for evaluation.
 - **[INTERACT-Med](https://arxiv.org/abs/2612.00262)** derives 107 patient behaviours from 339 publications. From fully cooperative patients to the hardest setting, the share of key facts found drops from 78.1% to 49.3%, and correct decisions from 77.9% to 59.1%. Doctors get only 22.8% of distorted facts corrected.
 
 <figure>
-<img src="/assets/img/journal/patient-sim-interactmed.png" alt="One clinical case played by a cooperative patient, an information-gated patient, a patient who seeks reassurance and a patient who distorts facts, with good and bad physician replies" style="width:100%;height:auto">
+<img src="/assets/img/blog/patient-sim-interactmed.png" alt="One clinical case played by a cooperative patient, an information-gated patient, a patient who seeks reassurance and a patient who distorts facts, with good and bad physician replies" style="width:100%;height:auto">
 <figcaption>One case, four patients. The cooperative patient answers a broad question fully; the gated one needs a targeted question; the third seeks reassurance; the last mixes up two symptoms. Overview figure of <a href="https://arxiv.org/abs/2612.00262">INTERACT-Med</a> (Hu et al., 2026, CC BY 4.0).</figcaption>
 </figure>
 
@@ -124,7 +126,7 @@ The most direct evidence that the training partner matters comes from general as
 - **[BluePen](https://arxiv.org/abs/2612.17625)** shows the failure case. When the simulated user cooperated fully, the agent learned one catch-all question that made the user reveal nearly everything. Its score rose by 14 points, with no real skill behind it.
 
 <figure>
-<img src="/assets/img/journal/patient-sim-suh.png" alt="Left: the same assistant is trained against a role-playing language model or a learned user simulator, then evaluated with real users. Right: example conversations with each simulated user" style="width:100%;height:auto">
+<img src="/assets/img/blog/patient-sim-suh.png" alt="Left: the same assistant is trained against a role-playing language model or a learned user simulator, then evaluated with real users. Right: example conversations with each simulated user" style="width:100%;height:auto">
 <figcaption>Judging a simulator by the assistant it trains. The role-playing user (blue) is polite and complete; the learned one (yellow) writes like a real person. Fig. 1 of <a href="https://arxiv.org/abs/2605.09808">Suh et al.</a> (2026, CC BY 4.0).</figcaption>
 </figure>
 
@@ -135,21 +137,21 @@ They look right, but they do not behave right. In [one study](https://arxiv.org/
 **They are too easy.** A [study of 31 simulated users](https://arxiv.org/abs/2603.11245) in customer service found most of them more cooperative and uniform than people, which raises the agent's success rate:
 
 <figure>
-<img src="/assets/img/journal/patient-sim-sim2real.png" alt="Agent success rate with each of 31 simulated users compared with the 63.6 percent success rate with real people; most proprietary models are above the human line" style="width:100%;height:auto">
+<img src="/assets/img/blog/patient-sim-sim2real.png" alt="Agent success rate with each of 31 simulated users compared with the 63.6 percent success rate with real people; most proprietary models are above the human line" style="width:100%;height:auto">
 <figcaption>Success rate of the same agent with different simulated users. Dashed line: real people (63.6%). Points to the right of it are easier than reality. Fig. 8 of <a href="https://arxiv.org/abs/2603.11245">Zhou et al.</a> (2026, CC BY 4.0).</figcaption>
 </figure>
 
 In medicine, [Patients With Personality](https://arxiv.org/abs/2606.17441) replayed 92 real primary-care visits with different simulators. Two widely used ones made the task easier than the real visit for every doctor model, and shrank the gap between the best and worst from 0.23 to 0.11–0.13. A simulator that holds facts back came closer:
 
 <figure>
-<img src="/assets/img/journal/patient-sim-pwp-difficulty.png" alt="Contextual error rate and cause identification for three doctor models with real visits, PWP, PatientSim and AgentClinic" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto">
+<img src="/assets/img/blog/patient-sim-pwp-difficulty.png" alt="Contextual error rate and cause identification for three doctor models with real visits, PWP, PatientSim and AgentClinic" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto">
 <figcaption>Real visits (black) against three simulators. PatientSim and AgentClinic give lower error and higher accuracy than reality. Fig. 6 of <a href="https://arxiv.org/abs/2606.17441">Schlager et al.</a> (2026, CC BY-NC-ND 4.0).</figcaption>
 </figure>
 
 **They are too average.** [_The Average Patient_](https://arxiv.org/abs/2611.11679) compared 17 language models with real questionnaire data. At the same total score, simulated patients varied 1.5 to 11 times less than real people, and reported nearly every symptom at a middling level. Real patients often say "not at all". Better prompts, personas and larger models reduced the problem without removing it. Giving the model a real symptom profile to put into words recovered half to two thirds of the variation.
 
 <figure>
-<img src="/assets/img/journal/patient-sim-average-patient.png" alt="Depression and anxiety questionnaire answers of real respondents compared with 17 language models: models endorse more symptoms, rarely answer not at all, and vary much less" style="width:100%;height:auto">
+<img src="/assets/img/blog/patient-sim-average-patient.png" alt="Depression and anxiety questionnaire answers of real respondents compared with 17 language models: models endorse more symptoms, rarely answer not at all, and vary much less" style="width:100%;height:auto">
 <figcaption>Real respondents (grey) and 17 language models (colour) on two questionnaires. Models rarely answer "not at all" (b), endorse almost every item (c) and differ little from each other (d). Fig. 1 of <a href="https://arxiv.org/abs/2611.11679">Sun et al.</a> (2026), reproduced with citation.</figcaption>
 </figure>
 

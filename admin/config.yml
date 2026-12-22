@@ -30,6 +30,34 @@ output:
   omit_empty_optional_fields: true
 
 collections:
+  - name: blog
+    label: Blog
+    label_singular: Blog post
+    folder: _blog
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    preview_path: "blog/{{filename}}/"
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    media_folder: /assets/img/blog
+    public_folder: /assets/img/blog
+    fields:
+      - { name: layout, widget: hidden, default: post }
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
+      - name: category
+        label: Category
+        widget: select
+        # Same keys as _data/blog.yml
+        options:
+          - { label: Paper reading, value: paper-reading }
+          - { label: Research, value: research }
+          - { label: How-to, value: how-to }
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics, e.g. pathology, llm" }
+      - { name: related_posts, widget: hidden, default: false }
+      - { name: published, label: Published, widget: boolean, default: true, hint: "Turn off to keep this entry as a hidden draft." }
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
+
+  # Written journal entries only; trips (_journal/travel/) are edited as files, since each needs its photo folder.
   - name: journal
     label: Journal
     label_singular: Journal entry
@@ -44,16 +72,8 @@ collections:
       - { name: layout, widget: hidden, default: post }
       - { name: title, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
-      - name: category
-        label: Category
-        widget: select
-        # Same keys as _data/journal.yml
-        options:
-          - { label: Paper reading, value: paper-reading }
-          - { label: Research, value: research }
-          - { label: How-to, value: how-to }
-          - { label: Personal, value: personal }
-      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics, e.g. pathology, llm" }
+      - { name: category, widget: hidden, default: life } # see _data/journal.yml
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics" }
       - { name: related_posts, widget: hidden, default: false }
       - { name: published, label: Published, widget: boolean, default: true, hint: "Turn off to keep this entry as a hidden draft." }
       - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }

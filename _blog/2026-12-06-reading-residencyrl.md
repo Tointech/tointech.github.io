@@ -6,6 +6,7 @@ category: paper-reading
 tags: [medical-agents, reinforcement-learning]
 related_posts: false
 # published: false # DRAFT: remove this line to publish
+redirect_from: /journal/2026-12-06-reading-residencyrl/ # its address before the journal became the blog
 ---
 
 **Paper:** _ResidencyRL: Reinforcement Learning in Simulated Clinical Environments_. Liévin, Schmidgall, Strother, Bijamov et al., Google DeepMind and Google Research, 2026. [arXiv 2608.07418](https://arxiv.org/abs/2608.07418) (numbers below are from v2, October 2026).
@@ -30,7 +31,7 @@ Background: [Markov Decision Processes](/notebooks/ml/reinforcement-learning/mar
 ## The setup at a glance
 
 <figure>
-<img src="/assets/img/journal/residencyrl-figure1.png" alt="Figure 1 of the ResidencyRL paper: scenario generation pipeline, scenario packs, simulated environment, one episode, structured reward, GRPO training, training curves and clinician side-by-side results" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-figure1.png" alt="Figure 1 of the ResidencyRL paper: scenario generation pipeline, scenario packs, simulated environment, one episode, structured reward, GRPO training, training curves and clinician side-by-side results" style="width:100%;height:auto">
 <figcaption>Figure 1 of the paper (Liévin et al., 2026, © Google, reproduced for commentary). a–b: how patient cases are generated; c–d: the environment and one episode; e: the reward; f: GRPO training; g: how each reward component rises during training; h: blinded clinician preferences.</figcaption>
 </figure>
 
@@ -75,7 +76,7 @@ The doctor can do two kinds of things: **send a message** to the patient, or **c
 A typical episode starts with history taking, then files the structured documents, then ends. The paper's example: a 33-year-old woman with swollen lips. The case hides that she takes lisinopril for blood pressure. The trained agent asks specifically for the name of her blood-pressure pill, gets "lisinopril", and correctly diagnoses lisinopril-induced angioedema, a drug side effect that can block the airway.
 
 <figure>
-<img src="/assets/img/journal/residencyrl-figure3.png" alt="Figure 3 of the ResidencyRL paper: a full 16-turn training consultation about lip swelling, ending with tool calls for urgency, diagnosis, differential, management plan, SOAP note and termination" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-figure3.png" alt="Figure 3 of the ResidencyRL paper: a full 16-turn training consultation about lip swelling, ending with tool calls for urgency, diagnosis, differential, management plan, SOAP note and termination" style="width:100%;height:auto">
 <figcaption>Figure 3 of the paper: the full training consultation for the swollen-lips case. Blue: the agent; green: the simulated patient; red: tool calls. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
@@ -86,7 +87,7 @@ After the episode, the grader (Gemini 3.1 Pro) reads everything and scores it. T
 The **primary score** covers six dimensions, each made of several 1-to-5 sub-scores (26 in total). Management and diagnosis carry more than half the weight:
 
 <figure>
-<img src="/assets/img/journal/residencyrl-table2.png" alt="Table 2 of the ResidencyRL paper: reward structure with six weighted dimensions, critical flags and system feedback" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-table2.png" alt="Table 2 of the ResidencyRL paper: reward structure with six weighted dimensions, critical flags and system feedback" style="width:100%;height:auto">
 <figcaption>Table 2 of the paper: the reward. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
@@ -157,14 +158,14 @@ The trained agent is compared with the same model before training (Gemini 3.5 Fl
 **Held-out cases from the same generator** (200 routine, 200 adversarial). These use the same grader as training, so they mainly show that the agent learned what it was rewarded for. The biggest gains are in history taking (social and lifestyle history roughly doubles) and in safety on adversarial cases (missed critical questions 65.5% → 43.5%, missed red flags 45.5% → 31.5%):
 
 <figure>
-<img src="/assets/img/journal/residencyrl-table4.png" alt="Table 4 of the ResidencyRL paper: in-domain evaluation on general and adversarial telehealth cases" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-table4.png" alt="Table 4 of the ResidencyRL paper: in-domain evaluation on general and adversarial telehealth cases" style="width:100%;height:auto">
 <figcaption>Table 4 of the paper: in-domain evaluation. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
 **Multi-visit care (AMIE Mx), never seen in training.** 120 cases of three visits each, built from clinical guidelines. The trained agent is better on every axis except "diagnosis and management", where both are already high:
 
 <figure>
-<img src="/assets/img/journal/residencyrl-table5.png" alt="Table 5 of the ResidencyRL paper: AMIE Mx multi-visit results" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-table5.png" alt="Table 5 of the ResidencyRL paper: AMIE Mx multi-visit results" style="width:100%;height:auto">
 <figcaption>Table 5 of the paper: multi-visit evaluation. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
@@ -173,7 +174,7 @@ The trained agent is compared with the same model before training (Gemini 3.5 Fl
 **Other teams' benchmarks.** On AgentClinic and CRAFT-MD the gains point the same way but are small and not statistically significant on their own. They are largest where the agent must gather the information itself (free-response after its own consultation) and smallest on multiple choice from a complete case description:
 
 <figure>
-<img src="/assets/img/journal/residencyrl-table6.png" alt="Table 6 of the ResidencyRL paper: AgentClinic and CRAFT-MD results" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-table6.png" alt="Table 6 of the ResidencyRL paper: AgentClinic and CRAFT-MD results" style="width:100%;height:auto">
 <figcaption>Table 6 of the paper: external benchmarks. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
@@ -213,7 +214,7 @@ One recurring weakness, noted by the oncologists: the agent sometimes asks sever
 Compared with earlier clinical agents, ResidencyRL's difference is the length of the consultation it optimises (up to 68 actions) and the range of actions (dialogue plus clinical documents), trained end to end with RL:
 
 <figure>
-<img src="/assets/img/journal/residencyrl-table1.png" alt="Table 1 of the ResidencyRL paper: comparison of clinical simulation and RL systems by horizon, action space, optimisation, environment and domain" style="width:100%;height:auto">
+<img src="/assets/img/blog/residencyrl-table1.png" alt="Table 1 of the ResidencyRL paper: comparison of clinical simulation and RL systems by horizon, action space, optimisation, environment and domain" style="width:100%;height:auto">
 <figcaption>Table 1 of the paper: related systems. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption>
 </figure>
 
