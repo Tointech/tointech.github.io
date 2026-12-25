@@ -799,31 +799,46 @@ html[data-theme="dark"] .nb-review.nb-is-reviewed {
   -moz-osx-font-smoothing: grayscale;
   mjx-assistive-mml {
     width: 1px !important;
+    height: 1px !important;
   }
 }
-// An inline formula does not wrap by itself. On a phone, one wider than the screen scrolls by itself instead of making the whole
-// page scroll sideways. inline-flex keeps the formula on the text baseline (inline-block with overflow would not).
+// A formula on its own line may scroll sideways (theme); without this the browser also adds an up-and-down scrollbar at its
+// right end. The padding leaves room for tall signs, the margin takes the same room back.
+mjx-container[jax="CHTML"][display="true"] {
+  overflow-y: hidden;
+  padding-block: 0.35em;
+  margin-block: 0.65em !important;
+}
+// A formula wider than the text shows in full: assets/js/notebook-note.js lets it continue on the next line or makes it
+// smaller. Until that has run, a wide one inside a sentence stays within the screen on a phone. inline-flex keeps the
+// formula on the text baseline (inline-block with overflow would not).
 @media (max-width: 768px) {
   .notebook-note mjx-container[jax="CHTML"]:not([display="true"]) {
     display: inline-flex;
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    padding-block: 4px; // room for tall signs, taken back by the margin
+    margin-block: -4px;
   }
-  .notebook-note .nb-glue > mjx-container[jax="CHTML"]:not([display="true"]) {
-    max-width: calc(100% - 0.8em); // room for the punctuation
+}
+.notebook-note .nb-fitted mjx-container[jax="CHTML"] {
+  overflow: visible;
+}
+.notebook-note mjx-container[jax="CHTML"].nb-wrap {
+  mjx-math {
+    display: inline;
   }
-  // Too wide for the line: it continues on the next one (notebook-note.js puts the places to break in).
-  .notebook-note mjx-container[jax="CHTML"].nb-wrap:not([display="true"]) {
+  .nb-break {
+    white-space: normal;
+  }
+  &:not([display="true"]) {
     display: inline;
     max-width: none;
     overflow: visible;
-    mjx-math {
-      display: inline;
-    }
-    .nb-break {
-      white-space: normal;
-    }
+  }
+  &[display="true"] {
+    line-height: 1.9;
   }
 }
 @media (max-width: 576px) {

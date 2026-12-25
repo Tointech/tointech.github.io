@@ -7,60 +7,69 @@
   var article = document.querySelector(".notebook-note article");
   if (!article) return;
 
-  // A displayed formula wider than the text gets smaller if three quarters of its size is enough to fit; otherwise it keeps
-  // its size and scrolls.
+  // Every formula shows in full, without a scrollbar. One wider than the text first gets a little smaller (on its own line)
+  // or continues on the next line; it may break before a relation or an operator (MathJax gives those a "space") and after a
+  // comma. What is still too wide after that gets as small as it needs to be. Tables scroll as a whole and are left alone.
   function fitFormulas() {
-    var all = [].slice.call(article.querySelectorAll('mjx-container[display="true"]'));
+    var all = [].slice.call(article.querySelectorAll("mjx-container")).filter(function (m) {
+      return !m.closest("table");
+    });
     all.forEach(function (m) {
       m.style.fontSize = "";
-    });
-    var fits = all.map(function (m) {
-      return m.clientWidth && m.scrollWidth > m.clientWidth + 1 ? (m.clientWidth - 2) / m.scrollWidth : 1;
-    });
-    all.forEach(function (m, i) {
-      if (fits[i] < 1 && fits[i] >= 0.75) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize) * fits[i] * 100) / 100 + "px";
-    });
-    wrapFormulas();
-  }
-
-  // A formula inside a sentence that is wider than the text continues on the next line: it may break before a relation or an
-  // operator (MathJax gives those a "space") and after a comma. One without such a place, or with a piece that is still too
-  // wide, scrolls.
-  function wrapFormulas() {
-    article.querySelectorAll("mjx-container.nb-wrap").forEach(unwrap);
-    var wide = [].slice.call(article.querySelectorAll('mjx-container:not([display="true"])')).filter(function (m) {
-      return m.clientWidth && m.scrollWidth > m.clientWidth + 1 && !m.closest("table");
-    });
-    wide.forEach(function (m) {
-      var math = m.querySelector("mjx-math");
-      [].slice.call(math ? math.children : []).forEach(function (part, i, parts) {
-        var sign = part.tagName === "MJX-MO" && /^[34]$/.test(part.getAttribute("space"));
-        var comma = i && parts[i - 1].querySelector(":scope > .mjx-c2C");
-        if (!i || !(sign || comma)) return;
-        var gap = document.createElement("span");
-        gap.className = "nb-break";
-        gap.textContent = "\u200b";
-        math.insertBefore(gap, part);
+      m.classList.remove("nb-wrap");
+      m.querySelectorAll(".nb-break").forEach(function (gap) {
+        gap.remove();
       });
-      if (m.querySelector(".nb-break")) m.classList.add("nb-wrap");
     });
-    wide
-      .filter(function (m) {
-        if (!m.classList.contains("nb-wrap")) return false;
-        var block = m.parentElement;
-        while (getComputedStyle(block).display === "inline") block = block.parentElement;
-        var edge = block.getBoundingClientRect().right + 1;
-        return [].some.call(m.querySelector("mjx-math").children, function (part) {
-          return part.getBoundingClientRect().right > edge;
-        });
-      })
-      .forEach(unwrap);
+    var wide = [];
+    all.forEach(function (m) {
+      var room = m.offsetWidth && roomFor(m);
+      var width = room && Math.max(m.scrollWidth, m.querySelector("mjx-math").getBoundingClientRect().width);
+      if (room && width > room + 1) wide.push({ m: m, room: room, width: width });
+    });
+    wide.forEach(function (w) {
+      var fits = w.room / w.width;
+      if (!(w.m.getAttribute("display") === "true" && fits >= 0.75) && addBreaks(w.m)) fits = w.room / widestPiece(w.m);
+      if (fits < 1) w.m.style.fontSize = Math.floor(parseFloat(getComputedStyle(w.m).fontSize) * fits * 98) / 100 + "px";
+    });
+    article.classList.add("nb-fitted"); // from here on no formula has a scrollbar
   }
-  function unwrap(m) {
-    m.classList.remove("nb-wrap");
-    m.querySelectorAll(".nb-break").forEach(function (gap) {
-      gap.remove();
+  function roomFor(m) {
+    if (m.getAttribute("display") === "true") return m.clientWidth;
+    var block = m.parentElement;
+    while (getComputedStyle(block).display === "inline") block = block.parentElement;
+    var style = getComputedStyle(block);
+    var glued = m.parentElement.className === "nb-glue" ? 0.8 * parseFloat(style.fontSize) : 0; // the punctuation
+    return block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - glued;
+  }
+  function addBreaks(m) {
+    var math = m.querySelector("mjx-math");
+    [].slice.call(math.children).forEach(function (part, i, parts) {
+      var sign = part.tagName === "MJX-MO" && /^[34]$/.test(part.getAttribute("space"));
+      var comma = i && parts[i - 1].querySelector(":scope > .mjx-c2C");
+      if (!i || !(sign || comma)) return;
+      var gap = document.createElement("span");
+      gap.className = "nb-break";
+      gap.textContent = "\u200b";
+      math.insertBefore(gap, part);
     });
+    if (!math.querySelector(".nb-break")) return false;
+    m.classList.add("nb-wrap");
+    return true;
+  }
+  function widestPiece(m) {
+    var widest = 0;
+    var left = null;
+    [].forEach.call(m.querySelector("mjx-math").children, function (part) {
+      if (part.className === "nb-break") {
+        left = null;
+        return;
+      }
+      var box = part.getBoundingClientRect();
+      if (left === null) left = box.left;
+      widest = Math.max(widest, box.right - left);
+    });
+    return widest;
   }
   window.addEventListener("load", function () {
     if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) return;
@@ -70,6 +79,7 @@
     window.addEventListener("resize", function () {
       if (window.innerWidth === width) return; // a phone's address bar only changes the height
       width = window.innerWidth;
+      article.classList.remove("nb-fitted"); // keeps wide formulas inside the page until they are fitted again
       clearTimeout(later);
       later = setTimeout(fitFormulas, 150);
     });
