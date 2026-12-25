@@ -2,7 +2,7 @@
 title: Mixed-Precision Training
 subtitle: "Huấn luyện với độ chính xác hỗn hợp"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]
@@ -81,7 +81,7 @@ Việc mất cập nhật xảy ra thật khi huấn luyện. Ở Hình 2, một
 <span class="nb-credit">Nguồn: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 2(a).</span></figcaption>
 </figure>
 
-**Các trạng thái của optimizer cũng ở fp32.** $$v$$ của Adam chứa bình phương gradient (thường $$< 10^{-8}$$), và $$\epsilon = 10^{-8}$$ của nó bị làm tròn về 0 trong fp16; vì vậy hãy giữ trạng thái optimizer ở fp32.
+**Các trạng thái của optimizer cũng ở fp32.** $$v$$ của Adam chứa bình phương gradient (thường $$< 10^{-8}$$), và $$\epsilon = 10^{-8}$$ của nó bị làm tròn về 0 trong fp16. bf16 thì đủ khoảng giá trị nhưng không đủ độ chính xác. Với $$\beta_2 = 0.999$$, mỗi bước làm $$v$$ thay đổi một lượng $$0.001\,(g^2 - v)$$, trong khi nửa khoảng cách giữa hai số bf16 liền nhau bằng 0.2 đến 0.4% của $$v$$. Thay đổi đó bị làm tròn mất trừ khi $$g^2$$ lớn ít nhất gấp 3 đến 5 lần $$v$$, nên một $$v$$ lưu ở bf16 có thể tăng nhưng không bao giờ giảm lại được. Với $$\beta_2$$ nhỏ hơn, mỗi thay đổi đủ lớn để không bị mất: DeepSeek-V3 huấn luyện với $$\beta_2 = 0.95$$ và lưu $$m$$ và $$v$$ ở bf16 mà không thấy thiệt hại gì, nhưng trọng số chính vẫn ở fp32 ([báo cáo](https://arxiv.org/abs/2412.19437), mục 3.3).
 
 ## Loss scaling: cứu các gradient fp16 nhỏ {#loss-scaling-rescuing-small-fp16-gradients}
 Một gradient bằng $$10^{-8}$$ nhỏ hơn số subnormal nhỏ nhất của fp16 ($$2^{-24} \approx 6.0 \times 10^{-8}$$), nên nó trở thành 0.
@@ -93,8 +93,8 @@ Một gradient bằng $$10^{-8}$$ nhỏ hơn số subnormal nhỏ nhất của f
 Hình 3 cho thấy vì sao điều này quan trọng trong một mạng thật: một phần lớn gradient nằm dưới số nhỏ nhất của fp16, trong khi phần lớn khoảng giá trị phía trên của fp16 lại bỏ trống.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram độ lớn gradient của activation trên trục log2 từ âm 60 đến dương 16, với phần trăm số giá trị trên trục log. Một cột cao ở số không chiếm khoảng 64 phần trăm. Các giá trị còn lại tạo thành một cái bướu có tâm gần 2 mũ âm 28. Một vạch đỏ ở 2 mũ âm 24 đánh dấu nơi giá trị thành số không trong FP16, một vạch xanh ở 2 mũ âm 14 là điểm kết thúc của vùng denormal, và khoảng biểu diễn được kéo dài tới 2 mũ 15, không có gradient nào lớn hơn khoảng 2 mũ âm 10." width="560" loading="lazy">
-<figcaption>Hình 3. Gradient của activation thu được khi huấn luyện mô hình phát hiện vật thể SSD bằng fp32, xếp theo độ lớn (log₂). Ngoài các số không tuyệt đối (cột bên trái), phần lớn giá trị nằm bên trái vạch đỏ 2⁻²⁴ và sẽ bị ép về không trong fp16, phần còn lại nằm trong vùng subnormal; không giá trị nào tiến gần tới đỉnh khoảng giá trị của fp16 ở 2¹⁵. Nhân loss với S = 2ᵏ sẽ dịch cả histogram sang phải k cột, vào vùng biểu diễn được.
+<img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram độ lớn gradient của activation trên trục log2 từ âm 60 đến dương 16, với phần trăm số giá trị trên trục log. Một cột cao ở số không chiếm 67 phần trăm. Các giá trị còn lại tạo thành một cái bướu có tâm gần 2 mũ âm 28. Một vạch đỏ ở 2 mũ âm 24 đánh dấu nơi giá trị thành số không trong FP16, một vạch xanh ở 2 mũ âm 14 là điểm kết thúc của vùng denormal, và khoảng biểu diễn được kéo dài tới 2 mũ 15, không có gradient nào lớn hơn khoảng 2 mũ âm 10." width="560" loading="lazy">
+<figcaption>Hình 3. Gradient của activation thu được khi huấn luyện mô hình phát hiện vật thể SSD bằng fp32, xếp theo độ lớn (log₂). Ngoài các giá trị đúng bằng không (cột bên trái, 67%), phần lớn giá trị nằm bên trái vạch đỏ 2⁻²⁴ và sẽ bị ép về không trong fp16, phần còn lại hầu hết nằm trong vùng subnormal; không giá trị nào tiến gần tới đỉnh khoảng giá trị của fp16 ở 2¹⁵. Nhân loss với S = 2ᵏ sẽ dịch mọi giá trị sang phải k lũy thừa của hai, vào vùng biểu diễn được (các cột rộng hẹp khác nhau; phần lớn rộng hai đơn vị trên trục log₂). Ở fp16, mạng này phân kỳ khi không có loss scaling, và chỉ cần S = 8 là khớp với fp32: các gradient nằm giữa 2⁻²⁷ và 2⁻²⁴ là quan trọng, còn các gradient nhỏ hơn thì không.
 <span class="nb-credit">Nguồn: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
 </figure>
 
@@ -118,10 +118,37 @@ Số byte cho mỗi tham số khi huấn luyện với [[Momentum and Adam|Adam]
 ## Các phép rút gọn vẫn ở fp32 {#reductions-stay-in-fp32}
 Cộng hàng nghìn số bf16 bằng bf16 sẽ mất gần hết các chữ số; softmax, các phép chuẩn hóa, loss và việc cộng dồn gradient qua các micro-batch nên làm bằng fp32.
 
+Nemotron 3 Ultra của NVIDIA (550B tham số, 2026) cho thấy điều gì xảy ra nếu làm khác đi. Để giảm lượng dữ liệu phải truyền, nhóm phát triển chuyển việc cộng dồn gradient của lớp đầu ra từ fp32 sang bf16. Lớp này còn nhận gradient từ hai loss phụ, mỗi loss có trọng số 0.05, và ở bf16 các số hạng nhỏ này bị làm tròn mất khi cộng với số hạng chính. Loss phân kỳ sau khoảng 8 nghìn tỉ token; quay về một checkpoint trước đó và dùng lại fp32 thì quá trình huấn luyện ổn định trở lại ([báo cáo](https://arxiv.org/abs/2606.15007), mục 2.7).
+
+## Trong PyTorch: autocast và GradScaler {#in-pytorch-autocast-and-gradscaler}
+PyTorch chia công thức này cho hai công cụ. `autocast` chọn độ chính xác cho từng phép toán: matmul và tích chập chạy bằng 16 bit; softmax, LayerNorm và loss chạy bằng fp32. `GradScaler` lo phần dynamic loss scaling. Các chú thích trong code nhắc tới [các bước ở trên](#one-mixed-precision-training-step).
+
+```python
+model = Net().cuda()                                  # tham số fp32: đây là bản chính
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)  # nên m và v cũng ở fp32
+scaler = torch.amp.GradScaler("cuda")                 # chỉ cho fp16; S bắt đầu từ 65536
+
+for x, y in loader:
+    x, y = x.cuda(), y.cuda()
+    with torch.autocast("cuda", dtype=torch.float16):
+        loss = F.cross_entropy(model(x), y)           # bước 1-2: matmul fp16, loss fp32
+    scaler.scale(loss).backward()                     # bước 3-4: gradient nhân với S
+    scaler.unscale_(opt)                              # bước 5: chia cho S, tìm inf
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(opt)                                  # bước 6, bỏ qua nếu có inf
+    scaler.update()                                   # chỉnh S: giảm một nửa hoặc tăng dần
+    opt.zero_grad()
+```
+
+Với bf16, viết `dtype=torch.bfloat16` và bỏ scaler: `loss.backward()`, clip gradient, rồi `opt.step()`. Ở đây chính các tham số là bản chính fp32, và gradient của chúng cũng ở fp32, nên tổng vẫn là 4 + 4 + 8 = 16 byte mỗi tham số; các bản trọng số 16 bit chỉ tồn tại trong lượt lan truyền xuôi và ngược.
+
+Đừng gọi `model.half()` hay `model.bfloat16()` ở đây. Làm vậy là ép kiểu chính các tham số; gradient và trạng thái Adam cũng đổi theo, và khi không còn bản fp32 nào thì bạn quay về huấn luyện hoàn toàn bằng 16 bit, tức đường xanh lá ở Hình 2.
+
 ## Xa hơn bf16: sharding, lượng tử hóa và fp8 {#beyond-bf16-sharding-quantization-and-fp8}
 - [[Data Parallelism|Song song dữ liệu]] dùng all-reduce để tổng hợp gradient giữa các GPU, thường bằng bf16 để giảm một nửa lượng dữ liệu phải truyền; ZeRO/FSDP chia nhỏ (shard) trọng số chính fp32 và trạng thái Adam, tức 12 trong 16 byte mỗi tham số ở trên.
 - [[Quantization|Lượng tử hóa]] đẩy cùng ý tưởng này đi xa hơn cho suy luận: không cần bản chính, nên trọng số có thể giảm xuống int8 hoặc int4.
-- Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số scale riêng cho từng tensor; về bản chất đó là loss scaling áp dụng cho mọi tensor.
+- Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số scale riêng cho từng tensor hoặc từng khối nhỏ của tensor; về bản chất đó là loss scaling áp dụng cho mọi tensor. DeepSeek-V3 (671B tham số) được huấn luyện theo cách này, với matmul fp8 và trọng số chính fp32. Các GPU mà họ dùng chỉ giữ khoảng 14 bit khi cộng các tích fp8, nên cứ 128 số hạng thì tổng riêng phần lại được chuyển sang fp32.
+- Matmul 4 bit là bước mới nhất: Nemotron 3 Ultra được pretrain trên 20 nghìn tỉ token bằng [[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|NVFP4]], còn embedding, các phép chiếu của attention và 16 lớp cuối trong tổng số 108 lớp thì ở độ chính xác cao hơn.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -156,11 +183,12 @@ $$S = 2^{16} = 65{,}536$$: gradient lớn nhất thành 32,768, dưới 65,504, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một lượt huấn luyện chuyển từ fp16 sang bf16. Phần nào trong công thức thường bỏ được, và những phần nào phải giữ?</summary>
 
-Bỏ được loss scaling: bf16 có cùng phạm vi số mũ với fp32, nên gradient hiếm khi tràn dưới. Trọng số chính fp32, trạng thái optimizer fp32 và các phép rút gọn fp32 (softmax, chuẩn hóa, loss) phải giữ lại, vì bf16 còn kém chính xác hơn fp16: 8 bit có nghĩa so với 11.
+Bỏ được loss scaling: bf16 có cùng phạm vi số mũ với fp32, nên gradient hiếm khi tràn dưới. Trọng số chính fp32 và các phép rút gọn fp32 (softmax, chuẩn hóa, loss) phải giữ lại, vì bf16 còn kém chính xác hơn fp16: 8 bit có nghĩa so với 11. Trạng thái optimizer thường cũng được giữ ở fp32 vì lý do đó.
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): công thức gốc (trọng số chính fp32, loss scaling, cộng dồn fp32), kèm histogram gradient cho thấy vì sao cần loss scaling.
+- [PyTorch: Automatic Mixed Precision examples](https://pytorch.org/docs/stable/notes/amp_examples.html): vẫn vòng lặp này, thêm cộng dồn gradient, gradient penalty và nhiều mô hình hoặc optimizer.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về huấn luyện mixed precision (fp16, bf16, fp8) và cách tính bộ nhớ.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài giảng về tính toán tài nguyên, nói về các định dạng số thực, bộ nhớ và mixed precision.

@@ -2,7 +2,7 @@
 title: Principal Component Analysis
 subtitle: "Phân tích thành phần chính"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
@@ -109,13 +109,13 @@ Kiểm tra: tổng của chúng bằng vết (trace), $$4 + 1 = 5$$, và tích c
 
 **Thành phần thứ nhất.** Hàng đầu tiên của $$(S - \lambda_1 I) u = 0$$ là $$-0.693\, u_{1} + 1.6\, u_{2} = 0$$, nên $$u_{2} = 0.433\, u_{1}$$. Chuẩn hóa lại, $$u_1 = (0.918, 0.398)$$, hợp với trục x một góc $$23.4°$$. Thành phần thứ hai vuông góc với nó, $$u_2 = (-0.398, 0.918)$$.
 
-**Ý nghĩa.** PC1 mang $$4.693 / 5 = 93.9\%$$ phương sai. Chỉ giữ PC1 nghĩa là nén mỗi điểm 2 chiều thành một con số, với sai số bình phương trung bình $$\lambda_2 = 0.307$$ (đúng con số mà nút bật phép chiếu trong Hình 1 hiển thị). Với điểm $$x = (2, 1)$$: $$z = 0.918 \times 2 + 0.398 \times 1 = 2.233$$, được tái tạo thành $$2.233\, u_1 = (2.049, 0.888)$$, sai số chỉ $$0.015$$ vì điểm này nằm gần trục chính.
+**Ý nghĩa.** PC1 mang $$4.693 / 5 = 93.9\%$$ phương sai. Chỉ giữ PC1 nghĩa là nén mỗi điểm 2 chiều thành một con số, với sai số bình phương trung bình $$\lambda_2 = 0.307$$ (đúng con số mà nút bật phép chiếu trong Hình 1 hiển thị). Với điểm $$x = (2, 1)$$: $$z = 0.918 \times 2 + 0.398 \times 1 = 2.233$$, được tái tạo thành $$2.233\, u_1 = (2.049, 0.888)$$, sai số bình phương chỉ $$0.015$$ vì điểm này nằm gần trục chính.
 
 Hãy để ý cách hệ số tương quan làm nghiêng trục: nếu $$\rho = 0$$, các vector riêng sẽ là các trục tọa độ, với phương sai 4 và 1.
 
 ## Tính bằng SVD {#computing-it-with-the-svd}
 
-Trong thực tế, người ta không tính ma trận $$S$$. Thay vào đó, lấy [[Singular Value Decomposition|phân rã giá trị kỳ dị]] (SVD) của ma trận dữ liệu đã dời về tâm, $$X = U \Sigma V^\top$$, với các cột trực chuẩn trong $$U$$ và $$V$$ và các giá trị kỳ dị $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Khi đó
+Bạn không cần tính ma trận $$S$$. Hãy lấy [[Singular Value Decomposition|phân rã giá trị kỳ dị]] (SVD) của ma trận dữ liệu đã dời về tâm, $$X = U \Sigma V^\top$$, với các cột trực chuẩn trong $$U$$ và $$V$$ và các giá trị kỳ dị $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Khi đó
 
 $$
 S = \frac{1}{n} X^\top X = \frac{1}{n} V \Sigma U^\top U \Sigma V^\top = V\, \frac{\Sigma^2}{n}\, V^\top .
@@ -127,7 +127,7 @@ $$
 - các phương sai là $$\lambda_j = \sigma_j^2 / n$$;
 - tọa độ của dữ liệu trong cơ sở mới, gọi là các **điểm số** (score), là $$Z = X V = U \Sigma$$; giữ lại $$k$$ cột cho ta dữ liệu đã nén.
 
-Làm việc trực tiếp với $$X$$ chính xác hơn: tính $$X^\top X$$ sẽ làm số điều kiện (condition number) bị bình phương lên, nên các trị riêng nhỏ có thể bị mất do [[Floating-Point Numbers|sai số làm tròn]]. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc phương pháp ngẫu nhiên (randomized) tìm ra chúng nhanh hơn nhiều. SVD cắt cụt (truncated SVD) cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young), đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
+Làm việc trực tiếp với $$X$$ chính xác hơn: tính $$X^\top X$$ sẽ làm số điều kiện (condition number) bị bình phương lên, nên các trị riêng nhỏ có thể bị mất do [[Floating-Point Numbers|sai số làm tròn]]. Xét về tốc độ thì có khi ngược lại: khi số mẫu nhiều hơn hẳn số đặc trưng, tính ma trận $$S$$ nhỏ cỡ $$d \times d$$ rồi tìm vector riêng của nó nhanh hơn, và PCA của scikit-learn mặc định làm như vậy khi có dưới 1000 đặc trưng và số mẫu nhiều hơn 10 lần số đặc trưng. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc phương pháp ngẫu nhiên (randomized) tìm ra chúng nhanh hơn nhiều. SVD cắt cụt (truncated SVD) cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young), đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
 
 ## Bao nhiêu thành phần, và trên thang đo nào {#how-many-components-and-on-what-scale}
 
@@ -202,4 +202,4 @@ Tổng bằng 10. Hai thành phần giữ $$8/10 = 80\%$$, ba thành phần gi�
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 10 "Dimensionality Reduction with Principal Component Analysis".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning", mục về principal component analysis.
-- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về principal component analysis.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về principal component analysis.

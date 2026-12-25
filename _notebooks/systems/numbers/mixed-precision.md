@@ -1,7 +1,7 @@
 ---
 title: Mixed-Precision Training
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]
@@ -80,7 +80,7 @@ Lost updates show up in real training. In Figure 2, a speech-recognition model t
 <span class="nb-credit">Source: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 2(a).</span></figcaption>
 </figure>
 
-**The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16; keep optimizer states in fp32.
+**The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16. bf16 has the range but not the precision. With $$\beta_2 = 0.999$$ one step changes $$v$$ by $$0.001\,(g^2 - v)$$, and half a bf16 gap is 0.2 to 0.4% of $$v$$. The change rounds away unless $$g^2$$ is at least 3 to 5 times $$v$$, so a $$v$$ stored in bf16 can grow but never shrink again. A smaller $$\beta_2$$ gives changes large enough to survive: DeepSeek-V3 trained with $$\beta_2 = 0.95$$ and kept $$m$$ and $$v$$ in bf16 without visible loss, but its master weights stayed in fp32 ([report](https://arxiv.org/abs/2412.19437), section 3.3).
 
 ## Loss scaling: rescuing small fp16 gradients
 A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so it becomes 0.
@@ -92,8 +92,8 @@ A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 
 Figure 3 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram of activation gradient magnitudes on a log2 axis from minus 60 to plus 16, with the percentage of values on a log axis. A tall bar at zero holds about 64 percent. The remaining values form a hump centred near 2 to the minus 28. A red line at 2 to the minus 24 marks where values become zero in FP16, a blue line at 2 to the minus 14 ends the denormal range, and the representable range extends to 2 to the 15, with no gradients above about 2 to the minus 10." width="560" loading="lazy">
-<figcaption>Figure 3. Activation gradients collected while training an SSD object detector in fp32, by magnitude (log₂). Apart from the exact zeros (left bar), most values lie left of the red line at 2⁻²⁴ and would flush to zero in fp16, and the rest sit in the subnormal range; nothing comes near the top of fp16's range at 2¹⁵. Multiplying the loss by S = 2ᵏ shifts the whole histogram k bars to the right, into the representable range.
+<img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram of activation gradient magnitudes on a log2 axis from minus 60 to plus 16, with the percentage of values on a log axis. A tall bar at zero holds 67 percent. The remaining values form a hump centred near 2 to the minus 28. A red line at 2 to the minus 24 marks where values become zero in FP16, a blue line at 2 to the minus 14 ends the denormal range, and the representable range extends to 2 to the 15, with no gradients above about 2 to the minus 10." width="560" loading="lazy">
+<figcaption>Figure 3. Activation gradients collected while training an SSD object detector in fp32, by magnitude (log₂). Apart from the exact zeros (left bar, 67%), most values lie left of the red line at 2⁻²⁴ and would flush to zero in fp16, and almost all the rest sit in the subnormal range; nothing comes near the top of fp16's range at 2¹⁵. Multiplying the loss by S = 2ᵏ moves every value k powers of two to the right, into the representable range (the bars differ in width; most cover two powers of two). In fp16 this network diverged without loss scaling, and S = 8 was enough to match fp32: the gradients between 2⁻²⁷ and 2⁻²⁴ mattered, the smaller ones did not.
 <span class="nb-credit">Source: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
 </figure>
 
@@ -117,10 +117,37 @@ Surprise: the parameter-related memory is the *same* 16 bytes per parameter (112
 ## Reductions stay in fp32
 Summing thousands of bf16 numbers in bf16 loses most digits; softmax, norms, the loss and gradient accumulation across micro-batches should be fp32.
 
+NVIDIA's Nemotron 3 Ultra (550B parameters, 2026) shows what happens otherwise. To save communication, its developers switched the accumulation of the output layer's gradient from fp32 to bf16. That layer also receives gradients from two auxiliary losses with weight 0.05 each, and in bf16 these small terms round away next to the main one. The loss diverged after about 8 trillion tokens; going back to an earlier checkpoint and to fp32 made training stable again ([report](https://arxiv.org/abs/2606.15007), section 2.7).
+
+## In PyTorch: autocast and GradScaler
+PyTorch splits the recipe into two tools. `autocast` picks a precision for each operation: matmuls and convolutions run in 16 bits; softmax, layer norm and the loss run in fp32. `GradScaler` does the dynamic loss scaling. The comments refer to the [steps above](#one-mixed-precision-training-step).
+
+```python
+model = Net().cuda()                                  # fp32 parameters: the master copy
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)  # so m and v are fp32 too
+scaler = torch.amp.GradScaler("cuda")                 # fp16 only; S starts at 65536
+
+for x, y in loader:
+    x, y = x.cuda(), y.cuda()
+    with torch.autocast("cuda", dtype=torch.float16):
+        loss = F.cross_entropy(model(x), y)           # steps 1-2: fp16 matmuls, fp32 loss
+    scaler.scale(loss).backward()                     # steps 3-4: gradients times S
+    scaler.unscale_(opt)                              # step 5: divide by S, look for inf
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(opt)                                  # step 6, skipped if there was an inf
+    scaler.update()                                   # adjust S: halve it or let it grow
+    opt.zero_grad()
+```
+
+For bf16, write `dtype=torch.bfloat16` and drop the scaler: `loss.backward()`, clip, `opt.step()`. Here the parameters themselves are the fp32 master copy and their gradients are fp32 as well, so the count is again 4 + 4 + 8 = 16 bytes per parameter; the 16-bit copies of the weights exist only during the forward and backward pass.
+
+Do not call `model.half()` or `model.bfloat16()` here. That casts the parameters themselves, the gradients and Adam states follow, and with no fp32 copy left you are back to pure 16-bit training, the green curve of Figure 2.
+
 ## Beyond bf16: sharding, quantization and fp8
 - [[Data Parallelism]] all-reduces gradients across GPUs, often in bf16 to halve the communication; ZeRO/FSDP shard the fp32 master weights and Adam states, the 12 of the 16 bytes per parameter above.
 - [[Quantization]] pushes the same idea further for inference: no master copy is needed, so weights can drop to int8 or int4.
-- fp8 training on H100-class GPUs uses the same recipe with per-tensor scale factors — loss scaling generalized to every tensor.
+- fp8 training on H100-class GPUs uses the same recipe with a scale factor per tensor, or per small block of a tensor: loss scaling generalized to every tensor. DeepSeek-V3 (671B parameters) was trained this way, with fp8 matmuls and fp32 master weights. Its GPUs kept only about 14 bits when summing fp8 products, so the partial sums were moved to fp32 every 128 terms.
+- 4-bit matmuls are the newest step: Nemotron 3 Ultra was pretrained on 20 trillion tokens in [[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|NVFP4]], with the embeddings, the attention projections and the last 16 of its 108 layers in higher precision.
 
 ## Check yourself
 
@@ -155,11 +182,12 @@ $$S = 2^{16} = 65{,}536$$: the largest gradient becomes 32,768, below 65,504, wh
 <details class="nb-check" markdown="1">
 <summary markdown="span">A training run moves from fp16 to bf16. Which part of the recipe can usually be dropped, and which parts must stay?</summary>
 
-Loss scaling can go: bf16 has fp32's exponent range, so gradients rarely underflow. The fp32 master weights, fp32 optimizer states and fp32 reductions (softmax, norms, the loss) must stay, because bf16 has even less precision than fp16, 8 significant bits against 11.
+Loss scaling can go: bf16 has fp32's exponent range, so gradients rarely underflow. The fp32 master weights and fp32 reductions (softmax, norms, the loss) must stay, because bf16 has even less precision than fp16, 8 significant bits against 11. The optimizer states normally stay in fp32 for the same reason.
 
 </details>
 
 ## Learn more
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): the original recipe — fp32 master weights, loss scaling, fp32 accumulation — with the gradient histogram that motivates scaling.
+- [PyTorch: Automatic Mixed Precision examples](https://pytorch.org/docs/stable/notes/amp_examples.html): the same loop with gradient accumulation, gradient penalties and several models or optimizers.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the section on mixed-precision training (fp16, bf16, fp8) and its memory accounting.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the resource-accounting lecture on float formats, memory and mixed precision.

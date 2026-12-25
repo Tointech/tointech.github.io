@@ -81,6 +81,24 @@ See [Random Variables and Distributions](../math/probability/random-variables/) 
 | $$\arg\min_\theta f(\theta)$$            | The $$\theta$$ at which $$f$$ is smallest (not the smallest value itself).                  |
 | $$\approx$$                              | Approximately equal (a rounded number or an approximation).                                 |
 
+## Language models and reinforcement learning
+
+| Symbol                          | Meaning                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| $$x$$, $$y$$                    | The prompt and the response. $$y_t$$ is the response's $$t$$-th token, $$y_{<t}$$ the tokens before it.                                          |
+| $$Q, K, V$$                     | In attention: the query, key and value matrices. $$d_k$$ is the width of a key, $$h$$ the number of heads.                                       |
+| $$T$$                           | Temperature when sampling tokens. In other places the number of steps or tokens.                                                                 |
+| $$s$$, $$a$$, $$r$$             | State, action and reward; $$s'$$ is the next state.                                                                                              |
+| $$\pi_\theta(a \mid s)$$        | A policy: the probability of action $$a$$ in state $$s$$. For a language model, $$\pi_\theta(y \mid x)$$ is the probability of a whole response. |
+| $$\tau$$                        | A trajectory (one episode). In other places a temperature (contrastive learning) or a confidence threshold (semi-supervised learning).           |
+| $$\gamma$$, $$G_t$$             | Discount factor; the return, the discounted sum of the rewards after step $$t$$.                                                                 |
+| $$V^\pi(s)$$, $$Q^\pi(s, a)$$   | Expected return from state $$s$$, and from taking action $$a$$ there. Not the $$V$$ and $$Q$$ of attention.                                      |
+| $$A^\pi(s, a)$$                 | Advantage $$Q^\pi(s, a) - V^\pi(s)$$: how much better $$a$$ is than what the policy does on average.                                             |
+| $$\pi_{\text{ref}}$$, $$\beta$$ | The frozen reference model that RLHF and DPO stay close to; the weight of the KL penalty that keeps them there.                                  |
+
+See [Attention](../ml/architectures/attention/), [Markov Decision Processes](../ml/reinforcement-learning/markov-decision-processes/),
+[Policy Gradients](../ml/reinforcement-learning/policy-gradients/) and [RLHF and DPO](../ml/llms/rlhf-dpo/).
+
 ## Systems units
 
 | Unit                        | Meaning                                                                                                             |

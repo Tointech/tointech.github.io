@@ -2,7 +2,7 @@
 title: Regularization
 subtitle: "Chính quy hóa"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
@@ -104,7 +104,7 @@ $$
 
 Nhân với $$2\sigma^2$$: đây chính là ridge với $$\lambda = \sigma^2 / \tau^2$$. Prior hẹp ($$\tau$$ nhỏ) hoặc dữ liệu nhiều nhiễu ($$\sigma$$ lớn) đồng nghĩa với khoản phạt mạnh.
 
-Với **prior Laplace** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, log của prior là $$-\sum_j \lvert w_j \rvert / b$$, và ta được lasso. Mật độ Laplace có một đỉnh nhọn tại 0 và đuôi dày hơn Gauss: nó nói rằng "hầu hết trọng số đều không đáng kể, chỉ một vài trọng số có thể lớn", và đó chính là tính thưa (sparsity) mà lasso mang lại.
+Với **prior Laplace** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, log của prior là $$-\sum_j \lvert w_j \rvert / b$$, và ta được lasso. Mật độ Laplace có một đỉnh nhọn tại 0 và đuôi dày hơn Gauss: nó nói rằng "hầu hết trọng số đều gần 0, chỉ một vài trọng số có thể lớn". Bản thân prior không bao giờ làm một trọng số bằng đúng 0. Các trọng số bằng đúng 0 của lasso, tức tính thưa (sparsity), đến từ việc chọn một $$w$$ duy nhất có xác suất cao nhất, như phần tiếp theo cho thấy.
 
 ## Vì sao L1 cho ra trọng số bằng đúng 0 {#why-l1-gives-exactly-zero-weights}
 
@@ -166,7 +166,7 @@ Cần gạt này cũng dùng được cho bộ phân loại. Hình 3 giữ nguy�
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
 
-Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng trước: khoản phạt đối xử với mọi trọng số như nhau, nên một đặc trưng đo bằng milimét (giá trị lớn, trọng số nhỏ) sẽ bị phạt ít hơn chính đặc trưng đó đo bằng mét. Thứ hai, $$\lambda$$ phù hợp phụ thuộc vào $$n$$: càng nhiều dữ liệu thì loss huấn luyện càng mang nhiều thông tin, nên khoản phạt tốt nhất càng nhỏ.
+Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng trước: khoản phạt đối xử với mọi trọng số như nhau, nên một đặc trưng đo bằng milimét (giá trị lớn, trọng số nhỏ) sẽ bị phạt ít hơn chính đặc trưng đó đo bằng mét. Thứ hai, $$\lambda$$ phù hợp phụ thuộc vào $$n$$. Khi loss là một trung bình, như trong công thức đầu tiên của bài này, $$\lambda$$ tốt nhất cho L2 giảm gần như theo $$1/n$$: càng nhiều dữ liệu thì loss càng mang nhiều thông tin. (Với lasso, khi chỉ có ít đặc trưng hữu ích, nó giảm chậm hơn, gần như theo $$1/\sqrt{n}$$.) Trong hàm mục tiêu ridge dạng tổng, giá trị tốt nhất vẫn ở quanh $$\sigma^2/\tau^2$$, còn số hạng dữ liệu thì lớn dần lên. Các thư viện dùng cả hai dạng (trong scikit-learn, `Ridge` lấy tổng còn `Lasso` lấy trung bình), nên hãy xem mình đang dùng dạng nào trước khi chép lại một giá trị.
 
 ## Chính quy hóa không cần số hạng phạt {#regularization-without-a-penalty-term}
 
@@ -180,7 +180,7 @@ $$
 
 nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với SGD thuần, phạt L2 và weight decay là một. Với các optimizer thích nghi như [[Momentum and Adam|Adam]] thì không: số hạng L2 trong loss bị chia cho thang đo riêng của từng tham số trong Adam, nên các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra và áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi. AdamW, thường với weight decay khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer|Transformer]], kể cả các mô hình ngôn ngữ lớn.
 
-**Early stopping** (dừng sớm). Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp các hướng có phương sai cao (các $$s_j$$ nhỏ) sau cùng, nên early stopping sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
+**Early stopping** (dừng sớm). Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp sau cùng những hướng mà dữ liệu hầu như không biến thiên (các $$s_j$$ nhỏ), nên early stopping sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
 
 **Data augmentation** (tăng cường dữ liệu). Huấn luyện trên các ảnh bị cắt ngẫu nhiên, lật, xáo trộn màu, hoặc đầu vào được thêm nhiễu. Cách này mã hóa những tính bất biến đã biết ("một con mèo bị lật vẫn là con mèo") và làm tập dữ liệu hiệu dụng lớn hơn. Đây thường là cách chính quy hóa hiệu quả nhất trong thị giác máy tính, và là trọng tâm của [[Contrastive Learning]].
 
@@ -237,7 +237,7 @@ Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nh
 <path class="c2 thick" d="M184,181 L196,193 M184,193 L196,181"/>
 <circle class="f3" cx="265" cy="97" r="10"/>
 <circle class="f3" cx="265" cy="133" r="10"/>
-<text class="tb tc" x="152" y="22">bước huấn luyện 1: mặt nạ 1</text>
+<text class="tb tc" x="152" y="22">một ví dụ, bước 1: mặt nạ 1</text>
 <line class="cm thin" x1="320" y1="61" x2="395" y2="79"/>
 <line class="cm thin" x1="320" y1="61" x2="395" y2="151"/>
 <line class="cm thin" x1="320" y1="97" x2="395" y2="79"/>
@@ -282,10 +282,10 @@ Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nh
 <circle class="f1" cx="470" cy="187" r="10"/>
 <circle class="f3" cx="545" cy="97" r="10"/>
 <circle class="f3" cx="545" cy="133" r="10"/>
-<text class="tb tc" x="432" y="22">bước huấn luyện 2: mặt nạ 2</text>
+<text class="tb tc" x="432" y="22">vẫn ví dụ đó, bước 2: mặt nạ 2</text>
 <text class="ts tc" x="280" y="220">mỗi đơn vị ẩn bị bỏ với xác suất p = 0.5; mỗi bước một mặt nạ mới</text>
 </svg>
-<figcaption>Hình 4. Hai bước huấn luyện của cùng một mạng với hai mặt nạ dropout ngẫu nhiên. Các đơn vị bị bỏ (gạch chéo) cùng mọi kết nối của chúng biến mất trong bước đó, nên mỗi bước huấn luyện một mạng con "tỉa thưa" khác nhau, dùng chung trọng số với tất cả các mạng con còn lại.</figcaption>
+<figcaption>Hình 4. Cùng một mạng với hai mặt nạ dropout ngẫu nhiên, cho một ví dụ huấn luyện ở hai bước. Các đơn vị bị bỏ (gạch chéo) cùng mọi kết nối của chúng biến mất đối với ví dụ đó, nên mỗi mặt nạ huấn luyện một mạng con "tỉa thưa" khác nhau, dùng chung trọng số với tất cả các mạng con còn lại.</figcaption>
 </figure>
 
 ### Inverted dropout giữ nguyên kỳ vọng {#inverted-dropout-keeps-the-expectation}
@@ -314,7 +314,7 @@ tức bằng $$a_i^2$$ khi $$p = 0.5$$: độ lệch chuẩn lớn ngang chính 
 
 ### Vì sao dropout có tác dụng chính quy hóa {#why-dropout-regularizes}
 
-**Một ensemble các mạng đã tỉa thưa.** Một mạng có $$n$$ đơn vị có thể bị bỏ thì có $$2^n$$ mạng con, mỗi mạng ứng với một mặt nạ, và tất cả dùng chung trọng số. Mỗi bước huấn luyện chỉ cập nhật một trong số chúng, trên một mini-batch. Khi kiểm tra, dùng mọi đơn vị với phép nhân hệ số giữ nguyên kỳ vọng sẽ xấp xỉ việc lấy trung bình dự đoán của cả $$2^n$$ mạng con: chính xác với một lớp tuyến tính, xấp xỉ khi đi qua các hàm phi tuyến. Lấy trung bình nhiều mô hình làm giảm phương sai ([[Overfitting and Generalization]]), và dropout có được một ensemble lớn theo cấp số mũ với chi phí của chỉ một mạng.
+**Một ensemble các mạng đã tỉa thưa.** Một mạng có $$n$$ đơn vị có thể bị bỏ thì có $$2^n$$ mạng con, mỗi mạng ứng với một mặt nạ, và tất cả dùng chung trọng số. Trong mỗi bước huấn luyện, mỗi ví dụ trong mini-batch sẽ huấn luyện một mạng con trong số đó. Khi kiểm tra, dùng mọi đơn vị với phép nhân hệ số giữ nguyên kỳ vọng sẽ xấp xỉ việc lấy trung bình dự đoán của cả $$2^n$$ mạng con: chính xác với một lớp tuyến tính, xấp xỉ khi đi qua các hàm phi tuyến. Lấy trung bình nhiều mô hình làm giảm phương sai ([[Overfitting and Generalization]]), và dropout có được một ensemble lớn theo cấp số mũ với chi phí của chỉ một mạng.
 
 **Không có co-adaptation (đồng thích nghi).** Một đơn vị không thể trông cậy vào việc một đơn vị cụ thể nào khác luôn có mặt, nên nó không thể học một đặc trưng mong manh chỉ hoạt động khi đi cùng vài "đồng đội" nhất định. Mỗi đơn vị phải hữu ích trong nhiều hoàn cảnh, và điều này thường cho ra các đặc trưng bền vững hơn, có tính dư thừa hơn.
 
@@ -378,6 +378,6 @@ Gradient L2 $$\lambda w$$ đi qua phép co giãn theo từng tham số của Ada
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 6 "Linear Model Selection and Regularization" (ridge và lasso).
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 7 "Regularization for Deep Learning" (mục 7.12 về dropout và góc nhìn ensemble).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về chính quy hóa và chọn mô hình.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về chính quy hóa và chọn mô hình.
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2", mục chính quy hóa về (inverted) dropout.
 - [Dive into Deep Learning](https://d2l.ai/): chương Multilayer Perceptrons, mục về dropout, có kèm code.

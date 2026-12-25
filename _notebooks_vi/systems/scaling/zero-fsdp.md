@@ -1,7 +1,7 @@
 ---
 title: ZeRO and FSDP
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [scaling, distributed]
 aliases: [ZeRO, FSDP, Fully Sharded Data Parallel]
@@ -176,7 +176,7 @@ Nếu làm theo cách đơn giản nhất, mỗi phép all-gather sẽ bắt GPU
 <rect class="f1" fill-opacity="0.5" x="272.79999999999995" y="156" width="12" height="12"/><text class="ts" x="288.79999999999995" y="166">AG all-gather trọng số</text>
 <rect class="f2" fill-opacity="0.5" x="430.4" y="156" width="12" height="12"/><text class="ts" x="446.4" y="166">RS reduce-scatter grad</text>
 </svg>
-<figcaption>Hình 2. Lịch chạy FSDP cho một mô hình có bốn unit (sơ đồ minh họa, thời gian không theo tỉ lệ). Phép all-gather (AG) của unit kế tiếp chạy trên stream giao tiếp trong khi unit hiện tại đang tính, nên chỉ có lần gom đầu tiên là lộ ra. Ở backward pass, trọng số của mỗi unit được gom lại lần nữa, và gradient của nó được reduce-scatter (RS) ngay khi backward của unit đó xong. Bước optimizer chỉ đụng đến các mảnh cục bộ.</figcaption>
+<figcaption>Hình 2. Lịch chạy FSDP cho một mô hình có bốn unit (sơ đồ minh họa, thời gian không theo tỉ lệ). Phép all-gather (AG) của unit kế tiếp chạy trên stream giao tiếp trong khi unit hiện tại đang tính, nên ở mỗi pass GPU chỉ phải đứng chờ lần gom đầu tiên. Ở backward pass, trọng số của mỗi unit được gom lại lần nữa, và gradient của nó được reduce-scatter (RS) ngay khi backward của unit đó xong. Bước optimizer chỉ đụng đến các mảnh cục bộ.</figcaption>
 </figure>
 
 ### Khi nào prefetch che được các phép gom? {#when-does-prefetching-hide-the-gathers}
@@ -205,15 +205,28 @@ Kích thước unit bị triệt tiêu: điều kiện chỉ nằm ở **số to
 Với A100 có $$\pi \approx 312$$ TFLOP/s và $$u = 0.5$$:
 
 - trong một server qua NVLink, $$\beta \approx 300$$ GB/s mỗi chiều: $$b \ge 156 \times 10^{12} / 300 \times 10^9 = 520$$ token;
-- giữa các server, ví dụ với một card mạng 200 Gb/s cho mỗi GPU, $$\beta \approx 25$$ GB/s: $$b \ge 6{,}240$$ token.
+- giữa các server, cả tám GPU của một server đều cần những trọng số giống nhau, nên mỗi byte chỉ phải vào server một lần, rồi NVLink chuyền tiếp. Thứ quyết định là băng thông mạng của cả server ([[Collective Communication#Where the links are fast and slow|Đường truyền nhanh và chậm nằm ở đâu]]). Với một card mạng 200 Gb/s cho mỗi GPU, đó là $$8 \times 25 = 200$$ GB/s: $$b \ge 780$$ token. Nếu cả server chỉ có một card như vậy thì là 25 GB/s: $$b \ge 6{,}240$$ token.
 
-Một chuỗi 4096 token trên mỗi GPU là quá đủ trong một node, còn giữa các node thì cần khoảng hai chuỗi mỗi GPU. Dưới ngưỡng này, FSDP bị giới hạn bởi giao tiếp, và đó là lý do phổ biến nhất khiến FSDP "mở rộng kém".
+Một chuỗi 4096 token trên mỗi GPU là quá đủ trong một node, và giữa các node cũng đủ nếu mỗi GPU có card mạng riêng; nếu mỗi server chỉ có một card thì cần hai chuỗi. Các phép collective thật không đạt tới những mức đỉnh này, nên hãy chừa một khoảng dư. Dưới ngưỡng này, FSDP bị giới hạn bởi giao tiếp, và đó là lý do phổ biến nhất khiến FSDP "mở rộng kém".
 
 ### Kích thước unit và đỉnh bộ nhớ {#unit-size-and-peak-memory}
-Kích thước unit không ảnh hưởng đến điều kiện chồng lấp, nhưng nó quyết định hai chi phí khác. **Bộ nhớ**: tại mỗi thời điểm, một GPU giữ các mảnh của mình, trọng số đã gom của unit hiện tại và của unit được lấy trước, và ở backward pass còn có gradient đầy đủ của unit hiện tại. Với một khối cỡ mô hình 7B, $$n_u = 12d^2 \approx 2.0 \times 10^8$$ tham số với $$d = 4096$$, một unit đã gom chiếm khoảng 0.4 GB ở bf16, nên phần phụ thêm vào khoảng 1–1.5 GB bên cạnh 14 GB các mảnh. Nếu bọc cả mô hình thành một unit, ta sẽ gom cả 14 GB cùng lúc và mất hết ý nghĩa. **Độ trễ**: mỗi phép collective đều tốn một chi phí khởi động cố định, nên unit quá nhỏ (từng lớp tuyến tính riêng lẻ) sẽ biến mỗi bước thành hàng nghìn phép collective tí hon. Mỗi khối Transformer một unit là cách cân bằng hai yếu tố này.
+Kích thước unit không ảnh hưởng đến điều kiện chồng lấp, nhưng nó quyết định hai chi phí khác. **Bộ nhớ**: tại mỗi thời điểm, một GPU giữ các mảnh của mình, trọng số đã gom của unit hiện tại và của unit được lấy trước, và ở backward pass còn có gradient đầy đủ của unit hiện tại. Với một khối cỡ mô hình 7B, $$n_u = 12d^2 \approx 2.0 \times 10^8$$ tham số với $$d = 4096$$, một unit đã gom chiếm khoảng 0.4 GB ở bf16, nên phần phụ thêm vào khoảng 1–1.5 GB bên cạnh 14 GB các mảnh. Nếu bọc cả mô hình thành một unit, ta sẽ gom cả 14 GB cùng lúc và mất hết ý nghĩa. **Độ trễ**: mỗi phép collective đều tốn một chi phí khởi động cố định, nên unit quá nhỏ (từng lớp tuyến tính riêng lẻ) sẽ biến mỗi bước thành hàng trăm phép collective nhỏ. Mỗi khối Transformer một unit là cách cân bằng hai yếu tố này.
 
 ## FSDP trong PyTorch {#fsdp-in-pytorch}
-API này có hai thế hệ. Wrapper `FullyShardedDataParallel` ban đầu làm phẳng mọi tham số của một unit thành một `FlatParameter` liền mạch và chia đều buffer đó, nên mỗi lần gom chỉ là một phép collective lớn duy nhất. `fully_shard` mới hơn (thường gọi là FSDP2) chia nhỏ từng tham số riêng rẽ theo chiều thứ nhất của nó, dưới dạng tensor phân tán (DTensor). Cách này giúp xử lý riêng từng tham số dễ hơn, chẳng hạn đóng băng một số trọng số, trộn nhiều dtype hay lưu checkpoint dạng chia mảnh. Cả hai đều chạy theo lịch ở trên.
+API này có hai thế hệ. Wrapper `FullyShardedDataParallel` ban đầu, nay đã lỗi thời (deprecated), làm phẳng mọi tham số của một unit thành một `FlatParameter` liền mạch và chia đều buffer đó, nên mỗi lần gom chỉ là một phép collective lớn duy nhất. `fully_shard` (thường gọi là FSDP2), lựa chọn cho code mới, chia nhỏ từng tham số riêng rẽ theo chiều thứ nhất của nó, dưới dạng tensor phân tán (DTensor), mà vẫn gom cả unit trong một phép collective. Cách này giúp xử lý riêng từng tham số dễ hơn, chẳng hạn đóng băng một số trọng số, trộn nhiều dtype hay lưu checkpoint dạng chia mảnh. Cả hai đều chạy theo lịch ở trên.
+
+Khi đã khởi tạo process group, chia nhỏ một mô hình bằng `fully_shard` chỉ cần vài dòng, còn vòng lặp huấn luyện giữ nguyên:
+
+```python
+import torch
+from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
+
+mp = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32)
+for block in model.layers:         # mỗi khối Transformer là một unit
+    fully_shard(block, mp_policy=mp)
+fully_shard(model, mp_policy=mp)   # unit gốc: những gì còn lại
+opt = torch.optim.AdamW(model.parameters(), lr=1e-4)   # tạo sau cùng, để chỉ thấy các mảnh
+```
 
 ### Các chiến lược chia nhỏ {#sharding-strategies}
 Cùng một cơ chế cho ra cả một họ chiến lược:
@@ -225,7 +238,9 @@ Cùng một cơ chế cho ra cả một họ chiến lược:
 | chia nhỏ toàn bộ | ZeRO-3 | $$16N/p$$ |
 | chia nhỏ lai (hybrid) | ZeRO-3 trong nhóm, DDP giữa các nhóm | $$16N/g$$ |
 
-**Chia nhỏ lai (hybrid sharding, HSDP)** tận dụng hình dạng của mạng. Với các nhóm $$g$$ GPU, thường là một server 8 GPU, trọng số chỉ được chia nhỏ trong nhóm, nên các phép all-gather chỉ đi qua NVLink. Giữa $$p/g$$ nhóm, mô hình được nhân bản, và mỗi GPU chỉ all-reduce gradient của mảnh của mình với những GPU giữ cùng mảnh đó ở các server khác: khoảng $$2\Psi/g$$ byte mỗi GPU qua mạng chậm, thay vì trọn $$3\Psi$$. Cái giá là bộ nhớ: $$16N/g$$ thay vì $$16N/p$$.
+Với `fully_shard`, chia nhỏ toàn bộ là mặc định (`reshard_after_forward=True` cho mọi unit trừ unit gốc). Đặt `reshard_after_forward=False` thì trọng số đã gom được giữ lại đến backward pass, tương ứng với hàng thứ hai. Một device mesh 2D, chiều đầu là các bản sao, chiều sau là các mảnh, cho ra hàng cuối.
+
+**Chia nhỏ lai (hybrid sharding, HSDP)** tận dụng hình dạng của mạng. Với các nhóm $$g$$ GPU, thường là một server 8 GPU, trọng số chỉ được chia nhỏ trong nhóm, nên các phép all-gather chỉ đi qua NVLink. Giữa $$p/g$$ nhóm, mô hình được nhân bản, và mỗi GPU chỉ all-reduce gradient của mảnh của mình với những GPU giữ cùng mảnh đó ở các server khác: khoảng $$2\Psi/g$$ byte mỗi GPU qua mạng chậm. Với chia nhỏ toàn bộ, cả $$3\Psi$$ phải đi qua lại giữa các server, vẫn là $$3\Psi/g$$ mỗi GPU khi các card mạng của một server chia nhau gánh, và hai phần ba số đó là các phép gom mà từng lớp phải chờ. Cái giá là bộ nhớ: $$16N/g$$ thay vì $$16N/p$$.
 
 Hình 3 vẽ cách bố trí này cho hai server 8 GPU.
 
@@ -240,13 +255,13 @@ FSDP thường giữ mỗi mảnh tham số ở fp32, ép kiểu sang bf16 *trư
 
 ### Những chỗ dễ hỏng {#things-that-break}
 - **Đụng vào tham số bên ngoài forward.** Giữa các unit, tham số chỉ là các mảnh. Code nào đọc trực tiếp một trọng số, ví dụ embedding đầu vào và đầu ra dùng chung trọng số (tied) nhưng nằm ở hai unit khác nhau, hay một phép chuẩn hóa tự viết tính trên một trọng số, phải chạy bên trong unit sở hữu trọng số đó hoặc gom nó về một cách tường minh.
-- **Checkpoint.** Gọi `state_dict()` theo cách đơn giản nhất sẽ gom toàn bộ mô hình về một GPU. Các lần chạy lớn lưu checkpoint *dạng chia mảnh*, mỗi rank ghi lát của riêng mình, và chia lại khi nạp nếu số GPU thay đổi.
-- **Gradient clipping.** Chuẩn (norm) toàn cục của gradient cần tổng bình phương trên mọi mảnh, nên đó là một phép all-reduce trên một con số cho mỗi GPU. Nếu clip từng mảnh cục bộ, mỗi rank sẽ có một bước cập nhật khác nhau.
+- **Checkpoint.** Gom toàn bộ mô hình vào một `state_dict()`, cách mặc định của wrapper cũ, có thể làm GPU hết bộ nhớ. Các lần chạy lớn lưu checkpoint *dạng chia mảnh*, mỗi rank ghi lát của riêng mình, và chia lại khi nạp nếu số GPU thay đổi. Với `fully_shard`, `state_dict()` chỉ trả về các mảnh cục bộ, và `torch.distributed.checkpoint` lo việc lưu và nạp lại chúng.
+- **Gradient clipping.** Chuẩn (norm) toàn cục của gradient cần tổng bình phương trên mọi mảnh, nên đó là một phép all-reduce trên một con số cho mỗi GPU. Nếu clip từng mảnh cục bộ, mỗi rank sẽ có một bước cập nhật khác nhau. Với mô hình dùng `fully_shard`, `torch.nn.utils.clip_grad_norm_` tự lo việc này; wrapper cũ thì phải gọi phương thức `clip_grad_norm_` của chính nó.
 
 ## Offload sang CPU và NVMe {#cpu-and-nvme-offload}
 Khi ngay cả $$16N/p$$ vẫn quá nhiều, hoặc khi có ít GPU, ZeRO-Offload chuyển trạng thái optimizer và bước optimizer sang CPU. Ở mỗi bước, các GPU gửi mảnh gradient của mình xuống bộ nhớ CPU (host) qua PCIe, CPU chạy Adam trên trạng thái fp32, rồi trọng số bf16 đã cập nhật được gửi ngược lên. Khi đó GPU chỉ giữ trọng số bf16 (có chia nhỏ hay không) và activation.
 
-Chi phí này có chấp nhận được không lại là câu hỏi về băng thông. Với mô hình 7B dùng ZeRO-3 trên 8 GPU, mảnh gradient của mỗi GPU là $$2N / 8 = 1.75$$ GB. Với khoảng 32 GB/s qua PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]), chiều xuống mất khoảng 55 ms và chiều lên cũng vậy, trong khi một bước kéo dài vài giây khi mỗi GPU xử lý vài chuỗi 4096 token: hoàn toàn chấp nhận được, nhất là khi việc truyền chồng lấp với backward pass. Bản thân bước Adam trên CPU bị giới hạn bởi băng thông bộ nhớ của host, vì nó phải đọc và ghi 12 byte trạng thái cho mỗi tham số. Với một GPU và không chia nhỏ, mỗi chiều phải truyền trọn 14 GB, khoảng 0.45 giây mỗi chiều, và phép cập nhật trên CPU với 84 GB trạng thái chiếm phần lớn thời gian. Vì vậy offload là công cụ để fine-tune một mô hình lớn trên máy nhỏ, chứ không dành cho các cụm máy lớn. ZeRO-Infinity mở rộng cùng ý tưởng đó sang ổ SSD NVMe, cho những mô hình mà trạng thái không vừa cả bộ nhớ host.
+Chi phí này có chấp nhận được không lại là câu hỏi về băng thông. Với mô hình 7B dùng ZeRO-3 trên 8 GPU, mảnh gradient của mỗi GPU là $$2N / 8 = 1.75$$ GB. Với khoảng 32 GB/s qua PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]), chiều xuống mất khoảng 55 ms và chiều lên cũng vậy, trong khi một bước kéo dài vài giây khi mỗi GPU xử lý vài chuỗi 4096 token: hoàn toàn chấp nhận được, nhất là khi việc truyền chồng lấp với backward pass. Bản thân bước Adam trên CPU bị giới hạn bởi băng thông bộ nhớ của host, vì nó phải đọc và ghi 12 byte trạng thái cho mỗi tham số. Với một GPU và không chia nhỏ, mỗi chiều phải truyền trọn 14 GB, khoảng 0.44 giây mỗi chiều, và phép cập nhật trên CPU với 84 GB trạng thái chiếm phần lớn thời gian. Vì vậy offload là công cụ để fine-tune một mô hình lớn trên máy nhỏ, chứ không dành cho các cụm máy lớn. ZeRO-Infinity mở rộng cùng ý tưởng đó sang ổ SSD NVMe, cho những mô hình mà trạng thái không vừa cả bộ nhớ host.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/zero-fsdp-offload-dataflow.png" alt="Trái: đồ thị luồng dữ liệu của một bước huấn luyện với các nút FWD, BWD, param update và float2half, và các nút dữ liệu cho activation, tham số và gradient 16-bit cùng tham số, momentum và variance 32-bit, với các cạnh ghi 2M, 4M và 12M. Phải: cùng đồ thị đó chia thành phần GPU chứa siêu nút FWD-BWD và phần CPU chứa siêu nút update cùng trạng thái 32-bit, nối với nhau bằng một cạnh gradient 2M đi xuống và một cạnh tham số 2M đi lên." width="640" loading="lazy">
@@ -257,20 +272,20 @@ Chi phí này có chấp nhận được không lại là câu hỏi về băng 
 ## Khi nào cần thêm tensor parallelism {#when-to-add-tensor-parallelism}
 Chỉ riêng FSDP đã đưa hầu hết các lần chạy đi được rất xa. Đến một lúc, ba điều sẽ buộc ta thêm một chiều song song thứ hai ([[Tensor and Pipeline Parallelism]]):
 
-**Batch toàn cục.** Điều kiện chồng lấp đòi $$b \gtrsim 6{,}000$$ token mỗi GPU khi đi qua nhiều node. Trên 4096 GPU, đó là khoảng 25 triệu token mỗi bước, vượt quá mức batch size mà ở đó thêm dữ liệu mỗi bước vẫn còn giúp huấn luyện nhanh hơn. Tensor parallelism bậc $$t$$ giải quyết chuyện này. Mỗi rank FSDP giờ chỉ giữ một lát $$1/t$$ của mỗi ma trận, nên nó gom $$\Psi/t$$ byte cho mỗi unit và làm $$1/t$$ số FLOPs. Tỉ số giữa hai thứ, và do đó ngưỡng của $$b$$, không đổi. Nhưng giờ $$b$$ đếm số token cho mỗi *nhóm* $$t$$ GPU dùng chung một micro-batch, nên batch toàn cục là $$b \cdot p / t$$: nhỏ hơn $$t$$ lần với cùng số GPU.
+**Batch toàn cục.** Song song dữ liệu không thể chia nhỏ một chuỗi, nên mỗi GPU phải xử lý ít nhất một chuỗi. Trên 4096 GPU với các chuỗi 4096 token, đó là khoảng 17 triệu token mỗi bước, gấp năm lần mức các phép gom cần, và thường vượt quá mức batch size mà ở đó thêm dữ liệu mỗi bước vẫn còn giúp huấn luyện nhanh hơn. Tensor parallelism bậc $$t$$ giải quyết chuyện này: $$t$$ GPU dùng chung một micro-batch, nên batch toàn cục nhỏ nhất giảm đi $$t$$ lần. Nhưng cách này không làm các phép gom dễ che hơn. Mỗi GPU chỉ gom một lát $$1/t$$ của mỗi ma trận, nhưng cũng chỉ làm $$1/t$$ số FLOPs, nên một server vẫn cần đủ $$8 \times 780 = 6{,}240$$ token. Với $$t = 8$$, đó là hai chuỗi mỗi server thay vì tám, khoảng 4 triệu token mỗi bước trên 4096 GPU.
 
 **Activation.** FSDP chia nhỏ trạng thái, không chia nhỏ activation. Mọi GPU đều lưu activation của micro-batch của mình cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B nếu không tính lại. Tensor parallelism (kèm sequence parallelism) chia phần lớn số đó cho $$t$$; checkpointing thì đổi chúng lấy tính toán.
 
 **Một lớp phải vừa bộ nhớ và chạy đủ nhanh.** FSDP gom cả một unit về mọi GPU và chạy nó ở đó. Với mô hình 70B có 80 lớp, một khối có khoảng 0.9 tỉ tham số, tức 1.75 GB khi gom ở bf16: vẫn ổn. Nhưng lượng tính toán của mỗi lớp trên mỗi GPU không giảm khi thêm GPU, nên đến một lúc, cách duy nhất để mỗi bước nhanh hơn là chia nhỏ chính các lớp.
 
-Vì vậy công thức phổ biến cho các mô hình dày (dense) lớn là 2D: tensor parallelism bậc 8 bên trong mỗi server, nơi các phép all-reduce ở từng lớp của nó chạy qua NVLink, và FSDP (hoặc ZeRO-1, kèm pipeline parallelism) giữa các server. Ví dụ, một mô hình 70B trên 64 GPU chỉ dùng FSDP có $$16 \cdot 70 / 64 = 17.5$$ GB trạng thái mỗi GPU, vừa bộ nhớ, nhưng cần khoảng hai chuỗi mỗi GPU, tức 128 chuỗi mỗi bước, để che các phép gom giữa các node; với $$t = 8$$, cùng điều kiện đó chỉ cần 16 chuỗi mỗi bước.
+Vì vậy công thức phổ biến cho các mô hình dày (dense) lớn là 2D: tensor parallelism bậc 8 bên trong mỗi server, nơi các phép all-reduce ở từng lớp của nó chạy qua NVLink, và FSDP (hoặc ZeRO-1, kèm pipeline parallelism) giữa các server. Ví dụ, một mô hình 70B trên 64 GPU chỉ dùng FSDP có $$16 \cdot 70 / 64 = 17.5$$ GB trạng thái mỗi GPU, vừa bộ nhớ, nhưng cần ít nhất một chuỗi mỗi GPU, tức 64 chuỗi mỗi bước; với $$t = 8$$, hai chuỗi mỗi server là đủ để che các phép gom giữa các node, tức 16 chuỗi mỗi bước.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Tính lại điều kiện prefetch cho H100 (989 TFLOP/s, $$u = 0.5$$): mỗi GPU cần bao nhiêu token để che được các phép gom qua NVLink 450 GB/s, và qua một card mạng 400 Gb/s cho mỗi GPU?</summary>
+<summary markdown="span">Tính lại điều kiện prefetch cho H100 (989 TFLOP/s, $$u = 0.5$$): mỗi GPU cần bao nhiêu token để che được các phép gom qua NVLink 450 GB/s, và giữa các server 8 GPU với một card mạng 400 Gb/s cho mỗi GPU?</summary>
 
-$$b \ge u\pi/\beta$$: $$4.9 \times 10^{14} / 4.5 \times 10^{11} \approx 1{,}100$$ token bên trong một server, và $$4.9 \times 10^{14} / 5 \times 10^{10} \approx 9{,}900$$ token giữa các server (400 Gb/s là 50 GB/s). Khả năng tính toán tăng nhanh hơn đường truyền, nên GPU nhanh hơn lại cần nhiều token hơn trên mỗi GPU, chứ không phải ít hơn ([Khi nào prefetch che được các phép gom?](#when-does-prefetching-hide-the-gathers)).
+$$b \ge u\pi/\beta$$: $$4.9 \times 10^{14} / 4.5 \times 10^{11} \approx 1{,}100$$ token bên trong một server. Giữa các server, tám card mạng chia nhau số byte cần gom, nên $$\beta = 8 \times 50 = 400$$ GB/s (400 Gb/s là 50 GB/s) và $$4.9 \times 10^{14} / 4 \times 10^{11} \approx 1{,}200$$ token. Khả năng tính toán tăng nhanh hơn đường truyền, nên GPU nhanh hơn lại cần nhiều token hơn trên mỗi GPU, chứ không phải ít hơn ([Khi nào prefetch che được các phép gom?](#when-does-prefetching-hide-the-gathers)).
 
 </details>
 
@@ -289,9 +304,9 @@ Unit là thứ được gom, nên mọi GPU sẽ gom cả 14 GB trọng số bf1
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Một mô hình 7B huấn luyện trên 8 server, mỗi server 8 GPU. Hãy so chia nhỏ toàn phần trên cả 64 GPU với chia nhỏ lai theo nhóm 8: trạng thái trên mỗi GPU, và số byte mỗi GPU phải gửi qua mạng chậm.</summary>
+<summary markdown="span">Một mô hình 7B huấn luyện trên 8 server, mỗi server 8 GPU. Hãy so chia nhỏ toàn bộ trên cả 64 GPU với chia nhỏ lai theo nhóm 8: trạng thái trên mỗi GPU, và số byte mỗi GPU phải gửi qua mạng chậm.</summary>
 
-Chia nhỏ toàn phần: $$112 / 64 = 1.75$$ GB trạng thái, nhưng khoảng $$3\Psi \approx 42$$ GB mỗi GPU mỗi bước qua các collective trải trên nhiều server. Chia nhỏ lai: $$16N/8 = 14$$ GB trạng thái, các phép gom chạy trên NVLink, và chỉ khoảng $$2\Psi/8 = 3.5$$ GB mỗi GPU đi qua mạng. Với GPU 80 GB, phần bộ nhớ thêm vào là rẻ, còn lưu lượng mạng tiết kiệm được thì lớn ([Các chiến lược chia nhỏ](#sharding-strategies)).
+Chia nhỏ toàn bộ: $$112 / 64 = 1.75$$ GB trạng thái, nhưng cả ba phép collective đều trải trên nhiều server. Mỗi server truyền khoảng $$3\Psi \approx 42$$ GB mỗi bước qua mạng, tức 5.3 GB mỗi GPU nếu tám card mạng chia nhau gánh, và hai phần ba số đó là các phép gom mà từng lớp phải chờ. Chia nhỏ lai: $$16N/8 = 14$$ GB trạng thái, các phép gom chạy trên NVLink, và chỉ khoảng $$2\Psi/8 = 3.5$$ GB mỗi GPU đi qua mạng, toàn là gradient mà không lớp nào phải chờ. Với GPU 80 GB, phần bộ nhớ thêm vào là rẻ, còn đường truyền chậm thì không còn nằm trên đường găng ([Các chiến lược chia nhỏ](#sharding-strategies)).
 
 </details>
 
@@ -307,5 +322,5 @@ Ngưỡng cắt áp dụng cho chuẩn của toàn bộ gradient. Mỗi rank ch�
 - [PyTorch FSDP paper (Zhao et al.)](https://arxiv.org/abs/2304.11277): unit, thiết kế flat-parameter, prefetch, chia nhỏ lai và các số đo về khả năng mở rộng.
 - [ZeRO-Offload paper (Ren et al.)](https://arxiv.org/abs/2101.06840): nên chuyển gì sang CPU và vì sao bước optimizer là phần nên chuyển.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về ZeRO, có sơ đồ cho từng stage và thông lượng đo được.
-- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về song song hóa quá trình huấn luyện, suy ra khi nào FSDP bị giới hạn bởi tính toán bằng đúng lập luận roofline như ở trên.
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về song song hóa quá trình huấn luyện, suy ra khi nào FSDP bị giới hạn bởi tính toán bằng đúng lập luận roofline như ở trên, và chương về GPU, làm lại phép tính đó cho các cụm H100.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về song song hóa, và bài tập tự cài đặt DDP cùng việc chia nhỏ trạng thái optimizer.

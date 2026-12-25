@@ -1,7 +1,7 @@
 ---
 title: Matrices
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
@@ -116,7 +116,7 @@ A neural layer with 3 inputs and 2 outputs has a weight matrix $$W \in \mathbb{R
 
 - [[Neural Networks]]: every fully connected layer is $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, a matrix product followed by a nonlinearity.
 - [[Linear Regression]] stacks the data into a design matrix $$X$$ and predicts $$\hat{\mathbf{y}} = X\mathbf{w}$$; the closed-form solution solves $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$.
-- [[Attention]] is built from three matrix products: $$Q = XW_Q$$, the score matrix $$QK^\top$$, and the weighted sum of values.
+- [[Attention]] is built from three kinds of matrix product: projections such as $$Q = XW_Q$$, the score matrix $$QK^\top$$, and the weighted sum of values.
 - [[Eigenvalues and Eigenvectors]] and [[Singular Value Decomposition|SVD]] reveal the directions a matrix stretches most — the basis of [[PCA]].
 - [[How a GPU Works]]: GPUs and their tensor cores are designed to do huge matrix multiplications fast.
 
@@ -153,7 +153,7 @@ $$\det A = 4 - 4 = 0$$: the second column is twice the first, so the whole plane
 <details class="nb-check" markdown="1">
 <summary markdown="span">A batch $$X$$ of 32 embeddings of size 768 (stored as rows) goes through a linear layer with $$W \in \mathbb{R}^{256 \times 768}$$. Which product gives the outputs, what shape is the result, and about how many FLOPs does it take?</summary>
 
-$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, one output row per example. It costs $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOPs. Writing `X @ W` would fail on the shapes, and `X * W` would be an element-wise product.
+$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, one output row per example. It costs $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOPs. Writing `X @ W` fails on the shapes, and so does `X * W`: it is the element-wise product, which cannot pair 32 rows with 256.
 
 </details>
 
@@ -161,4 +161,4 @@ $$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, one output r
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 3 "Linear transformations and matrices", chapter 4 "Matrix multiplication as composition", chapter 6 "The determinant".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2, sections 2.2 (matrices) and 2.7 (linear mappings).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, sections 2.2–2.3 (multiplying matrices and vectors; identity and inverse).
-- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 2, "Solving Linear Equations" (elimination and matrix multiplication).
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 2, "Solving Linear Equations" (elimination); matrix multiplication is in section 1.4 of the 6th edition and section 2.4 of the 5th.

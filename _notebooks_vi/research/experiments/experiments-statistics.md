@@ -2,7 +2,7 @@
 title: Experiments and Statistics
 subtitle: "Thí nghiệm và thống kê"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
@@ -159,7 +159,9 @@ $$
 \operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x^B) - 2\operatorname{Cov}(x^A, x^B).
 $$
 
-Khi seed ảnh hưởng đến hai phương pháp theo cùng một cách, hiệp phương sai dương và bị trừ đi. Ở đây hệ số tương quan giữa A và B qua các seed là 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. Kiểm định không ghép cặp bỏ qua hiệp phương sai, nên phóng đại nhiễu lên khoảng $$\sqrt{0.224 / 0.025} \approx 3$$ lần. Để ghép cặp hợp lệ, các cặp phải thực sự có điểm chung: cùng seed (cùng thứ tự dữ liệu và cách khởi tạo, khi kiến trúc cho phép), cùng cách chia dữ liệu, cùng các mẫu kiểm tra.
+Khi seed ảnh hưởng đến hai phương pháp theo cùng một cách, hiệp phương sai dương và bị trừ đi. Ở đây hệ số tương quan giữa A và B qua các seed là 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. Kiểm định không ghép cặp bỏ qua hiệp phương sai, nên phóng đại nhiễu lên khoảng $$\sqrt{0.224 / 0.025} \approx 3$$ lần.
+
+Ghép cặp chỉ có lợi khi các cặp cùng chia sẻ một thứ thực sự tác động lên cả hai điểm số: cùng cách chia dữ liệu, cùng các mẫu kiểm tra, cùng thứ tự batch và, khi kiến trúc cho phép, cùng trọng số khởi tạo. Dùng chung một con số seed không bảo đảm được điều nào trong số đó. Hai mạng dùng trong Hình 2 (bên dưới) có độ rộng khác nhau, nên cùng một seed cho chúng trọng số khởi tạo khác nhau, và cả thứ tự batch cũng khác nhau, vì scikit-learn lấy cả trọng số lẫn phép xáo trộn từ cùng một bộ sinh số ngẫu nhiên. Qua 200 seed dùng chung, tương quan giữa accuracy của hai mạng là $$-0.08$$, với khoảng tin cậy 95% là $$[-0.21, 0.06]$$. Ghép cặp những lần chạy như vậy vẫn hợp lệ, nhưng nó không loại bớt chút nhiễu nào mà còn tốn bậc tự do: với 5 seed rút từ những lần chạy này, kiểm định ghép cặp nhận ra mạng tốt hơn ở một nửa số lần, còn kiểm định không ghép cặp thì ở gần hai phần ba số lần. Hãy ước lượng tương quan từ những lần chạy trước đó rồi mới trông cậy vào nó.
 
 ### Ghép cặp trên từng mẫu kiểm tra: kiểm định McNemar {#pairing-over-test-examples-mcnemars-test}
 
@@ -206,7 +208,7 @@ $$
 n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2} = \frac{2 \times (1.96 + 0.84)^2\, \sigma^2}{\delta^2} \approx \frac{15.7\, \sigma^2}{\delta^2}.
 $$
 
-Muốn phát hiện một mức cải thiện bằng một độ lệch chuẩn theo seed ($$\delta = \sigma$$) cần khoảng 16 seed cho mỗi phương pháp. Nửa độ lệch chuẩn thì cần khoảng 63. Đó là lý do các so sánh một seed cho những cải thiện nhỏ phần lớn chỉ là nhiễu. Ghép cặp giúp ích rất nhiều: công thức trở thành $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, với $$\sigma_d$$ là độ lệch chuẩn của các hiệu (thường nhỏ hơn nhiều). Khi mỗi lần chạy tốn kém, hãy dồn công sức vào việc ghép cặp các phép so sánh và làm tập test lớn lên trước khi chi thêm cho nhiều seed hơn.
+Muốn phát hiện một mức cải thiện bằng một độ lệch chuẩn theo seed ($$\delta = \sigma$$) cần khoảng 16 seed cho mỗi phương pháp. Nửa độ lệch chuẩn thì cần khoảng 63. Đó là lý do các so sánh một seed cho những cải thiện nhỏ phần lớn chỉ là nhiễu. Ghép cặp có ích khi điểm số trong các cặp tương quan với nhau: công thức trở thành $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, trong đó các hiệu có phương sai $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$. Theo công thức này, $$\rho = 0.9$$ giảm số seed xuống còn một phần mười, còn $$\rho = 0$$ thì không tiết kiệm được gì. Khi chỉ có vài cặp, kiểm định t cần nhiều hơn con số của công thức: 4 seed thay vì 1.6 với $$\rho = 0.9$$ và $$\delta = \sigma$$. Khi mỗi lần chạy tốn kém, hãy dồn công sức vào việc ghép cặp các phép so sánh và làm tập test lớn lên trước khi chi thêm cho nhiều seed hơn.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
@@ -232,6 +234,8 @@ $$
 Bất đẳng thức này đúng bất kể các phép kiểm định phụ thuộc nhau thế nào, nhưng khá bảo thủ (conservative). Phiên bản giảm dần (step-down) của **Holm** luôn mạnh hơn mà vẫn giữ nguyên bảo đảm đó: sắp xếp các p-value $$p_{(1)} \le \dots \le p_{(m)}$$, so sánh $$p_{(j)}$$ với $$\alpha / (m - j + 1)$$, và bác bỏ cho đến phép đầu tiên không đạt. Khi cần sàng lọc rất nhiều giả thuyết và chấp nhận được một vài phát hiện sai, hãy kiểm soát **tỷ lệ phát hiện sai** (false discovery rate) bằng thủ tục Benjamini–Hochberg.
 
 Một dạng âm thầm hơn của cùng vấn đề này là sự chọn lọc: chọn ra thiết lập siêu tham số, checkpoint hay prompt tốt nhất trong số rất nhiều lựa chọn rồi báo cáo điểm của nó. Con số đó bị chệch lên trên (hiện tượng "lời nguyền của người thắng cuộc" trong [[Train, Validation and Test Sets]]). Cách khắc phục là chọn trên dữ liệu validation, rồi báo cáo mô hình đã chọn, chỉ một lần, trên dữ liệu không hề tham gia vào việc lựa chọn.
+
+Thêm seed cho tới khi kết quả có ý nghĩa thống kê cũng là sai lầm đó, ở một dạng khác. Lấy hai phương pháp giống hệt nhau, mỗi bên 3 seed; chừng nào $$p \ge 0.05$$ thì thêm một seed cho cả hai rồi kiểm định lại, cho tới 10 seed. Trong 40,000 thí nghiệm mô phỏng (điểm số phân phối Gaussian, kiểm định $$t$$ của Welch), quy tắc này tìm ra một "khác biệt" ở 14% số lần thay vì 5%. Hãy chốt số seed trước khi bắt đầu. Nếu những lần chạy đầu trông hứa hẹn, hãy xác nhận bằng các seed mới và chỉ kiểm định trên các seed đó.
 
 Hình 2 kiểm chứng ba khẳng định của bài này (hai loại nhiễu, số seed cần thiết, các kết quả dương tính giả khi so sánh nhiều lần) trên 400 lần huấn luyện thật: các mạng nơ-ron nhỏ phân loại tập chữ số viết tay của scikit-learn.
 

@@ -2,7 +2,7 @@
 title: Singular Value Decomposition
 subtitle: "Phân tích giá trị kỳ dị"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [linear-algebra]
 aliases: [SVD]
@@ -75,7 +75,7 @@ $$
 A = \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top ,
 $$
 
-trong đó $$r$$ là số giá trị kỳ dị khác 0. Ở đây chỉ $$r$$ cột đầu của $$U$$ và $$V$$ là có ý nghĩa; chỉ giữ lại các cột đó, ta được **SVD rút gọn** (thin SVD), với $$U_r$$ cỡ $$m \times r$$, $$\Sigma_r$$ cỡ $$r \times r$$, và $$V_r$$ cỡ $$n \times r$$.
+trong đó $$r$$ là số giá trị kỳ dị khác 0. Ở đây chỉ $$r$$ cột đầu của $$U$$ và $$V$$ là có ý nghĩa; chỉ giữ lại các cột đó, ta được **SVD thu gọn** (compact SVD), với $$U_r$$ cỡ $$m \times r$$, $$\Sigma_r$$ cỡ $$r \times r$$, và $$V_r$$ cỡ $$n \times r$$. (Bản **thin SVD** mà các thư viện trả về, ví dụ `np.linalg.svd(A, full_matrices=False)`, giữ $$\min(m, n)$$ cột đầu, kể cả những cột ứng với giá trị kỳ dị bằng 0.)
 
 ## SVD từ đâu mà có: các vector riêng của AᵀA {#where-the-svd-comes-from-the-eigenvectors-of-aᵀa}
 
@@ -91,9 +91,9 @@ Ma trận $$A^\top A$$ có cỡ $$n \times n$$ và đối xứng, các trị ri�
 2. Với $$\sigma_i > 0$$, đặt $$\mathbf{u}_i = A\mathbf{v}_i / \sigma_i$$, một vector đơn vị; theo cách dựng thì $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$.
 3. Các $$\mathbf{u}_i$$ vuông góc với nhau, vì các $$\mathbf{v}_i$$ là vector riêng:
 
-$$
-\mathbf{u}_i^\top \mathbf{u}_j = \frac{\mathbf{v}_i^\top A^\top A\, \mathbf{v}_j}{\sigma_i \sigma_j} = \frac{\lambda_j\, \mathbf{v}_i^\top \mathbf{v}_j}{\sigma_i \sigma_j} = 0 \quad \text{for } i \neq j .
-$$
+   $$
+   \mathbf{u}_i^\top \mathbf{u}_j = \frac{\mathbf{v}_i^\top A^\top A\, \mathbf{v}_j}{\sigma_i \sigma_j} = \frac{\lambda_j\, \mathbf{v}_i^\top \mathbf{v}_j}{\sigma_i \sigma_j} = 0 \quad \text{for } i \neq j .
+   $$
 
 4. Nếu $$r < m$$, bổ sung thêm các vector tùy ý để các $$\mathbf{u}_i$$ thành một cơ sở trực chuẩn của $$\mathbb{R}^m$$; các vector thêm vào sẽ bị nhân với 0.
 
@@ -116,7 +116,7 @@ $$
 A = \underbrace{\frac{1}{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}}_{U}\ \underbrace{\begin{bmatrix} \sqrt{45} & 0 \\ 0 & \sqrt5 \end{bmatrix}}_{\Sigma}\ \underbrace{\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}}_{V^\top} .
 $$
 
-Trong thực tế, không ai tính $$A^\top A$$ để tìm SVD (làm vậy sẽ bình phương số điều kiện, xem bên dưới); các thư viện dùng những phương pháp lặp ổn định hơn. Cách chứng minh trên chỉ để giúp hiểu bản chất.
+Các hàm tính SVD tổng quát không lập $$A^\top A$$, vì làm vậy sẽ bình phương số điều kiện (xem bên dưới); chúng làm việc trực tiếp trên $$A$$, bằng những phương pháp lặp ổn định hơn. Khi $$A$$ có số hàng lớn hơn nhiều so với số cột và không cần độ chính xác tối đa, đi qua $$A^\top A$$ vẫn là một lối tắt phổ biến: [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) của scikit-learn mặc định làm vậy khi có ít hơn 1000 đặc trưng và số mẫu nhiều hơn 10 lần số đặc trưng.
 
 ## Các giá trị kỳ dị cho ta biết gì {#what-the-singular-values-tell-you}
 
@@ -174,7 +174,7 @@ Một xấp xỉ hạng $$k$$ của ma trận $$m \times n$$ chỉ cần lưu $$
 | 20 | 20,500 | 7.8% |
 | 50 | 51,250 | 19.6% |
 
-Mỗi mức hạng cho ảnh đẹp đến đâu còn tùy vào tốc độ giảm của các giá trị kỳ dị của ảnh. Với ảnh chụp tự nhiên, chúng giảm rất nhanh: vài số hạng đã cho bố cục thô, và vài chục số hạng cho phần lớn chi tiết. Ngược lại, nhiễu trải đều trên mọi giá trị kỳ dị, nên cắt bớt SVD cũng đồng thời khử nhiễu. Hình 2 kiểm chứng cả hai nhận định này trên một bức ảnh thật.
+Mỗi mức hạng cho ảnh đẹp đến đâu còn tùy vào tốc độ giảm của các giá trị kỳ dị của ảnh. Với ảnh chụp tự nhiên, chúng giảm rất nhanh: vài số hạng đã cho bố cục thô, và vài chục số hạng cho phần lớn chi tiết. Ngược lại, nhiễu trải ra khắp các giá trị kỳ dị, nên cắt bớt SVD cũng đồng thời khử nhiễu. Hình 2 kiểm chứng cả hai nhận định này trên một bức ảnh thật.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/svd-photo-low-rank.png" alt="Năm ô hình. a: các giá trị kỳ dị theo thang log, vẽ theo chỉ số, cho một ảnh xám 427 x 427 (xanh dương) và cho nhiễu mô phỏng cùng kích thước (cam); giá trị của ảnh giảm từ 266 xuống khoảng 3 trong 50 giá trị đầu và tiếp tục giảm, giá trị của nhiễu bắt đầu gần 4 và giảm chậm. b: sai số tương đối của xấp xỉ hạng k theo k, trục log; đường Eckart–Young màu xanh của ảnh giảm từ 0.29 tại k = 1 về 0, các vòng tròn là sai số đo trực tiếp nằm đúng trên đường đó; đường màu cam cho ảnh có nhiễu, đo so với ảnh sạch, đi xuống theo nó tới cực tiểu 0.126 tại k = 53 (đường nét đứt) rồi tăng lên 0.153. c đến e: ảnh tái tạo ở hạng 5, hạng 20 và hạng 50 của bức ảnh, một ngôi chùa tháp bên hồ; hạng 5 chỉ cho các dải ngang và dọc mờ, hạng 20 cho thấy rõ tòa nhà, hạng 50 thêm cây cối và chi tiết mái. Chú thích dưới các ảnh ghi 2.3%, 9.4% và 23.4% lượng số cần lưu, với sai số 18.0%, 13.2% và 9.6%." loading="lazy">

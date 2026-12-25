@@ -1,7 +1,7 @@
 ---
 title: Tokenization
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -53,10 +53,10 @@ Con số 9 từ đâu ra? Cặp (e, s) xuất hiện một lần trong "newest" 
 
 Giờ hãy mã hóa những từ **không có trong dữ liệu huấn luyện** bằng cách chạy lại các phép gộp theo thứ tự:
 
-- "lowest": l o w e s t → (gộp 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 token (Hình 1).
+- "lowest": l o w e s t → (gộp 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 token (Hình 2).
 - "newer": n e w e r → (5) ne w e r → (6) **new e r**: 3 token.
 
-Các phép gộp đã tự phát hiện ra cấu tạo (hình thái) của từ: một gốc từ "low", một hậu tố "est". Toàn bộ sức hấp dẫn của từ con nằm ở đó.
+Trên corpus này, các phép gộp tình cờ tìm ra một gốc từ, "low", và một hậu tố, "est". Nhưng BPE không biết gì về cấu tạo (hình thái) của từ; nó chỉ chạy theo tần suất. Một tokenizer BPE huấn luyện trên văn bản tiếng Anh thật đã cắt "tricycles" thành "t", "ric", "y", "cles" (Bostrom và Durrett, 2020). Từ con hấp dẫn vì một lý do đơn giản hơn: những mảnh thông dụng được dùng chung giữa các từ, nên ngay cả một từ chưa gặp bao giờ cũng được mã hóa ngắn gọn.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 220" width="480" role="img" aria-label="Cây gộp cho từ chưa gặp lowest: e+s, rồi es+t, rồi l+o, rồi lo+w, cho ra hai token low và est">
@@ -94,7 +94,7 @@ Các phép gộp đã tự phát hiện ra cấu tạo (hình thái) của từ:
 </figure>
 
 ## Byte, không phải ký tự {#bytes-not-characters}
-Unicode có khoảng 150,000 ký tự, quá nhiều để làm bộ từ vựng gốc. BPE mức byte (từ GPT-2 trở đi) chạy BPE trên các byte UTF-8 của văn bản, nên bộ từ vựng gốc có đúng 256 ký hiệu và không bao giờ có gì nằm ngoài từ vựng. Mỗi chữ cái ASCII là một byte; "é" là 2 byte, "ệ" và "猫" là 3, một emoji như 🙂 là 4. Bộ từ vựng của GPT-2 gồm $$256 + 50{,}000 \text{ merges} + 1$$ token đặc biệt đánh dấu hết văn bản $$= 50{,}257$$. Những tokenizer khác (SentencePiece, được Llama 2 dùng) làm việc trên ký tự và chỉ lùi về byte với những ký tự hiếm.
+Unicode có hơn 170,000 ký tự, quá nhiều để làm bộ từ vựng gốc. BPE mức byte (từ GPT-2 trở đi) chạy BPE trên các byte UTF-8 của văn bản, nên bộ từ vựng gốc có đúng 256 ký hiệu và không bao giờ có gì nằm ngoài từ vựng. Mỗi chữ cái ASCII là một byte; "é" là 2 byte, "ệ" và "猫" là 3, một emoji như 🙂 là 4. Bộ từ vựng của GPT-2 gồm $$256 + 50{,}000 \text{ merges} + 1$$ token đặc biệt đánh dấu hết văn bản $$= 50{,}257$$. Những tokenizer khác (SentencePiece, được Llama 2 dùng) làm việc trên ký tự và chỉ lùi về byte với những ký tự hiếm.
 
 ## Quy tắc pre-tokenization {#pre-tokenization-rules}
 Tokenizer kiểu GPT trước hết tách văn bản bằng một biểu thức chính quy (chữ cái, chữ số, dấu câu, khoảng trắng) để các phép gộp không bao giờ vượt qua những ranh giới đó, và chúng giữ khoảng trắng đứng trước như một phần của từ: " cat" và "cat" là hai token khác nhau. Một số tokenizer tách số thành từng chữ số (Llama 2) hoặc thành các cụm tối đa ba chữ số (tokenizer của GPT-4).
@@ -118,7 +118,7 @@ Số lần gộp quyết định $$V$$, và $$V$$ là một sự đánh đổi t
 
 **Từ vựng nhỏ hơn** thì ngược lại: bảng nhỏ, nhưng chuỗi dài và mỗi từ cần nhiều bước hơn.
 
-Trong thực tế, lựa chọn này đã dần tăng lên: GPT-2 dùng 50,257 token, Llama 2 dùng 32,000, tokenizer của GPT-4 khoảng 100,000 và Llama 3 là 128,256. Có hai lý do: chi phí bảng $$V d$$ trở nên nhỏ so với phần còn lại của một mô hình lớn (khoảng $$12 L d^2$$ với $$L$$ lớp, xem [[Transformer]]), và từ vựng lớn hơn mã hóa code và văn bản không phải tiếng Anh bằng ít token hơn.
+Trong thực tế, lựa chọn này đã dần tăng lên: GPT-2 dùng 50,257 token, Llama 2 dùng 32,000, tokenizer của GPT-4 khoảng 100,000, Llama 3 là 128,256, và vài mô hình mở về sau có hơn 200,000. Có hai lý do: chi phí bảng $$V d$$ trở nên nhỏ so với phần còn lại của một mô hình lớn (khoảng $$12 L d^2$$ với $$L$$ lớp, xem [[Transformer]]), và từ vựng lớn hơn mã hóa code và văn bản không phải tiếng Anh bằng ít token hơn.
 
 ## Một token tốn bao nhiêu {#what-a-token-costs}
 Với văn bản tiếng Anh và một bộ từ vựng hiện đại cỡ ~100k token, quy tắc ước lượng phổ biến là khoảng 4 ký tự, hay ¾ từ, cho mỗi token, tức là chừng 1.3 token cho mỗi từ. Code, từ hiếm và nhiều ngôn ngữ khác tiếng Anh cần nhiều token hơn cho mỗi từ, nên cùng một nội dung sẽ tốn hơn và nhét được ít hơn vào context window.
@@ -133,6 +133,8 @@ Vì vậy, đừng bao giờ coi một token là một từ khi ước lượng 
 - **Glitch token.** Một chuỗi xuất hiện nhiều trong dữ liệu huấn luyện tokenizer nhưng lại hiếm trong dữ liệu huấn luyện mô hình sẽ có mã riêng với embedding gần như chưa được huấn luyện, và mô hình hành xử thất thường khi gặp nó.
 
 Có vài mẹo để vượt qua các hiệu ứng này: tách số thành từng chữ số, và viết ra các chữ số trung gian trong suy luận [[Reasoning and Chain-of-Thought|chain-of-thought]], giúp né những token số khó xử.
+
+**Bỏ hẳn tokenizer được không?** Đưa thẳng byte thô vào mô hình sẽ xóa được phần lớn các hiệu ứng này, nhưng khi đó văn bản tiếng Anh dài ra khoảng bốn lần, và [[Attention]] phải trả giá cho độ dài ấy. Vì vậy các mô hình mức byte gom byte lại ngay bên trong mạng. Byte Latent Transformer chạy Transformer lớn của nó trên các mảnh (patch) gồm nhiều byte, và mở một mảnh mới ở chỗ khó đoán được byte kế tiếp; trong các thử nghiệm với tối đa 8 tỷ tham số, nó ngang với các mô hình dùng token (Pagnoni và cộng sự, 2024). Dù vậy, tokenizer theo từ con vẫn là lựa chọn mặc định.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -174,5 +176,6 @@ Mỗi bảng lớn thêm $$50{,}000 \times 4096 \approx 205$$ triệu tham số,
 ## Tìm hiểu thêm {#learn-more}
 - [Andrej Karpathy, Let's build the GPT Tokenizer](https://karpathy.ai/zero-to-hero.html) (trong Neural Networks: Zero to Hero): xây BPE mức byte từ đầu, biểu thức chính quy của GPT-2/GPT-4, và một danh sách dài các lỗi do tokenization gây ra.
 - [Sennrich, Haddow, Birch, Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909): bài báo về BPE; corpus đồ chơi ở trên lấy từ đây.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): chương về tokenizer (BPE, WordPiece và Unigram, kèm code).
+- [Hugging Face LLM Course, chapter 6](https://huggingface.co/learn/llm-course/chapter6/1): BPE, WordPiece và Unigram, kèm code.
+- [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](https://arxiv.org/abs/2412.09871): một mô hình ngôn ngữ đọc thẳng byte thô, được so với các mô hình dùng token ở cùng lượng tính toán.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài tập 1 yêu cầu bạn tự cài đặt và huấn luyện một tokenizer BPE mức byte.

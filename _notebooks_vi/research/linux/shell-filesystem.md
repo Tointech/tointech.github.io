@@ -2,7 +2,7 @@
 title: The Shell and the Filesystem
 subtitle: "Shell và hệ thống thư mục"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
@@ -16,7 +16,7 @@ Hãy mở một terminal ngay bây giờ và gõ theo. Mọi thứ ở đây đ�
 
 ## Terminal, shell và TTY {#terminal-shell-and-tty}
 
-Khi bạn gõ `ls` và thấy một danh sách file, có ba chương trình khác nhau cùng tham gia, và tên gọi của chúng thường bị nhầm lẫn với nhau.
+Khi bạn gõ `ls` và thấy một danh sách file, có ba thành phần khác nhau cùng tham gia, và tên gọi của chúng thường bị nhầm lẫn với nhau.
 
 - **Trình giả lập terminal** (terminal emulator) là cửa sổ: GNOME Terminal, iTerm2, Windows Terminal, bảng terminal trong VS Code. Nó vẽ ký tự và biến các phím bạn bấm thành byte. Nó không biết gì về file hay lệnh.
 - **TTY** (từ chữ "teletypewriter", máy điện báo đánh chữ) là một thiết bị bên trong kernel, nối terminal với các chương trình. Ngày nay nó gần như luôn là một *terminal giả* (pseudo-terminal), tức một cặp thiết bị ảo; đầu phía chương trình hiện ra như một file, ví dụ `/dev/pts/3`. TTY cũng tự làm một ít việc: nó hiện lại những gì bạn gõ, cho phép bạn xóa bằng Backspace trước khi bấm Enter, và biến Ctrl-C thành một tín hiệu để dừng chương trình đang chạy (tín hiệu là chủ đề của [[Processes and Resources]]).
@@ -88,7 +88,10 @@ Một dòng lệnh có ngữ pháp cố định:
 
 ```bash
 ls -l -h --sort=time /data/runs
-#  ^chương trình  ^tùy chọn ngắn  ^tùy chọn dài  ^đối số
+# ls            chương trình
+# -l -h         hai tùy chọn ngắn
+# --sort=time   một tùy chọn dài kèm giá trị
+# /data/runs    đối số
 ```
 
 - Từ đầu tiên là **chương trình** (hoặc một lệnh có sẵn của shell, xem bên dưới).
@@ -142,7 +145,7 @@ Một ổ đĩa nhập vào cây bằng cách được *mount* (gắn) vào mộ
 
 ```bash
 df -h            # từng hệ thống file đã mount: kích thước, dung lượng đã dùng, còn trống, và điểm mount
-findmnt          # như trên nhưng dạng cây, kèm loại (ext4, xfs, nfs, tmpfs ...)
+findmnt          # các điểm mount dạng cây, kèm loại (ext4, xfs, nfs, tmpfs ...)
 lsblk            # các ổ đĩa vật lý và phân vùng của chúng
 df -h .          # thư mục hiện tại nằm trên ổ nào
 ```
@@ -153,8 +156,8 @@ Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng f
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Ba panel. a: histogram kích thước file trên thang log cho 5,792 file của một bản checkout CPython, đỉnh nằm ngay trên 4 KiB, với một đường nét đứt ở kích thước block 4 KiB; trung vị 4.7 KiB, 47% số file nhỏ hơn 4 KiB. b: tỉ lệ tích lũy của số file và của số byte theo kích thước file; đường của số file đi lên ở bên trái rất xa so với đường của số byte, nên một nửa số file nhỏ nhất chỉ chứa 3.0% số byte; kích thước biểu kiến 130 MB, thành 144 MB khi mỗi file được làm tròn lên thành các block 4 KiB đầy đủ. c: thông lượng đọc và ghi trên thang log cho 64 MiB dữ liệu chia thành các file từ 1 KiB đến 64 MiB; tốc độ đọc tăng từ 48 MiB/s với 65,536 file 1 KiB lên khoảng 7,700 đến 9,800 MiB/s với file từ 1 MiB trở lên, tốc độ ghi từ 14 MiB/s lên khoảng 1,050 MiB/s." loading="lazy">
-<figcaption>Hình 2. Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ. (a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB. (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file. (c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn khoảng 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn.
-<span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734 ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
+<figcaption>Hình 2. Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ. (a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB. (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file. (c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn 160 đến 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn.
+<span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734c1d ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào {#paths-where-you-are-and-how-to-name-a-file}
@@ -180,13 +183,13 @@ ls -la ~/projects/mil
 
 ```text
 total 28
-drwxr-xr-x  5 alice alice 4096 Dec  6 10:12 .
+drwxr-xr-x  4 alice alice 4096 Dec  6 10:15 .
 drwxr-xr-x 12 alice alice 4096 Dec  1 09:03 ..
--rw-r--r--  1 alice alice  418 Dec  6 10:12 .gitignore
 drwxr-xr-x  8 alice alice 4096 Dec  6 10:15 .git
-lrwxrwxrwx  1 alice alice   26 Dec  6 10:15 data -> /mnt/shared/datasets/imagenet
--rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
+-rw-r--r--  1 alice alice  418 Dec  6 10:12 .gitignore
 drwxr-xr-x  2 alice alice 4096 Dec  5 18:40 configs
+lrwxrwxrwx  1 alice alice   29 Dec  6 10:15 data -> /mnt/shared/datasets/imagenet
+-rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
 ```
 
 `-l` cho định dạng dài, `-a` hiện cả file ẩn (tên bắt đầu bằng dấu chấm). Mỗi dòng đọc từ trái sang phải như sau:
@@ -208,7 +211,7 @@ ln -s /mnt/shared/datasets/imagenet data   # tạo liên kết "data" trỏ tớ
 readlink -f data                       # nó thực sự trỏ tới đâu
 ```
 
-Xóa liên kết (`rm data`, không có dấu gạch chéo ở cuối) chỉ xóa liên kết, không xóa tập dữ liệu.
+Xóa liên kết (`rm data`, không có dấu gạch chéo ở cuối) chỉ xóa liên kết, không xóa tập dữ liệu. Còn `rm -r data/`, có dấu gạch chéo, sẽ đi qua liên kết và xóa các file của chính tập dữ liệu.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"In ra thư mục bạn đang đứng.","hint":"pwd (print working directory, in thư mục làm việc)","check":{"type":"command_matches","regex":"^\\s*pwd\\s*$"}},{"prompt":"Liệt kê mọi thứ trong thư mục home, kể cả file ẩn, ở định dạng dài.","hint":"ls -la","check":[{"type":"command_matches","regex":"^\\s*ls\\s+(-la|-al|-l\\s+-a|-a\\s+-l)\\b"},{"type":"output_contains","text":".bashrc"}]},{"prompt":"Đi vào dự án vit, nằm trong projects.","hint":"cd projects/vit (Tab giúp gõ nốt tên)","check":{"type":"cwd","path":"~/projects/vit"}},{"prompt":"Thư mục home của bạn có một liên kết tên data. Hãy tìm xem nó trỏ tới đâu.","hint":"ls -l ~/data hoặc readlink ~/data","check":{"type":"output_contains","text":"/mnt/shared/datasets/cifar10"}},{"prompt":"Trong dự án vit, tạo runs/exp1 chỉ bằng một lệnh (runs chưa tồn tại).","hint":"mkdir -p runs/exp1 (-p tạo luôn thư mục cha còn thiếu)","check":{"type":"exists","path":"~/projects/vit/runs/exp1","kind":"dir"}},{"prompt":"Tìm mọi file .py trong thư mục home của bạn.","hint":"find ~ -name \"*.py\" (đặt mẫu trong dấu nháy để shell không khai triển nó)","check":[{"type":"command_matches","regex":"^\\s*find\\b"},{"type":"output_contains","text":"train.py"}]}]}'></div>
@@ -226,7 +229,7 @@ rm notes.txt                     # xóa một file
 rm -r old_run/                   # xóa một thư mục và mọi thứ bên trong
 ```
 
-**Không có thùng rác.** `rm` gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). `rm -rf` thêm chế độ "force": không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến hay một glob được khai triển thành thứ bạn không ngờ tới, chẳng hạn `rm -rf "$OUTDIR"/` khi `OUTDIR` tình cờ rỗng, và lệnh trở thành `rm -rf /`. Những thói quen an toàn:
+**Không có thùng rác.** `rm` gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). `rm -rf` thêm chế độ "force": không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến hay một glob được khai triển thành thứ bạn không ngờ tới, chẳng hạn `rm -rf "$OUTDIR"/*` khi `OUTDIR` tình cờ rỗng, và lệnh trở thành `rm -rf /*`. (`rm` của GNU từ chối một dấu `/` đứng một mình, nhưng ở đây glob đã biến `/*` thành `/bin`, `/home` và mọi thư mục còn lại.) Những thói quen an toàn:
 
 - Chạy `ls` với đúng những đối số đó trước, rồi bấm mũi tên lên và thay `ls` bằng `rm`.
 - Dùng `rm -i` (hỏi với từng file) hoặc `rm -I` (hỏi một lần nếu nhiều hơn ba file) khi xóa theo mẫu.
@@ -250,7 +253,7 @@ Dấu nháy quanh `'*.py'` rất quan trọng: không có chúng, shell sẽ kha
 
 ## Shell làm gì với dòng lệnh của bạn trước khi chạy {#what-the-shell-does-to-your-line-before-running-it}
 
-Khi bạn bấm Enter, bash không đưa nguyên văn những gì bạn gõ cho chương trình. Trước hết nó viết lại dòng lệnh qua nhiều bước: khai triển `~`, các biến như `$HOME`, các phép thay thế lệnh như `$(date)`, các mẫu ngoặc nhọn và glob, sau đó tách kết quả thành các từ, rồi bỏ đi các dấu nháy. Chỉ đến lúc đó nó mới khởi động chương trình, với danh sách từ cuối cùng làm đối số. Phần lớn những bất ngờ khi dùng shell đều đến từ bước viết lại này, và `echo` cho bạn xem trước kết quả.
+Khi bạn bấm Enter, bash không đưa nguyên văn những gì bạn gõ cho chương trình. Trước hết nó viết lại dòng lệnh qua nhiều bước, theo thứ tự sau: khai triển các mẫu ngoặc nhọn; rồi `~`, các biến như `$HOME` và các phép thay thế lệnh như `$(date)`; tách giá trị của các biến và phép thay thế đó thành các từ; khai triển glob; cuối cùng bỏ đi các dấu nháy. Chỉ đến lúc đó nó mới khởi động chương trình, với danh sách từ cuối cùng làm đối số. Phần lớn những bất ngờ khi dùng shell đều đến từ bước viết lại này, và `echo` cho bạn xem trước kết quả.
 
 ### Globbing {#globbing}
 
@@ -272,7 +275,7 @@ Khai triển ngoặc nhọn khác với globbing: nó sinh ra các từ ngay c�
 
 ### Dấu nháy, và vì sao dấu cách trong tên file gây rắc rối {#quoting-and-why-spaces-in-names-hurt}
 
-Sau khi khai triển, bash tách dòng lệnh thành các từ tại các dấu cách. Vì vậy một file tên `my run.log` sẽ thành hai đối số, `my` và `run.log`, trừ khi bạn đặt nó trong dấu nháy.
+Bash tách dòng lệnh thành các từ tại các dấu cách, và cũng tách giá trị của một biến không có dấu nháy theo cách đó (zsh thì giữ nguyên giá trị). Vì vậy một file tên `my run.log` sẽ thành hai đối số, `my` và `run.log`, trừ khi bạn đặt nó trong dấu nháy. Những tên do glob sinh ra thì an toàn, vì glob được khai triển sau bước tách: `rm *.log` truyền `my run.log` thành một đối số.
 
 ```bash
 f="my run.log"
@@ -309,8 +312,8 @@ Thư mục hiện tại không nằm trong `PATH` (cố ý như vậy: nếu kh�
 
 Các file có tên bắt đầu bằng dấu chấm (dotfile) trong thư mục home dùng để cấu hình các công cụ của bạn. Bash đọc hai loại file khởi động, và loại nào được chạy tùy vào kiểu shell:
 
-- **Login shell** (shell đầu tiên sau khi đăng nhập SSH, hiện là `-bash`) đọc `~/.bash_profile`, hoặc nếu file đó không có thì `~/.bash_login`, nếu không nữa thì `~/.profile`. Ubuntu tạo sẵn `~/.profile`.
-- **Shell tương tác không phải login shell** (một window tmux mới, một tab terminal mới trên máy desktop, khi gõ `bash`) đọc `~/.bashrc`.
+- **Login shell** (shell đầu tiên sau khi đăng nhập SSH và, theo mặc định, shell trong mọi window tmux mới, hiển thị là `-bash`) đọc `~/.bash_profile`, hoặc nếu file đó không có thì `~/.bash_login`, nếu không nữa thì `~/.profile`. Ubuntu tạo sẵn `~/.profile`.
+- **Shell tương tác không phải login shell** (một tab terminal mới trên máy desktop, khi gõ `bash`) đọc `~/.bashrc`.
 
 Trên Ubuntu, `~/.profile` có nạp (source) `~/.bashrc`, nên trong thực tế bạn đặt mọi thứ vào `~/.bashrc`. Nếu bạn tự tạo một file `~/.bash_profile`, bash sẽ thôi đọc `~/.profile`, và `~/.bashrc` của bạn lặng lẽ không được nạp khi đăng nhập nữa; cách sửa là thêm một dòng vào `~/.bash_profile`:
 
@@ -331,6 +334,8 @@ export HF_HOME=/scratch/alice/hf_cache   # để các cache lớn ngoài vùng h
 
 Thay đổi có hiệu lực ở các shell mới; để áp dụng cho shell hiện tại, hãy chạy `source ~/.bashrc` (hoặc `. ~/.bashrc`). `source` chạy file ngay bên trong shell hiện tại thay vì trong một tiến trình con, và đó là cách duy nhất để một file thay đổi được các biến của shell bạn đang dùng.
 
+Một cái bẫy: `~/.bashrc` của Ubuntu mở đầu bằng một phép kiểm tra khiến bash ngừng đọc file nếu shell không phải shell tương tác. Vì vậy một lệnh gửi qua SSH, chẳng hạn `ssh gpu01 nvcc --version`, không bao giờ chạy tới những dòng bạn thêm ở cuối file. Hãy đặt các dòng export mà những lệnh đó cần lên trên phép kiểm tra, hoặc ghi đường dẫn đầy đủ của chương trình.
+
 ## Lịch sử, tự động hoàn thành và phím tắt {#history-completion-and-keyboard-shortcuts}
 
 Bạn sẽ phải gõ đi gõ lại những lệnh dài giống nhau. Shell nhớ chúng giúp bạn.
@@ -344,7 +349,7 @@ history | tail -20     # 20 lệnh gần nhất, có đánh số
 
 **Ctrl-R** là phím tắt hữu ích nhất: bấm nó, gõ một đoạn bất kỳ (`torchrun`), và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào `~/.bash_history` khi shell thoát. File `~/.bashrc` mặc định của Ubuntu đặt `HISTCONTROL=ignoreboth`, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại, một cách đơn giản để giữ token bạn vừa dán vào khỏi bị ghi vào file lịch sử.
 
-**Tab** tự động hoàn thành tên lệnh, tên file, và với nhiều chương trình còn hoàn thành cả tùy chọn và lệnh con (gõ `git che` rồi Tab sẽ được `git checkout`). Bấm Tab hai lần để liệt kê mọi khả năng. Gõ vài chữ cái rồi bấm Tab nhanh hơn gõ hết, và tránh gõ sai những tên checkpoint dài.
+**Tab** tự động hoàn thành tên lệnh, tên file, và với nhiều chương trình còn hoàn thành cả tùy chọn và lệnh con (gõ `git chec` rồi Tab sẽ được `git checkout`). Bấm Tab hai lần để liệt kê mọi khả năng. Gõ vài chữ cái rồi bấm Tab nhanh hơn gõ hết, và tránh gõ sai những tên checkpoint dài.
 
 Các phím tắt sửa dòng lệnh có nguồn gốc từ Emacs và dùng được trong bash, zsh, dấu nhắc của Python và nhiều chương trình khác. Những phím hữu ích nhất được liệt kê dưới đây.
 
@@ -361,7 +366,7 @@ Các phím tắt sửa dòng lệnh có nguồn gốc từ Emacs và dùng đư�
 | Ctrl-D | hết đầu vào; ở dấu nhắc trống thì thoát shell |
 | Ctrl-S / Ctrl-Q | đóng băng / bỏ đóng băng output của terminal (nếu màn hình có vẻ bị treo, thử Ctrl-Q) |
 
-Trên các terminal của macOS, các phím tắt với Alt cần bật "Use Option as Meta key" trong phần cài đặt của terminal.
+Trên các terminal của macOS, các phím tắt với Alt cần bật "Use Option as Meta key" trong phần cài đặt của terminal. Trong zsh, Ctrl-U cắt cả dòng.
 
 ## Tóm tắt nhanh {#cheat-sheet}
 
@@ -427,7 +432,7 @@ Cả hai đều do cùng một quy tắc: tiến trình con nhận một bản s
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): các bài giảng "Course overview + the shell" và "Shell Tools and Scripting", ngắn gọn, thực tế, có bài tập.
+- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Course Overview + Introduction to the Shell" (2026) và, từ bản 2020, ["Shell Tools and Scripting"](https://missing.csail.mit.edu/2020/shell-tools/); ngắn gọn, thực tế, có bài tập.
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): một cuốn sách miễn phí; Phần 1 ("Learning the Shell") trình bày kỹ cách di chuyển giữa các thư mục, cây file, khai triển và dấu nháy.
 - `man bash`: dài, nhưng các mục EXPANSION và QUOTING là tài liệu tham khảo chuẩn mực cho mọi thứ trong phần "Shell làm gì với dòng lệnh của bạn trước khi chạy".
 - `man hier`: ý nghĩa chuẩn của từng thư mục cấp cao nhất trên chính hệ thống của bạn.

@@ -1,7 +1,7 @@
 ---
 title: Gradient Descent
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -72,7 +72,7 @@ Mỗi bước loại bỏ cùng một tỷ lệ của phần sai số còn lại
 
 ## Thung lũng hẹp: xét từng hướng riêng một {#narrow-valleys-one-eigen-direction-at-a-time}
 
-Gần một điểm cực tiểu $$\theta^\ast$$, mọi hàm loss trơn đều trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở gần bất kỳ điểm cực tiểu nào. Lấy
+Gần một điểm cực tiểu $$\theta^\ast$$ mà ở đó mọi trị riêng của Hessian đều dương, một hàm loss trơn trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở đó. (Theo một hướng có trị riêng bằng 0, các số hạng bậc cao hơn mới quyết định, và GD có thể chậm hơn nhiều.) Lấy
 
 $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
@@ -183,7 +183,7 @@ trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiệ
 <line class="c1 thick" x1="380" y1="18" x2="404" y2="18"/><text class="t" x="410" y="22">η = 0.03: mượt nhưng chậm</text>
 <line class="c2 thick" x1="380" y1="38" x2="404" y2="38"/><text class="t" x="410" y="42">η = 0.19: nhanh nhưng zig-zag</text>
 </svg>
-<figcaption>Hình 1. Gradient descent trên L(x, y) = ½x² + 5y² (độ cong 1 và 10), 40 bước từ cùng một điểm xuất phát. Với η = 0.03 (xanh), hướng y dốc hội tụ nhanh nhưng hướng x thoải thì bò rất chậm (hệ số 0.97 mỗi bước). Với η = 0.19 (cam), x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Mọi η lớn hơn 2/10 = 0.2 đều phân kỳ.</figcaption>
+<figcaption>Hình 1. Gradient descent trên L(x, y) = ½x² + 5y² (độ cong 1 và 10) từ cùng một điểm xuất phát. Với η = 0.03 (xanh, 40 bước), hướng y dốc hội tụ nhanh nhưng hướng x thoải thì bò rất chậm (hệ số 0.97 mỗi bước). Với η = 0.19 (cam, 18 bước), x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Mọi η lớn hơn 2/10 = 0.2 đều phân kỳ.</figcaption>
 </figure>
 
 <figure class="nb-fig">
@@ -261,7 +261,7 @@ Chưa chắc. Bổ đề giảm dần chỉ đảm bảo gradient trở nên nh�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một loss bậc hai có các trị riêng của Hessian là 0.5 và 50. Learning rate ổn định lớn nhất, learning rate cố định tốt nhất, và hệ số thu nhỏ sai số mỗi bước tại learning rate tốt nhất đó là bao nhiêu?</summary>
 
-Điều kiện ổn định là $$\eta < 2/50 = 0.04$$. Learning rate tốt nhất là $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, cho $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ với $$\kappa = 100$$: cần khoảng 340 bước để sai số giảm 1000 lần (xem [Thung lũng hẹp](#narrow-valleys-one-eigen-direction-at-a-time)).
+Điều kiện ổn định là $$\eta < 2/50 = 0.04$$. Learning rate tốt nhất là $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, cho $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ với $$\kappa = 100$$: cần khoảng 345 bước để sai số giảm 1000 lần (xem [Thung lũng hẹp](#narrow-valleys-one-eigen-direction-at-a-time)).
 
 </details>
 
@@ -273,7 +273,7 @@ Loss cong dốc hơn nhiều theo trọng số của đặc trưng có giá tr�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS229 lecture notes](https://cs229.stanford.edu/): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.1 về gradient descent và kích thước bước.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4 (Numerical Computation) giải thích tối ưu dựa trên gradient, Hessian và số điều kiện.
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): phiên bản tương tác của Hình 1; thử chỉnh kích thước bước và xem GD phân kỳ.

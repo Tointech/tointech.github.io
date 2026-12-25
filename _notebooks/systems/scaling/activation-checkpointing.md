@@ -1,7 +1,7 @@
 ---
 title: Activation Checkpointing
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [scaling, memory]
 aliases: [Gradient Checkpointing, Rematerialization]
@@ -71,7 +71,7 @@ $$
 \frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
 $$
 
-33% more FLOPs per step. The time overhead is usually a bit less than that, since recomputation needs no extra communication and the backward pass contains memory-bound work that does not grow. This is why papers distinguish **model FLOPs utilization** (MFU, which counts only the $$6N$$ a step needs mathematically) from **hardware FLOPs utilization** (HFU, which also counts recomputed FLOPs). A run with full checkpointing can show 50% HFU and only 37.5% MFU; MFU is the honest number for comparing training efficiency.
+33% more FLOPs per step. The extra time measured in practice is close to that: 30% for the deep networks of Chen et al. (next section), and 39% for a layer of a 22B model and 36% for a 1T model in Korthikanti et al. (below). This is why papers distinguish **model FLOPs utilization** (MFU, which counts only the $$6N$$ a step needs mathematically) from **hardware FLOPs utilization** (HFU, which also counts recomputed FLOPs). A run with full checkpointing can show 50% HFU and only 37.5% MFU; MFU is the honest number for comparing training efficiency.
 
 ## The √L schedule
 Is one layer per segment the best choice? Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) answered this for a general chain of layers. Let each layer keep activations of size $$A$$ when stored in full, and let a checkpoint (one layer's input) have size $$c$$. With segments of $$k$$ layers there are $$L/k$$ checkpoints and one segment of $$k$$ layers is recomputed at a time:
@@ -99,7 +99,7 @@ For a plain chain in which each layer's only activation is its output ($$c = A$$
 Chen et al. checked the prediction on residual networks of 100 to 1,000 layers (Figure 1). Ordinary training, and memory-sharing tricks that only save a constant factor, grow in proportion to depth; with the sublinear plan, ten times more layers cost only about 2.5 times more memory, close to the $$\sqrt{10} \approx 3.2$$ of the formula.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Log-log plot of intermediate feature map memory in GB against number of layers from about 100 to 1024 for deep residual networks. Four parallel straight lines with slope one: no optimization from about 16 to 140 GB, inplace, sharing, and drop bn, relu from about 4.5 to 34 GB. A much flatter line, sublinear plan, rises only from about 1.6 to 4 GB." width="480" loading="lazy">
+<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Log-log plot of intermediate feature map memory in GB against number of layers from about 100 to 1024 for deep residual networks. Four parallel straight lines with slope one: no optimization from about 16 to 150 GB, inplace, sharing, and drop bn, relu from about 4.5 to 34 GB. A much flatter line, sublinear plan, rises only from about 1.6 to 4 GB." width="480" loading="lazy">
 <figcaption>Figure 1. Feature-map memory of deep residual networks against depth, on log-log axes, from each method's memory plan. Without optimization, and with in-place operations or memory sharing, memory grows in proportion to the number of layers (parallel lines of slope 1, shifted down by a constant factor). The √L checkpointing plan (blue) has a much flatter slope, close to the ½ predicted above.
 <span class="nb-credit">Source: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption>
 </figure>
@@ -162,7 +162,7 @@ which for $$s = d = 4096$$ is $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reduc
 ### Pointwise ops
 Within the remaining $$34\,sbd$$, some tensors are outputs of matmuls (Q, K, V, the attention output, the MLP's up-projection), and recomputing them means redoing a matmul. Others come from pointwise ops on tensors that are stored anyway: GELU's output (8 of the 34) from GELU's input, the two LayerNorm outputs that feed the matmuls (4) from the LayerNorm inputs, and the dropout masks (2) from the saved random-number-generator state. Recomputing these 14 costs a negligible number of FLOPs and cuts per-layer storage from $$34\,sbd$$ to about $$20\,sbd$$.
 
-This "save the matmul outputs, recompute the pointwise ops" policy is what JAX offers as `jax.checkpoint` with `policy=jax.checkpoint_policies.checkpoint_dots`, what recent PyTorch versions allow through per-op selective checkpointing policies, and roughly what the partitioner of `torch.compile` chooses on its own when it fuses pointwise ops ([[Kernels and Compilers]]).
+This "save the matmul outputs, recompute the pointwise ops" policy is what JAX offers as `jax.checkpoint` with `policy=jax.checkpoint_policies.dots_with_no_batch_dims_saveable`, what PyTorch offers through `create_selective_checkpoint_contexts` ([In PyTorch](#in-pytorch)), and roughly what the partitioner of `torch.compile` chooses on its own when it fuses pointwise ops ([[Kernels and Compilers]]). In JAX, do not confuse it with `checkpoint_dots`, which saves every matrix product, including the $$s \times s$$ attention scores.
 
 Figure 4 compares the three policies for an 8B model as the sequence grows.
 
@@ -187,10 +187,24 @@ class Model(nn.Module):
 
 Inside `checkpoint`, the block's forward runs without saving its intermediates; only `x` and the block's arguments are kept. In the backward pass autograd reruns the block, then differentiates it. Points to know:
 
+- **Pass `use_reentrant=False`.** PyTorch recommends this variant, and a future release will raise an error if you do not choose one. It also stops recomputing as soon as every tensor the backward pass needs is back.
 - **Randomness must repeat.** Dropout in the recomputed forward must draw the same mask. `checkpoint` saves the RNG state before the first run and restores it for the recomputation (the default `preserve_rng_state=True`).
 - **Side effects happen twice.** Anything the forward changes outside its outputs, such as BatchNorm running statistics or a counter, is updated again during recomputation.
 - **With FSDP**, the recomputation needs the block's full weights. FSDP gathers them before the block's backward anyway, so recomputing inside the same unit adds FLOPs but no communication; wrap each Transformer block once for both.
 - **With pipeline parallelism**, a stage under the 1F1B schedule holds activations for up to $$p$$ micro-batches in flight ([[Tensor and Pipeline Parallelism]]). Storing only layer inputs shrinks each of them by the same 11×, which is often what makes deep pipelines fit.
+
+For selective recomputation, give `checkpoint` a list of the operations whose outputs should be stored:
+
+```python
+from functools import partial
+from torch.utils.checkpoint import create_selective_checkpoint_contexts
+
+keep = [torch.ops.aten.mm.default, torch.ops.aten.addmm.default]   # store matmul outputs, recompute the rest
+context_fn = partial(create_selective_checkpoint_contexts, keep)
+x = checkpoint(block, x, use_reentrant=False, context_fn=context_fn)
+```
+
+`nn.Linear` layers without a bias run as `aten.mm`; with a bias, the default, they run as `aten.addmm`. With both in the list, their outputs are kept. The attention kernel is a separate operation: add it too, or it is recomputed.
 
 ## Offloading instead of recomputing
 A third option is to keep every activation but park it in CPU memory: copy it to the host during the forward pass and back before the backward pass needs it. PyTorch offers this as the context manager `torch.autograd.graph.save_on_cpu(pin_memory=True)`. It costs no FLOPs but PCIe bandwidth, so the question is whether the copies hide behind compute.

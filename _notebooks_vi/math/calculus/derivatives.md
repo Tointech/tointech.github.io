@@ -2,7 +2,7 @@
 title: Derivatives
 subtitle: "Đạo hàm"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [calculus]
 aliases: [Derivative]
@@ -24,7 +24,7 @@ Hình 1 cho thấy phép phóng to này trên một hàm thoạt nhìn chẳng h
 <figure class="nb-fig">
 <img src="/assets/img/notebook/derivatives-zoom-to-a-line.png" alt="Ba đồ thị đường của f(x) = sin(x mũ x). Bên trái, x từ 0 đến 3: đường cong dao động giữa −1 và 1, càng lúc càng nhanh. Ở giữa, x từ 1.75 đến 2.25: một chỗ lõm trơn duy nhất đi xuống tới −1 gần x = 2.1. Bên phải, x từ 2.000 đến 2.010: một đường thẳng đi xuống từ khoảng −0.757 tới −0.80." width="680" loading="lazy">
 <figcaption>Hình 1. Phóng to vào f(x) = sin(xˣ). (a) Trên [0, 3], hàm dao động rất mạnh. (b) Trên [1.75, 2.25], nó là một đường cong trơn. (c) Trên [2.0, 2.01], nó gần như không khác gì một đường thẳng: giảm khoảng 0.043 trên một bề rộng 0.01, tức độ dốc khoảng −4.3, gần với f′(2) ≈ −4.4.
-<span class="nb-credit">Nguồn: Zhang, Lipton, Li và Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, mục A.3.1 (ba đồ thị đặt cạnh nhau). CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Nguồn: Zhang, Lipton, Li và Smola (2023), <a href="https://en-v2.d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, ấn bản đầu tiên, mục 22.3.1 (ba đồ thị đặt cạnh nhau). CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 ## Đạo hàm là giới hạn của độ dốc cát tuyến {#the-derivative-as-a-limit-of-secant-slopes}
@@ -49,7 +49,7 @@ Cùng giới hạn đó, nhưng bằng con số. Với $$f(x) = x^2$$ tại $$x 
 
 Các giá trị tiến dần về $$2$$, và quả thật $$f'(x) = 2x$$ cho $$f'(1) = 2$$. (Chính xác: $$\frac{(1+h)^2 - 1}{h} = 2 + h$$.)
 
-Không phải hàm nào cũng có đạo hàm ở mọi điểm. $$\lvert x \rvert$$ và ReLU có một chỗ gãy tại 0: tỉ số trên bằng $$+1$$ với mọi $$h > 0$$ và bằng $$-1$$ với mọi $$h < 0$$, nên không có một giới hạn duy nhất. Trong thực tế, các framework chỉ đơn giản chọn một giá trị tại đó (gọi là một "subgradient").
+Không phải hàm nào cũng có đạo hàm ở mọi điểm. $$\lvert x \rvert$$ và ReLU có một chỗ gãy tại 0. Với $$\lvert x \rvert$$, tỉ số trên bằng $$+1$$ với mọi $$h > 0$$ và bằng $$-1$$ với mọi $$h < 0$$ (với ReLU là $$+1$$ và $$0$$), nên không có một giới hạn duy nhất. Trong thực tế, các framework chỉ đơn giản chọn một giá trị tại đó (gọi là một "subgradient").
 
 ## Tiếp tuyến như một phép xấp xỉ {#the-tangent-line-as-an-approximation}
 Ở gần $$x$$, hàm số được mô tả tốt bởi tiếp tuyến của nó:
@@ -62,8 +62,8 @@ $$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/derivatives-tangent-lines.png" alt="Đồ thị f(x) = sin x với x từ trừ pi đến pi, kèm ba tiếp tuyến thẳng. Một đường nét đứt màu hồng tím chạm đường cong tại điểm cực tiểu gần x = -1.5 và gần như nằm ngang. Một đường gạch-chấm màu xanh lá đi qua gốc tọa độ với độ dốc 1. Một đường chấm màu đỏ chạm đường cong gần x = 2 với độ dốc âm. Mỗi đường nằm sát đường cong gần tiếp điểm của nó và tách xa dần khi ra xa." width="460" loading="lazy">
-<figcaption>Hình 2. Hàm sin (màu xanh dương) và các tiếp tuyến của nó tại x = −1.5, 0 và 2. Mỗi đường có độ dốc f′(x) = cos x tại điểm của nó và khớp sát đường cong ở gần đó; ra xa một chút, đường cong đã uốn đi và khoảng hở tăng lên, gần như tỉ lệ với bình phương khoảng cách tới tiếp điểm.
-<span class="nb-credit">Nguồn: Zhang, Lipton, Li và Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, mục A.3.1, "Linear Approximation". CC BY-SA 4.0.</span></figcaption>
+<figcaption>Hình 2. Hàm sin (màu xanh dương) và các tiếp tuyến của nó tại x = −1.5, 0 và 2. Mỗi đường có độ dốc f′(x) = cos x tại điểm của nó và khớp sát đường cong ở gần đó; ra xa một chút, đường cong đã uốn đi và khoảng hở tăng lên, gần như tỉ lệ với bình phương khoảng cách tới tiếp điểm (riêng tiếp tuyến tại 0, nơi f″ = 0, thì tỉ lệ với lập phương khoảng cách).
+<span class="nb-credit">Nguồn: Zhang, Lipton, Li và Smola (2023), <a href="https://en-v2.d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, ấn bản đầu tiên, mục 22.3.2.3, "Linear Approximation". CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 ### Tiếp tuyến xấp xỉ tốt đến đâu? {#how-good-is-the-tangent-line}
@@ -100,7 +100,7 @@ Những quy tắc bạn cần:
 - **Tích:** $$(f g)' = f' g + f g'$$.
 - **Hàm hợp:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — đây là [[Chain Rule|quy tắc chuỗi]], đủ quan trọng để có một bài riêng.
 
-Quy tắc nào cũng suy ra được từ xấp xỉ tuyến tính: thay mỗi hàm bằng tiếp tuyến của nó, khai triển tích, rồi chỉ giữ các số hạng tỉ lệ với $$h$$. Ví dụ với quy tắc tích:
+Các quy tắc này suy ra được từ xấp xỉ tuyến tính: thay mỗi hàm bằng tiếp tuyến của nó, khai triển tích, rồi chỉ giữ các số hạng tỉ lệ với $$h$$. Ví dụ với quy tắc tích:
 
 $$
 f(x + h)\, g(x + h) \approx \big(f + f' h\big)\big(g + g' h\big)
@@ -110,7 +110,9 @@ $$
 = f g + (f' g + f g')\, h + f' g'\, h^2 .
 $$
 
-Hệ số của $$h$$ chính là đạo hàm, $$f'g + fg'$$; số hạng $$h^2$$ tiến về 0 nhanh hơn $$h$$ nên bị loại. Hãy hình dung một hình chữ nhật có hai cạnh $$f$$ và $$g$$: khi cả hai cạnh cùng dài thêm, diện tích tăng thêm hai dải mỏng ($$f'h \cdot g$$ và $$f \cdot g'h$$) cùng một ô vuông nhỏ ở góc ($$f'g'h^2$$), và ô vuông này không đáng kể khi lấy giới hạn. Quy tắc lũy thừa là cùng phép khai triển đó với $$n$$ thừa số: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
+Hệ số của $$h$$ chính là đạo hàm, $$f'g + fg'$$; số hạng $$h^2$$ tiến về 0 nhanh hơn $$h$$ nên bị loại. Hãy hình dung một hình chữ nhật có hai cạnh $$f$$ và $$g$$: khi cả hai cạnh cùng dài thêm, diện tích tăng thêm hai dải mỏng ($$f'h \cdot g$$ và $$f \cdot g'h$$) cùng một ô chữ nhật nhỏ ở góc ($$f'g'h^2$$), và ô này không đáng kể khi lấy giới hạn. Quy tắc lũy thừa là cùng phép khai triển đó với $$n$$ thừa số: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
+
+Hàm mũ và logarit cần thêm một điều nữa: $$e^h \approx 1 + h$$ khi $$h$$ nhỏ, chính tính chất này làm cho số $$e$$ đặc biệt. Từ đó $$e^{x+h} = e^x e^h \approx e^x + e^x h$$, nên đạo hàm của $$e^x$$ là $$e^x$$. Với logarit, lấy đạo hàm hai vế của $$e^{\ln x} = x$$ bằng quy tắc chuỗi: $$e^{\ln x}\, (\ln x)' = 1$$, nên $$(\ln x)' = 1/x$$. Hai kết quả này còn mở rộng quy tắc lũy thừa cho mọi số mũ, chẳng hạn $$-1$$ trong ví dụ tiếp theo: với $$x > 0$$, $$x^n = e^{n \ln x}$$ có đạo hàm $$e^{n \ln x} \cdot n/x = n x^{n-1}$$.
 
 ### Đạo hàm của hàm sigmoid {#the-sigmoids-derivative}
 Lấy $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, hàm "nén" giá trị (squashing function) của [[Logistic Regression]]. Áp dụng quy tắc lũy thừa cho phần bên ngoài và quy tắc chuỗi cho phần bên trong ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
@@ -128,7 +130,7 @@ $$
 vì $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. Đạo hàm được viết theo chính đầu ra, nên backpropagation có thể dùng lại giá trị đã tính trong forward pass. Tại $$z = 0$$: $$\sigma = 0.5$$, nên $$\sigma'(0) = 0.25$$ — độ dốc lớn nhất mà hàm này đạt được, vì $$s(1 - s)$$ lớn nhất tại $$s = 0.5$$. Khi $$\lvert z \rvert$$ lớn, $$\sigma$$ gần 0 hoặc 1 và $$\sigma'$$ gần 0: đó là hiện tượng "bão hòa" (saturation) làm chậm việc học, và là một lý do khiến các [[Activation Functions|hàm kích hoạt]] như ReLU thay thế sigmoid ở các lớp ẩn.
 
 ## Kiểm tra đạo hàm bằng số {#checking-derivatives-numerically}
-Sai phân hữu hạn (finite difference) chỉ dùng để kiểm tra, không dùng để huấn luyện. Chúng cần thêm một lần tính hàm cho mỗi tham số, và bị sai số làm tròn khi $$h$$ quá nhỏ. Khi kiểm tra gradient (gradient checking), hãy dùng **sai phân trung tâm** (central difference) $$\frac{f(x + h) - f(x - h)}{2h}$$: các số hạng sai số $$h^2$$ của hai phía triệt tiêu nhau, nên sai số của nó co lại theo $$h^2$$ thay vì theo $$h$$. Với $$x^2$$ tại $$x = 1$$ và $$h = 0.1$$, nó cho đúng $$(1.21 - 0.81)/0.2 = 2$$, trong khi công thức một phía cho $$2.1$$.
+Sai phân hữu hạn (finite difference) chỉ dùng để kiểm tra, không dùng để huấn luyện. Chúng cần thêm một lần tính hàm cho mỗi tham số, và bị sai số làm tròn khi $$h$$ quá nhỏ. Khi kiểm tra gradient (gradient checking), hãy dùng **sai phân trung tâm** (central difference) $$\frac{f(x + h) - f(x - h)}{2h}$$: các số hạng sai số $$h^2$$ của hai phía triệt tiêu nhau, nên sai số của nó co lại theo $$h^2$$ thay vì theo $$h$$. Với $$x^2$$ tại $$x = 1$$ và $$h = 0.1$$, nó cho đúng $$(1.21 - 0.81)/0.2 = 2$$, trong khi công thức một phía cho $$2.1$$. Bài [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] biến cách này thành một phép thử cho những lớp bạn tự viết: nên dùng $$h$$ bao nhiêu, và sai số phải nhỏ đến đâu.
 
 ## Từ một biến đến hàng triệu biến {#from-one-variable-to-millions}
 - [[Partial Derivatives and Gradients]] lấy đạo hàm theo từng biến một rồi gom chúng lại thành một vector.
@@ -159,7 +161,7 @@ Chưa chắc. Độ dốc bằng 0 chỉ cho biết hàm bằng phẳng tại đ
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Đạo hàm chỉ hướng xuống dốc tại chỗ. Vậy sao không đi một bước thật lớn ngược hướng đạo hàm để tới ngay điểm cực tiểu?</summary>
+<summary markdown="span">Dấu của đạo hàm cho biết phía nào là xuống dốc. Vậy sao không đi một bước thật lớn về phía đó để tới ngay điểm cực tiểu?</summary>
 
 Mỗi bước dựa vào tiếp tuyến $$f(x + h) \approx f(x) + f'(x)\, h$$, và phần sai số bị bỏ qua tăng theo $$\tfrac12 f''(x)\, h^2$$. Với $$h$$ nhỏ, phần này không đáng kể; với $$h$$ lớn, nó có thể lớn ngang chính loss, và bước đi có thể vượt quá điểm cực tiểu, làm loss tăng lên (xem [Một bước học](#one-step-of-learning)).
 

@@ -1,7 +1,7 @@
 ---
 title: Vim
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
@@ -43,10 +43,11 @@ Bạn sẽ ở **chế độ Normal** (Normal mode), nơi mỗi phím là một 
 
 Nếu Vim không chịu thoát và báo `E37: No write since last change`, nghĩa là bạn còn chỉnh sửa chưa lưu: chọn `:wq` hoặc `:q!`. Nếu bạn đã mở nhiều file, `:qa!` thoát tất cả.
 
-Hai cái bẫy chẳng liên quan gì đến các chế độ của Vim:
+Ba cái bẫy chẳng liên quan gì đến các chế độ của Vim:
 
 - **Màn hình bị đơ.** Nếu bạn nhấn `Ctrl-s` theo thói quen, nhiều terminal sẽ ngừng hiển thị output (một tính năng điều khiển luồng cũ gọi là XOFF). Không có gì hỏng cả: nhấn `Ctrl-q` để tiếp tục.
 - **Cảnh báo swap file.** Vim giữ các thay đổi chưa lưu trong một swap file ẩn (`.train.py.swp`). Nếu bạn mở một file và thấy `E325: ATTENTION Found a swap file`, thì hoặc file đó đang được mở trong một Vim khác (có thể trong một cửa sổ tmux bị bỏ quên, xem [[tmux and Long-Running Jobs]]), hoặc một phiên làm việc trước đã bị sập. Nhấn `q` để thoát rồi đi tìm cái Vim kia, hoặc `r` để khôi phục các thay đổi chưa lưu. Vim chỉ đưa ra lựa chọn `d` để xóa swap file khi tiến trình đã tạo ra nó không còn nữa. Đừng chọn bừa "Edit anyway" trong một dự án dùng chung: hai trình soạn thảo trên một file nghĩa là lần lưu của người này sẽ lặng lẽ ghi đè lên lần lưu của người kia.
+- **Phím mũi tên lại gõ ra chữ.** Trong vim-tiny được mở bằng lệnh `vi`, nhấn một phím mũi tên ở chế độ Insert sẽ mở ra một dòng mới có một chữ cái lạ (`A` tới `D`) thay vì di chuyển con trỏ, vì trình soạn thảo này đang bắt chước `vi` nguyên bản. Nhấn `Esc` rồi gõ `:set nocompatible` để tắt kiểu đó đi, hoặc chỉ di chuyển trong chế độ Normal, nơi phím mũi tên vẫn dùng được.
 
 ## Các chế độ: vì sao Vim có chúng {#modes-why-vim-has-them}
 
@@ -81,7 +82,7 @@ Một trình soạn thảo thông thường chỉ có một chế độ: phím n
 <text class="ts tc" x="385" y="89">v  V  Ctrl-v</text>
 <line class="c3" x1="430.0" y1="116.0" x2="348.0" y2="116.0"/>
 <polygon class="f3" points="340.0,116.0 348.0,112.0 348.0,120.0"/>
-<text class="ts tc" x="385" y="133">Esc, hoặc d y c</text>
+<text class="ts tc" x="385" y="133">Esc, hoặc d y &gt;</text>
 <line class="c1" x1="265.0" y1="130.0" x2="265.0" y2="192.0"/>
 <polygon class="f1" points="265.0,200.0 261.0,192.0 269.0,192.0"/>
 <text class="ts" x="257" y="170" text-anchor="end">:  /  ?</text>
@@ -126,13 +127,13 @@ Vì sao lại là `hjkl`? Terminal của Bill Joy, chiếc ADM-3A, in các mũi 
 
 Với `w`, `b` và `e`, thế nào được tính là một "từ"? Một chuỗi liên tiếp các chữ cái, chữ số và dấu gạch dưới, hoặc một chuỗi liên tiếp các ký tự còn lại không phải khoảng trắng. Vì vậy `model.train()` gồm bốn từ: `model`, `.`, `train`, `()`. Một dòng trống cũng được tính là một từ. Các phiên bản viết hoa (`W`, `B`, `E`) coi mọi thứ giữa hai dấu cách là một WORD, và trong code đó thường là điều bạn muốn.
 
-Motion nào cũng nhận một **số đếm** (count): `5j` đi xuống năm dòng, `3w` đi ba từ. Với `:set relativenumber` (có trong file vimrc bên dưới), lề trái hiện khoảng cách từ mỗi dòng tới con trỏ, nên bạn đọc được ngay số đếm trên màn hình.
+Phần lớn motion nhận một **số đếm** (count): `5j` đi xuống năm dòng, `3w` đi ba từ. Với `:set relativenumber` (có trong file vimrc bên dưới), lề trái hiện khoảng cách từ mỗi dòng tới con trỏ, nên bạn đọc được ngay số đếm trên màn hình.
 
 Motion tiết kiệm được bao nhiêu? Hình 2 đếm thử trên một file thật: số phím ít nhất để đưa con trỏ tới một từ đích, khi có và khi không dùng motion.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/vim-keystrokes.png" alt="Hai panel. a: phân phối tích lũy của số phím cần cho 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, trong một script huấn luyện Python dài 336 dòng. Có motion, mọi lần di chuyển mất từ 1 đến 7 phím và trung vị là 4; chỉ dùng h j k l, mỗi lần mất từ 2 đến 141 phím và trung vị là 32. b: số phím trung vị theo số dòng giữa con trỏ và đích: với h j k l, trung vị tăng từ 9 khi cùng dòng lên khoảng 48 khi cách 26 đến 30 dòng; với motion, nó luôn nằm trong khoảng 2 đến 5." loading="lazy">
-<figcaption>Hình 2. Số phím cần để tới một từ, tính trên <code>train.py</code> của nanoGPT (336 dòng Python). Với 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, một thuật toán tìm đường ngắn nhất trên mọi vị trí con trỏ tìm ra số phím ít nhất, mỗi phím được tính một lần. (a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 32 phím và cứ mười lần thì có một lần mất hơn 71 phím. Thêm số đếm (<code>12j</code>, <code>3w</code>), các motion theo từ, <code>0 ^ $</code> và <code>f</code>/<code>t</code> đưa trung vị xuống 4 và những lần tệ nhất chỉ còn 7. (b) Số phím mũi tên tăng theo khoảng cách, từ 9 phím khi cùng dòng tới khoảng 48 khi cách 26 đến 30 dòng; với motion, nó chỉ ở mức 2 đến 5, vì có số đếm thì nhảy 20 dòng (<code>20j</code>, 3 phím) cũng rẻ gần bằng nhảy 2 dòng. Tìm kiếm bằng <code>/</code> chỉ ngắn hơn nữa ở 8% số lần di chuyển này; nó có lợi với những đích mà bạn gọi được tên nhưng khó đếm tới. Mô hình đã được đơn giản hóa (không có <code>H M L</code>, <code>gg</code>, mark hay motion theo WORD), nên trong thực tế số phím khi dùng motion còn có thể thấp hơn.
+<img src="/assets/img/notebook/vim-keystrokes.png" alt="Hai panel. a: phân phối tích lũy của số phím cần cho 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, trong một script huấn luyện Python dài 336 dòng. Có motion, mọi lần di chuyển mất từ 1 đến 7 phím và trung vị là 4; chỉ dùng h j k l, mỗi lần mất từ 2 đến 138 phím và trung vị là 25. b: số phím trung vị theo số dòng giữa con trỏ và đích: với h j k l, trung vị tăng từ 10 khi cùng dòng lên 34 khi cách 26 đến 30 dòng; với motion, nó luôn nằm trong khoảng 2 đến 5." loading="lazy">
+<figcaption>Hình 2. Số phím cần để tới một từ, tính trên <code>train.py</code> của nanoGPT (336 dòng Python). Với 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, một thuật toán tìm đường ngắn nhất trên mọi vị trí con trỏ tìm ra số phím ít nhất, mỗi phím được tính một lần. Con trỏ di chuyển đúng như trong Vim: khi đi qua một dòng ngắn hơn, <code>j</code> và <code>k</code> vẫn nhớ cột ban đầu. (a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 25 phím và cứ mười lần thì có một lần mất từ 54 phím trở lên. Thêm số đếm (<code>12j</code>, <code>3w</code>), các motion theo từ, <code>0 ^ $</code> và <code>f</code>/<code>t</code> đưa trung vị xuống 4 và những lần tệ nhất chỉ còn 7. (b) Số phím mũi tên tăng theo khoảng cách, từ 10 phím khi cùng dòng tới 34 khi cách 26 đến 30 dòng; với motion, nó chỉ ở mức 2 đến 5, vì có số đếm thì nhảy 20 dòng (<code>20j</code>, 3 phím) cũng rẻ gần bằng nhảy 2 dòng. Tìm kiếm bằng <code>/</code> chỉ ngắn hơn nữa ở 6% số lần di chuyển này; nó có lợi với những đích mà bạn gọi được tên nhưng khó đếm tới. Mô hình đã được đơn giản hóa (không có <code>H M L</code>, <code>gg</code>, mark hay motion theo WORD), nên trong thực tế số phím khi dùng motion còn có thể thấp hơn.
 <span class="nb-credit">Dữ liệu: train.py từ nanoGPT của Karpathy (2022, giấy phép MIT). Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -201,7 +202,7 @@ Giả sử con trỏ đang ở đâu đó bên trong `optimizer = AdamW(params, 
 - Cả một lượt gõ trong chế độ Insert (từ `i` tới `Esc`) là một thay đổi, nên chỉ một lần `u` là xóa hết lượt đó.
 - `.` lặp lại thay đổi vừa rồi tại vị trí con trỏ.
 
-Dấu chấm là phím mạnh nhất trong Vim, và chính ngữ pháp ở trên làm cho nó hữu ích: vì `cw` + `new_name` + `Esc` là một thay đổi, nên `.` có thể phát lại nó. Một cách kinh điển để đổi tên một biến ở vài chỗ: tìm nó bằng `/old_name`, gõ `cw new_name` rồi `Esc`, sau đó nhấn `n` để nhảy tới chỗ khớp tiếp theo và `.` để lặp lại thay đổi. Gặp chỗ nào muốn giữ nguyên thì nhấn thêm `n` để bỏ qua.
+Dấu chấm là phím mạnh nhất trong Vim, và chính ngữ pháp ở trên làm cho nó hữu ích: vì `cw` + `new_name` + `Esc` là một thay đổi, nên `.` có thể phát lại nó. Một cách kinh điển để đổi tên một biến ở vài chỗ: tìm nó bằng `/old_name`, gõ `cw`, rồi `new_name` và `Esc`, sau đó nhấn `n` để nhảy tới chỗ khớp tiếp theo và `.` để lặp lại thay đổi. Gặp chỗ nào muốn giữ nguyên thì nhấn thêm `n` để bỏ qua.
 
 ### Chế độ Visual {#visual-mode}
 
@@ -266,7 +267,7 @@ Tình huống bất ngờ hay gặp: bạn yank một dòng, xóa một dòng kh
 **Clipboard qua SSH** là một nỗi bực mình thường gặp, và lý do rất đơn giản: register `"+` làm việc với clipboard của máy mà Vim đang chạy trên đó. Qua SSH thì đó là server, một máy không có màn hình và không có clipboard. Hãy chạy `vim --version` và tìm `+clipboard` hoặc `-clipboard`; trên server, tính năng này thường không có, hoặc có nhưng vô dụng. Những cách dùng được:
 
 - **Chọn bằng terminal.** Trình giả lập terminal (terminal emulator) trên laptop của bạn chép được mọi thứ đang hiện trên màn hình. Nếu Vim đang bật hỗ trợ chuột, hãy giữ `Shift` (trên macOS thường là `Option`) trong lúc chọn để terminal, chứ không phải Vim, xử lý chuột. Hãy tắt số dòng trước (`:set nonu nornu`) để chúng không bị chép theo.
-- **OSC 52.** Nhiều terminal hiện đại chấp nhận một chuỗi escape đặc biệt cho phép một chương trình ở máy từ xa ghi vào clipboard *cục bộ* của bạn. Neovim từ bản 0.10 trở đi tự động dùng cách này khi không có clipboard nào khác; với Vim thì có vài plugin nhỏ. tmux cũng có thể chuyển tiếp chuỗi này.
+- **OSC 52.** Nhiều terminal hiện đại chấp nhận một chuỗi escape đặc biệt cho phép một chương trình ở máy từ xa ghi vào clipboard *cục bộ* của bạn. Neovim từ bản 0.10 trở đi tự bật cách này qua SSH nếu terminal báo là có hỗ trợ và bạn chưa đặt tùy chọn `clipboard`. Bên trong tmux, bước kiểm tra này có thể thất bại; từ bản 0.11, `let g:clipboard = 'osc52'` buộc dùng nó. Vim 9.2 (2026) có kèm sẵn một package tùy chọn tên `osc52` (`:help package-osc52`); các bản cũ hơn thì cần một plugin nhỏ. tmux cũng có thể chuyển tiếp chuỗi này.
 - **Dán vào.** Khi bạn dán một khối code vào chế độ Insert, các bản Vim cũ sẽ tự thụt lề lại từng dòng và code cứ trôi dần sang phải. Vim và Neovim gần đây nhận ra được thao tác dán từ terminal (bracketed paste) và tránh được chuyện này. Nếu vẫn thấy code bị xếp thành hình bậc thang, hãy chạy `:set paste` trước khi dán và `:set nopaste` sau đó.
 
 ## File, buffer, window và tab {#files-buffers-windows-and-tabs}
@@ -333,7 +334,7 @@ Vì sao `expandtab` đặc biệt quan trọng với Python: Python 3 từ chố
 - **`vimtutor`.** Chạy `vimtutor` trong terminal. Đó là một bài học tương tác 30 phút ngay bên trong Vim, có sẵn trong mọi bản cài Vim đầy đủ (Neovim có `:Tutor`). Làm một lần, rồi làm lại một tuần sau.
 - **Dùng nó cho việc nhỏ trước.** Lời nhắn commit, sửa file cấu hình, sửa nhanh trên server. Giữ trình soạn thảo quen thuộc cho các việc lớn cho tới khi Vim trở nên tự nhiên.
 - **Mỗi tuần học một thứ mới.** Một motion (`f`, `%`), một text object (`ci(`), phím dấu chấm. Nhờ có ngữ pháp, mỗi thứ mới học lại nhân lên với những gì bạn đã biết.
-- **Chế độ Vim ở nơi khác.** Một khi các motion đã thành phản xạ, bạn có thể mang chúng đi khắp nơi: VS Code có extension VSCodeVim (và một extension chạy bằng Neovim), các IDE của JetBrains có IdeaVim, còn JupyterLab, Obsidian và nhiều trình duyệt có extension dùng phím Vim. Bản thân Bash cũng có chế độ vi (`set -o vi` trong `~/.bashrc`): nhấn `Esc` trên dòng lệnh và sửa nó bằng motion của Vim. Còn `less`, `man` và `htop` vốn đã dùng `j`, `k`, `/` và `n`, như bạn đã thấy trong [[Pipes and Text Processing]].
+- **Chế độ Vim ở nơi khác.** Một khi các motion đã thành phản xạ, bạn có thể mang chúng đi khắp nơi: VS Code có extension VSCodeVim (và một extension chạy bằng Neovim), các IDE của JetBrains có IdeaVim, JupyterLab và nhiều trình duyệt có extension dùng phím Vim, còn Obsidian có sẵn tùy chọn này trong phần cài đặt. Bản thân Bash cũng có chế độ vi (`set -o vi` trong `~/.bashrc`): nhấn `Esc` trên dòng lệnh và sửa nó bằng motion của Vim. Còn `less` và `man` vốn đã dùng `j`, `k`, `/` và `n`, như bạn đã thấy trong [[Pipes and Text Processing]]. Không phải chương trình terminal nào cũng vậy: trong `htop`, gõ một chữ `k` sẽ mở menu để kill một tiến trình.
 
 ## Tóm tắt nhanh {#cheat-sheet}
 

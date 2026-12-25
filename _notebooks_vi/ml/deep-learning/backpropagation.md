@@ -2,7 +2,7 @@
 title: Backpropagation
 subtitle: "Lan truyền ngược"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [deep-learning, optimization]
 ---
@@ -23,7 +23,7 @@ Vài quy tắc cục bộ sau đây đủ dùng cho hầu hết những gì bạ
 - **ReLU** $$z = \max(0, a)$$: cho gradient đi qua nếu $$a > 0$$, ngược lại thì chặn nó (gửi 0);
 - **rẽ nhánh** (fan-out): nếu một giá trị đi vào nhiều nút, các gradient từ những nút đó quay về sẽ được *cộng* lại.
 
-Vì vậy, một trọng số được dùng ở nhiều chỗ (trọng số dùng chung, một kết nối tắt) sẽ nhận *tổng* các gradient của nó. Trong code, gradient được cộng dồn bằng `+=`, và đó cũng là lý do PyTorch cần gọi `optimizer.zero_grad()` ở mỗi bước.
+Vì vậy, một trọng số hay một giá trị được dùng ở nhiều chỗ (trọng số dùng chung, đầu vào của một khối residual) sẽ nhận *tổng* các gradient của nó. Trong code, gradient được cộng dồn bằng `+=`, và đó cũng là lý do PyTorch cần gọi `optimizer.zero_grad()` ở mỗi bước.
 
 ## Tính tay backprop trên một mạng nhỏ {#backprop-on-a-tiny-network-by-hand}
 Lấy mạng nhỏ $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (widget bên dưới vẽ đúng đồ thị này) với đầu vào $$x = 2$$, mục tiêu $$y = 2.5$$, trọng số $$w_1 = 1.5$$, $$w_2 = 0.5$$ và bias $$b_1 = 0$$.
@@ -44,7 +44,7 @@ Lấy mạng nhỏ $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (widget bên d
 
 **Kiểm tra bằng số.** Nhích $$w_1$$ lên $$1.501$$: khi đó $$\hat y = 0.5 \cdot 3.002 = 1.501$$ và $$L = \tfrac12 (0.999)^2 = 0.4990005$$, tức thay đổi $$-0.0009995 \approx -1 \times 0.001$$. Khớp. Mỗi khi tự cài đặt một lượt ngược, hãy chạy phép kiểm tra này trên vài trọng số, tốt nhất là với sai phân trung tâm $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (widget có hiển thị giá trị này cho $$w_1$$).
 
-**Dùng kết quả.** Một bước gradient descent với $$\eta = 0.1$$ cho $$w_1 = 1.5 + 0.1 = 1.6$$ và $$w_2 = 0.5 + 0.3 = 0.8$$. Bây giờ $$\hat y = 0.8 \cdot 3.2 = 2.56$$ và $$L = \tfrac12 (0.06)^2 = 0.0018$$, giảm từ 0.5. Hãy để ý cách chia việc: backprop chỉ tính gradient; còn cập nhật trọng số thế nào là việc của optimizer ([[Gradient Descent]], [[Adam]]).
+**Dùng kết quả.** Một bước gradient descent với $$\eta = 0.1$$ cho $$w_1 = 1.5 + 0.1 = 1.6$$, $$b_1 = 0 + 0.05 = 0.05$$ và $$w_2 = 0.5 + 0.3 = 0.8$$. Bây giờ $$z = 1.6 \cdot 2 + 0.05 = 3.25$$, $$\hat y = 0.8 \cdot 3.25 = 2.6$$ và $$L = \tfrac12 (0.1)^2 = 0.005$$, giảm từ 0.5. Hãy để ý cách chia việc: backprop chỉ tính gradient; còn cập nhật trọng số thế nào là việc của optimizer ([[Gradient Descent]], [[Adam]]).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div>
@@ -73,15 +73,15 @@ $$
 \frac{\partial L}{\partial x} = J^\top \frac{\partial L}{\partial y} .
 $$
 
-Đây là một **tích vector–Jacobian** (vector–Jacobian product, VJP): gradient thượng nguồn (một vector) nhân với Jacobian của nút. Một mạng $$L$$ lớp xâu chuỗi các tích này lại,
+Đây là một **tích vector–Jacobian** (vector–Jacobian product, VJP): gradient thượng nguồn (một vector) nhân với Jacobian của nút. Một mạng $$K$$ lớp xâu chuỗi các tích này lại,
 
 $$
-\frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_L^\top \, \frac{\partial L}{\partial y_L} ,
+\frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_K^\top \, \frac{\partial L}{\partial y_K} ,
 $$
 
 và backprop tính tích này từ bên phải. Khi đó mỗi bước là một ma trận nhân với một *vector*; nếu tính từ bên trái, ta sẽ phải nhân các *ma trận* Jacobian với nhau, tốn kém hơn rất nhiều.
 
-Điểm mấu chốt trong thực tế: **Jacobian không bao giờ được tạo ra thật sự.** Mỗi phép toán chỉ cần một hàm nhận gradient thượng nguồn và trả về VJP. Với ReLU trên một vector 4,096 chiều, $$J$$ sẽ là một ma trận đường chéo 4,096 × 4,096 (16.8 triệu phần tử, chỉ 4,096 phần tử khác 0); trong khi VJP của nó chỉ là "nhân từng phần tử với $$\mathbb{1}[z > 0]$$". Với ánh xạ tuyến tính $$y = W x$$, $$J = W$$ và VJP là $$W^\top \delta$$. Mọi phép toán trong framework đều đi kèm đúng một hàm backward như vậy; các quy tắc cục bộ ở phần trực giác (cộng, nhân, ReLU) chính là VJP của những nút nhỏ.
+Điểm mấu chốt trong thực tế: **Jacobian không bao giờ được tạo ra thật sự.** Mỗi phép toán chỉ cần một hàm nhận gradient thượng nguồn và trả về VJP. Với ReLU trên một vector 4,096 chiều, $$J$$ sẽ là một ma trận đường chéo 4,096 × 4,096 (16.8 triệu phần tử, nhiều nhất 4,096 phần tử khác 0); trong khi VJP của nó chỉ là "nhân từng phần tử với $$\mathbb{1}[z > 0]$$". Với ánh xạ tuyến tính $$y = W x$$, $$J = W$$ và VJP là $$W^\top \delta$$. Mọi phép toán trong framework đều đi kèm đúng một hàm backward như vậy; các quy tắc cục bộ ở [mục đầu tiên](#gradients-flow-backwards-through-a-graph) (cộng, nhân, ReLU) chính là VJP của những nút nhỏ.
 
 ## Một lớp dense: theo dõi kích thước {#a-dense-layer-shape-bookkeeping}
 Với $$z = W h + b$$, trong đó $$W \in \mathbb{R}^{m \times n}$$ và gradient thượng nguồn $$\delta = \partial L / \partial z \in \mathbb{R}^{m}$$, hãy viết ra một tọa độ: $$z_i = \sum_j W_{ij} h_j + b_i$$. Trọng số $$W_{ij}$$ chỉ xuất hiện trong $$z_i$$, với độ dốc $$h_j$$; đầu vào $$h_j$$ xuất hiện trong mọi $$z_i$$, với độ dốc $$W_{ij}$$. Do đó
@@ -100,10 +100,10 @@ Gradient luôn có cùng kích thước với biến tương ứng, và chỉ ri
 
 Với hàm kích hoạt theo từng phần tử $$h = \phi(z)$$, gradient được nhân theo từng phần tử: $$\partial L / \partial z = \partial L / \partial h \odot \phi'(z)$$. Ở lớp trên cùng của một bộ phân loại, softmax và cross-entropy gộp lại thành VJP đơn giản nhất, $$\partial L / \partial \text{logits} = p - y$$ (dự đoán trừ nhãn one-hot, xem [[Softmax]]); vector này là $$\delta$$ đầu tiên của lượt ngược.
 
-**Mini-batch.** Trong code, một batch gồm $$B$$ đầu vào được lưu theo hàng, $$H \in \mathbb{R}^{B \times n}$$, và lớp được viết là $$Z = H W^\top + b$$. Với $$\Delta = \partial L / \partial Z \in \mathbb{R}^{B \times m}$$ (mỗi hàng một $$\delta$$):
+**Mini-batch.** Trong code, một batch gồm $$B$$ đầu vào được lưu theo hàng, $$H \in \mathbb{R}^{B \times n}$$, và lớp được viết là $$Z = H W^\top + b$$. Với $$\Delta = \partial L / \partial Z \in \mathbb{R}^{B \times m}$$ (hàng $$r$$ chứa $$\delta$$ của ví dụ $$r$$):
 
 $$
-\frac{\partial L}{\partial W} = \Delta^\top H = \sum_{b=1}^{B} \delta_b h_b^\top , \qquad \frac{\partial L}{\partial b} = \sum_{b=1}^{B} \delta_b , \qquad \frac{\partial L}{\partial H} = \Delta W .
+\frac{\partial L}{\partial W} = \Delta^\top H = \sum_{r=1}^{B} \delta_r h_r^\top , \qquad \frac{\partial L}{\partial b} = \sum_{r=1}^{B} \delta_r , \qquad \frac{\partial L}{\partial H} = \Delta W .
 $$
 
 Gradient của trọng số là tổng các tích ngoài của từng ví dụ, vì mọi ví dụ đều dùng chung một $$W$$ (lại là rẽ nhánh). Kiểm tra kích thước: $$\Delta^\top H$$ là $$(m \times B)(B \times n) = m \times n$$, và $$\Delta W$$ là $$(B \times m)(m \times n) = B \times n$$.
@@ -122,7 +122,7 @@ Loss là một số vô hướng duy nhất, còn tham số thì rất nhiều. 
 Chính những activation được lưu lại này, chứ không phải trọng số, thường chiếm phần lớn bộ nhớ khi huấn luyện; xem [[FLOPs and Memory of a Transformer]]. Gradient cũng có thể rất nhỏ, đó là lý do [[Mixed-Precision Training]] nhân loss lên để gradient fp16 không bị làm tròn về 0.
 
 ## Gradient biến mất và gradient bùng nổ {#vanishing-and-exploding-gradients}
-Với một mạng sâu thông thường $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, Jacobian của mỗi lớp là $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, và gradient đến được lớp đầu tiên là tích của tất cả chúng, như trong chuỗi VJP ở trên. Nếu mỗi thừa số làm chuẩn (norm) của gradient thay đổi khoảng $$\rho$$ lần, thì sau $$L$$ lớp hệ số đó là $$\rho^L$$: với 50 lớp, $$0.9^{50} \approx 0.005$$ còn $$1.1^{50} \approx 117$$. Sigmoid còn làm tình hình tệ hơn, vì $$\sigma'(z) \le \tfrac14$$: mười lớp sigmoid có thể làm gradient co lại $$4^{-10} \approx 10^{-6}$$ lần.
+Với một mạng sâu thông thường $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, Jacobian của mỗi lớp là $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, và gradient đến được lớp đầu tiên là tích của tất cả chúng, như trong chuỗi VJP ở trên. Nếu mỗi thừa số làm chuẩn (norm) của gradient thay đổi khoảng $$\rho$$ lần, thì sau $$K$$ lớp hệ số đó là $$\rho^K$$: với 50 lớp, $$0.9^{50} \approx 0.005$$ còn $$1.1^{50} \approx 117$$. Sigmoid còn làm tình hình tệ hơn, vì $$\sigma'(z) \le \tfrac14$$: mười lớp sigmoid có thể làm gradient co lại $$4^{-10} \approx 10^{-6}$$ lần.
 
 Mọi cách chữa đều nhắm tới $$\rho \approx 1$$: [[ReLU]] có độ dốc đúng bằng 1 ở vùng hoạt động; khởi tạo He chọn thang đo trọng số sao cho hệ số mỗi lớp trung bình bằng 1 (chứng minh trong [[Neural Networks]]); chuẩn hóa (normalization) điều chỉnh lại thang đo của activation ở mọi lớp ([[Initialization and Normalization]]). [[Residual Connections]] thì thay đổi chính Jacobian: với $$y = x + f(x)$$,
 
@@ -133,6 +133,8 @@ $$
 nên gradient thượng nguồn luôn đến được $$x$$ nguyên vẹn qua số hạng đồng nhất, dù $$J_f$$ nhỏ đến đâu.
 
 Mạng hồi quy được huấn luyện bằng *backpropagation through time* (BPTT): trải vòng lặp ra theo chiều dài chuỗi rồi backprop qua đồ thị đã trải ra. Vì vậy trong một [[RNN]], *cùng một* ma trận được nhân vào ở mọi bước thời gian, nên gradient biến đổi như các lũy thừa của ma trận đó, và lớn lên hay co lại tùy theo độ lớn của [[Eigenvalues|trị riêng]] lớn nhất của nó.
+
+Cách tiêu chuẩn để chặn gradient bùng nổ, ở cả RNN lẫn Transformer, là **gradient clipping** (cắt gradient): nếu chuẩn của toàn bộ gradient vượt quá một ngưỡng, ta co gradient lại cho chuẩn đúng bằng ngưỡng đó trước khi cập nhật (công thức nằm trong bài [[RNN]], cách dùng nằm trong bài [[Debugging Training]]).
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -179,5 +181,5 @@ Lượt ngược cần các giá trị lượt xuôi của mọi lớp (ví dụ
 - [colah, Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/): vì sao chế độ ngược thắng chế độ xuôi, với các hình vẽ đồ thị rất rõ ràng.
 - [CS231n course notes](https://cs231n.github.io/): "Backpropagation, Intuitions" (quy tắc cho các cổng cộng/nhân/max và cách tính theo từng giai đoạn).
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): bài giảng 1 tự xây micrograd, một engine autograd nhỏ, từ đầu; bài giảng "becoming a backprop ninja" làm lại việc đó bằng tay cho một MLP.
-- [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): các chương "What is backpropagation really doing?" và "Backpropagation calculus".
+- [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): các chương "Backpropagation, intuitively" và "Backpropagation calculus".
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 6, mục 6.5 (Back-Propagation and Other Differentiation Algorithms).

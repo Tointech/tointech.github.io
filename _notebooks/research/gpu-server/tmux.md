@@ -1,7 +1,7 @@
 ---
 title: tmux and Long-Running Jobs
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]
@@ -166,7 +166,7 @@ set -g history-limit 50000       # scrollback lines per pane (default 2000)
 set -g base-index 1              # number windows from 1, matching the keyboard row
 setw -g pane-base-index 1
 setw -g mode-keys vi             # vi keys in copy mode (/ to search, Space and Enter to copy)
-set -s escape-time 10            # tmux waits this long after Esc; the default delay makes Vim feel laggy
+set -s escape-time 10            # wait only 10 ms after Esc; before tmux 3.5 the default was 500 ms, which makes Vim feel laggy
 bind '"' split-window -v -c "#{pane_current_path}"   # new panes open in the current directory
 bind % split-window -h -c "#{pane_current_path}"
 bind r source-file ~/.tmux.conf \; display "config reloaded"   # Ctrl-b r reloads this file
@@ -189,7 +189,7 @@ Read it piece by piece:
 
 - `2>&1` sends error output (stderr, where Python writes tracebacks and many libraries write warnings) into the same stream as normal output, so the crash message also lands in the log. See [[Pipes and Text Processing]] for file descriptors and redirection.
 - `tee -a` appends to the file and still prints to the pane, so you can watch live.
-- `-u` makes Python unbuffered. When stdout is a pipe instead of a terminal, Python collects output in an 8 KB buffer and writes it in chunks, so without `-u` the log lags behind by minutes and the last lines before a crash can be lost. Setting `export PYTHONUNBUFFERED=1` does the same.
+- `-u` makes Python unbuffered. When stdout is a pipe instead of a terminal, Python collects output in a buffer (8 KiB, and 128 KiB since Python 3.14) and writes it in chunks, so without `-u` the log lags behind by minutes or more and the last lines before a crash can be lost. Setting `export PYTHONUNBUFFERED=1` does the same.
 - `$(date ...)` puts a timestamp in the file name so runs do not overwrite each other.
 
 From another pane or another login you can now follow the run with `tail -f logs/vit-*.log`, and you can search it with grep long after the session is gone. Most training frameworks also log metrics to files or to a tracker; the text log is still what you read when something crashes.
@@ -282,7 +282,7 @@ When the connection closes, the kernel sends SIGHUP to the login shell, which pa
 <details class="nb-check" markdown="1">
 <summary markdown="span">You log with `python train.py 2>&1 | tee -a run.log`. The log lags minutes behind the run, and after a crash its last lines are missing. What do you change?</summary>
 
-Add `-u` (or `export PYTHONUNBUFFERED=1`). When stdout is a pipe, Python buffers output in 8 KB chunks, so lines reach `tee` late and the buffer is lost when the process dies.
+Add `-u` (or `export PYTHONUNBUFFERED=1`). When stdout is a pipe, Python buffers output in large chunks (8 KiB, and 128 KiB since Python 3.14), so lines reach `tee` late and the buffer is lost when the process dies.
 
 </details>
 

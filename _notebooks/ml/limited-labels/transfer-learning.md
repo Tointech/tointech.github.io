@@ -1,7 +1,7 @@
 ---
 title: Transfer Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [limited-labels, transfer]
 aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Domain Adaptation Basics, Pretrained Models]
@@ -37,7 +37,7 @@ The picture to keep: early layers are broadly reusable, later ones increasingly 
 </figure>
 
 ### What makes a backbone good to transfer
-Features transfer well when the source data covers the variation the target task needs. Models pretrained on more and more diverse data transfer better, and larger models usually do too; Kornblith, Shlens and Le (2019) found that ImageNet accuracy strongly predicts transfer accuracy across many target datasets, especially with fine-tuning. Self-supervised and image–text pretraining ([[CLIP]]) avoid committing the features to a fixed label set, which often makes them better starting points when the target classes are far from the source classes.
+Features transfer well when the source data covers the variation the target task needs. Models pretrained on more and more diverse data transfer better, and larger models usually do too. Kornblith, Shlens and Le (2019) compared 16 ImageNet classifiers on 12 target datasets and found that ImageNet accuracy predicts transfer accuracy closely, both with frozen features (correlation 0.99) and after fine-tuning (0.96). With frozen features the relation depends on the training recipe, though: many common regularizers raise ImageNet accuracy a little but make the features transfer much worse. Self-supervised and image–text pretraining ([[CLIP]]) avoid committing the features to a fixed label set, which often makes them better starting points when the target classes are far from the source classes.
 
 ## The options: what to freeze, what to train
 Figure 2 shows the common choices for a network with an embedding layer, a stack of blocks and a head.
@@ -139,7 +139,7 @@ Every term is an outer product with some training input $$x_i^\top$$. So the upd
 2. The head and the features within $$S$$ co-adapt to fit the training data.
 3. A test input with a component outside $$S$$ (an input from a shifted distribution) is mapped through features that were never updated for it and a head that has been fitted to *changed* features. Features inside and outside $$S$$ are now inconsistent: the pretrained features have been **distorted**.
 
-If instead the head starts near its best value for the pretrained features, the residuals start small, $$B$$ moves less, and the inconsistency is smaller. That is **LP-FT**: first train a linear probe with the backbone frozen, then fine-tune everything starting from that head, typically with a small learning rate. In their experiments LP-FT kept most of fine-tuning's in-distribution accuracy while recovering much of linear probing's robustness to shift. The analysis is for linear networks; for deep networks it is a well-supported heuristic, and LP-FT is cheap enough to try by default.
+If instead the head starts near its best value for the pretrained features, the residuals start small, $$B$$ moves less, and the inconsistency is smaller. That is **LP-FT**: first train a linear probe with the backbone frozen, then fine-tune everything starting from that head, typically with a small learning rate. In their experiments LP-FT beat both on average, in and out of distribution (Figure 3). The analysis is for linear networks; for deep networks it is a well-supported heuristic, and LP-FT is cheap enough to try by default.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Top: small network diagrams for pretraining, (a) fine-tuning with a randomly initialized head and backprop through all layers, (b) linear probing with frozen features and backprop stopped at the head, and (c) LP-FT, where the probe's head initializes a full fine-tune. Bottom: a table of average accuracies over 10 distribution shifts. In-distribution: fine-tuning 85.1%, linear probing 82.9%, LP-FT 85.7%. Out-of-distribution: fine-tuning 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy">
@@ -219,7 +219,7 @@ Plot target accuracy against the number of labelled examples for three strategie
 
 - With tens to hundreds of examples per class, the **linear probe** is hard to beat. Fine-tuning has too many free parameters for the signal, and training from scratch fails.
 - With thousands, **full or partial fine-tuning** usually overtakes the probe, by more when the target domain is far from the source.
-- With very large target datasets, the gap between fine-tuning and **training from scratch** shrinks. He, Girshick and Dollár (2019) trained object detectors on COCO (about 118k images) from scratch and, given enough training iterations and normalization that works with small batches, matched ImageNet-pretrained models; pretraining mainly sped up convergence. When they cut the training set to a small fraction, the from-scratch models overfit and fell behind.
+- With very large target datasets, the gap between fine-tuning and **training from scratch** shrinks. He, Girshick and Dollár (2019) trained object detectors on COCO (about 118k images) from scratch and, given enough training iterations and normalization that works with small batches, matched ImageNet-pretrained models; pretraining mainly sped up convergence. The match held even with 10,000 training images, but it broke at 3,500, where training from scratch reached 9.3 AP against 16.0 with pretraining.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="COCO bounding-box AP, 0 to 45, against training iterations, 0 to 5.4 times 10 to the 5, for Mask R-CNN with a ResNet-50 FPN and GroupNorm backbone, randomly initialized (purple) and ImageNet-pretrained (grey), under several learning-rate schedules. Each schedule shows a jump in AP where the learning rate drops. A vertical line near 1.8 times 10 to the 5 marks the typical fine-tuning schedule, where pretraining reaches about 40 AP and random init about 37. With longer schedules random init reaches about 41 AP, matching the pretrained model." width="480" loading="lazy">

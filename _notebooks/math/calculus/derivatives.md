@@ -1,7 +1,7 @@
 ---
 title: Derivatives
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [calculus]
 aliases: [Derivative]
@@ -23,7 +23,7 @@ Figure 1 shows the zoom on a function that is anything but simple at first sight
 <figure class="nb-fig">
 <img src="/assets/img/notebook/derivatives-zoom-to-a-line.png" alt="Three line plots of f(x) = sin(x to the power x). Left, x from 0 to 3: the curve oscillates faster and faster between −1 and 1. Middle, x from 1.75 to 2.25: a single smooth dip down to −1 near x = 2.1. Right, x from 2.000 to 2.010: a straight line falling from about −0.757 to −0.80." width="680" loading="lazy">
 <figcaption>Figure 1. Zooming in on f(x) = sin(xˣ). (a) On [0, 3] the function oscillates wildly. (b) On [1.75, 2.25] it is a smooth curve. (c) On [2.0, 2.01] it is indistinguishable from a straight line, falling about 0.043 over a width of 0.01: a slope of about −4.3, close to f′(2) ≈ −4.4.
-<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1 (three plots placed side by side). CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, first edition, Sec. 22.3.1 (three plots placed side by side). CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 ## The derivative as a limit of secant slopes
@@ -48,7 +48,7 @@ The same limit in numbers. For $$f(x) = x^2$$ at $$x = 1$$, compute $$\frac{f(1 
 
 The values approach $$2$$, and indeed $$f'(x) = 2x$$ gives $$f'(1) = 2$$. (Exactly: $$\frac{(1+h)^2 - 1}{h} = 2 + h$$.)
 
-Not every function has a derivative everywhere. $$\lvert x \rvert$$ and ReLU have a kink at 0: the quotient is $$+1$$ for every $$h > 0$$ and $$-1$$ for every $$h < 0$$, so there is no single limit. In practice frameworks just pick a value (a "subgradient") there.
+Not every function has a derivative everywhere. $$\lvert x \rvert$$ and ReLU have a kink at 0. For $$\lvert x \rvert$$ the quotient is $$+1$$ for every $$h > 0$$ and $$-1$$ for every $$h < 0$$ (for ReLU, $$+1$$ and $$0$$), so there is no single limit. In practice frameworks just pick a value (a "subgradient") there.
 
 ## The tangent line as an approximation
 Near $$x$$, the function is well described by its tangent line:
@@ -61,8 +61,8 @@ This "linear approximation" is the single idea behind gradient-based learning. F
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/derivatives-tangent-lines.png" alt="Plot of f(x) = sin x for x from minus pi to pi, with three straight tangent lines. A dashed magenta line touches the curve at its minimum near x = -1.5 and is almost flat. A dash-dotted green line passes through the origin with slope 1. A dotted red line touches the curve near x = 2 with a negative slope. Each line lies on the curve near its touching point and separates from it further away." width="460" loading="lazy">
-<figcaption>Figure 2. The sine function (blue) and its tangent lines at x = −1.5, 0 and 2. Each line has the slope f′(x) = cos x at its point and matches the curve closely nearby; a short distance away the curve bends off and the gap grows, roughly with the square of the distance.
-<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1, "Linear Approximation". CC BY-SA 4.0.</span></figcaption>
+<figcaption>Figure 2. The sine function (blue) and its tangent lines at x = −1.5, 0 and 2. Each line has the slope f′(x) = cos x at its point and matches the curve closely nearby; a short distance away the curve bends off and the gap grows, roughly with the square of the distance (with its cube for the line at 0, where f″ = 0).
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, first edition, Sec. 22.3.2.3, "Linear Approximation". CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 ### How good is the tangent line?
@@ -99,7 +99,7 @@ The rules you need:
 - **Product:** $$(f g)' = f' g + f g'$$.
 - **Composition:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — the [[Chain Rule]], important enough for its own note.
 
-Each follows from the linear approximation: replace every function by its tangent line, multiply out, and keep only the terms proportional to $$h$$. The product rule, for example:
+They follow from the linear approximation: replace every function by its tangent line, multiply out, and keep only the terms proportional to $$h$$. The product rule, for example:
 
 $$
 f(x + h)\, g(x + h) \approx \big(f + f' h\big)\big(g + g' h\big)
@@ -109,7 +109,9 @@ $$
 = f g + (f' g + f g')\, h + f' g'\, h^2 .
 $$
 
-The coefficient of $$h$$ is the derivative, $$f'g + fg'$$; the $$h^2$$ term vanishes faster than $$h$$ and drops out. Picture a rectangle with sides $$f$$ and $$g$$: growing both sides adds two thin strips ($$f'h \cdot g$$ and $$f \cdot g'h$$) and a tiny corner square ($$f'g'h^2$$) that does not matter in the limit. The power rule is the same expansion with $$n$$ factors: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
+The coefficient of $$h$$ is the derivative, $$f'g + fg'$$; the $$h^2$$ term vanishes faster than $$h$$ and drops out. Picture a rectangle with sides $$f$$ and $$g$$: growing both sides adds two thin strips ($$f'h \cdot g$$ and $$f \cdot g'h$$) and a tiny corner rectangle ($$f'g'h^2$$) that does not matter in the limit. The power rule is the same expansion with $$n$$ factors: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
+
+The exponential and the log need one more fact: $$e^h \approx 1 + h$$ for small $$h$$, the property that makes $$e$$ special. It gives $$e^{x+h} = e^x e^h \approx e^x + e^x h$$, so the derivative of $$e^x$$ is $$e^x$$. For the log, differentiate both sides of $$e^{\ln x} = x$$ with the chain rule: $$e^{\ln x}\, (\ln x)' = 1$$, so $$(\ln x)' = 1/x$$. These two also extend the power rule to any exponent, such as the $$-1$$ in the next example: for $$x > 0$$, $$x^n = e^{n \ln x}$$ has derivative $$e^{n \ln x} \cdot n/x = n x^{n-1}$$.
 
 ### The sigmoid's derivative
 Take $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, the squashing function of [[Logistic Regression]]. Apply the power rule to the outside and the chain rule to the inside ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
@@ -127,7 +129,7 @@ $$
 because $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. The derivative is written in terms of the output, so backpropagation can reuse the value it already computed in the forward pass. At $$z = 0$$: $$\sigma = 0.5$$, so $$\sigma'(0) = 0.25$$ — the steepest it ever gets, since $$s(1 - s)$$ is largest at $$s = 0.5$$. For $$\lvert z \rvert$$ large, $$\sigma$$ is near 0 or 1 and $$\sigma'$$ is near 0: the "saturation" that slows learning, and one reason [[Activation Functions]] like ReLU replaced the sigmoid in hidden layers.
 
 ## Checking derivatives numerically
-Finite differences are for checking, not training. They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny. For gradient checking, use the **central difference** $$\frac{f(x + h) - f(x - h)}{2h}$$: the $$h^2$$ error terms of the two sides cancel, so its error shrinks like $$h^2$$ instead of $$h$$. For $$x^2$$ at $$x = 1$$ with $$h = 0.1$$ it gives $$(1.21 - 0.81)/0.2 = 2$$ exactly, while the one-sided quotient gave $$2.1$$.
+Finite differences are for checking, not training. They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny. For gradient checking, use the **central difference** $$\frac{f(x + h) - f(x - h)}{2h}$$: the $$h^2$$ error terms of the two sides cancel, so its error shrinks like $$h^2$$ instead of $$h$$. For $$x^2$$ at $$x = 1$$ with $$h = 0.1$$ it gives $$(1.21 - 0.81)/0.2 = 2$$ exactly, while the one-sided quotient gave $$2.1$$. [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] turns this into a test for layers you write yourself: which $$h$$ to use, and how small the error should be.
 
 ## From one variable to millions
 - [[Partial Derivatives and Gradients]] take derivatives one variable at a time and collect them into a vector.
@@ -158,7 +160,7 @@ Not necessarily. A zero slope only says the function is flat there: it can be a 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">The derivative points downhill locally. Why can't you then take a very large step against it and reach the minimum at once?</summary>
+<summary markdown="span">The sign of the derivative tells you which way is downhill. Why can't you then take one very large step that way and reach the minimum at once?</summary>
 
 The step trusts the tangent line $$f(x + h) \approx f(x) + f'(x)\, h$$, and the neglected error grows like $$\tfrac12 f''(x)\, h^2$$. For small $$h$$ it is negligible; for large $$h$$ it can be as big as the loss itself, and the step may overshoot and increase the loss (see [One step of learning](#one-step-of-learning)).
 

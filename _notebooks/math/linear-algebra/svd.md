@@ -1,7 +1,7 @@
 ---
 title: Singular Value Decomposition
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [linear-algebra]
 aliases: [SVD]
@@ -74,7 +74,7 @@ $$
 A = \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top ,
 $$
 
-where $$r$$ is the number of nonzero singular values. Only the first $$r$$ columns of $$U$$ and $$V$$ matter here; keeping just those gives the **thin SVD**, with $$U_r$$ of size $$m \times r$$, $$\Sigma_r$$ of size $$r \times r$$, and $$V_r$$ of size $$n \times r$$.
+where $$r$$ is the number of nonzero singular values. Only the first $$r$$ columns of $$U$$ and $$V$$ matter here; keeping just those gives the **compact SVD**, with $$U_r$$ of size $$m \times r$$, $$\Sigma_r$$ of size $$r \times r$$, and $$V_r$$ of size $$n \times r$$. (The **thin SVD** that libraries return, for example `np.linalg.svd(A, full_matrices=False)`, keeps the first $$\min(m, n)$$ columns, including those whose singular value is zero.)
 
 ## Where the SVD comes from: the eigenvectors of AᵀA
 
@@ -90,9 +90,9 @@ The matrix $$A^\top A$$ is $$n \times n$$ and symmetric, and its eigenvalues are
 2. For $$\sigma_i > 0$$, set $$\mathbf{u}_i = A\mathbf{v}_i / \sigma_i$$, a unit vector, so that $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$ by construction.
 3. The $$\mathbf{u}_i$$ are perpendicular, because the $$\mathbf{v}_i$$ are eigenvectors:
 
-$$
-\mathbf{u}_i^\top \mathbf{u}_j = \frac{\mathbf{v}_i^\top A^\top A\, \mathbf{v}_j}{\sigma_i \sigma_j} = \frac{\lambda_j\, \mathbf{v}_i^\top \mathbf{v}_j}{\sigma_i \sigma_j} = 0 \quad \text{for } i \neq j .
-$$
+   $$
+   \mathbf{u}_i^\top \mathbf{u}_j = \frac{\mathbf{v}_i^\top A^\top A\, \mathbf{v}_j}{\sigma_i \sigma_j} = \frac{\lambda_j\, \mathbf{v}_i^\top \mathbf{v}_j}{\sigma_i \sigma_j} = 0 \quad \text{for } i \neq j .
+   $$
 
 4. If $$r < m$$, complete the $$\mathbf{u}_i$$ to an orthonormal basis of $$\mathbb{R}^m$$ with any extra vectors; they get multiplied by zero.
 
@@ -115,7 +115,7 @@ $$
 A = \underbrace{\frac{1}{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}}_{U}\ \underbrace{\begin{bmatrix} \sqrt{45} & 0 \\ 0 & \sqrt5 \end{bmatrix}}_{\Sigma}\ \underbrace{\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}}_{V^\top} .
 $$
 
-In practice no one forms $$A^\top A$$ to compute an SVD (it squares the condition number, see below); libraries use more stable iterative methods. The derivation is for understanding.
+General SVD routines do not form $$A^\top A$$, because that squares the condition number (see below); they work on $$A$$ itself, with more stable iterative methods. When $$A$$ has many more rows than columns and full accuracy is not needed, going through $$A^\top A$$ is still a common shortcut: scikit-learn's [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) does it by default for fewer than 1000 features and more than 10 times as many samples.
 
 ## What the singular values tell you
 
@@ -173,7 +173,7 @@ A rank-$$k$$ approximation of an $$m \times n$$ matrix stores $$k$$ columns of $
 | 20 | 20,500 | 7.8% |
 | 50 | 51,250 | 19.6% |
 
-How good each looks depends on how fast the image's singular values decay. For natural photographs they decay quickly: a handful of terms gives the coarse layout, and a few dozen give most of the detail. Noise, by contrast, spreads evenly over all singular values, which is why truncating the SVD also denoises. Figure 2 measures both claims on a real photograph.
+How good each looks depends on how fast the image's singular values decay. For natural photographs they decay quickly: a handful of terms gives the coarse layout, and a few dozen give most of the detail. Noise, by contrast, is spread over all the singular values, which is why truncating the SVD also denoises. Figure 2 measures both claims on a real photograph.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/svd-photo-low-rank.png" alt="Five panels. a: singular values on a log scale against their index for a 427 by 427 grayscale photo (blue) and for simulated noise of the same size (orange); the photo's values drop from 266 to about 3 within the first 50 and keep falling, the noise's values start near 4 and decline slowly. b: relative error of the rank-k approximation against k on a log axis; the blue Eckart–Young curve for the photo falls from 0.29 at k = 1 to zero, with circles for directly measured errors lying on it; the orange curve for the noisy photo, measured against the clean photo, follows it down to a minimum of 0.126 at k = 53 (dashed line) and then rises to 0.153. c to e: the rank-5, rank-20 and rank-50 reconstructions of the photo, a pagoda by a lake; rank 5 shows only blurred horizontal and vertical bands, rank 20 shows the building clearly, rank 50 adds the trees and roof detail. Captions under the images give 2.3%, 9.4% and 23.4% of the numbers stored, with errors of 18.0%, 13.2% and 9.6%." loading="lazy">

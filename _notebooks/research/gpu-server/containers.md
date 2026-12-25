@@ -1,7 +1,7 @@
 ---
 title: Containers and Docker
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 6
 tags: [gpu-server, containers]
 aliases: [Container, Docker, Docker Image, Dockerfile, Apptainer, Singularity]
@@ -177,9 +177,9 @@ Line by line:
 - `RUN` executes a shell command during the build. `apt-get update`, the install and the removal of the package lists form one command, hence one layer, so the lists never enter the image.
 - `WORKDIR` sets (and creates) the directory that the following instructions and the container's process start in.
 - `COPY src dest` copies files from the **build context** (the directory you pass to `docker build`) into the image. `--no-cache-dir` keeps pip's download cache out of the layer.
-- `CMD` is the default command when the container starts. The list form (`["python", ...]`) runs Python directly as PID 1, so it receives `docker stop`'s SIGTERM; any command given to `docker run` replaces it.
+- `CMD` is the default command when the container starts. The list form (`["python", ...]`) runs Python directly as PID 1, so it receives `docker stop`'s SIGTERM. Linux ignores that signal for a PID 1 that has no handler for it, so `train.py` should catch SIGTERM, for example to save a checkpoint ([[Processes and Resources]] has the code). Docker kills it after 10 seconds in any case, so give a slow save more time: `docker stop -t 300 NAME`. (`docker run --init` puts a small init process in front, and then a program without a handler stops at once.) Any command given to `docker run` replaces the `CMD`.
 
-Leave `torch` out of `requirements.txt`: the base image already has a CUDA build of it, and a plain `torch` line may make pip replace it with a different version. Comments in a Dockerfile must be on their own lines; a `#` after an instruction is passed to it as an argument.
+Leave `torch` out of `requirements.txt`: the base image already has a CUDA build of it. A plain `torch` line changes nothing, but a pinned one such as `torch==2.6.0` (easily copied in from a `pip freeze`) makes pip replace that build with the one from PyPI. Comments in a Dockerfile must be on their own lines; a `#` after an instruction is passed to it as an argument.
 
 Next to the Dockerfile, put a `.dockerignore` file. Everything in the build context is sent to the builder and `COPY . .` copies all of it, so without this file a 50 GB `data/` folder ends up inside your image:
 
@@ -188,10 +188,12 @@ Next to the Dockerfile, put a `.dockerignore` file. Everything in the build cont
 data/
 runs/
 checkpoints/
-*.pt
-__pycache__/
+**/*.pt
+**/__pycache__
 .env
 ```
+
+Unlike in `.gitignore`, a pattern without `**/` in front matches only at the top of the build context: a plain `*.pt` would let `models/old.pt` through.
 
 ## Building and running
 
@@ -262,19 +264,19 @@ A container sees no GPU by default. The **NVIDIA Container Toolkit**, installed 
 
 ```bash
 docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi   # all GPUs
-docker run --rm --gpus 2 proj:v1 nvidia-smi                                 # any two GPUs
+docker run --rm --gpus 2 proj:v1 nvidia-smi                                 # always GPUs 0 and 1, busy or not
 docker run --rm --gpus '"device=2,3"' proj:v1 nvidia-smi                    # GPUs 2 and 3 only
 ```
 
 The quoting in the last line is needed because of the comma. Inside that container the two GPUs are numbered 0 and 1, so the code uses `cuda:0` and `cuda:1` whatever their host numbers are.
 
-The image brings the CUDA runtime and libraries (cuBLAS, cuDNN, NCCL), but the driver is the host's. The rule from [[CUDA, Drivers and Python Environments]] therefore still holds: **the CUDA version inside the image must not be newer than what the host driver supports**, the "CUDA Version" in the header of `nvidia-smi` on the host. An image with CUDA 12.4 runs on a host whose driver reports 12.4 or newer; on a host that reports 12.2 it fails. Images built on `nvidia/cuda` check this at start and refuse with a message such as `unsatisfied condition: cuda>=12.4`; others start and then fail when PyTorch first touches the GPU, with a warning that the driver is too old. The fix is an image with an older CUDA (for example a `cuda12.1` tag) or a driver upgrade, never a driver inside the image.
+The image brings the CUDA runtime and libraries (cuBLAS, cuDNN, NCCL), but the driver is the host's. The rule from [[CUDA, Drivers and Python Environments]] therefore still holds: **the host driver must be new enough for the CUDA version inside the image**. An image with CUDA 12.4 runs on a host whose `nvidia-smi` reports 12.4 or newer, and usually also on one that reports 12.2, because the major version is the same. An image with CUDA 13 does not: it needs driver 580 or newer. (On datacenter GPUs the `cuda-compat` package, which the `nvidia/cuda` images include, can lift this limit.) With an older Docker or toolkit, an image built on `nvidia/cuda` can refuse to start, for example on a GeForce card, with a message such as `unsatisfied condition: cuda>=13.0`. With Docker 29.2 and toolkit 1.18 or later this check is usually skipped: the container starts, as other images do, and then fails when PyTorch first touches the GPU, with a warning that the driver is too old. The fix is an image with an older CUDA (for example a `cuda12.6` tag) or a driver upgrade, never a driver inside the image.
 
 ## Apptainer on shared clusters
 
 Docker has a weak spot on shared machines: the Docker daemon runs as root, and anyone in the `docker` group can start a container that mounts `/` from the host and edits any file as root. Being allowed to use Docker is equivalent to having root, so most clusters do not offer it.
 
-**Apptainer** (called Singularity before 2021; some clusters still have the old `singularity` command) was designed for this case. It has no root daemon, runs the container as **you**, with your own UID, and stores an image as a single read-only `.sif` file. It reads Docker images directly:
+**Apptainer** (called Singularity until the end of 2021; some clusters still have the old `singularity` command) was designed for this case. It has no root daemon, runs the container as **you**, with your own UID, and stores an image as a single read-only `.sif` file. It reads Docker images directly:
 
 ```bash
 apptainer pull proj.sif docker://pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime   # Docker image -> one .sif file
@@ -288,9 +290,9 @@ The differences from Docker are mostly convenient:
 - `--nv` plays the role of `--gpus`: it binds the host's NVIDIA libraries and the GPUs the process may use into the container.
 - Your home directory, the current directory and `/tmp` are mounted automatically; other paths need `--bind`. Files you write are owned by you, so the root-owned-checkpoint problem does not arise.
 - The image is read-only. You cannot `pip install` into a running container; change the image instead.
-- Your host environment variables pass into the container by default. That is handy for `CUDA_VISIBLE_DEVICES`, but a host `PYTHONPATH` or packages in `~/.local` (from `pip install --user`) can leak in and shadow the image's packages. Use `--cleanenv` and `export PYTHONNOUSERSITE=1` when in doubt.
+- Your host environment variables pass into the container by default. That is handy for `CUDA_VISIBLE_DEVICES`, but a host `PYTHONPATH` or packages in `~/.local` (from `pip install --user`) can leak in and shadow the image's packages. When in doubt, use `--cleanenv`, which drops nearly all of them, and set the ones you still need with the prefix `APPTAINERENV_`: `export APPTAINERENV_PYTHONNOUSERSITE=1` makes Python ignore `~/.local`, and `export APPTAINERENV_CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"` keeps your GPU selection (only if the variable is set on the host: if it is not, this line hides all GPUs).
 
-Building your own image from a definition file needs root or a `--fakeroot` setup that not every cluster allows. A route that always works: build with Docker on a machine where you have it, save the image to a file, copy it over and convert it.
+Building your own image from a definition file (`apptainer build proj.sif proj.def`) can work without root: Apptainer then uses its `--fakeroot` mode by itself, which normally needs Linux user namespaces. Not every cluster allows them. A route that always works: build with Docker on a machine where you have it, save the image to a file, copy it over and convert it.
 
 ```bash
 docker save proj:v1 -o proj-v1.tar                              # on your workstation
@@ -327,7 +329,7 @@ Slurm reserves the GPU and sets `CUDA_VISIBLE_DEVICES`; Apptainer passes that va
 - **`latest` tags.** `FROM pytorch/pytorch:latest` means a different PyTorch every time the tag moves, so the same Dockerfile builds a different image next month. Pin exact tags; for full certainty, pin the digest (`image@sha256:...`), which can never change. Do not call your own images `latest` either.
 - **Running as root.** Root-owned files in your project, and a process that, if compromised, is root in the container. Use `--user` or a `USER` line, and remember that the `docker` group is root on the host.
 - **Writes outside mounts.** A checkpoint written to `/workspace/ckpt.pt` when only `/workspace/runs` is mounted is lost with `--rm`. Print the output path at startup and check that it is under a mount.
-- **Disk space.** Images, stopped containers and the build cache live under `/var/lib/docker`, usually on the system disk. `docker system df` shows how much. On a shared server remove only what is yours (`docker rm`, `docker rmi`, `docker builder prune`); `docker system prune` also deletes other users' stopped containers.
+- **Disk space.** Images, stopped containers and the build cache live under `/var/lib/docker`, usually on the system disk. (On a fresh install of Docker 29 or later, images and containers are under `/var/lib/containerd` instead.) `docker system df` shows how much. On a shared server remove only what is yours (`docker rm`, `docker rmi`). `docker builder prune` clears the build cache of every user on the machine, which makes their next builds slower, and `docker system prune` also deletes other users' stopped containers.
 
 ## Cheat sheet
 
@@ -365,16 +367,16 @@ Any code change alters the checksum of the files in `COPY . .`, so the cache bre
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">The host's `nvidia-smi` reports "CUDA Version: 12.2". Will an image built `FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` use the GPUs?</summary>
+<summary markdown="span">The host's `nvidia-smi` reports "CUDA Version: 12.2". Will an image built `FROM pytorch/pytorch:2.11.0-cuda13.0-cudnn9-runtime` use the GPUs?</summary>
 
-No. The image brings the CUDA 12.4 runtime, but the driver comes from the host, and it supports CUDA only up to 12.2. Use an image with CUDA 12.1 or older, or have the admin upgrade the driver. Installing a driver inside the image does not help, because the kernel driver is the host's.
+No. The image brings the CUDA 13.0 runtime, but the driver comes from the host, and CUDA 13 needs driver 580 or newer. Use an image with CUDA 12, or have the admin upgrade the driver. (The `2.5.1-cuda12.4` image of this note usually works there, because the major version is the same.) Installing a driver inside the image does not help, because the kernel driver is the host's.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">After a Docker run, `rm runs/exp42/ckpt.pt` fails with "Permission denied", although `runs/` is in your home directory. What happened?</summary>
 
-The container ran as root (UID 0), so the files it wrote into the bind mount belong to root on the host. Run containers with `--user "$(id -u):$(id -g)"` (or a `USER` line in the Dockerfile). The existing files need someone with root, for example a container that runs `chown` on them.
+The container ran as root (UID 0), so the directory `runs/exp42` that it created and the files in it belong to root on the host, and deleting a file needs write permission on its directory. Run containers with `--user "$(id -u):$(id -g)"` (or a `USER` line in the Dockerfile). The existing files need someone with root, for example a container that runs `chown` on them.
 
 </details>
 

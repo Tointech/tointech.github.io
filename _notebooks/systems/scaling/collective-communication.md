@@ -1,7 +1,7 @@
 ---
 title: Collective Communication
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
@@ -180,7 +180,9 @@ bytes, and receives the same. For $$p = 2$$ that is $$N$$; for $$p = 8$$, $$1.75
 </figure>
 
 ### Why you cannot do better
-Is $$2\frac{p-1}{p}N$$ just a good algorithm, or optimal? Look at the reduce-scatter half. GPU $$j$$ holds its own values for all $$p$$ chunks. The final sum of each of the $$p - 1$$ chunks it does not own depends on GPU $$j$$'s values, element by element, so for each such element at least one number must leave GPU $$j$$ (possibly already added to others, but different elements cannot share a number). That is at least $$(p - 1) N / p$$ bytes sent by every GPU. In the all-gather half, every GPU must *receive* the $$p - 1$$ chunks it did not finish itself: another $$(p-1)N/p$$ bytes. The ring meets both bounds, so it is bandwidth-optimal.
+Is $$2\frac{p-1}{p}N$$ just a good algorithm, or optimal? Follow a single number of the buffer. Each of the $$p$$ GPUs starts with its own value for it, and in the end every GPU must have the sum. Take the first GPU that knows the sum (break ties as you like). By then each of the other $$p - 1$$ GPUs has sent at least once, so this number has already cost at least $$p - 1$$ transfers. Those $$p - 1$$ GPUs still have to receive the sum: at least $$p - 1$$ transfers more. So every number of the buffer costs at least $$2(p - 1)$$ transfers, however the work is arranged. Spread evenly over the $$p$$ GPUs, that is $$2\frac{p-1}{p}N$$ bytes sent by each. The ring does exactly this, so it is bandwidth-optimal.
+
+The count assumes that only GPUs can add. Since the H100 generation, NVSwitch can add too (NVIDIA calls this SHARP): each GPU sends its buffer once, the switch sums, and each GPU receives the result once, about $$N$$ bytes instead of $$2N$$. The gain in practice is smaller, about 30% more bandwidth on an 8×H100 server (same source as Figure 3).
 
 ## A cost model: latency plus bandwidth
 Real messages do not only take bytes / bandwidth. Each send also pays a fixed start-up cost: software overhead, synchronization, the time for the first byte to cross the link. The standard **alpha-beta model** charges a message of $$n$$ bytes
@@ -201,7 +203,7 @@ Figure 3 shows both regimes in a measurement on one 8-GPU node.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/collective-communication-allreduce-bandwidth.png" alt="Line plot of all-reduce bandwidth in bytes per second against message size from 10 kilobytes to 10 gigabytes on a log axis, on an 8xH100 node. Bus bandwidth (blue) and algorithm bandwidth (orange) are near zero below 1 megabyte, rise steeply between 1 and 100 megabytes, and level off near 370 and 210 gigabytes per second; a horizontal line marks 450 gigabytes per second." width="600" loading="lazy">
-<figcaption>Figure 3. Measured all-reduce throughput on an 8×H100 node against message size. Algorithm bandwidth (orange) is N divided by the time; bus bandwidth (blue) multiplies it by 2(p − 1)/p, the bytes each GPU actually sends, so it can be compared with the link speed (horizontal line, 450 GB/s). Below about 1 MB the α term dominates and almost no bandwidth is achieved; only messages of hundreds of MB come close to the β limit, and even they stop at about 80% of it.
+<figcaption>Figure 3. Measured all-reduce throughput on an 8×H100 node against message size, with addition inside the switch (SHARP) turned off. Algorithm bandwidth (orange) is N divided by the time; bus bandwidth (blue) multiplies it by 2(p − 1)/p, the bytes each GPU actually sends, so it can be compared with the link speed (horizontal line, 450 GB/s). Below about 1 MB the α term dominates and almost no bandwidth is achieved; only messages of hundreds of MB come close to the β limit, and even they stop at about 80% of it.
 <span class="nb-credit">Source: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
 </figure>
 
@@ -211,14 +213,14 @@ $$\beta$$ is not one number. A typical A100 cluster has two very different links
 - **NVLink inside a server**: about 300 GB/s in each direction per GPU (600 GB/s total) among the 8 GPUs of one node, through NVSwitch so every pair is directly connected.
 - **The network between servers**: InfiniBand or Ethernet, commonly one 200 Gb/s (25 GB/s) link per GPU. About 12× slower per GPU.
 
-A ring that spans several servers runs at the speed of its slowest hop. Libraries therefore use **hierarchical** algorithms: reduce-scatter inside each node over NVLink, all-reduce the now 8× smaller chunks across nodes (each GPU using its own network link in parallel with the others), then all-gather inside each node. This gap between the two links is also what decides where each kind of parallelism goes, derived for tensor parallelism in [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|Why tensor parallelism stays inside a node]].
+A ring that spans several servers runs at the speed of its slowest hop. Libraries therefore use **hierarchical** algorithms: reduce-scatter inside each node over NVLink, all-reduce the now 8× smaller chunks across nodes (each GPU using its own network link in parallel with the others), then all-gather inside each node. NCCL gets the same effect by running several rings or trees at once, each leaving the server through a different network card. Either way, what counts between servers is the total network bandwidth of a server, here $$8 \times 25 = 200$$ GB/s, not that of a single link. The gap between NVLink and the network is also what decides where each kind of parallelism goes, derived for tensor parallelism in [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|Why tensor parallelism stays inside a node]].
 
 ## Which strategy uses which collective
 Each parallelism strategy is, from the network's point of view, a pattern of collectives. In the list below $$\Psi = 2N_{\text{params}}$$ is the size of the bf16 weights, $$b \cdot s$$ the tokens in a micro-batch and $$d$$ the model width.
 
 - **[[Data Parallelism|DDP]]**: one all-reduce of the gradients per step, about $$2\Psi$$ per GPU, overlapped with the backward pass in buckets.
-- **[[Data Parallelism|ZeRO]]-1/2**: reduce-scatter the gradients, all-gather the updated weights; the same $$2\Psi$$.
-- **[[Data Parallelism|FSDP]] / ZeRO-3**: all-gather each layer's weights in the forward pass and again in the backward pass, reduce-scatter its gradients: about $$3\Psi$$, and the gathers are on the critical path, so they are prefetched.
+- **[[ZeRO and FSDP|ZeRO]]-1/2**: reduce-scatter the gradients, all-gather the updated weights; the same $$2\Psi$$.
+- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: all-gather each layer's weights in the forward pass and again in the backward pass, reduce-scatter its gradients: about $$3\Psi$$, and the gathers are on the critical path, so they are prefetched.
 - **Tensor parallelism**: two all-reduces of a $$b \cdot s \cdot d$$ activation per layer in the forward pass and two in the backward pass (or reduce-scatter plus all-gather pairs with sequence parallelism). Frequent and blocking, so it stays on NVLink.
 - **Pipeline parallelism**: no collectives at all, only point-to-point sends of one activation between neighbouring stages; cheap enough to cross servers.
 - **Expert parallelism** (mixture of experts): an all-to-all to send tokens to their experts and another to bring the results back, in every MoE layer.
@@ -235,7 +237,7 @@ $$
 
 **Time over NVLink.** At about 300 GB/s per direction, the bandwidth term is $$24.5 / 300 \approx 82$$ ms per step. A training step that processes 16K tokens per GPU takes several seconds of compute ([[Data Parallelism#The cost of the all-reduce|The cost of the all-reduce]]), so this is a few percent even before overlap.
 
-**Buckets.** DDP does not send 14 GB at once; it all-reduces 25 MB buckets as soon as their gradients are ready, so communication overlaps with the rest of the backward pass. That is $$14\ \text{GB} / 25\ \text{MB} = 560$$ all-reduces per step. Each pays the latency term $$2(p-1)\alpha = 14\alpha$$; with an assumed $$\alpha = 5\ \mu\text{s}$$ that is 70 µs per bucket, next to a bandwidth term of $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Smaller buckets would overlap better but spend more of their time in latency; bigger ones the reverse. The default is a compromise between the two terms of the cost model.
+**Buckets.** DDP does not send 14 GB at once; it all-reduces 25 MB buckets as soon as their gradients are ready, so communication overlaps with the rest of the backward pass. That is at most about $$14\ \text{GB} / 25\ \text{MB} = 560$$ all-reduces per step. (DDP never splits a tensor, and almost every matrix of a 7B model is larger than 25 MB, so the real number is closer to 230.) A 25 MB bucket pays the latency term $$2(p-1)\alpha = 14\alpha$$; with an assumed $$\alpha = 5\ \mu\text{s}$$ that is 70 µs, next to a bandwidth term of $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Smaller buckets would overlap better but spend more of their time in latency; bigger ones the reverse. The default is a compromise between the two terms of the cost model.
 
 **Across 8 servers (64 GPUs).** A flat ring over all 64 GPUs runs at the speed of the 25 GB/s network hops: $$2 \cdot \frac{63}{64} \cdot 14 / 25 \approx 1.1$$ s. The hierarchical version:
 
@@ -243,7 +245,7 @@ $$
 2. all-reduce that chunk across the 8 nodes, the 8 GPUs of a node working in parallel on their own network links: $$2 \cdot \frac{7}{8} \cdot 1.75 / 25 \approx 123$$ ms;
 3. all-gather inside each node: another 41 ms.
 
-About 0.2 s in total, roughly 5× faster than the flat ring, because only one eighth of the data crosses the slow links. (These are bandwidth-only estimates; real throughput is lower than the link peaks.)
+About 0.2 s in total, roughly 5× faster than the flat ring. The bytes leaving each server are about the same ($$8 \times 2 \cdot \frac{7}{8} \cdot 1.75 = 24.5$$ GB against $$2 \cdot \frac{63}{64} \cdot 14 \approx 27.6$$ GB), but now eight network links carry them instead of one. (These are bandwidth-only estimates; real throughput is lower than the link peaks.)
 
 ## Check yourself
 
@@ -257,14 +259,14 @@ With the root plan GPU 0 receives $$15 \times 2 = 30$$ GB and sends 30 GB back, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does the bandwidth time of a ring all-reduce hardly change between 8 and 1024 GPUs?</summary>
 
-Each GPU sends $$2\tfrac{p-1}{p}N$$ bytes, which stays just under $$2N$$ whatever $$p$$ is, and every link carries one chunk at every step, so no link becomes a hot spot. That amount is also the lower bound: each GPU must send out its contribution to the chunks it does not own and receive the chunks it did not finish ([Why you cannot do better](#why-you-cannot-do-better)).
+Each GPU sends $$2\tfrac{p-1}{p}N$$ bytes, which stays just under $$2N$$ whatever $$p$$ is, and every link carries one chunk at every step, so no link becomes a hot spot. That amount is also the lower bound when only GPUs add: each number needs $$p - 1$$ transfers to be summed and $$p - 1$$ more to reach every GPU ([Why you cannot do better](#why-you-cannot-do-better)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Since the ring's bandwidth term is flat in $$p$$, is scaling a DDP job from 8 to 512 GPUs free as far as communication goes?</summary>
 
-No. The latency term $$2(p-1)\alpha$$ grows linearly: at an assumed $$\alpha = 5\ \mu\text{s}$$ a flat ring over 512 GPUs pays about 5 ms per all-reduce, so 560 buckets of 25 MB would spend seconds per step in latency alone. The ring would also cross slow network links. That is why libraries switch to tree and hierarchical algorithms at scale ([A cost model](#a-cost-model-latency-plus-bandwidth)).
+No. The latency term $$2(p-1)\alpha$$ grows linearly: at an assumed $$\alpha = 5\ \mu\text{s}$$ a flat ring over 512 GPUs pays about 5 ms per all-reduce, so the 230 or so buckets of a 7B model would spend more than a second per step in latency alone. The ring would also cross slow network links. That is why libraries switch to tree and hierarchical algorithms at scale ([A cost model](#a-cost-model-latency-plus-bandwidth)).
 
 </details>
 

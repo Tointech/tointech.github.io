@@ -1,7 +1,7 @@
 ---
 title: Job Schedulers and Slurm
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
@@ -37,8 +37,8 @@ The price is that you must say in advance what you need, and you wait in a queue
 <rect class="fm" x="200" y="40" width="160" height="150" rx="6"/><rect class="cm" x="200" y="40" width="160" height="150" rx="6"/>
 <text class="tb tc" x="280" y="62">controller (slurmctld)</text>
 <text class="ts tc" x="280" y="80">queue, by priority</text>
-<rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="103">101 alice gpu:2 PD</text>
-<rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="125">102 bob gpu:8 PD</text>
+<rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="103">101 bob 2×gpu:8 PD</text>
+<rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="125">102 alice gpu:2 PD</text>
 <rect class="f3" x="215" y="134" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="147">97 carol gpu:4 R</text>
 <rect class="f3" x="215" y="156" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="169">99 alice gpu:1 R</text>
 <line class="c1 thick" x1="150" y1="85" x2="198" y2="85" marker-end="url(#slurm-arrow)"/>
@@ -58,7 +58,7 @@ The price is that you must say in advance what you need, and you wait in a queue
 <text class="ts" x="20" y="240">PD = pending (waiting in the queue), R = running.</text>
 <text class="ts" x="20" y="256">The controller starts a job when its resources are free and nothing with higher priority is waiting for them.</text>
 </svg>
-<figcaption>Figure 1. You work on the login node and submit jobs; the controller keeps a priority queue and starts each job on compute nodes of the partition it asked for, reserving exactly the GPUs, cores and memory it requested.</figcaption>
+<figcaption>Figure 1. You work on the login node and submit jobs; the controller keeps a priority queue and starts each job on compute nodes of the partition it asked for, reserving exactly the GPUs, cores and memory it requested. Here job 101 asks for two whole nodes, so it waits although <code>gpu04</code> is idle. Job 102 needs only two GPUs, so backfill (below) can start it first, on a node that job 101 is not waiting for.</figcaption>
 </figure>
 
 The vocabulary:
@@ -137,7 +137,7 @@ python -u train.py --config configs/vit_base.yaml --num-workers "$SLURM_CPUS_PER
 Submit it from the login node and watch it:
 
 ```bash
-mkdir -p logs                   # Slurm does NOT create the log directory; if it is missing the job fails with no log
+mkdir -p logs                   # before version 23.02 Slurm does not create it, and the job fails with no log
 sbatch train.sbatch             # prints "Submitted batch job 4815162"
 squeue -u $USER                 # PD, then R
 tail -f logs/vit-base-4815162.out
@@ -213,7 +213,7 @@ python train.py --max-steps 50        # try things
 exit                                  # release the allocation at once
 ```
 
-`--pty` attaches a terminal so the shell is interactive. The allocation lasts until you exit or the time runs out, and it counts against your fair share the whole time, whether you type or not. An idle interactive GPU for a whole afternoon is the most common way to waste a cluster. Run the `srun` inside tmux on the login node, so a dropped connection does not end the session, and exit as soon as you are done. (`salloc` is the related command that allocates resources and gives you a shell on the login node, from which `srun` launches steps on the allocation.)
+`--pty` attaches a terminal so the shell is interactive. The allocation lasts until you exit or the time runs out, and it counts against your fair share the whole time, whether you type or not. An idle interactive GPU for a whole afternoon is the most common way to waste a cluster. Run the `srun` inside tmux on the login node, so a dropped connection does not end the session, and exit as soon as you are done. (`salloc` is the related command: it allocates resources and gives you a shell from which `srun` launches steps on the allocation. That shell runs on the login node by default; some clusters configure it to open on the compute node.)
 
 Many clusters also let you SSH to a compute node *while you have a job on it*, which is handy for running `nvidia-smi` or `py-spy` next to a batch job. Access ends with the job.
 
@@ -254,7 +254,7 @@ What each piece does:
 - `srun` starts the command once per task, so with `--ntasks-per-node=1` once on each node. Depending on the Slurm version, `srun` may not inherit `--cpus-per-task` from the batch script; passing it explicitly is always safe.
 - Each `torchrun` meets the others at `HEAD:29500` (any free port), they agree on ranks, and each starts 8 workers with `RANK`, `LOCAL_RANK` and `WORLD_SIZE` set in their environment, which `torch.distributed.init_process_group()` reads. Here the world size is 2 × 8 = 16.
 
-The alternative is to let Slurm start every process: `--ntasks-per-node=8`, `--gpus-per-task=1` or similar, `srun python train.py`, and in Python set the rank from `SLURM_PROCID`, the local rank from `SLURM_LOCALID`, the world size from `SLURM_NTASKS`, plus `MASTER_ADDR` and `MASTER_PORT`. Libraries such as PyTorch Lightning detect these variables automatically. Both patterns are fine; do not mix them (`srun` with 8 tasks per node each running `torchrun --nproc_per_node=8` starts 64 processes per node).
+The alternative is to let Slurm start every process: `--ntasks-per-node=8` with `--gres=gpu:8`, `srun python train.py`, and in Python set the rank from `SLURM_PROCID`, the local rank from `SLURM_LOCALID`, the world size from `SLURM_NTASKS`, plus `MASTER_ADDR` and `MASTER_PORT`. (Do not combine this with `--gpus-per-task=1`: each process then sees only its own GPU, as `cuda:0`, and using the local rank as the device number fails with "invalid device ordinal".) Libraries such as PyTorch Lightning detect these variables automatically. Both patterns are fine; do not mix them (`srun` with 8 tasks per node each running `torchrun --nproc_per_node=8` starts 64 processes per node).
 
 When a multi-node job hangs at startup, the cause is almost always the network between nodes, not your model: set `NCCL_DEBUG=INFO` and read which interface NCCL picked (see [[NVLink, PCIe and Interconnects]]), and check that the first node's name resolves from the others.
 
@@ -298,7 +298,9 @@ trap on_usr1 USR1
 wait "$PID"                            # returns early when the signal arrives, then the trap runs
 ```
 
-Two details make this work. First, bash runs a trap only between commands; if Python ran in the foreground, the trap would wait until Python finished, which is too late. Running Python in the background and blocking in `wait` lets the signal interrupt the wait immediately. Second, `train.py` must handle SIGUSR1 itself, for example by setting a flag in a `signal.signal(signal.SIGUSR1, handler)` callback that the training loop checks after each step, then saving and exiting cleanly. Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.
+Two details make this work. First, bash runs a trap only between commands; if Python ran in the foreground, the trap would wait until Python finished, which is too late. Running Python in the background and blocking in `wait` lets the signal interrupt the wait immediately. Second, `train.py` must handle SIGUSR1 itself, for example by setting a flag in a `signal.signal(signal.SIGUSR1, handler)` callback that the training loop checks after each step, then saving and exiting cleanly ([[Processes and Resources]] has such a handler in code). Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.
+
+If you start the training with `torchrun` on one node, `$PID` is the launcher, and SIGUSR1 kills it before any worker has saved. Signal its child processes, the workers, instead: `pkill -USR1 -P "$PID"`. The workers must also stop at the same step, so let them agree on the flag with an all-reduce; otherwise some of them hang in a collective that the others have already left.
 
 If your cluster disallows requeueing, chain jobs instead: `sbatch --dependency=afterany:<previous job ID> train.sbatch` submits the next part to start when the previous one ends, and `--resume auto` picks up the latest checkpoint.
 
@@ -362,7 +364,7 @@ You have reached a per-user cap on GPUs, so the job is held back by your own run
 <details class="nb-check" markdown="1">
 <summary markdown="span">You submit a new script, it disappears from `squeue` within seconds, and there is no log file at all. What do you check first?</summary>
 
-Whether the directory in `--output` exists. Slurm does not create it, and a job whose log directory is missing fails without writing any log. Run `mkdir -p logs` before `sbatch`, and use `sacct -j JOBID` to see the state the job ended in.
+Whether the directory in `--output` exists and is writable. Before version 23.02 Slurm does not create it, and a job that cannot open its log file fails without writing any log. Run `mkdir -p logs` before `sbatch`, and use `sacct -j JOBID` to see the state the job ended in.
 
 </details>
 
@@ -379,4 +381,4 @@ Backfill. While the scheduler holds nodes free for a big job that will start lat
 - [Slurm job arrays](https://slurm.schedmd.com/job_array.html): array syntax, throttling, file name patterns and cancelling single tasks.
 - [PyTorch: torchrun (Elastic Launch)](https://pytorch.org/docs/stable/elastic/run.html): the rendezvous options and the environment variables each worker receives.
 - Your own cluster's user guide: partition names, accounts, GPU types, scratch paths and policies differ everywhere, and it is the only authoritative source for them.
-- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the shell scripting lecture covers the bash you need for batch scripts.
+- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the introduction to the shell covers the bash you need for batch scripts.

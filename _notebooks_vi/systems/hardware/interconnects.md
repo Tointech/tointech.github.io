@@ -2,7 +2,7 @@
 title: NVLink, PCIe and Interconnects
 subtitle: "Các kết nối giữa GPU"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [hardware, distributed]
 aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
@@ -13,7 +13,7 @@ aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
 {: .nb-path}
 
 ## Dây nối chở những gì {#what-the-wires-carry}
-Một GPU đọc bộ nhớ của chính nó ở tốc độ 0.8–3.35 TB/s ([[Comparing GPUs]]). Mọi thứ rời khỏi GPU đều phải đi qua một đường kết nối chậm hơn nhiều. Vậy đó là những loại lưu lượng nào, và nhiều đến đâu?
+Một GPU đọc bộ nhớ của chính nó ở tốc độ 0.8–3.35 TB/s với các card dùng trong bài này, và từ 8 TB/s trở lên với các card mới nhất ([[Comparing GPUs]]). Mọi thứ rời khỏi GPU đều phải đi qua một đường kết nối chậm hơn nhiều. Vậy đó là những loại lưu lượng nào, và nhiều đến đâu?
 
 - **Batch đầu vào**, từ bộ nhớ CPU lên GPU, ở mọi bước. Lượng này nhỏ: một batch 256 ảnh kích thước 224 × 224 × 3 ở fp32 chỉ là 154 MB.
 - **Gradient** khi huấn luyện [[Data Parallelism|song song dữ liệu]]: mỗi bước có một lần all-reduce toàn bộ gradient, mỗi GPU gửi khoảng $$2N$$ byte cho $$N$$ byte gradient ([[Collective Communication]]). Với mô hình 7B ở bf16, $$N = 14$$ GB.
@@ -29,8 +29,12 @@ Dưới đây là các đường kết nối, từ nhanh nhất đến chậm nh
 | đường kết nối | mỗi chiều | ghi chú |
 |---|---|---|
 | HBM trên H100 SXM (để so sánh) | 3.35 TB/s | bộ nhớ, không phải đường kết nối |
+| NVLink 6 (Rubin) | 1.5 TB/s | tổng 3 TB/s, 36 link |
+| NVLink 5 (B200) | 900 GB/s | tổng 1.8 TB/s, 18 link |
 | NVLink 4 (H100 SXM) | 450 GB/s | tổng 900 GB/s, 18 link |
 | NVLink 3 (A100 SXM) | 300 GB/s | tổng 600 GB/s, 12 link |
+| PCIe 6.0 x16 | ≈ 128 GB/s | các server mới nhất (B300, Rubin) |
+| InfiniBand XDR, 800 Gb/s | 100 GB/s | giữa các server |
 | PCIe 5.0 x16 | ≈ 64 GB/s | H100 PCIe, các server đời mới |
 | Cầu nối NVLink (RTX A6000 / A5000) | ≈ 56 GB/s | tổng 112.5 GB/s, chỉ cho hai GPU |
 | InfiniBand NDR, 400 Gb/s | 50 GB/s | giữa các server |
@@ -42,7 +46,7 @@ Dưới đây là các đường kết nối, từ nhanh nhất đến chậm nh
 Tốc độ mạng được ghi bằng gigabit (Gb) mỗi giây; chia cho 8 để ra gigabyte. Và đây là các giá trị đỉnh: trong thực tế, một phép collective trên một đường kết nối tốt đạt khoảng 70–90% mức đó.
 
 ## PCIe: đường bus GPU nào cũng có {#pcie-the-bus-every-gpu-has}
-**PCIe** (PCI Express) là đường bus đa dụng nối CPU với GPU, card mạng và ổ NVMe. Một đường PCIe gồm nhiều **lane**, mỗi lane là một cặp dây nối tiếp cho mỗi chiều; khe cắm GPU có 16 lane, ký hiệu **x16**. Mỗi thế hệ tăng gấp đôi tốc độ mỗi lane: khoảng 1 GB/s mỗi lane mỗi chiều với PCIe 3.0, 2 GB/s với 4.0, 4 GB/s với 5.0. Từ đó có quy tắc nhẩm nhanh: x16 thế hệ 4 cho khoảng 32 GB/s mỗi chiều.
+**PCIe** (PCI Express) là đường bus đa dụng nối CPU với GPU, card mạng và ổ NVMe. Một đường PCIe gồm nhiều **lane**, mỗi lane là một cặp dây nối tiếp cho mỗi chiều; khe cắm GPU có 16 lane, ký hiệu **x16**. Mỗi thế hệ tăng gấp đôi tốc độ mỗi lane: khoảng 1 GB/s mỗi lane mỗi chiều với PCIe 3.0, 2 GB/s với 4.0, 4 GB/s với 5.0, 8 GB/s với 6.0. Từ đó có quy tắc nhẩm nhanh: x16 thế hệ 4 cho khoảng 32 GB/s mỗi chiều.
 
 Lane được cấp từ CPU (từ *root complex* của nó) và số lượng có hạn. CPU máy bàn có khoảng 20–24 lane, nên một máy bàn có hai GPU thường chạy mỗi GPU ở x8, tức một nửa tốc độ. CPU máy trạm và máy chủ có 64–128 lane, đủ cho vài GPU ở x16 cộng thêm card mạng. Server có nhiều GPU còn dùng **PCIe switch**, những con chip chia một đường x16 phía trên ra cho nhiều thiết bị. Các GPU nằm dưới cùng một switch có thể trao đổi dữ liệu trực tiếp mà không cần đi qua CPU, nhưng phải dùng chung đường lên của switch để tới mọi thứ khác.
 
@@ -78,7 +82,7 @@ print(torch.cuda.can_device_access_peer(0, 1))   # True if GPU 0 can read/write 
 ```
 
 ## NVLink: đường nối thẳng giữa các GPU {#nvlink-a-direct-gpu-to-gpu-link}
-**NVLink** là đường kết nối điểm-điểm của NVIDIA giữa các GPU, tách biệt với PCIe. Mỗi GPU có một số cổng NVLink, mỗi cổng chở 25 GB/s mỗi chiều ở NVLink 3 và 4; tổng của chúng là băng thông NVLink của GPU: 12 link (300 GB/s mỗi chiều) trên A100, 18 link (450 GB/s mỗi chiều) trên H100. NVLink 5 của Blackwell lại tăng gấp đôi, lên khoảng 1.8 TB/s tổng cộng mỗi GPU.
+**NVLink** là đường kết nối điểm-điểm của NVIDIA giữa các GPU, tách biệt với PCIe. Mỗi GPU có một số cổng NVLink, mỗi cổng chở 25 GB/s mỗi chiều ở NVLink 3 và 4; tổng của chúng là băng thông NVLink của GPU: 12 link (300 GB/s mỗi chiều) trên A100, 18 link (450 GB/s mỗi chiều) trên H100. NVLink 5 của Blackwell tăng gấp đôi mức đó, lên khoảng 1.8 TB/s tổng cộng mỗi GPU, còn NVLink 6 của Rubin đạt 3 TB/s.
 
 Cách đi dây quyết định GPU nào trao đổi nhanh được với GPU nào:
 
@@ -150,7 +154,7 @@ Cách đi dây quyết định GPU nào trao đổi nhanh được với GPU nà
 Hình bên phải giải thích vì sao card máy trạm có cầu nối giúp ít hơn ta mong đợi với các job 4 GPU. Một phép collective trên cả bốn GPU chỉ nhanh bằng chặng chậm nhất của nó, mà có hai chặng là PCIe. Cầu nối chỉ thực sự có lợi cho job 2 GPU, hoặc khi bạn gán phần lưu lượng trao đổi nhiều nhất (một cặp tensor parallelism) vào đúng cặp có cầu nối.
 
 ## Giữa các server: InfiniBand, RoCE và GPUDirect {#between-servers-infiniband-roce-and-gpudirect}
-Khi một job trải ra nhiều server, các GPU giao tiếp qua **card mạng** (network interface card, NIC). Các cụm huấn luyện lớn dùng **InfiniBand** (phổ biến là 200 Gb/s HDR hoặc 400 Gb/s NDR mỗi cổng) hoặc **RoCE** (RDMA over Converged Ethernet). Cả hai đều hỗ trợ **RDMA**, truy cập bộ nhớ trực tiếp từ xa: NIC ghi thẳng vào bộ nhớ của máy kia mà CPU hay hệ điều hành bên đó không phải động vào dữ liệu, nhờ vậy độ trễ chỉ tính bằng micro giây và CPU gần như không phải làm gì.
+Khi một job trải ra nhiều server, các GPU giao tiếp qua **card mạng** (network interface card, NIC). Các cụm huấn luyện lớn dùng **InfiniBand** (phổ biến là 200 Gb/s HDR hoặc 400 Gb/s NDR mỗi cổng, mới nhất là 800 Gb/s XDR) hoặc **RoCE** (RDMA over Converged Ethernet). Cả hai đều hỗ trợ **RDMA**, truy cập bộ nhớ trực tiếp từ xa: NIC ghi thẳng vào bộ nhớ của máy kia mà CPU hay hệ điều hành bên đó không phải động vào dữ liệu, nhờ vậy độ trễ chỉ tính bằng micro giây và CPU gần như không phải làm gì.
 
 Có hai cải tiến giúp mạng dùng được cho GPU:
 
@@ -161,7 +165,7 @@ Hình 2 cho thấy các thành phần này ghép thành một cụm như thế n
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interconnects-h100-cluster.png" alt="Sơ đồ một cụm H100: hai node, mỗi node có tám GPU H100 nối đầy đủ với bốn switch NVLink, đi lên các switch InfiniBand lá (leaf), rồi các switch lá nối lên các switch InfiniBand trục (spine), kèm chú thích giải thích node, switch NVLink, switch lá và trục, cùng cấu trúc fat-tree." width="680" loading="lazy">
-<figcaption>Hình 2. Một cụm H100 điển hình. Trong mỗi node (một NVLink domain), tám GPU tới được nhau qua các switch NVLink (NVLS, màu xanh lá). Giữa các node, mỗi node nối vào các switch InfiniBand lá (leaf), các switch lá lại nối lên các switch trục (spine) phía trên (IBS); cấu trúc fat tree hai tầng này giữ được băng thông chia đôi (bisection bandwidth) đầy đủ dù thêm bao nhiêu node. Mọi chặng đi ra khỏi node đều chạy ở tốc độ mạng, chậm hơn NVLink vài lần.
+<figcaption>Hình 2. Một cụm H100 điển hình. Trong mỗi node (một NVLink domain), tám GPU tới được nhau qua các switch NVLink (NVLS, màu xanh lá). Giữa các node, mỗi node nối vào các switch InfiniBand lá (leaf), các switch lá lại nối lên các switch trục (spine) phía trên (IBS); cấu trúc fat tree này được thiết kế để có băng thông chia đôi (bisection bandwidth) đầy đủ, tức là một nửa số node bất kỳ gửi được cho nửa còn lại ở tốc độ mạng tối đa. Hai tầng switch đủ cho một đến hai nghìn GPU; các cụm lớn hơn cần thêm tầng thứ ba. Mọi chặng đi ra khỏi node đều chạy ở tốc độ mạng, chậm hơn NVLink vài lần.
 <span class="nb-credit">Nguồn: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
 </figure>
 
@@ -241,7 +245,7 @@ $$
 
 **Tám A100 với NVLink và NVSwitch** ($$p = 8$$, $$\beta \approx 300$$ GB/s): $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, $$24.5 / 300 \approx 82$$ ms.
 
-**Hai server, mỗi server 8 A100, nối qua InfiniBand 200 Gb/s**, mỗi GPU một NIC ($$\beta \approx 25$$ GB/s giữa các server). Một ring phẳng đi qua mạng sẽ tốn $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. Thay vào đó, NCCL làm theo tầng: reduce-scatter bên trong mỗi server qua NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce phần 1.75 GB còn lại của mỗi GPU giữa hai server ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, tám NIC làm việc song song), rồi all-gather bên trong mỗi server (thêm 41 ms): tổng cộng khoảng 150 ms.
+**Hai server, mỗi server 8 A100, nối qua InfiniBand 200 Gb/s**, mỗi GPU một NIC ($$\beta \approx 25$$ GB/s giữa các server). Một ring phẳng đi qua mạng sẽ tốn $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL đạt được hiệu quả của một all-reduce phân cấp: reduce-scatter bên trong mỗi server qua NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce phần 1.75 GB còn lại của mỗi GPU giữa hai server ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, tám NIC làm việc song song), rồi all-gather bên trong mỗi server (thêm 41 ms): tổng cộng khoảng 150 ms.
 
 Giờ hãy so với phần tính toán. Với 16K token mỗi GPU mỗi bước, một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU, khoảng 5.5 s trên A100 và 11 s trên A6000 ở mức MFU 40%. Vậy:
 
@@ -252,7 +256,7 @@ Giờ hãy so với phần tính toán. Với 16K token mỗi GPU mỗi bước,
 | 8 × A100, NVSwitch | ≈ 0.08 s | ≈ 5.5 s | ≈ 1.5% |
 | 2 × 8 A100, IB 200 Gb/s | ≈ 0.15 s | ≈ 5.5 s | ≈ 3% |
 
-(Toàn bộ trạng thái huấn luyện của mô hình 7B không vừa card 48 GB nếu không [[ZeRO and FSDP|chia mảnh]]; khi chia mảnh, lượng byte gradient gửi đi vẫn như vậy, dưới dạng một reduce-scatter cộng một all-gather, nên các con số thời gian vẫn giữ nguyên.)
+(Toàn bộ trạng thái huấn luyện của mô hình 7B là 112 GB, không card nào ở đây chứa nổi một mình. [[ZeRO and FSDP|Chia mảnh]] trên tám A100 thì mỗi card giữ 14 GB, nhưng trên hai A6000 vẫn là 56 GB, vượt quá 48 GB của chúng, nên hãy coi hai dòng đầu chỉ là phép so sánh giữa các đường kết nối. Chia mảnh trạng thái optimizer và gradient vẫn gửi lượng byte như vậy, dưới dạng một reduce-scatter cộng một all-gather, nên các con số thời gian vẫn đúng; chia mảnh cả trọng số thì gửi nhiều gấp khoảng 1.5 lần.)
 
 Bài học không phải là "PCIe là đủ", mà là "song song dữ liệu với batch lớn trên mỗi GPU ít đòi hỏi về đường truyền". DDP còn chạy all-reduce chồng lên lượt backward. Bức tranh thay đổi trong ba trường hợp:
 
@@ -304,4 +308,4 @@ Chạy với `NCCL_DEBUG=INFO` và xem các dòng về transport. Nếu thấy `
 - [nccl-tests](https://github.com/NVIDIA/nccl-tests): bộ benchmark; phần ghi chú về hiệu năng định nghĩa algbw và busbw.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về collective và về mạng GPU, đưa chi phí NVLink và InfiniBand vào việc chọn kiểu song song.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): cách song song dữ liệu, tensor và pipeline dùng băng thông trong node và giữa các node, kèm số đo thực tế.
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): các mục về bộ nhớ host page-locked, sao chép bất đồng bộ và truy cập bộ nhớ peer-to-peer.
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): các mục về bộ nhớ host page-locked, sao chép bất đồng bộ và truy cập bộ nhớ peer-to-peer.

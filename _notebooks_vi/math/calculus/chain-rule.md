@@ -2,7 +2,7 @@
 title: Chain Rule
 subtitle: "Quy tắc chuỗi"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [calculus]
 ---
@@ -47,7 +47,7 @@ $$
 
 Lập luận "nhích một chút" ở trên cũng giải thích vì sao phải cộng. Nhích $$x$$ một lượng $$h$$ làm mỗi $$u_j$$ thay đổi khoảng $$\frac{\partial u_j}{\partial x} h$$. Khi đó $$z$$, vốn là hàm của tất cả các $$u_j$$, thay đổi một lượng bằng tích vô hướng của gradient với các thay đổi đó ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Các thay đổi nhỏ đi theo những đường khác nhau chỉ đơn giản cộng lại, vì ở bậc nhất chúng không ảnh hưởng lẫn nhau.
 
-Ví dụ: nếu $$L = (wx)^2 + wx$$, thì $$w$$ đến được $$L$$ qua một nút $$u = wx$$ được dùng hai lần. $$\partial L/\partial u = 2u + 1$$, nên $$\partial L / \partial w = (2u + 1)\,x$$. Tại $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Bỏ sót một đường đi là một bug thật sự, rất dễ mắc: mỗi khi một trọng số được dùng ở hai chỗ (trọng số dùng chung, kết nối tắt), gradient của nó là tổng của cả hai đóng góp.
+Ví dụ: nếu $$L = (wx)^2 + wx$$, thì $$w$$ đến được $$L$$ qua một nút $$u = wx$$ được dùng hai lần. $$\partial L/\partial u = 2u + 1$$, nên $$\partial L / \partial w = (2u + 1)\,x$$. Tại $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Bỏ sót một đường đi là một bug thật sự, rất dễ mắc: mỗi khi một giá trị được dùng ở hai chỗ (một trọng số dùng chung, đầu vào của một khối có kết nối tắt), gradient của nó là tổng của cả hai đóng góp.
 
 Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân, nhưng ta không bao giờ phải cộng lần lượt từng đường một. Hình 1 có ba đường từ $$X$$ đến $$Y$$ và ba đường từ $$Y$$ đến $$Z$$: tổng cộng chín đường, nhưng tổng của chúng tách được thành tích $$(\alpha + \beta + \gamma)(\delta + \epsilon + \zeta)$$ một khi các đóng góp được gộp lại tại $$Y$$.
 
@@ -73,6 +73,16 @@ J_{f \circ g} = J_f \, J_g .
 $$
 
 Đây lại là quy tắc hợp thành trong [[Matrices]]: xấp xỉ tuyến tính tốt nhất của $$g$$ là $$\mathbf{h} \mapsto J_g \mathbf{h}$$, của $$f$$ là $$J_f$$, và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước $$(m \times k)(k \times n)$$ khớp nhau vì đầu ra của $$g$$ là đầu vào của $$f$$; thứ tự cũng quan trọng, vì $$J_f J_g$$ không phải là $$J_g J_f$$ (thường thì tích sau thậm chí còn không có kích thước hợp lệ).
+
+**Tính tay.** Lấy $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ và $$f(u_1, u_2) = u_1 u_2$$ tại $$\mathbf{x} = (2, 1)$$, nên $$\mathbf{u} = (2, 3)$$. Khi đó
+
+$$
+J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix}, \qquad
+J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
+J_f J_g = \begin{bmatrix} 5 & 8 \end{bmatrix} .
+$$
+
+Số 5 là tổng của hai đường đi từ $$x_1$$: $$3 \cdot 1$$ qua $$u_1$$ cộng với $$2 \cdot 1$$ qua $$u_2$$. Kiểm tra trực tiếp: $$z = x_1^2 x_2 + x_1 x_2^2$$, nên $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ và $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
 
 ## Backward pass trên đồ thị tính toán {#the-backward-pass-on-a-computation-graph}
 Viết phép tính thành một đồ thị: đầu vào ở bên trái, mỗi nút là một phép toán đơn giản, loss ở bên phải. Khi đó:
@@ -195,7 +205,7 @@ Hai hệ quả thực tế:
 - **Backward pass tốn khoảng gấp đôi forward pass.** Ở lượt ngược, một lớp tuyến tính làm hai phép nhân ma trận, mỗi phép cùng cỡ với phép nhân ở lượt xuôi: một cho gradient theo đầu vào và một cho gradient theo trọng số ([[Jacobian, Hessian and Matrix Calculus]]). Đó là nguồn gốc của ước lượng quen thuộc khoảng 6 FLOP cho mỗi tham số trên mỗi token huấn luyện: 2 cho lượt xuôi, 4 cho lượt ngược ([[FLOPs and Memory of a Transformer]]).
 - **Chế độ ngược phải trả giá bằng bộ nhớ.** Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (nút $$\times$$ trong Hình 2 cần $$x$$ và $$w$$), nên forward pass phải lưu các activation cho đến khi backward pass đi tới chúng. Bộ nhớ cho activation, chứ không phải bộ nhớ cho tham số, thường là thứ giới hạn kích thước batch; tính lại một số activation thay vì lưu chúng (activation checkpointing) là chấp nhận tính thêm để tiết kiệm bộ nhớ.
 
-Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như tích Hessian–vector; các framework cung cấp cả hai (ví dụ `jax.jvp` và `jax.vjp`).
+Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như [[Jacobian, Hessian and Matrix Calculus|tích Hessian–vector]]; các framework cung cấp cả hai (ví dụ `jax.jvp` và `jax.vjp`).
 
 ## Chuỗi dài trong các mạng thực tế {#long-chains-in-real-networks}
 - [[Neural Networks]]: gradient theo trọng số của một lớp là "gradient từ phía trên × đạo hàm cục bộ của lớp", ví dụ $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ với $$\mathbf{z} = W\mathbf{x}$$.

@@ -2,7 +2,7 @@
 title: Reading Papers
 subtitle: "Cách đọc bài báo khoa học"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 5
 tags: [experiments, papers]
 aliases: [How to Read a Paper, Three-Pass Method, Literature Review]
@@ -102,7 +102,7 @@ Sau lượt hai, bạn phải tóm tắt được lập luận của bài báo, 
 
 ### Lượt ba: dựng lại bài báo {#third-pass-rebuild-it}
 
-Lượt ba dành cho những bài bạn sẽ xây dựng tiếp, cài đặt lại hoặc phản biện. Keshav mô tả nó như việc cài đặt lại bài báo trong đầu: bắt đầu từ cùng các giả định, tự dựng lại phương pháp và các lập luận chính, rồi so phiên bản của bạn với của tác giả. Đi qua từng phương trình (kiểm tra kích thước, xem [Đọc phần toán](#reading-the-math-one-symbol-at-a-time)), kiểm tra từng lựa chọn trong thí nghiệm, và tự hỏi điều gì chưa được cho thấy. Keshav ước tính lượt này mất bốn đến năm giờ với người mới và khoảng một giờ với người đọc có kinh nghiệm; với một bài báo ML có code, lượt ba thường kéo dài sang cả việc chạy code đó.
+Lượt ba dành cho những bài bạn sẽ xây dựng tiếp, cài đặt lại hoặc phản biện. Keshav mô tả nó như việc cài đặt lại bài báo trong đầu: bắt đầu từ cùng các giả định, tự dựng lại phương pháp và các lập luận chính, rồi so phiên bản của bạn với của tác giả. Đi qua từng phương trình (kiểm tra kích thước, xem [Đọc phần toán](#reading-the-math-one-symbol-at-a-time)), kiểm tra từng lựa chọn trong thí nghiệm, và tự hỏi điều gì chưa được cho thấy. Bản năm 2007 của Keshav ước tính lượt này mất bốn đến năm giờ với người mới và khoảng một giờ với người đọc có kinh nghiệm. Bản sửa đổi năm 2016 của ông kém lạc quan hơn: nhiều giờ với người mới, và hơn một hai giờ ngay cả với người đọc có kinh nghiệm. Với một bài báo ML có code, lượt ba thường kéo dài sang cả việc chạy code đó.
 
 ## Đọc hình và bảng {#reading-figures-and-tables}
 
@@ -246,7 +246,7 @@ Hãy viết ghi chú ngay sau lượt hai, khi bài báo còn mới trong đầu
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn có 20 bài báo từ một lần tìm kiếm và một buổi chiều. Bạn dùng thời gian thế nào?</summary>
 
-Đọc lượt đầu cả 20 bài (mỗi bài năm đến mười phút, tổng cộng dưới ba giờ), trả lời năm chữ C và ghi lại bài nào quan trọng với câu hỏi của bạn. Đọc lượt hai hai hoặc ba bài liên quan nhất. Lượt ba để sau, chỉ cho bài bạn sẽ xây dựng tiếp.
+Đọc lượt đầu cả 20 bài (mỗi bài năm đến mười phút, tổng cộng khoảng hai đến ba giờ), trả lời năm chữ C và ghi lại bài nào quan trọng với câu hỏi của bạn. Chọn hai hoặc ba bài liên quan nhất để đọc lượt hai. Lượt ba để sau, chỉ cho bài bạn sẽ xây dựng tiếp.
 
 </details>
 
@@ -280,7 +280,7 @@ Rất ít. Chênh lệch 0.2 không lớn hơn độ dao động giữa các see
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [S. Keshav, How to Read a Paper](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf): bản gốc dài hai trang của phương pháp ba lượt và quy trình tìm tài liệu, ACM SIGCOMM Computer Communication Review, 2007.
+- [S. Keshav, How to Read a Paper](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf): bản gốc dài hai trang của phương pháp ba lượt và quy trình tìm tài liệu, ACM SIGCOMM Computer Communication Review, 2007. [Bản sửa đổi năm 2016](https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper-reading.pdf) của chính tác giả ước tính thời gian dài hơn và khuyên tìm những bài được trích dẫn nhiều ở bước tìm tài liệu.
 - [Lipton and Steinhardt, Troubling Trends in Machine Learning Scholarship](https://arxiv.org/abs/1807.03341): bốn khuynh hướng cần để ý khi đọc, từ những cải thiện không được giải thích đến lối viết "làm màu bằng toán" (mathiness).
 - [Henderson et al., Deep Reinforcement Learning that Matters](https://arxiv.org/abs/1709.06560): seed, cách cài đặt và cách báo cáo làm thay đổi kết luận như thế nào.
 - [Melis, Dyer and Blunsom, On the State of the Art of Evaluation in Neural Language Models](https://arxiv.org/abs/1707.05589): một baseline được tinh chỉnh kỹ đặt cạnh các kiến trúc mới hơn, một hình mẫu của so sánh công bằng.

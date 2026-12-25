@@ -2,7 +2,7 @@
 title: Inference Serving
 subtitle: "Phục vụ mô hình khi suy luận"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 9
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
@@ -56,13 +56,13 @@ Có ba điều nên đọc ra từ bảng này:
 
 - **Batch 32 cho thông lượng gấp 20 lần batch 1**, trong khi TPOT của mỗi người dùng chỉ tăng từ 7 lên 11 ms.
 - **Phần cache dần đuổi kịp.** Trọng số được dùng chung cho cả batch, còn cache thì không. Đến batch 64, cache đã lớn bằng trọng số và thông lượng tăng chậm hơn tuyến tính. Với ngữ cảnh dài hơn, điều này xảy ra sớm hơn; đây chính là lúc [[Attention#Sharing keys and values: MQA and GQA|GQA]] và cache fp8 phát huy tác dụng.
-- **Vẫn còn rất xa giới hạn tính toán.** Ngay cả ở batch 128, mỗi bước vẫn bị giới hạn bởi bộ nhớ. Nếu chỉ tính trọng số, điểm giao nhau sẽ ở gần $$B \approx 156$$, chính là ridge point của A100; trong thực tế, dung lượng bộ nhớ dành cho cache sẽ cạn trước.
+- **Phần tính toán không bao giờ đuổi kịp.** Nếu chỉ có trọng số, mỗi bước sẽ chuyển sang bị giới hạn bởi tính toán ở gần $$B \approx 156$$, chính là ridge point của A100. Khi có cache thì điều đó không bao giờ xảy ra: mỗi chuỗi thêm vào tốn thêm 0.13 ms đọc cache nhưng chỉ 0.045 ms tính toán. Thứ chặn đà tăng là dung lượng bộ nhớ. 66 GB còn lại bên cạnh trọng số chứa được khoảng 245 chuỗi 512 token, nhưng chỉ 30 chuỗi 4096 token.
 
-Hình 2 cho thấy cùng hình dạng đó, đo trên TPU với một lớp khoảng 600 triệu tham số: thông lượng tăng gần như tuyến tính theo batch, rồi đi ngang khi bước tính trở nên bị giới hạn bởi tính toán. Điểm gãy nằm gần batch 240, là ridge point của chip đó; trên A100, điểm tương ứng nằm gần 156.
+Hình 2 cho thấy trường hợp chỉ có trọng số, đo trên TPU với một lớp thử nghiệm chỉ gồm hai phép nhân ma trận (khoảng 600 triệu tham số; không có attention nên không phải đọc cache): thông lượng tăng gần như tuyến tính theo batch, rồi đi ngang khi bước tính trở nên bị giới hạn bởi tính toán. Điểm gãy nằm gần batch 240, là ridge point của chip đó; trên A100, điểm tương ứng nằm gần 156.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/inference-serving-batch-throughput.png" alt="Đồ thị đường có tiêu đề thông lượng theo lớp cho một lớp Transformer 600 triệu tham số: thông lượng của lớp tính bằng token mỗi micro giây theo batch size từ 0 đến 1000. Thông lượng tăng nhanh và gần như tuyến tính từ khoảng 0.03 ở batch 16 lên khoảng 0.26 ở batch 256, rồi đi ngang ở khoảng 0.265 cho đến batch 1024." width="520" loading="lazy">
-<figcaption>Hình 2. Thông lượng decode đo được của một lớp Transformer (khoảng 600 triệu tham số, chia trên 4 chip TPU) theo batch size. Dưới khoảng 240 chuỗi, thời gian mỗi bước hầu như không đổi, nên mỗi chuỗi thêm vào gần như cho thêm thông lượng miễn phí; vượt quá mức đó, lớp bị giới hạn bởi tính toán và thời gian mỗi bước tăng tỉ lệ với batch, nên thông lượng đi ngang.
+<figcaption>Hình 2. Thông lượng đo được của một lớp Transformer không có attention (hai phép nhân ma trận, khoảng 600 triệu tham số, chia trên 4 chip TPU) theo batch size. Dưới khoảng 240 chuỗi, thời gian mỗi bước hầu như không đổi, nên mỗi chuỗi thêm vào gần như cho thêm thông lượng miễn phí; vượt quá mức đó, lớp bị giới hạn bởi tính toán và thời gian mỗi bước tăng tỉ lệ với batch, nên thông lượng đi ngang.
 <span class="nb-credit">Nguồn: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model</a>, "All About Transformer Inference", Appendix A. MIT.</span></figcaption>
 </figure>
 
@@ -124,8 +124,8 @@ Request không đến theo từng nhóm gọn gàng, và output của chúng dà
 Ba điều giúp continuous batching chạy được trong thực tế:
 
 - **Batch không đều (ragged batch).** Các chuỗi trong cùng một bước có độ dài khác nhau, nên attention không thể là một phép nhân ma trận hình chữ nhật duy nhất. Các kernel như PagedAttention nhận vào một danh sách chuỗi, mỗi chuỗi có độ dài cache riêng; còn các phép nhân với ma trận trọng số chỉ việc xếp chồng $$B$$ token hiện tại, bất kể chúng đang ở vị trí nào.
-- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì những vùng nhớ liền mạch dài bằng độ dài tối đa. Mỗi chuỗi lãng phí chưa tới một khối, nên batch nhét vừa bộ nhớ cũng lớn lên tương ứng. Khi hết bộ nhớ, bộ lập lịch sẽ tạm dừng (preempt) một chuỗi: chuyển các khối của nó sang bộ nhớ của CPU (host), hoặc bỏ chúng đi để tính lại sau.
-- **Trộn prefill với decode.** Một request mới cần prefill, vốn dài và bị giới hạn bởi tính toán, trong khi các request đang chạy cần những bước decode ngắn và bị giới hạn bởi bộ nhớ. Nếu chạy riêng một prefill dài, dòng token của mọi người dùng sẽ khựng lại (TPOT tăng vọt). **Chunked prefill** chia prompt thành nhiều mảnh và ghép một mảnh vào mỗi bước decode, tận dụng phần tính toán mà decode bỏ trống. Các hệ thống lớn còn đi xa hơn và **tách rời (disaggregate)** hai pha: GPU riêng làm prefill, GPU riêng làm decode, và KV cache được chuyển từ bên này sang bên kia.
+- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì những vùng nhớ liền mạch dài bằng độ dài tối đa. Mỗi chuỗi lãng phí chưa tới một khối, nên batch nhét vừa bộ nhớ cũng lớn lên tương ứng. Khi hết bộ nhớ, bộ lập lịch sẽ tạm dừng (preempt) một chuỗi: chuyển các khối của nó sang bộ nhớ của CPU (host), hoặc bỏ chúng đi để tính lại sau (mặc định của vLLM).
+- **Trộn prefill với decode.** Một request mới cần prefill, vốn dài và bị giới hạn bởi tính toán, trong khi các request đang chạy cần những bước decode ngắn và bị giới hạn bởi bộ nhớ. Nếu chạy riêng một prefill dài, dòng token của mọi người dùng sẽ khựng lại (TPOT tăng vọt). **Chunked prefill** chia prompt thành nhiều mảnh và ghép một mảnh vào mỗi bước decode, tận dụng phần tính toán mà decode bỏ trống; vLLM mặc định làm như vậy. Các hệ thống lớn còn đi xa hơn và **tách rời (disaggregate)** hai pha: GPU riêng làm prefill, GPU riêng làm decode, và KV cache được chuyển từ bên này sang bên kia.
 
 ## Speculative decoding {#speculative-decoding}
 Batching tăng thông lượng, nhưng token của một người dùng vẫn ra từng cái một, mỗi cái một forward pass. Vì bước decode bị giới hạn bởi bộ nhớ, kiểm tra nhiều token trong một lần chạy tốn gần bằng sinh một token: dù thế nào thì trọng số cũng chỉ đọc một lần. **Speculative decoding** (decode phỏng đoán) khai thác đúng điều này.
@@ -179,8 +179,8 @@ Với $$\alpha = 0.8$$ và $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ token m�
 Hình 4 cho thấy các hiệu ứng này, đo trên mô hình đích 70B với mô hình nháp 4B.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Ba ô đồ thị theo số token nháp K từ 0 đến 7. Trái: thời gian trung bình để lấy mẫu 128 token giảm từ 1800 ms ở K = 0 xuống khoảng 700 ms với HumanEval và khoảng 940 ms với XSum ở K = 3, sau đó XSum tăng nhẹ. Giữa: tỉ lệ chấp nhận giảm từ 1.0 xuống khoảng 0.68 với HumanEval và 0.46 với XSum ở K = 7. Phải: thời gian mỗi vòng lặp tăng tuyến tính từ 14 lên 28 ms." width="680" loading="lazy">
-<figcaption>Hình 4. Speculative sampling với mô hình đích 70B (Chinchilla) và mô hình nháp 4B, theo số token nháp k. Trái: thời gian sinh 128 token, phần tô bóng là độ dao động. Giữa: tỉ lệ token nháp được chấp nhận, giảm khi k tăng và thấp hơn với bài toán tóm tắt (XSum) so với sinh code (HumanEval). Phải: mỗi vòng tốn hơn khi k tăng. Giá trị k tốt nhất là nơi các yếu tố này cân bằng: khoảng 3 với XSum, còn với code, do token nháp được chấp nhận thường xuyên hơn, vẫn tiếp tục có lợi đến k = 7.
+<img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Ba ô đồ thị theo số token nháp K từ 0 đến 7. Trái: thời gian trung bình để lấy mẫu 128 token bắt đầu ở 1800 ms với K = 0; XSum đạt mức thấp nhất, khoảng 940 ms, ở K = 3 rồi tăng nhẹ, còn HumanEval tiếp tục giảm, xuống khoảng 680 ms ở K = 7. Giữa: tỉ lệ chấp nhận giảm từ 1.0 xuống khoảng 0.68 với HumanEval và 0.46 với XSum ở K = 7. Phải: thời gian mỗi vòng lặp tăng tuyến tính từ 14 lên 28 ms." width="680" loading="lazy">
+<figcaption>Hình 4. Speculative sampling với mô hình đích 70B (Chinchilla) và mô hình nháp 4B, theo số token nháp k. Trái: thời gian sinh 128 token, phần tô bóng là độ dao động. Giữa: số token giữ được mỗi vòng chia cho số tối đa một vòng có thể cho, k + 1; tỉ lệ này giảm khi k tăng và thấp hơn với bài toán tóm tắt (XSum) so với sinh code (HumanEval). Phải: mỗi vòng tốn hơn khi k tăng. Giá trị k tốt nhất là nơi các yếu tố này cân bằng: khoảng 3 với XSum, còn với code, do token nháp được chấp nhận thường xuyên hơn, vẫn tiếp tục có lợi đến k = 7.
 <span class="nb-credit">Nguồn: Chen et al. (2023), <a href="https://arxiv.org/abs/2302.01318">Accelerating Large Language Model Decoding with Speculative Sampling</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -231,4 +231,5 @@ Prefill của request mới vừa dài vừa bị giới hạn bởi tính toán
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): độ trễ và thông lượng của prefill và decode, và việc tăng batch size đưa bạn đi dọc theo roofline ra sao.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): các đánh đổi giữa độ trễ, thông lượng và chi phí khi phục vụ mô hình lớn trên nhiều chip.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về suy luận và serving với Transformer.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết của cô về tối ưu suy luận cho Transformer lớn, tổng quan về batching, lượng tử hóa và các phương pháp speculative (phỏng đoán).
+- [Fast Inference from Transformers via Speculative Decoding (Leviathan et al.)](https://arxiv.org/abs/2211.17192): cùng ý tưởng với Chen et al. (Hình 4), được tìm ra độc lập vào khoảng cùng thời gian.
+- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): tổng quan về các cách làm cho chính mô hình rẻ hơn khi chạy: distillation, lượng tử hóa, pruning (cắt tỉa), tính thưa và attention hiệu quả.

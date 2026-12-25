@@ -1,7 +1,7 @@
 ---
 title: Stochastic Gradient Descent
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -161,7 +161,7 @@ The cosine starts flat (little decay early, while progress is fast), falls faste
 
 ## Batch size and learning rate together
 
-Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. A common heuristic for SGD is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps. The rule breaks down once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]]. So changing the batch size without retuning $$\eta$$ is a common mistake.
+Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. A common heuristic for SGD is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps. The rule breaks down once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]]. For Adam the usual heuristic is gentler: multiply $$\eta$$ by $$\sqrt{k}$$ ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]). So changing the batch size without retuning $$\eta$$ is a common mistake.
 
 Large batches matter because of hardware: [[Data Parallelism]] splits one big mini-batch across many GPUs, each computes the gradient on its share, and the gradients are averaged, which is exactly the estimate $$\hat g$$ above. The same sampled-gradient idea drives reinforcement learning, where [[Q-Learning]] and [[Policy Gradients]] estimate gradients from sampled experience.
 
@@ -203,7 +203,7 @@ At initialization gradients and curvature can be large, and a step is stable onl
 </details>
 
 ## Learn more
-- [CS229 lecture notes](https://cs229.stanford.edu/): batch vs stochastic gradient descent for least squares, in the linear regression chapter.
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): batch vs stochastic gradient descent for least squares, in the linear regression chapter.
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): sections on batch, stochastic and mini-batch gradient descent and their challenges.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 8 (Optimization for Training Deep Models), the sections on mini-batch algorithms and SGD.
 - [Dive into Deep Learning](https://d2l.ai/): the Optimization Algorithms chapter, with runnable SGD and minibatch SGD code.

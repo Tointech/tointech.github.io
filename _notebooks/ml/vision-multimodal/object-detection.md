@@ -1,7 +1,7 @@
 ---
 title: Object Detection
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -35,7 +35,7 @@ IoU is 1 for identical boxes and 0 for disjoint ones, and it does not depend on 
 
 **By hand.** Take $$A = (0, 0, 4, 4)$$ and shift a copy right by half its width: $$B = (2, 0, 6, 4)$$. The intersection is $$2 \times 4 = 8$$, the union $$16 + 16 - 8 = 24$$, so $$\mathrm{IoU} = 8/24 = 0.33$$. A box that is off by half its width scores only one third, below the usual "hit" threshold of 0.5. IoU is a strict measure.
 
-IoU is also used as a loss, $$1 - \mathrm{IoU}$$, but it gives no gradient when the boxes do not overlap. **Generalised IoU** fixes that by subtracting the fraction of the smallest enclosing box $$C$$ that neither box covers: $$\mathrm{GIoU} = \mathrm{IoU} - |C \setminus (A \cup B)| / |C|$$. For $$(0, 0, 2, 2)$$ and $$(3, 0, 5, 2)$$ the IoU is 0, $$C$$ is $$5 \times 2 = 10$$ and the union 8, so $$\mathrm{GIoU} = -0.2$$; moving the boxes closer raises it even before they touch.
+IoU is also used as a loss, $$1 - \mathrm{IoU}$$, but it gives no gradient when the boxes do not overlap. **Generalised IoU** fixes that by subtracting the fraction of the smallest enclosing box $$C$$ that neither box covers: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. For $$(0, 0, 2, 2)$$ and $$(3, 0, 5, 2)$$ the IoU is 0, $$C$$ is $$5 \times 2 = 10$$ and the union 8, so $$\mathrm{GIoU} = -0.2$$; moving the boxes closer raises it even before they touch.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="Panel a: two 4 by 4 boxes A and B overlapping by half their width, with the shared area shaded; IoU equals 8 over 24, 0.33. Panel b: non-maximum suppression; before, four car boxes A, B, C, D with scores, three of them nearly on top of each other; after, only A and C remain.">
@@ -74,14 +74,14 @@ The obvious detector is a classifier run on many windows: move a box of several 
 - **Two-stage** detectors first propose a few hundred to a few thousand candidate regions that probably contain *some* object, then classify and refine each one.
 - **One-stage** detectors predict classes and boxes directly at every position of a feature map, in one pass.
 
-Both start from a CNN (or [[Vision Transformer]]) **backbone** pre-trained on image classification and fine-tuned for detection; detection datasets are small compared to classification ones, so [[Transfer Learning]] is the default.
+Both start from a CNN (or [[Vision Transformer]]) **backbone** pre-trained on image classification, or more recently without labels ([[Self-Supervised Learning]]), and fine-tuned for detection; detection datasets are small compared to classification ones, so [[Transfer Learning]] is the default.
 
 ## Two-stage detectors: the R-CNN family
 The R-CNN line shows the design converging in three steps.
 
 1. **R-CNN** (2014) took about 2,000 region proposals from a classical algorithm (selective search), warped each crop to a fixed size, ran a CNN on every crop separately, and classified the features. Accurate for its time, but with one CNN pass per proposal it took tens of seconds per image.
 2. **Fast R-CNN** (2015) ran the CNN *once* on the whole image and cut each proposal out of the shared feature map with **RoI pooling**, which max-pools any rectangle of the map into a fixed grid (7×7) so that a small head can classify it and regress a refined box. Now the classical proposal step was the bottleneck.
-3. **Faster R-CNN** (2015) replaced it with a learned **region proposal network** (RPN) that shares the backbone's features. The whole detector is one network, trained end to end, at about 5 frames per second on a GPU with a VGG-16 backbone.
+3. **Faster R-CNN** (2015) replaced it with a learned **region proposal network** (RPN) that shares the backbone's features. The whole detector is now one network, running at about 5 frames per second on a GPU with a VGG-16 backbone. The paper trained the two parts in alternation; current libraries train them together, by adding up their losses.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/object-detection-faster-rcnn.png" alt="Diagram stacked from bottom to top: an input image of a road with cyclists, a box labelled conv layers, a black feature map, an arrow to a white sheet labelled proposals with three rectangles (the Region Proposal Network), and arrows from both the proposals and the feature map to a second black map labelled RoI pooling with the same rectangles, topped by an arrow labelled classifier." width="380" loading="lazy">
@@ -108,7 +108,7 @@ $$
 \mathcal{L} = \mathcal{L}_{\text{cls}}(p, c^\ast) + \lambda\, [c^\ast \ge 1]\, \mathcal{L}_{\text{box}}(t, t^\ast) ,
 $$
 
-with [[Cross-Entropy and KL Divergence|cross-entropy]] for $$\mathcal{L}_{\text{cls}}$$ and the **smooth L1** loss ($$0.5\,x^2$$ for $$|x| < 1$$, $$|x| - 0.5$$ otherwise) on each offset for $$\mathcal{L}_{\text{box}}$$: quadratic near zero, linear for large errors, so a few bad boxes do not dominate (see [[Loss Functions]]).
+with [[Cross-Entropy and KL Divergence|cross-entropy]] for $$\mathcal{L}_{\text{cls}}$$ and the **smooth L1** loss ($$0.5\,x^2$$ for $$\lvert x \rvert < 1$$, $$\lvert x \rvert - 0.5$$ otherwise) on each offset for $$\mathcal{L}_{\text{box}}$$: quadratic near zero, linear for large errors, so a few bad boxes do not dominate (see [[Loss Functions]]).
 
 Objects of very different sizes are handled by a **feature pyramid network** (FPN): the backbone's coarse, semantic deep maps are upsampled and added to finer, earlier maps, and each object is detected at the level whose resolution suits it.
 
@@ -166,7 +166,7 @@ $$
 
 A greedy match takes the cheapest cell first, prediction 1 → object 1 (0.1), then the best remaining for object 2, prediction 3 (0.7): total 0.8. The Hungarian algorithm checks all assignments and finds prediction 2 → object 1 and prediction 1 → object 2, total $$0.2 + 0.3 = 0.5$$. Prediction 3 is unmatched and is trained toward "no object". Greedy matching can lock in a cheap pair that blocks a better overall assignment; the optimal one cannot.
 
-With a ResNet-50 backbone DETR matched a well-tuned Faster R-CNN on COCO (about 42 AP), with a much simpler pipeline, but it needed around 500 training epochs and was weaker on small objects. Successors such as Deformable DETR, which attends only to a few sampled points around each query, converge much faster, and DETR-style detectors are now among the most accurate.
+With a ResNet-50 backbone DETR matched a well-tuned Faster R-CNN on COCO (about 42 AP), with a much simpler pipeline, but it needed around 500 training epochs and was weaker on small objects. Successors such as Deformable DETR, which attends only to a few sampled points around each query, converge much faster, and DETR-style detectors are now among the most accurate. One-to-one matching has also moved into dense detectors: YOLOv10 (2024) and YOLO26 (2026) train a head that matches each object to a single prediction next to the usual head that matches it to many, so they can run without NMS, for slightly lower accuracy.
 
 ## Evaluation: mean average precision
 A detection counts as a **true positive** if its IoU with a ground-truth box of the same class reaches a threshold and that box has not already been claimed by a higher-scoring detection; otherwise it is a **false positive** (a duplicate of an already-found object is a false positive). Ground-truth boxes never matched are **false negatives**. There are no true negatives to count, so accuracy and ROC curves make no sense here; detection uses precision and recall ([[Evaluation Metrics]]).
@@ -221,6 +221,11 @@ Two conventions dominate:
 
 The same detector can score 0.60 at AP@0.5 and 0.40 at COCO AP, so always say which one a number is. Comparing an AP@0.5 from one paper with a COCO AP from another is a common mistake.
 
+## Open-vocabulary detection
+Every detector so far knows a fixed list of $$K$$ classes; a new class means new labelled boxes and more training. An **open-vocabulary** detector takes the class names as text at run time instead. The weights of the $$K$$-way classifier are replaced by text embeddings of the names, so a box is scored by how well its feature matches each name: the zero-shot classifier of [[CLIP]], applied to boxes instead of whole images. OWL-ViT (2022) does this with an image–text model pre-trained contrastively, like CLIP. Grounding DINO (2023) feeds the text into a DETR-style detector (its DINO is a DETR variant, not the self-supervised method of the same name) and reaches 52.5 AP on COCO without any COCO training data.
+
+These models help most when there are no labels yet: type the names, get boxes, and correct boxes instead of drawing them. They are strong mainly on common objects, though. On [Roboflow100-VL](https://arxiv.org/abs/2505.20612), 100 datasets full of unusual classes, Grounding DINO scores 16 mAP from the class names alone, while the smallest YOLO trained on each dataset's boxes reaches 55. Once the classes are fixed and labelled boxes exist, train on them.
+
 ## Pitfalls
 - **Box format.** Corners or width-height, centre or corner, pixels or normalised, $$(x, y)$$ or $$(\text{row}, \text{col})$$: a mismatch gives near-zero mAP or, worse, a plausible-looking but wrong one. Draw a few predicted and ground-truth boxes on images before trusting any number.
 - **Augmentations must move the boxes.** Flipping, cropping or resizing an image without applying the same transform to its boxes silently corrupts the labels; boxes cut by a crop must be clipped or dropped.
@@ -272,4 +277,5 @@ You cannot tell. 0.62 may be AP@0.5 (PASCAL-style), while COCO AP averages over 
 - [Redmon et al., You Only Look Once](https://arxiv.org/abs/1506.02640): the first YOLO, a short and readable account of one-stage detection.
 - [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): RetinaNet and the class-imbalance argument.
 - [Carion et al., End-to-End Object Detection with Transformers](https://arxiv.org/abs/2005.12872): DETR, set prediction and Hungarian matching.
+- [Liu et al., Grounding DINO](https://arxiv.org/abs/2303.05499): a DETR-style detector that takes class names or phrases as text.
 - [COCO detection evaluation](https://cocodataset.org/#detection-eval): the official definition of AP, AP50, AP75 and the small/medium/large breakdown.

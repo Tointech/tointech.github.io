@@ -1,7 +1,7 @@
 ---
 title: Distance Measures
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [foundations, geometry]
 ---
@@ -20,7 +20,7 @@ Ask "how far is the café?" and you get different answers on foot through a stre
 
 A **distance** (metric) $$d(x, y)$$ must satisfy, for all $$x, y, z$$:
 
-1. $$d(x, y) \ge 0$$, and $$d(x, y) = 0$$ only if $$x = y$$;
+1. $$d(x, y) \ge 0$$, and $$d(x, y) = 0$$ exactly when $$x = y$$;
 2. symmetry, $$d(x, y) = d(y, x)$$;
 3. the triangle inequality, $$d(x, z) \le d(x, y) + d(y, z)$$.
 
@@ -125,12 +125,12 @@ so normalizing embeddings and then using L2 gives the same neighbour ranking as 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>
-<figcaption>Figure 2. The same data, the same query, three answers. With k = 3 the Euclidean neighbours (inside the dashed circle) vote orange, 2 to 1; switch the distance to Manhattan and the ball becomes a diamond, the neighbours change and the vote goes green; switch to cosine and only the direction from the origin counts, so the three nearest are blue points pointing the same way, however far out they lie. Drag the query around, and turn on the decision regions to see each measure carve up the plane differently.</figcaption>
+<figcaption>Figure 2. The same data, the same query, three answers. With k = 3 the Euclidean neighbours (inside the dashed circle) vote orange, 2 to 1; switch the distance to Manhattan and the ball becomes a diamond, the neighbours change and the vote goes green; switch to cosine and only the direction from the origin counts, so the three nearest are the blue points whose directions are closest to the query's, however far out they lie. Drag the query around, and turn on the decision regions to see each measure carve up the plane differently.</figcaption>
 </figure>
 
 ## Two cautions: scale and dimension
 
-Two cautions apply to all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). And in very high dimensions all pairwise distances become similar, so "nearest" carries less information.
+Two cautions apply to nearly all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). Mahalanobis distance is the exception: its $$\Sigma^{-1}$$ does the rescaling. And in very high dimensions all distances between random points become similar, so "nearest" carries less information; real data suffer less when they really vary in only a few directions.
 
 Figure 3 puts numbers on the first caution and on the catalogue above, using two small real datasets.
 
@@ -174,7 +174,7 @@ Euclidean: $$\sqrt{4 + 1} = \sqrt5 \approx 2.24$$. Mahalanobis: $$\sqrt{2^2/4 + 
 <details class="nb-check" markdown="1">
 <summary markdown="span">An adversarial attack on images may change every pixel, but none by more than $$8/255$$. Which distance describes this budget, and why?</summary>
 
-Chebyshev ($$L_\infty$$): it keeps only the largest coordinate difference, so "no pixel moves by more than $$\epsilon$$" is exactly $$\lVert x' - x \rVert_\infty \le \epsilon$$. Under this budget all pixels may change at once, which $$L_2$$ or $$L_1$$ with the same $$\epsilon$$ would not allow.
+Chebyshev ($$L_\infty$$): it keeps only the largest coordinate difference, so "no pixel moves by more than $$\epsilon$$" is exactly $$\lVert x' - x \rVert_\infty \le \epsilon$$. Under this budget every pixel may change by the full $$\epsilon$$ at once, which an $$L_2$$ or $$L_1$$ budget of the same $$\epsilon$$ would not allow.
 
 </details>
 

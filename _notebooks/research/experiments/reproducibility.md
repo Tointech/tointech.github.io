@@ -1,7 +1,7 @@
 ---
 title: Experiment Tracking and Reproducibility
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -23,7 +23,7 @@ Run the same training script twice and the final accuracy often differs. The rea
 
 Figure 1 measures the first groups on a small problem: a two-layer network trained 30 times on the scikit-learn digits, on a CPU. The test accuracy has a standard deviation of 0.31 points across seeds (panel a), and varying only the initialisation (0.34) or only the data order (0.30) gives about the same spread as varying both (panel b): either source alone is enough to produce the full run-to-run variation. With the same seeds, 30 reruns gave bitwise identical weights. Running the same seeds with 2 or 8 CPU threads instead of 1 changed the final weights by up to $$6 \times 10^{-7}$$: a real, measured instance of summation order at work. Here it changed no prediction.
 
-How much such a tiny difference matters depends on the training dynamics. Panel c starts two runs from identical weights except one, nudged by $$10^{-7}$$, about the size of a float32 rounding error. At learning rate 0.05 the gap stays near $$10^{-6}$$. At learning rate 0.2 it grows five-million-fold within 500 steps, to a distance of 0.5 between the weight vectors, a twentieth of the distance caused by a different data order. In large networks, studies have found that a single changed bit at initialisation can produce as much variation in the final model as a new random seed (Summers and Dinneen, 2021). That is why "same seed" on a GPU does not mean "same result" unless the kernels are deterministic too.
+How much such a tiny difference matters depends on the training dynamics. Panel c starts two runs from identical weights except one, nudged by $$10^{-7}$$, about the size of a float32 rounding error. At learning rate 0.05 the gap stays near $$10^{-6}$$. At learning rate 0.2 it grows five-million-fold within 500 steps, to a distance of 0.5 between the weight vectors, a twentieth of the distance caused by a different data order. In deeper networks, from small ResNets on CIFAR-10 to a recurrent language model, changing a single bit at initialisation gave about as much variation in the final model as a new random seed (Summers and Dinneen, 2021). That is why "same seed" on a GPU does not mean "same result" unless the kernels are deterministic too.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Three panels. a: test accuracy against epoch for 30 seeds of the same training script, one thin blue line per seed with the mean in black; the lines rise from about 82% to between 97.1% and 98.3% after 30 epochs. b: final test accuracy of 30 runs in each of four conditions: both seeds vary (standard deviation 0.31 points), only the initialisation seed varies (0.34), only the data-order seed varies (0.30), and the same seeds for all 30 runs (0, all at 97.36%). c: L2 distance between two runs' parameter vectors against training step, log scale. With another data order the distance rises quickly to about 2.3 at learning rate 0.05 and about 11.6 at learning rate 0.2. With one weight nudged by 1e-7 the distance stays below 1e-5 at learning rate 0.05, but at learning rate 0.2 it jumps after 150 to 250 steps and levels off near 0.5." width="680" loading="lazy">
@@ -88,7 +88,7 @@ torch.backends.cudnn.deterministic = True      # deterministic cuDNN convolution
 #   export CUBLAS_WORKSPACE_CONFIG=:4096:8
 ```
 
-The cost varies. Some operations get slower (the deterministic version of a scatter-add or an embedding backward may serialise work that was parallel), turning off `cudnn.benchmark` can slow convolutional networks, and a few operations have no deterministic version at all, so the switch stops the program with an error naming them. You can pass `warn_only=True` to get warnings instead. A common compromise: develop and debug in deterministic mode on a small configuration, train the large runs with the fast kernels, and rely on several seeds for the statistics.
+The cost varies. Some operations get slower (the deterministic version of a scatter-add or an embedding backward may serialise work that was parallel), turning off `cudnn.benchmark` can slow convolutional networks, and a few operations have no deterministic version at all, so the switch stops the program with an error naming them. You can pass `warn_only=True` to get warnings instead, but then the run is no longer guaranteed to repeat: PyTorch's fused attention kernels, for example, warn once and keep their nondeterministic backward pass. A common compromise: develop and debug in deterministic mode on a small configuration, train the large runs with the fast kernels, and rely on several seeds for the statistics.
 
 Even deterministic mode only promises the same result on the same hardware and software. Change the GPU model, the CUDA version or the number of GPUs, and the bits change again. Long-term reproducibility therefore rests on the records described below, not on bits.
 
@@ -107,7 +107,7 @@ model:
   layers: 4
   dropout: 0.1
 train:
-  lr: 3.0e-4
+  lr: 3.0e-4 # PyYAML reads 3e-4, without the dot, as a string
   batch_size: 64
   epochs: 10
   warmup_steps: 500
@@ -132,9 +132,9 @@ Log the **step** with every scalar, not only the epoch, so curves from runs with
 
 An **experiment tracker** collects all this across runs and lets you compare curves and tables. Three widely used ones, described neutrally:
 
-- **TensorBoard** writes event files into a local directory; a small web server plots them. It needs no account and no server, and works offline, but comparing many runs and their configs is limited.
+- **TensorBoard** writes event files into a local directory; a small web server plots them. It needs no account and no remote server, and works offline, but comparing many runs and their configs is limited.
 - **Weights & Biases** is a hosted service (with a self-hosted option) that stores configs, metrics, system statistics and artifacts, records the Git commit automatically, and offers tables, reports and sweeps. Data leaves your machine unless you self-host, which matters for sensitive projects.
-- **MLflow** is open-source; it logs parameters, metrics and artifacts to a local folder or a server you run, and adds a model registry.
+- **MLflow** is open-source; it logs parameters, metrics and artifacts to your own disk (by default a local SQLite file, `mlflow.db`, and an artifact folder) or to a server you run, and adds a model registry.
 
 The code is similar in all of them:
 
@@ -161,9 +161,9 @@ Which one matters less than using one consistently. Delete or mark failed and bu
 
 A config says *what you asked for*. To rerun it you also need the exact **code**, **data** and **software** it ran with.
 
-**Code.** Record the Git commit and whether the working tree had uncommitted changes, and if so save the diff ([[Git on the Command Line]] shows the commands). Better: commit before launching, so the hash alone identifies the code. Tag the commits behind published tables.
+**Code.** Record the Git commit and whether the working tree had uncommitted changes, and if so save the diff ([[Git on the Command Line]] shows the commands). `git diff HEAD` leaves out files that Git does not track yet, so run `git add -N` on new files first. Better: commit before launching, so the hash alone identifies the code. Tag the commits behind published tables.
 
-**Data.** Datasets change: files are added, labels are corrected, preprocessing is rerun. Record a version for each dataset the run touches: a release name, or a **content hash**. Hashing a large dataset file by file is slow, so hash a **manifest** instead: a sorted list of relative paths with their sizes (or their own hashes), plus the split files. Save the exact lists of training, validation and test examples with the run; if the split is computed by code, its seed is part of the config. Tools such as DVC or lakeFS version large data alongside Git; for many projects a manifest hash is enough.
+**Data.** Datasets change: files are added, labels are corrected, preprocessing is rerun. Record a version for each dataset the run touches: a release name, or a **content hash**. Hashing a large dataset file by file is slow, so hash a **manifest** instead: a sorted list of relative paths with their sizes (or their own hashes), plus the split files. Sizes reveal files that were added, removed or cut short, but not a corrected label that leaves the file as long as before, so hash small files such as labels and splits by their content. Save the exact lists of training, validation and test examples with the run; if the split is computed by code, its seed is part of the config. Tools such as DVC or lakeFS version large data alongside Git; for many projects a manifest hash is enough.
 
 **Environment.** Save the package versions (`pip freeze` or `conda env export`), the Python, PyTorch, CUDA and cuDNN versions, the driver and GPU model. A container image, identified by its digest, pins everything above the kernel driver ([[CUDA, Drivers and Python Environments]] covers environments and containers).
 
@@ -181,6 +181,9 @@ def manifest_hash(root, paths):              # root: a pathlib.Path; paths: file
         h.update(f"{p}\t{(root / p).stat().st_size}\n".encode())
     return h.hexdigest()[:16]
 
+def file_hash(path):                         # hashes the content: for small files
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
 meta = {
     "git_commit": sh("git", "rev-parse", "HEAD"),
     "git_dirty": sh("git", "status", "--porcelain") != "",
@@ -191,12 +194,15 @@ meta = {
     "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
     "host": platform.node(),
     "data_manifest": manifest_hash(data_root, train_files + val_files + test_files),
+    "labels": file_hash(data_root / "labels.csv"), "splits": file_hash(data_root / "splits.json"),
     "command": " ".join(sys.argv),
 }
 (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
 (run_dir / "requirements.txt").write_text(sh(sys.executable, "-m", "pip", "freeze"))
 if meta["git_dirty"]:
-    (run_dir / "uncommitted.diff").write_text(sh("git", "diff", "HEAD"))
+    # raw bytes and --binary: a lost newline, a changed line ending or an image would make "git apply" reject the patch
+    diff = subprocess.run(["git", "diff", "--binary", "HEAD"], capture_output=True).stdout
+    (run_dir / "uncommitted.diff").write_bytes(diff)
 ```
 
 ## Checkpoints for resuming
@@ -221,7 +227,25 @@ torch.save(state, tmp)
 tmp.replace(run_dir / "last.pt")       # atomic rename: a crash mid-save leaves the old file intact
 ```
 
-On start, the script looks for `last.pt` in its run directory and, if it exists, loads everything and continues from the saved step. Restoring the random states makes the resumed run follow the same data order as an uninterrupted one; most projects resume at an epoch boundary, which is simpler and usually enough. Keep the last checkpoint and the best one (by validation score), and delete the rest, or keep one every N steps if you may need to study training dynamics later. [[PyTorch Essentials]] covers `state_dict` and loading across devices.
+On start, the script looks for `last.pt` in its run directory and, if it exists, loads everything and continues from the saved step:
+
+```python
+# Since PyTorch 2.6, torch.load accepts only tensors and plain Python values by default.
+# NumPy's state is neither, so this needs weights_only=False: only for files you wrote yourself.
+state = torch.load(run_dir / "last.pt", map_location="cpu", weights_only=False)
+model.load_state_dict(state["model"])
+optimizer.load_state_dict(state["optimizer"])
+scheduler.load_state_dict(state["scheduler"])
+step, epoch, rng = state["step"], state["epoch"], state["rng"]
+random.setstate(rng["python"])
+np.random.set_state(rng["numpy"])
+torch.set_rng_state(rng["torch"])      # must be a CPU tensor, hence map_location="cpu"
+g.set_state(rng["loader"])
+if rng["cuda"] is not None:
+    torch.cuda.set_rng_state_all(rng["cuda"])
+```
+
+Restoring the random states makes a run resumed at an epoch boundary follow the same data order as an uninterrupted one. In the middle of an epoch that is not enough: the loader draws the whole order when the epoch starts, so save the generator's state from that moment and skip the batches already seen. Most projects resume at an epoch boundary, which is simpler and usually enough. Keep the last checkpoint and the best one (by validation score), and delete the rest, or keep one every N steps if you may need to study training dynamics later. [[PyTorch Essentials]] covers `state_dict` and loading across devices.
 
 ## Naming and organizing runs
 

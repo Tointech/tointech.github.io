@@ -1,7 +1,7 @@
 ---
 title: Autoencoders and VAEs
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
@@ -34,13 +34,19 @@ A nonlinear autoencoder is thus a **nonlinear PCA**: it can fit a curved low-dim
 A bottleneck is one way to stop the network from copying. Others:
 
 - **Denoising autoencoders** corrupt the input (noise, dropped pixels) and ask for the clean original. The network must learn what clean data looks like. This idea is the seed of [[Diffusion Models]], which are trained as denoisers at every noise level.
-- **Masked autoencoders** hide most patches of an image (or tokens of a sentence) and reconstruct them; masked prediction is a strong self-supervised pretraining objective for [[Vision Transformer|ViTs]], an alternative to [[Contrastive Learning]].
+- **Masked autoencoders** hide most patches of an image (75% in MAE), or some tokens of a sentence (15% in BERT), and reconstruct them; masked prediction is a strong self-supervised pretraining objective for [[Vision Transformer|ViTs]], an alternative to [[Contrastive Learning]].
 - **Sparse autoencoders** use a *wide* code with a penalty that keeps most entries zero. They are used today to decompose the activations of language models into interpretable features.
 
 ## Why an autoencoder cannot generate
-Train an autoencoder with a 2-D code on digit images and plot the codes of the training set. You see clusters, one region per digit, of irregular shapes, with gaps between them and large empty areas. Now pick a random point $$z$$ and decode it. If $$z$$ falls in a gap, the decoder has never been trained there, and the output is typically a blurry non-digit.
+Train an autoencoder with a 2-D code on digit images and plot the codes of the training set (Figure 1a). You see clusters, roughly one region per digit, of irregular shapes, with gaps between them and large empty areas. Now pick a random point $$z$$ and decode it. If $$z$$ falls in a gap, the decoder has never been trained there, and nothing guarantees that the output looks like a digit (Figure 1c).
 
-The problem is that nothing in the loss says where codes should go. The encoder may place them anywhere, spread them out, or leave holes; all that matters is that the decoder can invert the map on the training codes. To **generate**, we need a latent space where we know a distribution $$p(z)$$ to sample from, and where *every* likely sample decodes to something plausible. The variational autoencoder builds this in.
+The problem is that nothing in the loss says where codes should go. The encoder may place them anywhere, spread them out, or leave holes; all that matters is that the decoder can invert the map on the training codes. To **generate**, we need a latent space where we know a distribution $$p(z)$$ to sample from, and where *every* likely sample decodes to something plausible. The variational autoencoder (Kingma and Welling, 2013) builds this in (Figure 1b).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/autoencoders-latent-space.png" alt="Three panels. (a) Scatter plot of an autoencoder's 2-D codes, coloured by digit: ten regions of different shapes, spread from about −2 to 8 on the first axis and −6 to 7 on the second, with wide empty areas; the two dashed circles of N(0, I) around the origin reach only parts of the regions of the digits 4, 1, 8, 9 and 7. (b) The VAE's codes: the ten regions lie close together around the origin and fill the dashed circles. (c) Two blocks of 24 small gray images decoded from the same random codes. The autoencoder's are mostly 9s, 4s and 1s, and 7 of them have a thick frame, several showing no digit at all; the VAE's show many different digits, with 1 thick frame." loading="lazy">
+<figcaption>Figure 1. A plain autoencoder and a VAE, both with a 2-D code, trained on the same 1,797 digit images (8×8 pixels). (a) The autoencoder's codes, coloured by digit: regions of irregular shape and size, with empty areas between them, placed without regard to the origin. (b) The VAE's codes (the means that its encoder outputs, see below) fill the area where the standard Gaussian N(0, I) has its mass; the dashed circles mark 1 and 2 standard deviations. (c) The same 24 random codes from N(0, I), decoded by each model. The autoencoder returns the few digits whose codes happen to lie near the origin, and some shapes that are not digits; the VAE returns a mix of digits. A thick frame marks an image farther from every training image than 99% of the model's own reconstructions are. Averaged over four training runs, 29% of the autoencoder's samples are that far away, against 5% of the VAE's.
+<span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## The VAE as a latent-variable model
 A VAE starts from a probabilistic story of how data is made:
@@ -92,7 +98,7 @@ The encoder now outputs a mean and a standard deviation per latent dimension: a 
 <path class="c2 dash" d="M20,54 V28 H565 V74" fill="none"/>
 <text class="ts tc" x="300" y="22">reconstruction term: log p_θ(x ∣ z), e.g. −‖x − x̂‖² up to scale</text>
 </svg>
-<figcaption>Figure 1. A VAE. The encoder maps x to the mean and log-variance of a Gaussian over codes; a code is drawn as z = μ + σ ⊙ ε with outside noise ε, so gradients can flow through μ and σ; the decoder maps z back to a reconstruction. The loss has two parts: reconstruction error (orange) and a KL penalty that pulls each (μ, σ) toward the prior N(0, I).</figcaption>
+<figcaption>Figure 2. A VAE. The encoder maps x to the mean and log-variance of a Gaussian over codes; a code is drawn as z = μ + σ ⊙ ε with outside noise ε, so gradients can flow through μ and σ; the decoder maps z back to a reconstruction. The loss has two parts: reconstruction error (orange) and a KL penalty that pulls each (μ, σ) toward the prior N(0, I).</figcaption>
 </figure>
 
 ## Deriving the ELBO
@@ -135,7 +141,7 @@ $$
 
 so this term is the autoencoder's squared error, weighted by $$1/(2s^2)$$. For binary pixels, a Bernoulli decoder gives binary [[Cross-Entropy|cross-entropy]] instead.
 
-**KL regularizer.** It pulls every encoder distribution toward the prior $$\mathcal{N}(0, I)$$: means toward 0, standard deviations toward 1. This is exactly what the plain autoencoder lacked. The codes cannot drift far from the origin, and each code is a fuzzy blob rather than a point, so the blobs of different training images overlap and fill the space. A sample from the prior then usually lands somewhere the decoder has been trained.
+**KL regularizer.** It pulls every encoder distribution toward the prior $$\mathcal{N}(0, I)$$: means toward 0, standard deviations toward 1. This is exactly what the plain autoencoder lacked. The codes cannot drift far from the origin, and each code is a fuzzy blob rather than a point, so the blobs of different training images overlap and fill the space (Figure 1b). A sample from the prior then usually lands somewhere the decoder has been trained.
 
 The two terms pull against each other. Reconstruction wants precise, well-separated codes (small $$\sigma$$, spread-out $$\mu$$); the KL wants every code to look like $$\mathcal{N}(0, I)$$, which would carry no information about $$x$$. The trade-off is set by the decoder variance $$s^2$$, or explicitly by a weight $$\beta$$ on the KL term (the **β-VAE**; $$\beta > 1$$ gives smoother, sometimes more disentangled latents, $$\beta < 1$$ sharper reconstructions).
 
@@ -183,7 +189,7 @@ For a fixed $$\epsilon$$, the path from $$\phi$$ through $$\mu$$ and $$\sigma$$ 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Two computation graphs. Left, 'Original form': deterministic diamonds phi and x point to a random blue circle z distributed as q of z given phi and x, which points to f. Right, 'Reparameterised form': phi, x and a random blue circle epsilon distributed as p of epsilon point to a deterministic diamond z equal to g of phi, x and epsilon, which points to f; red arrows labelled Backprop show the gradient of f with respect to z passing on to phi." width="560" loading="lazy">
-<figcaption>Figure 2. Why the trick lets gradients through. Left: z is a random node (blue circle) drawn from q(z | φ, x), and a sample has no derivative with respect to φ. Right: the randomness is moved into a separate input ε ~ p(ε), so z = g(φ, x, ε) is a deterministic node (gray diamond) and backpropagation carries ∂f/∂z on to the encoder parameters φ (red). For the Gaussian encoder, g is μ + σ ⊙ ε.
+<figcaption>Figure 3. Why the trick lets gradients through. Left: z is a random node (blue circle) drawn from q(z | φ, x), and a sample has no derivative with respect to φ. Right: the randomness is moved into a separate input ε ~ p(ε), so z = g(φ, x, ε) is a deterministic node (gray diamond) and backpropagation carries ∂f/∂z on to the encoder parameters φ (red). For the Gaussian encoder, g is μ + σ ⊙ ε.
 <span class="nb-credit">Source: Diederik P. Kingma, NIPS 2015 workshop slides, via Lilian Weng (2018), <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>.</span></figcaption>
 </figure>
 
@@ -192,7 +198,7 @@ For a fixed $$\epsilon$$, the path from $$\phi$$ through $$\mu$$ and $$\sigma$$ 
 ## What VAEs are good and bad at
 **Generation and interpolation.** Sample $$z \sim \mathcal{N}(0, I)$$ and decode. Because the latent space is filled smoothly, walking on a straight line between the codes of two images decodes to a gradual morph between them.
 
-**Blurry samples.** VAE images are noticeably blurrier than those of [[Generative Adversarial Networks|GANs]] or [[Diffusion Models|diffusion models]]. With a Gaussian decoder, when several sharp images are plausible for a given code, the reconstruction term is minimized by their *average*, which is blurry. The likelihood penalizes small pixel misalignments heavily and does not reward sharp detail.
+**Blurry samples.** VAE images are noticeably blurrier than those of [[Generative Adversarial Networks|GANs]] or [[Diffusion Models|diffusion models]]. With a Gaussian decoder, when several sharp images are plausible for a given code, the reconstruction error is minimized by their *average*, which is blurry. The likelihood penalizes small pixel misalignments heavily and does not reward sharp detail.
 
 **Posterior collapse.** With a very powerful decoder (an autoregressive one, say), the model can ignore $$z$$ entirely: set $$q_\phi(z \mid x) = p(z)$$, pay zero KL, and let the decoder model $$x$$ on its own. The latent then carries no information. Weakening the decoder or annealing the KL weight up from 0 are common remedies.
 
@@ -216,7 +222,7 @@ Use $$\tfrac12 (\mu^2 + \sigma^2 - 1 - \log \sigma^2)$$ per dimension. First: $$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can you not generate new images by decoding random codes from a plain autoencoder?</summary>
 
-Nothing in its loss says where the codes should lie, so the training codes form irregular clusters with gaps and empty regions, and there is no known distribution to sample from. A random code usually lands where the decoder was never trained and decodes to a blur. The VAE's KL term pulls the codes toward $$\mathcal{N}(0, I)$$ so that samples from the prior decode to something plausible (see [Why an autoencoder cannot generate](#why-an-autoencoder-cannot-generate)).
+Nothing in its loss says where the codes should lie, so the training codes form irregular clusters with gaps and empty regions, and there is no known distribution to sample from. A random code can land where the decoder was never trained, and nothing there makes the output look like real data. The VAE's KL term pulls the codes toward $$\mathcal{N}(0, I)$$ so that samples from the prior decode to something plausible (see [Why an autoencoder cannot generate](#why-an-autoencoder-cannot-generate)).
 
 </details>
 
@@ -244,4 +250,5 @@ The best rank-10 linear reconstruction, which is the projection onto the top 10 
 ## Learn more
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): the notes on variational autoencoders and the ELBO.
 - [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): a clean tour from autoencoders to VAEs and their variants.
+- Kingma and Welling, [An Introduction to Variational Autoencoders](https://arxiv.org/abs/1906.02691): a long tutorial by the authors of the VAE.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 14 Autoencoders and ch. 20 Deep Generative Models.

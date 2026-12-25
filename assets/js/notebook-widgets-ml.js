@@ -1069,7 +1069,7 @@
             class: "c3 thick",
           }, g);
         pts.forEach(function (p) {
-          marker(svg, p[1] === 1 ? 1 : 0, F.X(p[0]), F.Y(p[1]), 5, p[1] === 1 ? "f2" : "f1");
+          marker(svg, p[1] === 1 ? 0 : 1, F.X(p[0]), F.Y(p[1]), 5, p[1] === 1 ? "f1" : "f2"); // class 1: blue circle, class 0: orange square, as in the note's figures
         });
         s = "σ(" + w[0].toFixed(2) + "x " + (b < 0 ? "− " : "+ ") + Math.abs(b).toFixed(2) + ")";
         if (Math.abs(w[0]) > 1e-9) s += T(" · boundary x = −b/w = ") + (-b / w[0]).toFixed(2);
@@ -1080,8 +1080,8 @@
         g = svgEl("g", { "clip-path": clip }, svg);
         if (Math.abs(w[0]) + Math.abs(w[1]) > 1e-9) {
           [
-            [1, "f2"],
-            [-1, "f1"],
+            [1, "f1"],
+            [-1, "f2"],
           ].forEach(function (q) {
             var poly = halfPlane(w[0], w[1], b, q[0], F);
             if (poly.length >= 3)
@@ -1115,7 +1115,7 @@
           var y = p[2],
             ok = (score(p) >= 0 ? 1 : 0) === y;
           if (!ok) svgEl("circle", { cx: F.X(p[0]), cy: F.Y(p[1]), r: 9, class: "cm" }, svg);
-          marker(svg, y === 1 ? 1 : 0, F.X(p[0]), F.Y(p[1]), 5, y === 1 ? "f2" : "f1");
+          marker(svg, y === 1 ? 0 : 1, F.X(p[0]), F.Y(p[1]), 5, y === 1 ? "f1" : "f2");
         });
         s =
           "z = " + w[0].toFixed(2) + "x₁ " + (w[1] < 0 ? "− " : "+ ") + Math.abs(w[1]).toFixed(2) + "x₂ " + (b < 0 ? "− " : "+ ") + Math.abs(b).toFixed(2) +

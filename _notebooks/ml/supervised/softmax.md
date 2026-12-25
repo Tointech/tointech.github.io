@@ -1,7 +1,7 @@
 ---
 title: Softmax
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [supervised, classification]
 aliases: [Softmax Regression]
@@ -95,8 +95,8 @@ $$
 Each row $$w_k$$ has the same shape as the input, so for images it can be displayed as an image: the logit $$z_k = w_k^\top x$$ is large when $$x$$ looks like $$w_k$$. Figure 2 shows the ten rows learned on CIFAR-10.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/softmax-cifar10-weight-templates.jpg" alt="Ten small blurry colour images in two rows, labelled plane, car, bird, cat, deer, dog, frog, horse, ship and truck. Plane and ship are mostly blue; car and truck show a red-purple shape in the lower middle; frog and deer are green-yellow with a darker centre; horse shows a faint brown shape with a hint of two heads." width="600" loading="lazy">
-<figcaption>Figure 2. The weight vectors wₖ of a linear softmax classifier trained on CIFAR-10 (32×32 colour images), each reshaped back into an image. Each row acts as one template per class: the plane and ship rows are mostly blue because sky and sea are blue, and the horse row is faintly two-headed because horses face both left and right in the data. A single template per class cannot represent such variety, which is one reason deeper models do better.
+<img src="/assets/img/notebook/softmax-cifar10-weight-templates.jpg" alt="Ten small blurry colour images in two rows, labelled plane, car, bird, cat, deer, dog, frog, horse, ship and truck. Plane and ship are mostly blue; car and truck show a dark purple band in the lower half; deer is green with a brown patch in the centre; frog is a bright yellow blob on brown; horse shows a reddish-brown shape with a hint of two heads, one on each side, above yellow-green." width="600" loading="lazy">
+<figcaption>Figure 2. The weight vectors wₖ of a linear classifier (scores wₖᵀx, as above) trained on CIFAR-10 (32×32 colour images), each reshaped back into an image. Each row acts as one template per class: the plane and ship rows are mostly blue because sky and sea are blue, and the horse row is faintly two-headed because horses face both left and right in the data. A single template per class cannot represent such variety, which is one reason deeper models do better.
 <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/linear-classify/">CS231n: Linear Classification</a>, "Interpreting a linear classifier" (ten panels arranged in two rows). MIT.</span></figcaption>
 </figure>
 
@@ -232,5 +232,5 @@ No. Dividing every logit by the same positive $$T$$ keeps their order, so the ar
 
 - [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): the softmax classifier, its cross-entropy loss, and the "practical issues: numeric stability" note.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 6, section 6.2.2 on output units (softmax units), and ch. 4, section 4.1 "Overflow and Underflow".
-- [Dive into Deep Learning](https://d2l.ai/): the "Linear Neural Networks for Classification" chapter (softmax regression from scratch).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): softmax regression as a generalized linear model.
+- [Dive into Deep Learning](https://d2l.ai/): the "Linear Classification" chapter (softmax regression, then its implementation from scratch).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): section 2.3 "Multi-class classification" (softmax, the cross-entropy loss and its gradient).

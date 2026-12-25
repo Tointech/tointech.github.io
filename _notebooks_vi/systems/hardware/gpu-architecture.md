@@ -2,7 +2,7 @@
 title: How a GPU Works
 subtitle: "GPU hoạt động như thế nào?"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
@@ -107,7 +107,7 @@ Một chip GPU là một lưới các **streaming multiprocessor (SM)**, dùng c
 <text class="t tc" x="535.0" y="243">L1 / shared 192 KB</text>
 <text class="ts" x="16" y="290">HBM ↔ L2 ↔ SM: tổng ~2 TB/s từ 80 GB HBM2e</text>
 </svg>
-<figcaption>Hình 1. Một GPU gồm nhiều SM (màu xanh dương; hình vẽ 24 trong số 108 SM của A100) dùng chung một cache L2 (màu cam) và HBM nằm ngoài chip (màu xanh lá). Mỗi SM có core riêng, Tensor Core riêng, register riêng và shared memory nhanh riêng; mọi dữ liệu mà SM tính toán đều phải đi vào từ HBM trước.</figcaption>
+<figcaption>Hình 1. Một GPU gồm nhiều SM (màu xanh dương; hình vẽ 24 trong số 108 SM của A100) dùng chung một cache L2 (màu cam) và HBM nằm ngoài chip (màu xanh lá; thiết kế chip đầy đủ có sáu chồng HBM, A100 dùng năm chồng trong số đó). Mỗi SM có core riêng, Tensor Core riêng, register riêng và shared memory nhanh riêng; mọi dữ liệu mà SM tính toán đều phải đi vào từ HBM trước.</figcaption>
 </figure>
 
 ## Lập trình GPU: kernel, warp và block {#programming-it-kernels-warps-and-blocks}
@@ -319,5 +319,5 @@ Warp nào gồm 32 thread cũng có cả hai loại, mà một warp chỉ chạy
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): tính toán, băng thông bộ nhớ và chi phí phụ, cùng việc gộp toán tử (operator fusion); bài nên đọc đầu tiên.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): các bài giảng về kiến trúc GPU và lập trình CUDA (SIMD/SIMT, warp, che độ trễ).
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): chương "Programming Model" (kernel, thứ bậc thread, phân cấp bộ nhớ) và chương về cài đặt phần cứng (SIMT, warp).
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): mục "Programming Model" (kernel, thứ bậc thread, phân cấp bộ nhớ) và, trong "Advanced Kernel Programming", phần về cách phần cứng hoạt động (SIMT, warp).
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về GPU, giải thích cách SM, HBM và NVLink đặt ra giới hạn cho việc huấn luyện và suy luận LLM.

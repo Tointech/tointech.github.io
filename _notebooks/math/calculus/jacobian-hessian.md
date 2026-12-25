@@ -1,7 +1,7 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
@@ -42,6 +42,8 @@ Here $$\delta_{ij}$$ is 1 if $$i = j$$ and 0 otherwise: the numerator of $$s_i$$
 
 ## Backpropagation multiplies Jacobians without building them
 For a composition, Jacobians multiply: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — the [[Chain Rule]]'s sum over paths, done by matrix multiplication. When the last function is a scalar loss $$L$$, the leftmost factor is a row vector $$\partial L / \partial \mathbf{y}$$, and the product $$\frac{\partial L}{\partial \mathbf{y}} J$$ is a **vector–Jacobian product**. [[Backpropagation]] computes exactly these, from the loss backward, and never builds a Jacobian: for ReLU the product is an element-wise mask, for a linear layer it is $$W^\top \boldsymbol\delta$$. (The ReLU Jacobian of a 4096-wide layer would have $$4096^2 \approx 16.8$$ million entries, all but 4096 of them zero.)
+
+**Row or column?** With one row per output, the derivative of a scalar loss is a $$1 \times n$$ row, and the chain rule reads $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. For a linear layer that is $$\boldsymbol\delta^\top W$$, where $$\boldsymbol\delta$$ is the column of the numbers $$\partial L / \partial y_i$$. A gradient is usually stored as a column, so you mostly see the transpose, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, here $$W^\top \boldsymbol\delta$$. Books differ: Mathematics for Machine Learning writes gradients as rows, the Deep Learning book as columns. The numbers are the same, so check shapes before you copy an identity. From here on, gradients are columns.
 
 ## Gradients with respect to a weight matrix
 For a scalar loss $$L$$ and a weight matrix $$W \in \mathbb{R}^{m \times n}$$, the gradient $$\partial L / \partial W$$ is the $$m \times n$$ matrix of the partials $$\partial L / \partial W_{ij}$$ — **the same shape as $$W$$** (it is what `W.grad` holds). Checking shapes catches most mistakes. A few identities cover most derivations (column vectors, $$A$$ a constant matrix):
@@ -147,7 +149,7 @@ $$
 - Forward: $$\mathbf{y} = W\mathbf{x} = (5, -2, 5)$$ and $$L = \tfrac12 (1 + 4 + 0) = 2.5$$.
 - From above: $$\boldsymbol\delta = \mathbf{y} - \mathbf{t} = (1, -2, 0)$$.
 - Weights: $$\partial L / \partial W = \boldsymbol\delta \mathbf{x}^\top = \begin{bmatrix} 1 & 2 \\ -2 & -4 \\ 0 & 0 \end{bmatrix}$$. The last row is zero: output 3 was already right, so its weights are not blamed.
-- Input: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta = (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0) = (1, 4)$$.
+- Input: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta$$ $$= (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0)$$ $$= (1, 4)$$.
 - Check one entry: raise $$W_{21}$$ from 0 to 0.001. Then $$y_2 = -1.999$$, $$L = \tfrac12 (1 + 3.996001) = 2.4980005$$, and the slope is $$-0.0019995 / 0.001 \approx -2$$, the $$(2, 1)$$ entry. ✓
 
 
@@ -199,11 +201,13 @@ The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
-<figcaption>Try it: f(x, y) = ½(x² + 10y²) has Hessian diag(1, 10) and condition number 10. Gradient descent must keep η below 2/10 = 0.2 to stay stable in the steep y direction; η = 0.18 is close to the best fixed step 2/11: the y error flips sign and shrinks by 0.8 per step, the x error shrinks by 0.82, so neither direction can go faster. Lower η and the zig-zag stops but x crawls even slower; add momentum to speed up the flat direction.</figcaption>
+<figcaption>Try it: f(x, y) = ½(x² + 10y²) has Hessian diag(1, 10) and condition number 10. Gradient descent must keep η below 2/10 = 0.2 to stay stable in the steep y direction; η = 0.18 is close to the best fixed step 2/11: each step flips the sign of the y error and leaves 0.8 of its size, and leaves 0.82 of the x error, so neither can go faster without slowing the other. Lower η and the zig-zag stops but x crawls even slower; add momentum to speed up the flat direction.</figcaption>
 </figure>
 
 ### Newton's method, and why deep learning does without it
-**Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. On a quadratic it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries — $$10^{18}$$ for a billion parameters — so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
+**Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries — $$10^{18}$$ for a billion parameters — so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
+
+What you can afford is a product with $$H$$. The Hessian is the Jacobian of the gradient, so $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: the **Hessian–vector product** $$H\mathbf{v}$$ says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$. Repeating $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, see [[Eigenvalues and Eigenvectors]]) then finds the eigenvalue of largest size, even for a large network. If it is positive, it is $$\lambda_{\max}$$. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$ and subtract $$c$$ from the result.
 
 ### Least squares: gradient, Hessian and normal equations
 Fit a line $$\hat y = w_0 + w_1 x$$ to the points $$(0, 1), (1, 2), (2, 4)$$. With the design matrix $$X$$ (rows $$(1, x_i)$$) the loss is $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, so by the identity above
@@ -216,7 +220,7 @@ $$
 - Check: the residuals $$X\mathbf{w} - \mathbf{y} = (-1/6,\ 1/3,\ -1/6)$$ sum to 0 and are orthogonal to the $$x$$ column: $$0 \cdot (-\tfrac16) + 1 \cdot \tfrac13 + 2 \cdot (-\tfrac16) = 0$$. ✓
 - The Hessian is constant (the loss is quadratic) with eigenvalues $$8 \pm \sqrt{40} \approx 14.3$$ and $$1.7$$: both positive, so this is the unique minimum, and $$\kappa \approx 8.5$$. Gradient descent on this loss needs $$\eta < 2/14.3 \approx 0.14$$, and even with the best fixed step its error shrinks only by a factor $$(\kappa - 1)/(\kappa + 1) \approx 0.79$$ per step, while Newton's method solves it in one step (it is the normal equations).
 
-The same analysis works on a real regression with 12 features (Figure 2). The Hessian is still $$2X^\top X / n$$, now 12 × 12, and every prediction of the condition-number section can be checked against an actual gradient-descent run.
+The same analysis works on a real regression with 12 features (Figure 2). The loss is now averaged over the $$n$$ examples, so the Hessian is $$2X^\top X / n$$, a 12 × 12 matrix, and every prediction of the condition-number section can be checked against an actual gradient-descent run.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Three panels. a: the 12 eigenvalues of the least-squares Hessian for the wine data on a log scale, sorted; with raw units they fall from about 200,000 to 0.016, with standardized features from 9.3 to 0.21. b: absolute error of gradient descent along three eigenvectors against the step, on a log scale; measured circles sit exactly on straight lines; the largest- and smallest-eigenvalue directions shrink slowly with factors −0.96 and +0.96, the sixth direction quickly with factor 0.74. c: loss above its minimum against the step on a log scale; gradient descent drops fast at first and then falls along a slow straight line, staying below the dashed worst-case line; an arrow marks that Newton's method reaches the minimum after one step." loading="lazy">
@@ -266,3 +270,4 @@ It never builds it. The Jacobian is diagonal, with 1 where the input was positiv
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (Beyond the Gradient: Jacobian and Hessian Matrices); chapter 6, section 6.5 (Back-Propagation) for gradients of tensors.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian, useful identities).
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chapter 9 (Unconstrained Minimization), on gradient descent, condition number and Newton's method.
+- [JAX, The Autodiff Cookbook](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html): Jacobian–vector, vector–Jacobian and Hessian–vector products in a few lines of code.

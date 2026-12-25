@@ -1,7 +1,7 @@
 ---
 title: Debugging Training
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -142,7 +142,14 @@ If it cannot, there is a bug, and it is not a hyperparameter problem. The usual 
 
 Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorised, and the full set should give a training loss that falls steadily with a validation loss that follows it.
 
-A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If validation accuracy is above chance on random labels, information leaks from training into validation (duplicates, the same user or patient on both sides). See [[Train, Validation and Test Sets]] on leakage.
+A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If it does not, information leaks from training into validation. How you draw the labels decides which leaks the test can see:
+
+- Labels shuffled before any preprocessing expose a step that looked at the labels of all rows, such as feature selection done before the split.
+- Duplicates, or the same user or patient on both sides, show up only if all copies of an item, or all rows of one user, get the same random label. If every row gets its own label, the copy in the validation set carries a different label from the one that was memorised, and accuracy stays at chance in spite of the leak.
+
+See [[Train, Validation and Test Sets]] on leakage.
+
+**Check what depends on what.** The tests so far cannot see a missing causal mask: the loss at step 0 is still $$\ln C$$, and one batch is memorised with or without the mask. So test the dependence directly. Run one batch forward, sum the logits at one position $$t$$ of one example, call `backward`, and look at the gradient with respect to the input embeddings. In a language model it must be exactly zero at every position after $$t$$ and for every other example in the batch. A non-zero value after $$t$$ means the mask is missing or off by one. A non-zero value in another example means that a reshape or a transpose has mixed up the batch dimension, or that [[Batch Normalization|batch normalisation]] is in training mode, which mixes examples by design. Karpathy's recipe, listed under [Learn more](#learn-more), recommends this check.
 
 ### Checking a gradient by finite differences
 
@@ -219,14 +226,14 @@ A NaN ("not a number") in the loss is not a gradual failure: one NaN in one para
 
 1. Make it reproducible. Fix all seeds and save the batch and the checkpoint from just before the failure. A NaN you can replay in a minute is easy to find.
 2. Check the inputs of that batch for non-finite values and absurd ranges first.
-3. Add forward hooks that assert every module's output is finite, and run the batch. The first module that fails is where to look. PyTorch's anomaly detection (`torch.autograd.set_detect_anomaly(True)`) does the same for the backward pass, at a large speed cost, so use it only while replaying.
+3. Add forward hooks that assert every module's output is finite, and run the batch. The first module that fails is where to look. PyTorch's anomaly detection (`torch.autograd.set_detect_anomaly(True)`) watches the backward pass, but only for NaN: it raises an error at the first backward operation that returns one. An infinity passes unnoticed, so an infinite gradient of $$\sqrt{x}$$ at $$x = 0$$ is reported only at the later operation that turns it into NaN. It slows training a lot, so use it only while replaying.
 4. With fp16 [[Mixed-Precision Training]], a dynamic loss scaler skips steps whose gradients contain infinities and lowers the scale. An occasional skipped step is normal. Many consecutive skips mean a real overflow in the forward pass, which no loss scale will fix; bf16, with fp32's exponent range, avoids most of these.
 
 ## Loss spikes
 
 Large runs, especially Transformer pretraining, show a characteristic failure: the loss is falling smoothly, then jumps up sharply within a few steps. Sometimes it recovers in a few hundred steps. Sometimes it never comes back to the old curve, or it diverges to NaN.
 
-Common causes, roughly in order of how often they are the answer:
+Common causes:
 
 - **Learning rate at the edge of stability**: the peak rate is too high, or the warmup too short.
 - **A bad batch**: corrupted or extremely repetitive data, an unusually long sequence, one data source oversampled. If the spike happens at the same step in two runs with the same data order but different seeds, suspect the data.
@@ -255,7 +262,7 @@ In the extreme case of a coordinate whose gradient was zero for thousands of ste
 - Lower $$\beta_2$$ (0.95), and keep $$\epsilon$$ from being far below the typical $$\sqrt{v}$$, since a tiny denominator amplifies everything.
 - Normalise queries and keys before the dot product ("QK-norm") so attention logits cannot grow without bound.
 - Add a small auxiliary **z-loss** $$\alpha \log^2 Z$$, where $$Z = \sum_k e^{z_k}$$ is the softmax normaliser of the output layer, so the logits stay near a fixed scale. PaLM used $$\alpha = 10^{-4}$$.
-- As a last resort, restart from a checkpoint a little before the spike and skip the batches around it. The PaLM report describes doing exactly this: restarting about 100 steps before a spike and skipping roughly 200 to 500 batches, after which the spike did not recur.
+- As a last resort, restart from a checkpoint a little before the spike and skip the batches around it. The PaLM report describes doing exactly this: restarting about 100 steps before a spike and skipping roughly 200 to 500 batches, after which the spike did not recur. The authors did not blame the data itself: the same batches, replayed from an earlier checkpoint, caused no spike.
 
 Write down every spike, its step and what you changed. If spikes keep appearing at different steps after you skipped data, the data is not the cause.
 
@@ -284,16 +291,16 @@ Mostly no: a network with millions of parameters should memorise four examples, 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You train on randomly shuffled labels as a check, and validation accuracy comes out clearly above chance. What does that tell you?</summary>
+<summary markdown="span">As a leakage check, you give every user in a photo dataset one random label, the same for all of that user's photos, and train. Validation accuracy comes out clearly above chance. What does that tell you?</summary>
 
-Information leaks from training into validation: duplicates or near-duplicates, or the same user, video or other source on both sides of the split. With random labels nothing real can be learned, so only memorised training items that reappear in validation can score above chance.
+The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognises users it met in training can beat chance. (With ten users, luck alone gives 60% or more in about one run in five.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your loss turns NaN at step 41,200. After saving the checkpoint and the batch from just before it, which PyTorch call helps find the backward operation that produced the first NaN, and why not leave it on for the whole run?</summary>
 
-`torch.autograd.set_detect_anomaly(True)`. It checks every backward operation and reports the one that produced a non-finite value, but it slows training a lot, so turn it on only while replaying the saved batch. Check that batch's inputs first, and use forward hooks for the forward pass ([NaN hunting](#nan-hunting)).
+`torch.autograd.set_detect_anomaly(True)`. It checks the output of every backward operation and raises an error at the first one that returns NaN, but it slows training a lot, so turn it on only while replaying the saved batch. Check that batch's inputs first, and use forward hooks for the forward pass ([NaN hunting](#nan-hunting)).
 
 </details>
 

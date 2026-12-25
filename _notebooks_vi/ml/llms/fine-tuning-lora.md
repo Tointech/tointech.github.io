@@ -1,7 +1,7 @@
 ---
 title: Fine-Tuning and LoRA
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -12,7 +12,7 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 {: .nb-path}
 
 ## Supervised fine-tuning {#supervised-fine-tuning}
-**Supervised fine-tuning (SFT, fine-tuning có giám sát) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) do con người viết hoặc kiểm tra, định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn; chất lượng quan trọng hơn số lượng.
+**Supervised fine-tuning (SFT, fine-tuning có giám sát) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) tốt, do con người viết hoặc do một mô hình mạnh hơn viết rồi được kiểm tra lại ([[Knowledge Distillation]]), định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn; chất lượng quan trọng hơn số lượng.
 
 Việc che này rất quan trọng: nếu không che, mô hình sẽ học luôn cả cách bắt chước prompt của người dùng.
 
@@ -98,8 +98,8 @@ Ba quan sát cho thấy điều đó đúng:
 Hình 2 minh họa điểm thứ hai trên GPT-3 175B: LoRA đạt accuracy ngang fine-tuning toàn phần trong khi chỉ huấn luyện số tham số ít hơn khoảng mười nghìn lần.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Hai biểu đồ phân tán thể hiện accuracy trên tập validation theo log10 của số tham số huấn luyện được, cho GPT-3 175B trên WikiSQL (trái) và MultiNLI-matched (phải). Các phương pháp: fine-tuning toàn phần (một chấm xanh dương ở khoảng 11.3), prefix embedding, prefix layer, adapter và LoRA. Trên WikiSQL, các điểm LoRA nằm ngang ở khoảng 0.74 từ 10^6.7 đến 10^8.8 tham số, ngang với fine-tuning toàn phần; các đường prefix-embedding và prefix-layer đạt đỉnh thấp hơn rồi giảm khi số tham số tăng. Trên MultiNLI, LoRA giữ ở khoảng 0.917, cao hơn fine-tuning toàn phần ở mức 0.895." width="680" loading="lazy">
-<figcaption>Hình 2. Accuracy trên tập validation của GPT-3 175B khi được điều chỉnh bằng các phương pháp khác nhau, theo số tham số huấn luyện được trên thang log (fine-tuning toàn phần huấn luyện cả 175B tham số, là chấm xanh dương duy nhất ở 10<sup>11.2</sup>). Đường LoRA (hồng) nằm ngang: nó ngang fine-tuning toàn phần trên WikiSQL và vượt qua trên MultiNLI chỉ với 10<sup>7</sup> tham số trở xuống, và tăng hạng không giúp gì thêm. Các phương pháp dựa trên prefix (cam, xanh lá) lại kém đi khi được cho thêm tham số.
+<img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Hai biểu đồ phân tán thể hiện accuracy trên tập validation theo log10 của số tham số huấn luyện được, cho GPT-3 175B trên WikiSQL (trái) và MultiNLI-matched (phải). Các phương pháp: fine-tuning toàn phần (một chấm xanh dương ở khoảng 11.2), prefix embedding, prefix layer, adapter và LoRA. Trên WikiSQL, các điểm LoRA nằm ngang ở khoảng 0.74 từ 10^6.7 đến 10^8.8 tham số, ngang với fine-tuning toàn phần; các đường prefix-embedding và prefix-layer đạt đỉnh thấp hơn rồi giảm khi số tham số tăng. Trên MultiNLI, LoRA giữ ở khoảng 0.917, cao hơn fine-tuning toàn phần ở mức 0.895." width="680" loading="lazy">
+<figcaption>Hình 2. Accuracy trên tập validation của GPT-3 175B khi được điều chỉnh bằng các phương pháp khác nhau, theo số tham số huấn luyện được trên thang log (fine-tuning toàn phần huấn luyện cả 175B tham số, là chấm xanh dương duy nhất ở 10<sup>11.2</sup>). Đường LoRA (hồng) nằm ngang: nó ngang fine-tuning toàn phần trên WikiSQL và vượt qua trên MultiNLI chỉ với 10<sup>7</sup> tham số trở xuống, và tăng hạng không giúp gì thêm. Các phương pháp dựa trên prefix (dấu cộng cam, ngôi sao xanh lá) lúc đầu tốt lên, rồi lại kém đi khi được cho thêm tham số.
 <span class="nb-credit">Nguồn: Hu và cộng sự (2021), <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Hình 2.</span></figcaption>
 </figure>
 
@@ -118,9 +118,11 @@ Với một mô hình kiểu Llama 6.7B có 32 lớp:
 
 Bộ nhớ: phần mô hình gốc bf16 bị đóng băng chiếm khoảng 13.5 GB, còn các adapter cùng trạng thái Adam của chúng chưa tới 1 GB, so với khoảng 108 GB khi fine-tuning toàn phần. File adapter lưu lại chỉ nặng vài chục megabyte thay vì 13 GB.
 
+**Gắn adapter vào lớp nào, hạng bao nhiêu.** Bài báo LoRA chỉ gắn adapter vào các phép chiếu của attention. Các so sánh về sau (bài báo QLoRA ở phần dưới; Biderman và cộng sự, 2024; Schulman và cộng sự, 2025) cho thấy làm vậy là bỏ phí chất lượng: muốn ngang với fine-tuning toàn phần, các ma trận MLP cũng cần adapter, và tăng hạng chỉ ở attention không bù lại được. Các đường nằm ngang ở Hình 2 đến từ những tác vụ có câu trả lời rất ngắn: một nhãn hoặc một câu lệnh SQL. Khi dữ liệu có nhiều điều phải học hơn, hạng bắt đầu quan trọng, vì nó giới hạn lượng thông tin mà adapter chứa được: với khoảng 100,000 ví dụ lập trình, phải dùng $$r = 256$$ mới ngang fine-tuning toàn phần, còn với 20 tỷ token code mới thì fine-tuning toàn phần vẫn dẫn trước ở mọi hạng đã thử (Biderman và cộng sự, 2024). Learning rate tốt nhất cho LoRA cũng lớn hơn khoảng mười lần so với fine-tuning toàn phần, nên đừng dùng lại giá trị cũ.
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="lora" data-config='{"d":4096,"r":8}'></div>
-<figcaption>Thử xem: bản cập nhật đầy đủ d × d đặt cạnh hai thừa số của LoRA, vẽ đúng tỷ lệ. Hãy tăng r cho đến khi LoRA đạt 10% số tham số của bản đầy đủ; với d = 4096, điều đó cần r ≈ 205, lớn hơn rất nhiều so với các hạng dùng trong thực tế.</figcaption>
+<figcaption>Thử xem: bản cập nhật đầy đủ d × d đặt cạnh hai thừa số của LoRA, vẽ đúng tỷ lệ. Hãy tăng r và theo dõi tỷ lệ so với số tham số của bản đầy đủ: với d = 4096, tỷ lệ này là 0.39% ở r = 8, 3.1% ở r = 64 và vẫn chỉ 12.5% ở r = 256.</figcaption>
 </figure>
 
 ## Gộp và hoán đổi adapter {#merging-and-swapping-adapters}
@@ -183,5 +185,7 @@ Phần bị bỏ sót là $$1^2 + 0.5^2 = 1.25$$ trên tổng $$100 + 25 + 1 + 0
 ## Tìm hiểu thêm {#learn-more}
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): phương pháp, mức tiết kiệm tham số và bộ nhớ trên GPT-3, và phân tích về hạng của bản cập nhật.
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): bước 1 của pipeline, supervised fine-tuning trên các câu trả lời mẫu do con người viết.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): fine-tuning một mô hình đã pretrain bằng Trainer API.
+- [Biderman et al., LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673): so sánh LoRA với fine-tuning toàn phần trên code và toán, theo hạng và theo lớp được gắn adapter.
+- [Schulman et al., LoRA Without Regret](https://thinkingmachines.ai/blog/lora/): khi nào LoRA ngang fine-tuning toàn phần, và cách chọn lớp, hạng và learning rate.
+- [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): fine-tuning một mô hình đã pretrain bằng Trainer API.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về post-training (hậu huấn luyện), gồm SFT và alignment.

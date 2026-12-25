@@ -1,7 +1,7 @@
 ---
 title: Diffusion Models
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [generative-models, deep-learning]
 ---
@@ -28,7 +28,7 @@ $$
 \mathrm{Var}(x_t) = (1 - \beta_t) \cdot 1 + \beta_t = 1 .
 $$
 
-Without the shrink factor the variance would grow at every step; with it, the signal fades while the total scale stays put, and the end point is exactly a standard [[Gaussian]].
+Without the shrink factor the variance would grow at every step; with it, the signal fades while the total scale stays put, and the end point is very close to a standard [[Gaussian]].
 
 ### Jumping to any step in closed form
 Training needs noisy samples $$x_t$$ at random $$t$$, and simulating $$t$$ steps each time would be slow. Fortunately the steps compose. Write $$\alpha_t = 1 - \beta_t$$ and do two steps:
@@ -89,13 +89,13 @@ with $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)
 
 ## Why the loss is just noise prediction
 ### A VAE with many latent layers
-A diffusion model is a latent-variable model with latents $$x_1, \dots, x_T$$, like a hierarchical [[VAE]], except that the "encoder" $$q$$ is fixed (it just adds noise) and only the decoder $$p_\theta$$ is learned. The same Jensen argument as in [[Autoencoders and VAEs]] gives an ELBO, and after regrouping terms it becomes a sum of one KL per step:
+A diffusion model is a latent-variable model with latents $$x_1, \dots, x_T$$, like a hierarchical [[VAE]], except that the "encoder" $$q$$ is fixed (it just adds noise) and only the decoder $$p_\theta$$ is learned. The same Jensen argument as in [[Autoencoders and VAEs]] gives an ELBO. To get one term per step, rewrite every forward step after the first with Bayes' rule, $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$. The ratios of marginals cancel between neighbouring steps, and what is left is
 
 $$
--\log p_\theta(x_0) \le \sum_{t=2}^{T} \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) \Big] + \text{(terms for } t = 1 \text{ and } t = T) .
+-\log p_\theta(x_0) \le \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_T \mid x_0) \,\Vert\, p(x_T) \big) + \sum_{t=2}^{T} \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) - \log p_\theta(x_0 \mid x_1) \Big] .
 $$
 
-The $$t = T$$ term compares $$q(x_T \mid x_0)$$ with $$\mathcal{N}(0, I)$$ and has no parameters; the $$t = 1$$ term is a small reconstruction term. Each middle term is a KL between two Gaussians **with fixed variances**, which reduces to a squared distance between their means:
+The first term compares $$q(x_T \mid x_0)$$ with $$p(x_T) = \mathcal{N}(0, I)$$ and has no parameters; the last one is a small reconstruction term. Each term of the sum is a KL between two Gaussians **with fixed variances**, which reduces to a squared distance between their means:
 
 $$
 \mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .
@@ -116,7 +116,7 @@ $$
 \mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .
 $$
 
-Then the mean difference is proportional to $$\epsilon - \epsilon_\theta$$, and each KL term becomes a weighted noise-prediction error. Ho et al. found that **dropping the weights** works better for sample quality, giving the famous simple loss:
+Then the mean difference is proportional to $$\epsilon - \epsilon_\theta$$, and each KL term becomes a noise-prediction error with weight $$\beta_t^2 / \big( 2 \sigma_t^2 \alpha_t (1 - \bar{\alpha}_t) \big)$$. For the schedule above (with $$\sigma_t^2 = \beta_t$$) that weight is 0.5 at $$t = 1$$, 0.07 at $$t = 10$$ and about 0.01 or less from $$t = 100$$ on. Ho et al. found that **dropping the weights** works better for sample quality: the network then spends less effort on almost clean images and more on the harder, noisier ones. The result is the famous simple loss:
 
 $$
 L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .
@@ -134,11 +134,11 @@ $$
 x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) + \sigma_t z, \qquad z \sim \mathcal{N}(0, I)
 $$
 
-(no noise at the last step). Each step removes the predicted noise a little and injects a smaller amount of fresh noise. The cost is the problem: 1,000 network evaluations per sample, against one for a GAN.
+(no noise at the last step). Each step subtracts a little of the predicted noise and adds some fresh noise back; on balance the noise level drops slightly. The cost is the problem: 1,000 network evaluations per sample, against one for a GAN.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Left, a heat map of density over values from −3 to 3 (horizontal) and steps from z_100 at the bottom to x at the top, with several jagged light paths rising from bottom to top and three marked points z*_20, z*_10 and z*_3 on one path. Right, three plots at steps 3, 10 and 20, each with a narrow orange curve and a nearly identical narrow cyan curve near the marked point, above broad, low marginal curves." width="640" loading="lazy">
-<figcaption>Figure 2. Ancestral sampling with a trained model on 1-D data, T = 100. (a) The heat map is the model's marginal density at each step (noise z_100 at the bottom, data x at the top); the light curves are sampling paths, each started from a standard normal draw and moved up by repeated draws from the learned reverse step. (b) At three points z_t* on one path, the learned reverse distribution Pr(z_{t−1} | z_t*) (orange) almost coincides with the true one q(z_{t−1} | z_t*) (cyan), and both are far narrower than the marginal: each step removes only a little noise. The book writes z_t for what this note calls x_t.
+<img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Left, a heat map of density over values from −3 to 3 (horizontal) and steps from z_100 at the bottom to x at the top, with several jagged light paths rising from bottom to top and three marked points z*_20, z*_10 and z*_3. Right, three plots at steps 3, 10 and 20, each with a narrow orange curve and a narrow cyan curve near the marked point, above broad, low marginal curves; the two narrow curves nearly coincide at steps 20 and 10, while at step 3 the cyan one is wider and has two bumps." width="640" loading="lazy">
+<figcaption>Figure 2. Ancestral sampling with a trained model on 1-D data, T = 100. (a) The heat map is the model's marginal density at each step (noise z_100 at the bottom, data x at the top); the light curves are sampling paths, each started from a standard normal draw and moved up by repeated draws from the learned reverse step. (b) At three points z_t* (the dots in a), the learned reverse distribution Pr(z_{t−1} | z_t*) (orange) is close to the true one q(z_{t−1} | z_t*) (cyan): nearly identical at steps 20 and 10, while at step 3 the true one has two bumps that a single Gaussian cannot follow. Both are far narrower than the marginal: each step removes only a little noise. The book writes z_t for what this note calls x_t.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -163,7 +163,7 @@ $$
 \epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .
 $$
 
-This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon): sampling is following the score uphill from noise, with a little noise added (Langevin dynamics), while the noise level is lowered. In the continuous-time limit the forward process becomes a stochastic differential equation, and there is a deterministic ODE with the same marginals (the "probability flow" ODE) of which DDIM is a discretization. Many newer models (including **flow matching** and rectified flows) train a network to predict the velocity of such an ODE directly; the training recipe stays the same regression on noisy samples.
+This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon): sampling is following the score uphill from noise, with a little noise added (Langevin dynamics), while the noise level is lowered. In the continuous-time limit the forward process becomes a stochastic differential equation, and there is a deterministic ODE with the same marginals (the "probability flow" ODE) of which DDIM is a discretization. Many newer models (including [[Flow Matching|flow matching]] and rectified flows) train a network to predict the velocity of such an ODE directly; the training recipe stays the same regression on noisy samples.
 
 ## Conditioning and classifier-free guidance
 To generate from a text prompt $$c$$, give the network the prompt as an extra input, $$\epsilon_\theta(x_t, t, c)$$. A text encoder turns the prompt into a sequence of token vectors, and the denoiser reads them through cross-[[Attention|attention]] (image features are the queries, text tokens the keys and values). Stable Diffusion's first versions use the text encoder of [[CLIP]]; Imagen uses a large pretrained language model (T5).
@@ -174,7 +174,7 @@ $$
 \hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .
 $$
 
-With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. In score terms, the difference is $$\nabla \log p(c \mid x_t)$$ up to scale (by [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), so guidance sharpens the samples toward images that strongly match the prompt, trading diversity for fidelity. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5); it doubles the cost per step, since both predictions are needed.
+With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. (Papers differ here. Ho and Salimans write the same rule as $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, so their $$w$$ is one less than ours, and their $$w = 0$$ is plain conditional sampling. Check the convention before comparing scales.) In score terms, the difference is $$\nabla \log p(c \mid x_t)$$ up to scale (by [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), so guidance sharpens the samples toward images that strongly match the prompt, trading diversity for fidelity. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5); it doubles the cost per step, since both predictions are needed.
 
 ## Architecture and latent diffusion
 The denoiser must map an image to an image of the same size, so the classic choice is a **U-Net** ([[CNN]]): a convolutional encoder–decoder with skip connections between equal resolutions, [[Residual Connections|residual blocks]], self-attention at low resolutions, and the time step $$t$$ fed in as an embedding (sinusoidal, as in [[Positional Encoding]]) that modulates every block. Newer models replace the U-Net with a Transformer over image patches (the Diffusion Transformer, DiT), which scales like a [[Vision Transformer]].
@@ -201,7 +201,7 @@ $$x_t = \sqrt{0.64} \cdot 2 + \sqrt{0.36} \cdot 0.5 = 1.6 + 0.3 = 1.9$$. Inverti
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does each forward step shrink the image by $$\sqrt{1 - \beta_t}$$ before adding noise of variance $$\beta_t$$?</summary>
 
-To keep the variance fixed: with unit-variance input, $$(1 - \beta_t) + \beta_t = 1$$. Without the shrink the variance would grow at every step; with it the signal fades while the scale stays put, and the chain ends at a standard Gaussian, which is exactly what sampling starts from.
+To keep the variance fixed: with unit-variance input, $$(1 - \beta_t) + \beta_t = 1$$. Without the shrink the variance would grow at every step; with it the signal fades while the scale stays put, and the chain ends very close to a standard Gaussian, which is what sampling starts from.
 
 </details>
 

@@ -2,7 +2,7 @@
 title: k-Nearest Neighbors
 subtitle: "k láng giềng gần nhất"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [supervised, geometry]
 aliases: [kNN]
@@ -94,7 +94,7 @@ Hình 2 cho thấy dùng thẳng điểm ảnh thô thì được gì. Mỗi ả
 
 Trong không gian nhiều chiều, các vùng lân cận không còn mang tính cục bộ. Xét các điểm phân bố đều trong khối lập phương đơn vị $$[0, 1]^d$$. Để chứa một tỉ lệ $$r$$ của dữ liệu, một khối lập phương nhỏ hơn cần có thể tích $$r$$, tức cạnh dài $$r^{1/d}$$. Với 1% dữ liệu ($$r = 0.01$$): cạnh dài 0.1 khi $$d = 2$$, nhưng là $$0.01^{1/10} = 0.63$$ khi $$d = 10$$ và $$0.01^{1/100} = 0.95$$ khi $$d = 100$$. "Vùng lân cận" chứa 1% số điểm gần nhất trải gần hết miền giá trị của mọi đặc trưng, nên số hạng độ chệch ở trên không còn nhỏ nữa.
 
-Các khoảng cách cũng **tập trung**: chúng trở nên gần bằng nhau. Với 1000 điểm phân bố đều và một điểm truy vấn ngẫu nhiên (một mô phỏng nhanh), tỉ số giữa khoảng cách xa nhất và gần nhất là khoảng 136 khi $$d = 2$$, 4.5 khi $$d = 10$$, 1.4 khi $$d = 100$$ và 1.1 khi $$d = 1000$$. Khi điểm gần nhất chỉ gần hơn điểm xa nhất một chút, chữ "gần nhất" chẳng mang nhiều thông tin. Lý do: bình phương khoảng cách là tổng của $$d$$ số hạng độc lập, trung bình của nó tăng theo $$d$$ còn độ phân tán chỉ tăng theo $$\sqrt d$$.
+Các khoảng cách cũng **tập trung**: chúng trở nên gần bằng nhau. Với 1000 điểm phân bố đều và một điểm truy vấn ngẫu nhiên, tỉ số giữa khoảng cách xa nhất và gần nhất là khoảng 70 khi $$d = 2$$, 3.7 khi $$d = 10$$, 1.4 khi $$d = 100$$ và 1.1 khi $$d = 1000$$ (trung vị qua nhiều lần mô phỏng). Khi điểm gần nhất chỉ gần hơn điểm xa nhất một chút, chữ "gần nhất" chẳng mang nhiều thông tin. Lý do: bình phương khoảng cách là tổng của $$d$$ số hạng độc lập, trung bình của nó tăng theo $$d$$ còn độ phân tán chỉ tăng theo $$\sqrt d$$.
 
 Dữ liệu thực tế thoát khỏi lời nguyền này khi chúng nằm gần một cấu trúc ít chiều. Ảnh có hàng triệu điểm ảnh, nhưng ảnh tự nhiên chỉ chiếm một phần rất nhỏ và có cấu trúc của không gian đó. Đó là lý do kNN trên điểm ảnh thô thì yếu (bài giảng CS231n minh họa điều này trên CIFAR-10), còn kNN trên [[Embeddings]] của một mạng tốt thì mạnh: mạng ánh xạ đầu vào sang một không gian mà ở đó khoảng cách phản ánh ý nghĩa.
 

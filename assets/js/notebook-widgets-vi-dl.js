@@ -102,7 +102,7 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   " (click a pixel)": " (bấm vào một pixel)",
   "click: top +1, bottom −1": "bấm: nửa trên +1, nửa dưới −1",
   "out = Σ kernel ⊙ window": "ra = Σ kernel ⊙ cửa sổ",
-  "size: ": "kích thước: ",
+  "size = ": "cỡ = ",
   "output ": "đầu ra ",
   "blue > 0, orange < 0": "xanh > 0, cam < 0",
   "Output size ⌊(n + 2p − k)/s⌋ + 1 = ⌊(": "Kích thước đầu ra ⌊(n + 2p − k)/s⌋ + 1 = ⌊(",
@@ -130,8 +130,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   ". ᾱ_t falls below 0.1 at t = ": ". ᾱ_t xuống dưới 0.1 tại t = ",
   " with the linear schedule but only at t = ": " với lịch tuyến tính, nhưng mãi tới t = ",
   " with the cosine one, which spends fewer steps on pure noise. At t = ": " với lịch cosine, lịch này tốn ít bước hơn cho nhiễu thuần. Tại t = ",
-  " the samples are a standard Gaussian: the reverse (denoising) process starts there.":
-    " các mẫu là phân phối Gauss chuẩn: quá trình ngược (khử nhiễu) bắt đầu từ đó.",
+  " the samples are very close to a standard Gaussian: the reverse (denoising) process starts there.":
+    " các mẫu rất gần với phân phối Gauss chuẩn: quá trình ngược (khử nhiễu) bắt đầu từ đó.",
 
   // rnn-unroll
   "spectral radius ρ of W": "bán kính phổ ρ của W",
@@ -139,19 +139,19 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "tanh nonlinearity (off = linear RNN)": "phi tuyến tanh (tắt = RNN tuyến tính)",
   "gradient norm through time in an unrolled RNN": "chuẩn của gradient theo thời gian trong một RNN trải ra",
   "unrolled: h₁ → h₂ → … → h_T → loss; the gradient flows right to left": "trải ra: h₁ → h₂ → … → h_T → loss; gradient chảy từ phải sang trái",
-  "orange: gradient > 1 (exploding), blue: < 1 (vanishing)": "cam: gradient > 1 (bùng nổ), xanh: < 1 (tiêu biến)",
+  "orange: gradient > 1 (exploding), blue: < 1 (vanishing)": "cam: gradient > 1 (bùng nổ), xanh: < 1 (biến mất)",
   "dashed: ρ^(T−t)": "nét đứt: ρ^(T−t)",
   "Backpropagation through time multiplies the gradient by Wᵀ·diag(tanh′) once per step. After ":
     "Lan truyền ngược theo thời gian nhân gradient với Wᵀ·diag(tanh′) một lần mỗi bước. Sau ",
   " steps back, ‖∂L/∂h₁‖ = ": " bước lùi, ‖∂L/∂h₁‖ = ",
   "ρ < 1: the gradient vanishes geometrically, so early inputs barely affect learning. ":
-    "ρ < 1: gradient tiêu biến theo cấp số nhân, nên các đầu vào đầu chuỗi hầu như không ảnh hưởng tới việc học. ",
+    "ρ < 1: gradient biến mất theo cấp số nhân, nên các đầu vào đầu chuỗi hầu như không ảnh hưởng tới việc học. ",
   "ρ > 1: the linear RNN explodes geometrically (gradient clipping is the usual fix). ":
     "ρ > 1: RNN tuyến tính bùng nổ theo cấp số nhân (cách sửa thường dùng là gradient clipping). ",
   "ρ ≈ 1: the norm is preserved, the knife edge that LSTMs and GRUs try to stay on. ":
     "ρ ≈ 1: chuẩn được giữ nguyên, đó là lằn ranh mong manh mà LSTM và GRU cố bám vào. ",
   "tanh′ ≤ 1 can only shrink it further: saturated units vanish even when ρ > 1.":
-    "tanh′ ≤ 1 chỉ có thể làm nó nhỏ thêm: các unit bão hòa vẫn tiêu biến ngay cả khi ρ > 1.",
+    "tanh′ ≤ 1 chỉ có thể làm nó nhỏ thêm: các unit bão hòa vẫn biến mất ngay cả khi ρ > 1.",
   "Without tanh the curve is exactly ρ^(T−t), because W = ρQ with Q orthogonal.":
     "Không có tanh, đường cong đúng bằng ρ^(T−t), vì W = ρQ với Q trực giao.",
 });

@@ -1,7 +1,7 @@
 ---
 title: NVLink, PCIe and Interconnects
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [hardware, distributed]
 aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
@@ -12,7 +12,7 @@ aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
 {: .nb-path}
 
 ## What the wires carry
-A single GPU reads its own memory at 0.8–3.35 TB/s ([[Comparing GPUs]]). Everything that leaves the GPU goes over a much slower link. Which traffic, and how much?
+A single GPU reads its own memory at 0.8–3.35 TB/s on the cards used in this note, and at 8 TB/s or more on the newest ones ([[Comparing GPUs]]). Everything that leaves the GPU goes over a much slower link. Which traffic, and how much?
 
 - **Input batches**, from CPU memory to the GPU, every step. Small: a batch of 256 images of 224 × 224 × 3 in fp32 is 154 MB.
 - **Gradients** in [[Data Parallelism|data-parallel]] training: one all-reduce of all gradients per step, about $$2N$$ bytes sent per GPU for $$N$$ bytes of gradients ([[Collective Communication]]). For a 7B model in bf16, $$N = 14$$ GB.
@@ -28,8 +28,12 @@ The links from fastest to slowest, as approximate peak numbers per GPU and per d
 | link | per direction | notes |
 |---|---|---|
 | HBM on an H100 SXM (for comparison) | 3.35 TB/s | memory, not a link |
+| NVLink 6 (Rubin) | 1.5 TB/s | 3 TB/s total, 36 links |
+| NVLink 5 (B200) | 900 GB/s | 1.8 TB/s total, 18 links |
 | NVLink 4 (H100 SXM) | 450 GB/s | 900 GB/s total, 18 links |
 | NVLink 3 (A100 SXM) | 300 GB/s | 600 GB/s total, 12 links |
+| PCIe 6.0 x16 | ≈ 128 GB/s | newest servers (B300, Rubin) |
+| InfiniBand XDR, 800 Gb/s | 100 GB/s | between servers |
 | PCIe 5.0 x16 | ≈ 64 GB/s | H100 PCIe, newer servers |
 | NVLink bridge (RTX A6000 / A5000) | ≈ 56 GB/s | 112.5 GB/s total, two GPUs only |
 | InfiniBand NDR, 400 Gb/s | 50 GB/s | between servers |
@@ -41,7 +45,7 @@ The links from fastest to slowest, as approximate peak numbers per GPU and per d
 Network speeds are quoted in gigabits (Gb) per second; divide by 8 for gigabytes. And these are peaks: in practice a collective reaches perhaps 70–90% of them on a good link.
 
 ## PCIe: the bus every GPU has
-**PCIe** (PCI Express) is the general-purpose bus that connects the CPU to GPUs, network cards and NVMe drives. A link is made of **lanes**, each a pair of serial wires in each direction; a GPU slot has 16 lanes, written **x16**. Each generation doubles the speed per lane: about 1 GB/s per lane per direction for PCIe 3.0, 2 GB/s for 4.0, 4 GB/s for 5.0. Hence the rule of thumb: x16 at Gen 4 is about 32 GB/s each way.
+**PCIe** (PCI Express) is the general-purpose bus that connects the CPU to GPUs, network cards and NVMe drives. A link is made of **lanes**, each a pair of serial wires in each direction; a GPU slot has 16 lanes, written **x16**. Each generation doubles the speed per lane: about 1 GB/s per lane per direction for PCIe 3.0, 2 GB/s for 4.0, 4 GB/s for 5.0, 8 GB/s for 6.0. Hence the rule of thumb: x16 at Gen 4 is about 32 GB/s each way.
 
 Lanes come from the CPU (its *root complex*) and are a limited budget. Desktop CPUs provide around 20–24 lanes, so a desktop with two GPUs typically runs each at x8, half speed. Workstation and server CPUs provide 64–128 lanes, enough for several GPUs at x16 plus network cards. Servers with many GPUs also use **PCIe switches**, chips that fan one upstream x16 link out to several devices; GPUs under the same switch can talk to each other without going through the CPU, but share the switch's upstream link to everything else.
 
@@ -77,7 +81,7 @@ print(torch.cuda.can_device_access_peer(0, 1))   # True if GPU 0 can read/write 
 ```
 
 ## NVLink: a direct GPU-to-GPU link
-**NVLink** is NVIDIA's point-to-point link between GPUs, separate from PCIe. Each GPU has a number of NVLink ports, each carrying 25 GB/s each way in NVLink 3 and 4; their sum is the GPU's NVLink bandwidth: 12 links (300 GB/s each way) on an A100, 18 links (450 GB/s each way) on an H100. Blackwell's NVLink 5 doubles that again, to about 1.8 TB/s total per GPU.
+**NVLink** is NVIDIA's point-to-point link between GPUs, separate from PCIe. Each GPU has a number of NVLink ports, each carrying 25 GB/s each way in NVLink 3 and 4; their sum is the GPU's NVLink bandwidth: 12 links (300 GB/s each way) on an A100, 18 links (450 GB/s each way) on an H100. Blackwell's NVLink 5 doubles that, to about 1.8 TB/s total per GPU, and Rubin's NVLink 6 reaches 3 TB/s.
 
 How the links are wired decides who can talk fast to whom:
 
@@ -149,7 +153,7 @@ How the links are wired decides who can talk fast to whom:
 The right-hand picture is why bridged workstation cards help less than one might hope for 4-GPU jobs. A collective over all four GPUs is only as fast as its slowest hop, and two of the hops are PCIe. Bridges pay off for 2-GPU jobs, or when you pin the most chatty traffic (a tensor-parallel pair) to a bridged pair.
 
 ## Between servers: InfiniBand, RoCE and GPUDirect
-Once a job spans servers, the GPUs talk through **network interface cards** (NICs). Large training clusters use **InfiniBand** (200 Gb/s HDR or 400 Gb/s NDR per port is common) or **RoCE** (RDMA over Converged Ethernet). Both offer **RDMA**, remote direct memory access: the NIC writes into the other machine's memory without its CPU or operating system touching the data, which keeps latency in the microseconds and CPU load near zero.
+Once a job spans servers, the GPUs talk through **network interface cards** (NICs). Large training clusters use **InfiniBand** (200 Gb/s HDR or 400 Gb/s NDR per port is common, 800 Gb/s XDR on the newest) or **RoCE** (RDMA over Converged Ethernet). Both offer **RDMA**, remote direct memory access: the NIC writes into the other machine's memory without its CPU or operating system touching the data, which keeps latency in the microseconds and CPU load near zero.
 
 Two refinements make the network usable for GPUs:
 
@@ -160,7 +164,7 @@ Figure 2 shows how these pieces form a cluster: NVLink domains of 8 GPUs, joined
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interconnects-h100-cluster.png" alt="Diagram of an H100 cluster: two nodes, each with eight H100 GPUs fully connected to four NVLink switches, linked upward to InfiniBand leaf switches, which connect to InfiniBand spine switches, with annotations explaining nodes, NVLink switches, leaf and spine switches and the fat-tree topology." width="680" loading="lazy">
-<figcaption>Figure 2. A typical H100 cluster. Inside each node (an NVLink domain), eight GPUs reach each other through NVLink switches (NVLS, green). Between nodes, each node connects to InfiniBand leaf switches, which connect to spine switches above them (IBS); this two-level fat tree gives full bisection bandwidth however many nodes are added. Every hop that leaves the node runs at network speed, several times slower than NVLink.
+<figcaption>Figure 2. A typical H100 cluster. Inside each node (an NVLink domain), eight GPUs reach each other through NVLink switches (NVLS, green). Between nodes, each node connects to InfiniBand leaf switches, which connect to spine switches above them (IBS); this fat tree is sized for full bisection bandwidth, so any half of the nodes can send to the other half at full network speed. Two switch levels are enough for one or two thousand GPUs; larger clusters add a third. Every hop that leaves the node runs at network speed, several times slower than NVLink.
 <span class="nb-credit">Source: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
 </figure>
 
@@ -240,7 +244,7 @@ $$
 
 **Eight A100s with NVLink and NVSwitch** ($$p = 8$$, $$\beta \approx 300$$ GB/s): $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, $$24.5 / 300 \approx 82$$ ms.
 
-**Two servers of 8 A100s over 200 Gb/s InfiniBand**, one NIC per GPU ($$\beta \approx 25$$ GB/s between servers). A flat ring through the network would cost $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL instead works hierarchically: reduce-scatter inside each server over NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce the remaining 1.75 GB chunk per GPU between the two servers ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, the eight NICs working in parallel), then all-gather inside each server (another 41 ms): about 150 ms.
+**Two servers of 8 A100s over 200 Gb/s InfiniBand**, one NIC per GPU ($$\beta \approx 25$$ GB/s between servers). A flat ring through the network would cost $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL gets the effect of a hierarchical all-reduce: reduce-scatter inside each server over NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce the remaining 1.75 GB chunk per GPU between the two servers ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, the eight NICs working in parallel), then all-gather inside each server (another 41 ms): about 150 ms.
 
 Now compare with compute. With 16K tokens per GPU per step, a step costs $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOPs per GPU, about 5.5 s on an A100 and 11 s on an A6000 at 40% MFU. So:
 
@@ -251,7 +255,7 @@ Now compare with compute. With 16K tokens per GPU per step, a step costs $$6 \cd
 | 8 × A100, NVSwitch | ≈ 0.08 s | ≈ 5.5 s | ≈ 1.5% |
 | 2 × 8 A100, 200 Gb/s IB | ≈ 0.15 s | ≈ 5.5 s | ≈ 3% |
 
-(A 7B model's full training state does not fit on 48 GB cards without [[ZeRO and FSDP|sharding]]; sharding sends the same gradient bytes as a reduce-scatter plus an all-gather, so the times carry over.)
+(The full training state of a 7B model is 112 GB, more than any one of these cards holds. [[ZeRO and FSDP|Sharded]] over eight A100s it is 14 GB per card, but over two A6000s still 56 GB, more than their 48, so read the first two rows as a comparison of links. Sharding the optimizer state and gradients sends the same bytes, as a reduce-scatter plus an all-gather, so the times carry over; sharding the weights as well sends about 1.5 times as many.)
 
 The lesson is not "PCIe is fine" but "data parallelism with large per-GPU batches is forgiving". DDP also overlaps the all-reduce with the backward pass. The picture changes in three cases:
 
@@ -303,4 +307,4 @@ Run with `NCCL_DEBUG=INFO` and look at the transport lines. `NET/Socket` instead
 - [nccl-tests](https://github.com/NVIDIA/nccl-tests): the benchmark suite; its performance notes define algbw and busbw.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapters on collectives and on GPU networking, with NVLink and InfiniBand costs worked into parallelism choices.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): how data, tensor and pipeline parallelism use intra-node and inter-node bandwidth, with measurements.
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): the sections on page-locked host memory, asynchronous copies and peer-to-peer memory access.
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): the sections on page-locked host memory, asynchronous copies and peer-to-peer memory access.

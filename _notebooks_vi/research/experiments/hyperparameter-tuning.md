@@ -2,7 +2,7 @@
 title: Hyperparameter Tuning
 subtitle: "Tinh chỉnh siêu tham số"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -19,9 +19,9 @@ Siêu tham số (hyperparameter) là bất kỳ lựa chọn nào mà vòng lặ
 - **Learning rate quan trọng nhất**, gần như luôn luôn. Vùng giá trị tốt của nó hẹp (thường chỉ trong phạm vi gấp 3 lần) và nó dịch chuyển khi gần như bất cứ thứ gì khác thay đổi: batch size, độ rộng, optimizer, schedule.
 - **Tiếp theo là các thiết lập tương tác với nó**: schedule và warmup, batch size, weight decay.
 - **Sau đó là chính quy hóa**: dropout, augmentation, label smoothing. Chúng rất quan trọng khi dữ liệu khan hiếm (nhiều tập dữ liệu y tế và khoa học) và ít quan trọng khi dữ liệu dồi dào (pretraining LLM thường không dùng dropout).
-- **Nhiều thiết lập hầu như không ảnh hưởng** khi nằm trong một khoảng hợp lý: $$\beta_1 = 0.9$$ của Adam, $$\epsilon$$, độ dài warmup chính xác. Hãy để chúng ở các giá trị mặc định quen thuộc.
+- **Nhiều thiết lập ít quan trọng hơn** khi nằm trong một khoảng hợp lý: $$\beta_1 = 0.9$$ của Adam, $$\epsilon$$, độ dài warmup chính xác. Hãy để chúng ở các giá trị mặc định quen thuộc khi bạn chỉ đủ sức chạy vài lần thử. Như vậy không có nghĩa là chúng không quan trọng: cuốn *Deep Learning Tuning Playbook* của Google chỉ tinh chỉnh learning rate khi có dưới 10 lần thử, thêm $$\beta_1$$ khi có từ 10 lần và thêm $$\epsilon$$ khi có từ 25 lần.
 
-Cuốn *Deep Learning Tuning Playbook* của Google bổ sung một cách phân loại hữu ích cho thí nghiệm. Khi bạn so sánh hai thiết kế (chẳng hạn hai kiểu pooling head cho bài toán phân loại ở mức tài liệu), thiết kế đó là siêu tham số **khảo sát** (scientific). Những thiết lập có giá trị tốt nhất phụ thuộc vào thiết kế, như learning rate, là siêu tham số **gây nhiễu** (nuisance): mỗi thiết kế phải được tinh chỉnh learning rate riêng, nếu không thì phép so sánh sẽ đo chất lượng tinh chỉnh chứ không đo thiết kế. Mọi thứ còn lại được **cố định** (fixed) ở một giá trị trong suốt thí nghiệm, và kết luận chỉ đúng với những giá trị cố định đó.
+Cuốn playbook này còn bổ sung một cách phân loại hữu ích cho thí nghiệm. Khi bạn so sánh hai thiết kế (chẳng hạn hai kiểu pooling head cho bài toán phân loại ở mức tài liệu), thiết kế đó là siêu tham số **khảo sát** (scientific). Những thiết lập có giá trị tốt nhất phụ thuộc vào thiết kế, như learning rate, là siêu tham số **gây nhiễu** (nuisance): mỗi thiết kế phải được tinh chỉnh learning rate riêng, nếu không thì phép so sánh sẽ đo chất lượng tinh chỉnh chứ không đo thiết kế. Mọi thứ còn lại được **cố định** (fixed) ở một giá trị trong suốt thí nghiệm, và kết luận chỉ đúng với những giá trị cố định đó.
 
 ## Tìm kiếm trên thang log {#search-on-a-log-scale}
 
@@ -97,13 +97,13 @@ Ghi lại loss huấn luyện (làm mượt bằng trung bình trượt, vì los
 <figcaption>Hình 1. Range test cho learning rate trên một mạng nhỏ hai lớp (dữ liệu tổng hợp 10 lớp, SGD thuần, batch 64; numpy). Xanh dương: một lần chạy có learning rate tăng từ 10⁻⁴ đến 10 trong 400 bước, loss được làm mượt bằng trung bình trượt. Loss bắt đầu ở ln 10 (mức đoán mò), bắt đầu giảm quanh η = 10⁻³, chạm đáy gần η ≈ 0.4 và phân kỳ khi vượt quá 2. Cam: các lần chạy riêng với learning rate cố định, mỗi lần 300 bước, chấm điểm trên toàn bộ tập huấn luyện. Chúng tốt nhất trong khoảng 0.1 đến 0.3, thấp hơn một chút so với cực tiểu của range test, và đã tệ hơn rõ rệt ở 2.</figcaption>
 </figure>
 
-Đọc biểu đồ này cần cẩn thận, vì range test không phải là một thí nghiệm với learning rate cố định. Loss tại một giá trị $$\eta$$ phản ánh toàn bộ tiến bộ đã đạt được ở các learning rate nhỏ hơn trước đó, và trung bình trượt thì luôn trễ một nhịp. Vì vậy điểm cực tiểu của đường range test đánh giá quá cao learning rate cố định tốt nhất. Trong Hình 1, cực tiểu của range test nằm ở $$\eta \approx 0.4$$, trong khi các lần chạy với learning rate cố định tốt nhất trong khoảng $$0.1$$ đến $$0.3$$, và một learning rate cố định bằng $$2$$, nơi đường range test còn chưa phân kỳ, đã tệ hơn rõ rệt. Các quy tắc thường dùng là lấy một giá trị nhỏ hơn cực tiểu vài lần, hoặc nhỏ hơn khoảng một bậc độ lớn so với điểm loss bùng nổ, rồi xác nhận bằng hai ba lần chạy với learning rate cố định quanh giá trị đó. Phép thử chỉ tốn một lần chạy ngắn. Nó không thay thế được một cuộc tìm kiếm đúng nghĩa, nhưng nó cho bạn biết nên tìm ở những bậc độ lớn nào.
+Đọc biểu đồ này cần cẩn thận, vì range test không phải là một thí nghiệm với learning rate cố định. Loss tại một giá trị $$\eta$$ phản ánh toàn bộ tiến bộ đã đạt được ở các learning rate nhỏ hơn trước đó, và trung bình trượt thì luôn trễ một nhịp. Vì vậy điểm cực tiểu của đường range test đánh giá quá cao learning rate cố định tốt nhất. Trong Hình 1, cực tiểu của range test nằm ở $$\eta \approx 0.4$$, trong khi các lần chạy với learning rate cố định tốt nhất trong khoảng $$0.1$$ đến $$0.3$$ và kém dần khi vượt quá khoảng đó. Các quy tắc thường dùng là lấy một giá trị nhỏ hơn cực tiểu vài lần, hoặc nhỏ hơn khoảng một bậc độ lớn so với điểm loss bùng nổ, rồi xác nhận bằng hai ba lần chạy với learning rate cố định quanh giá trị đó. Phép thử chỉ tốn một lần chạy ngắn. Nó không thay thế được một cuộc tìm kiếm đúng nghĩa, nhưng nó cho bạn biết nên tìm ở những bậc độ lớn nào.
 
-Giới hạn ổn định không chỉ phụ thuộc vào learning rate. Hình 2 cho thấy điều này qua các đợt quét thật gồm những lần chạy với learning rate cố định: vượt quá một ngưỡng, lần chạy thất bại hẳn chứ không tệ đi từ từ, và ngưỡng đó dịch chuyển theo kiến trúc và theo warmup.
+Giới hạn ổn định không chỉ phụ thuộc vào learning rate. Hình 2 cho thấy điều này qua các đợt quét thật theo learning rate gốc: vượt quá một ngưỡng, phần lớn các lần chạy thất bại hẳn chứ không tệ đi từ từ, và ngưỡng đó dịch chuyển theo kiến trúc và theo warmup.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Biểu đồ đường của loss validation tại bước 76,619 theo learning rate gốc trên trục log từ 1e-4 đến 1e-2, cho một Transformer 6 lớp trên WMT14 Anh-Đức. Bốn đường: PostLN, PostLN có warmup, PreLN, PreLN có warmup. Mỗi đường giữ quanh mức loss 2 cho đến một learning rate nào đó rồi nhảy lên khoảng 6 đến 11 (PreLN có warmup chỉ lên 4.4 ở learning rate lớn nhất), với dấu chéo đánh dấu các lần chạy tối ưu kém và dấu sao đánh dấu learning rate tốt nhất. PostLN nhảy ngay trên 1e-4, PostLN có warmup gần 8e-4, PreLN gần 2e-3, và PreLN có warmup chỉ ở khoảng 6e-3." width="660" loading="lazy">
-<figcaption>Hình 2. Loss validation của một Transformer 6 lớp (WMT14 Anh–Đức) theo learning rate gốc, mỗi điểm là một lần chạy với learning rate cố định; dấu chéo đánh dấu những lần chạy không tối ưu được, dấu sao là learning rate tốt nhất của mỗi đường. Mỗi đường đi ngang rồi nhảy vọt lên gấp nhiều lần: thất bại xảy ra như rơi xuống vách đá, đó là lý do range test tìm điểm mà loss bùng nổ. Warmup đẩy vách đá sang phải khoảng nửa bậc độ lớn với cả hai cách đặt layer norm, và learning rate tốt nhất nằm ngay sát dưới vách đá.
+<figcaption>Hình 2. Loss validation của một Transformer 6 lớp (WMT14 Anh–Đức) theo learning rate gốc, mỗi điểm là một lần chạy; dấu chéo đánh dấu những lần chạy không tối ưu được, dấu sao là learning rate tốt nhất của mỗi đường. Ba trong bốn đường đi ngang rồi nhảy vọt lên gấp nhiều lần (PreLN có warmup tăng theo từng bậc): thất bại xảy ra như rơi xuống vách đá, đó là lý do range test tìm điểm mà loss bùng nổ. Warmup đẩy vách đá sang phải khoảng nửa bậc độ lớn với cả hai cách đặt layer norm, và learning rate tốt nhất nằm ngay sát dưới vách đá.
 <span class="nb-credit">Nguồn: Godbole, Dahl, Gilmer, Shallue và Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -275,7 +275,8 @@ Cả $$n$$ số hạng đều cùng dấu, vì bước cập nhật thẳng hàn
 
 - các ma trận trọng số ẩn nhận learning rate tỷ lệ với $$1/n$$ (fan-in của chúng), triệt tiêu thừa số $$n$$ vừa suy ra ở trên;
 - logit của lớp đầu ra được nhân với $$1/n$$ thay vì thang $$1/\sqrt{n}$$ thông thường, để logit không bùng nổ khi các đặc trưng ẩn học;
-- trọng số và bias của lớp đầu vào giữ learning rate không phụ thuộc độ rộng.
+- trọng số và bias của lớp đầu vào giữ learning rate không phụ thuộc độ rộng;
+- trong một Transformer có kích thước head $$d_k$$ tăng theo độ rộng, điểm attention là $$q^\top k / d_k$$ thay vì $$q^\top k / \sqrt{d_k}$$, vì query và key sau khi huấn luyện tương quan với nhau, nên tích của chúng tăng tỷ lệ với $$d_k$$.
 
 Với μP, learning rate tối ưu, thang khởi tạo và các thiết lập tương tự giữ gần như cố định khi độ rộng tăng. Công thức ("μTransfer") khi đó là: tinh chỉnh kỹ một mô hình đại diện hẹp, tăng độ rộng lên, và dùng lại các thiết lập. Việc chuyển giao này được thiết kế cho độ rộng. Độ sâu cần thêm điều chỉnh (ví dụ co giãn các nhánh residual), còn những thiết lập gắn với dữ liệu và độ dài huấn luyện, như cường độ chính quy hóa và số bước, thì không tự động chuyển giao được.
 

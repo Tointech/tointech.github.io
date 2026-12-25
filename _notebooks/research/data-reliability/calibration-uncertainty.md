@@ -1,12 +1,12 @@
 ---
 title: Calibration and Uncertainty
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
-> **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but systematically overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, and turning scores into guarantees.
+> **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but often overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, turning scores into guarantees, and doing the same for text that a model generates.
 
 **Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
 {: .nb-path}
@@ -21,7 +21,7 @@ $$
 
 In words: of all the cases where it says 80%, 80% are right. Calibration is separate from accuracy. A model that predicts the class frequencies for every input is perfectly calibrated and useless; a perfect ranker can be badly calibrated. [[Evaluation Metrics]] introduced the reliability diagram and the expected calibration error briefly; here we look at them closely, then at how to fix calibration and what to do beyond it.
 
-A stronger notion, **classwise** calibration, asks the same for every class probability $$\hat p_k$$, not only the top one. It matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
+A second notion, **classwise** calibration, asks the same for every class probability $$\hat p_k$$, not only the top one. Neither implies the other: Kull et al. (2019) show a CIFAR-10 network that, after temperature scaling (below), is nearly calibrated for its top label and still systematically off for single classes. Classwise calibration matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
 
 ## Measuring it: reliability diagrams and ECE
 
@@ -108,11 +108,13 @@ Figure 2 shows the effect in their data.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-reliability-diagrams.png" alt="Four panels for LeNet (1998, left column) and ResNet (2016, right column) on CIFAR-100. Top row: histograms of confidence; LeNet's are spread out, with average confidence and accuracy both near 0.5, while ResNet's pile up near 1.0, with average confidence near 0.9 and accuracy near 0.7. Bottom row: reliability diagrams; LeNet's blue bars sit close to the diagonal, while ResNet's bars sit well below it, with large pink gap regions. LeNet's test error is 44.9, ResNet's 30.6." width="520" loading="lazy">
-<figcaption>Figure 2. An older and a modern network on CIFAR-100. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
+<figcaption>Figure 2. An older and a modern network on CIFAR-100. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they nearly coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
 <span class="nb-credit">Source: Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1, so the loss stops rewarding larger logits beyond a point, which usually reduces overconfidence (and can overshoot into underconfidence). **Focal loss** ([[Data Quality]]) down-weights confident examples and has a similar effect. Neither replaces measuring calibration on held-out data.
+
+Overconfidence is a common pattern, not a law. Minderer et al. (2021) compared newer ImageNet classifiers and found that some of the most accurate families, Vision Transformers and MLP-Mixers, were also among the best calibrated. Model size and the amount of pretraining did not fully explain the difference, which points to the architecture itself. So measure the model you use instead of assuming that its calibration is bad, or good.
 
 ## Temperature scaling
 
@@ -124,7 +126,7 @@ $$
 \hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation set is the usual choice). With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. Because dividing by a positive constant preserves the order of the logits, the predicted class, the accuracy and the AUC are unchanged. It is a one-parameter fix and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
+Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation set is the usual choice). With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. Because dividing by a positive constant preserves the order of the logits, the predicted class and the accuracy are unchanged; for a binary model, so is the AUC. With three or more classes the order *between* examples can change: the logits $$(3, 2.5, -5)$$ and $$(3, 1.5, 1.5)$$ give top probabilities $$0.62$$ and $$0.69$$ at $$T = 1$$, but $$0.56$$ and $$0.51$$ at $$T = 2$$. Temperature scaling is a one-parameter fix and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
@@ -163,7 +165,7 @@ Check it against Figure 1: a logit of 3 gives $$\sigma(3) = 0.953$$; if the logi
 
 ### Other recalibration methods
 
-- **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector and matrix scaling** give each class its own scale and bias; they have more parameters and overfit small calibration sets.
+- **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector scaling** gives each class its own scale and bias; **matrix scaling** multiplies the logits by a full matrix and adds a bias. With $$K$$ classes they have $$2K$$ and $$K^2 + K$$ parameters, so they overfit small calibration sets, matrix scaling most of all.
 - **Histogram binning** replaces each bin's confidence by its observed accuracy; **isotonic regression** fits the best monotone step function. Both are non-parametric and need more calibration data.
 
 All of them are fit on one distribution. Under [[Distribution Shift]] calibration degrades, often more than accuracy: Ovadia et al. (2019) found that a model calibrated in-distribution becomes increasingly overconfident as the test data shifts further. A model recalibrated on data from one source (one site, device or time period) is not calibrated on another; recalibrate per deployment site when you have even a few hundred labelled cases there.
@@ -216,8 +218,8 @@ Figure 3 shows what the disagreement between members looks like on a regression 
 Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs of fox squirrels with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, a blurry, partly hidden animal on gravel: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
-<figcaption>Figure 4. Conformal prediction sets from an ImageNet classifier for three increasingly hard pictures of a fox squirrel; each label is shown with its softmax score. On the easy image the set is a single label; on the hardest it grows to six, and the true class is still inside. The size of the set is the model's uncertainty, stated in labels.
+<img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs labelled fox squirrel, with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, an animal on gravel with its face cut off by the left edge: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
+<figcaption>Figure 4. Conformal prediction sets from an ImageNet classifier for three increasingly hard pictures labelled fox squirrel; each label is shown with its softmax score. On the easy image the set is a single label; on the hardest it grows to six, and the labelled class is still inside. The size of the set is the model's uncertainty, stated in labels. The strip under the third photo reads "nd-Squirrel (Alaska)", so it is probably a ground squirrel, which is not among the 1000 classes of this ImageNet task: the guarantee is about the label in the data, right or wrong.
 <span class="nb-credit">Source: Angelopoulos and Bates (2021), <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -248,7 +250,7 @@ $$
 P\big(y_{n+1} \in C(x_{n+1})\big) = \frac{k}{n + 1} \ge \frac{(n + 1)(1 - \alpha)}{n + 1} = 1 - \alpha .
 $$
 
-Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$: the method is not conservative. Note the last bullet of step 3: with $$n = 9$$ and $$\alpha = 0.05$$, $$k = 10 > n$$ and the only valid set is every label, because nine calibration points cannot certify 95%.
+Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$: the method is not conservative. Note the last clause of step 3: with $$n = 9$$ and $$\alpha = 0.05$$, $$k = 10 > n$$ and the only valid set is every label, because nine calibration points cannot certify 95%.
 
 Nothing here assumed the model is good or calibrated. A bad model gives valid but large sets; a good one gives small sets. Set size is therefore a useful uncertainty signal per input: an image whose 90% set is {cat} is easy, one whose set is {cat, fox, dog} needs a human look.
 
@@ -271,12 +273,64 @@ $$
 
 The model handles four out of five cases with an error rate of 2.5%, and a human expert sees the fifth. Whether that is acceptable is a decision for the application; the job of the evaluation is to report the whole curve, pick $$\tau$$ on validation data, and verify the selective risk on the test set and, ideally, at an external site, since the confidence ranking can also degrade under shift.
 
+## Uncertainty for generated text
+
+So far the output was a class or a number. A language model, or a [[Vision-Language Models|vision-language model]], answers in free text, and there the obvious confidence is misleading. The product of the token probabilities is the probability of *these exact words*: it shrinks with every extra token, and it is split among all the ways of saying the same thing. What you want to know is how sure the model is of the *meaning*.
+
+**Sample and compare meanings.** Ask the same question about ten times at [[Temperature|temperature]] 1 and group the answers by meaning: two answers belong together if each one implies the other, which a second language model can judge. The [[Entropy|entropy]] of the group frequencies is the **semantic entropy** (Kuhn et al., 2023; Farquhar et al., 2024). The papers weight the answers by their probabilities; plain counts work about as well.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 172" width="580" role="img" aria-label="Ten sampled answers to one question. Grouped by wording there are four groups of 4, 2, 2 and 2 answers; grouped by meaning there are two, Canberra with 8 answers and Sydney with 2">
+<text class="tb" x="8" y="18">by wording</text>
+<text class="tb" x="352" y="18">by meaning</text>
+<text class="t" x="170" y="50" text-anchor="end">“Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="37" width="64" height="18"/>
+<text class="t" x="248" y="50">4</text>
+<text class="t" x="170" y="78" text-anchor="end">“It is Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="65" width="32" height="18"/>
+<text class="t" x="216" y="78">2</text>
+<text class="t" x="170" y="106" text-anchor="end">“The capital is Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="93" width="32" height="18"/>
+<text class="t" x="216" y="106">2</text>
+<text class="t" x="170" y="134" text-anchor="end">“Sydney”</text>
+<rect class="f2" fill-opacity="0.75" x="178" y="121" width="32" height="18"/>
+<text class="t" x="216" y="134">2</text>
+<path class="cm" d="M264,46 C308,46 300,74 344,74"/>
+<path class="cm" d="M264,74 L344,74"/>
+<path class="cm" d="M264,102 C308,102 300,74 344,74"/>
+<path class="cm" d="M264,130 L344,130"/>
+<text class="t" x="412" y="78" text-anchor="end">Canberra</text>
+<rect class="f1" fill-opacity="0.75" x="420" y="65" width="128" height="18"/>
+<text class="t" x="554" y="78">8</text>
+<text class="t" x="412" y="134" text-anchor="end">Sydney</text>
+<rect class="f2" fill-opacity="0.75" x="420" y="121" width="32" height="18"/>
+<text class="t" x="458" y="134">2</text>
+<text class="ts" x="178" y="162">entropy 1.33 nats</text>
+<text class="ts" x="420" y="162">entropy 0.50 nats</text>
+</svg>
+<figcaption>Figure 5. Ten sampled answers to "What is the capital of Australia?" (made up for this example). Three of the four wordings say the same thing, so grouping by meaning lowers the entropy from 1.33 to 0.50 nats: the model is much surer than its changing wording suggests.</figcaption>
+</figure>
+
+By hand: the four wordings in Figure 5 have entropy $$-(0.4 \ln 0.4 + 3 \cdot 0.2 \ln 0.2) = 1.33$$ nats, the two meanings $$-(0.8 \ln 0.8 + 0.2 \ln 0.2) = 0.50$$ nats. Ask instead for the birthday of a person the model knows nothing about, and ten samples may give ten different dates: $$\ln 10 = 2.30$$ nats, the most that ten samples can show. Averaged over 30 combinations of model and task, semantic entropy separated wrong answers from right ones with an AUC of 0.79, against 0.69 for the entropy without the grouping (Farquhar et al., 2024).
+
+It measures consistency, not truth. A model that has learned a common misconception repeats it ten times and gets entropy 0, and a question with many right answers ("name a prime number") can get a high entropy without any ignorance. For a vision-language model, vary the input as well: blur the image a little, rephrase the question, and take the entropy over all the answers (Zhang et al., 2024). Try a blank image too. If the model gives the same answer just as confidently, that confidence comes from the text alone ([[Vision-Language Models#Hallucination and answering without looking|answering without looking]]).
+
+**Ask the model.** This is cheaper. Let the model answer, ask it whether that answer is true, and read the probability of "True" (Kadavath et al., 2022). Or let it state a confidence in words or percent, called **verbalized confidence**. For chat models this is often better calibrated than the model's own probabilities (Tian et al., 2023), but nothing forces a stated 95% to mean 95%: Xiong et al. (2024) found that the stated values lie mostly between 80% and 100% and are overconfident. So treat it like any other score: draw the reliability diagram on questions with known answers, then recalibrate. Do this with the model you deploy, not with its base version. For the model's probabilities of the answer letters, the GPT-4 technical report (2023, Fig. 8) gives an ECE of 0.007 after pretraining and 0.074 after post-training, on a subset of MMLU.
+
+**Reward "I don't know".** Each of these scores can serve as $$g(x)$$ in the abstention rule above (for the entropy, take its negative). Whether a model abstains by itself depends on how it is graded. If a wrong answer and "I don't know" both score 0, guessing never loses points, and a leaderboard that shows only accuracy rewards it (Kalai et al., 2025). Their remedy: 1 point for a right answer, 0 for "I don't know" and $$-t/(1-t)$$ for a wrong one. A model that is right with probability $$p$$ then gains by answering exactly when it is more than $$t$$ sure:
+
+$$
+p - (1 - p)\,\frac{t}{1 - t} > 0 \iff p > t .
+$$
+
+With $$t = 0.8$$ a wrong answer costs 4 points. For the same reason, report coverage and selective risk when you compare models. On the SimpleQA questions, OpenAI (2025) reported 24% right, 75% wrong and 1% abstained for o4-mini, and 22%, 26% and 52% for gpt-5-thinking-mini. By accuracy the first is slightly better, but its selective risk is $$75/99 = 0.76$$ against $$26/48 = 0.54$$.
+
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Temperature scaling on your validation set returns $$T = 1.8$$. What happens to the test accuracy, and what does the value tell you about the model?</summary>
 
-Accuracy (and AUC) stay exactly the same: dividing all logits by a positive constant keeps their order, so every prediction is unchanged. Only the confidences move. A fitted $$T > 1$$ flattens the softmax, which means the model was overconfident before (see [Temperature scaling](#temperature-scaling)).
+Accuracy stays exactly the same: dividing all logits by a positive constant keeps their order, so every prediction is unchanged (for a binary model, so is the AUC). Only the confidences move. A fitted $$T > 1$$ flattens the softmax, which means the model was overconfident before (see [Temperature scaling](#temperature-scaling)).
 
 </details>
 
@@ -311,8 +365,12 @@ Once an example is classified correctly, its loss $$-\log \hat p_y$$ can still b
 ## Learn more
 
 - Guo, Pleiss, Sun and Weinberger, [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599): overconfidence in deep networks, reliability diagrams, ECE and temperature scaling.
+- Minderer et al., [Revisiting the Calibration of Modern Neural Networks](https://arxiv.org/abs/2106.07998): newer architectures can be both more accurate and better calibrated.
 - Angelopoulos and Bates, [A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification](https://arxiv.org/abs/2107.07511): split conformal, adaptive sets, conditional coverage, with code.
 - Lakshminarayanan, Pritzel and Blundell, [Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles](https://arxiv.org/abs/1612.01474).
 - Gal and Ghahramani, [Dropout as a Bayesian Approximation](https://arxiv.org/abs/1506.02142): MC dropout.
 - Ovadia et al., [Can You Trust Your Model's Uncertainty?](https://arxiv.org/abs/1906.02530): how calibration and uncertainty methods hold up under dataset shift.
+- Farquhar, Kossen, Kuhn and Gal, [Detecting hallucinations in large language models using semantic entropy](https://www.nature.com/articles/s41586-024-07421-0); for images, Zhang, Zhang and Zheng, [VL-Uncertainty](https://arxiv.org/abs/2411.11919).
+- Kadavath et al., [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221), and Xiong et al., [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063): asking the model, and how far to trust its answer.
+- Kalai, Nachum, Vempala and Zhang, [Why Language Models Hallucinate](https://arxiv.org/abs/2509.04664): how grading rewards guessing. The SimpleQA numbers above are from [OpenAI's summary](https://openai.com/index/why-language-models-hallucinate/). Kirichenko et al., [AbstentionBench](https://arxiv.org/abs/2506.09038), test models on questions that should not be answered: larger models are hardly better at it, and reasoning training makes it worse.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapters on predictive uncertainty and Bayesian neural networks.

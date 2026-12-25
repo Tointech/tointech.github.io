@@ -1,7 +1,7 @@
 ---
 title: Users, Permissions and Scripts
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -280,8 +280,9 @@ SEEDS=(0 1 2)
 
 mkdir -p "$OUT"
 git rev-parse HEAD > "$OUT/git_commit.txt"   # which code produced these runs
-git diff > "$OUT/uncommitted.diff"           # plus any uncommitted changes
+git diff HEAD > "$OUT/uncommitted.diff"      # plus any uncommitted changes, staged or not
 
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT   # if the script stops early, stop its runs too
 i=0
 for lr in "${LRS[@]}"; do
   for seed in "${SEEDS[@]}"; do
@@ -297,7 +298,7 @@ for lr in "${LRS[@]}"; do
   done
 done
 wait
-echo "all $i runs finished"
+echo "all $i runs ended; check the logs for failures"
 ```
 
 Run it inside tmux, so it survives logout ([[tmux and Long-Running Jobs]]): `NGPU=4 ./sweep.sh runs/2026-12-06_lr`. How it works:
@@ -305,8 +306,10 @@ Run it inside tmux, so it survives logout ([[tmux and Long-Running Jobs]]): `NGP
 - `LRS=(...)` is a bash array, and `"${LRS[@]}"` expands to its elements, each as one word.
 - `gpu=$(( i % NGPU ))` is shell arithmetic: runs 0, 1, 2, 3 go to GPUs 0, 1, 2, 3, then run 4 to GPU 0 again.
 - The trailing `&` starts each run in the background; `wait` pauses until all background runs have finished. So the script starts four runs, waits for all four, then starts the next four. If runs differ in length, `wait -n` (wait for any one to finish) keeps the GPUs busier, at the cost of slightly more bookkeeping.
+- `wait` without arguments always returns 0, so `set -e` does not notice a run that crashed, and the last line is printed even if all nine failed. Look for runs that never reached the last epoch with `grep -L`, as in [[Pipes and Text Processing]].
+- `trap '...' EXIT` runs a command when the script ends: normally, after an error, or by Ctrl-C or `kill` (only `kill -9` skips it). It matters here because a script starts its `&` commands with Ctrl-C (SIGINT) ignored: without this line, Ctrl-C would stop the script and leave four runs training on the GPUs.
 - `\` at the end of a line continues the command on the next line; nothing may follow it, not even a space.
-- The Git hash and the uncommitted diff make every result traceable to its code, which is what [[Experiments and Statistics]] asks of every number you report.
+- The Git hash and the uncommitted diff make every result traceable to its code, which is what [[Experiments and Statistics]] asks of every number you report. The diff leaves out new files that Git has never seen, so run `git add -N` on them first ([[Git on the Command Line]]).
 
 The script assumes GPUs 0 to `NGPU`-1 are free. On a shared server, check first, or use a list of free GPUs instead of `i % NGPU`. Beyond a single machine, or when many people share the GPUs, a scheduler does this bookkeeping for you with job arrays ([[Job Schedulers and Slurm]]).
 
@@ -366,7 +369,7 @@ The commands from this note, for quick lookup.
 <details class="nb-check" markdown="1">
 <summary markdown="span">You want `results.csv` readable and writable by you, readable by your group, and invisible to everyone else. Which octal mode do you pass to `chmod`?</summary>
 
-640. Owner rw is 4 + 2 = 6, group r is 4, others get 0, so `chmod 640 results.csv`, and `ls -l` then shows `-rw-r-----`.
+**640.** Owner rw is 4 + 2 = 6, group r is 4, others get 0, so `chmod 640 results.csv`, and `ls -l` then shows `-rw-r-----`.
 
 </details>
 
@@ -400,7 +403,7 @@ Without it, `$OUTDIR` expands to an empty string and the command becomes `rm -rf
 
 ## Learn more
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Shell Tools and Scripting" for scripts, and "Command-line Environment" for environment variables and dotfiles.
+- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Command-line Environment" for environment variables and dotfiles, and ["Shell Tools and Scripting"](https://missing.csail.mit.edu/2020/shell-tools/) from the 2020 edition for scripts.
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): the chapters "Permissions" and "The Environment", and Part 4 ("Writing Shell Scripts"), which builds a script step by step.
 - `man bash`, sections "Parameter Expansion" (the `${var:-default}` and `${var:?message}` forms) and "SHELL BUILTIN COMMANDS" (`set`, `export`, `wait`).
 - `man 5 crontab` for the crontab format, including the special strings such as `@reboot` and `@daily`.

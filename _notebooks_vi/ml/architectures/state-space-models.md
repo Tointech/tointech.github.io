@@ -2,7 +2,7 @@
 title: State-Space Models
 subtitle: "Mô hình không gian trạng thái"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -57,7 +57,7 @@ với $$y_k = C h_k$$. (Các bản cài đặt thường đơn giản hóa ma tr
 
 ## Hai cách nhìn một mô hình {#two-views-of-one-model}
 ### Cách nhìn hồi quy {#the-recurrent-view}
-Khi sinh văn bản, ta chạy phép hồi quy: mỗi token mới tốn một lần cập nhật trạng thái $$N$$ chiều cho mỗi kênh, tức $$O(N)$$ tính toán và bộ nhớ, bất kể chuỗi đã dài đến đâu. Đây là ưu điểm của RNN, được giữ nguyên vẹn.
+Khi sinh văn bản, ta chạy phép hồi quy: mỗi token mới tốn một lần cập nhật trạng thái $$N$$ chiều cho mỗi kênh, bất kể chuỗi đã dài đến đâu. Đây là ưu điểm của RNN, được giữ nguyên vẹn. Phép cập nhật này cần $$O(N)$$ bộ nhớ, và $$O(N)$$ tính toán khi $$\bar{A}$$ là ma trận đường chéo, điều đúng với hầu hết các mô hình đang dùng hiện nay (xem S4 bên dưới); nếu $$\bar{A}$$ là ma trận đầy đủ thì tốn $$O(N^2)$$.
 
 ### Cách nhìn tích chập {#the-convolutional-view}
 Khi huấn luyện, ta trải phép hồi quy ra từ $$h_0 = 0$$:
@@ -153,7 +153,7 @@ $$
 h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .
 $$
 
-Đây đúng là cổng cập nhật (update gate) của GRU ([[Recurrent Neural Networks]]): một tổ hợp lồi của trạng thái cũ và đầu vào mới, với một cổng $$z_t \in (0, 1)$$ được tính từ đầu vào. $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại. $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào cho mô hình thêm khả năng quyết định, dựa trên nội dung, cái gì được ghi vào và cái gì được đọc ra, hơi giống key và query. Hình 1 cho thấy ba chế độ của $$\Delta$$; tính chọn lọc cho phép mô hình chuyển qua lại giữa chúng theo từng token.
+Công thức này có dạng của cổng cập nhật (update gate) trong GRU ([[Recurrent Neural Networks]]): một tổ hợp lồi của trạng thái cũ và đầu vào mới, với một cổng $$z_t \in (0, 1)$$ được tính từ đầu vào. Với $$\Delta_t = \mathrm{softplus}(u_t) = \ln(1 + e^{u_t})$$, hai cổng thậm chí là cùng một hàm: $$z_t = 1 - e^{-\Delta_t} = 1 - 1/(1 + e^{u_t}) = \sigma(u_t)$$, một sigmoid của một hàm tuyến tính của token. Khác biệt duy nhất là cổng của GRU còn đọc cả $$h_{t-1}$$. Ở đây thì không được, vì khi đó phép hồi quy không còn tuyến tính theo trạng thái và không thể huấn luyện song song. $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại. $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào cho mô hình thêm khả năng quyết định, dựa trên nội dung, cái gì được ghi vào và cái gì được đọc ra, hơi giống key và query. Hình 1 cho thấy ba chế độ của $$\Delta$$; tính chọn lọc cho phép mô hình chuyển qua lại giữa chúng theo từng token.
 
 Cái giá phải trả: giờ kernel thay đổi ở mỗi bước, nên cách nhìn tích chập không còn dùng được. Để huấn luyện, ta cần một cách khác để tính phép hồi quy song song.
 
@@ -211,7 +211,7 @@ Tính cho mỗi lớp, với độ dài chuỗi $$L$$, độ rộng $$D$$ và k�
 Với ngữ cảnh 32K token và $$D = 4096$$ ở bf16, cache của một lớp attention (không dùng chung theo nhóm query) chiếm $$2 \cdot 32{,}768 \cdot 4096 \cdot 2$$ byte = 512 MiB cho mỗi chuỗi; một lớp Mamba với $$D = 8192$$ kênh bên trong và $$N = 16$$ chỉ mang $$8192 \cdot 16 \cdot 4$$ byte = 512 KiB ở fp32, ít hơn một nghìn lần, và không tăng theo độ dài ngữ cảnh. Đó là sức hấp dẫn của nó cho [[Long Context]] và cho việc phục vụ mô hình với thông lượng cao ([[Inference Serving]]).
 
 ### Điều mà một trạng thái cố định không làm được {#what-a-fixed-state-cannot-do}
-Cũng chính điều đó là điểm yếu. Mọi thứ mô hình biết về quá khứ phải nằm gọn trong $$D N$$ con số. Attention có thể truy xuất chính xác bất kỳ token nào trước đó từ cache; còn SSM phải quyết định ngay lúc token đi qua xem cần giữ lại gì. Những nhiệm vụ đòi hỏi nhớ lại chính xác một nội dung tùy ý ở phía trước (tra một số điện thoại trong một danh sách dài nằm trong ngữ cảnh, chép lại một đoạn văn dài, trả lời câu hỏi về một chi tiết trong một tài liệu dài) thì attention có lợi thế, và các mô hình ngôn ngữ thuần SSM thua các Transformer cùng cỡ trên những bài đánh giá nặng về truy hồi như vậy, ngay cả khi perplexity của chúng ngang nhau.
+Cũng chính điều đó là điểm yếu. Mọi thứ mô hình biết về quá khứ phải nằm gọn trong $$D N$$ con số. Attention có thể truy xuất chính xác bất kỳ token nào trước đó từ cache; còn SSM phải quyết định ngay lúc token đi qua xem cần giữ lại gì. Những nhiệm vụ đòi hỏi nhớ lại chính xác một nội dung tùy ý ở phía trước (tra một số điện thoại trong một danh sách dài nằm trong ngữ cảnh, chép lại một đoạn văn dài, trả lời câu hỏi về một chi tiết trong một tài liệu dài) thì attention có lợi thế, và các mô hình ngôn ngữ thuần SSM thua các Transformer cùng cỡ trên những bài đánh giá nặng về truy hồi như vậy, ngay cả khi perplexity của chúng ngang nhau. Đây là giới hạn về nguyên tắc chứ không chỉ trong thực tế. Một trạng thái gồm $$M$$ bit chỉ nhận được nhiều nhất $$2^M$$ giá trị, nên nó không thể phân biệt, chưa nói đến chép lại, nhiều hơn $$2^M$$ đoạn văn khác nhau, trong khi một Transformer nhỏ gồm hai lớp có thể chép lại những chuỗi có độ dài tăng theo hàm mũ của kích thước mô hình (Jelassi và cộng sự, 2024).
 
 ## Mamba-2 và mối liên hệ với attention {#mamba-2-and-the-link-to-attention}
 Hãy giới hạn ma trận trạng thái thành một số vô hướng nhân với ma trận đơn vị, $$\bar{A}_t = a_t I$$, như cách Mamba-2 (Dao và Gu, 2024) làm. Trải $$h_t = a_t h_{t-1} + B_t x_t$$ ra từ $$h_0 = 0$$ ta được
@@ -230,8 +230,16 @@ So sánh với [[Attention]] nhân quả, $$y_t = \sum_{j \le t} \alpha_{tj} v_j
 
 "Tính đối ngẫu" (duality) này có hai công dụng. Về mặt khái niệm, nó cho thấy SSM và attention là hai cách tính toán với cùng một loại ma trận: attention dựng ra toàn bộ ma trận $$L \times L$$ (bậc hai, truy hồi chính xác), còn SSM giữ một trạng thái chạy dọc theo chuỗi (tuyến tính, có nén). Về mặt thực hành, Mamba-2 tính lớp này theo từng khúc: bên trong một khúc, chẳng hạn 64 token, nó dùng dạng ma trận bậc hai, chạy trên Tensor Core dưới dạng các phép nhân ma trận, còn giữa các khúc thì truyền trạng thái theo kiểu hồi quy. Cách này nhanh hơn phép quét của Mamba vài lần và cho phép dùng một trạng thái $$N$$ lớn hơn nhiều.
 
+**Ghi đè thay vì cộng thêm.** Cách nhìn theo attention cũng làm lộ ra một điểm yếu của phép cập nhật này. Xếp trạng thái của mọi kênh thành một ma trận: lớp này tính $$S_t = a_t \, S_{t-1} + v_t k_t^\top$$ rồi đọc $$S_t q_t$$, với key $$k_t$$, value $$v_t$$ và query $$q_t$$ giữ vai trò của $$B_t$$, $$x_t$$ và $$C_t$$. Ghi một value thứ hai vào cùng một key thì nó được cộng vào value thứ nhất, và cách duy nhất để quên là để mọi thứ cùng suy giảm. **Quy tắc delta** (delta rule) thì xóa thứ đang lưu ở key đó trước khi ghi:
+
+$$
+S_t = a_t \, S_{t-1} \big( I - \beta_t \, k_t k_t^\top \big) + \beta_t \, v_t k_t^\top , \qquad \beta_t \in (0, 1) .
+$$
+
+Với key có độ dài đơn vị và $$a_t$$, $$\beta_t$$ gần 1, đọc lại bằng chính key đó sẽ cho value mới, $$S_t k_t \approx v_t$$, còn những gì lưu ở các key trực giao thì được giữ nguyên. Chẳng hạn trạng thái đang lưu 5 ở $$k = (1, 0)$$ rồi ta ghi 2 vào cùng key đó: cộng thêm thì ở đó thành khoảng 7, còn quy tắc delta thì khoảng 2. Phép cập nhật vẫn tuyến tính theo $$S$$, nên vẫn huấn luyện song song được, theo từng khúc. Lớp này là **Gated DeltaNet** (Yang, Kautz và Hatamizadeh, 2024).
+
 ## Mô hình lai {#hybrids}
-Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Tỉ lệ và vị trí đặt hợp lý vẫn đang được nghiên cứu; điều được quan sát nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất.
+Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Trong các mô hình về sau, cứ mỗi lớp attention lại có từ ba đến chín lớp hồi quy, là Mamba-2 hoặc thuộc loại dùng quy tắc delta. Điều được quan sát nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất. Trong một so sánh có kiểm soát, chất lượng mô hình hóa ngôn ngữ gần như không phụ thuộc vào tỉ lệ này, còn khả năng truy hồi thì tăng khi có thêm attention; với loại lớp hồi quy có cổng hoặc ghi đè được trạng thái, nó đạt mức của Transformer khi có từ ba đến sáu lớp hồi quy cho mỗi lớp attention (Wang và cộng sự, 2025). Mô hình lai có thay thế được Transformer hay không vẫn là câu hỏi mở: các mô hình lớn khác cùng thời giữ attention ở mọi lớp và làm cho nó thưa đi ([[Long Context]]).
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -273,5 +281,8 @@ Không chắc, và trong thực tế thường kém hơn. Mọi thứ nó biết
 ## Tìm hiểu thêm {#learn-more}
 - Gu, Goel và Ré, [Efficiently Modeling Long Sequences with Structured State Spaces](https://arxiv.org/abs/2111.00396) (S4): khởi tạo HiPPO, cách nhìn tích chập và cách tính kernel có cấu trúc.
 - Gu và Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752): tính chọn lọc, phép quét tính đến phần cứng và khối Mamba.
-- Dao và Gu, "Transformers are SSMs" (2024, bài báo Mamba-2): tính đối ngẫu với attention tuyến tính và thuật toán chia khúc.
+- Dao và Gu, [Transformers are SSMs](https://arxiv.org/abs/2405.21060) (2024, bài báo Mamba-2): tính đối ngẫu với attention tuyến tính và thuật toán chia khúc.
+- Yang, Kautz và Hatamizadeh, [Gated Delta Networks](https://arxiv.org/abs/2412.06464): quy tắc delta kết hợp với một cổng suy giảm, và cách huấn luyện nó song song.
+- Jelassi và cộng sự, [Repeat After Me](https://arxiv.org/abs/2402.01032): vì sao một trạng thái kích thước cố định không chép lại được chuỗi dài, cả về lý thuyết lẫn thực nghiệm.
+- Wang và cộng sự, [A Systematic Analysis of Hybrid Linear Attention](https://arxiv.org/abs/2507.06457): 72 mô hình thay đổi loại lớp hồi quy và tỉ lệ lớp attention.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): các thao tác song song dữ liệu cơ bản, bao gồm phép quét tiền tố song song; "Prefix Sums and Their Applications" của Blelloch là tài liệu tham khảo kinh điển.

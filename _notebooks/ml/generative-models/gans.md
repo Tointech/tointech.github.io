@@ -1,7 +1,7 @@
 ---
 title: Generative Adversarial Networks
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
@@ -106,7 +106,7 @@ The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \ma
 <figcaption>Figure 1. A 1-D toy. Data N(1, 0.6²) in blue, generator in orange, and the optimal discriminator D* = p_data / (p_data + p_g) in dashed green (scale 0 to 1 on the right). Early on, D* is near 0 under the fakes and near 1 under the data: easy to tell apart. Once the generator nearly matches the data, D* is close to ½ where the samples are; it becomes exactly ½ everywhere only when p_g = p_data.</figcaption>
 </figure>
 
-Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is *no* data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below).
+Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is *no* data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below). This is at most part of the story: GANs trained to approximate the maximum-likelihood KL still give sharp samples and still drop modes ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). That points to the training procedure as the cause of the dropped modes; why the samples are sharp is not entirely clear.
 
 ## The non-saturating generator loss
 Theory says the generator should minimize $$\mathbb{E}_z \log(1 - D(G(z)))$$. In practice this fails at the start of training, and the reason is a derivative.
@@ -136,7 +136,7 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Line plot, log scale from 10 to the minus 8 up to 10, of the generator loss gradient against discriminator training iterations from 0 to 4000, for generators trained for 1, 10 and 25 epochs. All three curves start near the top and fall by orders of magnitude; the 25-epoch curve falls fastest and ends lowest." width="420" loading="lazy">
-<figcaption>Figure 2. Vanishing gradients, measured. A DCGAN is trained for 1, 10 or 25 epochs; then the generator is frozen and a discriminator is trained against it, while the size of the generator's gradient under the original minimax loss is recorded (note the log scale). As the discriminator improves, the gradient falls by several orders of magnitude: a discriminator that wins too easily leaves the generator with almost no signal.
+<figcaption>Figure 2. Vanishing gradients, measured. A DCGAN is trained for 1, 10 or 25 epochs; then the generator is frozen and a discriminator is trained against it, while the size of the generator's gradient under the original minimax loss is recorded (note the log scale). As the discriminator improves, the gradient falls by several orders of magnitude: a discriminator that wins too easily leaves the generator with almost no signal. With the non-saturating loss the same paper sees the opposite problem: the gradients grow and become noisier.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.7, adapted from Arjovsky and Bottou (2017), <a href="https://arxiv.org/abs/1701.04862">Towards Principled Methods for Training Generative Adversarial Networks</a>; CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -149,6 +149,14 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 </figure>
 
 **No convergence guarantee and no likelihood.** Gradient descent on a minimax game is not guaranteed to converge; it can oscillate. Simple example: for $$\min_x \max_y \, xy$$, simultaneous gradient steps spiral away from the equilibrium at $$(0, 0)$$. And since the model has no likelihood, the loss values say little about sample quality; GANs are evaluated with sample-based metrics such as the Fréchet Inception Distance (FID), which compares statistics of features of real and generated images.
+
+**How FID is computed.** Pass real and generated images through a fixed Inception network and fit a Gaussian to each set of features, with means $$\mu_r, \mu_g$$ and covariances $$\Sigma_r, \Sigma_g$$. The FID (Heusel et al., 2017) is the squared Fréchet (Wasserstein-2) distance between the two Gaussians:
+
+$$
+\mathrm{FID} = \lVert \mu_r - \mu_g \rVert^2 + \mathrm{Tr}\big( \Sigma_r + \Sigma_g - 2 \, (\Sigma_r \Sigma_g)^{1/2} \big) .
+$$
+
+Lower is better. With a single feature it is $$(\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$$: a generator with the right mean but half the spread, $$\sigma_g = 1$$ against $$\sigma_r = 2$$, still has an FID of 1, so lost diversity is penalized as well as poor images. The estimate is biased for any finite number of images, and most when there are few, so compare only FIDs computed from the same number of images (50,000 is usual). Even then small differences can be bias, because its size depends on the model ([Chong and Forsyth, 2020](https://arxiv.org/abs/1911.07023)).
 
 ## Fixes that made GANs work
 - **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance (Figure 4), which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a *critic* (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
@@ -163,7 +171,7 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-dcgan-generator.png" alt="DCGAN generator diagram. A 100-dimensional vector z is projected and reshaped into a 4 by 4 by 1024 block; four convolution stages labelled CONV 1 to CONV 4, each with 5 by 5 kernels and stride 2, grow it to 8 by 8 by 512, 16 by 16 by 256, 32 by 32 by 128 and finally a 64 by 64 by 3 image G(z)." width="640" loading="lazy">
-<figcaption>Figure 5. The DCGAN generator for 64×64 images. A 100-dimensional noise vector z is projected and reshaped to a 4×4×1024 tensor; four transposed convolutions with 5×5 kernels and stride 2 each double the resolution and halve the channels, ending in a 64×64×3 image G(z). There is no pooling and no dense hidden layer; the generator uses BatchNorm and ReLU, with tanh at the output.
+<figcaption>Figure 5. The DCGAN generator for 64×64 images. A 100-dimensional noise vector z is projected and reshaped to a 4×4×1024 tensor; four transposed convolutions with 5×5 kernels and stride 2 each double the resolution, while the channels go 1024, 512, 256, 128 and finally 3, the colours of the 64×64 image G(z). There is no pooling and no dense hidden layer; the generator uses BatchNorm and ReLU, with tanh at the output.
 <span class="nb-credit">Source: Radford, Metz and Chintala (2015), <a href="https://arxiv.org/abs/1511.06434">Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -203,7 +211,7 @@ Mode collapse. The generator is rewarded for samples that fool the current discr
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can a discriminator that becomes nearly perfect stall the generator's training?</summary>
 
-Real and generated images lie on thin sets that barely overlap, so a strong discriminator separates them almost perfectly. The Jensen–Shannon divergence then sits at its maximum $$\log 2$$ however close the sets are, and the gradient reaching the generator becomes tiny. Wasserstein losses and spectral normalization keep the signal useful (see [Why GANs are hard to train](#why-gans-are-hard-to-train)).
+Real and generated images lie on thin sets that barely overlap, so a strong discriminator separates them almost perfectly. The Jensen–Shannon divergence then sits at its maximum $$\log 2$$ however close the sets are, and the gradient of the minimax loss that reaches the generator becomes tiny. Wasserstein losses and spectral normalization keep the signal useful (see [Why GANs are hard to train](#why-gans-are-hard-to-train)).
 
 </details>
 

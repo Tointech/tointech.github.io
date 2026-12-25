@@ -1,7 +1,7 @@
 ---
 title: Gaussian Mixture Models and EM
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
@@ -233,6 +233,6 @@ Equal weights and covariances $$\varepsilon I$$ with $$\varepsilon \to 0$$: the 
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapters on EM algorithms (mixtures of Gaussians, the general EM and the ELBO).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapters on EM algorithms (mixtures of Gaussians, the general EM and the ELBO).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 11 "Density Estimation with Gaussian Mixture Models".
 - [CS228 notes](https://ermongroup.github.io/cs228-notes/): the learning-with-latent-variables notes on EM.

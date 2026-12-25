@@ -212,8 +212,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "Done: every tile was computed once, the output O was written once, and no N × N matrix ever went to HBM. ":
     "Xong: mỗi tile được tính một lần, đầu ra O được ghi một lần, và không ma trận N × N nào phải ghi xuống HBM. ",
   " × K/V block ": " × khối K/V ",
-  ": scores S = QKᵀ/√d for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…":
-    ": điểm S = QKᵀ/√d cho tile này, rồi online softmax: max chạy m và tổng ℓ của mỗi hàng giờ đã bao các key 1…",
+  ": scores S = QKᵀ/√dₖ for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…":
+    ": điểm S = QKᵀ/√dₖ cho tile này, rồi online softmax: max chạy m và tổng ℓ của mỗi hàng giờ đã bao các key 1…",
   ", the partial output is rescaled by e^(m_old − m_new) and P·V is added. ": ", đầu ra tạm được nhân lại với e^(m_old − m_new) rồi cộng thêm P·V. ",
   "Row finished: O for these ": "Xong hàng: O của ",
   " queries is divided by ℓ and written to HBM. ": " query này được chia cho ℓ và ghi xuống HBM. ",

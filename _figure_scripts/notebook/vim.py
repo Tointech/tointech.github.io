@@ -2,19 +2,26 @@
 
 Text: train.py of karpathy/nanoGPT (MIT licence), commit pinned below, a real 336-line training script.
 For 600 random (cursor, target) pairs, the target being the start of a word within 30 lines of the cursor, the
-fewest keystrokes that move the cursor onto the target are found by a shortest-path search over all cursor positions
-(Dijkstra with a bucket queue; every key costs 1). Three keyboards:
-  arrows:  h j k l only (j/k keep the column, clamped to the line length)
+fewest keystrokes that move the cursor onto the target are found by a shortest-path search (Dijkstra; every key
+costs 1). Three keyboards:
+  arrows:  h j k l only
   motions: also counts (5j, 3w; one key per digit), w b e, 0 ^ $, and f/F/t/T{char} on the current line
   search:  also /pattern<Enter>: the shortest prefix of the text at the target whose first match after the
-           cursor (wrapping at the end) is the target; cost = len(prefix) + 2
-Simplifications: Vim's remembered column for j/k, WORD motions, H/M/L, gg/G and marks are left out, so the motion
-counts are upper bounds for a fluent user.
+           cursor (wrapping at the end) is the target; cost = keys typed for the prefix + 2
+As in Vim, j and k remember the column they started from: a shorter line on the way shows the cursor at its end but
+does not change that column, and after $ they stay at the line ends. So the search runs over states (line, wanted
+column) next to the screen positions. The key sequences found for the 600 trips, with each keyboard, were replayed in
+Vim 9.1, and every one ended on its target.
+Simplifications: WORD motions, H/M/L, gg/G and marks are left out, so the motion counts are upper bounds for a fluent
+user.
 """
 import bisect
 import subprocess
 
-from nbstyle import C, DATA, GREY, new_figure, np, panel, save
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
+
+from nbstyle import C, DATA, new_figure, np, panel, save
 
 SRC = DATA / "nanogpt_train.py"
 URL = "https://raw.githubusercontent.com/karpathy/nanoGPT/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/train.py"
@@ -35,19 +42,13 @@ def cls(ch):
 pos = [(l, c) for l in range(NL) for c in range(max(1, len(lines[l])))]
 index = {p: i for i, p in enumerate(pos)}
 lens = [len(s) for s in lines]
-
-
-def ch(p):
-    l, c = p
-    return lines[l][c] if lens[l] else "\n"
-
+END = max(lens)  # the wanted column after $: stay at the end of every line
+WIDTH = END + 1  # wanted columns per line, 0 .. END
 
 starts, ends = [], []
-for i, p in enumerate(pos):
-    l, c = p
+for i, (l, c) in enumerate(pos):
     if lens[l] == 0:
-        starts.append(i)
-        ends.append(i)
+        starts.append(i)  # an empty line counts as a word for w and b, but e does not stop there
         continue
     k = cls(lines[l][c])
     if k == 0:
@@ -79,83 +80,113 @@ def ndig(n):
     return 0 if n == 1 else len(str(n))
 
 
-def neighbours(i, full):
+def state(l, want):
+    """Graph node of the state (line, wanted column); nodes 0 .. len(pos) - 1 are the screen positions."""
+    return len(pos) + l * WIDTH + want
+
+
+def moves(i, full):
+    """{state: keys} for every motion except j and k, from screen position i. Each one resets the wanted column."""
     l, c = pos[i]
     L = lens[l]
-    out = []
+    out = {}
+
+    def add(l2, want, cost):
+        node = state(l2, want)
+        out[node] = min(cost, out.get(node, cost))
+
     if c > 0:
-        out.append((i - 1, 1))
+        add(l, c - 1, 1)
     if c + 1 < L:
-        out.append((i + 1, 1))
-    for n in range(1, MAXD + 6 if full else 2):  # counted j and k
-        cost = 1 + ndig(n)
-        for l2 in (l + n, l - n):
-            if 0 <= l2 < NL:
-                out.append((index[(l2, min(c, max(0, lens[l2] - 1)))], cost))
+        add(l, c + 1, 1)
     if not full:
         return out
     for n in range(1, 10):
         for j in word_moves(i, n):
-            out.append((j, 1 + ndig(n)))
+            add(*pos[j], 1 + ndig(n))
     if L:
         first = len(lines[l]) - len(lines[l].lstrip()) if lines[l].strip() else 0
-        out += [(index[(l, 0)], 1), (index[(l, min(first, L - 1))], 1), (index[(l, L - 1)], 1)]
+        add(l, 0, 1)
+        add(l, min(first, L - 1), 1)
+        add(l, END, 1)
         seen_r, seen_l = set(), set()
         for c2 in range(c + 1, L):  # f{x} and t{x}: first occurrence to the right
             x = lines[l][c2]
             if x not in seen_r:
                 seen_r.add(x)
-                out.append((i + (c2 - c), 2))
+                add(l, c2, 2)
                 if c2 - 1 > c:
-                    out.append((i + (c2 - c) - 1, 2))
+                    add(l, c2 - 1, 2)
         for c2 in range(c - 1, -1, -1):  # F{x} and T{x}
             x = lines[l][c2]
             if x not in seen_l:
                 seen_l.add(x)
-                out.append((i - (c - c2), 2))
+                add(l, c2, 2)
                 if c2 + 1 < c:
-                    out.append((i - (c - c2) + 1, 2))
+                    add(l, c2 + 1, 2)
     return out
 
 
-def shortest(src, dst, full):
-    """Fewest keys from src to dst (bucket-queue Dijkstra, integer costs)."""
-    if src == dst:
-        return 0
-    best = {src: 0}
-    buckets = [[src]]
-    d = 0
-    while d < len(buckets):
-        for i in buckets[d]:
-            if best.get(i) != d:
-                continue
-            if i == dst:
-                return d
-            for j, w in neighbours(i, full):
-                nd = d + w
-                if nd < best.get(j, 1 << 30):
-                    best[j] = nd
-                    while len(buckets) <= nd:
-                        buckets.append([])
-                    buckets[nd].append(j)
-        d += 1
-    return None
+EPS = 1e-4  # cost of the edge from a state to the screen position it shows; rounded away at the end
+
+
+def graph(full):
+    """Edges: screen position -> state (moves), state -> state (j and k, which keep the wanted column),
+    state -> the screen position it shows (the wanted column, or the last one if the line is shorter)."""
+    edges = np.array([(i, j, w) for i in range(len(pos)) for j, w in moves(i, full).items()])
+    I, J, V = [edges[:, 0]], [edges[:, 1]], [edges[:, 2].astype(float)]
+    st = np.arange(NL * WIDTH)
+    l, want = st // WIDTH, st % WIDTH
+    first_col = np.array([index[(k, 0)] for k in range(NL)])
+    I.append(len(pos) + st)
+    J.append(first_col[l] + np.minimum(want, np.maximum(np.array(lens)[l], 1) - 1))
+    V.append(np.full(len(st), EPS))
+    for n in range(1, MAXD + 6 if full else 2):  # counted j and k
+        for d in (n, -n):
+            ok = (l + d >= 0) & (l + d < NL)
+            I.append(len(pos) + st[ok])
+            J.append(len(pos) + st[ok] + d * WIDTH)
+            V.append(np.full(ok.sum(), 1.0 + ndig(n)))
+    size = len(pos) + len(st)
+    return csr_matrix((np.concatenate(V), (np.concatenate(I), np.concatenate(J))), shape=(size, size))
+
+
+def shortest(pairs, full, limit):
+    """Fewest keys for every (cursor, target) pair; paths longer than limit are not explored."""
+    g = graph(full)
+    out = []
+    for k in range(0, len(pairs), 50):
+        s, t = np.array(pairs[k:k + 50]).T
+        d = dijkstra(g, indices=[state(*pos[i]) for i in s], limit=limit)[np.arange(len(s)), t]
+        assert np.isfinite(d).all(), "raise the limit"
+        out.append(np.rint(d))
+    return np.concatenate(out).astype(int)
 
 
 flat = "\n".join(lines)
 offset = np.cumsum([0] + [n + 1 for n in lens])  # char offset of each line start in `flat`
 
 
+def typed(text):
+    """The keys to type after / to find this literal text: characters with a special meaning need a backslash."""
+    out = ""
+    for j, x in enumerate(text):
+        special = (x in ".~\\/" or (x == "*" and j > 0) or (x == "[" and "]" in text[j + 1:])
+                   or (x == "^" and j == 0) or (x == "$" and j == len(text) - 1))
+        out += "\\" + x if special else x
+    return out
+
+
 def search_cost(src, dst):
     a = offset[pos[src][0]] + pos[src][1]
     b = offset[pos[dst][0]] + pos[dst][1]
-    for k in range(1, 40):
+    for k in range(1, lens[pos[dst][0]] - pos[dst][1] + 1):  # prefixes that stay on the target's line
         pat = flat[b:b + k]
         hit = flat.find(pat, a + 1)
         if hit == -1:
             hit = flat.find(pat)  # wrap around
         if hit == b:
-            return k + 2
+            return len(typed(pat)) + 2
     return None
 
 
@@ -171,17 +202,10 @@ while len(pairs) < 600:
     if t != s:
         pairs.append((s, t))
 
-res = {"arrows": [], "motions": [], "search": [], "dist": []}
-for s, t in pairs:
-    a = shortest(s, t, False)
-    m = shortest(s, t, True)
-    q = search_cost(s, t)
-    res["arrows"].append(a)
-    res["motions"].append(m)
-    res["search"].append(min(m, q) if q else m)
-    res["dist"].append(abs(pos[t][0] - pos[s][0]))
-for k in res:
-    res[k] = np.array(res[k])
+res = {"arrows": shortest(pairs, False, 200), "motions": shortest(pairs, True, 9)}
+found = [search_cost(s, t) or 99 for s, t in pairs]
+res["search"] = np.minimum(res["motions"], found)
+res["dist"] = np.array([abs(pos[t][0] - pos[s][0]) for s, t in pairs])
 
 fig, (a, b) = new_figure(1, 2, height=3.4)
 fig.subplots_adjust(wspace=0.3)
@@ -223,4 +247,4 @@ for (lo, hi) in bins:
     msk = (res["dist"] >= lo) & (res["dist"] <= hi)
     print(lo, hi, msk.sum(), [np.median(res[k][msk]) for k in ("arrows", "motions", "search")])
 print("range arrows", res["arrows"].min(), res["arrows"].max(), "motions", res["motions"].min(), res["motions"].max(),
-      "share arrows > 71:", np.mean(res["arrows"] > 71).round(3))
+      "share arrows >= 54:", np.mean(res["arrows"] >= 54).round(3))

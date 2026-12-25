@@ -1,7 +1,7 @@
 ---
 title: Activation Checkpointing
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [scaling, memory]
 aliases: [Gradient Checkpointing, Rematerialization]
@@ -71,7 +71,7 @@ $$
 \frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
 $$
 
-tức thêm 33% FLOP mỗi bước. Phần thời gian tăng thêm thường ít hơn một chút, vì việc tính lại không cần thêm giao tiếp, và backward pass có những phần việc bị giới hạn bởi bộ nhớ không tăng lên. Đây là lý do các bài báo phân biệt **model FLOPs utilization** (MFU, chỉ tính $$6N$$ FLOP mà một bước cần về mặt toán học) với **hardware FLOPs utilization** (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.
+tức thêm 33% FLOP mỗi bước. Thời gian tăng thêm đo được trong thực tế cũng gần mức đó: 30% với các mạng sâu của Chen et al. (mục sau), còn Korthikanti et al. (ở dưới) đo được 39% cho một lớp của mô hình 22B và 36% với mô hình 1T. Đây là lý do các bài báo phân biệt **model FLOPs utilization** (MFU, chỉ tính $$6N$$ FLOP mà một bước cần về mặt toán học) với **hardware FLOPs utilization** (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.
 
 ## Cách chia đoạn √L {#the-l-schedule}
 Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước $$A$$ khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước $$c$$. Với các đoạn gồm $$k$$ lớp, có $$L/k$$ checkpoint, và mỗi lúc chỉ một đoạn $$k$$ lớp được tính lại:
@@ -99,7 +99,7 @@ Với một chuỗi đơn giản trong đó activation duy nhất của mỗi l�
 Chen et al. đã kiểm tra dự đoán này trên các mạng residual từ 100 đến 1,000 lớp (Hình 1). Huấn luyện thông thường, và các mẹo chia sẻ bộ nhớ chỉ tiết kiệm được một hệ số hằng, đều tăng tỉ lệ thuận với độ sâu; với kế hoạch dưới tuyến tính, số lớp tăng mười lần chỉ tốn thêm khoảng 2.5 lần bộ nhớ, gần với con số $$\sqrt{10} \approx 3.2$$ của công thức.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Biểu đồ log-log của bộ nhớ feature map trung gian tính bằng GB theo số lớp, từ khoảng 100 đến 1024, cho các mạng residual sâu. Bốn đường thẳng song song có độ dốc một: không tối ưu từ khoảng 16 đến 140 GB, inplace, sharing, và drop bn, relu từ khoảng 4.5 đến 34 GB. Một đường thoải hơn nhiều, sublinear plan, chỉ tăng từ khoảng 1.6 đến 4 GB." width="480" loading="lazy">
+<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Biểu đồ log-log của bộ nhớ feature map trung gian tính bằng GB theo số lớp, từ khoảng 100 đến 1024, cho các mạng residual sâu. Bốn đường thẳng song song có độ dốc một: không tối ưu từ khoảng 16 đến 150 GB, inplace, sharing, và drop bn, relu từ khoảng 4.5 đến 34 GB. Một đường thoải hơn nhiều, sublinear plan, chỉ tăng từ khoảng 1.6 đến 4 GB." width="480" loading="lazy">
 <figcaption>Hình 1. Bộ nhớ feature map của các mạng residual sâu theo độ sâu, trên trục log-log, lấy từ kế hoạch bộ nhớ của từng phương pháp. Khi không tối ưu, và khi dùng phép toán tại chỗ (in-place) hoặc chia sẻ bộ nhớ, bộ nhớ tăng tỉ lệ thuận với số lớp (các đường song song có độ dốc 1, chỉ dịch xuống một hệ số hằng). Kế hoạch checkpoint √L (xanh dương) có độ dốc thoải hơn nhiều, gần với ½ như dự đoán ở trên.
 <span class="nb-credit">Nguồn: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption>
 </figure>
@@ -162,7 +162,7 @@ với $$s = d = 4096$$ thì bằng $$1/21 \approx 4.8\%$$. Korthikanti et al. ("
 ### Các phép toán từng phần tử {#pointwise-ops}
 Trong phần $$34\,sbd$$ còn lại, một số tensor là đầu ra của matmul (Q, K, V, đầu ra attention, phép chiếu lên của MLP), và tính lại chúng nghĩa là làm lại một phép matmul. Số khác đến từ các phép toán từng phần tử (pointwise) trên những tensor vốn đã được lưu: đầu ra của GELU (8 trong 34) từ đầu vào của GELU, hai đầu ra LayerNorm đưa vào matmul (4) từ đầu vào của LayerNorm, và các mask của dropout (2) từ trạng thái bộ sinh số ngẫu nhiên đã lưu. Tính lại 14 phần này tốn số FLOP không đáng kể, và giảm lượng lưu trữ mỗi lớp từ $$34\,sbd$$ xuống khoảng $$20\,sbd$$.
 
-Chính sách "lưu đầu ra matmul, tính lại các phép toán từng phần tử" này là thứ JAX cung cấp qua `jax.checkpoint` với `policy=jax.checkpoint_policies.checkpoint_dots`, là thứ các phiên bản PyTorch gần đây cho phép qua các chính sách checkpoint chọn lọc theo từng phép toán, và gần giống với những gì bộ phân hoạch (partitioner) của `torch.compile` tự chọn khi gộp các phép toán từng phần tử ([[Kernels and Compilers]]).
+Chính sách "lưu đầu ra matmul, tính lại các phép toán từng phần tử" này là thứ JAX cung cấp qua `jax.checkpoint` với `policy=jax.checkpoint_policies.dots_with_no_batch_dims_saveable`, là thứ PyTorch cung cấp qua `create_selective_checkpoint_contexts` ([Trong PyTorch](#in-pytorch)), và gần giống với những gì bộ phân hoạch (partitioner) của `torch.compile` tự chọn khi gộp các phép toán từng phần tử ([[Kernels and Compilers]]). Với JAX, đừng nhầm với `checkpoint_dots`, vốn lưu mọi phép nhân ma trận, kể cả điểm attention $$s \times s$$.
 
 Hình 4 so sánh ba chính sách cho một mô hình 8B khi chuỗi dài dần.
 
@@ -187,10 +187,24 @@ class Model(nn.Module):
 
 Bên trong `checkpoint`, forward pass của block chạy mà không lưu các giá trị trung gian; chỉ `x` và các đối số của block được giữ lại. Trong backward pass, autograd chạy lại block rồi lấy đạo hàm của nó. Những điểm cần biết:
 
+- **Luôn truyền `use_reentrant=False`.** PyTorch khuyên dùng biến thể này, và một phiên bản sau này sẽ báo lỗi nếu bạn không ghi rõ mình chọn biến thể nào. Nó cũng dừng tính lại ngay khi đã có đủ các tensor mà backward pass cần.
 - **Tính ngẫu nhiên phải lặp lại y hệt.** Dropout trong forward pass chạy lại phải rút ra đúng mask cũ. `checkpoint` lưu trạng thái RNG trước lần chạy đầu và khôi phục nó khi tính lại (mặc định `preserve_rng_state=True`).
 - **Tác dụng phụ xảy ra hai lần.** Mọi thứ mà forward pass thay đổi ngoài đầu ra của nó, như các thống kê trượt (running statistics) của BatchNorm hay một bộ đếm, sẽ được cập nhật thêm một lần khi tính lại.
 - **Với FSDP**, việc tính lại cần trọng số đầy đủ của block. FSDP vốn đã gom chúng lại trước backward pass của block, nên tính lại trong cùng đơn vị đó chỉ thêm FLOP chứ không thêm giao tiếp; hãy bọc mỗi block Transformer một lần cho cả hai.
 - **Với pipeline parallelism**, một stage theo lịch 1F1B giữ activation của tối đa $$p$$ micro-batch đang xử lý dở ([[Tensor and Pipeline Parallelism]]). Chỉ lưu đầu vào các lớp sẽ thu nhỏ mỗi phần đó đúng 11 lần như trên, và thường đó chính là điều giúp các pipeline sâu vừa bộ nhớ.
+
+Để tính lại có chọn lọc, đưa cho `checkpoint` danh sách các phép toán cần lưu đầu ra:
+
+```python
+from functools import partial
+from torch.utils.checkpoint import create_selective_checkpoint_contexts
+
+keep = [torch.ops.aten.mm.default, torch.ops.aten.addmm.default]   # lưu đầu ra matmul, tính lại phần còn lại
+context_fn = partial(create_selective_checkpoint_contexts, keep)
+x = checkpoint(block, x, use_reentrant=False, context_fn=context_fn)
+```
+
+Các lớp `nn.Linear` không có bias chạy thành `aten.mm`; khi có bias, là mặc định, chúng chạy thành `aten.addmm`. Với cả hai trong danh sách, đầu ra của chúng được giữ lại. Kernel attention là một phép toán riêng: hãy thêm cả nó vào, nếu không nó sẽ bị tính lại.
 
 ## Chuyển ra CPU thay vì tính lại {#offloading-instead-of-recomputing}
 Lựa chọn thứ ba là giữ mọi activation nhưng gửi tạm chúng sang bộ nhớ CPU (offloading): sao chép sang host trong forward pass và chép trở lại trước khi backward pass cần đến. PyTorch cung cấp cách này qua context manager `torch.autograd.graph.save_on_cpu(pin_memory=True)`. Nó không tốn FLOP nhưng tốn băng thông PCIe, nên câu hỏi là các lần sao chép có ẩn được sau phần tính toán hay không.

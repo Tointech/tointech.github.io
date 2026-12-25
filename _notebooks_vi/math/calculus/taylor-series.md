@@ -2,7 +2,7 @@
 title: Taylor Series
 subtitle: "Chuỗi Taylor"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
@@ -126,7 +126,7 @@ Hình 2 tính cả hai hiệu ứng: các tổng riêng của $$\ln(1 + x)$$ ở
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/taylor-series-convergence.png" alt="Ba ô hình. a: ln(1 + x) màu đen cùng các đa thức Taylor bậc 2, 5, 10 và 25 của nó quanh 0; tất cả đều bám sát đường cong trong khoảng −1 đến 1, và sau đường nét đứt tại x = 1 các bậc cao vọt lên hoặc lao xuống. b: đồ thị log–log của sai số các đa thức bậc 1 đến bậc 4 của e mũ h theo h từ 0.001 đến 1; bốn đường thẳng có độ dốc 2, 3, 4 và 5, với các chấm tại h = 0.1. c: một loss logistic regression trên dữ liệu chim cánh cụt dọc theo hướng âm gradient, theo learning rate, màu đen, cùng tiếp tuyến bậc 1 đi thẳng xuống và parabol bậc 2 gần như trùng với đường cong thật; các đường chấm đánh dấu cực tiểu η* của parabol và gấp đôi giá trị đó, nơi loss quay về gần giá trị ban đầu." loading="lazy">
-<figcaption>Hình 2. Các đa thức Taylor, tính toán đầy đủ. (a) Bên trong bán kính hội tụ, thêm số hạng thì có ích: tại x = 0.5, đa thức bậc 25 chỉ sai 4·10⁻¹⁰. Sau x = 1, thêm số hạng lại làm tệ hơn, vì mỗi bậc lệch khỏi ln(1 + x) theo một hướng riêng. (b) Với e^h, sai số bậc n giảm theo h^(n+1), một đường thẳng có độ dốc n + 1 trên trục log–log; các chấm tại h = 0.1 là các sai số trong bảng (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸). (c) Một loss thật, không phải bậc hai: logistic regression dự đoán giới tính từ cân nặng và độ sâu mỏ đã chuẩn hóa của 333 con chim cánh cụt, xuất phát từ một điểm cách xa điểm tối ưu, đi dọc theo −g. Mô hình bậc 2 đặt bước tốt nhất tại η* = ‖g‖²/(gᵀHg) = 8.6, nơi loss thật giảm từ 0.574 xuống 0.249 (mô hình dự đoán 0.242). Tại 2η*, loss tăng trở lại 0.542, gần với điểm xuất phát, đúng như parabol dự đoán.
+<figcaption>Hình 2. Các đa thức Taylor, tính toán đầy đủ. (a) Bên trong bán kính hội tụ, thêm số hạng thì có ích: tại x = 0.5, đa thức bậc 25 chỉ sai 4·10⁻¹⁰. Sau x = 1, thêm số hạng lại làm tệ hơn, vì mỗi bậc lệch khỏi ln(1 + x) theo một hướng riêng. (b) Với e^h, sai số bậc n giảm theo h^(n+1), một đường thẳng có độ dốc n + 1 trên trục log–log; các chấm tại h = 0.1 là các sai số trong bảng (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸). (c) Một loss thật, không phải bậc hai: logistic regression dự đoán giới tính từ cân nặng và độ dày mỏ đã chuẩn hóa của 333 con chim cánh cụt, xuất phát từ một điểm cách xa điểm tối ưu, đi dọc theo −g. Mô hình bậc 2 đặt bước tốt nhất tại η* = ‖g‖²/(gᵀHg) = 8.6, nơi loss thật giảm từ 0.574 xuống 0.249 (mô hình dự đoán 0.242). Tại 2η*, loss tăng trở lại 0.542, gần với điểm xuất phát, đúng như parabol dự đoán.
 <span class="nb-credit">Dữ liệu (c): Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -182,10 +182,11 @@ $$
 
 - Bước tốt nhất theo hướng $$-g$$ là điểm cực tiểu của parabol: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$.
 - Loss sẽ *tăng* khi $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, tức gấp đôi bước tốt nhất.
-- Hình 2c cho thấy parabol này trên một loss logistic regression thật: nó bám sát loss thật từ η = 0 đến quá 2η*.
 - Vì $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$ ([[Eigenvalues|trị riêng]] lớn nhất của $$H$$ chặn trên độ cong theo mọi hướng), mọi $$\eta < 2/\lambda_{\max}$$ đều an toàn theo mọi hướng.
 
-Với một loss bậc hai, khai triển là chính xác, và đây là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Với $$L(w) = (w - 3)^2$$, độ cong bằng $$2$$, nên các bước đến $$\eta = 1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn — đó là descent lemma (bổ đề hạ dốc) trong bài đó. Khi đó, khoảng cách giữa $$\lambda_{\min}$$ và $$\lambda_{\max}$$, tức số điều kiện, quyết định các hướng phẳng hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
+Hình 2c cho thấy parabol này trên một loss logistic regression thật: nó bám sát loss thật từ $$\eta = 0$$ đến quá $$2\eta^\ast$$.
+
+Với một loss bậc hai, khai triển là chính xác, và ý cuối ở trên chính là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Với $$L(w) = (w - 3)^2$$, độ cong bằng $$2$$, nên mọi $$\eta$$ nhỏ hơn $$1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn — đó là descent lemma (bổ đề hạ dốc) trong bài đó. Khi đó, tỉ số $$\lambda_{\max} / \lambda_{\min}$$, tức số điều kiện, quyết định các hướng phẳng hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
 
 ## Phương pháp Newton: nhảy thẳng xuống đáy parabol {#newtons-method-jump-to-the-bottom-of-the-parabola}
 
@@ -223,7 +224,7 @@ Trên một loss đúng là bậc hai, Newton đáp vào cực tiểu chỉ sau 
 - **Tính không lồi.** Newton nhảy tới điểm dừng của mô hình bậc hai, mà điểm đó là cực đại hoặc điểm yên ngựa khi $$H$$ có trị riêng âm. Trong một mạng nơ-ron, nó sẵn sàng lao thẳng tới các điểm yên ngựa.
 - **Nhiễu.** Với [[Stochastic Gradient Descent|mini-batch]], cả $$\nabla f$$ lẫn $$H$$ đều là các ước lượng có nhiễu, và $$H^{-1}$$ khuếch đại nhiễu theo các hướng có độ cong thấp.
 
-Thứ được dùng trong thực tế là các phương án thay thế rẻ hơn: các phương pháp quasi-Newton như L-BFGS dựng một ước lượng độ cong hạng thấp từ các gradient gần đây, còn Adam chia mỗi tọa độ cho một thang đo trung bình trượt của gradient — một "họ hàng" dạng đường chéo và rất thô của $$H^{-1}$$.
+Thứ được dùng trong thực tế là các phương án thay thế rẻ hơn: các phương pháp quasi-Newton như L-BFGS dựng một ước lượng độ cong hạng thấp từ các gradient gần đây, còn Adam chia mỗi tọa độ cho một thang đo trung bình trượt của gradient — một "họ hàng" dạng đường chéo và rất thô của $$H^{-1}$$. Nằm ở giữa là K-FAC ([Martens và Grosse, 2015](https://arxiv.org/abs/1503.05671)) và Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)): với mỗi ma trận trọng số $$m \times n$$, chúng co giãn gradient bằng hai ma trận nhỏ, một ma trận $$m \times m$$ và một ma trận $$n \times n$$, thay vì một ma trận $$mn \times mn$$.
 
 ## Những nơi khác khai triển này xuất hiện {#other-places-the-expansion-appears}
 

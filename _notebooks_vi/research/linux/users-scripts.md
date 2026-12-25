@@ -2,7 +2,7 @@
 title: Users, Permissions and Scripts
 subtitle: "Người dùng, quyền truy cập và script"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -281,8 +281,9 @@ SEEDS=(0 1 2)
 
 mkdir -p "$OUT"
 git rev-parse HEAD > "$OUT/git_commit.txt"   # code nào đã tạo ra các lần chạy này
-git diff > "$OUT/uncommitted.diff"           # cùng mọi thay đổi chưa commit
+git diff HEAD > "$OUT/uncommitted.diff"      # cùng mọi thay đổi chưa commit, đã stage hay chưa
 
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT   # nếu script dừng sớm, dừng luôn các lần chạy của nó
 i=0
 for lr in "${LRS[@]}"; do
   for seed in "${SEEDS[@]}"; do
@@ -298,7 +299,7 @@ for lr in "${LRS[@]}"; do
   done
 done
 wait
-echo "all $i runs finished"
+echo "all $i runs ended; check the logs for failures"
 ```
 
 Hãy chạy nó bên trong tmux để nó không bị dừng khi bạn đăng xuất ([[tmux and Long-Running Jobs]]): `NGPU=4 ./sweep.sh runs/2026-12-06_lr`. Script hoạt động như sau:
@@ -306,8 +307,10 @@ Hãy chạy nó bên trong tmux để nó không bị dừng khi bạn đăng xu
 - `LRS=(...)` là một mảng bash, và `"${LRS[@]}"` khai triển thành các phần tử của mảng, mỗi phần tử là một từ.
 - `gpu=$(( i % NGPU ))` là phép tính số học của shell: các lần chạy 0, 1, 2, 3 vào GPU 0, 1, 2, 3, rồi lần chạy 4 lại vào GPU 0.
 - Dấu `&` ở cuối khởi chạy mỗi lần chạy ở chế độ nền (background); `wait` dừng lại cho tới khi mọi tiến trình nền đã xong. Vậy script khởi chạy bốn lần, chờ cả bốn xong, rồi khởi chạy bốn lần tiếp theo. Nếu các lần chạy dài ngắn khác nhau, `wait -n` (chờ bất kỳ một tiến trình nào xong) giúp GPU ít phải ngồi không hơn, đổi lại phải quản lý phức tạp hơn một chút.
+- `wait` không có tham số luôn trả về 0, nên `set -e` không nhận ra một lần chạy bị crash, và dòng cuối vẫn được in ra dù cả chín lần chạy đều thất bại. Hãy tìm những lần chạy chưa tới epoch cuối bằng `grep -L`, như trong [[Pipes and Text Processing]].
+- `trap '...' EXIT` chạy một lệnh khi script kết thúc: bình thường, sau một lỗi, hay vì Ctrl-C hoặc `kill` (chỉ `kill -9` là bỏ qua nó). Ở đây nó quan trọng vì các lệnh mà script khởi chạy với `&` sẽ phớt lờ Ctrl-C (SIGINT): nếu thiếu dòng này, Ctrl-C sẽ dừng script nhưng để lại bốn lần chạy vẫn huấn luyện trên GPU.
 - `\` ở cuối dòng nghĩa là lệnh còn tiếp ở dòng sau; sau nó không được có gì cả, kể cả một dấu cách.
-- Mã hash Git và bản diff chưa commit giúp truy ngược mọi kết quả về đúng code đã tạo ra nó, đúng như điều [[Experiments and Statistics]] yêu cầu với mọi con số bạn báo cáo.
+- Mã hash Git và bản diff chưa commit giúp truy ngược mọi kết quả về đúng code đã tạo ra nó, đúng như điều [[Experiments and Statistics]] yêu cầu với mọi con số bạn báo cáo. Bản diff bỏ sót những file mới mà Git chưa từng thấy, nên hãy chạy `git add -N` với chúng trước ([[Git on the Command Line]]).
 
 Script này giả định GPU 0 tới `NGPU`-1 đang rảnh. Trên server dùng chung, hãy kiểm tra trước, hoặc dùng một danh sách GPU rảnh thay cho `i % NGPU`. Khi vượt ra ngoài một máy, hoặc khi nhiều người dùng chung GPU, một bộ lập lịch (scheduler) sẽ làm phần quản lý này cho bạn bằng job array ([[Job Schedulers and Slurm]]).
 
@@ -367,7 +370,7 @@ Các lệnh trong bài này, để tra cứu nhanh.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn muốn `results.csv` thì bạn đọc và ghi được, nhóm của bạn chỉ đọc được, còn những người khác không thấy gì. Bạn đưa cho `chmod` giá trị octal nào?</summary>
 
-640. Chủ sở hữu có rw là 4 + 2 = 6, nhóm có r là 4, người khác được 0, nên `chmod 640 results.csv`, và khi đó `ls -l` hiện `-rw-r-----`.
+**640.** Chủ sở hữu có rw là 4 + 2 = 6, nhóm có r là 4, người khác được 0, nên `chmod 640 results.csv`, và khi đó `ls -l` hiện `-rw-r-----`.
 
 </details>
 
@@ -401,7 +404,7 @@ Khi không có, `$OUTDIR` khai triển thành chuỗi rỗng và lệnh trở th
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Shell Tools and Scripting" về script, và "Command-line Environment" về biến môi trường và dotfile.
+- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" về biến môi trường và dotfile, và ["Shell Tools and Scripting"](https://missing.csail.mit.edu/2020/shell-tools/) của bản 2020 về script.
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): các chương "Permissions" và "The Environment", cùng Phần 4 ("Writing Shell Scripts"), nơi xây dựng một script từng bước một.
 - `man bash`, các mục "Parameter Expansion" (các dạng `${var:-default}` và `${var:?message}`) và "SHELL BUILTIN COMMANDS" (`set`, `export`, `wait`).
 - `man 5 crontab` cho định dạng crontab, kể cả các chuỗi đặc biệt như `@reboot` và `@daily`.

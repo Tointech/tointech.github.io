@@ -2,7 +2,7 @@
 title: k-Means Clustering
 subtitle: "Phân cụm k-means"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
@@ -31,12 +31,12 @@ Cực tiểu hóa $$J$$ đồng thời theo cả phép gán lẫn các tâm là 
 
 1. **Khởi tạo** $$k$$ tâm (ví dụ chọn ngẫu nhiên $$k$$ điểm dữ liệu).
 2. **Bước gán**: gán mỗi điểm cho tâm gần nó nhất, $$c(i) = \arg\min_j \lVert x_i - \mu_j \rVert^2$$.
-3. **Bước cập nhật**: dời mỗi tâm về trung bình của các điểm thuộc nó, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, với $$n_j$$ là số điểm được gán cho $$j$$.
+3. **Bước cập nhật**: dời mỗi tâm về trung bình của các điểm thuộc nó, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, với $$n_j$$ là số điểm được gán cho $$j$$. Nếu không điểm nào chọn $$j$$ thì trung bình này không tồn tại; cách xử lý thường gặp, cũng là cách của scikit-learn, là dời tâm đó tới điểm nằm xa tâm của chính nó nhất.
 4. Lặp lại bước 2 và 3 cho đến khi phép gán không thay đổi nữa.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kmeans" data-config='{"k":4,"seed":1}'></div>
-<figcaption>Hình 1. Thử xem: nhấn **Bước** để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; **Chạy** sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn **Khởi tạo ngẫu nhiên mới** vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và hội tụ về một giá trị J tệ hơn hẳn, đó là một cực tiểu cục bộ. Khởi tạo bằng k-means++ giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
+<figcaption>Hình 1. Thử xem: nhấn Bước để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; Chạy sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn Khởi tạo ngẫu nhiên mới vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và hội tụ về một giá trị J tệ hơn hẳn, đó là một cực tiểu cục bộ. Khởi tạo bằng k-means++ giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
 </figure>
 
 Bước gán chia không gian thành các **ô Voronoi** (Voronoi cell): ô của tâm $$j$$ là tập hợp các điểm gần $$\mu_j$$ hơn mọi tâm khác. Biên giữa hai ô là siêu phẳng nằm chính giữa hai tâm và vuông góc với đoạn thẳng nối chúng, nên các cụm của k-means luôn là những đa diện lồi.
@@ -101,8 +101,8 @@ Bản thân $$J$$ không thể dùng để chọn $$k$$: càng nhiều tâm thì
 Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách khởi tạo trên số liệu đo thực tế, trong đó các nhóm "thật" đã biết trước nhưng không hề được đưa cho thuật toán.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/k-means-penguins.png" alt="Ba ô hình về 342 con chim cánh cụt Palmer được phân cụm theo bốn số đo đã chuẩn hóa. a: các con chim vẽ theo chiều dài mỏ (trục x) và độ sâu mỏ (trục y), tô màu theo cụm k-means (cam, hồng, xanh lá), hình dạng điểm ứng với loài thật (tròn là Adelie, tam giác là Chinstrap, vuông là Gentoo), và dấu chữ thập đen tại ba tâm cụm; cụm xanh lá trùng khớp hoàn toàn với các ô vuông Gentoo, cụm cam chủ yếu là các chấm tròn Adelie, còn cụm hồng chứa các tam giác Chinstrap cùng một nhóm chấm tròn Adelie có mỏ dài hơn. b: độ méo J (xanh dương, trục trái) giảm từ 1368 ở k = 1 xuống 566 ở k = 2, 379 ở k = 3 và 149 ở k = 10, còn silhouette trung bình (đỏ, trục phải) cao nhất ở k = 2 (0.53) và giảm xuống 0.28 ở k = 10. c: phân phối tích lũy của J cuối cùng qua 300 lần chạy riêng lẻ với k = 8; các lần khởi tạo k-means++ (xanh dương) đều kết thúc dưới 200, các lần khởi tạo ngẫu nhiên (đỏ) trải rộng tới khoảng 275 với những bậc phẳng dài." loading="lazy">
-<figcaption>Hình 2. k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ sâu mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình. (a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng. (b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm. (c) So sánh hai cách khởi tạo với k = 8, mỗi điểm xuất phát chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
+<img src="/assets/img/notebook/k-means-penguins.png" alt="Ba ô hình về 342 con chim cánh cụt Palmer được phân cụm theo bốn số đo đã chuẩn hóa. a: các con chim vẽ theo chiều dài mỏ (trục x) và độ dày mỏ (trục y), tô màu theo cụm k-means (cam, hồng, xanh lá), hình dạng điểm ứng với loài thật (tròn là Adelie, tam giác là Chinstrap, vuông là Gentoo), và dấu chữ thập đen tại ba tâm cụm; cụm xanh lá trùng khớp hoàn toàn với các ô vuông Gentoo, cụm cam chủ yếu là các chấm tròn Adelie, còn cụm hồng chứa các tam giác Chinstrap cùng một nhóm chấm tròn Adelie có mỏ dài hơn. b: độ méo J (xanh dương, trục trái) giảm từ 1368 ở k = 1 xuống 566 ở k = 2, 379 ở k = 3 và 149 ở k = 10, còn silhouette trung bình (đỏ, trục phải) cao nhất ở k = 2 (0.53) và giảm xuống 0.28 ở k = 10. c: phân phối tích lũy của J cuối cùng qua 300 lần chạy riêng lẻ với k = 8; các lần khởi tạo k-means++ (xanh dương) đều kết thúc dưới 200, các lần khởi tạo ngẫu nhiên (đỏ) trải rộng tới khoảng 275 với những bậc phẳng dài." loading="lazy">
+<figcaption>Hình 2. k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ dày mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình. (a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng. (b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm. (c) So sánh hai cách khởi tạo với k = 8, mỗi điểm xuất phát chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -110,12 +110,12 @@ Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách k
 
 Việc cực tiểu hóa bình phương khoảng cách Euclid tới một tâm duy nhất ngầm mang theo một số giả định:
 
-- **Các cụm tròn, kích thước tương tự nhau.** Các ô được chia tại siêu phẳng nằm chính giữa các tâm, bất kể mỗi cụm trải rộng đến đâu. Một cụm thuôn dài sẽ bị cắt làm đôi, và một cụm nhỏ, dày đặc nằm cạnh một cụm lớn, thưa thớt sẽ bị cụm lớn lấy mất điểm. Hai hình lưỡi liềm lồng vào nhau ("two moons") không thể tách được bằng bất kỳ phép chia Voronoi nào.
+- **Các cụm tròn, kích thước tương tự nhau.** Các ô được chia tại siêu phẳng nằm chính giữa các tâm, bất kể mỗi cụm trải rộng đến đâu. Một cụm thuôn dài sẽ bị cắt làm đôi, và một cụm lớn, thưa thớt nằm cạnh một cụm nhỏ, dày đặc sẽ bị cụm nhỏ lấy mất điểm. Hai hình lưỡi liềm lồng vào nhau ("two moons") không thể tách được bằng bất kỳ phép chia Voronoi hai ô nào.
 - **Thang đo.** Giống như [[k-Nearest Neighbors]], k-means chỉ tốt khi khoảng cách của nó tốt. Một đặc trưng đo bằng đơn vị lớn sẽ lấn át các đặc trưng khác; hãy chuẩn hóa trước, hoặc dùng một cách biểu diễn mà khoảng cách Euclid có ý nghĩa (với embedding, chuẩn hóa về độ dài 1 trước sẽ biến bình phương khoảng cách thành một hàm của [[Cosine Similarity]]).
 - **Điểm ngoại lai.** Trung bình bị các điểm ở xa kéo lệch, nên chỉ một điểm ngoại lai cũng có thể "chiếm" riêng một tâm.
 - **Phép gán cứng.** Một điểm nằm giữa hai tâm vẫn bị gán hoàn toàn cho một tâm, mà không để lại dấu vết nào của sự lưỡng lự.
 
-[[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng ba giả định cuối: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
+[[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng mọi giả định trên, trừ giả định về điểm ngoại lai: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau, đơn vị đo bất kỳ) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
 
 ## Vector quantization: k-means như một phép nén {#vector-quantization-k-means-as-compression}
 
@@ -168,6 +168,6 @@ Mỗi vector trở thành một chỉ số $$\log_2 256 = 8$$ bit, so với $$12
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về phân cụm và thuật toán k-means.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về phân cụm và thuật toán k-means.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning", mục về phân cụm K-means.
 - [CS229 unsupervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-unsupervised-learning): k-means và hàm mục tiêu của nó gói gọn trong vài dòng.

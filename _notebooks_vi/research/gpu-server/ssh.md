@@ -2,7 +2,7 @@
 title: SSH and Remote Servers
 subtitle: "SSH và máy chủ từ xa"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -38,7 +38,7 @@ Cùng một kênh mã hóa đó có thể chở nhiều thứ hơn một termina
 
 ### Xác thực bằng key hoạt động thế nào {#how-key-authentication-works}
 
-Một cặp key gồm hai file. **Private key** (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó. **Public key** (khóa công khai) thì cho ai xem cũng được. Bạn đặt public key lên server, trong file `~/.ssh/authorized_keys`. Khi bạn kết nối, server đưa ra một thử thách, client của bạn ký vào đó bằng private key, và server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ, và bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán) và còn tiện hơn (không phải gõ gì cả).
+Một cặp key gồm hai file. **Private key** (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó. **Public key** (khóa công khai) thì cho ai xem cũng được. Bạn đặt public key lên server, trong file `~/.ssh/authorized_keys`. Khi bạn kết nối, client của bạn dùng private key để ký lên một mã định danh chỉ thuộc về kết nối này (sinh ra từ bước trao đổi khóa), và server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ, và bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán) và còn tiện hơn (không phải gõ gì cả).
 
 ### Tạo key và cài lên server {#making-a-key-and-installing-it}
 
@@ -53,13 +53,13 @@ ssh alice@gpu-server                         # giờ sẽ đăng nhập được
 
 `ssh-keygen` sẽ hỏi một **passphrase**. Hãy đặt passphrase. Nó mã hóa file private key, nên lỡ bản sao lưu laptop bị đánh cắp thì kẻ trộm cũng không vào được mọi server bạn dùng. Phần chữ sau `-C` chỉ là ghi chú, giúp bạn nhận ra key này về sau khi xem `authorized_keys`.
 
-Nếu máy không có `ssh-copy-id` (macOS đời cũ), hãy làm bằng tay: chép dòng duy nhất trong `id_ed25519.pub` rồi nối nó vào cuối `~/.ssh/authorized_keys` trên server.
+Nếu máy không có `ssh-copy-id` (Windows, macOS đời cũ), hãy làm bằng tay: chép dòng duy nhất trong `id_ed25519.pub` rồi nối nó vào cuối `~/.ssh/authorized_keys` trên server.
 
 Thói quen thường gặp là mỗi laptop một key. Nếu mất một laptop, bạn chỉ cần xóa đúng dòng đó trong `authorized_keys` trên từng server, còn các máy khác vẫn dùng bình thường.
 
 ### Agent: chỉ gõ passphrase một lần {#the-agent-type-the-passphrase-once}
 
-Nếu lần kết nối nào cũng phải gõ passphrase thì rất phiền. **ssh-agent** là một chương trình nhỏ chạy nền, giữ key đã giải mã trong bộ nhớ suốt phiên làm việc và thay bạn ký các thử thách.
+Nếu lần kết nối nào cũng phải gõ passphrase thì rất phiền. **ssh-agent** là một chương trình nhỏ chạy nền, giữ key đã giải mã trong bộ nhớ suốt phiên làm việc và thay bạn tạo các chữ ký đó.
 
 ```bash
 eval "$(ssh-agent -s)"        # khởi động một agent (đa số máy desktop đã có sẵn; lệnh này dành cho shell trần)
@@ -95,9 +95,11 @@ Host gateway
     User alice
 
 Host gpu01
-    HostName 10.0.0.5          # địa chỉ nhìn từ phía gateway
+    # địa chỉ nhìn từ phía gateway
+    HostName 10.0.0.5
     User alice
-    ProxyJump gateway          # kết nối vào gateway trước, rồi nhảy sang gpu01 qua đó
+    # kết nối vào gateway trước, rồi nhảy sang gpu01 qua đó
+    ProxyJump gateway
 
 Host gpu02
     HostName 10.0.0.6
@@ -106,9 +108,11 @@ Host gpu02
 
 Host *
     IdentityFile ~/.ssh/id_ed25519
-    AddKeysToAgent yes         # thêm key vào agent ở lần dùng đầu tiên
-    ServerAliveInterval 60     # gửi một tín hiệu keep-alive mỗi 60 s
-    ServerAliveCountMax 3      # bỏ cuộc sau 3 keep-alive không được trả lời
+    # thêm key vào agent ở lần dùng đầu tiên
+    AddKeysToAgent yes
+    # gửi một tín hiệu keep-alive mỗi 60 s, và bỏ cuộc sau 3 tín hiệu không được trả lời
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
 ```
 
 Giờ chỉ cần `ssh gpu01` là xong mọi việc. Có hai quy tắc về file này:
@@ -129,8 +133,10 @@ Nếu gateway đòi mã dùng một lần (đăng nhập hai lớp), thì mỗi 
 ```bash
 # thêm vào trong "Host gateway" (hoặc Host *)
     ControlMaster auto
-    ControlPath ~/.ssh/cm-%r@%h:%p   # mỗi user@host:port một file socket
-    ControlPersist 10m               # giữ kết nối chính thêm 10 phút sau khi phiên cuối đóng
+    # mỗi user@host:port một file socket
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    # giữ kết nối chính thêm 10 phút sau khi phiên cuối đóng
+    ControlPersist 10m
 ```
 
 ## Chuyển tiếp cổng cho Jupyter và TensorBoard {#port-forwarding-for-jupyter-and-tensorboard}
@@ -202,7 +208,7 @@ Các lỗi thường gặp:
 
 - `bind [127.0.0.1]:8888: Address already in use` nghĩa là trên laptop đã có thứ khác dùng cổng 8888 (thường là một Jupyter chạy cục bộ hoặc một đường hầm cũ). Hãy chọn cổng cục bộ khác: `-L 8899:localhost:8888`, rồi mở `localhost:8899`.
 - Trên server dùng chung, Jupyter của người khác có thể đã chiếm 8888, nên Jupyter của bạn chạy ở 8889 (Jupyter có in ra cổng nó chọn). Hãy chuyển tiếp đúng cổng được in ra. Tự chọn một số cổng riêng (chẳng hạn 8800 cộng một số của riêng bạn) sẽ tránh được đụng độ.
-- Trên cluster mà job chạy ở compute node `gpu07` và chỉ login node mới với tới được node đó, đích có thể là một máy khác: `ssh -N -L 8888:gpu07:8888 login`. Tên "gpu07" do login node phân giải.
+- Trên cluster, job chạy ở một compute node, ví dụ `gpu07`, mà chỉ login node mới với tới được. Nếu bạn được phép SSH vào node đang chạy job của mình (nhiều cluster cho phép), hãy nhảy qua login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`. Nếu không, đích của đường hầm có thể là một máy khác, `ssh -N -L 8888:gpu07:8888 login`, trong đó tên "gpu07" do login node phân giải. Cách thứ hai báo lỗi "Connection refused" khi Jupyter chỉ lắng nghe trên `localhost`, nên hãy khởi động Jupyter với `--ip=0.0.0.0`. Khi đó người dùng khác trên cluster cũng với tới được cổng này, và chỉ có token bảo vệ nó.
 
 Ngoài ra còn có **chuyển tiếp ngược** (remote forwarding, `-R`), là hình ảnh phản chiếu: một cổng trên server được chở ngược về laptop của bạn. Với công việc ML, bạn hiếm khi cần đến nó.
 
@@ -264,7 +270,7 @@ Extension **Remote-SSH** của VS Code đọc file `~/.ssh/config` của bạn, 
 
 Những điều cần biết:
 
-- Nó cần đúng phần thiết lập SSH chạy tốt như ở trên (key, ProxyJump). Nếu `ssh gpu01` chạy được trong terminal thì VS Code cũng sẽ chạy được.
+- Nó cần đúng phần thiết lập SSH chạy tốt như ở trên (key, ProxyJump), nên trước hết hãy làm cho `ssh gpu01` chạy được trong terminal. Linux trên server cũng phải đủ mới: từ tháng 3/2025, VS Code server cần glibc 2.28 trở lên (Ubuntu 20.04, RHEL 8 hoặc mới hơn), mà CentOS 7 thì không có.
 - VS Code server và các extension của nó chiếm vài trăm MB trong thư mục home, và có thể làm đầy hạn mức (quota) home nhỏ. Chúng cũng để lại các tiến trình chạy trên server; trên login node dùng chung, hãy đóng cửa sổ khi làm xong.
 - Terminal của VS Code không phải chỗ an toàn cho một lần huấn luyện kéo dài 3 ngày: nó sẽ kết thúc khi cửa sổ hoặc kết nối bị đóng đủ lâu. Hãy khởi động job dài trong tmux hoặc qua bộ lập lịch, rồi theo dõi chúng từ VS Code.
 
@@ -284,9 +290,10 @@ Hầu hết vấn đề sẽ rõ ra khi bật chế độ chi tiết: `ssh -v gp
 
 - **`Permission denied (publickey)`**: server không chấp nhận key nào được đưa ra. Hãy kiểm tra public key đã có trong `authorized_keys` của server chưa, quyền truy cập có đúng như trên không, và trong output của `ssh -v` thì file key nào thực sự đã được đưa ra.
 - **`WARNING: UNPROTECTED PRIVATE KEY FILE!`**: private key của bạn đang để người khác đọc được; ssh từ chối dùng nó. Sửa bằng `chmod 600 ~/.ssh/id_ed25519`.
-- **`WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`**: host key của server khác với key đã lưu trong `known_hosts`. Thường là do máy vừa được cài lại; hiếm hơn, có ai đó đang chặn bắt kết nối. Hãy nhờ quản trị viên xác nhận, rồi xóa mục cũ bằng `ssh-keygen -R gpu01` (hoặc địa chỉ IP) và kết nối lại. Đừng xóa nguyên cả file `known_hosts`.
+- **`WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`**: host key của server khác với key đã lưu trong `known_hosts`. Thường là do máy vừa được cài lại; hiếm hơn, có ai đó đang chặn bắt kết nối. Hãy nhờ quản trị viên xác nhận, rồi xóa mục cũ bằng `ssh-keygen -R 10.0.0.5` và kết nối lại. Hãy dùng địa chỉ thật của server (giá trị `HostName`), đúng như cảnh báo in ra: `known_hosts` không biết biệt danh `gpu01`. Đừng xóa nguyên cả file `known_hosts`.
 - **`Too many authentication failures`**: agent đã đưa ra quá nhiều key và server dừng lại khi chạm giới hạn. Thêm `IdentitiesOnly yes` vào khối config của máy đó để chỉ thử đúng `IdentityFile` đã ghi.
 - **`Connection timed out`** so với **`Connection refused`**: timeout nghĩa là không có gì trả lời cả (sai địa chỉ, bị tường lửa chặn, hoặc bạn cần đi qua gateway hay VPN); refused nghĩa là máy có trả lời nhưng không có gì lắng nghe ở cổng đó (sshd không chạy, hoặc dùng cổng khác).
+- **`WARNING: connection is not using a post-quantum key exchange algorithm`**: OpenSSH từ bản 10.1 in cảnh báo này khi server không có kiểu trao đổi khóa mới, thường là vì nó chạy OpenSSH cũ hơn 8.9. Bạn vẫn đăng nhập được và kết nối vẫn được mã hóa như trước. Cảnh báo nói về nguy cơ ai đó ghi lại dữ liệu hôm nay để sau này giải mã bằng máy tính lượng tử. Cách sửa là nâng cấp OpenSSH trên server; trong lúc chờ, dòng `WarnWeakCrypto no-pq-kex` trong khối config của máy đó sẽ tắt cảnh báo.
 
 ## Tóm tắt nhanh {#cheat-sheet}
 
@@ -307,7 +314,7 @@ Các lệnh dưới đây bao gần hết công việc SSH hằng ngày; tên m�
 | `rsync -avP --dry-run ...` | xem trước rsync sẽ thay đổi những gì |
 | `sshfs gpu01:/path ~/mnt/gpu01` | mount một thư mục ở máy xa vào máy mình |
 | `fusermount -u ~/mnt/gpu01` | unmount thư mục đó (Linux) |
-| `ssh-keygen -R gpu01` | quên host key đã thay đổi (sau khi đã xác nhận) |
+| `ssh-keygen -R 10.0.0.5` | quên host key đã thay đổi (sau khi đã xác nhận); dùng `HostName`, không dùng biệt danh |
 | `chmod 700 ~/.ssh` | sửa quyền thư mục theo yêu cầu của sshd |
 | `ssh gpu01 nvidia-smi` | chạy một lệnh trên máy xa rồi quay về |
 
@@ -350,7 +357,7 @@ Với `ProxyJump`, gateway chỉ chuyển tiếp một luồng TCP, còn laptop 
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" nói về SSH key, file config, chuyển tiếp cổng và chép file, có kèm bài tập.
+- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" nói về SSH key, file config và chép file, có kèm bài tập.
 - [OpenSSH manual pages](https://www.openssh.com/manual.html): tài liệu tra cứu cho `ssh`, `ssh_config` (mọi tùy chọn config ở trên), `ssh-keygen` và `sshd`. Trên máy: `man ssh_config`.
 - [VS Code: Remote Development using SSH](https://code.visualstudio.com/docs/remote/ssh): cách thiết lập và xử lý sự cố cho Remote-SSH.
 - `man rsync`: các phần nói về dấu gạch chéo ở cuối và về `--delete` đáng đọc qua một lần.

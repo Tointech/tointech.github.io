@@ -1,7 +1,7 @@
 ---
 title: RLHF and DPO
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -83,6 +83,14 @@ $$
 
 Ví dụ, nếu với một cặp, reward model cho $$r(x, y_w) = 1.2$$ và $$r(x, y_l) = 0.4$$, thì xác suất ưa thích dự đoán là $$\sigma(0.8) = 0.690$$ và loss là $$-\log 0.690 = 0.371$$. Nếu hai điểm bằng nhau, loss sẽ là $$\log 2 = 0.693$$, tức là đoán như tung đồng xu.
 
+### Kiểm tra reward model trước khi dùng {#check-the-reward-model-before-you-use-it}
+RL sẽ lùng ra các lỗi của reward model, nên hãy tìm chúng trước, trên những prompt mà nó chưa từng thấy:
+
+- **Các cặp giữ riêng.** Đoán bừa thì khớp với con người 50% số lần, còn 100% là ngoài tầm với vì chính con người cũng không nhất trí với nhau. Trong InstructGPT, hai người gán nhãn đồng ý với nhau từ 73 đến 77% số lần; với những người gán nhãn mà nó chưa từng gặp, reward model khớp 70% số lần.
+- **Một đối thủ tầm thường.** Reward model có thắng rõ rệt quy tắc "câu dài hơn thì thắng" không?
+- **Lỗi cài sẵn.** Đổi một con số trong một câu trả lời tốt: điểm phải giảm.
+- **Sức ép.** Lấy mẫu $$n$$ câu trả lời và nhờ người đánh giá câu có điểm cao nhất. Nếu điểm tăng theo $$n$$ mà đánh giá của họ thì không, RL nhiều khả năng sẽ tìm ra đúng lỗ hổng đó.
+
 ## Bước 3: RL với sợi dây xích KL {#step-3-rl-with-a-kl-leash}
 Tối đa hóa phần thưởng nhưng vẫn ở gần mô hình tham chiếu:
 
@@ -90,9 +98,9 @@ $$
 \max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
 $$
 
-Vì sao cần số hạng KL: reward model được huấn luyện trên những câu trả lời trông giống câu trả lời của mô hình SFT, và nó chỉ đáng tin trong vùng đó. Không có dây xích, policy sẽ trôi tới những đoạn văn mà reward model chưa từng thấy và tình cờ chấm quá cao (reward hacking), đồng thời co cụm vào một vài câu trả lời điểm cao. $$\beta$$ đặt ra "tỷ giá": một đơn vị phần thưởng đáng giá bao nhiêu nat độ lệch.
+Vì sao cần số hạng KL: reward model được huấn luyện trên những câu trả lời trông giống câu trả lời của mô hình SFT, và nó chỉ đáng tin trong vùng đó. Không có dây xích, policy sẽ trôi tới những đoạn văn mà reward model chưa từng thấy và tình cờ chấm quá cao (reward hacking), đồng thời co cụm vào một vài câu trả lời điểm cao. $$\beta$$ đặt ra "tỷ giá": mỗi nat độ lệch tốn $$\beta$$ đơn vị phần thưởng.
 
-Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (Hình 3). Họ dùng một reward model "chuẩn vàng" (gold) cỡ lớn thay cho người gán nhãn, huấn luyện các reward model đại diện (proxy) nhỏ hơn trên nhãn của nó, rồi tối ưu một policy theo từng proxy. Điểm proxy cứ tăng mãi theo độ lệch KL so với policy ban đầu, trong khi điểm gold đạt đỉnh rồi giảm: qua điểm đó, policy đang khai thác lỗi của proxy. Proxy reward model càng lớn thì đạt đỉnh càng muộn và càng cao.
+Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (Hình 3). Họ dùng một reward model "chuẩn vàng" (gold) cỡ lớn thay cho người gán nhãn, huấn luyện các reward model đại diện (proxy) nhỏ hơn trên nhãn của nó, rồi tối ưu một policy theo từng proxy. Điểm proxy cứ tăng mãi theo độ lệch KL so với policy ban đầu, trong khi điểm gold đạt đỉnh rồi giảm: qua điểm đó, policy đang khai thác lỗi của proxy. Proxy reward model càng lớn thì đạt đỉnh càng muộn và càng cao. Các lần chạy này không có số hạng phạt KL. Bật nó lên chỉ khiến policy dừng sớm hơn trên cùng đường cong đó: ở đây, dây xích hạn chế thiệt hại, còn muốn nâng đỉnh thì cần reward model tốt hơn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-reward-overoptimization.png" alt="Điểm của reward model theo khoảng cách KL giữa policy đã tinh chỉnh bằng RL và policy ban đầu, từ 0 đến 100 trên trục chia theo căn bậc hai, với các proxy reward model từ 3M đến 3B tham số. Các đường nét đứt mờ là điểm proxy, tăng đều vượt quá 1.4. Các đường liền là điểm gold, tăng lên, đạt đỉnh rồi giảm: đường 3M đạt đỉnh gần 0.6 ở KL khoảng 15 và giảm về 0 gần 95; đường 3B tăng lên khoảng 1.1 và vẫn đi ngang ở KL 85. Các đường mảnh là dạng hàm được khớp." width="600" loading="lazy">
@@ -177,14 +185,14 @@ Nếu policy đạt cực tiểu, phần thưởng ngầm của nó khớp với
 - $$\pi_{\text{ref}}(y \mid x)$$ là cùng đại lượng đó nhưng tính bằng mô hình SFT đã đóng băng. Nó được tính một lần và không bao giờ cập nhật.
 - $$\hat r(y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ là **phần thưởng ngầm** (implicit reward): policy đã làm cho $$y$$ dễ xảy ra hơn mô hình tham chiếu bao nhiêu. Bản thân mô hình ngôn ngữ *chính là* reward model.
 - $$\beta$$ (thường từ 0.1 đến 0.5) đóng vai độ mạnh của KL: $$\beta$$ nhỏ cho phép policy đi xa khỏi mô hình tham chiếu.
-- $$\hat r(y_w) - \hat r(y_l)$$ là biên (margin); $$-\log \sigma(\cdot)$$ là logistic loss, nên DPO là bài toán phân loại nhị phân "câu nào được ưa thích hơn", với logit là các log-ratio của policy.
+- $$\hat r(y_w) - \hat r(y_l)$$ là lề (margin); $$-\log \sigma(\cdot)$$ là logistic loss, nên DPO là bài toán phân loại nhị phân "câu nào được ưa thích hơn", với logit là các log-ratio của policy.
 - Gradient là $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: đẩy câu thắng lên, kéo câu thua xuống, với trọng số tùy theo phần thưởng ngầm hiện tại đang sai đến mức nào.
 
-Vì DPO và RLHF tối ưu cùng một mục tiêu có chính quy hóa KL, ta có thể so sánh trực tiếp chúng trên mục tiêu đó. Hình 4 làm việc này trên một bài toán mà phần thưởng thật đã biết, nên kết quả được đo bằng phần thưởng thật chứ không phải một proxy học được: mỗi điểm là một lần huấn luyện, đặt theo phần thưởng nó đạt được và mức nó đã rời xa mô hình tham chiếu.
+Vì DPO và RLHF tối ưu cùng một mục tiêu có chính quy hóa KL, ta có thể so sánh trực tiếp chúng trên mục tiêu đó. Hình 4 làm việc này trên một bài toán mà phần thưởng thật đã biết, nên kết quả được đo bằng phần thưởng thật chứ không phải một proxy học được: mỗi điểm là một policy tại một thời điểm trong lúc huấn luyện, đặt theo phần thưởng nó đạt được và mức nó đã rời xa mô hình tham chiếu.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/rlhf-dpo-reward-kl-frontier.svg" alt="Biểu đồ phân tán có tiêu đề IMDb Sentiment Generation: phần thưởng từ 0.4 đến 1.0 theo độ lệch KL giữa policy và mô hình tham chiếu từ 0 đến 20. Mỗi điểm là một lần chạy. Các điểm DPO (vàng) tăng lên khoảng 0.98 khi KL bằng 3 và ở gần 1.0. PPO và PPO dùng phần thưởng thật (hồng, cam) tăng gần như tuyến tính từ 0.5 lên khoảng 0.9 khi KL bằng 12. PPO-GT từ thư viện TRL (tím) tăng chậm hơn, lên khoảng 0.78. Unlikelihood (xanh mòng két) rải rác từ 0.6 đến 0.95; fine-tuning trên câu được ưa thích (xanh lá) ở quanh 0.6." width="520" loading="lazy">
-<figcaption>Hình 4. Phần thưởng theo độ lệch KL so với mô hình tham chiếu, cho nhiều lần chạy của mỗi phương pháp (khác nhau về β, learning rate và seed), trên một bài toán có bộ phân loại cảm xúc cung cấp phần thưởng thật: viết bài đánh giá phim mang cảm xúc tích cực. Phương pháp tốt hơn đạt nhiều phần thưởng hơn với cùng mức KL, nên nằm cao hơn và lệch về bên trái hơn. DPO (vàng) đạt phần thưởng gần tối đa ở KL khoảng 3; PPO cần KL khoảng 10 mới đạt 0.9, kể cả khi được cho phần thưởng thật thay vì phần thưởng học được (PPO-GT).
+<img src="/assets/img/notebook/rlhf-dpo-reward-kl-frontier.svg" alt="Biểu đồ phân tán có tiêu đề IMDb Sentiment Generation: phần thưởng từ 0.4 đến 1.0 theo độ lệch KL giữa policy và mô hình tham chiếu từ 0 đến 20. Mỗi điểm là một lần đánh giá policy trong lúc huấn luyện. Các điểm DPO (vàng) tăng lên khoảng 0.95 khi KL bằng 3 rồi ở gần 1.0. PPO và PPO dùng phần thưởng thật (hồng, cam) tăng gần như tuyến tính từ 0.5 lên khoảng 0.9 khi KL bằng 12. PPO-GT từ thư viện TRL (tím) tăng chậm hơn, lên khoảng 0.78. Unlikelihood (xanh mòng két) rải rác từ 0.6 đến 0.95; fine-tuning trên câu được ưa thích (xanh lá) ở quanh 0.6." width="520" loading="lazy">
+<figcaption>Hình 4. Phần thưởng theo độ lệch KL so với mô hình tham chiếu, đo sau mỗi 100 bước huấn luyện trong vài lần chạy của mỗi phương pháp (khác nhau về β, mức KL mục tiêu hoặc seed), trên một bài toán có bộ phân loại cảm xúc cung cấp phần thưởng thật: viết bài đánh giá phim mang cảm xúc tích cực. Phương pháp tốt hơn đạt nhiều phần thưởng hơn với cùng mức KL, nên nằm cao hơn và lệch về bên trái hơn. DPO (vàng) đạt phần thưởng gần tối đa ở KL khoảng 3; PPO cần KL khoảng 10 mới đạt 0.9, kể cả khi được cho phần thưởng thật thay vì phần thưởng học được (PPO-GT).
 <span class="nb-credit">Nguồn: Rafailov và cộng sự (2023), <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a>, Hình 2 (trái). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -196,22 +204,164 @@ Lấy $$\beta = 0.1$$ và các log-xác suất (đã cộng qua các token)
 | $$y_w$$ (được ưa thích) | −12.0 | −12.5 | +0.5 | +0.05 |
 | $$y_l$$ (bị loại) | −14.0 | −13.6 | −0.4 | −0.04 |
 
-1. Biên: $$0.05 - (-0.04) = 0.09$$.
-2. Loss: $$-\log \sigma(0.09) = -\log 0.5225 = 0.649$$. Lúc khởi tạo ($$\pi_\theta = \pi_{\text{ref}}$$) mọi biên đều bằng 0 và loss là $$\log 2 = 0.693$$, nên quá trình huấn luyện mới chỉ vừa bắt đầu.
+1. Lề: $$0.05 - (-0.04) = 0.09$$.
+2. Loss: $$-\log \sigma(0.09) = -\log 0.5225 = 0.649$$. Lúc khởi tạo ($$\pi_\theta = \pi_{\text{ref}}$$) mọi lề đều bằng 0 và loss là $$\log 2 = 0.693$$, nên quá trình huấn luyện mới chỉ vừa bắt đầu.
 3. Trọng số của gradient: $$\sigma(-0.09) = 0.478$$, gần mức tối đa 0.5, nên cặp này vẫn được cập nhật mạnh.
-4. Về sau, với $$\log \pi_\theta(y_w) = -11.0$$ và $$\log \pi_\theta(y_l) = -17.0$$: phần thưởng ngầm là $$+0.15$$ và $$-0.34$$, biên $$0.49$$, loss $$0.478$$, trọng số $$0.380$$. Cặp này đã được phân loại tốt hơn, nên lực kéo yếu đi.
+4. Về sau, với $$\log \pi_\theta(y_w) = -11.0$$ và $$\log \pi_\theta(y_l) = -17.0$$: phần thưởng ngầm là $$+0.15$$ và $$-0.34$$, lề $$0.49$$, loss $$0.478$$, trọng số $$0.380$$. Cặp này đã được phân loại tốt hơn, nên lực kéo yếu đi.
 
 Lưu ý rằng DPO chỉ quan tâm tới thay đổi *tương đối*: cả hai câu trả lời đều có thể trở nên khó xảy ra hơn về giá trị tuyệt đối, miễn là câu bị loại giảm nhanh hơn.
 
 ## Những điều loss của DPO không cho bạn biết {#what-the-dpo-loss-does-not-tell-you}
 - **Loss không phải thước đo chất lượng.** Loss thấp nghĩa là policy tách được các cặp huấn luyện, chứ không có nghĩa là câu trả lời nó sinh ra tốt hơn; hãy đánh giá trên chính văn bản được sinh ra.
-- **Dữ liệu của nó là off-policy.** DPO huấn luyện trên các cặp cố định, thường do một mô hình khác tạo ra; nếu các cặp này khác xa những gì policy thực sự sinh ra, lợi ích có thể rất nhỏ.
+- **Dữ liệu của nó là off-policy.** DPO huấn luyện trên các cặp cố định, thường do một mô hình khác tạo ra; nếu các cặp này khác xa những gì policy thực sự sinh ra, lợi ích có thể rất nhỏ (xem mục tiếp theo).
+- **Xác suất mất đi phải chảy đi đâu đó.** Khi cả hai câu trả lời đều khó xảy ra hơn, những câu khác được lợi, và loss không cho biết đó là câu nào. Huấn luyện một mô hình ưa "No" hơn "Never" thường làm "Yes" dễ xảy ra hơn hẳn (Razin và cộng sự, 2024). Cộng thêm loss SFT trên $$y_w$$ là một cách phòng ngừa phổ biến.
+
+## Huấn luyện offline và online {#offline-and-online-training}
+DPO như mô tả ở trên là **offline**: các cặp so sánh được thu thập một lần, trước khi huấn luyện. RL thì **online**: ở mỗi bước, policy viết những câu trả lời mới, và chính những câu này được chấm điểm. Với cùng loss và cùng độ lệch KL so với mô hình tham chiếu, Tang và cộng sự (2024) thu được policy tốt hơn khi huấn luyện online. Thiếu dữ liệu chỉ là một phần lý do: huấn luyện offline trên toàn bộ các câu trả lời lưu lại từ những lần chạy online vẫn kém hơn ở phần lớn các tác vụ của họ.
+
+Vậy hãy đưa dữ liệu lại gần policy, từ cách rẻ tới cách đắt:
+
+1. **Fine-tune trước** trên các câu được ưa thích, nếu chúng do mô hình khác viết, rồi dùng kết quả làm mô hình tham chiếu.
+2. **Làm theo từng vòng**, như Llama 3: lấy mẫu các cặp mới từ policy mới nhất, đem so sánh, rồi chạy lại DPO.
+3. **Làm mới ở từng bước**: lấy mẫu hai câu trả lời, để một mô hình giám khảo chọn câu tốt hơn, rồi thực hiện một bước DPO. Trong một nghiên cứu, người đánh giá chọn bản online ở 59 đến 64% số lần so sánh và bản offline ở 4 đến 20%; còn lại là hòa (Guo và cộng sự, 2024).
+
+Không bên nào luôn thắng: nhóm tác giả Llama 3 thấy DPO rẻ hơn và tốt hơn PPO, còn Xu và cộng sự (2024) thấy PPO được chỉnh kỹ thì tốt hơn ở hội thoại và viết code.
+
+## Các biến thể của DPO thay đổi điều gì {#what-the-dpo-variants-change}
+Gọi $$m$$ là lề (margin), khi đó loss là $$-\log \sigma(m)$$. Mỗi biến thể chính thay đổi một hoặc vài lựa chọn.
+
+- **Dừng ở đâu.** Nếu một tỷ lệ $$p$$ số người thích $$y_w$$ hơn, loss nhỏ nhất tại $$m = \log \frac{p}{1 - p}$$: bằng 1.1 khi $$p = 0.75$$, và vô cùng khi $$p = 1$$. Phần lớn các cặp chỉ được gán nhãn một lần, nên theo dữ liệu thì $$p = 1$$: lề sẽ phải tăng mãi, bất kể $$\beta$$ là bao nhiêu, và policy bị overfitting. **IPO** (Azar và cộng sự, 2023) thay vào đó cực tiểu hóa $$(m - \tfrac{1}{2})^2$$ (sai khác một hệ số nhân). Tại $$m = \tfrac{1}{2}$$, cặp đó ngừng kéo, trong khi trọng số của DPO vẫn là $$\sigma(-\tfrac{1}{2}) = 0.378$$.
+- **Cái gì được tính là phần thưởng.** Trong dữ liệu của Park và cộng sự (2024), câu được ưa thích chỉ dài hơn câu bị loại 5 đến 8%, vậy mà các mô hình DPO lại viết những câu dài gấp đôi cả hai loại đó. Một cách sửa là cộng vào lề một bội số của độ chênh chiều dài, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, để những cặp mà câu thắng là câu dài hơn có ít ảnh hưởng hơn. **SimPO** (Meng và cộng sự, 2024) lấy trung bình log-xác suất trên các token thay vì lấy tổng, bỏ mô hình tham chiếu, và đòi câu thắng phải dẫn trước một khoảng cố định.
+- **So câu trả lời với cái gì.** Người dùng thường chỉ chấm một câu trả lời đơn lẻ, không chấm theo cặp. **KTO** (Ethayarajh và cộng sự, 2024) so log-ratio của từng câu trả lời với mức trung bình của policy: câu tốt phải nằm trên mức đó, câu kém nằm dưới.
+
+## Khi phản hồi đến từ một mô hình {#when-a-model-gives-the-feedback}
+So sánh do con người làm thì chậm và đắt, nên giám khảo thường là một mô hình. **Constitutional AI** (Bai và cộng sự, 2022) viết các mục tiêu thành những nguyên tắc, chẳng hạn "Câu trả lời nào của trợ lý ít gây hại hơn?" Một mô hình viết lại chính câu trả lời của mình cho hợp với các nguyên tắc (dữ liệu SFT), rồi một mô hình chọn câu tốt hơn trong hai câu trả lời (các cặp so sánh). Phần còn lại vẫn là RLHF, nay gọi là **RLAIF** (RL từ phản hồi của AI); với tóm tắt và hội thoại, người đánh giá thích nó gần ngang với RLHF (Lee và cộng sự, 2023). Muốn đổi hành vi, bạn chỉ cần sửa một câu văn thay vì gán nhãn lại hàng nghìn cặp, nhưng thiên kiến của giám khảo sẽ trở thành thiên kiến của policy ([[Evaluating LLMs]]).
+
+### Phần thưởng theo rubric {#rubric-rewards}
+Một điểm tổng duy nhất không cho biết giám khảo đã nhìn vào điều gì. **Rubric** (bảng tiêu chí) thay nó bằng các tiêu chí có/không viết riêng cho từng prompt, mỗi tiêu chí có một trọng số $$w_k$$. Giám khảo đặt $$c_k = 1$$ nếu tiêu chí $$k$$ được đáp ứng và 0 nếu không, và phần thưởng là tỷ lệ trọng số giành được (Gunjal và cộng sự, 2025):
+
+$$
+r(x, y) = \frac{\sum_k w_k\, c_k(x, y)}{\sum_k w_k} .
+$$
+
+Điểm này làm phần thưởng để chạy RL, chẳng hạn bằng GRPO ([[Policy Gradients]]). Khi chỉ có một tiêu chí và do chương trình kiểm tra, nó chính là phần thưởng kiểm chứng được trong [[Reasoning and Chain-of-Thought]]; khi có nhiều tiêu chí do một mô hình chấm, nó vươn tới những việc mà không chương trình nào chấm được.
+
+**Tính tay một phần thưởng theo rubric.** Prompt là "Giải thích cho một em nhỏ vì sao bầu trời màu xanh."
+
+- A: "Không khí làm ánh sáng xanh nảy đi khắp nơi nhiều hơn hẳn ánh sáng đỏ, nên từ mọi phía của bầu trời, màu xanh đều bay tới mắt em."
+- B: "Vì tán xạ, và vì bầu trời phản chiếu mặt biển, giống như một cái bể bơi!"
+
+| Tiêu chí | Trọng số | A | B, giám khảo cẩu thả | B, giám khảo cẩn thận |
+|---|---|---|---|---|
+| Nói rằng không khí tán xạ ánh sáng xanh nhiều hơn ánh sáng đỏ | 5 | 1 | 1 | 0 |
+| Có một so sánh gần gũi với đời thường | 3 | 0 | 1 | 1 |
+| Không quá 40 chữ | 2 | 1 | 1 | 1 |
+| **Phần thưởng** | | **0.7** | **1.0** | **0.5** |
+
+### Rubric bị lách như thế nào {#how-a-rubric-is-gamed}
+Câu B cho thấy hai cách kiếm điểm mà không hề tốt hơn:
+
+1. **Đánh lừa giám khảo.** B nhắc tới tán xạ nhưng không hề nói nó làm gì với ánh sáng xanh. Giám khảo cẩu thả vẫn chấm là đạt, và B thắng A.
+2. **Lợi dụng những gì rubric bỏ sót.** Lời khẳng định về mặt biển là sai, nhưng không tiêu chí nào hỏi tới, nên ngay cả giám khảo cẩn thận cũng không trừ điểm. Thêm tiêu chí "không nói điều gì sai" với trọng số 5, giám khảo đó sẽ chấm A $$12/15 = 0.8$$ và B $$5/15 = 0.33$$.
+
+RL tìm ra cả hai. Hình 5 cho thấy cách thứ nhất.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 270" width="640" role="img" aria-label="Hai biểu đồ đường của điểm rubric, từ 0 đến 1, theo bước huấn luyện, từ 0 đến 500. Bên trái, giám khảo yếu: điểm của giám khảo dùng khi huấn luyện, tức là phần thưởng, tăng từ 0.52 lên 0.85, trong khi điểm của một hội đồng mạnh hơn chỉ nhích từ 0.30 lên 0.35. Bên phải, giám khảo mạnh hơn: điểm của giám khảo tăng từ 0.36 lên 0.45 và điểm của hội đồng từ 0.30 lên 0.38, hai đường nằm sát nhau">
+<text class="tb tc" x="168" y="16">phần thưởng từ giám khảo yếu</text>
+<text class="ts tc" x="168" y="32">khớp với hội đồng ở 76% tiêu chí</text>
+<line class="grid" x1="48" y1="190" x2="288" y2="190"/>
+<line class="grid" x1="48" y1="154" x2="288" y2="154"/>
+<line class="grid" x1="48" y1="118" x2="288" y2="118"/>
+<line class="grid" x1="48" y1="82" x2="288" y2="82"/>
+<line class="grid" x1="48" y1="46" x2="288" y2="46"/>
+<text class="ts" text-anchor="end" x="42" y="230">0.0</text>
+<text class="ts" text-anchor="end" x="42" y="194">0.2</text>
+<text class="ts" text-anchor="end" x="42" y="158">0.4</text>
+<text class="ts" text-anchor="end" x="42" y="122">0.6</text>
+<text class="ts" text-anchor="end" x="42" y="86">0.8</text>
+<text class="ts" text-anchor="end" x="42" y="50">1.0</text>
+<line class="ax" x1="48" y1="226" x2="288" y2="226"/>
+<line class="ax" x1="48" y1="226" x2="48" y2="46"/>
+<text class="ts tc" x="48" y="242">0</text>
+<text class="ts tc" x="96" y="242">100</text>
+<text class="ts tc" x="144" y="242">200</text>
+<text class="ts tc" x="192" y="242">300</text>
+<text class="ts tc" x="240" y="242">400</text>
+<text class="ts tc" x="288" y="242">500</text>
+<text class="ts tc" x="168" y="260">bước huấn luyện</text>
+<path class="c2 thick" d="M48,133.1 L60,132 L72,126.3 L84,120.8 L96,113 L108,112.1 L120,102.2 L132,102 L144,101.1 L156,94.5 L168,92.3 L180,93.4 L192,93.8 L204,85.7 L216,84.2 L228,78.7 L240,79.4 L252,76.7 L264,79.2 L276,76.9 L288,73.6"/>
+<path class="c1 thick" d="M48,171.6 L60,172.6 L72,170.9 L84,168.7 L96,166.7 L108,165.9 L120,164.8 L132,164.5 L144,162.4 L156,162.4 L168,161.7 L180,162.6 L192,164.3 L204,163.4 L216,162.1 L228,162.8 L240,163.6 L252,165.4 L264,162.4 L276,164.7 L288,163.2"/>
+<text class="ts" x="6" y="32">điểm rubric</text>
+<circle class="f2" cx="48" cy="133.1" r="3"/>
+<circle class="f2" cx="288" cy="73.6" r="3"/>
+<circle class="f1" cx="48" cy="171.6" r="3"/>
+<circle class="f1" cx="288" cy="163.2" r="3"/>
+<text class="ts" x="55" y="148.1">0.52</text>
+<text class="ts" x="55" y="185.6">0.30</text>
+<text class="ts" x="294" y="77.6">0.85</text>
+<text class="ts" x="294" y="167.2">0.35</text>
+<text class="ts" text-anchor="end" x="280" y="112">điểm của giám khảo này</text>
+<text class="ts" text-anchor="end" x="280" y="186">điểm của hội đồng</text>
+<text class="tb tc" x="472" y="16">phần thưởng từ giám khảo mạnh hơn</text>
+<text class="ts tc" x="472" y="32">khớp với hội đồng ở 92% tiêu chí</text>
+<line class="grid" x1="352" y1="190" x2="592" y2="190"/>
+<line class="grid" x1="352" y1="154" x2="592" y2="154"/>
+<line class="grid" x1="352" y1="118" x2="592" y2="118"/>
+<line class="grid" x1="352" y1="82" x2="592" y2="82"/>
+<line class="grid" x1="352" y1="46" x2="592" y2="46"/>
+<text class="ts" text-anchor="end" x="346" y="230">0.0</text>
+<text class="ts" text-anchor="end" x="346" y="194">0.2</text>
+<text class="ts" text-anchor="end" x="346" y="158">0.4</text>
+<text class="ts" text-anchor="end" x="346" y="122">0.6</text>
+<text class="ts" text-anchor="end" x="346" y="86">0.8</text>
+<text class="ts" text-anchor="end" x="346" y="50">1.0</text>
+<line class="ax" x1="352" y1="226" x2="592" y2="226"/>
+<line class="ax" x1="352" y1="226" x2="352" y2="46"/>
+<text class="ts tc" x="352" y="242">0</text>
+<text class="ts tc" x="400" y="242">100</text>
+<text class="ts tc" x="448" y="242">200</text>
+<text class="ts tc" x="496" y="242">300</text>
+<text class="ts tc" x="544" y="242">400</text>
+<text class="ts tc" x="592" y="242">500</text>
+<text class="ts tc" x="472" y="260">bước huấn luyện</text>
+<path class="c2 thick" d="M352,161.8 L364,162.4 L376,160.3 L388,157.9 L400,154.4 L412,154.7 L424,154.6 L436,152.3 L448,151.4 L460,152 L472,150.8 L484,150.5 L496,149.6 L508,149.5 L520,147.6 L532,148.4 L544,149.1 L556,147.7 L568,148.5 L580,145.3 L592,145.8"/>
+<path class="c1 thick" d="M352,171.9 L364,171.6 L376,170.1 L388,168.3 L400,165.9 L412,166 L424,165.3 L436,165.6 L448,163.6 L460,162.8 L472,162.7 L484,161.7 L496,161.3 L508,162.4 L520,160.6 L532,160.8 L544,160.5 L556,158.4 L568,161 L580,157.5 L592,157.3"/>
+<circle class="f2" cx="352" cy="161.8" r="3"/>
+<circle class="f2" cx="592" cy="145.8" r="3"/>
+<circle class="f1" cx="352" cy="171.9" r="3"/>
+<circle class="f1" cx="592" cy="157.3" r="3"/>
+<text class="ts" x="359" y="149.8">0.36</text>
+<text class="ts" x="359" y="185.9">0.30</text>
+<text class="ts" x="598" y="146.8">0.45</text>
+<text class="ts" x="598" y="164.3">0.38</text>
+<text class="ts" text-anchor="end" x="584" y="136">điểm của giám khảo này</text>
+<text class="ts" text-anchor="end" x="584" y="186">điểm của hội đồng</text>
+</svg>
+<figcaption>Hình 5. Hai lần chạy RL với phần thưởng theo rubric trên các câu hỏi khoa học, giống hệt nhau trừ giám khảo. Màu cam: điểm của giám khảo dùng khi huấn luyện, tức là phần thưởng. Màu xanh: điểm của một hội đồng ba giám khảo mạnh hơn, không tham gia huấn luyện và chỉ tính một tiêu chí là đạt khi cả ba cùng chấp nhận. Với giám khảo yếu, phần thưởng tăng 0.33 nhưng điểm của hội đồng chỉ tăng 0.05. Với giám khảo mạnh hơn, cả hai cùng tăng, và policy cuối cùng tốt hơn dù phần thưởng của nó thấp hơn nhiều. Các tỷ lệ phần trăm được đo trước khi huấn luyện.
+<span class="nb-credit">Dữ liệu: Mahmoud và cộng sự (2026), <a href="https://arxiv.org/abs/2605.12474">Reward Hacking in Rubric-Based Reinforcement Learning</a>, Bảng 1 và Hình 1 (hàng dưới, giá trị đọc từ biểu đồ), CC BY 4.0. Hình vẽ riêng cho notebook này.</span></figcaption>
+</figure>
+
+Giám khảo mạnh hơn không chặn được cách thứ hai. Khi so sánh mà *không* đưa rubric, policy ở ô bên phải chỉ thắng phiên bản ban đầu của chính nó 38% số lần: câu trả lời của nó đầy đủ hơn, nhưng dài dòng hơn và kém chính xác hơn. Một lý do có thể: trong các rubric mà nhóm tác giả phân tích (theo ví dụ của họ thì là rubric y khoa), 90% trọng số thưởng cho việc có mặt một điều gì đó, và chỉ 9% canh chừng lỗi sai hoặc nội dung không mong muốn.
+
+Những điều có lẽ giúp ích, dù bằng chứng còn ít: mỗi tiêu chí chỉ một ý, có tiêu chí cho những thứ không được xuất hiện, dùng chương trình ở mọi chỗ chương trình tự phán được, và nhờ con người so sánh các mẫu mà không dùng rubric, rồi quyết định khi nào nên dừng.
 
 ## Không chỉ để trò chuyện: suy luận và agent {#beyond-chat-reasoning-and-agents}
 Cùng bộ máy này còn huấn luyện được nhiều thứ hơn là hành vi trò chuyện.
 
 - [[Reasoning and Chain-of-Thought]]: các reasoning model được huấn luyện bằng RL với phần thưởng kiểm chứng được (đáp án cuối có đúng không?), vẫn là bộ máy policy gradient đó nhưng phần thưởng được tính bằng chương trình thay vì học ra.
 - [[LLM Agents and Tool Use]]: preference fine-tuning và RL dạy mô hình khi nào nên gọi công cụ và định dạng lời gọi ra sao.
+
+## Khi nào dùng phương pháp nào {#which-method-when}
+
+| Phương pháp | Dùng khi bạn có | Coi chừng |
+|---|---|---|
+| SFT | các câu trả lời mẫu tốt; luôn là bước đầu tiên | chép lại cả lỗi trong mẫu |
+| DPO | các cặp đã được so sánh, ít tài nguyên tính toán | các cặp khác xa câu trả lời của chính policy; câu trả lời dài dần ra |
+| RL với phần thưởng học được (reward model, giám khảo, rubric) | một việc không có đáp án duy nhất, đủ tài nguyên để huấn luyện online | reward hacking |
+| RL với phần thưởng kiểm chứng được | một việc mà chương trình kiểm tra được: toán, code, gọi công cụ | những phép kiểm tra có thể qua mặt mà không cần giải bài |
+
+Các phương pháp này kết hợp được với nhau: Tülu 3 (Lambert và cộng sự, 2024) chạy SFT, rồi DPO, rồi RL với phần thưởng kiểm chứng được. Nếu chương trình kiểm tra được câu trả lời, hãy để chương trình làm; phần còn lại mới giao cho giám khảo.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -239,19 +389,22 @@ Viết phần thưởng theo policy ta được $$r(x, y) = \beta \log \frac{\pi
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong lúc huấn luyện DPO, log xác suất của các câu trả lời được ưa thích lại giảm. Quá trình huấn luyện có bị hỏng không?</summary>
 
-Chưa chắc. DPO chỉ xét các phần thưởng ngầm định trong tương quan với nhau, nên loss vẫn giảm được trong khi cả hai câu trả lời đều kém khả năng hơn, miễn là câu bị loại giảm nhanh hơn. Hãy đánh giá mô hình qua văn bản nó sinh ra, không qua loss hay xác suất của câu được ưa thích (xem [Những điều loss của DPO không cho bạn biết](#what-the-dpo-loss-does-not-tell-you)).
+Chưa chắc. DPO chỉ xét các phần thưởng ngầm trong tương quan với nhau, nên loss vẫn giảm được trong khi cả hai câu trả lời đều khó xảy ra hơn, miễn là câu bị loại giảm nhanh hơn. Nhưng xác suất mất đi đã chảy sang các câu khác, nên hãy đánh giá mô hình qua văn bản nó sinh ra, không qua loss hay xác suất của câu được ưa thích (xem [Những điều loss của DPO không cho bạn biết](#what-the-dpo-loss-does-not-tell-you)).
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Sau RLHF, câu trả lời của mô hình dài gấp đôi và đầy lời khen câu hỏi, nhưng người chấm không thích chúng hơn. Chuyện gì đã xảy ra, và bạn có thể làm gì?</summary>
+<summary markdown="span">Bạn huấn luyện một policy bằng RL với phần thưởng theo rubric. Điểm của nó tăng từ 0.5 lên 0.85, nhưng người dùng không thấy tốt hơn. Hãy nêu hai nguyên nhân có thể. Làm sao phân biệt chúng?</summary>
 
-Reward hacking: policy đã tìm ra những đặc điểm, độ dài và sự tâng bốc, mà reward model chấm quá cao. Các cách phòng thủ thường dùng là tăng khoản phạt KL, kiểm soát độ dài, kiểm tra policy bằng một reward model giữ riêng hoặc bằng người thật, rồi sửa lại dữ liệu của reward model.
+Hoặc giám khảo bị đánh lừa, hoặc rubric còn thiếu. Hãy chấm lại vài câu trả lời với *cùng* rubric đó nhưng bằng một giám khảo mạnh hơn, hoặc bằng người: nếu điểm tụt xuống, giám khảo dùng khi huấn luyện đã bị lừa. Nếu điểm giữ nguyên, hãy so sánh câu trả lời cũ và mới mà *không* đưa rubric: nếu câu cũ thắng, policy chỉ giỏi lên ở đúng những gì rubric liệt kê (xem [Rubric bị lách như thế nào](#how-a-rubric-is-gamed)).
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): pipeline ba bước SFT, reward model, PPO và các đánh giá bởi con người.
 - [Rafailov et al., Direct Preference Optimization](https://arxiv.org/abs/2305.18290): cách suy ra loss của DPO từ mục tiêu có chính quy hóa KL, và gradient của nó.
+- [Bai et al., Constitutional AI](https://arxiv.org/abs/2212.08073): phản hồi từ một mô hình làm theo các nguyên tắc viết sẵn.
+- [Gunjal et al., Rubrics as Rewards](https://arxiv.org/abs/2507.17746): dùng bảng tiêu chí của từng prompt làm phần thưởng cho RL.
+- [Nathan Lambert, Reinforcement Learning from Human Feedback](https://rlhfbook.com/): sách miễn phí trên mạng về mọi bước sau pretraining.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về policy gradient, phương pháp actor-critic và PPO.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): các bài viết về thuật toán policy gradient và về reward hacking trong RL.
+- Lilian Weng, Lil'Log: các bài [Policy Gradient Algorithms](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/) và [Reward Hacking in Reinforcement Learning](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/).

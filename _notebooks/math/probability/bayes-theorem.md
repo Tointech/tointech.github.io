@@ -1,7 +1,7 @@
 ---
 title: "Bayes' Theorem"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -49,10 +49,10 @@ The same with counts (the widget's readout): of 10,000 people, 100 are sick and 
 <figcaption>Try it: 1% prevalence, a test with 99% sensitivity and a 5% false-positive rate (95% specificity). Per 10,000 people, 99 sick and 495 healthy people test positive, so P(sick ∣ +) = 99/594 = 1/6. Raise the specificity to 99.9% or the prior to 20% and watch the posterior jump.</figcaption>
 </figure>
 
-Confusing $$P(+ \mid D) = 99\%$$ with $$P(D \mid +) = 17\%$$ is called **base-rate neglect**, and it is the most common probability mistake (in medicine, courts and ML evaluation alike: precision is not recall).
+Confusing $$P(+ \mid D) = 99\%$$ with $$P(D \mid +) = 17\%$$ is called **base-rate neglect**, and it is one of the most common probability mistakes (in medicine, courts and ML evaluation alike: precision is not recall).
 
 ### A second positive test
-Suppose a second, independent test also comes back positive. Yesterday's posterior is today's prior, $$P(D) = 1/6$$:
+Suppose a second test also comes back positive, and that the two results are independent *given* whether you are sick. (A test that repeats the same mistake on the same person would add nothing new.) Yesterday's posterior is today's prior, $$P(D) = 1/6$$:
 
 $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
@@ -75,7 +75,7 @@ $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-Each independent piece of evidence adds its own log-likelihood ratio to a running score. This is exactly the form of [[Logistic Regression]]: the logit $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds, the bias $$b$$ plays the prior, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
+Each piece of evidence that is independent of the others once you know whether the hypothesis is true adds its own log-likelihood ratio to a running score. This is exactly the form of [[Logistic Regression]]: the logit $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds, the prior log-odds are part of the bias $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
 
 **The disease test in odds.** The test's likelihood ratio is $$0.99 / 0.05 = 19.8$$. The prior odds are $$1 : 99$$.
 
@@ -88,7 +88,7 @@ The same steps work on real measurements. Figure 1 asks whether an Adelie pengui
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Three panels. a: histograms of body mass for 73 female and 73 male Adelie penguins with a fitted Gaussian for each sex; at 3.9 kg the male curve is 5.0 times higher than the female curve. b: posterior probability of male against body mass, an S-shaped curve for a prior of 0.5 with observed fractions of males in eight mass bins on it, and the same curve shifted left for a prior of 0.9 and right for a prior of 0.1. c: scatter of each penguin's log likelihood ratio from bill depth against that from body mass, females lower left and males upper right, separated by the diagonal line where the two log ratios sum to zero; 84% are classified correctly by mass alone and 89% with both measurements." loading="lazy">
-<figcaption>Figure 1. Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male". (b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve. (c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption; here their correlation within males is only 0.16.
+<figcaption>Figure 1. Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male". (b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve. (c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -119,7 +119,7 @@ Prior odds $$1 : 4$$; "prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$5
 <details class="nb-check" markdown="1">
 <summary markdown="span">A fraud detector catches 95% of fraudulent transactions and flags 2% of honest ones. Fraud is 0.1% of all transactions. A transaction is flagged: is it 95% likely to be fraud?</summary>
 
-No, that is base-rate neglect. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Honest transactions are so numerous that their false alarms outnumber the real frauds about 21 to 1. In evaluation terms: recall is 95%, precision is only 4.5%.
+No, that is base-rate neglect. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Honest transactions are so numerous that their false alarms outnumber the frauds it catches about 21 to 1. In evaluation terms: recall is 95%, precision is only 4.5%.
 
 </details>
 

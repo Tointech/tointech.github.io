@@ -13,6 +13,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   ". Options: ": ". Tùy chọn: ",
   "(This practice shell refuses anyway. On a real machine this would destroy the system: always read an rm -rf line twice.)":
     "(Shell tập này đằng nào cũng từ chối. Trên máy thật, lệnh này sẽ phá hỏng cả hệ thống: luôn đọc lại một dòng rm -rf hai lần.)",
+  "With the slash at the end, rm followed the link and went for the files of the dataset itself. To remove only the link, leave the slash out.":
+    "Có dấu gạch chéo ở cuối, rm đã đi theo liên kết và nhắm vào chính các file của bộ dữ liệu. Muốn chỉ xóa liên kết thì bỏ dấu gạch chéo.",
   "(practice shell) not removing '": "(shell tập) không xóa '",
   "': it holds your home directory. On a real machine this would wipe all your files.":
     "': thư mục này chứa thư mục home của bạn. Trên máy thật, lệnh này sẽ xóa sạch mọi file của bạn.",
@@ -199,6 +201,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "search a directory tree: find PATH -name 'GLOB' -type f|d": "tìm trong cây thư mục: find ĐƯỜNG_DẪN -name 'GLOB' -type f|d",
   "disk usage of files and directories": "dung lượng đĩa của file và thư mục",
   "free space on each mounted filesystem (simulated)": "dung lượng còn trống trên mỗi hệ thống file đã mount (mô phỏng)",
+  "the mounted filesystems as a tree, with their types (simulated)": "các hệ thống file đã mount dưới dạng cây, kèm loại (mô phỏng)",
+  "the disks and their partitions (simulated)": "các ổ đĩa và phân vùng của chúng (mô phỏng)",
   "print the first lines of a file (10 unless -n N)": "in các dòng đầu của file (10 dòng, trừ khi có -n N)",
   "print the last lines of a file (10 unless -n N)": "in các dòng cuối của file (10 dòng, trừ khi có -n N)",
   "count lines, words and bytes": "đếm số dòng, số từ và số byte",
@@ -214,9 +218,16 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "page through a file (here it just prints it)": "xem file theo từng trang (ở đây chỉ in ra)",
   "strip the directory part from a path": "bỏ phần thư mục khỏi đường dẫn",
   "strip the last part of a path": "bỏ phần cuối của đường dẫn",
-  "list the commands typed so far (!N is not simulated)": "liệt kê các lệnh đã gõ (không mô phỏng !N)",
+  "list the commands typed so far (!! repeats the last one, !N repeats number N)":
+    "liệt kê các lệnh đã gõ (!! chạy lại lệnh vừa rồi, !N chạy lại lệnh số N)",
   "print the date and time (simulated clock); date +%F etc. formats it": "in ngày giờ (đồng hồ mô phỏng); date +%F v.v. để định dạng",
   "show which program a command name runs": "cho biết tên lệnh sẽ chạy chương trình nào",
+  "run a program; with -v, say what a name runs (nothing if there is no such command)":
+    "chạy một chương trình; với -v thì cho biết một tên sẽ chạy cái gì (không in gì nếu không có lệnh đó)",
+  "run the commands of a file in this shell, e.g. source ~/.bashrc after editing it":
+    "chạy các lệnh trong một file ngay trong shell này, ví dụ source ~/.bashrc sau khi sửa file đó",
+  "the same as source: run the commands of a file in this shell": "giống source: chạy các lệnh trong một file ngay trong shell này",
+  "read names from its input and add them as arguments to a command": "đọc các tên từ input rồi thêm chúng làm tham số cho một lệnh",
   "say whether a name is a shell builtin, an alias or a program": "cho biết một tên là lệnh có sẵn của shell (builtin), alias hay chương trình",
   "print the environment: the exported variables that programs inherit": "in môi trường: các biến đã export mà chương trình con được thừa hưởng",
   "print environment variables (printenv NAME: one of them)": "in các biến môi trường (printenv TÊN: một biến)",
@@ -234,6 +245,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "how long the machine has been up, and the load average": "máy đã chạy được bao lâu, và tải trung bình (load average)",
   "live view of busy processes (interactive; not simulated: try ps aux)":
     "xem trực tiếp các tiến trình đang bận (tương tác; không mô phỏng: thử ps aux)",
+  "find processes by name and print their PIDs": "tìm tiến trình theo tên và in PID của chúng",
+  "send a signal to processes found by name (check with pgrep first)": "gửi tín hiệu tới các tiến trình tìm theo tên (kiểm tra bằng pgrep trước)",
   "send a signal to a process (default TERM, -9 KILL); only your own processes":
     "gửi tín hiệu tới một tiến trình (mặc định TERM, -9 là KILL); chỉ với tiến trình của chính bạn",
   "a small language for columns: awk '{print $2}' prints the 2nd field of each line":
@@ -271,6 +284,14 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
     "trình theo dõi GPU trực tiếp, toàn màn hình (ở đây không mô phỏng: dùng watch -n 1 nvidia-smi hoặc gpustat)",
   "rerun a command every few seconds, full screen (watch -n 1 nvidia-smi); Ctrl-C stops it":
     "chạy lại một lệnh sau mỗi vài giây, toàn màn hình (watch -n 1 nvidia-smi); Ctrl-C để dừng",
+  "works on a real machine, but is not simulated in this practice terminal": "chạy được trên máy thật, nhưng terminal tập này không mô phỏng",
+  "try this one on a real machine": "hãy thử lệnh này trên máy thật",
+  "known_hosts lists machines by their address (the HostName), not by a nickname from ~/.ssh/config. cat ~/.ssh/known_hosts shows the names.":
+    "known_hosts ghi các máy theo địa chỉ (HostName), không theo tên tắt trong ~/.ssh/config. cat ~/.ssh/known_hosts sẽ hiện các tên đó.",
+  "The next ssh asks about the host key again. Do this only after the admin confirms that the key really changed.":
+    "Lần ssh tới sẽ lại hỏi về host key. Chỉ làm vậy sau khi quản trị viên xác nhận key đã thật sự thay đổi.",
+  "There is no such line in the history. Type history to see the lines with their numbers.":
+    "Không có dòng nào như vậy trong lịch sử. Gõ history để xem các dòng kèm số thứ tự.",
   Hint: "Gợi ý",
   Reset: "Đặt lại",
   "terminal: Process ": "Tiến trình ",
@@ -393,6 +414,35 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "terminal: delete the characters in SET1": "xóa các ký tự trong SET1",
   "terminal: squeeze runs of a repeated character into one": "gộp các ký tự lặp liên tiếp thành một",
   "terminal: append to the file instead of replacing it": "ghi nối vào cuối file thay vì ghi đè",
+  "terminal: the filesystem that holds this path": "hệ thống file chứa đường dẫn này",
+  "terminal: print what the name runs": "in ra thứ mà tên này sẽ chạy",
+  "terminal: the names end with NUL bytes, as find -print0 writes them": "mỗi tên kết thúc bằng byte NUL, như find -print0 ghi ra",
+  "terminal: at most N names per run of the command": "mỗi lần chạy lệnh nhận tối đa N tên",
+  "terminal: N runs at the same time": "N lần chạy cùng lúc",
+  "terminal: one run per input line, which replaces the given mark": "mỗi dòng input một lần chạy; dòng đó thay vào chỗ ký hiệu đã cho",
+  "terminal: do nothing if the input is empty": "không làm gì nếu input rỗng",
+  "terminal: age in days: +30 means more than 30 days old": "tuổi tính bằng ngày: +30 là cũ hơn 30 ngày",
+  "terminal: end each name with a NUL byte, for xargs -0": "kết thúc mỗi tên bằng một byte NUL, dùng với xargs -0",
+  "terminal: run a command on what was found ({} stands for the names)": "chạy một lệnh trên những gì tìm được ({} là chỗ đặt các tên)",
+  "terminal: delete what was found": "xóa những gì tìm được",
+  "terminal: inodes (how many files fit) instead of space": "số inode (chứa được bao nhiêu file) thay vì dung lượng",
+  "terminal: also print N lines after each match": "in thêm N dòng sau mỗi chỗ khớp",
+  "terminal: also print N lines before each match": "in thêm N dòng trước mỗi chỗ khớp",
+  "terminal: also print N lines around each match": "in thêm N dòng trước và sau mỗi chỗ khớp",
+  "terminal: list only the names of files without a match": "chỉ liệt kê tên các file không có chỗ khớp",
+  "terminal: stop after N matching lines": "dừng sau N dòng khớp",
+  "terminal: choose the columns (pid= leaves out the header)": "chọn các cột (pid= thì bỏ dòng tiêu đề)",
+  "terminal: only the process with this PID": "chỉ tiến trình có PID này",
+  "terminal: sort by a column, e.g. --sort=-%cpu (highest first)": "sắp theo một cột, ví dụ --sort=-%cpu (cao nhất trước)",
+  "terminal: print the whole command line too": "in kèm cả dòng lệnh đầy đủ",
+  "terminal: print the program name too": "in kèm tên chương trình",
+  "terminal: match the whole command line, not only the program name": "so khớp với cả dòng lệnh, không chỉ tên chương trình",
+  "terminal: only this user's processes": "chỉ tiến trình của người dùng này",
+  "terminal: only children of this PID": "chỉ các tiến trình con của PID này",
+  "terminal: only the newest": "chỉ tiến trình mới nhất",
+  "terminal: print how many there are": "in ra có bao nhiêu tiến trình",
+  "terminal: attach if the session already exists": "gắn lại (attach) nếu session đã có",
+  "terminal: forget this machine's host key (its line in known_hosts)": "quên host key của máy này (dòng của nó trong known_hosts)",
   "terminal: clear the history": "xóa lịch sử lệnh",
   "terminal: pick fields, e.g. index,memory.used,utilization.gpu": "chọn các trường, ví dụ index,memory.used,utilization.gpu",
   "terminal: list the processes using a GPU, e.g. pid,used_memory": "liệt kê các tiến trình đang dùng GPU, ví dụ pid,used_memory",
@@ -404,6 +454,7 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
     "tiến trình của mọi người dùng, kèm chủ sở hữu, %CPU, %MEM, thời điểm bắt đầu và lệnh",
   "terminal: all processes, with parent PID": "mọi tiến trình, kèm PID của tiến trình cha",
   "terminal: processes of one user": "tiến trình của một người dùng",
+  "terminal: indent each process under its parent": "thụt lề mỗi tiến trình bên dưới tiến trình cha của nó",
   "terminal: human-readable (Gi, Mi)": "dễ đọc (Gi, Mi)",
   "terminal: in MiB": "tính bằng MiB",
   "terminal: in GiB": "tính bằng GiB",

@@ -93,6 +93,10 @@
     function lastCol(i) {
       return Math.max(lines[i].length - 1, 0);
     }
+    // the number of blanks at the start of a line
+    function indent(i) {
+      return lines[i].match(/^\s*/)[0].length;
+    }
 
     // ----- motions: return {p: [row, col], incl: inclusive?, line: linewise?} or null when it cannot move -----
     function motion(k, n, forOp) {
@@ -108,12 +112,14 @@
       if (k === "0") return { p: [r, 0] };
       if (k === "^") return { p: [r, firstNonBlank(r)] };
       if (k === "$") {
+        if (n > 1 && r === lines.length - 1) return null;
         var rr = Math.min(lines.length - 1, r + n - 1);
-        return { p: [rr, lines[rr].length - 1], incl: true, eol: true };
+        return { p: [rr, lastCol(rr)], incl: true, eol: true };
       }
       if (k === "j" || k === "k") {
-        var t = r + (k === "j" ? n : -n);
-        if (t < 0 || t >= lines.length) return null;
+        // a count that is too large stops at the first or last line
+        var t = Math.max(0, Math.min(lines.length - 1, r + (k === "j" ? n : -n)));
+        if (t === r) return null;
         return { p: [t, Math.min(want, lastCol(t))], line: true, keepWant: true };
       }
       if (k === "gg" || k === "G") {
@@ -132,8 +138,8 @@
             p = q;
             break;
           }
-          // under an operator, a w that would jump to the next line stops at the end of this line
-          if (forOp && k2 === n - 1 && q[0] > p[0]) q = [p[0], lines[p[0]].length];
+          // under an operator, a w that would jump to the next line stops at the end of this line (an empty line goes whole)
+          if (forOp && k2 === n - 1 && q[0] > p[0]) q = lines[p[0]].length ? [p[0], lines[p[0]].length] : [p[0] + 1, 0];
           p = q;
         }
         return { p: p };
@@ -142,7 +148,11 @@
         for (k2 = 0; k2 < n; k2++) {
           q = scan(p, -1, isWordStart);
           if (!q) {
-            if (p[0] === 0 && p[1] === 0) return k2 ? { p: p } : null;
+            if (p[0] === 0 && p[1] === 0) {
+              if (!forOp || !k2 || lines[0].length) return k2 ? { p: p } : null;
+              r = col = 0; // too few words, and the first line is empty: Vim goes there and cancels the operator
+              return null;
+            }
             q = [0, 0];
           }
           p = q;
@@ -154,7 +164,13 @@
           // cw changes to the end of the current word, even when the cursor is already on its last letter
           if (k === "E_cw" && k2 === 0 && isWordEnd(p[0], p[1])) continue;
           q = scan(p, 1, isWordEnd);
-          if (!q) return k2 ? { p: p, incl: true } : null;
+          if (!q) {
+            // no further word: Vim goes to the end of the text
+            q = [lines.length - 1, lastCol(lines.length - 1)];
+            if (!forOp && !before(p, q)) return k2 ? { p: p, incl: true } : null;
+            p = q;
+            break;
+          }
           p = q;
         }
         return { p: p, incl: true };
@@ -254,6 +270,8 @@
           msg = "‘" + k + T("’ is not a motion this widget knows; the operator was cancelled.");
           return false;
         }
+        // ch in the first column and cl on an empty line delete nothing, but still start Insert mode
+        if (m === null && p.op === "c" && (k === "h" || k === "l")) m = { p: [r, col] };
         if (m === null) {
           msg = shown + T(": the motion cannot move from here, so nothing was changed.");
           return false;
@@ -266,8 +284,23 @@
           b = tmp;
         } else if (m.incl) b[1] += 1;
         if (m.eol && lines[b[0]].length === 0) b[1] = 0;
+        // Two rules of Vim for ranges that cross lines. An exclusive motion that ends in the first column takes in only the
+        // line before (:help exclusive-linewise), and d acts on whole lines if only blanks are left around the range (:help d-special).
+        var whole = false;
+        if (!m.incl && b[0] > a[0] && b[1] === 0) {
+          b = [b[0] - 1, lines[b[0] - 1].length];
+          whole = a[1] <= indent(a[0]);
+        }
+        if (p.op === "d" && b[0] > a[0] && a[1] <= indent(a[0]) && !/\S/.test(lines[b[0]].slice(b[1]))) whole = true;
+        r = a[0]; // u later puts the cursor at the start of the range, also after a backward motion
+        col = a[1];
         saveUndo();
-        delRange(a, b);
+        if (whole) {
+          lines.splice(a[0], b[0] - a[0] + 1);
+          if (p.op === "c" || !lines.length) lines.splice(a[0], 0, "");
+          r = Math.min(a[0], lines.length - 1);
+          col = firstNonBlank(r);
+        } else delRange(a, b);
         var mName = mk === "E_cw" ? T("w (cw changes to the end of the word, like ce)") : k + " (" + T(NAMES[k]) + ")";
         last = shown + T(" = operator ") + p.op + " (" + opName + ")" + cnt + T(" + motion ") + mName;
         if (p.op === "c") startInsert();
@@ -776,8 +809,8 @@
         svgEl("line", { class: "grid", x1: 46, y1: Y(g), x2: 220, y2: Y(g) }, svg);
         text(svg, 40, Y(g) + 4, g.toFixed(step < 0.1 ? 2 : 1), "ts", { "text-anchor": "end" });
       }
-      var xa = 95,
-        xb = 175,
+      var xa = 80,
+        xb = 182,
         jw = Math.min(5, 36 / Math.max(1, n - 1));
       for (var i = 0; i < n; i++) {
         var dx = (i - (n - 1) / 2) * jw;
@@ -880,9 +913,9 @@
       }
       svgEl("path", { d: dpath, class: "cm dash" }, svg);
       svgEl("line", { class: "ax", x1: gx0, y1: gy1, x2: gx1, y2: gy1 }, svg);
-      svgEl("line", { class: "c2 thick", x1: GX(0), y1: gy0 - 4, x2: GX(0), y2: gy1 }, svg);
-      text(svg, GX(0) - 4, gy0 + 6, "A ahead", "ts", { "text-anchor": "end" });
-      text(svg, GX(0) + 4, gy0 + 6, "B ahead", "ts");
+      svgEl("line", { class: "c2 thick", x1: GX(0), y1: gy0 - 15, x2: GX(0), y2: gy1 }, svg);
+      text(svg, GX(0) - 4, gy0 - 6, "A ahead", "ts", { "text-anchor": "end" });
+      text(svg, GX(0) + 4, gy0 - 6, "B ahead", "ts");
       var tstep = Math.pow(10, Math.floor(Math.log(hx1 - hx0) / Math.LN10));
       if ((hx1 - hx0) / tstep < 4) tstep /= 2;
       for (var tv = Math.ceil(hx0 / tstep) * tstep; tv <= hx0 + bw * (nb + 1); tv += tstep) {

@@ -1,7 +1,7 @@
 ---
 title: Flow Matching
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
@@ -18,7 +18,7 @@ $$
 \frac{d x_t}{d t} = v(x_t, t)
 $$
 
-cho đến $$t = 1$$, rồi xem chúng dừng ở đâu. Nếu trường vận tốc đúng, đám điểm đến sẽ có phân phối giống dữ liệu. Một mô hình như vậy gọi là **continuous normalizing flow** (CNF): một ánh xạ tất định, khả nghịch từ nhiễu sang dữ liệu, được định nghĩa bởi một mạng nơ-ron $$v_\theta$$ và được tính bằng một bộ giải ODE. (Quy ước trong bài này: $$t = 0$$ là nhiễu và $$t = 1$$ là dữ liệu, giống các bài báo về flow matching; bài [[Diffusion Models]] cho thời gian chạy theo chiều ngược lại.)
+cho đến $$t = 1$$, rồi xem chúng dừng ở đâu. Nếu trường vận tốc đúng, đám điểm đến sẽ có phân phối giống dữ liệu. Một mô hình như vậy gọi là **continuous normalizing flow** (CNF): một ánh xạ tất định, khả nghịch từ nhiễu sang dữ liệu, được định nghĩa bởi một mạng nơ-ron $$v_\theta$$ và được tính bằng một bộ giải ODE. (Quy ước trong bài này: $$t = 0$$ là nhiễu và $$t = 1$$ là dữ liệu, giống các bài báo về flow matching; bài [[Diffusion Models]] cho thời gian chạy theo chiều ngược lại, và bài báo của Stable Diffusion 3 cũng vậy.)
 
 CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (độ phân kỳ, tức vết của ma trận Jacobi của $$v$$), nên muốn tính likelihood của một mẫu huấn luyện, ta phải giải một ODE và ước lượng vết ở mọi bước của bộ giải. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp. **Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ như huấn luyện bộ đoán nhiễu của diffusion model.
 
@@ -29,7 +29,7 @@ $$
 \frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .
 $$
 
-Trong một chiều, phương trình có dạng $$\partial_t p = -\partial_x (p v)$$: tích $$p v$$ là thông lượng khối lượng đi qua điểm $$x$$, và mật độ trong một khoảng nhỏ tăng thêm đúng bằng lượng chảy vào ở một đầu trừ đi lượng chảy ra ở đầu kia. Khối lượng không tự sinh ra hay mất đi, chỉ được dời chỗ.
+Trong một chiều, phương trình có dạng $$\partial_t p = -\partial_x (p v)$$: tích $$p v$$ là thông lượng khối lượng đi qua điểm $$x$$, và khối lượng trong một khoảng nhỏ tăng thêm đúng bằng lượng chảy vào ở một đầu trừ đi lượng chảy ra ở đầu kia. Khối lượng không tự sinh ra hay mất đi, chỉ được dời chỗ.
 
 ## Mục tiêu flow matching {#the-flow-matching-objective}
 Nếu ta biết một trường $$u_t(x)$$ sinh ra một đường từ nhiễu tới dữ liệu, ta có thể khớp mạng nơ-ron với nó:
@@ -216,6 +216,8 @@ Sai số của phương pháp Euler đến hoàn toàn từ độ cong. Nếu m�
 
 **Ghép cặp tốt hơn.** Thay vì ghép mỗi điểm dữ liệu với một nhiễu độc lập, hãy ghép chúng trong từng minibatch bằng cách giải một bài toán gán nhỏ theo vận chuyển tối ưu (optimal transport), tức ghép mỗi mẫu nhiễu với một điểm dữ liệu ở gần. Các cặp gần nhau cho những đoạn thẳng ngắn hơn, ít cắt nhau hơn, và đường biên thẳng hơn ngay từ đầu.
 
+**Học các bước dài.** Ý tưởng thứ ba để nguyên các quỹ đạo cong và đổi thứ mà mạng dự đoán. *Vận tốc trung bình* giữa hai thời điểm $$t$$ và $$s$$ là độ dời chia cho thời gian đi, $$(x_s - x_t)/(s - t)$$; chỉ một bước với vận tốc này là rơi đúng vào quỹ đạo, dù quỹ đạo cong đến đâu. Trong ví dụ ở trên, quỹ đạo chính xác từ $$x_0 = 0.5$$ kết thúc ở 2, nên vận tốc trung bình của nó trên $$[0, 1]$$ là 1.5, dù vận tốc tại $$t = 0$$ là −0.5. MeanFlow (Geng và cộng sự, 2025) huấn luyện một mạng dự đoán vận tốc trung bình này cho mọi cặp thời điểm mà không cần một mô hình thầy (teacher) đã huấn luyện sẵn. Consistency model (Song và cộng sự, 2023), ánh xạ mọi điểm trên một quỹ đạo tới điểm cuối của nó, và shortcut model (Frans và cộng sự, 2024), nhận độ dài bước làm đầu vào, là những họ hàng gần. Tất cả đều sinh được dữ liệu chỉ với một hoặc vài lần chạy mạng.
+
 Trong thực tế, các mô hình ảnh huấn luyện với đường thẳng lấy mẫu tốt trong khoảng 20 đến 50 bước giải, so với 1,000 bước của bộ lấy mẫu DDPM ban đầu; các bộ giải bậc cao hơn như phương pháp Heun (hai lần chạy mạng mỗi bước, chính xác bậc hai) chấp nhận tốn thêm lần chạy mạng mỗi bước để đổi lấy ít bước hơn.
 
 ## Liên hệ với diffusion {#relation-to-diffusion}
@@ -225,10 +227,10 @@ $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu), và mục tiêu vận tốc có điều kiện của nó là $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. Đường thẳng ứng với $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. Đường bảo toàn phương sai (variance-preserving) của DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (với thời gian đảo ngược và tham số hóa lại), là một thành viên khác của họ này, và flow matching trên đường đó cho lại đúng ODE probability flow tất định của diffusion model. Vậy diffusion model và mô hình flow matching về bản chất là cùng một thứ: một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng chỉ khác nhau ở đường đi (đường cong bảo toàn phương sai hay đường thẳng) và ở cách đánh trọng số cho bài toán hồi quy theo thời gian.
+với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu), và mục tiêu vận tốc có điều kiện của nó là $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. Đường thẳng ứng với $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. (Ở đây $$\alpha_t$$ là hệ số của dữ liệu, tức $$\sqrt{\bar{\alpha}_t}$$ theo ký hiệu của bài [[Diffusion Models]], không phải $$1 - \beta_t$$.) Đường bảo toàn phương sai (variance-preserving) của DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (với thời gian đảo ngược và tham số hóa lại), là một thành viên khác của họ này, và flow matching trên đường đó cho lại đúng ODE probability flow tất định của diffusion model. Vậy diffusion model và mô hình flow matching về bản chất là cùng một thứ: một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng chỉ khác nhau ở đường đi (đường cong bảo toàn phương sai hay đường thẳng) và ở cách đánh trọng số cho bài toán hồi quy theo thời gian.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Hai ô vuông, mỗi ô có một vùng tô bóng thể hiện phân phối nhiễu, một hình vuông đen ở tâm và một chấm đen là một điểm dữ liệu. Bên trái, 'Diffusion': sáu đường màu từ các mẫu nhiễu khác nhau cong dần về phía chấm đen, vài đường vòng vượt qua nó rồi quay lại. Bên phải, 'OT': sáu đoạn thẳng màu đi từ cùng các điểm xuất phát tới chấm đen." width="480" loading="lazy">
+<img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Hai ô vuông, mỗi ô có một vùng tô bóng thể hiện phân phối nhiễu, một hình vuông đen ở tâm và một chấm đen là một điểm dữ liệu. Bên trái, 'Diffusion': bảy đường màu từ các mẫu nhiễu khác nhau cong dần về phía chấm đen, vài đường vòng vượt qua nó rồi quay lại. Bên phải, 'OT': bảy đoạn thẳng màu đi từ cùng các điểm xuất phát tới chấm đen." width="480" loading="lazy">
 <figcaption>Hình 3. Các đường có điều kiện từ một số mẫu nhiễu tới một điểm dữ liệu (chấm đen); vùng tô bóng là phân phối nhiễu. Trái: trên đường diffusion (bảo toàn phương sai), các quỹ đạo uốn cong và một số đi quá đích rồi mới quay lại. Phải: trên đường thẳng (vận chuyển tối ưu), mỗi mẫu đi theo một đường thẳng với tốc độ không đổi.
 <span class="nb-credit">Nguồn: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
 </figure>
@@ -306,7 +308,8 @@ Nó lấy các cặp $$(x_0, \Phi(x_0))$$ từ flow đã huấn luyện, mà qu�
 ## Tìm hiểu thêm {#learn-more}
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): các mục tiêu FM và CFM, định lý về gradient bằng nhau và các đường Gauss.
 - Liu, Gong và Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): đường thẳng, reflow và cách nó làm thẳng quỹ đạo.
+- Geng et al., [Mean Flows for One-step Generative Modeling](https://arxiv.org/abs/2505.13447): học vận tốc trung bình thay cho vận tốc tức thời.
 - Chen et al., [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366): continuous normalizing flow và công thức đổi biến tức thời.
-- Lipman et al., "Flow Matching Guide and Code" (2024): một bài hướng dẫn dài, có đầy đủ chứng minh và một bản cài đặt tham khảo.
+- Lipman et al., [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) (2024): một bài hướng dẫn dài, có đầy đủ chứng minh và một bản cài đặt tham khảo.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): ghi chép về normalizing flow, điểm xuất phát để hiểu các flow liên tục.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, các chương về normalizing flow và diffusion model.

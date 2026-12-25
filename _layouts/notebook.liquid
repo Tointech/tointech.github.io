@@ -84,6 +84,22 @@ layout: notebook-book
     </section>
   {% endif %}
 
+  {% comment %} End of the note: tick it, go on to the next one; below that, the notes that link here. {% endcomment %}
+  <div class="nb-end">
+    {% unless page.status == 'seed' or page.hub %}
+      <button type="button" class="nb-review nb-review-end" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
+        <span class="nb-review-box" aria-hidden="true"></span>
+        <span class="nb-review-label">{{ t.mark_read }}</span>
+      </button>
+    {% endunless %}
+    {% if page.prev_note or page.next_note %}
+      <nav class="nb-pager" aria-label="{{ t.pager }}">
+        {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.prev }}</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
+        {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.next }}</span>{{ page.next_note.title }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+
   {% if page.backlinks.size > 0 %}
     <section class="nb-backlinks">
       <h2>{{ t.linked_from }}</h2>
@@ -94,15 +110,9 @@ layout: notebook-book
       </ul>
     </section>
   {% endif %}
-
-  {% if page.prev_note or page.next_note %}
-    <nav class="nb-pager" aria-label="{{ t.pager }}">
-      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.prev }}</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
-      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}" title="{{ t.keys_hint }}"><span>{{ t.next }}</span>{{ page.next_note.title }}</a>{% endif %}
-    </nav>
-  {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/notebook-note.js' | relative_url }}"></script>
 <script>
   // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
   document.addEventListener("keydown", function (e) {

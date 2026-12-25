@@ -1,7 +1,7 @@
 ---
 title: Gradient Descent
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -72,7 +72,7 @@ Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 
 
 ## Narrow valleys: one eigen-direction at a time
 
-Near a minimum $$\theta^\ast$$, any smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves locally everywhere. Take
+Near a minimum $$\theta^\ast$$ where every Hessian eigenvalue is positive, a smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves there. (Along a direction with eigenvalue 0 the higher-order terms decide, and GD can be much slower.) Take
 
 $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
@@ -183,7 +183,7 @@ where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. 
 <line class="c1 thick" x1="380" y1="18" x2="404" y2="18"/><text class="t" x="410" y="22">η = 0.03: smooth but slow</text>
 <line class="c2 thick" x1="380" y1="38" x2="404" y2="38"/><text class="t" x="410" y="42">η = 0.19: fast but zig-zags</text>
 </svg>
-<figcaption>Figure 1. Gradient descent on L(x, y) = ½x² + 5y² (curvatures 1 and 10), 40 steps from the same start. With η = 0.03 (blue) the steep y-direction settles quickly but the shallow x-direction crawls (factor 0.97 per step). With η = 0.19 (orange) x shrinks by 0.81 per step, but y flips sign each step (factor −0.9) and zig-zags across the valley. Any η above 2/10 = 0.2 diverges.</figcaption>
+<figcaption>Figure 1. Gradient descent on L(x, y) = ½x² + 5y² (curvatures 1 and 10) from the same start. With η = 0.03 (blue, 40 steps) the steep y-direction settles quickly but the shallow x-direction crawls (factor 0.97 per step). With η = 0.19 (orange, 18 steps) x shrinks by 0.81 per step, but y flips sign each step (factor −0.9) and zig-zags across the valley. Any η above 2/10 = 0.2 diverges.</figcaption>
 </figure>
 
 <figure class="nb-fig">
@@ -261,7 +261,7 @@ Not necessarily. The descent lemma only guarantees that the gradient becomes sma
 <details class="nb-check" markdown="1">
 <summary markdown="span">A quadratic loss has Hessian eigenvalues 0.5 and 50. What is the largest stable learning rate, the best fixed learning rate, and the error factor per step at that best rate?</summary>
 
-Stability needs $$\eta < 2/50 = 0.04$$. The best rate is $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, giving $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ with $$\kappa = 100$$: about 340 steps to shrink the error 1000-fold (see [Narrow valleys](#narrow-valleys-one-eigen-direction-at-a-time)).
+Stability needs $$\eta < 2/50 = 0.04$$. The best rate is $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, giving $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ with $$\kappa = 100$$: about 345 steps to shrink the error 1000-fold (see [Narrow valleys](#narrow-valleys-one-eigen-direction-at-a-time)).
 
 </details>
 
@@ -273,7 +273,7 @@ The loss curves far more steeply along the large-valued feature's weight, so the
 </details>
 
 ## Learn more
-- [CS229 lecture notes](https://cs229.stanford.edu/): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.1 on gradient descent and step sizes.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 4 (Numerical Computation) explains gradient-based optimization, the Hessian and the condition number.
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): interactive version of Figure 1; play with the step size and watch GD diverge.

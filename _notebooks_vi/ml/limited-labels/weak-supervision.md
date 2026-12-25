@@ -2,7 +2,7 @@
 title: Weak Supervision
 subtitle: "Giám sát yếu"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -111,7 +111,7 @@ $$
 \log \frac{P(y = +1 \mid \lambda)}{P(y = -1 \mid \lambda)} = \log \frac{\pi}{1 - \pi} + \sum_{j:\, \lambda_j \ne 0} \lambda_j \log \frac{a_j}{1 - a_j} .
 $$
 
-Đây là một **phiếu bầu có trọng số** (weighted vote): phiếu của mỗi LF được tính với trọng số $$w_j = \log\big(a_j / (1 - a_j)\big)$$, tức log-odds của việc nó đúng, và phân phối hậu nghiệm là [[Logistic Regression|sigmoid]] của tổng. Một LF có độ chính xác 50% nhận trọng số 0; một LF 95% nhận trọng số $$\log 19 = 2.94$$; một LF 99% nhận $$\log 99 = 4.60$$. Bỏ phiếu theo đa số là trường hợp đặc biệt khi mọi độ chính xác bằng nhau.
+Đây là một **phiếu bầu có trọng số** (weighted vote): phiếu của mỗi LF được tính với trọng số $$w_j = \log\big(a_j / (1 - a_j)\big)$$, tức log-odds của việc nó đúng, và phân phối hậu nghiệm là [[Logistic Regression|sigmoid]] của tổng. Một LF có độ chính xác 50% nhận trọng số 0; một LF 95% nhận trọng số $$\log 19 = 2.94$$; một LF 99% nhận $$\log 99 = 4.60$$. Bỏ phiếu theo đa số là trường hợp đặc biệt khi mọi độ chính xác bằng nhau và hai lớp cân bằng.
 
 ### Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận {#majority-vote-and-weighted-vote-on-one-comment}
 Lấy ba LF phát hiện spam với độ chính xác $$a_1 = 0.95$$, $$a_2 = 0.6$$, $$a_3 = 0.6$$, và hai lớp cân bằng ($$\pi = 0.5$$, nên số hạng tiên nghiệm bằng 0). Bình luận "check out my channel" kích hoạt cả ba: LF₁ bầu spam ($$+1$$, nó nhắc tới một kênh), LF₂ bầu không phải spam ($$-1$$, nó có bốn từ), LF₃ bầu không phải spam ($$-1$$, giọng điệu tích cực).
@@ -149,7 +149,7 @@ Có đáng khớp mô hình nhãn hay không phụ thuộc vào số LF bỏ phi
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Biểu đồ đường của lợi thế mô hình hóa, từ 0 đến 0.2, theo số hàm gán nhãn trên trục log từ 1 đến 1000. Hai đường thẳng đứng chia trục thành vùng mật độ thấp (chọn MV) dưới khoảng 6 LF, vùng mật độ trung bình (chọn GM) từ khoảng 6 đến 150, và vùng mật độ cao (chọn MV) phía trên. Lợi thế của mô hình sinh học được (đỏ) tăng từ 0 lên đỉnh khoảng 0.08 quanh 25 đến 40 LF và giảm về 0 vào khoảng 250. Mô hình tối ưu (xanh lá) và cận trên của bộ tối ưu (cam) có cùng dạng bướu, nằm cao hơn; một cận cho vùng mật độ thấp (xanh dương) tăng dốc ở phía trái." width="520" loading="lazy">
-<figcaption>Hình 2. Mức cải thiện độ chính xác của nhãn khi dùng một mô hình nhãn học được thay cho bỏ phiếu đa số ("lợi thế mô hình hóa"), theo số hàm gán nhãn, trên dữ liệu tổng hợp trong đó mỗi LF chính xác 75% và bỏ phiếu cho 10% số ví dụ. Mô hình học được (đỏ) chỉ có ích ở vùng giữa; với ít LF (trái) hoặc nhiều LF (phải), bỏ phiếu đa số tốt ngang bằng. Các đường còn lại là mức tăng của bộ trọng số tối ưu (xanh lá) và các cận mà Snorkel dùng để quyết định có khớp mô hình hay không.
+<figcaption>Hình 2. Mức cải thiện độ chính xác của nhãn khi dùng một mô hình nhãn học được thay cho bỏ phiếu đa số ("lợi thế mô hình hóa"), theo số hàm gán nhãn, trên dữ liệu tổng hợp trong đó các LF có độ chính xác trung bình 75% và mỗi LF bỏ phiếu cho 10% số ví dụ. Mô hình học được (đỏ) chỉ có ích ở vùng giữa; với ít LF (trái) hoặc nhiều LF (phải), bỏ phiếu đa số tốt ngang bằng. Các đường còn lại là mức tăng của bộ trọng số tối ưu (xanh lá) và các cận mà Snorkel dùng để quyết định có khớp mô hình hay không.
 <span class="nb-credit">Nguồn: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption>
 </figure>
 

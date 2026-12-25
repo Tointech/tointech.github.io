@@ -685,6 +685,7 @@
     a6000: { name: "RTX A6000", peak: 155e12, bw: 0.768e12, fp32: 38.7e12, mem: "GDDR6" },
     a100: { name: "A100 80GB SXM", peak: 312e12, bw: 2.0e12, fp32: 19.5e12, mem: "HBM2e" },
     h100: { name: "H100 SXM", peak: 989e12, bw: 3.35e12, fp32: 67e12, mem: "HBM3" },
+    b200: { name: "B200 SXM", peak: 2250e12, bw: 8.0e12, fp32: 75e12, mem: "HBM3e" },
     rtx4090: { name: "RTX 4090", peak: 165e12, bw: 1.0e12, fp32: 82.6e12, mem: "GDDR6X" },
   };
   var OPS = {
@@ -1220,7 +1221,7 @@
           (ci + 1) +
           tr(" × K/V block ") +
           (cj + 1) +
-          tr(": scores S = QKᵀ/√d for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…") +
+          tr(": scores S = QKᵀ/√dₖ for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…") +
           commas((cj + 1) * B) +
           tr(", the partial output is rescaled by e^(m_old − m_new) and P·V is added. ") +
           (cj === nb - 1 ? tr("Row finished: O for these ") + B + tr(" queries is divided by ℓ and written to HBM. ") : "");

@@ -1,7 +1,7 @@
 ---
 title: Hyperparameter Tuning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -18,9 +18,9 @@ A hyperparameter is any choice the training loop does not make for you. A typica
 - **The learning rate matters most**, almost always. Its good range is narrow (often within a factor of 3) and it moves when nearly anything else changes: the batch size, the width, the optimizer, the schedule.
 - **Then come the settings that interact with it**: the schedule and warmup, the batch size, weight decay.
 - **Then regularisation**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (many medical and scientific datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
-- **Many settings barely matter** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults.
+- **Many settings matter less** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults while you can afford only a few trials. They are not irrelevant: Google's *Deep Learning Tuning Playbook* tunes only the learning rate with fewer than 10 trials, adds $$\beta_1$$ from 10 trials and $$\epsilon$$ from 25.
 
-Google's *Deep Learning Tuning Playbook* adds a useful distinction for experiments. When you compare two designs (say, two pooling heads for document-level classification), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
+The playbook also adds a useful distinction for experiments. When you compare two designs (say, two pooling heads for document-level classification), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
 
 ## Search on a log scale
 
@@ -96,13 +96,13 @@ Record the training loss (smoothed with a moving average, since mini-batch losse
 <figcaption>Figure 1. A learning-rate range test on a small two-layer network (10-class synthetic data, plain SGD, batch 64; numpy). Blue: one run whose rate grows from 10⁻⁴ to 10 over 400 steps, loss smoothed by a moving average. It starts at ln 10 (chance), starts to fall around η = 10⁻³, bottoms out near η ≈ 0.4 and diverges above 2. Orange: separate runs at fixed rates, each 300 steps, scored on the full training set. They are best between 0.1 and 0.3, a little below the range-test minimum, and already clearly worse at 2.</figcaption>
 </figure>
 
-Reading the plot takes care, because the range test is not a fixed-rate experiment. The loss at a given $$\eta$$ reflects all the progress made at smaller rates before it, and the moving average lags. So the minimum of the range-test curve overestimates the best fixed rate. In Figure 1, the range-test minimum is at $$\eta \approx 0.4$$, while the fixed-rate runs are best between $$0.1$$ and $$0.3$$, and a fixed rate of $$2$$, where the range-test run has not yet diverged, is already clearly worse. Common rules are to take a value a few times below the minimum, or about one decade below the point where the loss blows up, then confirm with two or three fixed-rate runs around it. The test costs one short run. It does not replace a proper search, but it tells you which decades to search.
+Reading the plot takes care, because the range test is not a fixed-rate experiment. The loss at a given $$\eta$$ reflects all the progress made at smaller rates before it, and the moving average lags. So the minimum of the range-test curve overestimates the best fixed rate. In Figure 1, the range-test minimum is at $$\eta \approx 0.4$$, while the fixed-rate runs are best between $$0.1$$ and $$0.3$$ and get worse from there on. Common rules are to take a value a few times below the minimum, or about one decade below the point where the loss blows up, then confirm with two or three fixed-rate runs around it. The test costs one short run. It does not replace a proper search, but it tells you which decades to search.
 
-The stability limit is not a property of the learning rate alone. Figure 2 shows it in real sweeps of fixed-rate runs: past a threshold the run fails outright rather than getting gradually worse, and the threshold moves with the architecture and with warmup.
+The stability limit is not a property of the learning rate alone. Figure 2 shows it in real sweeps over the base learning rate: past a threshold most runs fail outright rather than getting gradually worse, and the threshold moves with the architecture and with warmup.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Line plot of validation loss at step 76,619 against base learning rate on a log axis from 1e-4 to 1e-2, for a 6-layer Transformer on WMT14 English-German. Four curves: PostLN, PostLN with warmup, PreLN, PreLN with warmup. Each stays near a loss of 2 up to some learning rate and then jumps to between 6 and 11 (PreLN with warmup only to 4.4 at the largest rate), with crosses marking poorly optimized runs and stars marking the best rate. PostLN jumps just above 1e-4, PostLN with warmup near 8e-4, PreLN near 2e-3, and PreLN with warmup only at about 6e-3." width="660" loading="lazy">
-<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one fixed-rate run per point; crosses mark runs that failed to optimise, stars the best rate of each curve. Each curve is flat and then jumps several-fold: the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
+<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one run per point; crosses mark runs that failed to optimise, stars the best rate of each curve. Three of the four curves are flat and then jump several-fold (PreLN with warmup rises in steps): the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
 <span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -274,7 +274,8 @@ The **maximal update parametrisation** (μP, from Yang et al., "Tensor Programs 
 
 - hidden weight matrices get a learning rate proportional to $$1/n$$ (their fan-in), which cancels the factor $$n$$ derived above;
 - the output layer's logits are multiplied by $$1/n$$ instead of the usual $$1/\sqrt{n}$$ scale, so the logits do not blow up as the hidden features learn;
-- input-layer weights and biases keep a width-independent learning rate.
+- input-layer weights and biases keep a width-independent learning rate;
+- in a Transformer whose head size $$d_k$$ grows with the width, the attention scores are $$q^\top k / d_k$$ instead of $$q^\top k / \sqrt{d_k}$$, because trained queries and keys are correlated and their product grows like $$d_k$$.
 
 Under μP the optimal learning rate, initialisation scale and similar settings stay roughly fixed as the width grows. The recipe ("μTransfer") is then: tune a narrow proxy model thoroughly, scale up the width, and reuse the settings. The transfer is designed for width. Depth needs further adjustments (for example scaling residual branches), and settings tied to the data and the training length, such as regularisation strength and the number of steps, do not transfer automatically.
 

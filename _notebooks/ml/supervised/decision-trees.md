@@ -1,12 +1,12 @@
 ---
 title: Decision Trees and Ensembles
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
 ---
-> **Why it matters.** Trees split the input space with simple yes/no questions, handle mixed feature types without scaling, and are easy to read. Averaged (random forests) or added up (gradient boosting), they remain the strongest off-the-shelf models for tabular data.
+> **Why it matters.** Trees split the input space with simple yes/no questions, handle mixed feature types without scaling, and are easy to read. Added up one after another (gradient boosting), they remain among the strongest models for tabular data; averaged (random forests), they make a quick baseline.
 
 **Builds on:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Leads to:** [[Gradient Descent]] · [[Neural Networks]]
 {: .nb-path}
@@ -80,7 +80,7 @@ where $$[x \in R_m]$$ is 1 if $$x$$ falls in region $$R_m$$ and 0 otherwise, and
 <text class="ts" x="318" y="99">4</text>
 <text class="ts tc" x="558" y="249">6</text>
 <text class="ts" x="318" y="29">6</text>
-<text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="19">x₂</text>
+<text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="13">x₂</text>
 </svg>
 <figcaption>Figure 1. A depth-2 tree (left) and the partition it carves (right). The root's test x₁ &lt; 3 is the thick vertical line; each child then splits its own half at a different height of x₂. Four leaves, four rectangles, one constant prediction (orange or blue) in each. Every boundary is parallel to an axis.</figcaption>
 </figure>
@@ -102,7 +102,7 @@ $$
 \Delta = I(\text{parent}) - \frac{n_L}{n}\, I(\text{left}) - \frac{n_R}{n}\, I(\text{right}),
 $$
 
-with $$I$$ either $$G$$ or $$H$$. The children are weighted by their size, so a split cannot win by isolating one example. With entropy, $$\Delta$$ is the **information gain**: the [[Mutual Information|mutual information]] between the split and the label, the number of bits the answer tells you about the class.
+with $$I$$ either $$G$$ or $$H$$. The children are weighted by their size, so splitting a single example off a large mixed node gains almost nothing. With entropy, $$\Delta$$ is the **information gain**: the [[Mutual Information|mutual information]] between the split and the label, the number of bits the answer tells you about the class.
 
 ### Information gain on eight examples
 
@@ -136,6 +136,8 @@ The reason is curvature. The weighted child impurity is an average of $$I$$ at t
 ### Regression trees
 
 For a real-valued target, the leaf predicts the mean $$\bar y$$ of its examples, and the impurity is the squared error around it, $$\sum_{i \in \text{node}} (y_i - \bar y)^2$$. The best split is the one that most reduces the total squared error of the two children: a [[Loss Functions|squared loss]] minimized one split at a time.
+
+Each leaf predicts one constant, so a regression tree is a step function. Outside the range of the training inputs it keeps the value of the outermost leaf, however clear the trend. Unlike [[Linear Regression]], trees cannot extrapolate, and neither can the forests and boosted trees below.
 
 ## Deep trees overfit
 
@@ -177,9 +179,9 @@ $$
 
 The second term vanishes as $$B$$ grows; the first does not. With $$\rho = 0.6$$, even infinitely many trees only cut the variance to $$0.6\,\sigma^2$$; with $$\rho = 0.3$$, to $$0.3\,\sigma^2$$. Adding trees never hurts (it does not cause overfitting) but quickly stops helping. To go further, lower $$\rho$$.
 
-**Random forests** lower it by injecting randomness into each split: at every node, only a random subset of $$m$$ of the $$d$$ features may be considered. Common defaults are $$m \approx \sqrt d$$ for classification and $$m \approx d/3$$ for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better.
+**Random forests** lower it by injecting randomness into each split: at every node, only a random subset of $$m$$ of the $$d$$ features may be considered. Common defaults are $$m \approx \sqrt d$$ for classification and $$m \approx d/3$$ for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better. Check the default in your library: scikit-learn's `RandomForestRegressor` considers all $$d$$ features, which is plain bagging, unless you set `max_features`.
 
-Figure 2 puts a single tree, a fully grown tree and a forest side by side on real data: telling three penguin species apart from two bill measurements.
+Figure 2 puts a shallow tree, a fully grown tree and a forest side by side on real data: telling three penguin species apart from two bill measurements.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Four panels on 342 Palmer penguins plotted by bill length (x) and bill depth (y), coloured by species: Adelie (orange), Chinstrap (pink), Gentoo (green). a: a depth-2 tree cuts the plane into four axis-aligned rectangles, three species regions, with training accuracy 0.94. b: a fully grown tree with 21 leaves carves thin vertical slivers and small notches around individual points, training accuracy 1.00. c: a random forest of 300 trees has a staircase-like boundary that follows the class borders more finely, training accuracy 1.00. d: accuracy against maximum tree depth from 1 to 12; training accuracy (blue) climbs to 1.00, held-out accuracy (red) levels off near 0.95 from depth 4 on, and a dashed line marks the forest's held-out accuracy of 0.96 above every single tree." loading="lazy">
@@ -223,6 +225,8 @@ $$
 So each round computes the negative gradient at every training point and moves the prediction a step of size $$\nu$$ in that direction: this is [[Gradient Descent]], with the "parameters" being the $$n$$ predicted values. The tree is needed because the step must be a function defined everywhere, not just at the training points: $$h_m$$ is the best tree-shaped approximation of the negative gradient. **Gradient boosting** applies the recipe to any differentiable loss: for the logistic loss the "residuals" become $$y_i - \hat p_i$$, label minus predicted probability, exactly the error signal of [[Logistic Regression]]. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.
 
 Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, an L2 penalty on the leaf values, row and feature subsampling, and fast histogram-based split finding. On tabular data with heterogeneous features (business records, clinical variables, sensor summaries), gradient-boosted trees remain among the strongest and most reliable methods, often matching or beating [[Neural Networks]], which win instead on images, audio and text, where the raw inputs are homogeneous and the structure is learned.
+
+The strongest challenger is recent. **Tabular foundation models** such as [TabPFN](https://arxiv.org/abs/2207.01848) are transformers pretrained on synthetic tables. They read the whole training set as context and predict the test rows in one forward pass, with no fitting ([[In-Context Learning]]). On the 142 datasets of a 2026 benchmark, [BeyondArena](https://arxiv.org/abs/2606.30410), open models of this kind led on small tables and stayed competitive up to about 100,000 training rows. Tuned boosted trees and neural networks still won on larger tables, and on grouped data, where the test rows come from groups (customers, machines, sites) never seen in training. These rankings move fast: in December 2026 a newer model with open weights (for non-commercial use only), [Causilo 1.5](https://arxiv.org/abs/2612.08668), reported leading on the grouped data as well, but still not on tables with more than 100,000 training rows.
 
 ## Reading a forest
 

@@ -2,7 +2,7 @@
 title: Data Quality
 subtitle: "Chất lượng dữ liệu"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [data-reliability, data]
 aliases: [Data Cleaning, Label Noise, Deduplication, Class Imbalance]
@@ -107,7 +107,7 @@ Với $$b = 20$$ và $$r = 5$$ (100 hàm băm), một cặp có $$s = 0.8$$ bị
 <text class="ts" x="185.0" y="238.1">0.047</text>
 <text class="ts" x="378.0" y="46.0">0.9996</text>
 </svg>
-<figcaption>Hình 2. Một MinHash đơn lẻ trùng khớp với xác suất bằng đúng độ tương đồng Jaccard (nét đứt). Chia 100 hàm băm thành 20 band, mỗi band 5 giá trị, biến đường thẳng đó thành một đường cong chữ S dốc: các cặp có độ tương đồng trên khoảng 0.55 gần như luôn được so sánh, các cặp dưới 0.3 thì gần như không bao giờ.</figcaption>
+<figcaption>Hình 2. Một MinHash đơn lẻ trùng khớp với xác suất bằng đúng độ tương đồng Jaccard (nét đứt). Chia 100 hàm băm thành 20 band, mỗi band 5 giá trị, biến đường thẳng đó thành một đường cong chữ S dốc: các cặp có độ tương đồng trên khoảng 0.7 gần như luôn được so sánh, các cặp dưới 0.3 thì gần như không bao giờ.</figcaption>
 </figure>
 
 ### Ảnh và embedding {#images-and-embeddings}
@@ -136,13 +136,13 @@ $$
 = \varepsilon + (1 - 2\varepsilon)\, p(x).
 $$
 
-Với $$\varepsilon < 0.5$$, đây là một hàm đồng biến theo $$p$$, và $$\tilde p = 0.5$$ đúng khi $$p = 0.5$$. Vậy một mô hình học hoàn hảo xác suất hậu nghiệm bị nhiễu vẫn đưa ra quyết định đúng: nhiễu đối xứng không làm dịch ranh giới quyết định Bayes. Điều nó làm là ép các xác suất vào khoảng $$[\varepsilon, 1 - \varepsilon]$$, điều quan trọng với [[Calibration and Uncertainty|hiệu chuẩn]], và nó làm tăng phương sai: với một tập huấn luyện hữu hạn, một mạng linh hoạt sẽ **học thuộc** các nhãn sai. Mạng sâu có thể khớp cả những nhãn hoàn toàn ngẫu nhiên (Zhang và cộng sự, 2017), và các mẫu nhiễu được học muộn trong quá trình huấn luyện, sau các mẫu sạch. Đó là lý do early stopping dựa trên một tập validation sạch là một cách phòng vệ rẻ, và vì sao các mẫu có loss cao dai dẳng là những ứng viên tốt để gán nhãn lại.
+Với $$\varepsilon < 0.5$$, đây là một hàm đồng biến theo $$p$$, và $$\tilde p = 0.5$$ đúng khi $$p = 0.5$$. Vậy một mô hình học hoàn hảo xác suất hậu nghiệm bị nhiễu vẫn đưa ra quyết định đúng: nhiễu đối xứng không làm dịch ranh giới quyết định Bayes. Điều nó làm là ép các xác suất vào khoảng $$[\varepsilon, 1 - \varepsilon]$$, điều quan trọng với [[Calibration and Uncertainty|hiệu chuẩn]], và nó làm tăng phương sai: với một tập huấn luyện hữu hạn, một mạng linh hoạt sẽ **học thuộc** các nhãn sai. Mạng sâu có thể khớp cả những nhãn hoàn toàn ngẫu nhiên (Zhang và cộng sự, 2017), nhưng chúng học trước những quy luật đơn giản mà nhiều mẫu cùng có (Arpit và cộng sự, 2017), nên các mẫu nhiễu được học muộn trong quá trình huấn luyện, sau các mẫu sạch. Đó là lý do early stopping dựa trên một tập validation sạch là một cách phòng vệ rẻ, và vì sao các mẫu có loss cao dai dẳng là những ứng viên tốt để gán nhãn lại.
 
 Hình 3 cho thấy thí nghiệm về học thuộc này.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-random-labels.png" alt="Ba đồ thị đường cho CIFAR-10. Trái: loss huấn luyện trung bình theo số nghìn bước cho nhãn thật, pixel bị xáo trộn, pixel ngẫu nhiên, đầu vào Gauss và nhãn ngẫu nhiên; mọi đường đều về không, nhãn thật sau khoảng 5 nghìn bước và nhãn ngẫu nhiên về sau cùng, khoảng 15 nghìn bước. Giữa: thời gian để overfit theo mức hỏng nhãn từ 0 đến 1 cho Inception, AlexNet và một MLP; nó tăng theo mức hỏng nhãn, với Inception từ 1 lên khoảng 3.6. Phải: sai số test theo mức hỏng nhãn; nó bắt đầu trong khoảng 0.13 đến 0.5 khi không có nhãn hỏng, tùy mô hình, và tăng lên 0.9, mức ngẫu nhiên được đánh dấu bằng đường nét đứt màu đỏ." width="680" loading="lazy">
-<figcaption>Hình 3. Mạng nơ-ron khớp cả nhiễu. (a) Loss huấn luyện trên CIFAR-10 vẫn về không ngay cả với nhãn ngẫu nhiên hay pixel ngẫu nhiên; chỉ là mất nhiều thời gian hơn. (b) Thời gian để khớp tập huấn luyện tăng theo tỉ lệ nhãn bị hỏng, tới khoảng 3.5 lần. (c) Sai số test tăng đều theo mức hỏng nhãn, tới mức ngẫu nhiên (đường nét đứt màu đỏ) khi mọi nhãn đều ngẫu nhiên. Nhãn sai bị học thuộc, chứ không bị trung bình hóa cho mất đi.
+<figcaption>Hình 3. Mạng nơ-ron khớp cả nhiễu. (a) Loss huấn luyện trên CIFAR-10 vẫn về không ngay cả với nhãn ngẫu nhiên hay pixel ngẫu nhiên; chỉ là mất nhiều thời gian hơn. (b) Thời gian để khớp tập huấn luyện tăng theo tỉ lệ nhãn bị hỏng, tới khoảng 3.6 lần. (c) Sai số test tăng đều theo mức hỏng nhãn, tới mức ngẫu nhiên (đường nét đứt màu đỏ) khi mọi nhãn đều ngẫu nhiên. Nhãn sai bị học thuộc, chứ không bị trung bình hóa cho mất đi.
 <span class="nb-credit">Nguồn: Zhang, Bengio, Hardt, Recht and Vinyals (2017), <a href="https://arxiv.org/abs/1611.03530">Understanding Deep Learning Requires Rethinking Generalization</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -154,7 +154,7 @@ $$
 a_{\text{measured}} = a (1 - \varepsilon) + (1 - a)\, \varepsilon.
 $$
 
-Với $$\varepsilon = 0.05$$: một mô hình hoàn hảo đạt $$0.95$$; một mô hình có accuracy thật $$0.95$$ đạt $$0.95 \cdot 0.95 + 0.05 \cdot 0.05 = 0.905$$; mô hình có $$0.97$$ đạt $$0.923$$. Khoảng cách thật 2 điểm co lại còn $$2(1 - 2\varepsilon) = 1.8$$ điểm, nên một cải thiện thật trông nhỏ hơn và khó tách khỏi nhiễu do seed hơn ([[Experiments and Statistics]]). Nhiễu phụ thuộc mẫu thậm chí có thể đảo ngược thứ hạng: một mô hình trùng với những lỗi có hệ thống của người gán nhãn lại được thưởng vì những lỗi đó. Với một benchmark quan trọng, hãy để nhiều chuyên gia gán nhãn tập test rồi phân xử, và báo cáo mức đồng thuận giữa những người gán nhãn như mức trần.
+Với $$\varepsilon = 0.05$$: một mô hình hoàn hảo đạt $$0.95$$; một mô hình có accuracy thật $$0.95$$ đạt $$0.95 \cdot 0.95 + 0.05 \cdot 0.05 = 0.905$$; mô hình có $$0.97$$ đạt $$0.923$$. Khoảng cách thật 2 điểm co lại còn $$2(1 - 2\varepsilon) = 1.8$$ điểm, nên một cải thiện thật trông nhỏ hơn và khó tách khỏi nhiễu do seed hơn ([[Experiments and Statistics]]). Nhiễu phụ thuộc mẫu thậm chí có thể đảo ngược thứ hạng: một mô hình trùng với những lỗi có hệ thống của người gán nhãn lại được thưởng vì những lỗi đó. Chuyện này có thật: Northcutt, Athalye và Mueller (2021) ước tính trung bình ít nhất 3.3% nhãn test bị sai trong mười benchmark phổ biến, và ít nhất 6% trong tập validation của ImageNet. Xét riêng những ảnh đã được họ sửa nhãn, khi chuyển từ nhãn gốc sang nhãn đã sửa, mô hình đứng đầu trong 34 mô hình ImageNet tụt xuống hạng 29, còn mô hình đứng cuối, ResNet-18, lên hạng nhất. Tính trên toàn bộ tập test thì thứ hạng hầu như không đổi, vì những ảnh như vậy không nhiều. Với một benchmark quan trọng, hãy để nhiều chuyên gia gán nhãn tập test rồi phân xử, và báo cáo mức đồng thuận giữa những người gán nhãn như mức trần.
 
 ### Tìm và xử lý nhãn nhiễu {#finding-and-handling-noisy-labels}
 
@@ -182,7 +182,7 @@ $$
 \mathbb{E}_{(x, y)}\big[w_y\, \ell(x, y)\big] = \sum_c \pi_c\, w_c\, \mathbb{E}\big[\ell(x, c) \mid y = c\big].
 $$
 
-Vế phải là loss dưới một phân phối huấn luyện có tỉ lệ các lớp là $$\pi_c w_c$$ (sau khi chuẩn hóa). Với $$w_c \propto 1/\pi_c$$, mọi lớp đóng góp như nhau. Oversampling lặp lại các mẫu hiếm (có nguy cơ overfitting trên chúng); undersampling bỏ bớt các mẫu phổ biến (lãng phí dữ liệu); đánh trọng số thì giữ mọi mẫu nhưng làm gradient nhiễu hơn. Với các mạng lớn khớp chính xác tập huấn luyện, tác dụng của đánh trọng số phai dần khi huấn luyện tiếp tục, vì một khi mọi mẫu đã được phân loại đúng, các trọng số không còn thay đổi điểm cực tiểu được bao nhiêu (Byrd và Lipton, 2019); lấy mẫu lại kết hợp early stopping giữ được nhiều tác dụng hơn.
+Vế phải là loss dưới một phân phối huấn luyện có tỉ lệ các lớp là $$\pi_c w_c$$ (sau khi chuẩn hóa). Với $$w_c \propto 1/\pi_c$$, mọi lớp đóng góp như nhau. Oversampling lặp lại các mẫu hiếm (có nguy cơ overfitting trên chúng); undersampling bỏ bớt các mẫu phổ biến (lãng phí dữ liệu); đánh trọng số thì giữ mọi mẫu nhưng làm gradient nhiễu hơn. Với các mạng lớn khớp chính xác tập huấn luyện, tác dụng của đánh trọng số phai dần khi huấn luyện tiếp tục, vì một khi mọi mẫu đã được phân loại đúng, các trọng số không còn thay đổi điểm cực tiểu được bao nhiêu (Byrd và Lipton, 2019). Oversampling cũng sẽ phai dần như vậy, vì lặp lại một mẫu chính là tăng trọng số cho loss của nó. Early stopping và weight decay giữ lại được một phần tác dụng; undersampling lớp phổ biến thì vẫn giữ được tác dụng đó, vì khi đó mạng nhìn thấy dữ liệu khác hẳn.
 
 ### Cân bằng lại làm gì với các xác suất {#what-rebalancing-does-to-the-probabilities}
 
@@ -198,7 +198,7 @@ $$
 \frac{0.7 \cdot 0.1 / 0.5}{0.7 \cdot 0.1 / 0.5 + 0.3 \cdot 0.9 / 0.5} = \frac{0.14}{0.14 + 0.54} = 0.21.
 $$
 
-Cùng một điểm số nhưng có nghĩa là khả năng 21%, chứ không phải 70%.
+Cùng một điểm số nhưng có nghĩa là khả năng 21%, chứ không phải 70%, với điều kiện con số 0.7 đã được hiệu chuẩn trên dữ liệu cân bằng.
 
 ### Dời ngưỡng {#threshold-moving}
 
@@ -239,7 +239,7 @@ Mọi vấn đề trên đều dễ phát hiện hơn khi tập dữ liệu đư
 <details class="nb-check" markdown="1">
 <summary markdown="span">Nhãn nhị phân của tập test bị lật ngẫu nhiên với tỉ lệ $$\varepsilon = 0.1$$. Bạn sẽ đo được accuracy bao nhiêu cho một mô hình có accuracy thật là $$0.92$$?</summary>
 
-$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon = 0.92 \cdot 0.9 + 0.08 \cdot 0.1 = 0.828 + 0.008 = 0.836$$. Ngay cả một mô hình hoàn hảo cũng chỉ đạt $$0.9$$, và khoảng cách giữa các mô hình bị thu hẹp theo hệ số $$1 - 2\varepsilon = 0.8$$ ([Nhãn test bị nhiễu giới hạn những gì bạn đo được](#noisy-test-labels-cap-what-you-can-measure)).
+$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon$$ $$= 0.92 \cdot 0.9 + 0.08 \cdot 0.1$$ $$= 0.828 + 0.008 = 0.836$$. Ngay cả một mô hình hoàn hảo cũng chỉ đạt $$0.9$$, và khoảng cách giữa các mô hình bị thu hẹp theo hệ số $$1 - 2\varepsilon = 0.8$$ ([Nhãn test bị nhiễu giới hạn những gì bạn đo được](#noisy-test-labels-cap-what-you-can-measure)).
 
 </details>
 
@@ -274,8 +274,8 @@ Mạng học các mẫu sạch, nhất quán trước, và chỉ học thuộc c
 ## Tìm hiểu thêm {#learn-more}
 
 - Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499): khử trùng lặp chính xác và bằng MinHash ở quy mô web, và tác động của nó lên việc học thuộc.
-- Northcutt, Jiang and Chuang, [Confident Learning: Estimating Uncertainty in Dataset Labels](https://arxiv.org/abs/1911.00068): tìm lỗi nhãn từ các dự đoán out-of-fold.
-- Zhang et al., [Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): mạng nơ-ron khớp được cả nhãn ngẫu nhiên.
+- Northcutt, Jiang and Chuang, [Confident Learning: Estimating Uncertainty in Dataset Labels](https://arxiv.org/abs/1911.00068): tìm lỗi nhãn từ các dự đoán out-of-fold. Northcutt, Athalye and Mueller, [Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks](https://arxiv.org/abs/2103.14749), áp dụng cách này cho mười tập test phổ biến.
+- Zhang et al., [Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): mạng nơ-ron khớp được cả nhãn ngẫu nhiên. Arpit et al., [A Closer Look at Memorization in Deep Networks](https://arxiv.org/abs/1706.05394): chúng học các quy luật đơn giản trước.
 - Lin et al., [Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): focal loss và vấn đề mất cân bằng lớp trong phát hiện vật thể.
 - Gebru et al., [Datasheets for Datasets](https://arxiv.org/abs/1803.09010) và Mitchell et al., [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993).
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về dữ liệu (lọc và khử trùng lặp các kho văn bản dùng để pretrain).

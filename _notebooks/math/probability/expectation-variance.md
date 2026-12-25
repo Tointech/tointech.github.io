@@ -1,7 +1,7 @@
 ---
 title: Expectation and Variance
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -46,7 +46,7 @@ $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
 
-"Mean of the square minus square of the mean." Since a variance cannot be negative, this also proves $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. More generally $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ unless $$g$$ is linear, and for $$g(x) = x^2$$ the gap is exactly the variance.
+"Mean of the square minus square of the mean." Since a variance cannot be negative, this also proves $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. In general $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ when $$g$$ is not linear, and for $$g(x) = x^2$$ the gap is exactly the variance. For a convex $$g$$, such as $$x^2$$, the gap always has the same sign, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: this is Jensen's inequality ([[Convexity]]).
 
 ### Two dice with the same mean
 <figure class="nb-fig">
@@ -206,7 +206,7 @@ $$
 \mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .
 $$
 
-$$\bar X$$ sits in the middle of the data by construction, so distances to it are slightly too small on average. Dividing by $$n - 1$$ instead of $$n$$ removes this bias. The maximum-likelihood variance in [[Maximum Likelihood and MAP Estimation]] divides by $$n$$ and is too small by exactly the factor $$(n-1)/n$$.
+$$\bar X$$ sits in the middle of the data by construction, so distances to it are slightly too small on average. Dividing by $$n - 1$$ instead of $$n$$ removes this bias. The maximum-likelihood variance in [[Maximum Likelihood and MAP Estimation]] divides by $$n$$, so on average it is too small by exactly the factor $$(n-1)/n$$.
 
 In code: NumPy's `np.var` divides by $$n$$ by default, PyTorch's `torch.var` by $$n - 1$$.
 
@@ -215,10 +215,10 @@ A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initializ
 
 1. Each term has mean $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ and variance $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. The terms are uncorrelated (for $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), so their variances add: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
-3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). After a few layers the activations overflow.
+3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). At that rate the activations pass the largest float16 number, 65,504, at the 4th layer, and the largest float32 number, about $$3.4 \times 10^{38}$$, after about 28 layers.
 4. Choosing $$s^2 = 1/n$$ keeps $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0. A ReLU zeroes half of a symmetric input, halving $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate.
 
-The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors with independent unit-variance entries has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
+The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors whose entries are independent, with mean 0 and variance 1, has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
 
 ## Covariance matrices
 For a random vector $$\mathbf{X} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$, the **covariance matrix** collects all pairwise covariances, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, or in one formula $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. The diagonal holds the variances of the coordinates.

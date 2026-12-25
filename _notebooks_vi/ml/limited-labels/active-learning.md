@@ -2,7 +2,7 @@
 title: Active Learning
 subtitle: "Học chủ động"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [limited-labels, data]
 aliases: [Uncertainty Sampling, Query Strategies, Pool-Based Active Learning]
@@ -149,8 +149,8 @@ Lấy mẫu theo entropy chấm $$A$$ và $$B$$ ngang nhau; BALD chọn $$B$$ v�
 Hình 2 cho thấy các điểm số này so với nhau ra sao trên một bài toán thật: chữ số MNIST với một CNN nhỏ và MC-dropout, bắt đầu từ 20 ảnh có nhãn và thu thêm 10 ảnh mỗi vòng.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Accuracy trên tập test tính theo phần trăm, từ 80 đến 100, theo số ảnh đã thu nhận, từ 0 đến 1000, cho năm hàm thu nhận. BALD, Var Ratios và Max Entropy tăng nhanh nhất, đạt khoảng 94% ở 300 ảnh và khoảng 97.5% ở 1000 ảnh. Mean STD và Random chồng lên nhau ở phía dưới, đạt khoảng 92% ở 500 ảnh và khoảng 95% ở 1000 ảnh." width="520" loading="lazy">
-<figcaption>Hình 2. Accuracy trên tập test MNIST (trục dọc, %) theo số ảnh thu nhận từ pool (trục ngang) cho năm hàm thu nhận, mỗi hàm được tính từ các mẫu MC-dropout. BALD, variation ratios và max entropy đạt cùng một mức accuracy với chỉ khoảng một nửa số nhãn mà lấy mẫu ngẫu nhiên cần; độ lệch chuẩn trung bình (mean STD) không tốt hơn ngẫu nhiên. Khoảng cách rộng nhất ở giai đoạn đầu, khi nhãn khan hiếm nhất.
+<img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Accuracy trên tập test tính theo phần trăm, từ 80 đến 100, theo số ảnh đã thu nhận, từ 0 đến 1000, cho năm hàm thu nhận. BALD, Var Ratios và Max Entropy tăng nhanh nhất, đạt khoảng 94% ở 300 ảnh và khoảng 97.5% ở 1000 ảnh. Mean STD và Random chồng lên nhau ở phía dưới, đạt khoảng 93% ở 500 ảnh và khoảng 95% ở 1000 ảnh." width="520" loading="lazy">
+<figcaption>Hình 2. Accuracy trên tập test MNIST (trục dọc, %) theo số ảnh thu nhận từ pool (trục ngang) cho năm hàm thu nhận; trừ Random, các hàm đều được tính từ các mẫu MC-dropout. BALD, variation ratios và max entropy đạt accuracy 90% với khoảng một nửa đến hai phần ba số nhãn mà lấy mẫu ngẫu nhiên cần, và đạt 95% với chưa tới một nửa; độ lệch chuẩn trung bình (mean STD) hầu như không hơn ngẫu nhiên. Trong khoảng 40 ảnh đầu, các đường cong trùng nhau: mô hình còn quá yếu để chọn tốt (cold start, xem bên dưới). Khoảng cách rộng nhất trong đoạn từ khoảng 50 đến 300 ảnh.
 <span class="nb-credit">Nguồn: Gal, Islam &amp; Ghahramani (2017), <a href="https://arxiv.org/abs/1703.02910">Deep Bayesian Active Learning with Image Data</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -194,15 +194,15 @@ $$
 \nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
 $$
 
-trong đó $$e_c$$ là vector one-hot của $$c$$ (gradient của [[Softmax]]). BADGE dùng chính dự đoán của mô hình $$\hat y = \arg\max_c p(c \mid x)$$ làm nhãn giả định và biểu diễn mỗi mẫu bằng gradient này, được duỗi phẳng. Chuẩn của nó là $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: nhỏ với những dự đoán tự tin (với $$x_1$$ ở trên, $$\lVert p - e_{\hat y} \rVert = 0.12$$; với $$x_3$$ là $$0.74$$). Sau đó batch được chọn bằng cách khởi tạo k-means++ ([[k-Means Clustering]]), chọn điểm với xác suất tỉ lệ với bình phương khoảng cách tới các điểm đã chọn. Gradient lớn (bất định) và hướng khác nhau (đa dạng) đều được ưu tiên, mà không cần thêm một tham số để cân bằng hai yếu tố.
+trong đó $$e_c$$ là vector one-hot của $$c$$ (gradient của [[Softmax]]). BADGE dùng chính dự đoán của mô hình $$\hat y = \arg\max_c p(c \mid x)$$ làm nhãn giả định và biểu diễn mỗi mẫu bằng gradient này, được duỗi phẳng. Chuẩn của nó là $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: nhỏ với những dự đoán tự tin (với $$x_1$$ ở trên, $$\lVert p - e_{\hat y} \rVert = 0.12$$; với $$x_3$$ là $$0.73$$). Sau đó batch được chọn bằng cách khởi tạo k-means++ ([[k-Means Clustering]]), chọn điểm với xác suất tỉ lệ với bình phương khoảng cách tới các điểm đã chọn. Gradient lớn (bất định) và hướng khác nhau (đa dạng) đều được ưu tiên, mà không cần thêm một tham số để cân bằng hai yếu tố.
 
 ### Cold start {#the-cold-start}
-Ở vòng đầu tiên (cold start, khởi đầu lạnh) chưa có mô hình nào đủ tốt để chấm điểm: một bộ phân loại huấn luyện trên 20 nhãn ngẫu nhiên cho độ bất định không đáng tin, và khi đó uncertainty sampling có thể cứ bám mãi vào một vùng. Những cách khởi đầu phổ biến là một tập khởi đầu ngẫu nhiên, hoặc một lựa chọn chỉ dựa trên tính đa dạng trong không gian embedding đã pretraining: phân cụm pool bằng đặc trưng từ một mô hình [[Transfer Learning|đã pretraining]] hoặc [[Self-Supervised Learning|self-supervised]] rồi gán nhãn cho mẫu gần tâm mỗi cụm nhất. Khi ngân sách rất nhỏ, những mẫu điển hình, mang tính đại diện giúp ích nhiều hơn những mẫu bất định; độ bất định chỉ trở nên hữu ích khi mô hình đã khá.
+Ở vòng đầu tiên (cold start, khởi đầu lạnh) chưa có mô hình nào đủ tốt để chấm điểm: một bộ phân loại huấn luyện trên 20 nhãn ngẫu nhiên cho độ bất định không đáng tin, và khi đó uncertainty sampling có thể cứ bám mãi vào một vùng. Những cách khởi đầu phổ biến là một tập khởi đầu ngẫu nhiên, hoặc một lựa chọn chỉ dựa trên tính đa dạng trong không gian embedding đã pretraining: phân cụm pool bằng đặc trưng từ một mô hình [[Transfer Learning|đã pretraining]] hoặc [[Self-Supervised Learning|self-supervised]] rồi gán nhãn cho mẫu gần tâm mỗi cụm nhất. Khi ngân sách rất nhỏ, những mẫu điển hình, mang tính đại diện giúp ích nhiều hơn những mẫu bất định (Hacohen và cộng sự, 2022); độ bất định chỉ trở nên hữu ích khi mô hình đã khá.
 
 ## Đánh giá active learning một cách trung thực {#evaluating-active-learning-honestly}
 
 ### Lấy mẫu ngẫu nhiên là một baseline mạnh {#random-sampling-is-a-strong-baseline}
-Lấy mẫu ngẫu nhiên không bị chệch, tự động đa dạng, khớp với phân phối của tập test và không tốn gì để tính. Nhiều kết quả cải thiện được báo cáo của active learning co lại hoặc biến mất khi baseline được huấn luyện kỹ như phương pháp đang so sánh: có tăng cường dữ liệu (data augmentation), có backbone pretraining tốt, có tận dụng pool theo kiểu semi-supervised, và có tinh chỉnh lại siêu tham số. Mức cải thiện cũng lớn hơn khi dùng batch nhỏ và nhiều vòng so với khi dùng batch lớn, trong khi thực tế thường buộc ta dùng batch lớn. Tất cả những điều này không có nghĩa là active learning không hiệu quả; nó chỉ có nghĩa là mọi khẳng định đều cần phép so sánh dưới đây.
+Lấy mẫu ngẫu nhiên không bị chệch, tự động đa dạng, khớp với phân phối của tập test và không tốn gì để tính. Nhiều kết quả cải thiện được báo cáo của active learning co lại hoặc biến mất khi baseline được huấn luyện kỹ như phương pháp đang so sánh: có tăng cường dữ liệu (data augmentation), có backbone pretraining tốt, có tận dụng pool theo kiểu semi-supervised, và có tinh chỉnh lại siêu tham số (Munjal và cộng sự, 2022; Lüth và cộng sự, 2023). Mức cải thiện cũng lớn hơn khi dùng batch nhỏ và nhiều vòng so với khi dùng batch lớn, trong khi thực tế thường buộc ta dùng batch lớn. Tất cả những điều này không có nghĩa là active learning không hiệu quả; nó chỉ có nghĩa là mọi khẳng định đều cần phép so sánh dưới đây.
 
 ### Quy trình {#the-protocol}
 - **Đường cong theo ngân sách nhãn.** Vẽ accuracy trên tập test (hoặc thước đo quan trọng với bạn) theo số nhãn, cho từng chiến lược, từ tập khởi đầu đến hết ngân sách. Một điểm duy nhất tại một mức ngân sách sẽ che mất việc một phương pháp giúp ích lúc đầu nhưng gây hại về sau. Diện tích dưới đường cong, hoặc số nhãn cần để đạt accuracy mục tiêu, là những con số tóm tắt tốt.
@@ -216,7 +216,7 @@ Sau vài vòng, $$\mathcal{L}$$ được rút từ một phân phối do mô hì
 - Accuracy, calibration và xác suất tiên nghiệm của các lớp ước lượng trên $$\mathcal{L}$$ đều bị chệch. Hãy dùng một tập validation ngẫu nhiên riêng để chọn mô hình và để [[Calibration and Uncertainty|calibration]].
 - Bản thân mô hình học được cũng có thể bị chệch: một vùng mà mô hình ban đầu sai một cách tự tin sẽ không bao giờ được truy vấn, nên lỗi đó không bao giờ bị phát hiện. Trộn một phần truy vấn ngẫu nhiên vào mỗi batch giúp phòng tránh điều này.
 - Nếu mẫu $$x$$ được truy vấn với xác suất $$q(x)$$, đánh trọng số loss của nó bằng $$1/q(x)$$ sẽ làm loss huấn luyện không chệch so với phân phối của pool (đẳng thức importance weighting trong [[Distribution Shift]]); importance-weighted active learning (Beygelzimer, Dasgupta và Langford, 2009) được xây dựng trên ý này.
-- Tập có nhãn được "may đo" cho chính mô hình đã chọn ra nó. Một tập dữ liệu thu thập bằng một kiến trúc không chắc sẽ là tập huấn luyện tốt cho kiến trúc tiếp theo.
+- Tập có nhãn được "may đo" cho chính mô hình đã chọn ra nó. Một tập dữ liệu thu thập bằng một kiến trúc không chắc sẽ là tập huấn luyện tốt cho kiến trúc tiếp theo (Lowell và cộng sự, 2019).
 
 ## Kết hợp với semi-supervised và self-supervised learning {#combining-with-semi--and-self-supervised-learning}
 Active learning bỏ qua phần lớn pool: chỉ những mẫu được truy vấn mới được dùng để huấn luyện. Các phương pháp khác trong chương này tận dụng phần còn lại.
@@ -276,7 +276,7 @@ Tập có nhãn do mô hình chọn ra nên không còn i.i.d.: nó nặng về 
 
 ## Tìm hiểu thêm {#learn-more}
 - Burr Settles, "Active Learning Literature Survey": bài tổng quan kinh điển về các bối cảnh và chiến lược truy vấn (uncertainty sampling, query by committee, expected model change, đánh trọng số theo mật độ).
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Learning with not Enough Data Part 2: Active Learning" trình bày các phương pháp active learning cho mạng sâu, gồm BALD, core-set và BADGE.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2022-02-20-active-learning/): bài "Learning with not Enough Data Part 2: Active Learning" trình bày các phương pháp active learning cho mạng sâu, gồm BALD, core-set và BADGE.
 - [Houlsby et al., Bayesian Active Learning for Classification and Preference Learning](https://arxiv.org/abs/1112.5745): mục tiêu BALD và cách suy ra nó trong không gian đầu ra.
 - [Gal, Islam and Ghahramani, Deep Bayesian Active Learning with Image Data](https://arxiv.org/abs/1703.02910): BALD và các điểm số khác với MC dropout cho mạng sâu.
 - [Sener and Savarese, Active Learning for Convolutional Neural Networks: A Core-Set Approach](https://arxiv.org/abs/1708.00489): cách chọn k-center greedy và phân tích của nó.

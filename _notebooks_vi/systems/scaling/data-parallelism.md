@@ -2,7 +2,7 @@
 title: Data Parallelism
 subtitle: "Song song dữ liệu"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [scaling, distributed]
 aliases: [DDP]
@@ -46,7 +46,7 @@ Vậy $$p$$ GPU, mỗi GPU xử lý một batch nhỏ, rồi lấy trung bình, 
 
 Hai chi tiết sẽ phá vỡ đẳng thức này nếu bạn không cẩn thận:
 
-- **Các mảnh có kích thước khác nhau.** Trong mô hình hóa ngôn ngữ, loss thường là trung bình theo *token*, và khi có padding hoặc packing, các mảnh có thể chứa số token thật $$n_k$$ khác nhau. Khi đó trung bình của các trung bình trên từng GPU không còn là trung bình toàn cục theo token. Cách sửa là all-reduce riêng tổng và số đếm (hoặc nhân mỗi $$L_k$$ với trọng số $$n_k / \sum_j n_j$$).
+- **Các mảnh có kích thước khác nhau.** Trong mô hình hóa ngôn ngữ, loss thường là trung bình theo *token*, và khi có padding hoặc packing, các mảnh có thể chứa số token thật $$n_k$$ khác nhau. Khi đó trung bình của các trung bình trên từng GPU không còn là trung bình toàn cục theo token. Cách sửa là all-reduce riêng tổng và số đếm, hoặc nhân mỗi $$L_k$$ với $$p \, n_k / \sum_j n_j$$ trước backward pass. (Cần thừa số $$p$$ vì DDP vẫn chia tổng các gradient cho $$p$$.)
 - **Thống kê theo batch.** [[Initialization and Normalization|Batch Normalization]] tính thống kê trên batch cục bộ của mỗi GPU, nên DDP âm thầm huấn luyện với batch BN nhỏ hơn, trừ khi bạn đồng bộ chúng (`SyncBatchNorm`). LayerNorm, thứ Transformer dùng, không gặp vấn đề này.
 
 ## Một bước huấn luyện DDP {#one-ddp-training-step}
@@ -75,7 +75,7 @@ $$
 Qua NVLink bên trong một server A100 (khoảng 300 GB/s mỗi chiều cho mỗi GPU), việc này tốn ít nhất khoảng 80 ms. So với phần tính toán: nếu mỗi GPU xử lý 4 chuỗi 4096 token, một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU, khoảng 5.5 s ở 40% của 312 TFLOP/s. Giao tiếp chỉ chiếm khoảng 1.5% thời gian của bước, kể cả khi không chồng lấp gì. Giữa các server, đường truyền chậm hơn khoảng mười lần, và đó là lúc mẹo tiếp theo phát huy tác dụng.
 
 ### Chồng lấp giao tiếp với backward pass {#overlapping-communication-with-the-backward-pass}
-Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi backward pass vẫn tiếp tục tính các lớp phía trước. Bucket là thế cân bằng giữa hai loại chi phí: all-reduce cho từng tensor sẽ phải trả độ trễ cố định của một phép tập thể hàng nghìn lần, còn một all-reduce cho tất cả thì chỉ bắt đầu được sau khi backward pass kết thúc.
+Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi backward pass vẫn tiếp tục tính các lớp phía trước. Bucket là thế cân bằng giữa hai loại chi phí: all-reduce cho từng tensor sẽ phải trả độ trễ cố định của một phép tập thể hàng trăm lần, còn một all-reduce cho tất cả thì chỉ bắt đầu được sau khi backward pass kết thúc.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Hai dòng thời gian của một bước huấn luyện cho một mô hình ba lớp. Trên: phần tính toán của GPU chạy forward 0, 1, 2 và backward 2, 1, 0, còn một hàng giao tiếp bên dưới có nhiều khối all-reduce nhỏ, mỗi khối cho một tensor gradient, bắt đầu trong backward pass và tiếp tục sau đó. Dưới: cùng phần tính toán đó, nhưng chỉ có ba khối all-reduce lớn hơn, mỗi khối cho một bucket theo lớp, mỗi khối bắt đầu ngay khi backward pass của lớp đó kết thúc và khối cuối cùng kết thúc ngay sau backward pass." width="640" loading="lazy">
@@ -251,7 +251,7 @@ Khi các phần batch có cùng kích thước, loss của cả batch bằng tru
 <details class="nb-check" markdown="1">
 <summary markdown="span">GPU A có 1000 token thật với loss trung bình 2.0, GPU B có 3000 token với loss trung bình 1.0. DDP lấy trung bình hai giá trị trung bình đó. Nó báo con số nào, và trung bình thật theo token là bao nhiêu?</summary>
 
-Trung bình của hai giá trị trung bình là $$(2.0 + 1.0)/2 = 1.5$$, nhưng trung bình theo token là $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; các token của A bị tính nặng gấp ba lần, cả trong loss lẫn trong gradient. Hãy all-reduce riêng tổng loss và số token, hoặc nhân giá trị trung bình của mỗi GPU với trọng số $$n_k / \sum_j n_j$$.
+Trung bình của hai giá trị trung bình là $$(2.0 + 1.0)/2 = 1.5$$, nhưng trung bình theo token là $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; mỗi token của A được tính nặng gấp ba lần một token của B, cả trong loss lẫn trong gradient. Hãy all-reduce riêng tổng loss và số token, hoặc nhân giá trị trung bình của mỗi GPU với $$p \, n_k / \sum_j n_j$$ trước khi DDP lấy trung bình. Ở đây hệ số đó là 0.5 cho A và 1.5 cho B, và $$(0.5 \cdot 2.0 + 1.5 \cdot 1.0)/2 = 1.25$$.
 
 </details>
 

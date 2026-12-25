@@ -1,7 +1,7 @@
 ---
 title: Softmax
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [supervised, classification]
 aliases: [Softmax Regression]
@@ -95,8 +95,8 @@ $$
 Mỗi hàng $$w_k$$ có cùng kích thước với đầu vào, nên với dữ liệu ảnh, ta có thể hiển thị nó như một bức ảnh: logit $$z_k = w_k^\top x$$ lớn khi $$x$$ trông giống $$w_k$$. Hình 2 cho thấy mười hàng được học trên CIFAR-10.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/softmax-cifar10-weight-templates.jpg" alt="Mười ảnh màu nhỏ, mờ, xếp thành hai hàng, gắn nhãn plane, car, bird, cat, deer, dog, frog, horse, ship và truck. Plane và ship chủ yếu màu xanh dương; car và truck có một hình khối đỏ tía ở giữa phía dưới; frog và deer màu xanh vàng với phần giữa sẫm hơn; horse có một hình dạng nâu mờ, thấp thoáng hai cái đầu." width="600" loading="lazy">
-<figcaption>Hình 2. Các vector trọng số wₖ của một bộ phân loại softmax tuyến tính huấn luyện trên CIFAR-10 (ảnh màu 32×32), mỗi vector được định hình lại thành một bức ảnh. Mỗi hàng đóng vai trò một khuôn mẫu (template) cho một lớp: hàng của plane (máy bay) và ship (tàu thủy) chủ yếu màu xanh dương vì trời và biển có màu xanh, còn hàng của horse (ngựa) lờ mờ có hai đầu vì trong dữ liệu, ngựa quay mặt cả sang trái lẫn sang phải. Chỉ một khuôn mẫu cho mỗi lớp thì không thể biểu diễn được sự đa dạng như vậy, đó là một lý do khiến các mô hình sâu hơn làm tốt hơn.
+<img src="/assets/img/notebook/softmax-cifar10-weight-templates.jpg" alt="Mười ảnh màu nhỏ, mờ, xếp thành hai hàng, gắn nhãn plane, car, bird, cat, deer, dog, frog, horse, ship và truck. Plane và ship chủ yếu màu xanh dương; car và truck có một dải tím sẫm ở nửa dưới; deer màu xanh lá với một mảng nâu ở giữa; frog là một đốm vàng tươi trên nền nâu; horse có một hình khối nâu đỏ, thấp thoáng hai cái đầu ở hai bên, nằm phía trên một vùng vàng xanh." width="600" loading="lazy">
+<figcaption>Hình 2. Các vector trọng số wₖ của một bộ phân loại tuyến tính (điểm số wₖᵀx, như ở trên) huấn luyện trên CIFAR-10 (ảnh màu 32×32), mỗi vector được định hình lại thành một bức ảnh. Mỗi hàng đóng vai trò một khuôn mẫu (template) cho một lớp: hàng của plane (máy bay) và ship (tàu thủy) chủ yếu màu xanh dương vì trời và biển có màu xanh, còn hàng của horse (ngựa) lờ mờ có hai đầu vì trong dữ liệu, ngựa quay mặt cả sang trái lẫn sang phải. Chỉ một khuôn mẫu cho mỗi lớp thì không thể biểu diễn được sự đa dạng như vậy, đó là một lý do khiến các mô hình sâu hơn làm tốt hơn.
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/linear-classify/">CS231n: Linear Classification</a>, "Interpreting a linear classifier" (mười ô hình xếp thành hai hàng). MIT.</span></figcaption>
 </figure>
 
@@ -232,5 +232,5 @@ Không. Chia mọi logit cho cùng một số dương $$T$$ giữ nguyên thứ 
 
 - [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): bộ phân loại softmax, loss cross-entropy của nó, và mục "practical issues: numeric stability".
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 6, mục 6.2.2 về các đơn vị đầu ra (đơn vị softmax), và chương 4, mục 4.1 "Overflow and Underflow".
-- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Classification" (tự cài đặt softmax regression từ đầu).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): softmax regression như một generalized linear model (mô hình tuyến tính tổng quát).
+- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Classification" (softmax regression, rồi tự cài đặt nó từ đầu).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): mục 2.3 "Multi-class classification" (softmax, loss cross-entropy và gradient của nó).

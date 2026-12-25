@@ -2,7 +2,7 @@
 title: Comparing GPUs
 subtitle: "So sánh các GPU"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]
@@ -31,7 +31,7 @@ Phần còn lại của bài đi lần lượt qua từng câu hỏi, rồi tín
 Có hai loại VRAM:
 
 - **GDDR** (GDDR6, GDDR6X, GDDR7) trên các card phổ thông và card máy trạm: các chip nhớ đặt quanh GPU trên bảng mạch, nối bằng một bus rộng vài trăm bit (384 bit trên RTX A6000). Rẻ và dung lượng lớn, băng thông ở mức vừa phải: khoảng 0.77 TB/s trên RTX A6000, khoảng 1 TB/s trên RTX 4090.
-- **HBM** (high-bandwidth memory, bộ nhớ băng thông cao: HBM2e, HBM3, HBM3e) trên các card datacenter: các chồng die DRAM đặt sát ngay cạnh die GPU trên cùng một package, nối bằng hàng nghìn đường dây (giao tiếp rộng 5120 bit trên A100). Đắt, và chính là lý do card datacenter đạt 2–8 TB/s.
+- **HBM** (high-bandwidth memory, bộ nhớ băng thông cao: HBM2e, HBM3, HBM3e, HBM4) trên các card datacenter: các chồng die DRAM đặt sát ngay cạnh die GPU trên cùng một package, nối bằng hàng nghìn đường dây (giao tiếp rộng 5120 bit trên A100). Đắt, và chính là lý do card datacenter đạt 2–8 TB/s, hoặc khoảng 20 TB/s với HBM4 vào năm 2026.
 
 `nvidia-smi` hiển thị VRAM ở mục "Memory-Usage", ví dụ `30512MiB / 81920MiB` (bài [[Monitoring GPUs]] giải thích từng trường).
 
@@ -69,10 +69,10 @@ Lỗi này nghĩa là có một lần cấp phát bộ nhớ không đáp ứng 
 
 1. **Micro-batch nhỏ hơn**, kèm gradient accumulation để giữ nguyên batch size hiệu dụng: activation giảm tuyến tính, còn phép toán vẫn y như cũ.
 2. **bf16 autocast** nếu bạn đang huấn luyện ở fp32: activation giảm một nửa và các phép matmul nhanh hơn.
-3. **[[Activation Checkpointing]]**: chỉ lưu một số activation và tính lại phần còn lại, đổi lại tốn thêm khoảng một phần ba lượng tính toán của lượt forward.
+3. **[[Activation Checkpointing]]**: chỉ lưu một số activation và tính lại phần còn lại, đổi lại tốn thêm khoảng một lượt forward, tức là mỗi bước phải tính nhiều hơn khoảng một phần ba.
 4. **Ít tham số cần huấn luyện hơn**: [[Fine-Tuning and LoRA|LoRA]] loại bỏ phần lớn 14 byte mỗi tham số không phải là trọng số; QLoRA còn thu nhỏ trọng số xuống 4 bit.
 5. **Chia nhỏ (shard) ra nhiều GPU**: [[ZeRO and FSDP]] chia trọng số, gradient và trạng thái optimizer ra các card.
-6. **Phân mảnh**: nếu bộ nhớ trống được báo cáo còn nhiều mà cấp phát vẫn thất bại, đặt `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` thường giúp ích.
+6. **Phân mảnh**: nếu bộ nhớ trống được báo cáo còn nhiều mà cấp phát vẫn thất bại, đặt `PYTORCH_ALLOC_CONF=expandable_segments:True` thường giúp ích (trước PyTorch 2.10, biến này tên là `PYTORCH_CUDA_ALLOC_CONF`; tên cũ vẫn dùng được).
 
 Cũng hãy kiểm tra xem có tiến trình nào khác đang giữ card không (`nvidia-smi` liệt kê chúng), và bạn có lỡ giữ tham chiếu tới tensor qua các bước không, ví dụ cộng dồn `loss` thay vì `loss.item()` để ghi log, khiến đồ thị tính toán của mọi bước đều bị giữ lại trong bộ nhớ.
 
@@ -83,7 +83,7 @@ Gần như toàn bộ FLOP trên một GPU hiện đại đến từ [[How a GPU
 - **TF32** (từ Ampere trở đi) giữ phần mũ 8 bit của fp32 nhưng chỉ còn 10 bit phần định trị (mantissa), nhờ đó code fp32 dùng được Tensor Core với tốc độ bằng một nửa bf16 (khoảng 156 TFLOP/s dense trên A100). PyTorch dùng nó cho các phép matmul fp32 sau khi gọi `torch.set_float32_matmul_precision("high")`.
 - **bf16 / fp16** (bf16 từ Ampere trở đi): độ chính xác tiêu chuẩn để huấn luyện, chạy với tốc độ đầy đủ của Tensor Core. [[Floating-Point Numbers|bf16]] có cùng khoảng giá trị với fp32, nên không cần loss scaling.
 - **fp8** (từ Hopper trở đi, có cả trên các card phổ thông Ada): tốc độ gấp đôi bf16. Có hai định dạng, E4M3 cho trọng số và activation, E5M2 cho gradient, cùng các hệ số co giãn (scale factor) cho từng tensor do thư viện Transformer Engine của NVIDIA quản lý.
-- **fp6 / fp4** (từ Blackwell trở đi): chủ yếu cho suy luận, tốc độ lại cao hơn nữa.
+- **fp6 / fp4** (từ Blackwell trở đi): fp6 chạy với tốc độ của fp8 và chỉ tiết kiệm bộ nhớ; fp4 nhanh gấp hai đến ba lần fp8. Cả hai chủ yếu dùng cho suy luận; NVIDIA cũng đã công bố một quy trình huấn luyện ở 4 bit (NVFP4).
 
 Một độ chính xác chỉ có ích nếu code của bạn thực sự dùng nó. Một mô hình huấn luyện bằng fp32 thuần trên H100 mà không bật TF32 sẽ chạy trên đường fp32 chậm và lãng phí phần lớn con chip. Trên các card cũ hơn Ampere (V100, RTX 20xx) hoàn toàn không có bf16; ở đó fp16 cần loss scaling.
 
@@ -132,18 +132,19 @@ Tỉ số giữa hai tốc độ là **điểm gãy** (ridge point) của roofli
 ## Card phổ thông, card máy trạm và card datacenter {#consumer-workstation-and-datacenter-cards}
 NVIDIA bán mỗi thế hệ ở ba phân khúc.
 
-- **GeForce phổ thông** (RTX 3090, 4090, 5090): FLOP rẻ nhất, 24 GB GDDR trên 3090 và 4090, tản nhiệt kiểu chơi game. RTX 4090 đạt khoảng 165 TFLOP/s bf16 dense và 1 TB/s, tức là khả năng tính toán còn cao hơn A6000. 3090 lắp được cầu NVLink; dòng 40 đã bỏ NVLink. Giấy phép driver hạn chế việc dùng chúng trong datacenter.
-- **RTX máy trạm** (RTX A5000, A6000; sau này là RTX 6000 Ada và các card Blackwell RTX PRO): cùng họ chip với GeForce, nhưng nhiều bộ nhớ hơn (48 GB trên A6000), có tùy chọn ECC cho GDDR, tản nhiệt kiểu thổi (blower) đẩy hơi nóng ra khỏi thùng máy để bốn card có thể nằm sát nhau, công suất thấp hơn (230 W với A5000, 300 W với A6000), và driver được chứng nhận.
+- **GeForce phổ thông** (RTX 3090, 4090, 5090): FLOP rẻ nhất, 24 GB GDDR trên 3090 và 4090, 32 GB trên 5090, tản nhiệt kiểu chơi game. RTX 4090 đạt khoảng 165 TFLOP/s bf16 dense và 1 TB/s, tức là khả năng tính toán còn cao hơn A6000. 3090 lắp được cầu NVLink; dòng 40 đã bỏ NVLink. Giấy phép driver hạn chế việc dùng chúng trong datacenter.
+- **RTX máy trạm** (RTX A5000, A6000; sau này là RTX 6000 Ada và các card Blackwell RTX PRO): cùng họ chip với GeForce, nhưng nhiều bộ nhớ hơn (48 GB trên A6000, 96 GB trên RTX PRO 6000 Blackwell), có tùy chọn ECC cho GDDR, tản nhiệt kiểu thổi (blower) đẩy hơi nóng ra khỏi thùng máy để bốn card có thể nằm sát nhau, công suất thấp hơn (230 W với A5000, 300 W với A6000 và bản Max-Q của RTX PRO 6000), và driver được chứng nhận. Bản RTX PRO 6000 đầy đủ là ngoại lệ: 600 W, với tản nhiệt thổi xuyên qua card như card chơi game.
 - **Datacenter** (A100, H100, H200, B200): một thiết kế chip khác, với thông lượng Tensor Core trên mỗi SM cao hơn, HBM, ECC luôn bật, tản nhiệt thụ động dựa vào quạt của server (hoặc tản nhiệt bằng chất lỏng), NVLink, và **MIG** (multi-instance GPU), tính năng chia một card thành tối đa 7 GPU nhỏ hơn, cách ly với nhau, tiện để nhiều job nhỏ dùng chung một card. Không có cổng xuất hình.
 
 Card datacenter có hai dạng. Module **SXM** gắn trên một bo mạch nền (bo HGX của NVIDIA chứa 8 module) nối mọi GPU vào một mạng chuyển mạch NVLink, và được cấp công suất cao hơn: khoảng 400 W với A100 SXM và tới 700 W với H100 SXM. Card **PCIe** cắm vào khe server thông thường, chạy ở công suất và xung nhịp thấp hơn, và chủ yếu trao đổi dữ liệu qua PCIe; H100 PCIe có khoảng 2 TB/s thay vì 3.35 TB/s. Chỉ nói "A100" hay "H100" thì chưa biết bạn đang có loại nào; `nvidia-smi` in ra tên đầy đủ, ví dụ "NVIDIA H100 80GB HBM3" cho bản SXM.
 
-## Các thế hệ: Ampere, Hopper, Blackwell {#generations-ampere-hopper-blackwell}
+## Các thế hệ: Ampere, Hopper, Blackwell, Rubin {#generations-ampere-hopper-blackwell-rubin}
 Mỗi thế hệ datacenter của NVIDIA, khoảng hai năm một lần, lại mang tới một hai tính năng mới làm thay đổi cách huấn luyện mô hình.
 
 - **Ampere (2020)**: A100 cùng dòng RTX 30 / RTX A. bf16 và TF32 trên Tensor Core (nhờ đó mixed precision không còn cần loss scaling), độ thưa có cấu trúc 2:4, MIG, NVLink 3 (tổng 600 GB/s mỗi A100).
 - **Hopper (2022)**: H100 và H200. Tensor Core fp8 cùng Transformer Engine, tốc độ bf16 dense khoảng gấp 3 lần A100, HBM3, NVLink 4 (tổng 900 GB/s mỗi GPU), và phần cứng di chuyển dữ liệu bất đồng bộ mà các kernel như FlashAttention-3 tận dụng.
 - **Blackwell (2024–25)**: B200, GB200, B300. Tensor Core fp4 và fp6, hai die trong một package, HBM3e lớn hơn, NVLink 5 (khoảng 1.8 TB/s mỗi GPU), và miền NVLink ở quy mô cả tủ rack: một tủ GB200 NVL72 nối 72 GPU trong cùng một miền NVLink, trong khi một server HGX chỉ nối 8.
+- **Rubin (2026)**: HBM4 với băng thông bộ nhớ hơn gấp đôi Blackwell, NVLink 6 (3 TB/s mỗi GPU), và phần tính toán tăng thêm chủ yếu nằm ở độ chính xác thấp: tốc độ bf16 dense gấp khoảng 1.8 lần B200, nhưng tốc độ fp8 gấp 3.9 lần. Giống Blackwell, nó cũng được bán dưới dạng tủ rack 72 GPU, tên là Vera Rubin NVL72.
 
 Các dòng phổ thông và máy trạm đi theo cùng kiến trúc, chỉ chậm hơn một chút (Ada Lovelace của dòng RTX 40 nằm giữa Ampere và Blackwell, có fp8 nhưng không có NVLink).
 
@@ -203,10 +204,10 @@ Bảng dưới đây chỉ tính trọng số và trạng thái huấn luyện (
 | suy luận, bf16 | 2 | 14 GB: card 24 GB, ít chỗ cho KV cache | 26 GB: card 48 GB | 140 GB: hai card 80 GB |
 | suy luận, int4 | khoảng 0.5 | 3.5 GB: card 24 GB nào cũng được | 6.5 GB: card 24 GB | 35 GB: card 48 GB |
 | LoRA trên mô hình nền bf16 | khoảng 2 + adapter | 14+ GB: chật trên 24, thoải mái trên 48 | 26+ GB: card 48 GB | 140+ GB: nhiều card 80 GB |
-| QLoRA (mô hình nền 4-bit) | khoảng 0.5 + adapter | khoảng 5 GB: card 24 GB | khoảng 8 GB: card 24 GB | khoảng 35–40 GB: một card 48 GB |
+| QLoRA (mô hình nền 4-bit) | khoảng 0.5 + adapter | khoảng 7 GB: card 24 GB | khoảng 11 GB: card 24 GB | khoảng 40–48 GB: một card 48 GB, sát giới hạn |
 | fine-tune toàn bộ, Adam mixed precision | 16 | 112 GB: hai card 80 GB với ZeRO, hoặc nhiều hơn | 208 GB: bốn card 80 GB, có shard | 1120 GB: từ 16 card 80 GB trở lên, có shard |
 
-Cách đọc bảng: một mô hình 7B có thể phục vụ suy luận trên A5000, LoRA thoải mái trên A6000, còn fine-tune toàn bộ thì chỉ được khi chia ra nhiều card với [[ZeRO and FSDP|FSDP hoặc ZeRO]]: tám chiếc A6000 cho 384 GB, tức 14 GB trạng thái mỗi card khi shard toàn phần. Bài báo QLoRA đã fine-tune một mô hình 65B trên một GPU 48 GB duy nhất, và đó là lý do dòng QLoRA ở cột 70B ghi một card 48 GB. Mô hình 70B là quy mô mà từ đó phần cứng datacenter không còn là tùy chọn nếu muốn huấn luyện toàn bộ.
+Cách đọc bảng: một mô hình 7B có thể phục vụ suy luận trên A5000, LoRA thoải mái trên A6000, còn fine-tune toàn bộ thì chỉ được khi chia ra nhiều card với [[ZeRO and FSDP|FSDP hoặc ZeRO]]: tám chiếc A6000 cho 384 GB, và khi chia nhỏ toàn bộ (full sharding) mỗi card chỉ phải giữ 14 GB trạng thái. Dòng QLoRA lấy theo tổng bộ nhớ mà bài báo QLoRA báo cáo cho một chuỗi 512 token: 6.9 GB với 7B, 11.3 GB với 13B và 45.0 GB với 65B. Trong đó trọng số 4-bit chiếm 5.0, 8.5 và 37 GB; phần lớn còn lại là các adapter cùng gradient và trạng thái optimizer của chúng. Vì vậy mô hình 70B trên một card 48 GB đã ở sát giới hạn: hãy dùng adapter nhỏ và chuỗi ngắn. Mô hình 70B là quy mô mà từ đó phần cứng datacenter trở thành bắt buộc nếu muốn huấn luyện toàn bộ.
 
 Hình 1 cho thấy vì sao các dòng LoRA và QLoRA nhỏ hơn hẳn so với fine-tune toàn bộ: phần trạng thái optimizer lớn chỉ tồn tại cho các adapter nhỏ, và QLoRA còn lưu mô hình nền đã đóng băng ở 4 bit.
 
@@ -221,11 +222,12 @@ Danh sách sản phẩm thay đổi hằng năm; hãy xem trang của nhà sản
 
 - **NVIDIA H200**: chip H100 với 141 GB HBM3e, khoảng 4.8 TB/s. Khả năng tính toán giống H100, nên nó giúp ích cho các việc bị giới hạn bởi bộ nhớ (decode, ngữ cảnh dài) và cho phép đặt mô hình lớn hơn trên mỗi GPU.
 - **NVIDIA B200** (Blackwell): khoảng 180–192 GB HBM3e tùy hệ thống, khoảng 8 TB/s, NVLink 5 khoảng 1.8 TB/s mỗi GPU, và khoảng 2.25 PFLOP/s bf16 dense và 4.5 PFLOP/s fp8 dense (tất cả đều xấp xỉ). GB200 ghép hai chip này với một CPU NVIDIA Grace, và tủ NVL72 đặt 72 chip trong cùng một miền NVLink.
-- **NVIDIA B300** (Blackwell Ultra): 288 GB HBM3e mỗi GPU, nhắm đặc biệt tới suy luận mô hình lớn và các tác vụ suy luận nhiều bước (reasoning).
-- **AMD Instinct MI300X**: 192 GB HBM3 với khoảng 5.3 TB/s, trên giấy tờ cạnh tranh được với phần cứng tầm H100 và có nhiều bộ nhớ hơn; các bản mới hơn là MI325X và MI355X có 256 và 288 GB. Điều cần lưu ý là phần mềm: bộ ROCm của AMD chạy được PyTorch, nhưng các kernel CUDA tự viết, một số thư viện và công cụ cho nhiều node cần được chuyển đổi hoặc còn tụt lại phía sau, nên hãy kiểm tra xem bộ phần mềm của bạn có chạy được không trước khi quyết định.
-- **TPU của Google** (v5p, Trillium v6e, Ironwood): không phải GPU mà là các bộ tăng tốc ma trận, chỉ có trên Google Cloud, lập trình chủ yếu qua JAX (và PyTorch/XLA), được nối thành các pod lớn bằng interconnect riêng của Google. Một lựa chọn mạnh nếu code của bạn viết bằng JAX.
+- **NVIDIA B300** (Blackwell Ultra): tối đa 288 GB HBM3e mỗi GPU, khoảng 8 TB/s, tốc độ bf16 và fp8 như B200, nhắm đặc biệt tới suy luận mô hình lớn và các tác vụ suy luận nhiều bước (reasoning).
+- **NVIDIA Rubin**: 288 GB HBM4, khoảng 19 TB/s mỗi GPU trong tủ rack NVL72 (khoảng 250 GB và 16 TB/s trên bo HGX 8 GPU), NVLink 6 đạt 3 TB/s mỗi GPU, và khoảng 4 PFLOP/s bf16 dense và 17.5 PFLOP/s fp8 dense. Những tủ NVL72 đầu tiên đã chạy ở các nhà cung cấp cloud từ tháng 7 năm 2026; việc giao hàng đại trà bắt đầu vào mùa thu.
+- **AMD Instinct**: MI355X (2025) có 288 GB HBM3e với 8 TB/s và khoảng 2.5 PFLOP/s bf16 dense, trên giấy tờ gần ngang B200 và có nhiều bộ nhớ hơn; các bản cũ hơn là MI300X và MI325X có 192 và 256 GB. MI455X (2026) có 432 GB HBM4 với khoảng 23 TB/s và khoảng 5 PFLOP/s bf16 dense, được thiết kế cho tủ rack Helios 72 GPU của AMD. Điều cần lưu ý là phần mềm: bộ ROCm của AMD chạy được PyTorch, nhưng các kernel CUDA tự viết, một số thư viện và công cụ cho nhiều node cần được chuyển đổi hoặc còn tụt lại phía sau, nên hãy kiểm tra xem bộ phần mềm của bạn có chạy được không trước khi quyết định.
+- **TPU của Google** (v5p, Trillium v6e, Ironwood; thế hệ thứ tám, gồm TPU 8t để huấn luyện và 8i để suy luận, được công bố năm 2026): không phải GPU mà là các bộ tăng tốc ma trận, được cho thuê trên Google Cloud và, từ năm 2026, còn được bán cho một số khách hàng để đặt trong datacenter của chính họ. Chúng được lập trình chủ yếu qua JAX, hoặc từ PyTorch qua TorchTPU (công cụ thay thế PyTorch/XLA), và được nối thành các pod lớn bằng interconnect riêng của Google. Một lựa chọn mạnh nếu code của bạn viết bằng JAX.
 
-NVIDIA đã công bố Rubin là thế hệ kế tiếp của Blackwell. Dù thứ gì ra đời tiếp theo, hãy so sánh nó trên cùng các trục: VRAM, băng thông, FLOP/s dense ở độ chính xác bạn dùng, interconnect, và phần mềm của bạn có chạy được trên đó không.
+Dù thứ gì ra đời tiếp theo, hãy so sánh nó trên cùng các trục: VRAM, băng thông, FLOP/s dense ở độ chính xác bạn dùng, interconnect, và phần mềm của bạn có chạy được trên đó không. Và hãy dùng số liệu của sản phẩm được giao thật, đừng dùng số liệu lúc công bố: Rubin được công bố với 22 TB/s băng thông bộ nhớ và 3.6 TB/s NVLink mỗi GPU, nhưng tủ NVL72 giao cho khách hàng chỉ đạt 19.2 và 3.0.
 
 ## Khi nào card chậm hơn lại là lựa chọn đúng {#when-a-slower-card-is-the-right-choice}
 GPU nhanh nhất không phải lúc nào cũng là lựa chọn tốt nhất cho công việc.

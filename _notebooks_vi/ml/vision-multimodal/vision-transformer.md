@@ -1,7 +1,7 @@
 ---
 title: Vision Transformer
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]
@@ -115,6 +115,8 @@ Self-attention trên $$N$$ token tốn $$O(N^2 D)$$ cho mỗi lớp, và $$N$$ t
 
 Vậy kích thước patch không phải chi tiết nhỏ: ViT-B/16 và ViT-B/8 có số tham số gần như bằng nhau, nhưng chi phí attention chênh nhau 16 lần.
 
+Tuy vậy, cả mô hình không đắt lên tới 16 lần, vì ở các kích thước này phần $$N D^2$$ vẫn lớn hơn. Tính theo số phép nhân-cộng, mỗi lớp tốn $$2 N^2 D$$ cho hai phép nhân ma trận của attention và $$12 N D^2$$ cho các phép chiếu và MLP, nên phần thứ nhất chỉ vượt phần thứ hai từ $$N = 6D$$ trở lên, tức 4,608 token với $$D = 768$$. Với ảnh 224 pixel, 12 lớp của ViT-B/16 cần khoảng 17.4 tỉ phép nhân-cộng, 4% trong đó thuộc phần $$N^2$$; 12 lớp của ViT-B/8 cần khoảng 78 tỉ, với 15% thuộc phần này, tức tổng cộng gấp khoảng 4.5 lần ([[FLOPs and Memory of a Transformer]] trình bày cách đếm này từng bước).
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
 <figcaption>Thử xem: giảm kích thước patch từ 16 xuống 8. Số token tăng từ 196 lên 784 (4 lần) và chi phí attention tăng 16 lần. Sau đó tăng kích thước ảnh để thấy vì sao đầu vào độ phân giải cao lại đắt.</figcaption>
@@ -132,6 +134,8 @@ Mô hình thường được pretrain ở 224×224 rồi fine-tune ở độ ph�
 Bỏ qua bước này sẽ âm thầm làm hỏng một mô hình đã pretrain (hoặc làm chương trình crash vì không khớp kích thước tensor).
 
 Tiền xử lý cũng cần cẩn thận như vậy: mỗi checkpoint cần đúng cách resize, crop và chuẩn hóa đã dùng khi huấn luyện nó; đưa vào pixel thô trong khoảng [0, 255] hoặc dùng sai mean/std sẽ lặng lẽ làm xấu đặc trưng.
+
+Nhiều ViT mới không cần đổi kích thước position embedding như vậy, vì chúng bỏ hẳn bảng embedding học được và dùng rotary embedding (RoPE, xem [[Positional Encoding]]) theo hai chiều. Ở mỗi lớp attention, một nửa số cặp tọa độ của mỗi query và key được xoay một góc do hàng của patch quyết định, nửa còn lại một góc do cột quyết định. Các góc này được tính ra chứ không tra bảng, nên lưới kích thước nào cũng dùng được. DINOv3 (2025) được xây dựng theo cách này.
 
 ## Inductive bias: vì sao ViT cần nhiều dữ liệu hơn {#inductive-bias-why-vits-need-more-data}
 Ngược lại, một CNN cài sẵn hai giả định mạnh (gọi là *thiên kiến quy nạp*, inductive bias): **tính cục bộ (locality)**, tức một bộ lọc chỉ nhìn một vùng lân cận nhỏ, và **tính đẳng biến với phép tịnh tiến (translation equivariance)**, tức cùng một bộ lọc được dùng ở mọi nơi. ViT gần như không có giả định nào: ngay từ lớp 1, mọi patch đều có thể attend vào mọi patch khác, và bố cục 2 chiều chỉ được gợi ý qua các position embedding học được. Chính sự linh hoạt này khiến ViT cần nhiều dữ liệu hơn.
@@ -174,7 +178,7 @@ CNN có sẵn tính cục bộ và tính đẳng biến với phép tịnh tiế
 <details class="nb-check" markdown="1">
 <summary markdown="span">Chuyển từ patch 16×16 sang 8×8 làm lưới token mịn gấp đôi theo mỗi chiều. Chi phí attention có tăng gấp đôi không?</summary>
 
-Không. Số token tăng $$2^2 = 4$$ lần (từ 196 lên 784 ở ảnh 224 pixel), mà chi phí attention tăng theo bình phương số token, nên nó tăng $$4^2 = 16$$ lần. Các MLP và phép chiếu, vốn tuyến tính theo $$N$$, chỉ tăng 4 lần.
+Không. Số token tăng $$2^2 = 4$$ lần (từ 196 lên 784 ở ảnh 224 pixel), mà chi phí attention tăng theo bình phương số token, nên nó tăng $$4^2 = 16$$ lần. Các MLP và phép chiếu, vốn tuyến tính theo $$N$$, chỉ tăng 4 lần; ở các kích thước này chúng vẫn chiếm phần lớn, nên cả một ViT-B chỉ tốn gấp khoảng 4.5 lần.
 
 </details>
 
@@ -194,6 +198,6 @@ Lưới patch tăng từ 14×14 lên 28×28, nên có 784 token patch thay vì 1
 
 ## Tìm hiểu thêm {#learn-more}
 - [Dosovitskiy et al., An Image is Worth 16x16 Words (ViT)](https://arxiv.org/abs/2010.11929): Hình 1 và Mục 3.1 cho mô hình và các phương trình; các thí nghiệm về kích thước dữ liệu pretrain cho câu chuyện inductive bias.
-- [Dive into Deep Learning](https://d2l.ai/): mục "Transformers for Vision" cài đặt patch embedding và một ViT từ đầu.
+- [Dive into Deep Learning](https://d2l.ai/): mục "Vision Transformer (ViT)" trong chương Transformers cài đặt patch embedding và một ViT từ đầu.
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): chương 12 (Transformers), phần về Transformer cho ảnh.
 - [CS231n](https://cs231n.github.io/): các bài giảng về attention và Transformer cho thị giác; phần ghi chú về CNN là baseline để so sánh.

@@ -2,7 +2,7 @@
 title: Collective Communication
 subtitle: "Giao tiếp tập thể giữa các GPU"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
@@ -181,7 +181,9 @@ byte, và nhận cũng chừng đó. Với $$p = 2$$ là $$N$$; với $$p = 8$$ 
 </figure>
 
 ### Vì sao không thể làm tốt hơn {#why-you-cannot-do-better}
-$$2\frac{p-1}{p}N$$ chỉ là một thuật toán tốt, hay là tối ưu? Hãy xét nửa reduce-scatter. GPU $$j$$ giữ giá trị riêng của nó cho cả $$p$$ mảnh. Tổng cuối cùng của mỗi mảnh trong $$p - 1$$ mảnh mà nó không sở hữu đều phụ thuộc vào giá trị của GPU $$j$$, theo từng phần tử. Vì thế với mỗi phần tử như vậy, ít nhất một con số phải rời khỏi GPU $$j$$ (có thể đã được cộng với số khác, nhưng các phần tử khác nhau không thể dùng chung một con số). Tức là mỗi GPU phải gửi ít nhất $$(p - 1) N / p$$ byte. Ở nửa all-gather, mỗi GPU phải *nhận* $$p - 1$$ mảnh mà nó không tự hoàn thành: thêm $$(p-1)N/p$$ byte nữa. Ring đạt đúng cả hai cận này, nên nó tối ưu về băng thông.
+$$2\frac{p-1}{p}N$$ chỉ là một thuật toán tốt, hay là tối ưu? Hãy theo dõi một con số duy nhất trong buffer. Lúc đầu, mỗi GPU trong $$p$$ GPU giữ giá trị riêng của mình cho con số đó, và cuối cùng GPU nào cũng phải có tổng. Xét GPU đầu tiên biết được tổng (nếu có nhiều GPU cùng lúc thì chọn một). Tính đến lúc đó, mỗi GPU trong $$p - 1$$ GPU còn lại đều đã gửi ít nhất một lần, nên con số này đã tốn ít nhất $$p - 1$$ lượt truyền. Mà $$p - 1$$ GPU đó vẫn còn phải nhận tổng: ít nhất $$p - 1$$ lượt nữa. Vậy mỗi con số trong buffer tốn ít nhất $$2(p - 1)$$ lượt truyền, dù sắp xếp công việc thế nào. Chia đều cho $$p$$ GPU, mỗi GPU phải gửi $$2\frac{p-1}{p}N$$ byte. Ring làm đúng như vậy, nên nó tối ưu về băng thông.
+
+Phép đếm này giả định rằng chỉ GPU mới cộng được. Từ thế hệ H100, NVSwitch cũng cộng được (NVIDIA gọi là SHARP): mỗi GPU gửi buffer của mình một lần, switch cộng lại, rồi mỗi GPU nhận kết quả một lần, khoảng $$N$$ byte thay vì $$2N$$. Trong thực tế mức lợi nhỏ hơn, băng thông chỉ tăng khoảng 30% trên một server 8×H100 (cùng nguồn với Hình 3).
 
 ## Mô hình chi phí: độ trễ cộng băng thông {#a-cost-model-latency-plus-bandwidth}
 Thời gian của một thông điệp thật không chỉ là số byte chia băng thông. Mỗi lần gửi còn phải trả một chi phí khởi động cố định: chi phí phần mềm, đồng bộ hóa, thời gian để byte đầu tiên đi qua đường truyền. **Mô hình alpha-beta** tiêu chuẩn tính chi phí cho một thông điệp $$n$$ byte là
@@ -202,7 +204,7 @@ Hình 3 cho thấy cả hai chế độ trong một phép đo trên một node 8
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/collective-communication-allreduce-bandwidth.png" alt="Biểu đồ đường của băng thông all-reduce tính bằng byte mỗi giây theo kích thước thông điệp từ 10 kilobyte đến 10 gigabyte trên trục log, trên một node 8xH100. Bus bandwidth (xanh dương) và algorithm bandwidth (cam) gần bằng không khi dưới 1 megabyte, tăng vọt trong khoảng 1 đến 100 megabyte, rồi chững lại gần 370 và 210 gigabyte mỗi giây; một đường ngang đánh dấu 450 gigabyte mỗi giây." width="600" loading="lazy">
-<figcaption>Hình 3. Thông lượng all-reduce đo được trên một node 8×H100 theo kích thước thông điệp. Algorithm bandwidth (cam) là N chia cho thời gian; bus bandwidth (xanh dương) nhân nó với 2(p − 1)/p, tức số byte mỗi GPU thực sự gửi, nên có thể so sánh với tốc độ đường truyền (đường ngang, 450 GB/s). Dưới khoảng 1 MB, số hạng α chiếm ưu thế và gần như không đạt được băng thông nào; chỉ những thông điệp hàng trăm MB mới đến gần giới hạn β, và ngay cả chúng cũng dừng ở khoảng 80% giới hạn đó.
+<figcaption>Hình 3. Thông lượng all-reduce đo được trên một node 8×H100 theo kích thước thông điệp, khi tắt tính năng cộng ngay trong switch (SHARP). Algorithm bandwidth (cam) là N chia cho thời gian; bus bandwidth (xanh dương) nhân nó với 2(p − 1)/p, tức số byte mỗi GPU thực sự gửi, nên có thể so sánh với tốc độ đường truyền (đường ngang, 450 GB/s). Dưới khoảng 1 MB, số hạng α chiếm ưu thế và gần như không đạt được băng thông nào; chỉ những thông điệp hàng trăm MB mới đến gần giới hạn β, và ngay cả chúng cũng dừng ở khoảng 80% giới hạn đó.
 <span class="nb-credit">Nguồn: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
 </figure>
 
@@ -212,14 +214,14 @@ $$\beta$$ không phải một con số duy nhất. Một cụm A100 điển hìn
 - **NVLink bên trong một server**: khoảng 300 GB/s mỗi chiều cho mỗi GPU (tổng 600 GB/s) giữa 8 GPU của một node, đi qua NVSwitch nên mọi cặp GPU đều nối trực tiếp với nhau.
 - **Mạng giữa các server**: InfiniBand hoặc Ethernet, thường là một đường 200 Gb/s (25 GB/s) cho mỗi GPU. Chậm hơn khoảng 12 lần tính trên mỗi GPU.
 
-Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các thư viện dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. Khoảng cách giữa hai loại đường truyền này cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
+Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các thư viện dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. NCCL đạt hiệu quả tương tự bằng cách chạy nhiều vòng hoặc nhiều cây cùng lúc, mỗi cái ra khỏi server qua một card mạng khác nhau. Dù theo cách nào, thứ quyết định khi đi giữa các server là tổng băng thông mạng của cả server, ở đây là $$8 \times 25 = 200$$ GB/s, chứ không phải của một đường truyền riêng lẻ. Khoảng cách giữa NVLink và mạng cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
 
 ## Chiến lược nào dùng phép tập thể nào {#which-strategy-uses-which-collective}
 Từ góc nhìn của mạng, mỗi chiến lược song song là một mẫu hình các phép tập thể. Trong danh sách dưới đây, $$\Psi = 2N_{\text{params}}$$ là kích thước trọng số bf16, $$b \cdot s$$ là số token trong một micro-batch và $$d$$ là độ rộng mô hình.
 
 - **[[Data Parallelism|DDP]]**: một all-reduce gradient mỗi bước, khoảng $$2\Psi$$ mỗi GPU, chồng lấp với backward pass theo từng bucket.
-- **[[Data Parallelism|ZeRO]]-1/2**: reduce-scatter gradient, all-gather trọng số đã cập nhật; vẫn là $$2\Psi$$.
-- **[[Data Parallelism|FSDP]] / ZeRO-3**: all-gather trọng số của mỗi lớp ở forward pass và một lần nữa ở backward pass, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Các phép gather nằm trên critical path (đường găng), nên chúng được nạp trước (prefetch).
+- **[[ZeRO and FSDP|ZeRO]]-1/2**: reduce-scatter gradient, all-gather trọng số đã cập nhật; vẫn là $$2\Psi$$.
+- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: all-gather trọng số của mỗi lớp ở forward pass và một lần nữa ở backward pass, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Các phép gather nằm trên critical path (đường găng), nên chúng được nạp trước (prefetch).
 - **Tensor parallelism**: mỗi lớp có hai all-reduce trên một activation kích thước $$b \cdot s \cdot d$$ ở forward pass và hai ở backward pass (hoặc các cặp reduce-scatter + all-gather khi dùng sequence parallelism). Các phép này diễn ra thường xuyên và chặn việc tính toán, nên tensor parallelism được giữ trong phạm vi NVLink.
 - **Pipeline parallelism**: không có phép tập thể nào, chỉ có các lần gửi point-to-point một activation giữa các stage kề nhau; đủ rẻ để đi qua mạng giữa các server.
 - **Expert parallelism** (Mixture of Experts): một all-to-all để gửi token tới expert của chúng và một all-to-all nữa để mang kết quả về, ở mọi lớp MoE.
@@ -236,7 +238,7 @@ $$
 
 **Thời gian qua NVLink.** Với khoảng 300 GB/s mỗi chiều, số hạng băng thông là $$24.5 / 300 \approx 82$$ ms mỗi bước. Một bước huấn luyện xử lý 16K token mỗi GPU tốn vài giây tính toán ([[Data Parallelism#The cost of the all-reduce|chi phí của all-reduce]]), nên đây chỉ là vài phần trăm, ngay cả trước khi chồng lấp.
 
-**Bucket.** DDP không gửi 14 GB một lúc; nó all-reduce từng bucket 25 MB ngay khi gradient của bucket đó sẵn sàng, nhờ đó giao tiếp chồng lấp với phần còn lại của backward pass. Tức là $$14\ \text{GB} / 25\ \text{MB} = 560$$ lần all-reduce mỗi bước. Mỗi lần phải trả số hạng độ trễ $$2(p-1)\alpha = 14\alpha$$; giả sử $$\alpha = 5\ \mu\text{s}$$ thì là 70 µs mỗi bucket, bên cạnh số hạng băng thông $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Bucket nhỏ hơn sẽ chồng lấp tốt hơn nhưng mất nhiều thời gian hơn cho độ trễ; bucket lớn hơn thì ngược lại. Giá trị mặc định là một thỏa hiệp giữa hai số hạng của mô hình chi phí.
+**Bucket.** DDP không gửi 14 GB một lúc; nó all-reduce từng bucket 25 MB ngay khi gradient của bucket đó sẵn sàng, nhờ đó giao tiếp chồng lấp với phần còn lại của backward pass. Tức là nhiều nhất khoảng $$14\ \text{GB} / 25\ \text{MB} = 560$$ lần all-reduce mỗi bước. (DDP không bao giờ cắt nhỏ một tensor, mà gần như mọi ma trận của mô hình 7B đều lớn hơn 25 MB, nên con số thật gần 230 hơn.) Một bucket 25 MB phải trả số hạng độ trễ $$2(p-1)\alpha = 14\alpha$$; giả sử $$\alpha = 5\ \mu\text{s}$$ thì là 70 µs, bên cạnh số hạng băng thông $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Bucket nhỏ hơn sẽ chồng lấp tốt hơn nhưng mất nhiều thời gian hơn cho độ trễ; bucket lớn hơn thì ngược lại. Giá trị mặc định là một thỏa hiệp giữa hai số hạng của mô hình chi phí.
 
 **Qua 8 server (64 GPU).** Một vòng phẳng qua cả 64 GPU chạy với tốc độ của các chặng mạng 25 GB/s: $$2 \cdot \frac{63}{64} \cdot 14 / 25 \approx 1.1$$ s. Phiên bản phân cấp:
 
@@ -244,7 +246,7 @@ $$
 2. all-reduce mảnh đó giữa 8 node, 8 GPU của một node làm việc song song trên đường mạng riêng của chúng: $$2 \cdot \frac{7}{8} \cdot 1.75 / 25 \approx 123$$ ms;
 3. all-gather bên trong mỗi node: thêm 41 ms.
 
-Tổng cộng khoảng 0.2 s, nhanh hơn vòng phẳng khoảng 5 lần, vì chỉ một phần tám dữ liệu phải đi qua các đường truyền chậm. (Đây là các ước tính chỉ tính băng thông; thông lượng thực tế thấp hơn mức đỉnh của đường truyền.)
+Tổng cộng khoảng 0.2 s, nhanh hơn vòng phẳng khoảng 5 lần. Số byte ra khỏi mỗi server gần như không đổi ($$8 \times 2 \cdot \frac{7}{8} \cdot 1.75 = 24.5$$ GB so với $$2 \cdot \frac{63}{64} \cdot 14 \approx 27.6$$ GB), nhưng giờ có tám đường mạng cùng chở thay vì một. (Đây là các ước tính chỉ tính băng thông; thông lượng thực tế thấp hơn mức đỉnh của đường truyền.)
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -258,14 +260,14 @@ Theo cách gửi về một gốc, GPU 0 nhận $$15 \times 2 = 30$$ GB rồi g�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao thời gian băng thông của ring all-reduce gần như không đổi dù có 8 hay 1024 GPU?</summary>
 
-Mỗi GPU gửi $$2\tfrac{p-1}{p}N$$ byte, con số này luôn ở ngay dưới $$2N$$ dù $$p$$ là bao nhiêu, và ở mỗi bước mọi đường truyền đều chở đúng một mảnh, nên không đường nào bị dồn tải. Lượng đó cũng chính là cận dưới: mỗi GPU phải gửi đi phần đóng góp của nó cho những mảnh nó không giữ, và phải nhận những mảnh nó không tự hoàn tất ([Vì sao không thể làm tốt hơn](#why-you-cannot-do-better)).
+Mỗi GPU gửi $$2\tfrac{p-1}{p}N$$ byte, con số này luôn ở ngay dưới $$2N$$ dù $$p$$ là bao nhiêu, và ở mỗi bước mọi đường truyền đều chở đúng một mảnh, nên không đường nào bị dồn tải. Lượng đó cũng chính là cận dưới khi chỉ GPU mới cộng được: mỗi con số cần $$p - 1$$ lượt truyền để được cộng đủ và $$p - 1$$ lượt nữa để đến mọi GPU ([Vì sao không thể làm tốt hơn](#why-you-cannot-do-better)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Phần băng thông của ring không phụ thuộc vào $$p$$, vậy mở rộng một job DDP từ 8 lên 512 GPU có miễn phí về mặt truyền thông không?</summary>
 
-Không. Số hạng độ trễ $$2(p-1)\alpha$$ tăng tuyến tính: với giả định $$\alpha = 5\ \mu\text{s}$$, một vòng phẳng qua 512 GPU tốn khoảng 5 ms cho mỗi lần all-reduce, nên 560 bucket 25 MB sẽ mất vài giây mỗi bước chỉ riêng cho độ trễ. Vòng ring còn phải đi qua các đường mạng chậm. Vì thế các thư viện chuyển sang thuật toán dạng cây và phân cấp khi quy mô lớn ([Mô hình chi phí](#a-cost-model-latency-plus-bandwidth)).
+Không. Số hạng độ trễ $$2(p-1)\alpha$$ tăng tuyến tính: với giả định $$\alpha = 5\ \mu\text{s}$$, một vòng phẳng qua 512 GPU tốn khoảng 5 ms cho mỗi lần all-reduce, nên khoảng 230 bucket của một mô hình 7B sẽ mất hơn một giây mỗi bước chỉ riêng cho độ trễ. Vòng ring còn phải đi qua các đường mạng chậm. Vì thế các thư viện chuyển sang thuật toán dạng cây và phân cấp khi quy mô lớn ([Mô hình chi phí](#a-cost-model-latency-plus-bandwidth)).
 
 </details>
 

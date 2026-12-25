@@ -2,7 +2,7 @@
 title: Markov Decision Processes
 subtitle: "Quá trình quyết định Markov"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
@@ -158,7 +158,7 @@ $$
 Từ phương trình thứ hai, $$V_A = (0.19\, V_B - 2)/0.09$$. Thế vào phương trình thứ nhất rồi nhân với 0.09: $$0.1558\, V_B - 1.64 - 0.0648\, V_B = -0.09$$, nên $$0.091\, V_B = 1.55$$ và
 
 $$
-V_B = 17.03, \qquad V_A = \frac{0.19 \cdot 17.03 - 2}{0.09} = 13.74 .
+V_B = 17.033, \qquad V_A = \frac{0.19 \cdot 17.033 - 2}{0.09} = 13.736 .
 $$
 
 Thử kiểm tra xem có hợp lý không: ở B, agent được 2 mỗi bước trong khoảng 10 bước hiệu dụng, nên giá trị cỡ 20 là điều dễ đoán; thỉnh thoảng bị trượt về A, nơi nó phải trả giá để quay lại, kéo giá trị xuống còn 17. Policy lười "stay ở mọi nơi" cho $$V_A = 0$$ và $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: nó không bao giờ chịu bỏ chi phí để rời A, còn ở B thì sớm muộn cũng trượt về A và kẹt luôn ở đó.
@@ -257,7 +257,7 @@ Trên MDP hai trạng thái, bắt đầu từ policy lười "stay, stay" với
 - Ở A: $$Q(A, \text{go}) = -1 + 0.9\,(0.2 \cdot 0 + 0.8 \cdot 10.53) = 6.58 > Q(A, \text{stay}) = 0$$, nên chuyển sang *go*.
 - Ở B: $$Q(B, \text{stay}) = 2 + 0.9\,(0.9 \cdot 10.53) = 10.53 > Q(B, \text{go}) = 0$$, nên giữ *stay*.
 
-Đánh giá policy "go, stay" cho $$V = (13.74, 17.03)$$, như đã tính ở trên. Cải thiện thêm lần nữa: $$Q(A, \text{stay}) = 0.9 \cdot 13.74 = 12.36 < 13.74$$ và $$Q(B, \text{go}) = 12.36 < 17.03$$, nên không có gì thay đổi, và "go ở A, stay ở B" là tối ưu chỉ sau hai vòng. Ngược lại, value iteration bắt đầu từ 0 cho $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ sau ba lượt quét, vẫn còn rất xa $$(13.74, 17.03)$$, vì với $$\gamma = 0.9$$ sai số chỉ giảm 10% sau mỗi lượt quét.
+Đánh giá policy "go, stay" cho $$V = (13.74, 17.03)$$, như đã tính ở trên. Cải thiện thêm lần nữa: $$Q(A, \text{stay}) = 0.9 \cdot 13.736 = 12.36 < 13.74$$ và $$Q(B, \text{go}) = 12.36 < 17.03$$, nên không có gì thay đổi, và "go ở A, stay ở B" là tối ưu chỉ sau hai vòng. Ngược lại, value iteration bắt đầu từ 0 cho $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ sau ba lượt quét, vẫn còn rất xa $$(13.74, 17.03)$$, vì với $$\gamma = 0.9$$ sai số chỉ giảm 10% sau mỗi lượt quét.
 
 ## Khi không biết mô hình {#when-the-model-is-unknown}
 Value iteration và policy iteration là **lập kế hoạch (planning)**: chúng cần $$P$$ và $$R$$ được viết ra tường minh, và phải quét qua mọi trạng thái. Cả hai giả định này đều không đúng trong phần lớn các bài toán thú vị. Không ai đưa sẵn cho bạn xác suất chuyển trạng thái của game Atari hay của một cuộc trò chuyện với con người, và cờ vây có nhiều trạng thái đến mức không bao giờ liệt kê hết được.
@@ -307,4 +307,4 @@ Muốn hành động tham lam từ $$V^*$$, bạn phải nhìn trước một b�
 ## Tìm hiểu thêm {#learn-more}
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): chương 3 (Finite MDPs) và chương 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng đầu tiên về MDP, đánh giá policy và lập kế hoạch.
-- [CS229 lecture notes](https://cs229.stanford.edu/): phần ghi chú về reinforcement learning và điều khiển (MDP, value iteration và policy iteration).
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần ghi chú về reinforcement learning và điều khiển (MDP, value iteration và policy iteration).

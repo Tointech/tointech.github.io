@@ -1,7 +1,7 @@
 ---
 title: Fine-Tuning and LoRA
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -12,7 +12,7 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 {: .nb-path}
 
 ## Supervised fine-tuning
-**Supervised fine-tuning (SFT) / instruction tuning.** Collect (prompt, response) pairs written or checked by people, format them with a chat template, and keep training with the next-token loss of [[Language Models]], but only on the response tokens (prompt tokens are masked out of the loss). A few thousand to a few hundred thousand good examples go a long way; quality beats quantity.
+**Supervised fine-tuning (SFT) / instruction tuning.** Collect good (prompt, response) pairs, written by people or by a stronger model and then checked ([[Knowledge Distillation]]), format them with a chat template, and keep training with the next-token loss of [[Language Models]], but only on the response tokens (prompt tokens are masked out of the loss). A few thousand to a few hundred thousand good examples go a long way; quality beats quantity.
 
 The masking matters: without it the model also learns to imitate user prompts.
 
@@ -98,8 +98,8 @@ Three observations suggest they do:
 Figure 2 shows the second point on GPT-3 175B: LoRA reaches the accuracy of full fine-tuning while training about ten thousand times fewer parameters.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Two scatter plots of validation accuracy against log10 of the number of trainable parameters, for GPT-3 175B on WikiSQL (left) and MultiNLI-matched (right). Methods: full fine-tuning (one blue dot at about 11.3), prefix embedding, prefix layer, adapters and LoRA. On WikiSQL the LoRA points sit flat at about 0.74 from 10^6.7 to 10^8.8 parameters, level with full fine-tuning; prefix-embedding and prefix-layer curves peak lower and then fall as parameters grow. On MultiNLI LoRA stays at about 0.917, above full fine-tuning at 0.895." width="680" loading="lazy">
-<figcaption>Figure 2. Validation accuracy of GPT-3 175B adapted with different methods, against the number of trainable parameters on a log scale (full fine-tuning trains all 175B, the single blue dot at 10<sup>11.2</sup>). LoRA (pink) is flat: it matches full fine-tuning on WikiSQL and beats it on MultiNLI with 10<sup>7</sup> parameters or fewer, and adding rank does not help. Prefix-based methods (orange, green) get worse when given more parameters.
+<img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Two scatter plots of validation accuracy against log10 of the number of trainable parameters, for GPT-3 175B on WikiSQL (left) and MultiNLI-matched (right). Methods: full fine-tuning (one blue dot at about 11.2), prefix embedding, prefix layer, adapters and LoRA. On WikiSQL the LoRA points sit flat at about 0.74 from 10^6.7 to 10^8.8 parameters, level with full fine-tuning; prefix-embedding and prefix-layer curves peak lower and then fall as parameters grow. On MultiNLI LoRA stays at about 0.917, above full fine-tuning at 0.895." width="680" loading="lazy">
+<figcaption>Figure 2. Validation accuracy of GPT-3 175B adapted with different methods, against the number of trainable parameters on a log scale (full fine-tuning trains all 175B, the single blue dot at 10<sup>11.2</sup>). LoRA (pink) is flat: it matches full fine-tuning on WikiSQL and beats it on MultiNLI with 10<sup>7</sup> parameters or fewer, and adding rank does not help. Prefix-based methods (orange plus signs, green stars) gain at first and then lose accuracy as they are given more parameters.
 <span class="nb-credit">Source: Hu et al. (2021), <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Fig. 2.</span></figcaption>
 </figure>
 
@@ -118,9 +118,11 @@ For a 6.7B Llama-style model with 32 layers:
 
 Memory: the frozen bf16 base takes about 13.5 GB and the adapters with their Adam state well under 1 GB, versus about 108 GB for full fine-tuning. The saved adapter file is tens of megabytes instead of 13 GB.
 
+**Which layers, what rank.** The LoRA paper adapted only the attention projections. Later comparisons (the QLoRA paper below; Biderman et al., 2024; Schulman et al., 2025) found that this leaves quality behind: to match full fine-tuning, the MLP matrices need adapters too, and a higher rank on attention alone does not make up for them. The flat curves of Figure 2 come from tasks with very short answers, a label or one SQL query. When the data holds more to learn, rank starts to matter, because it limits how much an adapter can store: with about 100,000 coding examples it took $$r = 256$$ to match full fine-tuning, and with 20 billion tokens of new code full fine-tuning stayed ahead at every rank tried (Biderman et al., 2024). The best learning rate for LoRA is also about ten times the one for full fine-tuning, so do not reuse the old value.
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="lora" data-config='{"d":4096,"r":8}'></div>
-<figcaption>Try it: the full d × d update next to the two LoRA factors, drawn to scale. Raise r until LoRA reaches 10% of the full parameter count; with d = 4096 that takes r ≈ 205, far beyond the ranks used in practice.</figcaption>
+<figcaption>Try it: the full d × d update next to the two LoRA factors, drawn to scale. Raise r and watch the share of the full parameter count: with d = 4096 it is 0.39% at r = 8, 3.1% at r = 64 and still only 12.5% at r = 256.</figcaption>
 </figure>
 
 ## Merging and swapping adapters
@@ -183,5 +185,7 @@ The missing part is $$1^2 + 0.5^2 = 1.25$$ out of $$100 + 25 + 1 + 0.25 = 126.25
 ## Learn more
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): the method, the parameter and memory savings on GPT-3, and the analysis of the rank of the update.
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): step 1 of the pipeline, supervised fine-tuning on human demonstrations.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): fine-tuning a pretrained model with the Trainer API.
+- [Biderman et al., LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673): LoRA against full fine-tuning on code and maths, by rank and by adapted layers.
+- [Schulman et al., LoRA Without Regret](https://thinkingmachines.ai/blog/lora/): when LoRA matches full fine-tuning, and how to choose layers, rank and learning rate.
+- [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): fine-tuning a pretrained model with the Trainer API.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lectures on post-training (SFT and alignment).

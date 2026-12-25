@@ -1,7 +1,7 @@
 ---
 title: Span, Basis and Rank
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]

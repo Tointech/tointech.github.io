@@ -2,7 +2,7 @@
 title: Logistic Regression
 subtitle: "Hồi quy logistic"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
@@ -46,8 +46,8 @@ Vài tính chất hữu ích của sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 
 <line class="cm dash" x1="40" y1="125" x2="270" y2="125"/>
 <circle class="f2" cx="145.4" cy="145.8" r="4"/>
 <text class="ts" x="139.4" y="149.8" text-anchor="end">σ(−0.5) = 0.38</text>
-<text class="ts" x="47.7" y="54">dự đoán 0</text>
-<text class="ts" x="166.5" y="54">dự đoán 1</text>
+<text class="ts tc" x="97.5" y="104">dự đoán 0</text>
+<text class="ts tc" x="218" y="104">dự đoán 1</text>
 <text class="t tc" x="155" y="242">z = θᵀx</text>
 <text class="tb tc" x="155" y="20">σ(z) = 1 / (1 + e⁻ᶻ)</text>
 <line class="ax" x1="345" y1="210" x2="573" y2="210"/>
@@ -82,7 +82,7 @@ Vài tính chất hữu ích của sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 
 <rect class="f2" x="439.8" y="171.8" width="8" height="8"/>
 <circle class="fb" cx="383" cy="153" r="6"/>
 <circle class="c1 thick" cx="383" cy="153" r="5"/>
-<text class="ts" x="374" y="157" text-anchor="end">(1, 1.5)</text>
+<text class="ts tc" x="386" y="170">(1, 1.5)</text>
 <text class="ts" x="462" y="205.4">p = 0.5</text>
 <text class="ts" x="545.6" y="205.4">p = 0.9</text>
 <text class="ts" x="377.7" y="205.4">0.1</text>
@@ -92,6 +92,7 @@ Vài tính chất hữu ích của sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 
 <text class="ts" x="538" y="242">lớp 1</text>
 <text class="tb tc" x="450" y="20">Biên θᵀx = 0 trong không gian x</text>
 <text class="t tc" x="450" y="242">x₁</text>
+<text class="t tc" x="335" y="40">x₂</text>
 </svg>
 <figcaption>Hình 1. Bên trái: sigmoid nén điểm số z = θᵀx thành một xác suất; dự đoán 1 khi σ(z) ≥ 0.5 cũng chính là khi z ≥ 0 (vùng tô bóng). Bên phải: với θ = (−3, 1, 1), biên z = 0 là đường thẳng x₁ + x₂ = 3 (màu cam); các đường nét đứt là nơi p = 0.1 và p = 0.9. Điểm được khoanh tròn (1, 1.5) sẽ được tính tay ở phần dưới.</figcaption>
 </figure>
@@ -144,7 +145,7 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-"Sai số nhân đầu vào" — cùng dạng với gradient của linear regression. Một cách kiểm tra nhanh hơn: thay $$p = \sigma(z)$$ vào loss, ta được $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$. (Dạng này không bao giờ phải tính $$\log p$$, đại lượng dễ bị tràn dưới (underflow) khi $$z$$ âm rất lớn; các hàm gộp "BCE with logits" trong thư viện được cài đặt đúng theo cách này.) Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
+"Sai số nhân đầu vào" — cùng dạng với gradient của linear regression. Một cách kiểm tra nhanh hơn: thay $$p = \sigma(z)$$ vào loss, ta được $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$. (Dạng này không bao giờ phải lấy log của một $$p$$ hay $$1 - p$$ đã bị làm tròn về 0. Các hàm gộp "BCE with logits" trong thư viện tính nó dưới dạng $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, để $$e^{z}$$ cũng không thể bị tràn số; xem [[Numerical Stability]].) Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
 
 **Vì sao sự triệt tiêu này quan trọng.** Sigmoid phẳng ở hai đầu: $$p(1 - p)$$ rất nhỏ khi $$p$$ gần 0 hoặc gần 1. Nếu ta dùng sai số bình phương $$(p - y)^2$$ trên xác suất, gradient theo $$z$$ sẽ là $$2(p - y)\,p(1 - p)$$ và vẫn mang thừa số nhỏ đó. Với một dự đoán sai mà rất tự tin, $$p = 0.01$$ trong khi $$y = 1$$, gradient này là $$-0.0196$$, còn cross-entropy cho $$p - y = -0.99$$, lớn hơn năm mươi lần. Hàm log trong cross-entropy bù trừ đúng phần phẳng của sigmoid, nhờ vậy mô hình học nhanh nhất từ chính những lỗi mà nó tự tin nhất ([[Loss Functions]]).
 
@@ -158,16 +159,16 @@ Cho $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$, nên biên là $$x
 4. Gradient (với $$x_0 = 1$$): $$(p - y)\,x = -0.622 \times (1, 1, 1.5) = (-0.622, -0.622, -0.934)$$.
 5. Một bước gradient với learning rate $$\eta = 0.5$$: $$\theta \leftarrow \theta - \eta \nabla = (-2.689, 1.311, 1.467)$$.
 
-Giờ $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ và $$p = \sigma(0.823) = 0.695$$: điểm này đã được phân loại đúng và loss giảm xuống $$0.364$$. Biên đã dịch về phía các điểm lớp 0, vừa đủ để bao lấy điểm này.
+Giờ $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ và $$p = \sigma(0.823) = 0.695$$: điểm này đã được phân loại đúng và loss giảm xuống $$0.364$$. Biên đã dịch về phía các điểm lớp 0, và điểm này giờ nằm ở phía lớp 1.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="logistic" data-config='{"dim":2,"w":[1,1],"b":-3}'></div>
-<figcaption>Hình 2. Thử xem: các thanh trượt bắt đầu ở θ = (−3, 1, 1), đúng như bước tính tay ở trên; điểm (1, 1.5) là một trong các điểm bị phân loại sai được khoanh tròn. Thay đổi b thì biên trượt đi; xoay các trọng số thì biên quay. Nhân cả ba với cùng một hệ số thì đường thẳng đứng yên, nhưng hai đường nét đứt p = 0.1 và p = 0.9 sát lại gần nhau: mô hình trở nên tự tin hơn, làm giảm loss trên các điểm đúng và tăng loss trên các điểm sai. Nhấn **Khớp** để chạy gradient descent trên log-loss trung bình, 50 bước mỗi lần nhấn.</figcaption>
+<figcaption>Hình 2. Thử xem: các thanh trượt bắt đầu ở θ = (−3, 1, 1), đúng như bước tính tay ở trên; điểm (1, 1.5) là một trong các điểm bị phân loại sai được khoanh tròn (như ở Hình 1, lớp 1 là các hình tròn màu xanh dương). Thay đổi b thì biên trượt đi; xoay các trọng số thì biên quay. Nhân cả ba với cùng một hệ số thì đường thẳng đứng yên, nhưng hai đường nét đứt p = 0.1 và p = 0.9 sát lại gần nhau: mô hình trở nên tự tin hơn, làm giảm loss trên các điểm đúng và tăng loss trên các điểm sai. Nhấn Khớp để chạy gradient descent trên log-loss trung bình, 50 bước mỗi lần nhấn.</figcaption>
 </figure>
 
 ## Hàm lồi, nên gradient descent tìm được nghiệm tối ưu {#convex-so-gradient-descent-finds-the-optimum}
 
-Lấy đạo hàm của gradient thêm một lần nữa $$(\sigma(\theta^\top x) - y)\,x$$: chỉ có $$\sigma$$ phụ thuộc vào $$\theta$$, nên mỗi mẫu đóng góp $$p(1 - p)\, x x^\top$$ vào ma trận [[Hessian]]:
+Lấy đạo hàm của gradient $$(\sigma(\theta^\top x) - y)\,x$$ thêm một lần nữa: chỉ có $$\sigma$$ phụ thuộc vào $$\theta$$, nên mỗi mẫu đóng góp $$p(1 - p)\, x x^\top$$ vào ma trận [[Hessian]]:
 
 $$
 H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
@@ -180,8 +181,8 @@ Có một ngoại lệ: nếu các lớp tách được hoàn toàn, sẽ không
 Hình 3 đưa tất cả những điều trên vào dữ liệu thật: các xác suất mà mô hình đưa ra, có thể tin chúng như xác suất thật hay không, và chuyện gì xảy ra khi các lớp tách được hoàn toàn.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Ba ô hình. a: 333 con chim cánh cụt vẽ theo khối lượng cơ thể (trục x, kg) và độ sâu mỏ (trục y, mm), con cái màu cam và con đực màu xanh dương, chia thành hai cụm (Adelie và Chinstrap ở góc trên bên trái, Gentoo ở góc dưới bên phải); một đường chéo liền có hệ số góc âm đánh dấu p = 0.5 và hai đường nét đứt song song đánh dấu p = 0.1 và p = 0.9, tách hai giới tính trong cả hai cụm. b: biểu đồ độ tin cậy; trục x là xác suất dự đoán trên dữ liệu giữ lại, trục y là tỉ lệ chim cánh cụt thực sự là con đực, mười khoảng chia có thanh sai số nằm sát đường chéo, với 110 và 112 con ở hai khoảng ngoài cùng và 7 đến 23 con ở các khoảng giữa. c: chuẩn L2 của trọng số theo số bước gradient descent trên trục log từ 1 đến 100000, cho một bài toán tách được; không có phạt (màu đỏ) thì chuẩn cứ tăng lên đến khoảng 23, có phạt L2 (màu xanh dương) thì nó chững lại gần 3.2 sau khoảng 100 bước." loading="lazy">
-<figcaption>Hình 3. Logistic regression trên 333 con chim cánh cụt Palmer, khớp bằng gradient descent trên log-loss trung bình với các đặc trưng đã chuẩn hóa. (a) Dự đoán giới tính (đực = 1) từ khối lượng cơ thể và độ sâu mỏ trên cả ba loài: biên p = 0.5 là một đường thẳng, và dải nằm giữa p = 0.1 và p = 0.9 là vùng mô hình không chắc chắn; 89% số chim nằm đúng phía. (b) Độ hiệu chuẩn (calibration) của các xác suất trên dữ liệu giữ lại, lấy từ 10-fold cross-validation: trong số những con được gán p ≈ 0.75, khoảng 76% là con đực; các khoảng chia bám theo đường chéo, các khoảng nhỏ ở giữa (7 đến 23 con) dao động trong phạm vi bình thường với số mẫu ít như vậy, và độ lệch trung bình là 0.03; có thể đọc các xác suất của mô hình như tần suất, và đó đúng là điều log-loss khuyến khích. (c) Adelie với Gentoo theo chiều dài và độ sâu mỏ, một cặp tách được hoàn toàn (n = 274). Không có phạt, gradient descent không bao giờ dừng: sau 100,000 bước, chuẩn của trọng số là 23.5 và vẫn đang tăng, trong khi loss đã xuống 0.0004. Phạt L2 với λ = 0.01 cho một nghiệm tối ưu hữu hạn với chuẩn 3.2.
+<img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Ba ô hình. a: 333 con chim cánh cụt vẽ theo khối lượng cơ thể (trục x, kg) và độ dày mỏ (trục y, mm), con cái màu cam và con đực màu xanh dương, chia thành hai cụm (Adelie và Chinstrap ở góc trên bên trái, Gentoo ở góc dưới bên phải); một đường chéo liền có hệ số góc âm đánh dấu p = 0.5 và hai đường nét đứt song song đánh dấu p = 0.1 và p = 0.9, tách hai giới tính trong cả hai cụm. b: biểu đồ độ tin cậy; trục x là xác suất dự đoán trên dữ liệu giữ lại, trục y là tỉ lệ chim cánh cụt thực sự là con đực, mười khoảng chia có thanh sai số nằm sát đường chéo, với 110 và 112 con ở hai khoảng ngoài cùng và 7 đến 23 con ở các khoảng giữa. c: chuẩn L2 của trọng số theo số bước gradient descent trên trục log từ 1 đến 100000, cho một bài toán tách được; không có phạt (màu đỏ) thì chuẩn cứ tăng lên đến khoảng 23, có phạt L2 (màu xanh dương) thì nó chững lại gần 3.2 sau khoảng 100 bước." loading="lazy">
+<figcaption>Hình 3. Logistic regression trên 333 con chim cánh cụt Palmer, khớp bằng gradient descent trên log-loss trung bình với các đặc trưng đã chuẩn hóa. (a) Dự đoán giới tính (đực = 1) từ khối lượng cơ thể và độ dày mỏ trên cả ba loài: biên p = 0.5 là một đường thẳng, và dải nằm giữa p = 0.1 và p = 0.9 là vùng mô hình không chắc chắn; 89% số chim nằm đúng phía. (b) Độ hiệu chuẩn (calibration) của các xác suất trên dữ liệu giữ lại, lấy từ 10-fold cross-validation (thanh sai số: ±1 sai số chuẩn): trong số những con được gán p ≈ 0.75, khoảng 76% là con đực; các khoảng chia bám theo đường chéo, các khoảng nhỏ ở giữa (7 đến 23 con) dao động trong phạm vi bình thường với số mẫu ít như vậy, và độ lệch trung bình là 0.03; có thể đọc các xác suất của mô hình như tần suất, và đó đúng là điều log-loss khuyến khích. (c) Adelie với Gentoo theo chiều dài và độ dày mỏ, một cặp tách được hoàn toàn (n = 274). Không có phạt, gradient descent không bao giờ dừng: sau 100,000 bước, chuẩn của trọng số là 23.5 và vẫn đang tăng, trong khi loss đã xuống 0.0004. Phạt L2 với λ = 0.01 cho một nghiệm tối ưu hữu hạn với chuẩn 3.2.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -217,7 +218,7 @@ Không tồn tại điểm cực tiểu hữu hạn. Phóng to $$\theta$$ giữ 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Gradient descent trên loss logistic có thể bị kẹt ở một cực tiểu địa phương tồi không?</summary>
+<summary markdown="span">Gradient descent trên loss logistic có thể bị kẹt ở một cực tiểu cục bộ tồi không?</summary>
 
 Không. Ma trận Hessian là $$\frac1n X^\top S X$$ với các trọng số không âm $$p_i(1 - p_i)$$, nên $$v^\top H v \ge 0$$ theo mọi hướng và loss là hàm lồi: mọi điểm cực tiểu đều là cực tiểu toàn cục (xem [Hàm lồi, nên gradient descent tìm được nghiệm tối ưu](#convex-so-gradient-descent-finds-the-optimum)).
 
@@ -226,13 +227,13 @@ Không. Ma trận Hessian là $$\frac1n X^\top S X$$ với các trọng số kh�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình logistic đánh dấu các giao dịch gian lận; bỏ sót một vụ gian lận tốn kém hơn nhiều so với kiểm tra một giao dịch trung thực. Có nên đánh dấu khi $$p \ge 0.5$$ không?</summary>
 
-Chưa chắc. Ngưỡng 0.5 chỉ cực tiểu hóa số lỗi khi hai loại sai lầm có chi phí như nhau. Ở đây, một ngưỡng thấp hơn sẽ bắt được nhiều gian lận hơn, đổi lại phải kiểm tra nhiều hơn; hãy chọn ngưỡng trên dữ liệu validation theo các chi phí đó.
+Chưa chắc. Ngưỡng 0.5 cực tiểu hóa số lỗi, và đó chỉ là mục tiêu đúng khi hai loại sai lầm có chi phí như nhau. Gọi $$c_{\text{FN}}$$ là chi phí khi bỏ sót một vụ gian lận và $$c_{\text{FP}}$$ là chi phí khi kiểm tra một giao dịch trung thực. Cho giao dịch đi qua tốn trung bình $$p\, c_{\text{FN}}$$, còn đánh dấu nó tốn trung bình $$(1 - p)\, c_{\text{FP}}$$, nên hãy đánh dấu khi $$p > c_{\text{FP}}/(c_{\text{FP}} + c_{\text{FN}})$$. Nếu bỏ sót một vụ gian lận tốn gấp 19 lần một lần kiểm tra thừa, ngưỡng là $$1/20 = 0.05$$ (xem phần [[Data Quality#Threshold moving|dời ngưỡng]]). Cách này cần các xác suất đã được hiệu chuẩn; nếu không có, hãy chọn ngưỡng trên dữ liệu validation theo các chi phí đó.
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): phần "Classification and logistic regression" (sigmoid, hàm hợp lý, gradient ascent, phương pháp Newton).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần "Classification and logistic regression" (sigmoid, hàm hợp lý, gradient ascent, phương pháp Newton).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 4 "Classification", mục 4.3 "Logistic Regression".
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, quyển 1): chương về logistic regression (trường hợp nhị phân, MLE, chính quy hóa).
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): sigmoid và logistic regression gói gọn trong vài dòng.

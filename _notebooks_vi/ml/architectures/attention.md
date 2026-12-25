@@ -1,7 +1,7 @@
 ---
 title: Attention
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -17,7 +17,7 @@ Vì vậy, biểu diễn mới của *it* chủ yếu là value của *animal*, 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Minh họa attention cho câu 'The animal didn't cross the street because it was too tired', tách thành các mảnh từ và liệt kê hai lần. Các đường nối token 'it' ở cột bên phải với mọi token ở cột bên trái; màu đậm nhất ở 'The' và 'animal', nhạt hơn ở các token còn lại." width="400" loading="lazy">
-<figcaption>Hình 1. Phép tra cứu trong một mô hình đã huấn luyện: attention từ token "it" ở một head của lớp thứ năm trong một mô hình dịch máy Transformer, với câu ở trên. Trọng số lớn nhất rơi vào "The animal", nên biểu diễn mới của "it" được tạo chủ yếu từ value của hai token này.
+<figcaption>Hình 1. Phép tra cứu trong một mô hình đã huấn luyện: attention từ token "it" ở một head của lớp encoder trên cùng (lớp 5, đếm từ 0) trong một mô hình dịch máy Transformer, với câu ở trên. Trọng số lớn nhất rơi vào "The" và "animal", nên trong head này, biểu diễn mới của "it" lấy nhiều nhất từ value của hai token đó.
 <span class="nb-credit">Nguồn: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption>
 </figure>
 
@@ -120,7 +120,7 @@ Cách ổn định này cho cùng một hàng với "sat": trừ đi giá trị 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div>
-<figcaption>Thử xem: đây là các điểm đã chia tỉ lệ QKᵀ/√2 ở bước 1 phía trên. Di chuột lên một hàng để xem trọng số softmax của hàng đó; hàng của "sat" phải là 0.045, 0.768, 0.187. Bật causal mask: lúc này "the" chỉ có thể nhìn vào chính nó (trọng số 1), còn "cat" chuẩn hóa lại trên "the" và "cat" thành 0.20 và 0.80.</figcaption>
+<figcaption>Thử xem: đây là các điểm đã chia tỉ lệ QKᵀ/√2 ở bước 1 phía trên. Di chuột lên một hàng để xem trọng số softmax của hàng đó; hàng của "sat" hiện 0.05, 0.77, 0.19, tức các trọng số ở bước 2 đã làm tròn. Bật causal mask: lúc này "the" chỉ có thể nhìn vào chính nó (trọng số 1), còn "cat" chuẩn hóa lại trên "the" và "cat" thành 0.20 và 0.80.</figcaption>
 </figure>
 
 ## Vì sao phải tách query, key và value {#why-separate-queries-keys-and-values}
@@ -167,6 +167,8 @@ $$
 
 và khi một $$\alpha$$ gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho $$\sqrt{d_k}$$ cũng giống như chạy softmax ở nhiệt độ (temperature) $$\sqrt{d_k}$$, được chọn sao cho nhiệt độ tăng theo độ trải rộng của các điểm.
 
+**Về sau trong quá trình huấn luyện.** Lập luận trên chỉ đúng cho lúc mới bắt đầu huấn luyện. Về sau, query và key có thể lớn dần, điểm lớn theo, và softmax lại bão hòa: ở một Vision Transformer có 8 tỉ tham số, điểm đã vượt 50,000 và loss phân kỳ ([Dehghani et al., 2023](https://arxiv.org/abs/2302.05442)). Vì vậy nhiều mô hình gần đây còn chuẩn hóa từng query và key bằng [[Layer Normalization|LayerNorm hoặc RMSNorm]] trước khi lấy tích vô hướng. Với **QK-norm** này, cả hai vector có độ dài $$\sqrt{d_k}$$ (chưa kể hệ số thang đo học được), nên theo bất đẳng thức Cauchy–Schwarz, điểm đã chia tỉ lệ luôn nằm giữa $$-\sqrt{d_k}$$ và $$\sqrt{d_k}$$, tức ±8 khi $$d_k = 64$$.
+
 ## Causal mask {#causal-masking}
 Trong mô hình ngôn ngữ, token $$i$$ không được nhìn thấy các token tương lai. *Causal mask* (mặt nạ nhân quả) đặt $$s_{ij} = -\infty$$ với $$j > i$$ trước softmax. Nhờ vậy các trọng số đó bằng đúng 0, và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được. Hãy che *điểm*, không che trọng số: nếu gán trọng số bằng 0 sau softmax thì tổng mỗi hàng sẽ không còn bằng 1.
 
@@ -186,7 +188,7 @@ $$h$$ đầu ra (mỗi cái kích thước $$n \times d/h$$) được nối lạ
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-multi-head.svg" alt="Sơ đồ khối: query, key và value cùng đi vào nhiều nhóm, mỗi nhóm gồm ba lớp kết nối đầy đủ (FC); mỗi nhóm đưa vào một khối attention riêng; đầu ra của tất cả các khối attention được nối lại và đi qua một lớp FC cuối cùng." width="520" loading="lazy">
 <figcaption>Hình 3. Sơ đồ khối của multi-head attention. Mỗi head có ba phép chiếu riêng (các ô FC: W_Q, W_K và W_V của head r) và chạy attention độc lập; h đầu ra được nối lại rồi trộn bằng thêm một lớp tuyến tính, W_O.
-<span class="nb-credit">Nguồn: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Nguồn: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, ấn bản đầu tiên, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 Bài báo Transformer gốc vẽ cùng phép tính này thành hai phần (Hình 4).
@@ -227,17 +229,21 @@ trong đó $$h_{kv}$$ là số head key/value. Ở mỗi bước sinh, toàn b�
 - **Multi-query attention (MQA):** cả $$h$$ head query dùng chung *một* head key và một head value, $$h_{kv} = 1$$. Cache nhỏ đi $$h$$ lần, đổi lại chất lượng giảm đôi chút.
 - **Grouped-query attention (GQA):** các head query được chia thành $$g$$ nhóm, mỗi nhóm dùng chung một head key/value, $$h_{kv} = g$$. Đây là phương án nằm giữa hai cách trên ($$g = h$$ là MHA, $$g = 1$$ là MQA) và giữ chất lượng gần với MHA.
 
-Mỗi head query vẫn tự tính điểm và trọng số của riêng nó bằng query của mình; nó chỉ dùng chung key và value với các head khác trong nhóm. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ byte (320 KB) cho mỗi token, tức 1.25 GB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GB mỗi chuỗi. GQA cũng thu nhỏ $$W_K$$ và $$W_V$$ xuống còn $$d \times g d_k$$.
+Mỗi head query vẫn tự tính điểm và trọng số của riêng nó bằng query của mình; nó chỉ dùng chung key và value với các head khác trong nhóm. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ byte (320 KiB) cho mỗi token, tức 1.25 GiB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GiB mỗi chuỗi. GQA cũng thu nhỏ $$W_K$$ và $$W_V$$ xuống còn $$d \times g d_k$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":80,"kv_heads":8,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div>
-<figcaption>Thử xem: KV cache của Llama 2 70B (80 lớp, 8 head KV kích thước 128, bf16) cho một chuỗi 4,096 token là 1.25 GB, tính 1 GB = 1024³ byte. Tăng số head KV lên 64 (multi-head attention thông thường) thì cache lớn gấp 8 lần; sau đó tăng batch để thấy vì sao phục vụ nhiều người dùng với ngữ cảnh dài lại cần đến GQA.</figcaption>
+<figcaption>Thử xem: KV cache của Llama 2 70B (80 lớp, 8 head KV kích thước 128, bf16) cho một chuỗi 4,096 token là 1.25 GiB. Tăng số head KV lên 64 (multi-head attention thông thường) thì cache lớn gấp 8 lần; sau đó tăng batch để thấy vì sao phục vụ nhiều người dùng với ngữ cảnh dài lại cần đến GQA.</figcaption>
 </figure>
 
+Dùng chung head không phải là cách duy nhất để thu nhỏ cache. **Multi-head latent attention (MLA)** vẫn giữ key và value riêng cho từng head nhưng lưu chúng ở dạng nén: mỗi lớp gần như chỉ lưu một vector ngắn cho mỗi token, rồi các ma trận học được dựng lại mọi key và value từ vector đó. Trong DeepSeek-V2, mô hình đầu tiên dùng cách này, một lớp có 128 head chỉ cần lượng cache bằng GQA với khoảng hai head KV (xem [[KV Cache#Making the cache smaller|KV Cache]]).
+
 ## Chi phí bậc hai {#the-quadratic-cost}
-$$Q K^\top$$ là ma trận $$n \times n$$, mỗi phần tử là một tích vô hướng, nên attention tốn thời gian $$O(n^2 d)$$ và phải lưu $$O(n^2)$$ điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, ở mỗi lớp, hai phép nhân $$Q K^\top$$ và $$\alpha V$$ tốn khoảng $$4 n^2 d$$ FLOP, so với $$8 n d^2$$ cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi $$n$$ vượt quá khoảng $$2d$$ (8,192 token với $$d = 4096$$). Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.
+$$Q K^\top$$ là ma trận $$n \times n$$, mỗi phần tử là một tích vô hướng, nên attention tốn thời gian $$O(n^2 d)$$ và phải lưu $$O(n^2)$$ điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, trong một lớp attention, hai phép nhân $$Q K^\top$$ và $$\alpha V$$ tốn khoảng $$4 n^2 d$$ FLOP, so với $$8 n d^2$$ cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi $$n$$ vượt quá khoảng $$2d$$ (8,192 token với $$d = 4096$$). Tính cả MLP của khối (thêm $$16 n d^2$$) thì mốc này dời đến $$6d$$, và nếu kernel bỏ qua nửa số điểm đã bị che thì dời đến $$12d$$. Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.
 
 [[FlashAttention]] tính ra đúng kết quả đó mà không bao giờ phải lưu ma trận điểm $$n \times n$$, nhờ vậy giải quyết được vấn đề bộ nhớ (dù vẫn còn $$n^2$$ FLOP). Khi sinh văn bản, [[KV Cache]] ở mục trước giúp mỗi token mới chỉ tốn $$O(n d)$$ thay vì phải tính lại mọi thứ.
+
+**Nhìn vào ít token hơn.** Có những thiết kế khác thay đổi chính phép tính. *Sliding-window attention* (cửa sổ trượt) chỉ cho một token nhìn $$W$$ token gần nhất, với chi phí $$O(n W d)$$. *Sparse attention* (attention thưa) chỉ nhìn vào một nhóm token được chọn, chẳng hạn những token phía trước được xếp hạng cao nhất trong một bước chấm điểm sơ bộ rẻ hơn. Linear attention và [[State-Space Models]] giữ một trạng thái có kích thước cố định thay cho toàn bộ key và value trong quá khứ. Cách nào cũng có thể bỏ sót hoặc làm mờ một chi tiết ở xa mà full attention sẽ tìm thấy, nên nhiều mô hình lớn gần đây [[State-Space Models#Hybrids|trộn chúng với nhau]]: phần lớn các lớp dùng một biến thể rẻ, và cứ vài lớp lại có một lớp dùng full attention hoặc sparse attention, vẫn với tới được mọi token ([[Long Context#Attending to fewer tokens|Long Context]]).
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -265,14 +271,14 @@ Các trọng số còn lại trong mỗi hàng không còn cộng lại bằng 1
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình có 32 lớp, 32 head query kích thước 128 và 8 head key/value, lưu cache ở dạng bf16. KV cache cho một chuỗi 8,192 token lớn bao nhiêu, và nếu dùng multi-head attention thông thường thì lớn bao nhiêu?</summary>
 
-Mỗi token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ byte (128 KB). Với 8,192 token, ta có $$2^{17} \cdot 2^{13} = 2^{30}$$ byte, tức 1 GB. Nếu có 32 head KV thì lớn gấp 4 lần, tức 4 GB.
+Mỗi token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ byte (128 KiB). Với 8,192 token, ta có $$2^{17} \cdot 2^{13} = 2^{30}$$ byte, tức 1 GiB. Nếu có 32 head KV thì lớn gấp 4 lần, tức 4 GiB.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Bạn đưa vào một lớp self-attention không có thông tin vị trí câu "dog bites man", rồi câu "man bites dog". Hai đầu ra liên hệ với nhau thế nào?</summary>
+<summary markdown="span">Bạn đưa vào một lớp self-attention không có thông tin vị trí và không có causal mask câu "dog bites man", rồi câu "man bites dog". Hai đầu ra liên hệ với nhau thế nào?</summary>
 
-Chúng gồm đúng ba vector đầu ra như nhau, chỉ khác thứ tự: đầu ra của "dog" giống hệt nhau trong cả hai câu. Attention coi đầu vào như một tập hợp, nên nó không thấy được trật tự từ cho đến khi [[Positional Encoding]] thêm thông tin vị trí vào.
+Chúng gồm đúng ba vector đầu ra như nhau, chỉ khác thứ tự: đầu ra của "dog" giống hệt nhau trong cả hai câu. Attention coi đầu vào như một tập hợp, nên nó không thấy được trật tự từ cho đến khi [[Positional Encoding]] thêm thông tin vị trí vào. (Nếu có causal mask thì hai đầu ra khác nhau: mỗi token chỉ nhìn thấy chính nó và các token đứng trước, nên "dog" thấy một từ trong câu đầu và cả ba từ trong câu sau.)
 
 </details>
 
@@ -281,4 +287,5 @@ Chúng gồm đúng ba vector đầu ra như nhau, chỉ khác thứ tự: đầ
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): hàm `attention` và multi-headed attention trong khoảng 30 dòng PyTorch.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về self-attention và Transformer.
 - [Lilian Weng, Attention? Attention!](https://lilianweng.github.io/posts/2018-06-24-attention/): lịch sử từ attention trong RNN đến self-attention, cùng nhiều biến thể cách tính điểm.
-- [Dive into Deep Learning](https://d2l.ai/): chương Attention Mechanisms and Transformers, kèm code chạy được.
+- [Sebastian Raschka, A Visual Guide to Attention Variants in Modern LLMs](https://magazine.sebastianraschka.com/p/visual-attention-variants): GQA, MLA, sliding-window attention, sparse attention và các kiểu kết hợp, mỗi loại có hình vẽ.
+- [Dive into Deep Learning](https://d2l.ai/): chương Attention, từ cách tính điểm và nhiều head đến chi phí của attention và các biến thể theo cửa sổ, tuyến tính, kèm code chạy được.

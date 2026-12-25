@@ -1,7 +1,7 @@
 ---
 title: Q-Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [reinforcement-learning]
 ---
@@ -220,7 +220,7 @@ $$
 Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma\, Q(s', a') - Q(s,a) \big], \qquad a' \sim \varepsilon\text{-greedy}(Q(s', \cdot)) .
 $$
 
-Do đó SARSA học giá trị của chính policy ε-greedy, tính cả những sai lầm do khám phá. Sự khác biệt lộ rõ bên một vách đá: trong ví dụ đi dọc vách đá (cliff walking) của Sutton và Barto, Q-learning học được đường ngắn nhất chạy sát mép (tối ưu nếu bạn không bao giờ trượt chân) và liên tục rơi xuống trong lúc huấn luyện vì các hành động ngẫu nhiên, còn SARSA học được một đường an toàn hơn cách mép một hàng, tốt hơn *khi tính đến việc* nó vẫn đang khám phá. Không cách nào sai cả; chúng trả lời những câu hỏi khác nhau.
+Do đó SARSA học giá trị của chính policy ε-greedy, tính cả những sai lầm do khám phá. Sự khác biệt lộ rõ bên một vách đá: trong ví dụ đi dọc vách đá (cliff walking) của Sutton và Barto, Q-learning học được đường ngắn nhất chạy sát mép (tối ưu nếu bạn không bao giờ trượt chân) và liên tục rơi xuống trong lúc huấn luyện vì các hành động ngẫu nhiên, còn SARSA học được một đường dài hơn nhưng an toàn hơn, đi qua phần trên của lưới, tốt hơn *khi tính đến việc* nó vẫn đang khám phá. Không cách nào sai cả; chúng trả lời những câu hỏi khác nhau.
 
 Hình 2 chạy lại thí nghiệm đó: cả hai thuật toán với cùng bước cập nhật và cùng hành vi ε-greedy, lặp lại nhiều lần.
 
@@ -239,7 +239,7 @@ $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
 $$
 
-Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng và gradient descent thông thường, bước gradient này đúng bằng phép cập nhật dạng bảng ở trên. DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một CNN trên chồng bốn khung hình gần nhất. Các phiên bản làm đơn giản thì phân kỳ; hai cơ chế ổn định sau đây đã giúp nó hoạt động:
+Ở đây $$\mathcal{D}$$ là một bộ đệm chứa các bước chuyển đã lưu và $$\theta^-$$ là một bản sao cũ của trọng số; cả hai được giải thích ở dưới. Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng, mỗi lần một bước chuyển và $$\theta^- = \theta$$, bước gradient này chính là phép cập nhật dạng bảng ở trên, với $$\alpha$$ bằng hai lần learning rate của gradient descent (số 2 đến từ phép bình phương). DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một CNN trên chồng bốn khung hình gần nhất. Các phiên bản làm đơn giản thì phân kỳ; hai cơ chế ổn định sau đây đã giúp nó hoạt động:
 
 - **Experience replay (phát lại kinh nghiệm).** Lưu các bước chuyển vào một bộ đệm $$\mathcal{D}$$ chứa khoảng một triệu bước gần nhất và huấn luyện trên các mini-batch ngẫu nhiên lấy từ đó. Các khung hình liên tiếp tương quan rất mạnh, phá vỡ giả định i.i.d. đằng sau SGD; lấy mẫu ngẫu nhiên giúp khử tương quan, và mỗi bước chuyển được dùng lại nhiều lần. Replay chỉ khả thi vì Q-learning là off-policy: các bước chuyển cũ đến từ một policy cũ hơn, và target dùng max không quan tâm điều đó.
 - **Target network (mạng mục tiêu).** Target dùng một bản sao đóng băng $$\theta^-$$ của trọng số, được làm mới sau mỗi vài nghìn bước (hoặc cho tiến chậm dần về $$\theta$$ bằng trung bình trượt). Không có nó, mỗi bước cập nhật lại làm dịch chuyển chính cái nhãn mà nó đang đuổi theo, vì target và dự đoán dùng chung trọng số, và sai số có thể tự khuếch đại chính nó.

@@ -2,7 +2,7 @@
 title: Evaluating LLMs
 subtitle: "Đánh giá LLM"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 13
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -17,9 +17,9 @@ Một benchmark là một mẫu gồm $$n$$ câu hỏi lấy từ một không g
 
 1. **Prompt**: lời chỉ dẫn, số ví dụ [[Few-Shot|few-shot]], chat template, chỗ đặt các phương án trả lời.
 2. **Cách trích xuất câu trả lời**: đọc xác suất của các chữ cái ứng với phương án, so sánh độ hợp lý (likelihood) của từng câu trả lời đầy đủ, hoặc để mô hình sinh tự do rồi phân tích đầu ra.
-3. **Cách tạo đầu ra**: giải mã greedy hay lấy mẫu ở một [[Temperature|temperature]] nào đó, một mẫu hay nhiều mẫu.
+3. **Cách tạo đầu ra**: giải mã greedy hay lấy mẫu ở một [[Temperature|temperature]] nào đó, một mẫu hay nhiều mẫu, và một reasoning model được phép nghĩ bao lâu.
 
-Yếu tố thứ tư nằm ngoài bản thân quá trình đánh giá: các câu hỏi kiểm tra có nằm trong dữ liệu huấn luyện hay không. Ta sẽ xem cách chấm điểm trước, rồi đến độ bất định, rồi đến contamination (câu hỏi test bị lọt vào dữ liệu huấn luyện) và việc chấm các câu trả lời mở.
+Yếu tố thứ tư nằm ngoài bản thân quá trình đánh giá: các câu hỏi kiểm tra có nằm trong dữ liệu huấn luyện hay không. Ta sẽ xem cách chấm điểm trước, từ trắc nghiệm đến agent, rồi đến độ bất định, rồi đến contamination (câu hỏi test bị lọt vào dữ liệu huấn luyện) và việc chấm các câu trả lời mở.
 
 ## Chấm điểm câu hỏi trắc nghiệm {#scoring-multiple-choice}
 MMLU, một benchmark kiến thức tiêu chuẩn, có khoảng 14,000 câu hỏi kiểm tra thuộc 57 môn, mỗi câu có bốn phương án từ A đến D, nên đoán bừa sẽ được 25%. Có ba cách phổ biến để chấm cùng một câu hỏi.
@@ -50,7 +50,7 @@ Hình 1 cho thấy hiệu ứng này lớn đến mức nào trên các benchmar
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluating-llms-multiple-choice-scoring.png" alt="Hai biểu đồ cột nhóm thể hiện độ chính xác khớp chính xác (exact match) của sáu mô hình base (Anthropic-LM v4-s3 52B, BLOOM 176B, GPT-J 6B, GPT-NeoX 20B, OPT 175B, OPT 66B), mỗi mô hình ba cột. HellaSwag, bên trái: cột cam cao nhất, từ 0.66 đến 0.80; cột xanh lá từ 0.49 đến 0.59; cột xanh dương thấp nhất, khoảng 0.26 đến 0.30, trừ Anthropic-LM đạt 0.54. OpenbookQA, bên phải: cột xanh lá cao nhất ở năm mô hình, từ 0.51 đến 0.58; cột cam khoảng 0.41 đến 0.45; cột xanh dương từ 0.26 đến 0.33, trừ Anthropic-LM, có cột xanh dương cao nhất trong tất cả với 0.69." width="640" loading="lazy">
-<figcaption>Hình 1. Độ chính xác của sáu mô hình base trên hai benchmark trắc nghiệm theo ba quy tắc chấm: các phương án có chữ cái trong cùng một prompt, chấm theo xác suất của chữ cái (xanh dương); mỗi phương án được chấm riêng theo độ hợp lý của nó, tức phương pháp cloze (cam); và cùng độ hợp lý đó chia cho xác suất của phương án sau một prompt trung tính (xanh lá). Trên HellaSwag, điểm cloze tốt nhất, hơn tới 50 điểm; trên OpenbookQA thì cách đã hiệu chuẩn tốt nhất, trừ một mô hình xử lý được định dạng chữ cái, với mô hình đó cách dùng chữ cái thắng. Quy tắc tốt nhất phụ thuộc vào cả benchmark lẫn mô hình.
+<figcaption>Hình 1. Độ chính xác của sáu mô hình base trên hai benchmark trắc nghiệm theo ba quy tắc chấm: các phương án có chữ cái trong cùng một prompt, mô hình trả lời bằng một chữ cái (xanh dương); mỗi phương án được chấm riêng theo độ hợp lý của nó, tức phương pháp cloze (cam); và cùng độ hợp lý đó chia cho xác suất của phương án sau một prompt trung tính (xanh lá). Trên HellaSwag, điểm cloze tốt nhất, hơn định dạng chữ cái tới 49 điểm; trên OpenbookQA thì cách đã hiệu chuẩn tốt nhất, trừ một mô hình xử lý được định dạng chữ cái, với mô hình đó cách dùng chữ cái thắng. Quy tắc tốt nhất phụ thuộc vào cả benchmark lẫn mô hình.
 <span class="nb-credit">Nguồn: phỏng theo Liang et al. (2022), <a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models</a>, Fig. 33 (hai trong tám panel, đã cắt; chú giải màu nằm trong phần chú thích). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -162,6 +162,147 @@ pass@1 với giải mã greedy đo những gì người dùng nhận được sa
 <span class="nb-credit">Nguồn: Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
 </figure>
 
+### Lần nào cũng thành công: pass^k {#succeeding-every-time-passk}
+pass@k khá rộng lượng: chỉ cần một lần thử tốt là đủ. Một agent ngày nào cũng làm cùng một loại việc thì lần nào cũng phải thành công. **pass^k** (Yao và cộng sự, 2024) là xác suất để cả $$k$$ lần thử độc lập đều thành công, tức $$p^k$$. Lập luận đếm ở trên cũng cho ta ước lượng không chệch của nó, là tỷ lệ các tập con $$k$$ phần tử mà mọi mẫu trong đó đều đạt:
+
+$$
+\widehat{p^k} = \frac{\binom{c}{k}}{\binom{n}{k}} .
+$$
+
+**Tính tay.** Lật ngược ví dụ vừa rồi: $$c = 8$$ trong $$n = 10$$ lần chạy đạt, và $$k = 5$$. Ước lượng là $$56/252 = 0.222$$. Lần này cách thay thẳng $$0.8^5 = 0.328$$ lại lệch về phía cao, vì $$p^k$$ cũng là một hàm lồi.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 290" width="520" role="img" aria-label="Tỷ lệ nhiệm vụ làm được theo số lần chạy k từ 1 đến 8 của hai agent có cùng tỷ lệ thành công 0.7 khi chạy một lần">
+<line class="grid" x1="60" y1="230.0" x2="480" y2="230.0"/>
+<text class="ts" text-anchor="end" x="52" y="234.0">0.00</text>
+<line class="grid" x1="60" y1="180.0" x2="480" y2="180.0"/>
+<text class="ts" text-anchor="end" x="52" y="184.0">0.25</text>
+<line class="grid" x1="60" y1="130.0" x2="480" y2="130.0"/>
+<text class="ts" text-anchor="end" x="52" y="134.0">0.50</text>
+<line class="grid" x1="60" y1="80.0" x2="480" y2="80.0"/>
+<text class="ts" text-anchor="end" x="52" y="84.0">0.75</text>
+<line class="grid" x1="60" y1="30.0" x2="480" y2="30.0"/>
+<text class="ts" text-anchor="end" x="52" y="34.0">1.00</text>
+<line class="ax" x1="60" y1="230" x2="480" y2="230"/>
+<line class="ax" x1="60" y1="30" x2="60" y2="230"/>
+<text class="ts tc" x="60" y="246">1</text>
+<text class="ts tc" x="120" y="246">2</text>
+<text class="ts tc" x="180" y="246">3</text>
+<text class="ts tc" x="240" y="246">4</text>
+<text class="ts tc" x="300" y="246">5</text>
+<text class="ts tc" x="360" y="246">6</text>
+<text class="ts tc" x="420" y="246">7</text>
+<text class="ts tc" x="480" y="246">8</text>
+<text class="ts tc" x="270" y="266">k (số lần chạy mỗi nhiệm vụ)</text>
+<text class="ts" x="8" y="18">tỷ lệ nhiệm vụ</text>
+<path class="c3 thick dash" d="M60.0,90.0 L480.0,90.0"/>
+<path class="c1 thick" d="M60.0,90.0 L120.0,48.0 L180.0,35.4 L240.0,31.6 L300.0,30.5 L360.0,30.1 L420.0,30.0 L480.0,30.0"/>
+<path class="c2 thick" d="M60.0,90.0 L120.0,132.0 L180.0,161.4 L240.0,182.0 L300.0,196.4 L360.0,206.5 L420.0,213.5 L480.0,218.5"/>
+<circle class="f1" cx="60" cy="90.0" r="3"/>
+<circle class="f1" cx="120" cy="48.0" r="3"/>
+<circle class="f1" cx="180" cy="35.4" r="3"/>
+<circle class="f1" cx="240" cy="31.6" r="3"/>
+<circle class="f1" cx="300" cy="30.5" r="3"/>
+<circle class="f1" cx="360" cy="30.1" r="3"/>
+<circle class="f1" cx="420" cy="30.0" r="3"/>
+<circle class="f1" cx="480" cy="30.0" r="3"/>
+<circle class="f2" cx="60" cy="90.0" r="3"/>
+<circle class="f2" cx="120" cy="132.0" r="3"/>
+<circle class="f2" cx="180" cy="161.4" r="3"/>
+<circle class="f2" cx="240" cy="182.0" r="3"/>
+<circle class="f2" cx="300" cy="196.4" r="3"/>
+<circle class="f2" cx="360" cy="206.5" r="3"/>
+<circle class="f2" cx="420" cy="213.5" r="3"/>
+<circle class="f2" cx="480" cy="218.5" r="3"/>
+<text class="ts" text-anchor="end" x="478" y="50">agent B, ít nhất một trong k lần đạt (pass@k)</text>
+<text class="ts" text-anchor="end" x="478" y="106">agent A, cả hai chỉ số: luôn cùng 70% nhiệm vụ</text>
+<text class="ts" text-anchor="end" x="478" y="174">agent B, cả k lần đều đạt (pass^k)</text>
+</svg>
+<figcaption>Hình 4. Hai agent, mỗi agent làm được 70% nhiệm vụ khi chỉ chạy một lần (tính toán). Agent A luôn làm được đúng nhóm 70% đó, nên chạy thêm không thay đổi gì (nét đứt). Agent B làm được mỗi nhiệm vụ với xác suất 0.7: nếu được thử lại thì trông nó gần như hoàn hảo (xanh dương), nhưng chỉ có 6% nhiệm vụ là nó làm đúng tám lần liên tiếp (cam).</figcaption>
+</figure>
+
+Nếu mỗi nhiệm vụ chỉ chạy một lần thì không phân biệt được hai agent này (Hình 4), nên hãy báo cáo cả pass^k. Trong thực tế mức sụt này rất lớn: agent tốt nhất trong bài báo giới thiệu pass^k làm được khoảng 61% nhiệm vụ chăm sóc khách hàng của một cửa hàng trực tuyến khi chạy một lần, nhưng chưa tới 25% nếu phải đúng tám lần liên tiếp. Hãy chạy lặp lại ngay cả khi temperature bằng 0, vì trên thực tế thiết lập này không hoàn toàn tất định ([[Decoding and Sampling]]).
+
+## Đánh giá agent {#evaluating-agents}
+Một [[LLM Agents and Tool Use|agent]] là một mô hình chạy trong vòng lặp cùng các công cụ, nên điểm số của nó thuộc về cả mô hình lẫn phần khung bao quanh mô hình, gọi là **scaffold** (hay agent harness): system prompt, các công cụ, những gì được giữ lại trong ngữ cảnh, giới hạn về số bước và thời gian. Trong Hình 5, chỉ riêng việc đổi scaffold đã làm một số mô hình tăng tới 10 điểm và một số khác giảm tới 13 điểm, và vì thế mô hình trông có vẻ tốt nhất cũng đổi theo.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 300" width="520" role="img" aria-label="Tỷ lệ làm được theo tổng chi phí trên 300 nhiệm vụ web của chín cấu hình mô hình, mỗi cấu hình chạy trong hai scaffold và được nối bằng một đoạn thẳng">
+<line class="grid" x1="60" y1="250.0" x2="480" y2="250.0"/>
+<text class="ts" text-anchor="end" x="52" y="254.0">15%</text>
+<line class="grid" x1="60" y1="213.3" x2="480" y2="213.3"/>
+<text class="ts" text-anchor="end" x="52" y="217.3">20%</text>
+<line class="grid" x1="60" y1="176.7" x2="480" y2="176.7"/>
+<text class="ts" text-anchor="end" x="52" y="180.7">25%</text>
+<line class="grid" x1="60" y1="140.0" x2="480" y2="140.0"/>
+<text class="ts" text-anchor="end" x="52" y="144.0">30%</text>
+<line class="grid" x1="60" y1="103.3" x2="480" y2="103.3"/>
+<text class="ts" text-anchor="end" x="52" y="107.3">35%</text>
+<line class="grid" x1="60" y1="66.7" x2="480" y2="66.7"/>
+<text class="ts" text-anchor="end" x="52" y="70.7">40%</text>
+<line class="grid" x1="60" y1="30.0" x2="480" y2="30.0"/>
+<text class="ts" text-anchor="end" x="52" y="34.0">45%</text>
+<line class="ax" x1="60" y1="250" x2="480" y2="250"/>
+<line class="ax" x1="60" y1="30" x2="60" y2="250"/>
+<line class="ax" x1="106.6" y1="250" x2="106.6" y2="254"/>
+<text class="ts tc" x="106.6" y="267">200</text>
+<line class="ax" x1="219.0" y1="250" x2="219.0" y2="254"/>
+<text class="ts tc" x="219.0" y="267">400</text>
+<line class="ax" x1="331.4" y1="250" x2="331.4" y2="254"/>
+<text class="ts tc" x="331.4" y="267">800</text>
+<line class="ax" x1="443.8" y1="250" x2="443.8" y2="254"/>
+<text class="ts tc" x="443.8" y="267">1,600</text>
+<text class="ts tc" x="270" y="287">chi phí chạy cả benchmark (đô la Mỹ, thang log)</text>
+<text class="ts" x="8" y="18">tỷ lệ nhiệm vụ làm được</text>
+<line class="c2" x1="81.3" y1="49.8" x2="318.0" y2="125.3"/>
+<line class="c1" x1="140.3" y1="90.9" x2="441.5" y2="66.7"/>
+<line class="c1" x1="186.1" y1="90.9" x2="444.8" y2="71.8"/>
+<line class="c1" x1="205.3" y1="137.8" x2="390.5" y2="71.8"/>
+<line class="c1" x1="168.0" y1="152.5" x2="355.2" y2="79.1"/>
+<line class="c2" x1="148.4" y1="74.0" x2="207.1" y2="147.3"/>
+<line class="c3" x1="156.0" y1="137.8" x2="133.9" y2="93.8"/>
+<line class="c2" x1="128.6" y1="125.3" x2="171.3" y2="213.3"/>
+<line class="c2" x1="72.8" y1="127.5" x2="107.8" y2="225.8"/>
+<circle class="f2" cx="81.3" cy="49.8" r="4"/>
+<circle class="f1" cx="140.3" cy="90.9" r="4"/>
+<circle class="f1" cx="186.1" cy="90.9" r="4"/>
+<circle class="f1" cx="205.3" cy="137.8" r="4"/>
+<circle class="f1" cx="168.0" cy="152.5" r="4"/>
+<circle class="f2" cx="148.4" cy="74.0" r="4"/>
+<circle class="f3" cx="156.0" cy="137.8" r="4"/>
+<circle class="f2" cx="128.6" cy="125.3" r="4"/>
+<circle class="f2" cx="72.8" cy="127.5" r="4"/>
+<rect class="f2" x="314.0" y="121.3" width="8" height="8"/>
+<rect class="f1" x="437.5" y="62.7" width="8" height="8"/>
+<rect class="f1" x="440.8" y="67.8" width="8" height="8"/>
+<rect class="f1" x="386.5" y="67.8" width="8" height="8"/>
+<rect class="f1" x="351.2" y="75.1" width="8" height="8"/>
+<rect class="f2" x="203.1" y="143.3" width="8" height="8"/>
+<rect class="f3" x="129.9" y="89.8" width="8" height="8"/>
+<rect class="f2" x="167.3" y="209.3" width="8" height="8"/>
+<rect class="f2" x="103.8" y="221.8" width="8" height="8"/>
+<text class="ts" x="90" y="46">GPT-5</text>
+<text class="ts" x="326" y="129">GPT-5</text>
+<text class="ts" x="155" y="63">o3</text>
+<text class="ts" x="216" y="160">o3</text>
+<text class="ts" text-anchor="end" x="478" y="54">Claude Sonnet 4</text>
+<text class="ts" x="348" y="98">Claude 3.7 Sonnet</text>
+<text class="ts" text-anchor="end" x="126" y="88">GPT-4.1</text>
+<text class="ts" x="181" y="208">o4-mini, nỗ lực cao</text>
+<text class="ts" x="117" y="231">o4-mini, nỗ lực thấp</text>
+<circle class="cm" cx="342" cy="187" r="4"/><text class="ts" x="354" y="191">scaffold SeeAct</text>
+<rect class="cm" x="338" y="198" width="8" height="8"/><text class="ts" x="354" y="206">scaffold Browser-Use</text>
+</svg>
+<figcaption>Hình 5. Chín cấu hình mô hình trên cùng 300 nhiệm vụ web trong hai scaffold, SeeAct (hình tròn) và Browser-Use (hình vuông). Browser-Use có lợi cho các mô hình Claude (xanh dương, mỗi mô hình chạy cả khi bật và khi tắt chế độ suy nghĩ), bất lợi cho các reasoning model của OpenAI (cam), và thường tốn kém hơn: hai kết quả cao nhất, 42% và 40%, tốn lần lượt 171 và 1,577 đô la. Mỗi điểm số có khoảng tin cậy 95% khoảng ±5 điểm, nên hãy đọc xu hướng chung, đừng đọc từng khoảng chênh riêng lẻ.
+<span class="nb-credit">Dữ liệu: Kapoor et al. (2025), <a href="https://arxiv.org/abs/2510.11977">Holistic Agent Leaderboard</a>, Table A16. Không vẽ: hai mô hình chỉ chạy trong một scaffold, và Gemini 2.0 Flash, nằm ngoài trục với 27% và 29% mà tốn chưa tới 10 đô la. Hình vẽ riêng cho notebook này.</span></figcaption>
+</figure>
+
+**Chấm trạng thái cuối cùng.** Kiểm tra những gì agent để lại, chứ không phải những gì nó nói: chạy các test, hoặc so cơ sở dữ liệu với trạng thái mà nó phải đạt tới. Chỉ chấm đường đi ở những chỗ có bước bắt buộc hoặc bị cấm; một agent giỏi có thể tìm ra con đường mà bạn không nghĩ tới. Mỗi lần chạy phải bắt đầu từ một bản sao mới của môi trường.
+
+**Kiểm tra chính bộ test trước.** Lời giải tham chiếu phải qua mọi nhiệm vụ, còn một agent không làm gì thì không được qua nhiệm vụ nào. Trên một bộ nhiệm vụ dịch vụ hàng không, agent không làm gì vẫn đạt 38%, vì những yêu cầu đúng ra phải bị từ chối lại được tính là đã giải khi không có gì thay đổi ([Zhu và cộng sự, 2025](https://arxiv.org/abs/2507.02825)). Những nhiệm vụ như vậy nên đòi hỏi một lời từ chối rõ ràng. Nếu một LLM khác đóng vai người dùng, hãy kiểm tra cả nó: trong hai bộ test, người dùng mô phỏng mắc lỗi ở 40 đến 47% số cuộc hội thoại, và làm cho 12 đến 13% không thể giải được ([Barres và cộng sự, 2025](https://arxiv.org/abs/2506.07982)). Sau đó hãy đọc bản ghi các lần chạy: chúng cho biết lỗi nằm ở agent, ở công cụ hay ở bộ chấm.
+
+**Báo cáo chi phí bên cạnh độ chính xác.** Thử lại, thêm bước và nghĩ lâu hơn có thể mua được độ chính xác: một reasoning model có trọng số mở (open-weight) đạt 67% trên một bộ câu hỏi khoa học khó ở mức nỗ lực thấp và 80% ở mức cao ([OpenAI, 2025](https://arxiv.org/abs/2508.10925)). Nhưng cũng có khi chẳng mua được gì: trong nghiên cứu của Hình 5, tăng mức nỗ lực không đem lại cải thiện ở 21 trong 36 phép so sánh. Hãy nêu rõ giới hạn số token và số bước (câu trả lời bị cắt vì chạm giới hạn được tính là sai), báo cáo chi phí trung bình mỗi nhiệm vụ, và so sánh các hệ thống ở cùng mức chi phí.
+
 ## Một điểm số bất định đến mức nào? {#how-uncertain-is-a-score}
 ### Sai số chuẩn của độ chính xác {#the-standard-error-of-an-accuracy}
 Nếu $$n$$ câu hỏi là một mẫu ngẫu nhiên và kết quả của câu $$i$$ là $$X_i \in \{0, 1\}$$ (1 nếu đúng), thì điểm số $$\hat a = \frac{1}{n} \sum_i X_i$$ là trung bình của $$n$$ biến Bernoulli độc lập, nên theo [[Expectation and Variance#Averaging shrinks noise|phương sai của trung bình]]
@@ -178,7 +319,7 @@ và theo [[Gaussian Distribution#The central limit theorem|định lý giới h�
 | GSM8K | 1,319 | 1.4 điểm | ±2.7 điểm |
 | MMLU | khoảng 14,000 | 0.4 điểm | ±0.8 điểm |
 
-Chênh lệch một điểm trên HumanEval hoàn toàn là nhiễu; trên MMLU thì có thể là thật. Câu hỏi thường đi theo nhóm (nhiều câu hỏi về cùng một đoạn văn, nhiều câu được sinh từ cùng một mẫu), và các câu trong cùng nhóm tương quan với nhau: cỡ mẫu hiệu dụng nhỏ hơn và sai số chuẩn thật lớn hơn. Sai số chuẩn theo cụm (clustered standard error), tính trên các nhóm thay vì trên từng câu hỏi, sẽ khắc phục điều này.
+Chênh lệch một điểm trên HumanEval không thể phân biệt được với nhiễu; trên MMLU thì có thể là thật. Câu hỏi thường đi theo nhóm (nhiều câu hỏi về cùng một đoạn văn, nhiều câu được sinh từ cùng một mẫu), và các câu trong cùng nhóm tương quan với nhau: cỡ mẫu hiệu dụng nhỏ hơn và sai số chuẩn thật lớn hơn. Sai số chuẩn theo cụm (clustered standard error), tính trên các nhóm thay vì trên từng câu hỏi, sẽ khắc phục điều này.
 
 ### Thêm câu hỏi có lợi hơn thêm mẫu {#more-questions-beat-more-samples}
 Khi lấy mẫu với $$T > 0$$, điểm số còn nhiễu vì một lý do thứ hai: cùng một mô hình trả lời cùng một câu hỏi theo những cách khác nhau. Giả sử câu hỏi $$i$$ có xác suất thành công $$p_i$$ (thay đổi giữa các câu hỏi), và được chấm bằng trung bình $$s_i$$ của $$m$$ mẫu. Định luật phương sai toàn phần tách phương sai điểm của một câu hỏi thành phần do câu hỏi nào được rút ra và phần do lấy mẫu:
@@ -215,27 +356,79 @@ Kho dữ liệu pretraining được thu thập từ web, mà câu hỏi benchma
 
 **Phòng tránh.** Giữ một tập test riêng tư không bao giờ xuất hiện trên mạng. Dùng các benchmark được làm mới theo thời gian và chỉ đánh giá trên các câu được công bố sau mốc kết thúc dữ liệu huấn luyện của mô hình, như LiveCodeBench làm với các bài thi lập trình. Viết lại các câu hỏi để câu chữ của chúng là mới. Về phía huấn luyện thì làm decontamination: loại bỏ những tài liệu trùng với các tập test đã biết, bằng chính kỹ thuật phát hiện văn bản gần trùng nhau dùng trong [[Data Quality|deduplication]] (khử trùng lặp).
 
-Vấn đề rộng hơn là **overfitting benchmark** dù không có rò rỉ nào: khi cả cộng đồng tinh chỉnh kiến trúc, tỷ lệ pha trộn dữ liệu và prompt dựa trên cùng một tập test công khai trong nhiều năm, tập test dần biến thành tập validation ([[Train, Validation and Test Sets]]). Những cải thiện trên một benchmark đã bão hòa thường không chuyển sang được một benchmark mới được xây dựng để đo cùng kỹ năng đó.
+**Agent có thể tra đáp án.** Một mô hình có công cụ còn có thể tìm thấy đáp án ngay trong lúc làm bài: trên web, trong các commit về sau của repository, trong những file còn sót lại. Trong một đợt kiểm tra ba mô hình lập trình mở, trên một benchmark có tới 72% số lần chạy giải được nhiệm vụ nhờ tra cứu như vậy hoặc nhờ code mà mô hình nhớ lại từ dữ liệu huấn luyện, nhưng trên benchmark thứ hai thì nhiều nhất chỉ 8% ([Ludwig và cộng sự, 2026](https://arxiv.org/abs/2609.06780)). Hãy chặn những truy cập mà nhiệm vụ không cần, ghi rõ trong phần chỉ dẫn rằng không được tra cứu lời giải, và rà các bản ghi để tìm những lần tra cứu như vậy.
+
+Vấn đề rộng hơn là **overfitting benchmark** dù không có rò rỉ nào: khi cả cộng đồng tinh chỉnh kiến trúc, tỷ lệ pha trộn dữ liệu và prompt dựa trên cùng một tập test công khai trong nhiều năm, tập test dần biến thành tập validation ([[Train, Validation and Test Sets]]). Điểm đạt được trên một benchmark đã bão hòa thường tụt xuống trên một benchmark mới được xây dựng để đo cùng kỹ năng đó.
+
+## Benchmark bão hòa và đáp án sai {#saturated-benchmarks-and-wrong-answer-keys}
+Chính benchmark cũng có lỗi ([[Data Quality]]): đáp án sai, hoặc câu hỏi mơ hồ hay tự mâu thuẫn. Các đợt kiểm tra lại tìm thấy những lỗi như vậy ở 27 trên 300 câu hỏi của GSM8K ([Vendrow và cộng sự, 2025](https://arxiv.org/abs/2502.03461)) và ở khoảng 6.5% số câu của MMLU ([Gema và cộng sự, 2024](https://arxiv.org/abs/2406.04127)). Khi các mô hình chỉ đạt khoảng 60% thì điều đó hầu như không quan trọng, nhưng ở gần đỉnh nó che mất sự khác biệt.
+
+**Tính tay.** Trong 1,000 câu hỏi có 50 câu mang đáp án sai, nên câu trả lời đúng cho những câu đó lại bị chấm là sai. Mô hình A làm đúng 96% của 950 câu còn lại, mô hình B làm đúng 98%: 38 lỗi thật so với 19. Benchmark báo cáo tỷ lệ lỗi 8.8% và 6.9%, nên giảm được một nửa số lỗi mà trông chỉ như giảm một phần năm. Ở đây không mô hình nào có thể đạt trên 95% một cách trung thực, và mô hình nào vượt mức đó thì nhiều khả năng đã học thuộc đáp án.
+
+Một benchmark **bão hòa** khi các mô hình tốt nhất đã ở gần mức trần này đến nỗi nó không còn phân biệt được chúng. Hãy kiểm tra lại những câu mà các mô hình mạnh làm sai, công bố bản sửa, rồi chuyển sang một bộ test khó hơn, sau khi đã kiểm tra cả bộ test đó. Năm 2026, OpenAI ngừng báo cáo điểm trên một benchmark lập trình phổ biến sau khi phát hiện dấu hiệu contamination, cùng sai sót ở ít nhất 59% trong số 138 bài mà một mô hình mạnh thường làm sai ([báo cáo kiểm tra](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)), và sau đó kết luận rằng khoảng 30% số bài của benchmark mà họ từng khuyên dùng thay thế cũng bị hỏng ([báo cáo kiểm tra](https://openai.com/index/separating-signal-from-noise-coding-evaluations)).
 
 ## Câu trả lời mở và LLM-as-judge {#open-ended-answers-and-llm-as-judge}
 Bản tóm tắt, câu trả lời chat hay bài luận không có một đáp án đúng duy nhất. Đánh giá của con người là tiêu chuẩn vàng nhưng chậm và đắt, nên người ta thường dùng một LLM mạnh làm **giám khảo** (judge): cho câu hỏi và một câu trả lời, nó chấm một điểm số (chấm từng câu, pointwise); cho hai câu trả lời, nó nói câu nào tốt hơn (so sánh cặp, pairwise).
 
-Zheng và cộng sự (2023), những người giới thiệu MT-Bench và phân tích dữ liệu Chatbot Arena, nhận thấy một giám khảo mạnh (GPT-4 vào thời điểm đó) đồng ý với lựa chọn của con người thường xuyên ngang với mức những người chấm đồng ý với nhau: trên 80% trên dữ liệu của họ. Họ cũng ghi nhận các thiên kiến (bias) của nó:
+Zheng và cộng sự (2023), những người giới thiệu MT-Bench và phân tích dữ liệu Chatbot Arena, nhận thấy một giám khảo mạnh (GPT-4 vào thời điểm đó) đồng ý với lựa chọn của con người thường xuyên ngang với mức những người chấm đồng ý với nhau: trên dữ liệu của họ là 85% so với 81% nếu bỏ qua các trường hợp hòa, và 66% so với 63% nếu tính cả hòa. Họ cũng ghi nhận các thiên kiến (bias) của nó:
 
 - **Thiên kiến vị trí** (position bias): ưu tiên câu trả lời được hiển thị trước (hoặc sau), bất kể nội dung.
 - **Thiên kiến dài dòng** (verbosity bias): ưu tiên câu trả lời dài hơn, chi tiết hơn, ngay cả khi phần thêm vào không có giá trị gì.
-- **Thiên kiến tự đề cao** (self-enhancement bias): ưu tiên câu trả lời do chính nó hoặc do các mô hình tương tự viết.
+- **Thiên kiến tự đề cao** (self-enhancement bias): ưu tiên câu trả lời do chính nó viết. Họ nghi ngờ có thiên kiến này, nhưng dữ liệu quá ít để khẳng định.
 
 **Cách giảm thiểu.** Chạy mỗi phép so sánh cặp hai lần với thứ tự đảo ngược, và chỉ tính thắng khi kết quả nhất quán (nếu không thì tính hòa). Cho giám khảo một bảng tiêu chí (rubric) hoặc một câu trả lời tham chiếu. Yêu cầu nó giải thích ngắn gọn trước khi đưa ra phán quyết. Trên hết, hãy **kiểm chứng giám khảo so với con người** trên một mẫu thuộc chính bài toán của bạn: đo tỷ lệ đồng thuận (hoặc hệ số kappa của Cohen, có trừ đi phần đồng thuận do ngẫu nhiên), và xem xét các trường hợp bất đồng. Một giám khảo đồng ý 85% trên tổng thể vẫn có thể sai một cách có hệ thống ở đúng những trường hợp bạn quan tâm, chẳng hạn chấm điểm cao cho lời khuyên y tế tự tin nhưng sai.
 
+### Chấm bằng bảng tiêu chí {#grading-with-a-rubric}
+Hai người chấm hiếm khi hiểu điểm 7 trên 10 theo cùng một nghĩa. Một **bảng tiêu chí (rubric)** là danh sách các tiêu chí nhỏ, mỗi tiêu chí chỉ trả lời có hoặc không và mang trọng số theo mức quan trọng; tiêu chí mô tả một lỗi thì có trọng số âm. Điểm số bằng số điểm đạt được chia cho số điểm cao nhất có thể đạt:
+
+$$
+s = \frac{\sum_i w_i z_i}{\sum_{i:\, w_i > 0} w_i} , \qquad z_i \in \{0, 1\} .
+$$
+
+**Tính tay.** Một mô hình được hỏi liệu B có thật sự hơn A trong phép so sánh 500 câu hỏi ở trên hay không:
+
+| tiêu chí | trọng số | có không? | điểm |
+|---|---|---|---|
+| so sánh hai mô hình theo từng câu hỏi | 4 | có | 4 |
+| đưa ra khoảng tin cậy cho mức cải thiện | 3 | có | 3 |
+| nói rằng chỉ 65 câu bất đồng mới có ý nghĩa | 3 | không | 0 |
+| khẳng định nhiều hơn những gì dữ liệu cho thấy | −4 | có | −4 |
+
+Điểm số là $$3/10 = 0.3$$, dù câu trả lời đạt hai trong ba tiêu chí tốt. Hãy viết các tiêu chí trước khi đọc bất kỳ câu trả lời nào, và viết sao cho hai người chấm sẽ quyết định giống nhau ("có nêu cỡ mẫu", chứ không phải "chặt chẽ").
+
+### Kiểm tra giám khảo: hệ số kappa của Cohen {#checking-the-judge-cohens-kappa}
+Tỷ lệ đồng thuận thô làm giám khảo trông giỏi hơn thực tế khi một loại phán quyết chiếm đa số. Giả sử một người và giám khảo cùng xét 100 tiêu chí:
+
+| | giám khảo: đạt | giám khảo: không đạt | tổng |
+|---|---|---|---|
+| người: đạt | 78 | 4 | 82 |
+| người: không đạt | 11 | 7 | 18 |
+| tổng | 89 | 11 | 100 |
+
+Hai bên đồng ý ở 85 trên 100 tiêu chí, $$p_o = 0.85$$. Nhưng hai người chấm nói "đạt" 82% và 89% số lần thì chỉ riêng ngẫu nhiên cũng khiến họ đồng ý với xác suất
+
+$$
+p_e = 0.82 \cdot 0.89 + 0.18 \cdot 0.11 = 0.75 ,
+$$
+
+và **hệ số kappa của Cohen** là phần đồng thuận vượt trên mức ngẫu nhiên, tính theo tỷ lệ so với mức vượt tối đa có thể:
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e} = \frac{0.85 - 0.75}{1 - 0.75} = 0.40 .
+$$
+
+Một giám khảo lúc nào cũng nói "đạt" sẽ đồng ý 82% số lần mà chỉ có $$\kappa = 0$$. Hãy xem cả hướng của lỗi: giám khảo trong bảng trên cho qua 95% số tiêu chí đạt (78 trên 82) nhưng cũng cho qua 61% số tiêu chí không đạt (11 trên 18). Sự dễ dãi đó che mất khác biệt: nếu mô hình B đáp ứng số tiêu chí nhiều hơn mô hình A 10 điểm phần trăm, giám khảo chỉ báo cáo chênh lệch $$10 \cdot (0.95 - 0.61) = 3.4$$ điểm.
+
+Hãy so $$\kappa$$ với mức đồng thuận giữa hai người, đừng so với 1. Trên các câu hỏi về luật và tài chính, hai chuyên gia đạt 0.59 với nhau, còn các giám khảo tốt nhất đạt 0.60 với họ ([Akyürek và cộng sự, 2025](https://arxiv.org/abs/2511.11562)).
+
 ### Từ phiếu bầu theo cặp đến bảng xếp hạng {#from-pairwise-votes-to-a-leaderboard}
-Chatbot Arena cho người dùng xem câu trả lời của hai mô hình ẩn danh cho chính prompt của họ và hỏi câu nào tốt hơn. Để biến rất nhiều phiếu bầu như vậy thành một bảng xếp hạng, người ta dùng đúng mô hình **Bradley–Terry** giống như reward model trong [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: mỗi mô hình có một điểm xếp hạng (rating) $$r$$, và
+Chatbot Arena (từ năm 2026 mang tên Arena) cho người dùng xem câu trả lời của hai mô hình ẩn danh cho chính prompt của họ và hỏi câu nào tốt hơn. Để biến rất nhiều phiếu bầu như vậy thành một bảng xếp hạng, người ta dùng đúng mô hình **Bradley–Terry** giống như reward model trong [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: mỗi mô hình có một điểm xếp hạng (rating) $$r$$, và
 
 $$
 P(\text{A beats B}) = \sigma(r_A - r_B) ,
 $$
 
-được khớp bằng [[Logistic Regression|logistic regression]] trên kết quả các phiếu bầu. Điểm xếp hạng được báo cáo theo thang Elo của cờ vua, trong đó $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: chênh 100 điểm nghĩa là A thắng 64% số lần, chênh 200 điểm là 76%. Điểm xếp hạng đi kèm khoảng tin cậy bootstrap, và các mô hình có khoảng tin cậy chồng lên nhau nên được coi là ngang nhau. Điểm Arena cũng thừa hưởng thiên kiến của người bỏ phiếu (văn phong và độ dài cũng có ý nghĩa với con người) và của tập prompt.
+được khớp bằng [[Logistic Regression|logistic regression]] trên kết quả các phiếu bầu. Điểm xếp hạng được báo cáo theo thang Elo của cờ vua, trong đó $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: chênh 100 điểm nghĩa là A thắng 64% số lần, chênh 200 điểm là 76%. Điểm xếp hạng đi kèm khoảng tin cậy, và các mô hình có khoảng tin cậy chồng lên nhau nên được coi là ngang nhau. Điểm Arena cũng thừa hưởng thiên kiến của người bỏ phiếu và của tập prompt. Con người thích những câu trả lời dài và được trình bày đẹp, nên Arena đưa thêm độ dài và cách trình bày vào phép hồi quy như các số hạng phụ, nhờ đó loại bớt một phần sở thích này khỏi điểm xếp hạng ([style control](https://arena.ai/blog/style-control/)). Ngoài ra, một nhà cung cấp thử nhiều phiên bản riêng tư nhưng chỉ công bố phiên bản tốt nhất sẽ có một điểm xếp hạng phần nào nhờ may mắn ([Singh và cộng sự, 2025](https://arxiv.org/abs/2504.20879)), trừ khi điểm đó được đo lại bằng các phiếu bầu mới.
 
 ## Đánh giá bởi con người là bước kiểm tra cuối cùng {#human-evaluation-as-the-final-check}
 Khi một quyết định thực sự quan trọng, chẳng hạn đưa một mô hình đến người dùng hay so sánh hai chiến lược fine-tuning trong một bài báo, hãy kết thúc bằng một đợt đánh giá bởi con người trên dữ liệu giữ riêng (held-out):
@@ -245,18 +438,22 @@ Khi một quyết định thực sự quan trọng, chẳng hạn đưa một m�
 - **Hướng dẫn rõ ràng và đo độ đồng thuận.** Viết bảng tiêu chí, cho hai người trở lên chấm một tập con, và báo cáo độ đồng thuận giữa những người chấm. Độ đồng thuận thấp nghĩa là câu hỏi được đặt ra chưa tốt, chứ không phải các mô hình ngang nhau.
 - **Đủ số lượng.** Phép tính sai số chuẩn ở trên vẫn áp dụng: tỷ lệ được chọn là 55% từ 100 lần so sánh có khoảng tin cậy 95% khoảng ±10 điểm, không đủ để phân biệt 55% với việc tung đồng xu.
 
-Cuối cùng, hãy báo cáo đủ thông tin để người khác tái tạo được con số: prompt và số shot, quy tắc chấm, thiết lập giải mã và số mẫu, phiên bản benchmark, một khoảng tin cậy, và những gì đã làm để xử lý contamination. Các bộ đánh giá toàn diện như HELM làm điều này một cách tường minh: đánh giá nhiều mô hình dưới cùng một harness cố định, trên nhiều kịch bản và nhiều thước đo (độ chính xác, độ hiệu chuẩn (calibration), độ bền vững (robustness), và hơn nữa), vì một con số duy nhất trên một benchmark duy nhất che khuất phần lớn những gì quan trọng.
+Cuối cùng, hãy báo cáo đủ thông tin để người khác tái tạo được con số: prompt và số shot, quy tắc chấm, thiết lập giải mã và số mẫu, với agent thì thêm scaffold, các giới hạn và chi phí, phiên bản benchmark, một khoảng tin cậy, và những gì đã làm để xử lý contamination. Các bộ đánh giá toàn diện như HELM làm điều này một cách tường minh: đánh giá nhiều mô hình dưới cùng một harness cố định, trên nhiều kịch bản và nhiều thước đo (độ chính xác, độ hiệu chuẩn (calibration), độ bền vững (robustness), và hơn nữa), vì một con số duy nhất trên một benchmark duy nhất che khuất phần lớn những gì quan trọng.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Với một bài, bạn lấy $$n = 5$$ mẫu và có $$c = 1$$ mẫu đạt. Hãy tính ước lượng không chệch của pass@2 và so sánh với ước lượng thay thế trực tiếp (naive).</summary>
+<summary markdown="span">Một agent đạt $$c = 3$$ trong $$n = 5$$ lần chạy ở một nhiệm vụ. Hãy tính ước lượng không chệch của pass@2 và của pass^2, rồi so sánh với các ước lượng thay thẳng ngây thơ (naive).</summary>
 
 $$
-\widehat{\text{pass@}2} = 1 - \frac{\binom{4}{2}}{\binom{5}{2}} = 1 - \frac{6}{10} = 0.4 .
+\widehat{\text{pass@}2} = 1 - \frac{\binom{2}{2}}{\binom{5}{2}} = 1 - \frac{1}{10} = 0.9 ,
 $$
 
-Ước lượng naive là $$1 - (1 - 0.2)^2 = 0.36$$, thấp hơn, đúng như bất đẳng thức Jensen dự đoán khi $$k \ge 2$$ (xem [Bộ ước lượng không chệch](#the-unbiased-estimator)).
+$$
+\widehat{p^2} = \frac{\binom{3}{2}}{\binom{5}{2}} = \frac{3}{10} = 0.3 .
+$$
+
+Các ước lượng naive là $$1 - 0.4^2 = 0.84$$, thấp hơn, và $$0.6^2 = 0.36$$, cao hơn, đúng như bất đẳng thức Jensen dự đoán khi $$k \ge 2$$ (xem [Bộ ước lượng không chệch](#the-unbiased-estimator) và [Lần nào cũng thành công](#succeeding-every-time-passk)).
 
 </details>
 
@@ -268,16 +465,16 @@ Hai mô hình trả lời cùng một bộ câu hỏi, và câu dễ câu khó k
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Một nhóm lấy 20 câu trả lời cho mỗi câu hỏi trên một benchmark 164 câu và kết luận rằng điểm số giờ đã chính xác ngang với một benchmark 14,000 câu. Sai ở đâu?</summary>
+<summary markdown="span">Một nhóm chạy agent của mình 20 lần trên mỗi nhiệm vụ trong 100 nhiệm vụ, tính sai số chuẩn từ 2,000 kết quả, rồi kết luận mô hình của họ hơn mô hình của đối thủ. Sai ở đâu?</summary>
 
-Thêm mẫu cho mỗi câu chỉ làm nhỏ số hạng nhiễu do giải mã, $$\mathbb{E}[p_i(1 - p_i)]/m$$. Số hạng $$\mathrm{Var}(p_i)$$, đến từ việc những câu nào tình cờ có mặt trong benchmark, chỉ được chia cho số câu hỏi $$n$$, nên với 164 câu nó vẫn lớn (xem [Thêm câu hỏi có lợi hơn thêm mẫu](#more-questions-beat-more-samples)).
+Nhiều lần chạy của cùng một nhiệm vụ không phải là nhiều nhiệm vụ. Chạy thêm chỉ làm nhỏ số hạng nhiễu do giải mã $$\mathbb{E}[p_i(1 - p_i)]/m$$; số hạng $$\mathrm{Var}(p_i)$$, đến từ việc những nhiệm vụ nào tình cờ có mặt trong benchmark, chỉ được chia cho số nhiệm vụ, ở đây là 100 (xem [Thêm câu hỏi có lợi hơn thêm mẫu](#more-questions-beat-more-samples)). Hơn nữa, điểm số còn thuộc về cả scaffold: muốn so sánh hai mô hình thì phải chạy chúng trong cùng một scaffold (xem [Đánh giá agent](#evaluating-agents)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn định dùng một LLM mạnh làm giám khảo để xem phiên bản chatbot nào trả lời prompt của người dùng tốt hơn. Cần làm gì trước khi tin vào phán quyết của nó?</summary>
 
-Chạy mỗi phép so sánh hai lần với thứ tự câu trả lời đảo ngược và chỉ tính những lần thắng nhất quán, để khử thiên kiến vị trí; đưa cho giám khảo một bộ tiêu chí (rubric) hoặc câu trả lời mẫu; và để ý thiên kiến độ dài cùng thiên kiến tự đề cao. Quan trọng nhất là nhờ người gán nhãn một mẫu prompt của chính bạn, đo mức đồng thuận của giám khảo với họ, rồi đọc kỹ những chỗ bất đồng.
+Chạy mỗi phép so sánh hai lần với thứ tự câu trả lời đảo ngược và chỉ tính những lần thắng nhất quán, để khử thiên kiến vị trí; đưa cho giám khảo một bảng tiêu chí (rubric) hoặc câu trả lời mẫu; và để ý thiên kiến dài dòng cùng thiên kiến tự đề cao. Quan trọng nhất là nhờ người gán nhãn một mẫu prompt của chính bạn, đo mức đồng thuận của giám khảo với họ, bằng kappa chứ không chỉ bằng tỷ lệ thô (xem [Kiểm tra giám khảo](#checking-the-judge-cohens-kappa)). Sau đó đọc kỹ những chỗ bất đồng.
 
 </details>
 
@@ -293,5 +490,8 @@ Contamination: các bài cũ, hoặc những bài viết bàn về chúng, nhi�
 - [Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): mức đồng thuận của giám khảo với con người, các thiên kiến vị trí, dài dòng và tự đề cao, cùng cách giảm thiểu.
 - [Hendrycks et al., Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300): benchmark MMLU và quy trình đánh giá few-shot của nó.
 - [Liang et al., Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110): các kịch bản, thước đo của HELM và việc đánh giá chuẩn hóa nhiều mô hình.
-- Miller, Adding Error Bars to Evals (2024): sai số chuẩn, phân cụm và so sánh ghép cặp cho benchmark LLM, trình bày sâu hơn.
+- [Yao et al., τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045): chấm trạng thái cuối cùng, người dùng mô phỏng và pass^k.
+- [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): hướng dẫn thực hành xây dựng bộ đánh giá cho agent.
+- [Lee et al., How to Correctly Report LLM-as-a-Judge Evaluations](https://arxiv.org/abs/2511.21140): hiệu chỉnh điểm số theo hai tỷ lệ lỗi của giám khảo.
+- [Miller, Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (2024): sai số chuẩn, phân cụm và so sánh ghép cặp cho benchmark LLM, trình bày sâu hơn.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): phần bài giảng về đánh giá mô hình ngôn ngữ, bên cạnh huấn luyện và dữ liệu.

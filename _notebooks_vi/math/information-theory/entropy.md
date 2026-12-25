@@ -1,7 +1,7 @@
 ---
 title: Entropy
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [information-theory]
 ---
@@ -15,7 +15,7 @@ Hãy nghĩ đến **độ bất ngờ** (surprise). Nếu một sự kiện ch�
 
 **Entropy là độ bất ngờ trung bình.** Một đồng xu cân đối là khó đoán nhất có thể (1 bit mỗi lần tung). Một đồng xu ra mặt ngửa 90% số lần thì dễ đoán: bạn hiếm khi bất ngờ, nên entropy của nó thấp (0.47 bit). Một đồng xu hai mặt đều là ngửa có entropy bằng 0.
 
-Một cách hiểu khác: entropy là số câu hỏi có/không (số bit) trung bình tối thiểu cần để mã hóa các kết quả lấy từ phân phối đó.
+Một cách hiểu khác: entropy là số câu hỏi có/không (số bit) trung bình tối thiểu cho mỗi kết quả, nếu bạn được phép mã hóa nhiều kết quả cùng lúc. Một lần tung riêng lẻ của đồng xu 90% vẫn cần một câu hỏi, nhưng một chuỗi dài các lần tung có thể mã hóa với khoảng 0.47 bit mỗi lần (xem [độ dài của mã tốt nhất](#entropy-is-the-length-of-the-best-code)).
 
 ## Vì sao độ bất ngờ là một logarit {#why-surprise-is-a-logarithm}
 Vì sao lại là $$-\log p$$ mà không phải, chẳng hạn, $$1/p$$ hay $$1 - p$$? Hãy liệt kê những gì một thước đo độ bất ngờ $$s(p)$$ cần thỏa mãn:
@@ -76,7 +76,7 @@ $$
 </figure>
 
 - **Đồng xu cân đối:** $$H = -\tfrac12 \log_2 \tfrac12 - \tfrac12 \log_2 \tfrac12 = \tfrac12 + \tfrac12 = 1$$ bit.
-- **Đồng xu lệch, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1 \approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322 \approx 0.137 + 0.332 = 0.469$$ bit.
+- **Đồng xu lệch, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1$$ $$\approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322$$ $$\approx 0.137 + 0.332 = 0.469$$ bit.
 
 ### Phân phối đều là bất định nhất {#the-uniform-distribution-is-the-most-uncertain}
 Với $$K$$ kết quả, $$H(p) \le \log K$$, và dấu bằng chỉ xảy ra với phân phối đều $$u(x) = 1/K$$. Có một chứng minh chỉ một dòng, dùng KL divergence trong [[Cross-Entropy and KL Divergence]], đại lượng không bao giờ âm:
@@ -139,7 +139,7 @@ Hình 2 đo các ý tưởng của bài này trên văn bản thật: entropy c�
 ## Entropy trong ML {#entropy-across-ml}
 - [[Cross-Entropy and KL Divergence]]: cross-entropy là độ bất ngờ trung bình khi bạn *kỳ vọng* một phân phối nhưng dữ liệu lại đến từ một phân phối khác; entropy là cận dưới của nó.
 - [[Decision Trees and Ensembles]]: mỗi lần tách nút được chọn để độ lợi thông tin lớn nhất, tức mức giảm entropy của nhãn sau khi tách.
-- [[Language Models]]: loss trên mỗi token được đo bằng nat (hoặc bit); perplexity $$= e^{\text{loss}}$$ là "số lựa chọn hiệu dụng" cho mỗi token.
+- [[Language Models]]: loss trên mỗi token được đo bằng nat (hoặc bit); khi loss tính bằng nat, perplexity $$= e^{\text{loss}}$$ là "số lựa chọn hiệu dụng" cho mỗi token.
 - [[Policy Gradients]] thường cộng thêm một phần thưởng entropy để policy không trở nên tất định quá sớm.
 
 ## Tự kiểm tra {#check-yourself}

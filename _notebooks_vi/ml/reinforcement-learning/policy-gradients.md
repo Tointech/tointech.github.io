@@ -1,7 +1,7 @@
 ---
 title: Policy Gradients
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -22,7 +22,7 @@ $$
 J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \big[ R(\tau) \big] = \sum_\tau p_\theta(\tau)\, R(\tau) .
 $$
 
-Theo ký hiệu của bài [[Markov Decision Processes]], $$J(\theta)$$ chính là giá trị $$V^{\pi_\theta}(s_0)$$ của trạng thái xuất phát. Phân phối của quỹ đạo kết hợp policy với động lực học (dynamics) của môi trường:
+Theo ký hiệu của bài [[Markov Decision Processes]], $$J(\theta)$$ chính là giá trị $$V^{\pi_\theta}(s_0)$$ của trạng thái xuất phát, lấy trung bình trên các trạng thái xuất phát nếu trạng thái này không cố định. Phân phối của quỹ đạo kết hợp policy với động lực học (dynamics) của môi trường:
 
 $$
 p_\theta(\tau) = p(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) .
@@ -98,7 +98,7 @@ $$
 \nabla_\theta J = \sum_a \pi(a)\, r_a\, (e_a - \pi) = \pi \odot (r - \bar r), \qquad \bar r = \sum_a \pi(a)\, r_a ,
 $$
 
-trong đó $$\odot$$ là phép nhân từng phần tử. Lúc đầu $$\bar r = 7/3 = 2.33$$ và gradient là $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. Một hành động được tăng xác suất đúng khi phần thưởng của nó cao hơn mức trung bình hiện tại. Hình 1 đi theo đúng gradient chính xác này trong 30 bước.
+trong đó $$\odot$$ là phép nhân từng phần tử. Lúc đầu $$\bar r = 7/3 = 2.33$$ và gradient là $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. Logit của một hành động tăng đúng khi phần thưởng của nó cao hơn mức trung bình hiện tại. Hình 1 đi theo đúng gradient chính xác này trong 30 bước.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 270" width="560" role="img" aria-label="Đồ thị đường của xác suất ba hành động qua 30 bước cập nhật policy gradient; hành động có phần thưởng 4 tăng từ 0.33 lên 0.98">
@@ -122,7 +122,7 @@ trong đó $$\odot$$ là phép nhân từng phần tử. Lúc đầu $$\bar r = 
 <text class="ts tc" x="401.7" y="236">25</text>
 <text class="ts tc" x="470" y="236">30</text>
 <text class="ts tc" x="265" y="254">bước cập nhật policy gradient</text>
-<text class="ts" x="14" y="125">π(a)</text>
+<text class="ts" x="2" y="129">π(a)</text>
 <path class="c2 thick" d="M60,156.7 L73.7,170.4 L87.3,182.5 L101,192.4 L114.7,199.7 L128.3,204.6 L142,208 L155.7,210.2 L169.3,211.8 L183,213 L196.7,213.9 L210.3,214.6 L224,215.2 L237.7,215.7 L251.3,216 L265,216.4 L278.7,216.6 L292.3,216.9 L306,217.1 L319.7,217.3 L333.3,217.4 L347,217.6 L360.7,217.7 L374.3,217.8 L388,217.9 L401.7,218 L415.3,218.1 L429,218.2 L442.7,218.3 L456.3,218.3 L470,218.4"/>
 <circle class="f2" cx="60" cy="156.7" r="3"/>
 <circle class="f2" cx="87.3" cy="182.5" r="3"/>
@@ -186,7 +186,7 @@ $$
 \hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
 $$
 
-chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng có trọng số giảm theo hàm mũ của các TD error, điều khiển bởi tham số $$\lambda \in [0, 1]$$. Sự đánh đổi bias–variance mà tham số này điều chỉnh cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
+chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng các TD error với trọng số giảm theo hàm mũ, $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l}$$, điều khiển bởi tham số $$\lambda \in [0, 1]$$: $$\lambda = 0$$ cho $$\delta_t$$, còn $$\lambda = 1$$ cho $$G_t - V_\phi(s_t)$$. Sự đánh đổi bias–variance mà tham số này điều chỉnh cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
 
 ## Vì sao bước lớn làm hỏng policy {#why-big-steps-break-the-policy}
 Trong học có giám sát, thỉnh thoảng có một bước tồi cũng không sao: dữ liệu vẫn vậy, và gradient tiếp theo sẽ sửa lại. Trong RL, policy *tự sinh ra* dữ liệu của chính nó. Lấy bài toán bandit, một mẫu duy nhất là $$a_1$$ (phần thưởng 1, không có baseline) và một bước lớn $$\eta = 10$$. Các logit trở thành $$(6.67, -3.33, -3.33)$$ và $$\pi(a_1) = 0.9999$$. Từ đó trở đi agent gần như không bao giờ thử $$a_3$$, nên gần như không bao giờ có được bằng chứng để đảo ngược bước đó. Chỉ một bước xui xẻo đã làm policy sụp đổ.
@@ -239,6 +239,26 @@ chính là baseline trung bình theo nhóm ở trên, cộng thêm một phép c
 <span class="nb-credit">Nguồn: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
 </figure>
 
+### Hàm mục tiêu đầy đủ của GRPO {#the-full-grpo-objective}
+Viết đầy đủ cho một prompt, GRPO cực đại hóa
+
+$$
+L^{\text{GRPO}}(\theta) = \frac{1}{G} \sum_{i=1}^{G} \frac{1}{\lvert y_i \rvert} \sum_{t=1}^{\lvert y_i \rvert} \Big[ \min\big( \rho_{i,t}\, \hat A_i,\ \operatorname{clip}(\rho_{i,t},\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_i \big) - \beta\, \mathrm{KL}(\pi_\theta \,\Vert\, \pi_{\text{ref}}) \Big] ,
+$$
+
+trong đó $$\rho_{i,t}$$ là tỉ số $$\pi_\theta / \pi_{\text{old}}$$ của PPO tại token $$t$$ của câu trả lời $$y_i$$, câu trả lời này có $$\lvert y_i \rvert$$ token. KL được ước lượng tại từng token lấy mẫu bằng $$u - \log u - 1$$ với $$u = \pi_{\text{ref}} / \pi_\theta$$. Đại lượng này không bao giờ âm, và với các token lấy mẫu từ $$\pi_\theta$$ thì trung bình của nó đúng bằng KL.
+
+Trừ đi trung bình và chia cho độ lệch chuẩn là hai việc khác nhau. Trung bình là baseline, nhưng có một điểm cần lưu ý: nó chứa cả $$r_i$$ nên phụ thuộc vào hành động, điều mà chứng minh về baseline ở trên không cho phép. Cái giá chỉ là một hệ số không đổi. Phần $$r_i / G$$ nhân gradient kỳ vọng với $$1 - 1/G$$, còn $$G - 1$$ phần thưởng kia độc lập với câu trả lời $$i$$ nên triệt tiêu như trước. (RLOO chỉ lấy trung bình của $$G - 1$$ phần thưởng kia nên không có hệ số này; [Ahmadian et al., 2024](https://arxiv.org/abs/2402.14740), dùng RLOO cho mô hình ngôn ngữ.) Phép chia thì không phải baseline: nó thay đổi mức đóng góp của từng prompt. Với độ lệch chuẩn tổng thể, nếu 4 trên 8 câu trả lời đúng thì mỗi câu đúng nhận $$+1$$, còn nếu chỉ một câu đúng thì câu đó nhận $$+2.65$$. Vì vậy, những prompt mà mô hình gần như luôn trả lời sai, hoặc gần như luôn trả lời đúng, đóng góp nhiều hơn mức mà riêng phần thưởng của chúng tạo ra. Code PPO cũng chuẩn hóa advantage, nhưng thường tính trên một batch gồm nhiều prompt, nên mọi prompt được co giãn như nhau.
+
+**Những gì đã thay đổi từ đó.** Các bài báo sau này chỉ ra những điểm yếu của hàm mục tiêu trên, và các thư viện huấn luyện phổ biến không còn dùng nguyên dạng của nó (các giá trị mặc định nêu dưới đây là của tháng 12 năm 2026):
+
+- **Độ dài.** Chia cho $$\lvert y_i \rvert$$ khiến một token trong câu trả lời sai dài 1000 token có trọng số chỉ bằng một phần năm của một token trong câu sai dài 200 token, nên thiên vị những câu sai dài dòng. DAPO ([Yu et al., 2025](https://arxiv.org/abs/2503.14476)) lấy trung bình trên tất cả các token cùng một lúc, còn Dr. GRPO ([Liu et al., 2025](https://arxiv.org/abs/2503.20783)) chia cho một hằng số. Lấy trung bình trên các token nay là mặc định trong thư viện TRL và verl.
+- **KL.** Số hạng này giữ policy trong vùng mà một reward model *học từ dữ liệu* còn đáng tin. Khi phần thưởng do một chương trình kiểm tra tự động đưa ra, số hạng KL thường bị bỏ (trong DAPO, trong Dr. GRPO, và theo mặc định của TRL) hoặc được giữ rất nhỏ ($$\beta = 0.001$$ trong DeepSeek-R1).
+- **Độ lệch chuẩn.** Dr. GRPO cũng bỏ phép chia này, vì nó làm lệch mức đóng góp giữa các prompt như đã nói ở trên. TRL và verl vẫn giữ nó theo mặc định.
+- **Tỉ số.** GSPO ([Zheng et al., 2025](https://arxiv.org/abs/2507.18071)), được dùng để huấn luyện các mô hình Qwen3, clip một tỉ số cho cả câu trả lời (trung bình nhân của các tỉ số theo token) thay vì clip tỉ số của từng token.
+
+**Agent.** Khi mô hình gọi công cụ, một "câu trả lời" là cả một quỹ đạo, trong đó các token do mô hình viết xen kẽ với kết quả mà công cụ trả về. Kết quả đó là một phần của trạng thái chứ không phải hành động, nên các token của nó bị che (mask) khỏi loss và khỏi KL (Search-R1, [Jin et al., 2025](https://arxiv.org/abs/2503.09516), làm như vậy với văn bản truy xuất; xem thêm [[LLM Agents and Tool Use]]). Advantage vẫn là một con số duy nhất cho cả quỹ đạo, dùng chung cho mọi token mà mô hình viết: một lần gọi công cụ tốt trong một quỹ đạo thất bại vẫn bị đẩy xuống cùng với phần còn lại. Vì thế một số phương pháp ghi công cho từng bước. Chẳng hạn, GiGPO ([Feng et al., 2025](https://arxiv.org/abs/2505.10978)) so sánh các hành động được chọn từ cùng một trạng thái trong những quỹ đạo khác nhau.
+
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
@@ -280,3 +300,4 @@ Trung bình là 0.25 và độ lệch chuẩn là $$\sqrt{0.25 \cdot 0.75} \appr
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): chương 13 (Policy Gradient Methods): REINFORCE, baseline, actor–critic.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về policy gradient (REINFORCE, baseline, PPO).
 - [Lilian Weng, "Policy Gradient Algorithms"](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/): chứng minh định lý và tổng quan từ REINFORCE đến PPO và SAC.
+- [Nathan Lambert, RLHF Book, "Reinforcement Learning"](https://rlhfbook.com/c/06-policy-gradients): các thuật toán này khi dùng cho mô hình ngôn ngữ, từ REINFORCE và RLOO đến PPO, GRPO và GSPO, kèm code tính loss.

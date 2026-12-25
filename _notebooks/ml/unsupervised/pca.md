@@ -1,7 +1,7 @@
 ---
 title: Principal Component Analysis
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
@@ -108,13 +108,13 @@ Check: they sum to the trace, $$4 + 1 = 5$$, and multiply to the determinant, $$
 
 **First component.** The first row of $$(S - \lambda_1 I) u = 0$$ reads $$-0.693\, u_{1} + 1.6\, u_{2} = 0$$, so $$u_{2} = 0.433\, u_{1}$$. Normalizing, $$u_1 = (0.918, 0.398)$$, an angle of $$23.4°$$ above the x-axis. The second component is perpendicular to it, $$u_2 = (-0.398, 0.918)$$.
 
-**What it means.** PC1 carries $$4.693 / 5 = 93.9\%$$ of the variance. Keeping only PC1 compresses every 2D point to one number, with mean squared error $$\lambda_2 = 0.307$$ (what the projection toggle in Figure 1 reports). For the point $$x = (2, 1)$$: $$z = 0.918 \times 2 + 0.398 \times 1 = 2.233$$, reconstructed as $$2.233\, u_1 = (2.049, 0.888)$$, an error of only $$0.015$$ because the point lies close to the main axis.
+**What it means.** PC1 carries $$4.693 / 5 = 93.9\%$$ of the variance. Keeping only PC1 compresses every 2D point to one number, with mean squared error $$\lambda_2 = 0.307$$ (what the projection toggle in Figure 1 reports). For the point $$x = (2, 1)$$: $$z = 0.918 \times 2 + 0.398 \times 1 = 2.233$$, reconstructed as $$2.233\, u_1 = (2.049, 0.888)$$, a squared error of only $$0.015$$ because the point lies close to the main axis.
 
 Note how the correlation tilted the axis: with $$\rho = 0$$ the eigenvectors would be the coordinate axes, with variances 4 and 1.
 
 ## Computing it with the SVD
 
-In practice nobody forms $$S$$. Take the [[Singular Value Decomposition]] of the centred data matrix, $$X = U \Sigma V^\top$$, with orthonormal columns in $$U$$ and $$V$$ and singular values $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Then
+You do not need to form $$S$$. Take the [[Singular Value Decomposition]] of the centred data matrix, $$X = U \Sigma V^\top$$, with orthonormal columns in $$U$$ and $$V$$ and singular values $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Then
 
 $$
 S = \frac{1}{n} X^\top X = \frac{1}{n} V \Sigma U^\top U \Sigma V^\top = V\, \frac{\Sigma^2}{n}\, V^\top .
@@ -126,7 +126,7 @@ This is an eigendecomposition of $$S$$. So:
 - the variances are $$\lambda_j = \sigma_j^2 / n$$;
 - the coordinates of the data in the new basis, the **scores**, are $$Z = X V = U \Sigma$$; keeping $$k$$ columns gives the compressed data.
 
-Working with $$X$$ directly is more accurate: forming $$X^\top X$$ squares the condition number, so small eigenvalues can be lost to [[Floating-Point Numbers|rounding]]. A full SVD of an $$n \times d$$ matrix costs $$O(n d \min(n, d))$$; when only the top $$k$$ components are needed, iterative or randomized methods find them much faster. The truncated SVD is also the best rank-$$k$$ approximation of $$X$$ (the Eckart–Young theorem), which is the matrix form of "minimum reconstruction error".
+Working with $$X$$ directly is more accurate: forming $$X^\top X$$ squares the condition number, so small eigenvalues can be lost to [[Floating-Point Numbers|rounding]]. Speed can point the other way: with far more samples than features, computing the small $$d \times d$$ matrix $$S$$ and its eigenvectors is faster, and scikit-learn's PCA does that by default when there are fewer than 1000 features and more than 10 times as many samples. A full SVD of an $$n \times d$$ matrix costs $$O(n d \min(n, d))$$; when only the top $$k$$ components are needed, iterative or randomized methods find them much faster. The truncated SVD is also the best rank-$$k$$ approximation of $$X$$ (the Eckart–Young theorem), which is the matrix form of "minimum reconstruction error".
 
 ## How many components, and on what scale
 
@@ -154,7 +154,7 @@ A common rule is to keep enough components for 90% or 95%; another is to plot th
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pca-cifar10-eigenvectors.jpg" alt="Four grids of small images side by side. Original images: 49 colour photos of planes, cars, animals and ships. Top 144 eigenvectors: smooth patterns that start as uniform patches and blobs and become finer checkerboard-like stripes further down the grid. Reduced images: the same 49 photos, recognisable but blurred. Whitened images: the same photos as grey images with only edges and fine detail visible." width="680" loading="lazy">
-<figcaption>Figure 2. PCA on CIFAR-10, where each 32×32 colour image is a vector of 3072 numbers. From left: 49 example images; the top 144 principal directions, each shown as an image (the first ones are smooth, low-frequency patterns; later ones get finer); the 49 images projected onto those 144 directions and reconstructed, blurred but recognisable from under 5% of the dimensions; and the whitened images, in which every direction is rescaled to unit variance, so the weak high-frequency directions (edges) are boosted as much as the strong ones.
+<figcaption>Figure 2. PCA on CIFAR-10, where each 32×32 colour image is a vector of 3072 numbers. From left: 49 example images; the top 144 principal directions, each shown as an image (the first ones are smooth, low-frequency patterns; later ones get finer); the 49 images projected onto those 144 directions and reconstructed, blurred but recognisable from under 5% of the dimensions; and the whitened images, in which every direction is rescaled to unit variance, so the weak high-frequency directions (edges) are boosted until they count as much as the strong ones.
 <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-2/">CS231n: Neural Networks Part 2</a>, "Data Preprocessing". MIT.</span></figcaption>
 </figure>
 
@@ -201,4 +201,4 @@ The total is 10. Two components keep $$8/10 = 80\%$$ and three keep $$9/10 = 90\
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 10 "Dimensionality Reduction with Principal Component Analysis".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on principal components analysis.
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on principal components analysis.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on principal components analysis.

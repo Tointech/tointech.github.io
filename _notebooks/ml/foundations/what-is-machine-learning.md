@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -134,7 +134,7 @@ Most practical decisions trade one term against another: a bigger model cuts app
 
 ## Beyond labels
 
-In **unsupervised learning** there are no labels: we look for structure in $$x$$ alone, such as clusters ([[k-Means Clustering]]) or directions of variation ([[Principal Component Analysis]]). In **reinforcement learning** an agent acts and only gets a reward signal ([[Markov Decision Processes]]).
+In **unsupervised learning** there are no labels: we look for structure in $$x$$ alone, such as clusters ([[k-Means Clustering]]) or directions of variation ([[Principal Component Analysis]]). In **self-supervised learning** the labels come from the input itself, such as the next token of a text or a hidden patch of an image; most large models are pretrained this way ([[Self-Supervised Learning]]). In **reinforcement learning** an agent acts and only gets a reward signal ([[Markov Decision Processes]]).
 
 ## Check yourself
 
@@ -175,7 +175,7 @@ Approximation error. Estimation error is small (train and validation agree, and 
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the opening of Part I (supervised learning setup, hypotheses, the housing example).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the opening of Part I (supervised learning setup, hypotheses, the housing example).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 8 "When Models Meet Data": data, models, empirical risk minimisation.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5 "Machine Learning Basics", section 5.1 (learning algorithms: task, performance, experience).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2 "Statistical Learning": prediction vs inference, supervised vs unsupervised.

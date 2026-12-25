@@ -1,7 +1,7 @@
 ---
 title: Regularization
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
@@ -103,7 +103,7 @@ $$
 
 Multiply by $$2\sigma^2$$: this is ridge with $$\lambda = \sigma^2 / \tau^2$$. A tight prior (small $$\tau$$) or noisy data (large $$\sigma$$) means a strong penalty.
 
-With a **Laplace prior** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, the log-prior is $$-\sum_j \lvert w_j \rvert / b$$, which gives the lasso. The Laplace density has a sharp peak at zero and heavier tails than the Gaussian: it says "most weights are exactly negligible, a few can be large", which is the sparsity the lasso delivers.
+With a **Laplace prior** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, the log-prior is $$-\sum_j \lvert w_j \rvert / b$$, which gives the lasso. The Laplace density has a sharp peak at zero and heavier tails than the Gaussian: it says "most weights are close to zero, a few can be large". The prior itself never makes a weight exactly zero. The lasso's exact zeros come from taking the single most probable $$w$$, as the next section shows.
 
 ## Why L1 gives exactly zero weights
 
@@ -165,7 +165,7 @@ The same knob works for classifiers. Figure 3 keeps a network's size fixed and c
 <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
 
-Two practical points. Standardize the features first: the penalty treats all weights alike, so a feature measured in millimetres (large values, small weight) would be penalized less than the same feature in metres. And the right $$\lambda$$ depends on $$n$$: with more data the training loss carries more information, so the best penalty shrinks.
+Two practical points. Standardize the features first: the penalty treats all weights alike, so a feature measured in millimetres (large values, small weight) would be penalized less than the same feature in metres. And the right $$\lambda$$ depends on $$n$$. When the loss is an average, as in the first formula of this note, the best $$\lambda$$ for L2 shrinks roughly like $$1/n$$: with more data the loss carries more information. (For the lasso with few useful features it shrinks more slowly, roughly like $$1/\sqrt{n}$$.) In the summed ridge objective the best value stays near $$\sigma^2/\tau^2$$, and the data term grows instead. Libraries use both forms (in scikit-learn, `Ridge` sums and `Lasso` averages), so check which one you have before copying a value.
 
 ## Regularization without a penalty term
 
@@ -179,7 +179,7 @@ $$
 
 so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda$$. For plain SGD, L2 penalty and weight decay are the same thing. For adaptive optimizers such as [[Momentum and Adam|Adam]] they are not: an L2 term in the loss is divided by Adam's per-parameter scale, so weights with large gradients get much less decay than intended. **AdamW** decouples the two and applies the decay $$-\eta \lambda w$$ directly, outside the adaptive update. AdamW, often with a weight decay around 0.1, is a common default for training [[Transformer|Transformers]], including large language models.
 
-**Early stopping.** Train while watching the validation loss and keep the checkpoint where it was lowest. Starting from small weights, gradient descent fits the high-variance directions (small $$s_j$$) last, so stopping early leaves them near zero, like ridge. For a quadratic loss the two are approximately equivalent, with $$\lambda$$ roughly $$1/(\eta t)$$ after $$t$$ steps (Deep Learning book, section 7.8). The number of epochs is a hyperparameter like any other.
+**Early stopping.** Train while watching the validation loss and keep the checkpoint where it was lowest. Starting from small weights, gradient descent fits the directions where the data barely vary (small $$s_j$$) last, so stopping early leaves them near zero, like ridge. For a quadratic loss the two are approximately equivalent, with $$\lambda$$ roughly $$1/(\eta t)$$ after $$t$$ steps (Deep Learning book, section 7.8). The number of epochs is a hyperparameter like any other.
 
 **Data augmentation.** Train on random crops, flips, colour jitter, or noise added to inputs. This encodes known invariances ("a flipped cat is still a cat") and enlarges the effective dataset. It is often the most effective regularizer in vision, and it is central to [[Contrastive Learning]].
 
@@ -236,7 +236,7 @@ During training, each unit's activation $$a_i$$ is multiplied by an independent 
 <path class="c2 thick" d="M184,181 L196,193 M184,193 L196,181"/>
 <circle class="f3" cx="265" cy="97" r="10"/>
 <circle class="f3" cx="265" cy="133" r="10"/>
-<text class="tb tc" x="152" y="22">training step 1: mask 1</text>
+<text class="tb tc" x="152" y="22">one example, step 1: mask 1</text>
 <line class="cm thin" x1="320" y1="61" x2="395" y2="79"/>
 <line class="cm thin" x1="320" y1="61" x2="395" y2="151"/>
 <line class="cm thin" x1="320" y1="97" x2="395" y2="79"/>
@@ -281,10 +281,10 @@ During training, each unit's activation $$a_i$$ is multiplied by an independent 
 <circle class="f1" cx="470" cy="187" r="10"/>
 <circle class="f3" cx="545" cy="97" r="10"/>
 <circle class="f3" cx="545" cy="133" r="10"/>
-<text class="tb tc" x="432" y="22">training step 2: mask 2</text>
+<text class="tb tc" x="432" y="22">the same example, step 2: mask 2</text>
 <text class="ts tc" x="280" y="220">each hidden unit is dropped with probability p = 0.5; a fresh mask every step</text>
 </svg>
-<figcaption>Figure 4. Two training steps of the same network with two random dropout masks. Dropped units (crossed out) and all their connections vanish for that step, so each step trains a different thinned subnetwork that shares weights with all the others.</figcaption>
+<figcaption>Figure 4. The same network with two random dropout masks, for one training example in two steps. Dropped units (crossed out) and all their connections vanish for that example, so each mask trains a different thinned subnetwork that shares weights with all the others.</figcaption>
 </figure>
 
 ### Inverted dropout keeps the expectation
@@ -313,7 +313,7 @@ which is $$a_i^2$$ at $$p = 0.5$$: a standard deviation as large as the activati
 
 ### Why dropout regularizes
 
-**An ensemble of thinned networks.** A network with $$n$$ droppable units has $$2^n$$ subnetworks, one per mask, all sharing the same weights. Each training step trains one of them on one mini-batch. At test time, using all units with the expectation-preserving scaling approximates averaging the predictions of all $$2^n$$ subnetworks: exactly for a linear layer, approximately after nonlinearities. Averaging many models cuts variance ([[Overfitting and Generalization]]), and dropout gets an exponentially large ensemble for the price of one network.
+**An ensemble of thinned networks.** A network with $$n$$ droppable units has $$2^n$$ subnetworks, one per mask, all sharing the same weights. In each training step, every example in the mini-batch trains one of them. At test time, using all units with the expectation-preserving scaling approximates averaging the predictions of all $$2^n$$ subnetworks: exactly for a linear layer, approximately after nonlinearities. Averaging many models cuts variance ([[Overfitting and Generalization]]), and dropout gets an exponentially large ensemble for the price of one network.
 
 **No co-adaptation.** A unit cannot rely on a specific other unit being present, so it cannot learn a fragile feature that only works in combination with a few partners. Each unit must be useful in many contexts, which tends to give more robust, redundant features.
 
@@ -377,6 +377,6 @@ The L2 gradient $$\lambda w$$ goes through Adam's per-parameter scaling, so weig
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 6 "Linear Model Selection and Regularization" (ridge and lasso).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 7 "Regularization for Deep Learning" (section 7.12 on dropout and the ensemble view).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on regularization and model selection.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on regularization and model selection.
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2", the regularization section on (inverted) dropout.
 - [Dive into Deep Learning](https://d2l.ai/): the Multilayer Perceptrons chapter, section on dropout, with code.

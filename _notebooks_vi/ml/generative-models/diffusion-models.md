@@ -2,7 +2,7 @@
 title: Diffusion Models
 subtitle: "Mô hình khuếch tán"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [generative-models, deep-learning]
 ---
@@ -29,7 +29,7 @@ $$
 \mathrm{Var}(x_t) = (1 - \beta_t) \cdot 1 + \beta_t = 1 .
 $$
 
-Nếu không có hệ số co, phương sai sẽ tăng lên sau mỗi bước. Có hệ số co, tín hiệu mờ dần trong khi tổng độ lớn vẫn giữ nguyên, và điểm cuối đúng là một phân phối [[Gaussian]] chuẩn.
+Nếu không có hệ số co, phương sai sẽ tăng lên sau mỗi bước. Có hệ số co, tín hiệu mờ dần trong khi tổng độ lớn vẫn giữ nguyên, và điểm cuối rất gần với một phân phối [[Gaussian]] chuẩn.
 
 ### Nhảy thẳng tới bước bất kỳ bằng công thức tường minh {#jumping-to-any-step-in-closed-form}
 Khi huấn luyện, ta cần các mẫu nhiễu $$x_t$$ tại những $$t$$ ngẫu nhiên, và nếu lần nào cũng mô phỏng $$t$$ bước thì sẽ rất chậm. May mắn là các bước có thể gộp lại với nhau. Đặt $$\alpha_t = 1 - \beta_t$$ và thực hiện hai bước:
@@ -90,13 +90,13 @@ với $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t
 
 ## Vì sao loss chỉ là đoán nhiễu {#why-the-loss-is-just-noise-prediction}
 ### Một VAE với rất nhiều lớp biến ẩn {#a-vae-with-many-latent-layers}
-Diffusion model là một mô hình biến ẩn với các biến ẩn (latent) $$x_1, \dots, x_T$$, giống một [[VAE]] phân tầng, chỉ khác là "encoder" $$q$$ được cố định (nó chỉ thêm nhiễu) và chỉ có decoder $$p_\theta$$ được học. Cùng lập luận bất đẳng thức Jensen như trong [[Autoencoders and VAEs]] cho ta một ELBO, và sau khi nhóm lại các số hạng, nó trở thành tổng của một KL cho mỗi bước:
+Diffusion model là một mô hình biến ẩn với các biến ẩn (latent) $$x_1, \dots, x_T$$, giống một [[VAE]] phân tầng, chỉ khác là "encoder" $$q$$ được cố định (nó chỉ thêm nhiễu) và chỉ có decoder $$p_\theta$$ được học. Cùng lập luận bất đẳng thức Jensen như trong [[Autoencoders and VAEs]] cho ta một ELBO. Để có một số hạng cho mỗi bước, ta viết lại mọi bước thuận sau bước đầu tiên bằng quy tắc Bayes, $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$. Tỉ số của các phân phối biên triệt tiêu giữa những bước liền nhau, và phần còn lại là
 
 $$
--\log p_\theta(x_0) \le \sum_{t=2}^{T} \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) \Big] + \text{(terms for } t = 1 \text{ and } t = T) .
+-\log p_\theta(x_0) \le \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_T \mid x_0) \,\Vert\, p(x_T) \big) + \sum_{t=2}^{T} \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) - \log p_\theta(x_0 \mid x_1) \Big] .
 $$
 
-Số hạng $$t = T$$ so sánh $$q(x_T \mid x_0)$$ với $$\mathcal{N}(0, I)$$ và không chứa tham số nào; số hạng $$t = 1$$ là một số hạng tái tạo nhỏ. Mỗi số hạng ở giữa là KL giữa hai phân phối Gauss **có phương sai cố định**, và nó rút gọn thành bình phương khoảng cách giữa hai kỳ vọng:
+Số hạng đầu so sánh $$q(x_T \mid x_0)$$ với $$p(x_T) = \mathcal{N}(0, I)$$ và không chứa tham số nào; số hạng cuối là một số hạng tái tạo nhỏ. Mỗi số hạng trong tổng là KL giữa hai phân phối Gauss **có phương sai cố định**, và nó rút gọn thành bình phương khoảng cách giữa hai kỳ vọng:
 
 $$
 \mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .
@@ -117,7 +117,7 @@ $$
 \mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .
 $$
 
-Khi đó hiệu hai kỳ vọng tỉ lệ với $$\epsilon - \epsilon_\theta$$, và mỗi số hạng KL trở thành sai số đoán nhiễu có trọng số. Ho và cộng sự nhận thấy rằng **bỏ đi các trọng số** cho chất lượng mẫu tốt hơn, và từ đó có loss đơn giản nổi tiếng:
+Khi đó hiệu hai kỳ vọng tỉ lệ với $$\epsilon - \epsilon_\theta$$, và mỗi số hạng KL trở thành sai số đoán nhiễu với trọng số $$\beta_t^2 / \big( 2 \sigma_t^2 \alpha_t (1 - \bar{\alpha}_t) \big)$$. Với lịch nhiễu ở trên (và $$\sigma_t^2 = \beta_t$$), trọng số này là 0.5 tại $$t = 1$$, 0.07 tại $$t = 10$$ và khoảng 0.01 trở xuống từ $$t = 100$$ trở đi. Ho và cộng sự nhận thấy rằng **bỏ đi các trọng số** cho chất lượng mẫu tốt hơn: khi đó mạng bớt chú ý đến những ảnh gần như sạch và tập trung hơn vào những ảnh nhiễu hơn, khó hơn. Từ đó có loss đơn giản nổi tiếng:
 
 $$
 L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .
@@ -135,11 +135,11 @@ $$
 x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) + \sigma_t z, \qquad z \sim \mathcal{N}(0, I)
 $$
 
-(ở bước cuối thì không thêm nhiễu). Mỗi bước gỡ đi một phần nhiễu đã đoán rồi thêm vào một lượng nhiễu mới nhỏ hơn. Vấn đề nằm ở chi phí: 1,000 lần chạy mạng cho mỗi mẫu, so với chỉ một lần ở GAN.
+(ở bước cuối thì không thêm nhiễu). Mỗi bước gỡ đi một phần nhỏ của nhiễu đã đoán rồi thêm lại một ít nhiễu mới; tính chung, mức nhiễu giảm đi một chút. Vấn đề nằm ở chi phí: 1,000 lần chạy mạng cho mỗi mẫu, so với chỉ một lần ở GAN.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Bên trái, một bản đồ nhiệt mật độ theo giá trị từ −3 đến 3 (trục ngang) và theo bước từ z_100 ở dưới cùng đến x ở trên cùng, với vài đường sáng gấp khúc đi từ dưới lên trên và ba điểm được đánh dấu z*_20, z*_10 và z*_3 trên một đường. Bên phải, ba biểu đồ tại các bước 3, 10 và 20, mỗi biểu đồ có một đường cong hẹp màu cam và một đường cong hẹp màu lục lam gần như trùng nhau gần điểm được đánh dấu, phía trên các đường cong biên rộng và thấp." width="640" loading="lazy">
-<figcaption>Hình 2. Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100. (a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học. (b) Tại ba điểm z_t* trên một đường, phân phối ngược đã học Pr(z_{t−1} | z_t*) (cam) gần như trùng với phân phối thật q(z_{t−1} | z_t*) (lục lam), và cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t.
+<img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Bên trái, một bản đồ nhiệt mật độ theo giá trị từ −3 đến 3 (trục ngang) và theo bước từ z_100 ở dưới cùng đến x ở trên cùng, với vài đường sáng gấp khúc đi từ dưới lên trên và ba điểm được đánh dấu z*_20, z*_10 và z*_3. Bên phải, ba biểu đồ tại các bước 3, 10 và 20, mỗi biểu đồ có một đường cong hẹp màu cam và một đường cong hẹp màu lục lam gần điểm được đánh dấu, phía trên các đường cong biên rộng và thấp; hai đường hẹp gần như trùng nhau ở bước 20 và 10, còn ở bước 3 đường lục lam rộng hơn và có hai bướu." width="640" loading="lazy">
+<figcaption>Hình 2. Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100. (a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học. (b) Tại ba điểm z_t* (các chấm trong a), phân phối ngược đã học Pr(z_{t−1} | z_t*) (cam) gần với phân phối thật q(z_{t−1} | z_t*) (lục lam): gần như trùng nhau ở bước 20 và 10, còn ở bước 3 phân phối thật có hai bướu mà một phân phối Gauss đơn không bám theo được. Cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -164,7 +164,7 @@ $$
 \epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .
 $$
 
-Đây là **denoising score matching**, và nó nối diffusion model với các score-based model (Song và Ermon): lấy mẫu nghĩa là đi theo score lên dốc từ nhiễu, có thêm một chút nhiễu (Langevin dynamics), trong khi mức nhiễu được hạ dần. Trong giới hạn thời gian liên tục, quá trình thuận trở thành một phương trình vi phân ngẫu nhiên (SDE), và tồn tại một ODE tất định có cùng các phân phối biên (ODE "probability flow") mà DDIM là một cách rời rạc hóa của nó. Nhiều mô hình mới hơn (kể cả **flow matching** và rectified flow) huấn luyện mạng để đoán trực tiếp vận tốc của một ODE như vậy; công thức huấn luyện vẫn là bài toán hồi quy trên các mẫu nhiễu như cũ.
+Đây là **denoising score matching**, và nó nối diffusion model với các score-based model (Song và Ermon): lấy mẫu nghĩa là đi theo score lên dốc từ nhiễu, có thêm một chút nhiễu (Langevin dynamics), trong khi mức nhiễu được hạ dần. Trong giới hạn thời gian liên tục, quá trình thuận trở thành một phương trình vi phân ngẫu nhiên (SDE), và tồn tại một ODE tất định có cùng các phân phối biên (ODE "probability flow") mà DDIM là một cách rời rạc hóa của nó. Nhiều mô hình mới hơn (kể cả [[Flow Matching|flow matching]] và rectified flow) huấn luyện mạng để đoán trực tiếp vận tốc của một ODE như vậy; công thức huấn luyện vẫn là bài toán hồi quy trên các mẫu nhiễu như cũ.
 
 ## Điều kiện hóa và classifier-free guidance {#conditioning-and-classifier-free-guidance}
 Để sinh ảnh từ một prompt văn bản $$c$$, ta đưa prompt cho mạng như một đầu vào phụ, $$\epsilon_\theta(x_t, t, c)$$. Một text encoder biến prompt thành một dãy vector token, và bộ khử nhiễu đọc chúng qua cross-[[Attention|attention]] (đặc trưng ảnh là query, token văn bản là key và value). Các phiên bản đầu của Stable Diffusion dùng text encoder của [[CLIP]]; Imagen dùng một mô hình ngôn ngữ lớn đã pretraining (T5).
@@ -175,7 +175,7 @@ $$
 \hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .
 $$
 
-Với $$w = 1$$, đây là lấy mẫu có điều kiện thông thường; $$w > 1$$ đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán. Theo ngôn ngữ score, hiệu này bằng $$\nabla \log p(c \mid x_t)$$ nhân một hằng số (theo [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), nên guidance làm mẫu sinh ra dồn về những ảnh khớp mạnh với prompt, chấp nhận giảm độ đa dạng để bám prompt sát hơn. Hệ số thường dùng cho sinh ảnh từ văn bản lớn hơn 1 khá nhiều (mặc định của Stable Diffusion là 7.5); cách này làm chi phí mỗi bước tăng gấp đôi, vì cần cả hai dự đoán.
+Với $$w = 1$$, đây là lấy mẫu có điều kiện thông thường; $$w > 1$$ đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán. (Các bài báo dùng quy ước khác nhau. Ho và Salimans viết cùng quy tắc này thành $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, nên $$w$$ của họ nhỏ hơn của bài này đúng 1, và $$w = 0$$ của họ là lấy mẫu có điều kiện thông thường. Hãy xem kỹ quy ước trước khi so sánh các hệ số.) Theo ngôn ngữ score, hiệu này bằng $$\nabla \log p(c \mid x_t)$$ nhân một hằng số (theo [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), nên guidance làm mẫu sinh ra dồn về những ảnh khớp mạnh với prompt, chấp nhận giảm độ đa dạng để bám prompt sát hơn. Hệ số thường dùng cho sinh ảnh từ văn bản lớn hơn 1 khá nhiều (mặc định của Stable Diffusion là 7.5); cách này làm chi phí mỗi bước tăng gấp đôi, vì cần cả hai dự đoán.
 
 ## Kiến trúc và latent diffusion {#architecture-and-latent-diffusion}
 Bộ khử nhiễu phải ánh xạ một ảnh thành một ảnh cùng kích thước, nên lựa chọn kinh điển là **U-Net** ([[CNN]]): một encoder–decoder tích chập có skip connection giữa các tầng cùng độ phân giải, các [[Residual Connections|khối residual]], self-attention ở độ phân giải thấp, và bước thời gian $$t$$ được đưa vào dưới dạng một embedding (hình sin, như trong [[Positional Encoding]]) điều chỉnh mọi khối. Các mô hình mới hơn thay U-Net bằng một Transformer chạy trên các mảnh ảnh (patch), gọi là Diffusion Transformer (DiT), và nó mở rộng quy mô giống một [[Vision Transformer]].
@@ -202,7 +202,7 @@ $$x_t = \sqrt{0.64} \cdot 2 + \sqrt{0.36} \cdot 0.5 = 1.6 + 0.3 = 1.9$$. Tính n
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao mỗi bước thuận lại co ảnh lại theo hệ số $$\sqrt{1 - \beta_t}$$ trước khi cộng nhiễu có phương sai $$\beta_t$$?</summary>
 
-Để giữ phương sai không đổi: với đầu vào phương sai 1, $$(1 - \beta_t) + \beta_t = 1$$. Không co lại thì phương sai tăng sau mỗi bước; có co lại thì tín hiệu mờ dần trong khi thang đo giữ nguyên, và chuỗi kết thúc đúng ở một phân phối Gauss chuẩn tắc, cũng là nơi bước lấy mẫu bắt đầu.
+Để giữ phương sai không đổi: với đầu vào phương sai 1, $$(1 - \beta_t) + \beta_t = 1$$. Không co lại thì phương sai tăng sau mỗi bước; có co lại thì tín hiệu mờ dần trong khi thang đo giữ nguyên, và chuỗi kết thúc rất gần một phân phối Gauss chuẩn tắc, cũng là nơi bước lấy mẫu bắt đầu.
 
 </details>
 

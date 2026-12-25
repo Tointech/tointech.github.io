@@ -2,7 +2,7 @@
 title: Containers and Docker
 subtitle: "Container và Docker"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 6
 tags: [gpu-server, containers]
 aliases: [Container, Docker, Docker Image, Dockerfile, Apptainer, Singularity]
@@ -178,9 +178,9 @@ Từng dòng một:
 - `RUN` chạy một lệnh shell trong lúc build. `apt-get update`, việc cài đặt và việc xóa danh sách gói tạo thành một lệnh, tức một layer, nên các danh sách đó không bao giờ lọt vào image.
 - `WORKDIR` đặt (và tạo) thư mục mà các lệnh tiếp theo và tiến trình của container bắt đầu chạy trong đó.
 - `COPY src dest` chép file từ **build context** (thư mục bạn đưa cho `docker build`) vào image. `--no-cache-dir` giữ cache tải về của pip ra khỏi layer.
-- `CMD` là lệnh mặc định khi container khởi động. Dạng danh sách (`["python", ...]`) chạy Python trực tiếp làm PID 1, nên nó nhận được SIGTERM của `docker stop`; mọi lệnh bạn đưa cho `docker run` sẽ thay thế nó.
+- `CMD` là lệnh mặc định khi container khởi động. Dạng danh sách (`["python", ...]`) chạy Python trực tiếp làm PID 1, nên nó nhận được SIGTERM của `docker stop`. Linux bỏ qua tín hiệu này nếu PID 1 không có hàm xử lý cho nó, nên `train.py` cần tự bắt SIGTERM, ví dụ để lưu checkpoint (bài [[Processes and Resources]] có sẵn đoạn code); Dù thế nào Docker cũng giết nó sau 10 giây, nên nếu lưu checkpoint mất nhiều thời gian, hãy cho nó thêm giờ: `docker stop -t 300 NAME`. (`docker run --init` đặt một tiến trình init nhỏ ở phía trước, nhờ đó chương trình không có hàm xử lý cũng dừng ngay.) Mọi lệnh bạn đưa cho `docker run` sẽ thay thế `CMD`.
 
-Đừng đưa `torch` vào `requirements.txt`: base image đã có sẵn một bản build CUDA của nó, và một dòng `torch` trơn có thể khiến pip thay nó bằng một phiên bản khác. Comment trong Dockerfile phải nằm trên dòng riêng; một dấu `#` đặt sau một lệnh sẽ được truyền cho lệnh đó như một tham số.
+Đừng đưa `torch` vào `requirements.txt`: base image đã có sẵn một bản build CUDA của nó. Một dòng `torch` không kèm phiên bản thì không thay đổi gì, nhưng một dòng ghi rõ phiên bản khác như `torch==2.6.0` (dễ lọt vào khi chép từ `pip freeze`) khiến pip thay bản build đó bằng bản trên PyPI. Comment trong Dockerfile phải nằm trên dòng riêng; một dấu `#` đặt sau một lệnh sẽ được truyền cho lệnh đó như một tham số.
 
 Bên cạnh Dockerfile, hãy đặt một file `.dockerignore`. Mọi thứ trong build context đều được gửi tới trình build và `COPY . .` chép tất cả, nên nếu thiếu file này, một thư mục `data/` 50 GB sẽ nằm gọn trong image của bạn:
 
@@ -189,10 +189,12 @@ Bên cạnh Dockerfile, hãy đặt một file `.dockerignore`. Mọi thứ tron
 data/
 runs/
 checkpoints/
-*.pt
-__pycache__/
+**/*.pt
+**/__pycache__
 .env
 ```
+
+Khác với `.gitignore`, một pattern không có `**/` ở đầu chỉ khớp ở ngay thư mục gốc của build context: nếu chỉ viết `*.pt` thì `models/old.pt` vẫn lọt vào.
 
 ## Build và chạy {#building-and-running}
 
@@ -263,19 +265,19 @@ Mặc định một container không thấy GPU nào. **NVIDIA Container Toolkit
 
 ```bash
 docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi   # mọi GPU
-docker run --rm --gpus 2 proj:v1 nvidia-smi                                 # hai GPU bất kỳ
+docker run --rm --gpus 2 proj:v1 nvidia-smi                                 # luôn là GPU 0 và 1, dù đang bận hay không
 docker run --rm --gpus '"device=2,3"' proj:v1 nvidia-smi                    # chỉ GPU 2 và 3
 ```
 
 Cách đặt dấu nháy ở dòng cuối là bắt buộc vì có dấu phẩy. Bên trong container đó, hai GPU được đánh số 0 và 1, nên code dùng `cuda:0` và `cuda:1` bất kể số thứ tự của chúng trên host.
 
-Image mang theo CUDA runtime và các thư viện (cuBLAS, cuDNN, NCCL), nhưng driver là của host. Vì vậy quy tắc trong [[CUDA, Drivers and Python Environments]] vẫn đúng: **phiên bản CUDA bên trong image không được mới hơn mức driver của host hỗ trợ**, tức con số "CUDA Version" ở dòng đầu của `nvidia-smi` trên host. Một image có CUDA 12.4 chạy được trên host có driver báo 12.4 hoặc mới hơn; trên host báo 12.2 thì nó lỗi. Các image build trên `nvidia/cuda` kiểm tra điều này khi khởi động và từ chối chạy với một thông báo như `unsatisfied condition: cuda>=12.4`; các image khác vẫn khởi động rồi mới lỗi khi PyTorch chạm vào GPU lần đầu, kèm cảnh báo rằng driver quá cũ. Cách sửa là dùng một image có CUDA cũ hơn (ví dụ một tag `cuda12.1`) hoặc nâng cấp driver, không bao giờ là cài driver vào trong image.
+Image mang theo CUDA runtime và các thư viện (cuBLAS, cuDNN, NCCL), nhưng driver là của host. Vì vậy quy tắc trong [[CUDA, Drivers and Python Environments]] vẫn đúng: **driver của host phải đủ mới so với phiên bản CUDA bên trong image**. Một image có CUDA 12.4 chạy được trên host có `nvidia-smi` báo 12.4 hoặc mới hơn, và thường cũng chạy được trên host báo 12.2, vì cùng phiên bản chính. Image có CUDA 13 thì không: nó cần driver 580 trở lên. (Trên GPU trung tâm dữ liệu, gói `cuda-compat`, có sẵn trong các image `nvidia/cuda`, có thể gỡ giới hạn này.) Với Docker hoặc toolkit đời cũ, image build trên `nvidia/cuda` có thể từ chối khởi động, ví dụ trên một card GeForce, kèm một thông báo như `unsatisfied condition: cuda>=13.0`. Với Docker từ 29.2 và toolkit từ 1.18, bước kiểm tra này thường bị bỏ qua: container vẫn khởi động như các image khác, rồi mới lỗi khi PyTorch chạm vào GPU lần đầu, kèm cảnh báo rằng driver quá cũ. Cách sửa là dùng một image có CUDA cũ hơn (ví dụ một tag `cuda12.6`) hoặc nâng cấp driver, không bao giờ là cài driver vào trong image.
 
 ## Apptainer trên cluster dùng chung {#apptainer-on-shared-clusters}
 
 Docker có một điểm yếu trên máy dùng chung: Docker daemon chạy với quyền root, và bất kỳ ai trong nhóm `docker` đều có thể khởi động một container mount `/` của host rồi sửa bất kỳ file nào với quyền root. Được phép dùng Docker tương đương với có quyền root, nên phần lớn cluster không cung cấp nó.
 
-**Apptainer** (trước năm 2021 có tên Singularity; vài cluster vẫn còn lệnh cũ `singularity`) được thiết kế cho tình huống này. Nó không có daemon root, chạy container dưới tên **chính bạn**, với UID của bạn, và lưu một image thành một file `.sif` chỉ đọc duy nhất. Nó đọc trực tiếp các image Docker:
+**Apptainer** (đến cuối năm 2021 còn có tên Singularity; vài cluster vẫn còn lệnh cũ `singularity`) được thiết kế cho tình huống này. Nó không có daemon root, chạy container dưới tên **chính bạn**, với UID của bạn, và lưu một image thành một file `.sif` chỉ đọc duy nhất. Nó đọc trực tiếp các image Docker:
 
 ```bash
 apptainer pull proj.sif docker://pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime   # image Docker -> một file .sif
@@ -289,9 +291,9 @@ Những điểm khác Docker phần lớn đều tiện lợi:
 - `--nv` đóng vai trò của `--gpus`: nó gắn các thư viện NVIDIA của host và những GPU mà tiến trình được dùng vào container.
 - Thư mục home, thư mục hiện tại và `/tmp` được mount tự động; các đường dẫn khác cần `--bind`. File bạn ghi ra thuộc về bạn, nên vấn đề checkpoint thuộc về root không xảy ra.
 - Image là chỉ đọc. Bạn không thể `pip install` vào một container đang chạy; hãy sửa image.
-- Mặc định các biến môi trường của host được truyền vào container. Điều này tiện cho `CUDA_VISIBLE_DEVICES`, nhưng một `PYTHONPATH` của host hoặc các package trong `~/.local` (từ `pip install --user`) có thể lọt vào và che mất package của image. Khi còn nghi ngờ, hãy dùng `--cleanenv` và `export PYTHONNOUSERSITE=1`.
+- Mặc định các biến môi trường của host được truyền vào container. Điều này tiện cho `CUDA_VISIBLE_DEVICES`, nhưng một `PYTHONPATH` của host hoặc các package trong `~/.local` (từ `pip install --user`) có thể lọt vào và che mất package của image. Khi còn nghi ngờ, hãy dùng `--cleanenv`: nó bỏ gần hết các biến đó, rồi bạn đặt lại những biến cần giữ bằng tiền tố `APPTAINERENV_`: `export APPTAINERENV_PYTHONNOUSERSITE=1` khiến Python bỏ qua `~/.local`, và `export APPTAINERENV_CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"` giữ lựa chọn GPU của bạn (chỉ dùng khi biến này đã được đặt trên host: nếu chưa, dòng này che mất mọi GPU).
 
-Tự build image từ một definition file cần quyền root hoặc một thiết lập `--fakeroot` mà không phải cluster nào cũng cho phép. Một con đường luôn chạy được: build bằng Docker trên một máy bạn có Docker, lưu image ra file, chép sang cluster rồi chuyển đổi.
+Bạn có thể tự build image từ một definition file (`apptainer build proj.sif proj.def`) mà không cần quyền root: khi đó Apptainer tự dùng chế độ `--fakeroot`, và chế độ này thường cần user namespace của Linux. Không phải cluster nào cũng cho phép. Một con đường luôn chạy được: build bằng Docker trên một máy bạn có Docker, lưu image ra file, chép sang cluster rồi chuyển đổi.
 
 ```bash
 docker save proj:v1 -o proj-v1.tar                              # trên máy trạm của bạn
@@ -328,7 +330,7 @@ Slurm giữ chỗ GPU và đặt `CUDA_VISIBLE_DEVICES`; Apptainer truyền bi�
 - **Tag `latest`.** `FROM pytorch/pytorch:latest` nghĩa là mỗi lần tag dịch chuyển bạn lại có một PyTorch khác, nên cùng một Dockerfile tháng sau sẽ build ra một image khác. Hãy ghi cố định tag chính xác; để chắc chắn tuyệt đối, ghi cố định digest (`image@sha256:...`), thứ không bao giờ thay đổi được. Cũng đừng gọi image của chính bạn là `latest`.
 - **Chạy với quyền root.** File thuộc về root trong dự án của bạn, và một tiến trình mà nếu bị chiếm quyền sẽ là root trong container. Hãy dùng `--user` hoặc một dòng `USER`, và nhớ rằng nhóm `docker` chính là root trên host.
 - **Ghi ra ngoài mount.** Một checkpoint ghi vào `/workspace/ckpt.pt` trong khi chỉ `/workspace/runs` được mount sẽ mất cùng `--rm`. Hãy in đường dẫn output lúc khởi động và kiểm tra rằng nó nằm dưới một mount.
-- **Dung lượng đĩa.** Image, container đã dừng và build cache nằm trong `/var/lib/docker`, thường là trên ổ hệ thống. `docker system df` cho biết chúng chiếm bao nhiêu. Trên server dùng chung, chỉ xóa những gì của bạn (`docker rm`, `docker rmi`, `docker builder prune`); `docker system prune` còn xóa cả container đã dừng của người khác.
+- **Dung lượng đĩa.** Image, container đã dừng và build cache nằm trong `/var/lib/docker`, thường là trên ổ hệ thống. (Nếu Docker được cài mới từ bản 29 trở đi, image và container lại nằm trong `/var/lib/containerd`.) `docker system df` cho biết chúng chiếm bao nhiêu. Trên server dùng chung, chỉ xóa những gì của bạn (`docker rm`, `docker rmi`). `docker builder prune` dọn build cache của mọi người dùng trên máy, khiến lần build sau của họ chậm hơn, còn `docker system prune` xóa cả container đã dừng của người khác.
 
 ## Tóm tắt nhanh {#cheat-sheet}
 
@@ -366,16 +368,16 @@ Mọi thay đổi trong code đều làm đổi checksum của các file trong `
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">`nvidia-smi` trên host báo "CUDA Version: 12.2". Một image build `FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` có dùng được GPU không?</summary>
+<summary markdown="span">`nvidia-smi` trên host báo "CUDA Version: 12.2". Một image build `FROM pytorch/pytorch:2.11.0-cuda13.0-cudnn9-runtime` có dùng được GPU không?</summary>
 
-Không. Image mang theo CUDA 12.4 runtime, nhưng driver đến từ host, và nó chỉ hỗ trợ CUDA tới 12.2. Hãy dùng một image có CUDA 12.1 hoặc cũ hơn, hoặc nhờ admin nâng cấp driver. Cài driver vào trong image không giúp được gì, vì kernel driver là của host.
+Không. Image mang theo CUDA 13.0 runtime, nhưng driver đến từ host, và CUDA 13 cần driver 580 trở lên. Hãy dùng một image có CUDA 12, hoặc nhờ admin nâng cấp driver. (Image `2.5.1-cuda12.4` của bài này thường chạy được trên host đó, vì cùng phiên bản chính.) Cài driver vào trong image không giúp được gì, vì kernel driver là của host.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sau một lần chạy Docker, `rm runs/exp42/ckpt.pt` báo "Permission denied", dù `runs/` nằm trong thư mục home của bạn. Chuyện gì đã xảy ra?</summary>
 
-Container chạy với quyền root (UID 0), nên các file nó ghi vào bind mount thuộc về root trên host. Hãy chạy container với `--user "$(id -u):$(id -g)"` (hoặc một dòng `USER` trong Dockerfile). Các file đã có thì cần ai đó có quyền root xử lý, ví dụ một container chạy `chown` trên chúng.
+Container chạy với quyền root (UID 0), nên thư mục `runs/exp42` do nó tạo ra và các file trong đó thuộc về root trên host, mà muốn xóa một file thì bạn phải có quyền ghi trên thư mục chứa nó. Hãy chạy container với `--user "$(id -u):$(id -g)"` (hoặc một dòng `USER` trong Dockerfile). Các file đã có thì cần ai đó có quyền root xử lý, ví dụ một container chạy `chown` trên chúng.
 
 </details>
 

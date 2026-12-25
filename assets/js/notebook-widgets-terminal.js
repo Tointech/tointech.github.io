@@ -334,7 +334,7 @@
       } else {
         var op = null;
         var rest = line.slice(i);
-        var m = rest.match(/^(2>&1|&>|2>>|2>|>>|>|<|\|\||\||&&|;|&)/);
+        var m = rest.match(/^(2>&1|&>|2>>|2>|>>|>|<|\|\||\|&|\||&&|;|&)/);
         if (m && (m[1].charAt(0) !== "2" || !cur)) op = m[1];
         if (op) {
           end();
@@ -359,6 +359,65 @@
     });
     return out;
   }
+  // Brace expansion, which bash does before anything else: a{1,2} -> a1 a2, seed{0..4} -> seed0 ... seed4.
+  // Works on a word as tokenize() makes it, so quoted braces stay as they are. Returns a list of words.
+  function braces(word) {
+    for (var i = 0; i < word.length; i++) {
+      if (word[i].q || word[i].s !== "{" || (i && word[i - 1].s === "$" && word[i - 1].q !== 1)) continue; // ${x} is a variable
+      var depth = 0,
+        cuts = [i],
+        end = -1;
+      for (var j = i; j < word.length; j++) {
+        if (word[j].q) continue;
+        if (word[j].s === "{") depth++;
+        else if (word[j].s === "," && depth === 1) cuts.push(j);
+        else if (word[j].s === "}" && --depth === 0) {
+          end = j;
+          break;
+        }
+      }
+      if (end < 0) continue;
+      var mid = null;
+      if (cuts.length > 1) {
+        cuts.push(end);
+        mid = cuts.slice(1).map(function (c, k) {
+          return word.slice(cuts[k] + 1, c);
+        });
+      } else {
+        var txt = word
+          .slice(i + 1, end)
+          .map(function (p) {
+            return p.q ? '"' : p.s;
+          })
+          .join("");
+        var m = txt.match(/^(-?\d+)\.\.(-?\d+)(?:\.\.(-?\d+))?$/);
+        if (m) {
+          var a = +m[1],
+            b = +m[2],
+            st = Math.abs(+(m[3] || 1)) || 1,
+            wide = /^-?0\d/.test(m[1]) || /^-?0\d/.test(m[2]) ? Math.max(m[1].length, m[2].length) : 0;
+          mid = [];
+          for (var v = a; (a <= b ? v <= b : v >= b) && mid.length < 1000; v += a <= b ? st : -st) {
+            var s = String(Math.abs(v));
+            while (s.length < wide - (v < 0 ? 1 : 0)) s = "0" + s;
+            mid.push([{ s: (v < 0 ? "-" : "") + s, q: 0 }]);
+          }
+        }
+      }
+      if (!mid) continue;
+      var out = [],
+        rest = braces(word.slice(end + 1));
+      mid.forEach(function (w) {
+        braces(w).forEach(function (x) {
+          rest.forEach(function (y) {
+            out.push(word.slice(0, i).concat(x, y));
+          });
+        });
+      });
+      return out;
+    }
+    return [word];
+  }
   // parse -> [{cmds: [{argv: [word], redir: [{op, word}]}], sep: "&&" | "||" | ";"}]
   function parse(toks) {
     var lists = [];
@@ -372,7 +431,10 @@
     for (var i = 0; i < toks.length; i++) {
       var t = toks[i];
       if (t.word) cmd.argv.push(t.word);
-      else if (t.op === "|") endCmd();
+      else if (t.op === "|" || t.op === "|&") {
+        if (t.op === "|&" && cmd.argv.length) cmd.redir.push({ op: "2>&1" }); // a |& b is short for a 2>&1 | b
+        endCmd();
+      }
       else if (t.op === "&&" || t.op === "||" || t.op === ";" || t.op === "&") {
         endCmd();
         lists.push({ cmds: pipe, sep: t.op });
@@ -401,6 +463,16 @@
   var COMMANDS = {};
   function def(name, desc, flags, run) {
     COMMANDS[name] = { desc: desc, flags: flags || {}, run: run };
+  }
+  // Real programs and shell features that the notes use but this terminal does not imitate: say so, instead of "command not found"
+  var REAL = (
+    "[ apptainer apt bg bind column conda crontab curl dmesg disown docker eval fg fuser fusermount git htop ionice ip jobs journalctl jq jupyter lsof make " +
+    "apropos mount nano ncdu nice nohup patch pip pstree renice sbatch scancel screen set sftp sha256sum sinfo sleep split squeue srun sshfs ssh-add ssh-agent strace " +
+    "sudo systemctl tar tensorboard test time tldr torchrun tty umount uv view vimtutor whatis wait wget zip unzip"
+  ).split(" ");
+  function real(io, what) {
+    io.err(what + ": " + T("works on a real machine, but is not simulated in this practice terminal") + "\n");
+    return 1;
   }
   // Parse short options. spec: {bool: "lahR", arg: "nk"}. Returns {o: {}, rest: [], bad}.
   function getopts(args, spec, name) {
@@ -553,11 +625,13 @@
   });
   def("man", "show a one-line description of a command", {}, function (a, io) {
     if (!a.length) return io.err("What manual page do you want?\nFor example, try 'man ls'.\n"), 1;
+    if (a[0] === "-k") return real(io, "man -k");
     var code = 0;
     a.forEach(function (n) {
       var c = COMMANDS[n];
       if (!c) {
-        io.err("No manual entry for " + n + "\n");
+        if (REAL.indexOf(n) >= 0) real(io, "man " + n);
+        else io.err("No manual entry for " + n + "\n");
         code = 16;
         return;
       }
@@ -767,6 +841,22 @@
     });
     return code;
   });
+  // Delete everything inside a directory; false if something had to stay.
+  function emptyDir(node, shown, io) {
+    var all = true;
+    Object.keys(node.kids)
+      .sort()
+      .forEach(function (k) {
+        var kid = node.kids[k];
+        if (kid.type === "d" && !emptyDir(kid, shown + k + "/", io)) all = false;
+        else if (canWrite(node)) delete node.kids[k];
+        else {
+          io.err("rm: cannot remove '" + shown + k + "': Permission denied\n");
+          all = false;
+        }
+      });
+    return all;
+  }
   def("rm", "remove files (and with -r, directories). There is no undo and no trash can", { r: "recursive: remove directories and everything inside", R: "same as -r", f: "force: ignore missing files, never ask", i: "ask before each removal (not simulated)", v: "print each removed name" }, function (a, io) {
     var sh = io.sh;
     var g = getopts(a, { bool: "rRfiv" }, "rm");
@@ -795,6 +885,17 @@
           io.err("rm: cannot remove '" + p + "': No such file or directory\n");
           code = 1;
         }
+        return;
+      }
+      var behind = r.node.type === "l" && /\/$/.test(p) ? walk(sh.fs, abs, true) : null;
+      if (behind && behind.node.type === "d") {
+        // "link/": rm follows the link, empties the directory behind it, and only then fails on the link itself
+        if (!rec) io.err("rm: cannot remove '" + p + "': Is a directory\n");
+        else {
+          if (emptyDir(behind.node, p, io)) io.err("rm: cannot remove '" + p + "': Not a directory\n");
+          sh.note = T("With the slash at the end, rm followed the link and went for the files of the dataset itself. To remove only the link, leave the slash out.");
+        }
+        code = 1;
         return;
       }
       if (r.node.type === "d" && !rec) {
@@ -968,7 +1069,7 @@
     rec(r.node, "", 1);
     io.out("\n" + nd + " director" + (nd === 1 ? "y" : "ies") + (g.o.d ? "" : ", " + nf + " file" + (nf === 1 ? "" : "s")) + "\n");
   });
-  def("find", "search a directory tree: find PATH -name 'GLOB' -type f|d", { "-name": "match the file name against a glob (quote it: '*.py')", "-iname": "like -name, ignoring case", "-type": "f for files, d for directories, l for links", "-maxdepth": "descend at most N levels", "-size": "size test, e.g. +100M" }, function (a, io) {
+  def("find", "search a directory tree: find PATH -name 'GLOB' -type f|d", { "-name": "match the file name against a glob (quote it: '*.py')", "-iname": "like -name, ignoring case", "-type": "f for files, d for directories, l for links", "-maxdepth": "descend at most N levels", "-size": "size test, e.g. +100M", "-mtime": "age in days: +30 means more than 30 days old", "-print0": "end each name with a NUL byte, for xargs -0", "-exec": "run a command on what was found ({} stands for the names)", "-delete": "delete what was found" }, function (a, io) {
     var sh = io.sh;
     var starts = [];
     var i = 0;
@@ -976,11 +1077,29 @@
     if (!starts.length) starts = ["."];
     var tests = [];
     var maxd = 99;
+    var act = "", // what to do with the matches: "" prints them
+      exec = [],
+      found = [];
     for (; i < a.length; i++) {
       var t = a[i],
         v = a[i + 1];
       if (t === "-print") continue;
-      if (["-name", "-iname", "-type", "-maxdepth", "-mindepth", "-size", "-path"].indexOf(t) < 0) return io.err("find: unknown predicate '" + t + "'\n"), 1;
+      if (t === "-print0" || t === "-delete") {
+        act = t;
+        continue;
+      }
+      if (t === "-empty") {
+        tests.push([t, ""]);
+        continue;
+      }
+      if (t === "-exec") {
+        for (exec = []; ++i < a.length && a[i] !== ";" && !(a[i] === "+" && a[i - 1] === "{}"); ) exec.push(a[i]);
+        if (i >= a.length || !exec.length) return io.err("find: missing argument to '-exec'\n"), 1;
+        act = a[i] === "+" ? "once" : "each";
+        continue;
+      }
+      if (["!", "-not", "-o", "-or", "-a", "-and", "(", "-mmin", "-newer", "-user", "-perm", "-prune", "-printf", "-regex", "-inum", "-links"].indexOf(t) >= 0) return real(io, "find " + t);
+      if (["-name", "-iname", "-type", "-maxdepth", "-mindepth", "-size", "-path", "-mtime"].indexOf(t) < 0) return io.err("find: unknown predicate '" + t + "'\n"), 1;
       if (v === undefined) return io.err("find: missing argument to '" + t + "'\n"), 1;
       i++;
       if (t === "-maxdepth") maxd = parseInt(v, 10);
@@ -994,6 +1113,12 @@
         if (tv[0] === "-path") return new RegExp(globRe(v).source.replace(/\[\^\/\]\*/g, ".*")).test(path);
         if (tv[0] === "-type") return n.type === v;
         if (tv[0] === "-mindepth") return depth >= parseInt(v, 10);
+        if (tv[0] === "-empty") return n.type === "d" ? !Object.keys(n.kids).length : n.type === "f" && !nodeSize(n);
+        if (tv[0] === "-mtime") {
+          var days = Math.floor((sh.now() - n.mtime) / 86400000), // whole days, rounded down
+            nd = parseInt(v.replace(/^[+-]/, ""), 10);
+          return v.charAt(0) === "+" ? days > nd : v.charAt(0) === "-" ? days < nd : days === nd;
+        }
         if (tv[0] === "-size") {
           var m = v.match(/^([+-]?)(\d+)([kMG]?)$/);
           if (!m || n.type !== "f") return false;
@@ -1013,13 +1138,41 @@
         return;
       }
       (function rec(n, path, depth) {
-        if (ok(basename(path) || path, n, path, depth)) io.out(path + "\n");
+        if (ok(basename(path) || path, n, path, depth)) {
+          if (act === "" || act === "-print0") io.out(path + (act ? "\0" : "\n"));
+          else found.push(path);
+        }
         if (n.type === "d" && depth < maxd)
           sortNames(Object.keys(n.kids)).forEach(function (k) {
             rec(n.kids[k], (path === "/" ? "" : path.replace(/\/$/, "")) + "/" + k, depth + 1);
           });
       })(r.node, s, 0);
     });
+    if (act === "-delete")
+      found.reverse().forEach(function (f) {
+        // like rm without questions, deepest names first; a directory must be empty by then
+        var d = sh.lookup(f, false);
+        if (!d) return;
+        var c = COMMANDS[d.node.type === "d" ? "rmdir" : "rm"].run(d.node.type === "d" ? [f] : ["-f", f], {
+          sh: sh,
+          stdin: "",
+          out: io.out,
+          err: function (t) {
+            io.err(t.replace(/^\w+: (cannot remove|failed to remove)/, "find: cannot delete"));
+          },
+        });
+        if (c) code = 1;
+      });
+    else if (act === "once" || act === "each") {
+      (act === "once" ? (found.length ? [found] : []) : found.map(function (f) { return [f]; })).forEach(function (names) {
+        var argv = [];
+        exec.forEach(function (w) {
+          if (w === "{}") argv = argv.concat(names);
+          else argv.push(w.split("{}").join(names[0]));
+        });
+        if (spawn(io, argv, "find") && act === "once") code = 1;
+      });
+    }
     return code;
   });
   def("du", "disk usage of files and directories", { s: "summary: one total per argument", h: "human-readable sizes", c: "print a grand total" }, function (a, io) {
@@ -1056,23 +1209,80 @@
     if (g.o.c) io.out(fmt(grand) + "\ttotal\n");
     return code;
   });
-  def("df", "free space on each mounted filesystem (simulated)", { h: "human-readable sizes" }, function (a, io) {
-    if (a.indexOf("-h") >= 0)
+  // the simulated mounts: where, device, type, options, df -h columns, df columns, df -i columns
+  var MOUNTS = [
+    ["/", "/dev/nvme0n1p2", "ext4", "rw,relatime", ["1.8T", "1.2T", "540G", "70%"], ["1921725720", "1288656384", "566228056", "70%"], ["122101760", "1843275", "120258485", "2%"]],
+    ["/dev/shm", "tmpfs", "tmpfs", "rw,nosuid,nodev", ["63G", "1.1M", "63G", "1%"], ["65921908", "1088", "65920820", "1%"], ["16480477", "9", "16480468", "1%"]],
+    ["/home", "/dev/nvme1n1", "ext4", "rw,relatime", ["3.5T", "3.1T", "412G", "89%"], ["3750735192", "3328837632", "432013496", "89%"], ["234422272", "187204117", "47218155", "80%"]],
+    ["/mnt/shared", "nfs01:/shared", "nfs4", "rw,relatime", ["50T", "41T", "9.0T", "82%"], ["53687091200", "44023414784", "9663676416", "82%"], ["1342177280", "214748364", "1127428916", "17%"]],
+  ];
+  function mountOf(real) {
+    var hit = MOUNTS[0];
+    MOUNTS.forEach(function (m) {
+      if (real === m[0] || real.indexOf(m[0] + "/") === 0) hit = m;
+    });
+    return hit;
+  }
+  def("df", "free space on each mounted filesystem (simulated)", { h: "human-readable sizes", i: "inodes (how many files fit) instead of space" }, function (a, io) {
+    var g = getopts(a, { bool: "hi" }, "df"),
+      code = 0;
+    if (g.bad) return io.err(g.bad + "\n"), 1;
+    var rows = g.rest.length ? [] : MOUNTS;
+    g.rest.forEach(function (p) {
+      var r = io.sh.lookup(p, true);
+      if (r) rows.push(mountOf(r.real));
+      else {
+        io.err("df: " + p + ": No such file or directory\n");
+        code = 1;
+      }
+    });
+    if (!rows.length) return code;
+    var hum = g.o.h && !g.o.i;
+    io.out(hum ? "Filesystem      Size  Used Avail Use% Mounted on\n" : g.o.i ? "Filesystem          Inodes       IUsed       IFree IUse% Mounted on\n" : "Filesystem       1K-blocks        Used   Available Use% Mounted on\n");
+    rows.forEach(function (m) {
+      var c = m[hum ? 4 : g.o.i ? 6 : 5];
       io.out(
-        "Filesystem      Size  Used Avail Use% Mounted on\n" +
-          "/dev/nvme0n1p2  1.8T  1.2T  540G  70% /\n" +
-          "tmpfs            63G  1.1M   63G   1% /dev/shm\n" +
-          "/dev/nvme1n1    3.5T  3.1T  412G  89% /home\n" +
-          "nfs01:/shared    50T   41T  9.0T  82% /mnt/shared\n"
+        hum
+          ? pad(m[1], 15, true) + pad(c[0], 5) + pad(c[1], 6) + pad(c[2], 6) + pad(c[3], 5) + " " + m[0] + "\n"
+          : pad(m[1], 14, true) + pad(c[0], 12) + pad(c[1], 12) + pad(c[2], 12) + pad(c[3], g.o.i ? 6 : 5) + " " + m[0] + "\n"
       );
-    else
-      io.out(
-        "Filesystem       1K-blocks        Used   Available Use% Mounted on\n" +
-          "/dev/nvme0n1p2  1921725720  1288656384   566228056  70% /\n" +
-          "tmpfs             65921908        1088    65920820   1% /dev/shm\n" +
-          "/dev/nvme1n1    3750735192  3328837632   432013496  89% /home\n" +
-          "nfs01:/shared  53687091200 44023414784  9663676416  82% /mnt/shared\n"
+    });
+    return code;
+  });
+  def("lsblk", "the disks and their partitions (simulated)", {}, function (a, io) {
+    if (a.length) return real(io, "lsblk " + a[0]);
+    io.out(
+      "NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\n" +
+        "nvme0n1     259:0    0  1.8T  0 disk \n" +
+        "├─nvme0n1p1 259:1    0    1G  0 part /boot/efi\n" +
+        "└─nvme0n1p2 259:2    0  1.8T  0 part /\n" +
+        "nvme1n1     259:3    0  3.5T  0 disk /home\n"
+    );
+  });
+  def("findmnt", "the mounted filesystems as a tree, with their types (simulated)", { T: "the filesystem that holds this path" }, function (a, io) {
+    var g = getopts(a, { arg: "T" }, "findmnt");
+    if (g.bad) return io.err(g.bad + "\n"), 1;
+    var rows = MOUNTS.map(function (m, i) {
+      return [(i === 0 ? "" : i < MOUNTS.length - 1 ? "├─" : "└─") + m[0], m[1], m[2], m[3]];
+    });
+    if (g.o.T !== undefined || g.rest.length) {
+      var r = io.sh.lookup(g.o.T !== undefined ? g.o.T : g.rest[0], true),
+        m = r && mountOf(r.real);
+      if (!r || (g.o.T === undefined && m[0] !== r.real)) return 1; // like findmnt: nothing found, no message
+      rows = [m.slice(0, 4)];
+    }
+    rows.unshift(["TARGET", "SOURCE", "FSTYPE", "OPTIONS"]);
+    var w = [0, 1, 2].map(function (i) {
+      return Math.max.apply(
+        null,
+        rows.map(function (r) {
+          return r[i].length;
+        })
       );
+    });
+    rows.forEach(function (r) {
+      io.out(pad(r[0], w[0], true) + " " + pad(r[1], w[1], true) + " " + pad(r[2], w[2], true) + " " + r[3] + "\n");
+    });
   });
 
   // ----- text tools -----
@@ -1156,9 +1366,9 @@
       return { alpha: "A-Za-z", digit: "0-9", alnum: "A-Za-z0-9", upper: "A-Z", lower: "a-z", space: " \\t\\n", punct: "!-\\/:-@\\[-`{-~" }[k];
     });
   }
-  def("grep", "print lines that match a pattern (a regular expression)", { i: "ignore case", n: "show line numbers", v: "invert: lines that do NOT match", c: "count matching lines", r: "recursive: search all files under a directory", R: "same as -r", l: "list only the names of files that match", E: "extended regex: + ? | ( ) work unescaped", w: "match whole words only", o: "print only the matching part", h: "never print file names", H: "always print file names", F: "fixed string, not a regex", q: "quiet: only the exit code" }, function (a, io) {
+  def("grep", "print lines that match a pattern (a regular expression)", { i: "ignore case", n: "show line numbers", v: "invert: lines that do NOT match", c: "count matching lines", r: "recursive: search all files under a directory", R: "same as -r", l: "list only the names of files that match", E: "extended regex: + ? | ( ) work unescaped", w: "match whole words only", o: "print only the matching part", h: "never print file names", H: "always print file names", F: "fixed string, not a regex", q: "quiet: only the exit code", A: "also print N lines after each match", B: "also print N lines before each match", C: "also print N lines around each match", L: "list only the names of files without a match", m: "stop after N matching lines" }, function (a, io) {
     var sh = io.sh;
-    var g = getopts(a, { bool: "invcrRlEwohHFqs", arg: "e" }, "grep");
+    var g = getopts(a, { bool: "invcrRlLEwohHFqs", arg: "eABCm" }, "grep");
     if (g.bad) return io.err(g.bad + "\nUsage: grep [OPTION]... PATTERNS [FILE]...\n"), 2;
     var o = g.o;
     var rest = g.rest.slice();
@@ -1188,6 +1398,7 @@
       if (r.node.type === "d") {
         if (!rec) {
           io.err("grep: " + p + ": Is a directory\n");
+          code = 2;
           return;
         }
         (function walkd(n, path) {
@@ -1203,14 +1414,40 @@
     if (!rest.length && !implicit) files.push(["(standard input)", io.stdin || ""]);
     var showName = o.H || ((files.length > 1 || rec) && !o.h);
     var any = false;
+    var ctx = ["A", "B", "C", "m"].filter(function (k) { return o[k] !== undefined && !/^\d+$/.test(o[k]); });
+    if (ctx.length) return io.err("grep: " + o[ctx[0]] + ": invalid " + (ctx[0] === "m" ? "max count" : "context length argument") + "\n"), 2;
+    var aft = +(o.A !== undefined ? o.A : o.C || 0),
+      bef = +(o.B !== undefined ? o.B : o.C || 0),
+      most = o.m !== undefined ? +o.m : Infinity,
+      groups = 0,
+      listed = false;
     files.forEach(function (f) {
       var count = 0;
+      if ((aft || bef) && !o.c && !o.l && !o.L && !o.q && !o.o) {
+        // matches with their neighbours: ":" marks a match, "-" a neighbour, "--" a gap
+        var ls = lines(f[1]),
+          hit = ls.map(function (l) {
+            return re.test(l) !== !!o.v && ++count <= most;
+          }),
+          prev = -2;
+        ls.forEach(function (l, i) {
+          var near = false;
+          for (var k = Math.max(0, i - aft); k <= Math.min(ls.length - 1, i + bef); k++) near = near || hit[k];
+          if (!near) return;
+          any = true;
+          if (i !== prev + 1 && groups++) io.out("--\n");
+          prev = i;
+          var mark = hit[i] ? ":" : "-";
+          io.out((showName ? f[0] + mark : "") + (o.n ? i + 1 + mark : "") + l + "\n");
+        });
+        return;
+      }
       lines(f[1]).forEach(function (l, i) {
         var m = re.test(l);
-        if (m === !!o.v) return;
+        if (m === !!o.v || count >= most) return;
         count++;
         any = true;
-        if (o.c || o.l || o.q) return;
+        if (o.c || o.l || o.L || o.q) return;
         var pre = (showName ? f[0] + ":" : "") + (o.n ? i + 1 + ":" : "");
         if (o.o && !o.v) {
           var gre = new RegExp(re.source, "g" + (o.i ? "i" : ""));
@@ -1226,9 +1463,14 @@
       });
       if (o.q) return;
       if (o.c) io.out((showName ? f[0] + ":" : "") + count + "\n");
-      else if (o.l && count) io.out(f[0] + "\n");
+      else if ((o.l && count) || (o.L && !count)) {
+        io.out(f[0] + "\n");
+        listed = true;
+      }
     });
-    return code === 2 && !any ? 2 : any ? 0 : 1;
+    if (o.L) any = listed;
+    // like the real grep: 2 if some file could not be read, even if other files matched (unless -q found a match)
+    return code === 2 && !(o.q && any) ? 2 : any ? 0 : 1;
   });
   // Split a line into sort/cut fields
   function sortKey(line, o) {
@@ -1431,7 +1673,29 @@
   });
 
   // ----- the shell itself, users and the machine -----
-  def("history", "list the commands typed so far (!N is not simulated)", { c: "clear the history" }, function (a, io) {
+  function sourceCmd(a, io) {
+    var sh = io.sh;
+    if (a[0] === undefined) return io.err("bash: source: filename argument required\n"), 2;
+    var r = sh.lookup(a[0], true);
+    if (!r || r.node.type !== "f") return io.err("bash: " + a[0] + ": " + (r ? "Is a directory" : "No such file or directory") + "\n"), 1;
+    sh.status = 0;
+    lines(r.node.content).forEach(function (l, i) {
+      try {
+        sh.runLists(parse(tokenize(l)), function (t, err) {
+          if (err) io.err(t);
+          else io.out(t);
+        });
+      } catch (e) {
+        if (!e || !e.msg) throw e;
+        io.err(e.msg.replace(/^bash: /, "bash: " + a[0] + ": line " + (i + 1) + ": ") + "\n");
+        sh.status = 1;
+      }
+    });
+    return sh.status;
+  }
+  def("source", "run the commands of a file in this shell, e.g. source ~/.bashrc after editing it", {}, sourceCmd);
+  def(".", "the same as source: run the commands of a file in this shell", {}, sourceCmd);
+  def("history", "list the commands typed so far (!! repeats the last one, !N repeats number N)", { c: "clear the history" }, function (a, io) {
     var sh = io.sh;
     if (a[0] === "-c") {
       sh.history = [];
@@ -1467,7 +1731,73 @@
       }) + "\n"
     );
   });
-  var BUILTINS = ["cd", "export", "unset", "history", "help", "alias", "exit", "logout", "type", "source"];
+  var BUILTINS = ["cd", "export", "unset", "history", "help", "alias", "exit", "logout", "type", "source", ".", "command"];
+  // run a program from inside another command (xargs, find -exec): no aliases and no shell builtins
+  function spawn(io, argv, who) {
+    if (BUILTINS.indexOf(argv[0]) >= 0 || (!COMMANDS[argv[0]] && REAL.indexOf(argv[0]) < 0)) {
+      io.err(who + ": " + argv[0] + ": No such file or directory\n");
+      return 127;
+    }
+    return io.sh.runCommand(argv, { sh: io.sh, stdin: "", tty: false, inAlias: true, out: io.out, err: io.err });
+  }
+  def("command", "run a program; with -v, say what a name runs (nothing if there is no such command)", { v: "print what the name runs" }, function (a, io) {
+    if (a[0] !== "-v") return a.length ? io.sh.runCommand(a, { sh: io.sh, stdin: io.stdin, tty: io.tty, inAlias: true, out: io.out, err: io.err }) : 0;
+    var code = 1; // 0 as soon as one of the names is found
+    a.slice(1).forEach(function (n) {
+      if (io.sh.aliases[n]) io.out("alias " + n + "='" + io.sh.aliases[n] + "'\n");
+      else if (BUILTINS.indexOf(n) >= 0) io.out(n + "\n");
+      else if (COMMANDS[n]) io.out("/usr/bin/" + n + "\n");
+      else return;
+      code = 0;
+    });
+    return code;
+  });
+  def("xargs", "read names from its input and add them as arguments to a command", { "0": "the names end with NUL bytes, as find -print0 writes them", n: "at most N names per run of the command", P: "N runs at the same time", I: "one run per input line, which replaces the given mark", r: "do nothing if the input is empty" }, function (a, io) {
+    var o = {},
+      i = 0,
+      m;
+    for (; i < a.length && a[i].charAt(0) === "-"; i++) {
+      if ((m = a[i].match(/^-([nPIL])(.*)$/))) o[m[1]] = m[2] || a[++i];
+      else if (/^-[0rt]+$/.test(a[i]))
+        a[i]
+          .slice(1)
+          .split("")
+          .forEach(function (ch) {
+            o[ch] = true;
+          });
+      else return io.err("xargs: invalid option -- '" + a[i].replace(/^-+/, "").charAt(0) + "'\nTry 'xargs --help' for more information.\n"), 1;
+    }
+    var per = o.n !== undefined ? +o.n : o.L !== undefined ? +o.L : 0;
+    if ((o.n !== undefined || o.L !== undefined) && !(per > 0)) return io.err("xargs: value for -n option should be >= 1\n"), 1;
+    var cmd = i < a.length ? a.slice(i) : ["echo"],
+      input = io.stdin || "",
+      names = o["0"]
+        ? input.split("\0").filter(Boolean)
+        : o.I !== undefined
+          ? lines(input)
+          : (input.match(/"[^"\n]*"|'[^'\n]*'|\S+/g) || []).map(function (x) {
+              return x.replace(/^(["'])(.*)\1$/, "$2");
+            });
+    if (!names.length && (o.r || o.I !== undefined)) return 0;
+    var runs = [];
+    if (o.I !== undefined)
+      names.forEach(function (x) {
+        runs.push(
+          cmd.map(function (w) {
+            return w.split(o.I).join(x);
+          })
+        );
+      });
+    else if (!per || !names.length) runs.push(cmd.concat(names));
+    else for (i = 0; i < names.length; i += per) runs.push(cmd.concat(names.slice(i, i + per)));
+    var bad = 0;
+    for (i = 0; i < runs.length; i++) {
+      var code = spawn(io, runs[i], "xargs");
+      if (code === 127) return 127;
+      if (code) bad = 123; // xargs reports 123 if any run failed
+    }
+    return bad;
+  });
   def("which", "show which program a command name runs", {}, function (a, io) {
     var code = 0;
     a.forEach(function (n) {
@@ -1560,9 +1890,9 @@
     ["root", 1405, 0.1, 0.0, 4511244, 61320, "?", "Ssl", "Dec01", "9:12", "/usr/bin/dockerd"],
     ["root", 2210, 0.3, 0.0, 1325560, 40912, "?", "Ssl", "Dec01", "21:47", "/usr/bin/nvidia-persistenced"],
     ["bob", 48190, 0.0, 0.0, 10036, 5384, "pts/1", "Ss", "07:58", "0:00", "-bash"],
-    ["bob", 48213, 101, 6.3, 41385920, 16733184, "pts/1", "Rl+", "08:02", "142:31", "python train.py --config configs/llm.yaml"],
-    ["bob", 48251, 23.4, 1.1, 30126544, 2936012, "pts/1", "Sl+", "08:02", "33:05", "python train.py --config configs/llm.yaml"],
-    ["bob", 48252, 23.1, 1.1, 30126544, 2934880, "pts/1", "Sl+", "08:02", "32:51", "python train.py --config configs/llm.yaml"],
+    ["bob", 48213, 101, 3.1, 41385920, 16733184, "pts/1", "Rl+", "08:02", "142:31", "python train.py --config configs/llm.yaml"],
+    ["bob", 48251, 23.4, 0.5, 30126544, 2936012, "pts/1", "Sl+", "08:02", "33:05", "python train.py --config configs/llm.yaml"],
+    ["bob", 48252, 23.1, 0.5, 30126544, 2934880, "pts/1", "Sl+", "08:02", "32:51", "python train.py --config configs/llm.yaml"],
     ["alice", 51022, 0.0, 0.0, 10164, 5512, "pts/0", "Ss", "10:14", "0:00", "-bash"],
   ];
   var PSELF = ["alice", 51388, 0.0, 0.0, 10856, 3312, "pts/0", "R+", "10:20", "0:00", "ps aux"];
@@ -1573,6 +1903,7 @@
       sh.note = T("This is the laptop: it has no NVIDIA GPU. Log in to gpu01 first.");
       return 9;
     }
+    if (/^(dmon|pmon|topo|mig|nvlink|vgpu)$/.test(a[0]) || a[0] === "-q") return real(io, "nvidia-smi " + a[0]);
     var g = getopts(a, { bool: "L", arg: "il" }, "nvidia-smi");
     if (g.bad) return io.err(g.bad.replace(/^nvidia-smi: /, "") + "\nPlease run 'nvidia-smi -h' for help.\n"), 2;
     var V = gpuView(sh);
@@ -1637,6 +1968,12 @@
         "power.draw": ["power.draw [W]", " W", "pwr"],
         "power.limit": ["power.limit [W]", " W", "cap"],
         "pci.bus_id": ["pci.bus_id", "", "bus"],
+        "clocks.sm": ["clocks.current.sm [MHz]", " MHz", "clk"],
+        "clocks.current.sm": ["clocks.current.sm [MHz]", " MHz", "clk"],
+        "clocks.max.sm": ["clocks.max.sm [MHz]", " MHz", "clkmax"],
+        driver_version: ["driver_version", "", "driver"],
+        pstate: ["pstate", "", "perf"],
+        uuid: ["uuid", "", "uuid"],
         "fan.speed": ["fan.speed [%]", "", "fan"],
       };
       var fields = q.split(",");
@@ -1657,6 +1994,10 @@
                   : k === "cap" ? x.cap.toFixed(2)
                   : k === "mutil" ? Math.round(x.util * 0.6)
                   : k === "fan" ? "[N/A]"
+                  : k === "clk" ? (x.util ? 1410 : 210)
+                  : k === "clkmax" ? 1410
+                  : k === "driver" ? "550.90.07"
+                  : k === "uuid" ? "GPU-5f3c" + x.index + "a1e-8b2d-4c7a-9e41-0d6b2c" + x.index + "f8e17"
                   : x[k];
                 return v + (fmt.units && k !== "fan" ? F[f][1] : "");
               })
@@ -1702,53 +2043,166 @@
     s += L;
     io.out(s);
   });
-  def("ps", "list running processes (ps aux: everyone's, with CPU and memory use)", { aux: "all users' processes with owner, %CPU, %MEM, start time and command", "-ef": "all processes, with parent PID", "-u": "processes of one user" }, function (a, io) {
+  def("ps", "list running processes (ps aux: everyone's, with CPU and memory use)", { aux: "all users' processes with owner, %CPU, %MEM, start time and command", "-ef": "all processes, with parent PID", "--forest": "indent each process under its parent", "-u": "processes of one user", "-o": "choose the columns (pid= leaves out the header)", "-p": "only the process with this PID", "--sort": "sort by a column, e.g. --sort=-%cpu (highest first)" }, function (a, io) {
     var sh = io.sh;
     var all = procTable(sh).concat([PSELF.slice(0, 10).concat(["ps " + a.join(" ")])]).concat(jobRows(sh));
     var arg = a.join(" ");
-    var po = arg.match(/-o\s*(\S+)/),
-      pp = arg.match(/-p\s*(\d+)/);
+    var po = arg.match(/(?:^|\s)(?:-[A-Za-z]*|ax)o\s*(\S+)/),
+      pp = arg.match(/(?:^|\s)-p\s*(\d+(?:,\d+)*)/),
+      pu = arg.match(/(?:^|\s)-u\s*([\w,]+)/),
+      so = arg.match(/--sort[= ]([-+]?)([%\w]+)/);
+    if (so) {
+      var sc = { "%cpu": 2, pcpu: 2, "%mem": 3, pmem: 3, vsz: 4, rss: 5, pid: 1, time: 9 }[so[2]];
+      if (sc === undefined) return io.err("error: unknown sort specifier\n"), 1;
+      var skey = function (p) {
+        return sc === 9 ? +p[9].split(":")[0] * 60 + +p[9].split(":")[1] : +p[sc];
+      };
+      all.sort(function (p, q) {
+        return (so[1] === "-" ? skey(q) - skey(p) : skey(p) - skey(q)) || p[1] - q[1];
+      });
+    }
     if (po || pp) {
       // ps -o col,col -p PID: chosen columns for chosen processes
-      var cols = (po ? po[1] : "pid,tty,time,cmd").split(",");
+      // "user=" gives a column no header; if no column has one, the header line is left out
+      var bare = [];
+      var cols = (po ? po[1] : "pid,tty,time,cmd").split(",").map(function (c, i) {
+        bare[i] = /=$/.test(c);
+        return c.replace(/=$/, "");
+      });
       var C = { pid: ["PID", 7, 1], ppid: ["PPID", 7, -1], user: ["USER", -8, 0], etime: ["ELAPSED", 11, -2], cmd: ["CMD", 0, 10], command: ["COMMAND", 0, 10], args: ["COMMAND", 0, 10], comm: ["COMMAND", 0, -3], tty: ["TT", -8, 6], time: ["TIME", 8, 9], stat: ["STAT", -4, 7], "%cpu": ["%CPU", 4, 2], "%mem": ["%MEM", 4, 3], rss: ["RSS", 8, 5], vsz: ["VSZ", 8, 4] };
       for (var ci = 0; ci < cols.length; ci++) if (!C[cols[ci]]) return io.err("error: unknown user-defined format specifier \"" + cols[ci] + "\"\n"), 1;
-      var rows = pp ? all.filter(function (p) { return String(p[1]) === pp[1]; }) : all.filter(function (p) { return p[6] === "pts/0"; });
+      var rows = all.filter(function (p) {
+        return pp ? pp[1].split(",").indexOf(String(p[1])) >= 0 : pu ? pu[1].split(",").indexOf(p[0]) >= 0 : /(^|\s)(-[A-Za-z]*[eA][A-Za-z]*|a?ux|axo?)(\s|$)/.test(arg) || p[6] === "pts/0";
+      });
       function cell(p, c) {
         var k = C[c][2];
-        if (k === -1) return p[12] ? p[12] : p[1] === 1 ? 0 : p[0] === "root" ? 1 : p[1] === 48251 || p[1] === 48252 ? 48213 : p[1] === 48213 ? 48190 : p[1] === 51388 ? 51022 : 812;
+        if (k === -1) return ppidOf(p);
+        if (k === 2 || k === 3) return p[k] >= 100 ? p[k].toFixed(0) : p[k].toFixed(1);
         if (k === -2) return p[11] || (p[0] === "root" ? "5-13:05:12" : p[0] === "bob" ? "02:18:07" : "06:02");
-        if (k === -3) return p[10].replace(/^-/, "").split(" ")[0].replace(/^.*\//, "");
+        if (k === -3) return p[10].replace(/^-/, "").split(" ")[0].replace(/^.*\//, "").replace(/:$/, "");
+        if (k === 9) return cpuTime(p[9]);
         return p[k];
       }
       var line = function (vals) {
         return vals.map(function (v, i) { var w = C[cols[i]][1]; return w === 0 ? String(v) : w < 0 ? pad(v, -w, true) : pad(v, w); }).join(" ").replace(/\s+$/, "") + "\n";
       };
-      io.out(line(cols.map(function (c) { return C[c][0]; })));
+      if (bare.indexOf(false) >= 0) io.out(line(cols.map(function (c, i) { return bare[i] ? "" : C[c][0]; })));
       rows.forEach(function (p) { io.out(line(cols.map(function (c) { return cell(p, c); }))); });
       return rows.length ? 0 : 1;
     }
-    if (/aux|-e|-A|ax/.test(arg) || /-u/.test(arg)) {
-      var who = arg.match(/-u\s*(\w+)/);
+    var own = /^x?ux?(\s|$)/.test(arg);
+    if (own || /aux|-e|-A|ax/.test(arg) || /-[A-Za-z]*u/.test(arg)) {
+      var who = own ? [0, "alice"] : arg.match(/-[A-Za-z]*u\s*(\w+)/);
       if (who)
         all = all.filter(function (p) {
           return p[0] === who[1];
         });
-      if (/aux|-u/.test(arg) && !/-ef/.test(arg)) {
+      // --forest: children under their parent, indented like the real tool (children of init stay at the left)
+      if (/--forest/.test(arg)) {
+        var tree = [];
+        var grow = function (par, pre, deep) {
+          var kids = all.filter(function (q) {
+            return par ? ppidOf(q) === par[1] : !all.some(function (r) { return r[1] === ppidOf(q); });
+          });
+          kids.forEach(function (q, i) {
+            var last = i === kids.length - 1;
+            tree.push(q.slice(0, 10).concat([(deep ? pre + " \\_ " : "") + q[10]], q.slice(11)));
+            grow(q, deep ? pre + (last ? "    " : " |  ") : "", q[1] !== 1);
+          });
+        };
+        grow(null, "", false);
+        all = tree;
+      }
+      if (own || /aux/.test(arg)) {
         io.out("USER         PID %CPU %MEM      VSZ      RSS TTY      STAT START   TIME COMMAND\n");
         all.forEach(function (p) {
           io.out(pad(p[0], 8, true) + " " + pad(p[1], 7) + " " + pad(p[2] >= 100 ? p[2].toFixed(0) : p[2].toFixed(1), 4) + " " + pad(p[3].toFixed(1), 4) + " " + pad(p[4], 8) + " " + pad(p[5], 8) + " " + pad(p[6], 8, true) + " " + pad(p[7], 4, true) + " " + pad(p[8], 5, true) + " " + pad(p[9], 6) + " " + p[10] + "\n");
         });
+      } else if (!/(^|\s)-[A-Za-z]*f/.test(arg)) {
+        // without -f: the short table
+        io.out("    PID TTY          TIME CMD\n");
+        all.forEach(function (p) {
+          var nm = p[10].replace(/^((?: \|  |    | \\_ )*)-?/, "$1");
+          var ind = nm.match(/^(?: \|  |    | \\_ )*/)[0];
+          io.out(pad(p[1], 7) + " " + pad(p[6], 8, true) + " " + cpuTime(p[9]) + " " + ind + nm.slice(ind.length).split(" ")[0].replace(/^.*\//, "").replace(/:$/, "") + "\n");
+        });
       } else {
         io.out("UID          PID    PPID  C STIME TTY          TIME CMD\n");
         all.forEach(function (p) {
-          var ppid = p[1] === 1 ? 0 : p[0] === "root" ? 1 : p[1] === 48251 || p[1] === 48252 ? 48213 : p[1] === 48213 ? 48190 : p[1] === 51388 ? 51022 : 812;
-          io.out(pad(p[0], 8, true) + " " + pad(p[1], 7) + " " + pad(ppid, 7) + " " + pad(Math.min(99, Math.round(p[2])), 2) + " " + pad(p[8], 5, true) + " " + pad(p[6], 8, true) + " " + pad(p[9], 8) + " " + p[10] + "\n");
+          var ppid = ppidOf(p);
+          io.out(pad(p[0], 8, true) + " " + pad(p[1], 7) + " " + pad(ppid, 7) + " " + pad(Math.min(99, Math.round(p[2])), 2) + " " + pad(p[8], 5, true) + " " + pad(p[6], 8, true) + " " + cpuTime(p[9]) + " " + p[10] + "\n");
         });
       }
       return;
     }
     io.out("    PID TTY          TIME CMD\n  51022 pts/0    00:00:00 bash\n  51388 pts/0    00:00:00 ps\n");
+  });
+  function cpuTime(t) {
+    var m = t.split(":");
+    return two(Math.floor(+m[0] / 60)) + ":" + two(+m[0] % 60) + ":" + m[1];
+  }
+  function ppidOf(p) {
+    return p[12] ? p[12] : p[1] === 1 ? 0 : p[0] === "root" ? 1 : p[1] === 48251 || p[1] === 48252 ? 48213 : p[1] === 48213 ? 48190 : p[1] === 51388 ? 51022 : 812;
+  }
+  // pgrep and pkill pick processes the same way: by name, or with -f by the whole command line
+  function findProcs(a, io, name) {
+    var g = getopts(a, { bool: "aflncx", arg: "uP" }, name);
+    if (g.bad) return io.err(g.bad + "\nTry `" + name + " --help' for more information.\n"), 2;
+    if (g.rest.length > 1) return io.err(name + ": only one pattern can be provided\nTry `" + name + " --help' for more information.\n"), 2;
+    if (!g.rest.length && g.o.u === undefined && g.o.P === undefined) return io.err(name + ": no matching criteria specified\nTry `" + name + " --help' for more information.\n"), 2;
+    var re;
+    try {
+      re = new RegExp(g.o.x ? "^(?:" + (g.rest[0] || "") + ")$" : g.rest[0] || "");
+    } catch (e) {
+      return io.err(name + ": invalid regular expression\n"), 2;
+    }
+    var hits = procTable(io.sh)
+      .concat(jobRows(io.sh))
+      .map(function (p) {
+        return { row: p, name: p[10].replace(/^-/, "").split(" ")[0].replace(/^.*\//, "").replace(/:$/, "") };
+      })
+      .filter(function (h) {
+        return (g.o.u === undefined || g.o.u.split(",").indexOf(h.row[0]) >= 0) && (g.o.P === undefined || String(ppidOf(h.row)) === g.o.P) && re.test(g.o.f ? h.row[10] : h.name);
+      });
+    if (g.o.n) hits = hits.slice(-1);
+    return { hits: hits, o: g.o };
+  }
+  def("pgrep", "find processes by name and print their PIDs", { a: "print the whole command line too", l: "print the program name too", f: "match the whole command line, not only the program name", u: "only this user's processes", P: "only children of this PID", n: "only the newest", c: "print how many there are" }, function (a, io) {
+    var r = findProcs(a, io, "pgrep");
+    if (typeof r === "number") return r;
+    if (r.o.c) io.out(r.hits.length + "\n");
+    else
+      r.hits.forEach(function (h) {
+        io.out(h.row[1] + (r.o.a ? " " + h.row[10] : r.o.l ? " " + h.name : "") + "\n");
+      });
+    return r.hits.length ? 0 : 1;
+  });
+  def("pkill", "send a signal to processes found by name (check with pgrep first)", { f: "match the whole command line, not only the program name", u: "only this user's processes", P: "only children of this PID", n: "only the newest" }, function (a, io) {
+    var sig = "TERM";
+    var r = findProcs(
+      a.filter(function (x) {
+        var m = x.match(/^-(?:SIG)?(HUP|INT|QUIT|KILL|TERM|USR1|USR2|CONT|STOP|\d+)$/);
+        if (m) sig = m[1];
+        return !m;
+      }),
+      io,
+      "pkill"
+    );
+    if (typeof r === "number") return r;
+    var sent = 0;
+    r.hits.forEach(function (h) {
+      var bad = false;
+      COMMANDS.kill.run(["-" + sig, String(h.row[1])], {
+        sh: io.sh,
+        out: io.out,
+        err: function (t) {
+          bad = true;
+          io.err(t.replace(/^bash: kill: \((\d+)\) - (.*)$/m, "pkill: killing pid $1 failed: $2"));
+        },
+      });
+      if (!bad) sent++;
+    });
+    return sent ? 0 : 1;
   });
   // the process table: everyone's processes on gpu01; on the laptop only init and your shell
   function procTable(sh) {
@@ -4503,34 +4957,60 @@
     pr.node.kids[basename(abs)] = mkNode("f", { content: text, mtime: this.now() });
     return null;
   };
-  // Expand one word: $VARS, ~, then globs against the filesystem. Returns a list of strings.
-  Shell.prototype.expand = function (word) {
+  // Expand one word in bash's order: braces, then ~ and $VARS, then splitting the values of unquoted variables at
+  // spaces, then globs against the filesystem. Returns a list of strings. In an assignment (NAME=word) bash skips
+  // braces, splitting and globs.
+  Shell.prototype.expand = function (word, assign) {
     var self = this;
-    var ps = pieces(word);
-    var str = "",
-      pat = "",
-      glob = false;
-    ps.forEach(function (p, idx) {
+    if (!assign) {
+      var alts = braces(word);
+      if (alts.length > 1)
+        return alts.reduce(function (all, w) {
+          return all.concat(self.expandOne(w, false));
+        }, []);
+    }
+    return this.expandOne(word, assign);
+  };
+  Shell.prototype.expandOne = function (word, assign) {
+    var self = this;
+    var fields = [],
+      cur = null;
+    function add(s, pat, glob) {
+      cur = cur || { str: "", pat: "", glob: false };
+      cur.str += s;
+      cur.pat += pat;
+      if (glob) cur.glob = true;
+    }
+    pieces(word).forEach(function (p, idx) {
       var s = p.s;
-      if (p.q === 0 && idx === 0 && (s === "~" || s.indexOf("~/") === 0)) s = HOME + s.slice(1);
+      if (p.q === 0 && idx === 0) {
+        if (s === "~" || s.indexOf("~/") === 0) s = HOME + s.slice(1);
+        else if (assign)
+          s = s.replace(/^(\w+=)~(?=\/|$)/, function (m, name) {
+            return name + HOME;
+          });
+      }
       if (p.q !== 1)
         s = s.replace(/\$(\{(\w+)\}|(\w+)|\?)/g, function (m, a, b, c) {
           if (m === "$?") return String(self.status);
           var v = self.env[b || c];
           return v === undefined ? "" : v;
         });
-      str += s;
-      if (p.q === 0) {
-        if (/[*?[]/.test(s)) glob = true;
-        pat += s;
-      } else pat += s.replace(/[*?[\]]/g, "\\$&");
+      if (p.q !== 0 || assign) return add(s, s.replace(/[*?[\]]/g, "\\$&"), false);
+      // typed spaces have already separated the words, so a space here comes from a variable's value
+      s.split(/[ \t\n]+/).forEach(function (part, k) {
+        if (k && cur) {
+          fields.push(cur);
+          cur = null;
+        }
+        if (part) add(part, part, /[*?[]/.test(part));
+      });
     });
-    if (glob) {
-      var m = this.glob(pat);
-      if (m.length) return m;
-    }
-    if (str === "" && ps.every(function (p) { return p.q === 0; })) return [];
-    return [str];
+    if (cur) fields.push(cur);
+    return fields.reduce(function (all, f) {
+      var m = f.glob ? self.glob(f.pat) : [];
+      return all.concat(m.length ? m : [f.str]);
+    }, []);
   };
   Shell.prototype.glob = function (pat) {
     var self = this;
@@ -4598,20 +5078,27 @@
         : T("train.py is running in the foreground, so what you type goes to it, not to the shell. Ctrl-C stops it") + (this.tmuxNow() ? T("; Ctrl-b then d detaches from tmux and leaves it running.") : T("; exit here simulates closing the laptop (the connection drops)."));
       return { out: [], code: this.status };
     }
+    var full = recall(line, this.history);
+    if (full.miss) {
+      show("bash: " + full.miss + ": event not found\n", true);
+      this.noteOnly = true;
+      this.note = T("There is no such line in the history. Type history to see the lines with their numbers.");
+      this.lastLine = line;
+      this.lastOutput = shown[0].text;
+      this.status = 1;
+      return { out: shown, code: 1 };
+    }
+    if (full.line !== line) {
+      line = full.line; // like bash, show the command that is about to run
+      show(line + "\n");
+    }
     if (/\S/.test(line)) {
       this.history.push(line);
       if (this.history.length > 500) this.history.shift();
     }
     this.lastLine = line;
     try {
-      var lists = parse(tokenize(line));
-      var skip = false;
-      for (var i = 0; i < lists.length; i++) {
-        if (this.app) break; // a full-screen program now owns the terminal
-        if (!skip) this.status = this.runPipeline(lists[i].cmds, show);
-        var sep = lists[i].sep;
-        skip = (sep === "&&" && this.status !== 0) || (sep === "||" && this.status === 0);
-      }
+      this.runLists(parse(tokenize(line)), show);
     } catch (e) {
       if (e && e.msg) {
         show(e.msg + "\n", true);
@@ -4629,15 +5116,48 @@
       .join("");
     return { out: shown, code: this.status };
   };
+  Shell.prototype.runLists = function (lists, show) {
+    var skip = false;
+    for (var i = 0; i < lists.length; i++) {
+      if (this.app) break; // a full-screen program now owns the terminal
+      if (!skip) this.status = this.runPipeline(lists[i].cmds, show);
+      var sep = lists[i].sep;
+      skip = (sep === "&&" && this.status !== 0) || (sep === "||" && this.status === 0);
+    }
+  };
+  // History expansion: !! is the last command, !$ its last word, !12 number 12 in history. Not inside single quotes.
+  function recall(line, hist) {
+    var out = "",
+      quoted = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i),
+        m = line.slice(i).match(/^!(!|\$|\d+)/);
+      if (ch === "'") quoted = !quoted;
+      if (!m || quoted || line.charAt(i - 1) === "\\" || (line.charAt(i - 1) === "[" && line.indexOf("]", i) > 0)) {
+        out += ch;
+        continue;
+      }
+      var last = hist[hist.length - 1];
+      var got = m[1] === "!" ? last : m[1] === "$" ? last && last.replace(/\s+$/, "").split(/\s+/).pop() : hist[+m[1] - 1];
+      if (got === undefined) return { miss: m[0] };
+      out += got;
+      i += m[0].length - 1;
+    }
+    return { line: out };
+  }
   Shell.prototype.runPipeline = function (cmds, show) {
     var self = this;
     var stdin = null;
     var code = 0;
     for (var i = 0; i < cmds.length; i++) {
       var c = cmds[i];
-      var argv = [];
+      var argv = [],
+        lead = true; // NAME=word before the command, or after export, is an assignment
       c.argv.forEach(function (w) {
-        argv = argv.concat(self.expand(w));
+        var p0 = pieces(w)[0];
+        var isAssign = !!p0 && p0.q === 0 && /^[A-Za-z_]\w*=/.test(p0.s);
+        lead = lead && isAssign;
+        argv = argv.concat(self.expand(w, lead || (isAssign && argv[0] === "export")));
       });
       var outTo = null,
         errTo = "screen",
@@ -4721,8 +5241,12 @@
     var name = argv[0];
     var m = name.match(/^([A-Za-z_]\w*)=(.*)$/);
     if (m) {
-      if (argv.length === 1) {
-        this.env[m[1]] = m[2];
+      var only = argv.map(function (x) {
+        return x.match(/^([A-Za-z_]\w*)=([\s\S]*)$/);
+      });
+      if (only.every(Boolean)) {
+        // nothing but assignments: they set the shell's own variables
+        for (var j = 0; j < only.length; j++) this.env[only[j][1]] = only[j][2];
         return 0;
       }
       // VAR=x cmd: cmd sees VAR in its environment; the shell's own variables are unchanged afterwards
@@ -4756,6 +5280,7 @@
         io.err("bash: " + name + ": " + (r ? (r.node.type === "d" ? "Is a directory" : "Permission denied") : "No such file or directory") + "\n");
         return r ? 126 : 127;
       }
+      if (REAL.indexOf(name) >= 0) return real(io, name);
       io.err("bash: " + name + ": command not found\n");
       return 127;
     }
@@ -4795,18 +5320,28 @@
         }
         var cm = COMMANDS[name];
         if (!cm) {
-          parts.push(name + T(": not a command this shell knows"));
+          parts.push(name + (REAL.indexOf(name) >= 0 ? ": " + T("try this one on a real machine") : T(": not a command this shell knows")));
           return;
         }
         var fl = [];
-        w.slice(1).forEach(function (a) {
-          if (/^-[A-Za-z]+$/.test(a) && name !== "echo")
-            a.slice(1)
-              .split("")
-              .forEach(function (ch) {
-                if (cm.flags[ch] && fl.indexOf(cm.flags[ch]) < 0) fl.push("-" + ch + " " + TT(cm.flags[ch]));
-              });
-          else if (/^--/.test(a) && cm.flags[a.split("=")[0]]) fl.push(a.split("=")[0] + " " + TT(cm.flags[a.split("=")[0]]));
+        function flag(k, phrase) {
+          var t = phrase && k + " " + TT(phrase);
+          if (t && fl.indexOf(t) < 0) fl.push(t);
+          return !!t;
+        }
+        var opts = w.slice(1);
+        if (name === "xargs" || name === "watch") {
+          // the rest of the line belongs to the command they run
+          for (var oi = 0; oi < opts.length && opts[oi].charAt(0) === "-"; oi++) if (/^-[nPILsd]$/.test(opts[oi])) oi++;
+          opts = opts.slice(0, oi);
+        }
+        opts.forEach(function (a) {
+          if (name === "echo" || a.charAt(0) !== "-") return;
+          var key = a.split("=")[0];
+          if (flag(key, cm.flags[key]) || a.charAt(1) === "-") return;
+          // single letters, up to the value glued to one of them (-A1, -k2, -I{})
+          for (var j = 1; j < a.length && /[A-Za-z0-9]/.test(a.charAt(j)); j++)
+            if (!flag("-" + a.charAt(j), cm.flags[a.charAt(j)] || cm.flags["-" + a.charAt(j)]) && !/[A-Za-z]/.test(a.charAt(j))) break;
         });
         parts.push(w.join(" ") + ": " + T(cm.desc) + (fl.length ? " (" + fl.join(", ") + ")" : ""));
       });
@@ -5028,10 +5563,32 @@
     return 0;
   }
 
-  def("ssh-keygen", "make a key pair for ssh: a private key that stays on this machine and a .pub public key", { t: "key type (ed25519 is the modern default)", C: "a comment, usually you@machine", f: "where to save the key", N: "the passphrase (empty: none)" }, function (a, io) {
+  def("ssh-keygen", "make a key pair for ssh: a private key that stays on this machine and a .pub public key", { t: "key type (ed25519 is the modern default)", C: "a comment, usually you@machine", f: "where to save the key", N: "the passphrase (empty: none)", R: "forget this machine's host key (its line in known_hosts)" }, function (a, io) {
     var sh = io.sh;
-    var g = getopts(a, { arg: "tCfNb", bool: "qy" }, "ssh-keygen");
+    var other = a.join(" ").match(/(?:^|\s)(-[lpFHEB]f?)(?=\s|$)/);
+    if (other) return real(io, "ssh-keygen " + other[1]);
+    var g = getopts(a, { arg: "tCfNbR", bool: "qy" }, "ssh-keygen");
     if (g.bad) return io.err(g.bad + "\nusage: ssh-keygen [-q] [-t ed25519 | rsa] [-C comment] [-f output_keyfile] [-N new_passphrase]\n"), 1;
+    if (g.o.R !== undefined) {
+      var khf = HOME + "/.ssh/known_hosts",
+        old = fileText(sh, khf);
+      if (old === null) return io.err("Cannot stat " + khf + ": No such file or directory\n"), 255;
+      var kept = lines(old).filter(function (l, i) {
+        if (l.split(" ")[0].split(",").indexOf(g.o.R) < 0) return true;
+        io.out("# Host " + g.o.R + " found: line " + (i + 1) + "\n");
+        return false;
+      });
+      if (kept.length === lines(old).length) {
+        io.err("Host " + g.o.R + " not found in " + khf + "\n");
+        sh.note = T("known_hosts lists machines by their address (the HostName), not by a nickname from ~/.ssh/config. cat ~/.ssh/known_hosts shows the names.");
+        return 0;
+      }
+      sh.writeFile(khf + ".old", old, false);
+      sh.writeFile(khf, kept.length ? kept.join("\n") + "\n" : "", false);
+      io.out(khf + " updated.\nOriginal contents retained as " + khf + ".old\n");
+      sh.note = T("The next ssh asks about the host key again. Do this only after the admin confirms that the key really changed.");
+      return 0;
+    }
     var type = (g.o.t || "ed25519").toLowerCase();
     if (type !== "ed25519" && type !== "rsa") return io.err("unknown key type " + type + "\n"), 1;
     var file = g.o.f ? normPath(g.o.f, sh.cwd) : HOME + "/.ssh/id_" + type;
@@ -5542,11 +6099,12 @@
     c.exported.TMUX = 1;
     return c;
   }
-  def("tmux", "keep shells running on the server after you disconnect: tmux new -s NAME, tmux ls, tmux attach -t NAME; Ctrl-b then d detaches", { s: "session name", t: "target session", d: "detached: create it without attaching" }, function (a, io) {
+  def("tmux", "keep shells running on the server after you disconnect: tmux new -s NAME, tmux ls, tmux attach -t NAME; Ctrl-b then d detaches", { s: "session name", t: "target session", d: "detached: create it without attaching", A: "attach if the session already exists" }, function (a, io) {
     var sh = io.sh;
     var M = sh.machines[sh.host].tmux;
     var SUB = { new: "new", "new-session": "new", ls: "ls", "list-sessions": "ls", a: "attach", at: "attach", attach: "attach", "attach-session": "attach", detach: "detach", "detach-client": "detach", "kill-session": "kill", "kill-server": "killall" };
     var sub = SUB[a[0] || "new"];
+    if (/^(send(-keys)?|capture-pane|split-window|splitw|new-window|neww|rename-(session|window)|kill-(window|pane)|select-(window|pane|layout)|list-(windows|panes|keys)|source(-file)?|set(-option)?|show-options|display(-message)?|has-session|swap-window|resize-pane|pipe-pane)$/.test(a[0])) return real(io, "tmux " + a[0]);
     if (!sub) return io.err("unknown command: " + a[0] + "\n"), 1;
     var g = getopts(a.slice(1), { arg: "stnc", bool: "dA" }, "tmux");
     if (g.bad) return io.err(g.bad.replace(/^tmux: /, "") + "\nusage: tmux " + a[0] + " [-t target-session]\n"), 1;
@@ -5564,6 +6122,7 @@
     if (sub === "new") {
       var name = g.o.s;
       if (name === undefined) for (var k = 0; M[(name = String(k))]; k++);
+      if (M[name] && g.o.A && !sh.tmuxNow()) return COMMANDS.tmux.run(["attach", "-t", name], io); // new -A: attach if it exists
       if (M[name]) return io.err("duplicate session: " + name + "\n"), 1;
       if (sh.tmuxNow() && !g.o.d) return io.err(nested), 1;
       var sess = { name: name, host: sh.host, key: "tmux" + ++sh.tmuxSeq, created: sh.now(), used: sh.ticks, ctxs: null, attached: false };
@@ -6115,7 +6674,7 @@
       if (/\S/.test(line)) {
         var ex = "";
         try {
-          ex = sh.explain(line);
+          ex = sh.explain(sh.lastLine);
         } catch (e) {}
         say(ex);
         checkTask();

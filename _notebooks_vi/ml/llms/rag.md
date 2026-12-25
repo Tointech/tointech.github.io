@@ -2,7 +2,7 @@
 title: Retrieval-Augmented Generation
 subtitle: "Sinh văn bản có truy xuất tài liệu"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -94,7 +94,7 @@ Hình 1 gồm hai nửa.
 3. **Sinh câu trả lời**: dựng một prompt gồm chỉ dẫn, các chunk đã truy xuất (được đánh số, kèm nguồn) và câu hỏi, rồi để LLM trả lời, có trích dẫn số thứ tự của chunk.
 
 ### Tính tay việc chọn chunk {#picking-chunks-by-hand}
-Câu hỏi: "When was the Eiffel Tower finished?" (Tháp Eiffel được hoàn thành khi nào?). Có ba chunk, với embedding 3 chiều tự đặt ra (embedding thật có hàng trăm chiều):
+Câu hỏi: "When was the Eiffel Tower finished?" (Tháp Eiffel được hoàn thành khi nào?). Có ba chunk, với embedding 3 chiều tự đặt ra (embedding thật có từ hàng trăm đến hàng nghìn chiều):
 
 | chunk | văn bản | embedding |
 |---|---|---|
@@ -119,13 +119,13 @@ $$
 
 Ở đây $$f(t, d)$$ là số lần $$t$$ xuất hiện trong tài liệu $$d$$, $$\lvert d \rvert$$ là độ dài của tài liệu, avgdl là độ dài trung bình, $$\mathrm{IDF}(t)$$ lớn với những từ hiếm, còn $$k_1$$ (khoảng 1.2–2) và $$b$$ (khoảng 0.75) là các hằng số. Phân số này có tính bão hòa: lần xuất hiện thứ mười của một từ đóng góp ít hơn nhiều so với lần đầu tiên, và tài liệu dài bị phạt vì dễ chứa nhiều từ một cách ngẫu nhiên. BM25 không cần huấn luyện, chạy nhanh với chỉ mục ngược (inverted index), và rất giỏi khớp chính xác: tên riêng, mã lỗi, mã sản phẩm.
 
-**Dense retrieval** (truy xuất dày đặc) dùng các embedding học được. Một **bi-encoder** embedding truy vấn và đoạn văn riêng rẽ, nên vector của các đoạn văn có thể tính trước. Nó được huấn luyện bằng một loss [[Contrastive Learning|contrastive]] (InfoNCE) trên các cặp (câu hỏi, đoạn văn liên quan): đoạn văn khớp phải được chấm điểm cao hơn các đoạn văn khác trong batch. Dense retrieval xử lý được cách diễn đạt khác nhau ("finished" so với "completed") mà khớp từ khóa bỏ lỡ, nhưng có thể bỏ sót những chuỗi ký tự hiếm cần khớp chính xác. Các hệ thống chạy thật thường dùng cả hai rồi gộp các bảng xếp hạng lại (**hybrid retrieval**, truy xuất lai).
+**Dense retrieval** (truy xuất dày đặc) dùng các embedding học được. Một **bi-encoder** tính embedding của truy vấn và của đoạn văn riêng rẽ, nên vector của các đoạn văn có thể tính trước. Nó được huấn luyện bằng một loss [[Contrastive Learning|contrastive]] (InfoNCE) trên các cặp (câu hỏi, đoạn văn liên quan): đoạn văn khớp phải được chấm điểm cao hơn các đoạn văn khác trong batch. Dense retrieval xử lý được cách diễn đạt khác nhau ("finished" so với "completed") mà khớp từ khóa bỏ lỡ, nhưng có thể bỏ sót những chuỗi ký tự hiếm cần khớp chính xác. Các hệ thống chạy thật thường dùng cả hai rồi gộp các bảng xếp hạng lại (**hybrid retrieval**, truy xuất lai). Điểm BM25 và cosine nằm trên hai thang đo khác nhau, nên một cách gộp phổ biến chỉ nhìn vào thứ hạng: **reciprocal rank fusion** (Cormack và cộng sự, 2009) cho mỗi đoạn văn $$1/(60 + \text{rank})$$ điểm ở mỗi danh sách có nó rồi cộng lại, với rank là thứ hạng trong danh sách đó. Một đoạn đứng thứ 2 và thứ 5 được $$1/62 + 1/65 = 0.0315$$, thắng một đoạn đứng thứ 1 và thứ 60, vốn chỉ được $$1/61 + 1/120 = 0.0247$$: được cả hai danh sách xếp khá cao vẫn hơn là chỉ đứng đầu một danh sách.
 
 ### Láng giềng gần nhất ở quy mô lớn {#nearest-neighbours-at-scale}
-Tìm kiếm chính xác so sánh truy vấn với từng vector một. Với 10 triệu chunk có số chiều 768, mỗi truy vấn tốn $$7.7 \times 10^9$$ phép nhân-cộng, trên 30.7 GB vector fp32 (15.4 GB nếu dùng fp16). Các chỉ mục **approximate nearest-neighbour** (ANN, láng giềng gần nhất xấp xỉ) hy sinh một chút recall để đổi lấy tốc độ và bộ nhớ tốt hơn nhiều bậc độ lớn:
+Tìm kiếm chính xác so sánh truy vấn với từng vector một. Với 10 triệu chunk có số chiều 768, mỗi truy vấn tốn $$7.7 \times 10^9$$ phép nhân-cộng, trên 30.7 GB vector fp32 (15.4 GB nếu dùng fp16). Các chỉ mục **approximate nearest-neighbour** (ANN, láng giềng gần nhất xấp xỉ) hy sinh một chút recall để đổi lấy tốc độ nhanh hơn nhiều bậc độ lớn, một số còn tiết kiệm được cả bộ nhớ:
 
 - **Inverted file (IVF)**: phân cụm các vector bằng [[k-Means|k-means]], và khi truy vấn thì chỉ quét vài cụm có tâm gần truy vấn nhất.
-- **Chỉ mục đồ thị (HNSW)**: nối mỗi vector với các láng giềng gần của nó, rồi đi theo kiểu greedy trên đồ thị về phía truy vấn.
+- **Chỉ mục đồ thị (HNSW)**: nối mỗi vector với các láng giềng gần của nó, rồi đi theo kiểu greedy trên đồ thị về phía truy vấn. Nhanh và chính xác, nhưng các liên kết tốn thêm bộ nhớ.
 - **Product quantization** (lượng tử hóa tích): nén mỗi vector xuống còn vài byte bằng cách lượng tử hóa các vector con với những codebook nhỏ; với 64 byte mỗi vector, 10 triệu vector chỉ chiếm 640 MB.
 
 Các thư viện như FAISS và các cơ sở dữ liệu vector cài đặt những phương pháp này; recall@k so với tìm kiếm chính xác là con số cần theo dõi.
@@ -151,8 +151,9 @@ $$
 Hầu hết các hệ thống RAG ngày nay đơn giản hơn: một retriever có sẵn, giữ cố định, một LLM cũng giữ cố định, và các đoạn văn truy xuất được nối vào prompt. Việc lấy biên được thay bằng cách để mô hình attend tới cả $$k$$ đoạn văn cùng lúc.
 
 ## Các "núm vặn" trong thực tế {#the-practical-knobs}
-- **Kích thước chunk.** Chunk nhỏ cho kết quả khớp chính xác nhưng có thể cắt câu trả lời khỏi ngữ cảnh của nó; chunk lớn giữ được ngữ cảnh nhưng làm loãng embedding (một vector cho nhiều chủ đề) và tốn token trong prompt. Vài trăm token với một phần chồng lấn là điểm khởi đầu phổ biến; cắt theo cấu trúc tài liệu (mục, đoạn, hàm trong code) tốt hơn cắt theo cửa sổ cố định.
-- **$$k$$.** $$k$$ lớn hơn làm tăng recall nhưng cũng thêm token, chi phí và các yếu tố gây nhiễu. Mô hình dùng thông tin ở đầu và cuối một ngữ cảnh dài đáng tin cậy hơn ở giữa, nên hãy đặt những đoạn văn tốt nhất lên đầu.
+- **Kích thước chunk.** Chunk nhỏ cho kết quả khớp chính xác nhưng có thể cắt câu trả lời khỏi ngữ cảnh của nó; chunk lớn giữ được ngữ cảnh nhưng làm loãng embedding (một vector cho nhiều chủ đề) và tốn token trong prompt. Vài trăm token với một phần chồng lấn là điểm khởi đầu phổ biến; cắt theo cấu trúc tài liệu (mục, đoạn, hàm trong code) thường tốt hơn cắt theo cửa sổ cố định.
+- **Chunk đứng riêng vẫn hiểu được.** Khi bị cắt khỏi tài liệu, c₂ ở trên không còn cho biết nó nói về tháp nào, nên một truy vấn về chiều cao của tháp Eiffel có thể bỏ sót nó. Hãy trả lại ngữ cảnh cho chunk trước khi embedding và lập chỉ mục: tên tài liệu và tiêu đề mục, hoặc một hai câu do một mô hình đã đọc cả tài liệu viết ra (**contextual retrieval**). Trong thử nghiệm của Anthropic (2024), những câu do mô hình viết như vậy giảm tỷ lệ chunk liên quan bị sót khỏi top 20 từ 5.7% xuống 3.7%.
+- **$$k$$.** $$k$$ lớn hơn làm tăng recall nhưng cũng thêm token, chi phí và các yếu tố gây nhiễu. Nhiều mô hình dùng thông tin ở đầu và cuối một ngữ cảnh dài đáng tin cậy hơn ở giữa, nên hãy đặt những đoạn văn tốt nhất lên đầu.
 - **Prompt và trích dẫn.** Hãy dặn mô hình chỉ trả lời dựa trên các đoạn văn, trích dẫn chúng theo số thứ tự, và nói rõ khi các đoạn văn không chứa câu trả lời. Trích dẫn giúp kiểm tra được lỗi.
 - **Viết lại truy vấn.** Một câu hỏi trong hội thoại ("thế nó cao bao nhiêu?") phải được viết lại thành một truy vấn đứng độc lập trước khi truy xuất.
 
@@ -164,10 +165,12 @@ Hình 3 cho thấy sự đánh đổi khi chọn $$k$$ ở mô hình RAG ban đ�
 <span class="nb-credit">Nguồn: Lewis và cộng sự (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Hình 3 (ô trái và ô giữa).</span></figcaption>
 </figure>
 
+Có hai điều cần lưu ý trước khi áp dụng nguyên xi các con số này. Điểm mà accuracy chững lại thay đổi theo mô hình, kích thước chunk và tác vụ: trong thử nghiệm của Anthropic ở trên, 20 chunk cho kết quả tốt hơn 5 hay 10 chunk, nên hãy chọn $$k$$ bằng chính các câu hỏi của bạn. Còn lợi thế so với BM25 thì chỉ có ở kiểu câu hỏi đã dùng để huấn luyện retriever. Trên 18 bộ dữ liệu của benchmark BEIR (Thakur và cộng sự, 2021), DPR, chính là dense retriever trong hình này, có điểm trung bình thấp hơn BM25 tới 48%. Các mô hình embedding mới hơn khái quát hóa tốt hơn nhiều, nhưng BM25 vẫn là baseline nên chạy trên tài liệu của chính bạn.
+
 ## RAG thất bại ở đâu {#where-rag-fails}
 Hãy debug riêng từng nửa. Nếu đoạn văn đúng không nằm trong top $$k$$ (đo **recall@k** trên một tập câu hỏi đã biết đoạn văn nguồn), thì không generator nào cứu được: hãy cải thiện cách chia chunk, mô hình embedding, hybrid search hoặc xếp hạng lại. Nếu đoạn văn đã được truy xuất mà câu trả lời vẫn sai, thì generator đã bỏ qua hoặc đọc sai ngữ cảnh, hoặc bị một yếu tố gây nhiễu dẫn đi lạc: hãy cải thiện prompt, giảm $$k$$, xếp hạng lại, hoặc dùng một mô hình mạnh hơn. Các kiểu thất bại khác gồm: mâu thuẫn giữa văn bản truy xuất được và kiến thức nằm trong tham số của mô hình, tài liệu lỗi thời hoặc mâu thuẫn nhau trong chỉ mục, và ngữ cảnh đơn giản là quá dài để mô hình dùng tốt. Văn bản truy xuất được cũng là đầu vào không đáng tin: một tài liệu có thể chứa những chỉ dẫn tìm cách chiếm quyền điều khiển mô hình (prompt injection), điều này quan trọng nhất khi mô hình có thể hành động, như các [[LLM Agents and Tool Use|agent]].
 
-Truy xuất cũng là bộ nhớ dài hạn tự nhiên cho các [[LLM Agents and Tool Use|agent]], nơi "tìm kiếm" chỉ là một công cụ mà mô hình có thể quyết định gọi.
+**Tìm một lần hay nhiều lần.** Pipeline ở trên chỉ tìm một lần, bằng chính lời của câu hỏi. Như vậy là không đủ cho câu "Bức tượng có bộ khung do công ty của Eiffel dựng cao bao nhiêu?": chỉ sau khi đọc c₃, bạn mới biết lần tìm tiếp theo phải là về tượng Nữ thần Tự do (Statue of Liberty). Cách giải quyết là biến việc tìm kiếm thành một công cụ và để mô hình gọi nó trong một vòng lặp: tìm, đọc, xem các đoạn văn đã đủ chưa, rồi tìm lại bằng một truy vấn tốt hơn. Công cụ đó có thể là một chỉ mục vector, tìm từ khóa đơn thuần trên các file, hoặc một công cụ tìm kiếm web. Các [[LLM Agents and Tool Use|agent]] tra cứu theo cách này, và việc tìm trong những ghi chú chúng tự lưu lại cũng cho chúng một bộ nhớ dài hạn. Cái giá là mỗi câu hỏi tốn nhiều lần gọi mô hình, nên với những câu tra cứu đơn giản, tìm một lần vẫn là lựa chọn đúng.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -202,11 +205,13 @@ Thêm truy xuất sparse bằng BM25 và trộn hai bảng xếp hạng (hybrid 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tăng $$k$$ từ 5 lên 50 giúp đoạn văn đúng được truy xuất thường xuyên hơn. Vì sao câu trả lời có thể không tốt lên?</summary>
 
-Recall tiếp tục tăng theo $$k$$, nhưng độ chính xác của câu trả lời thường ngừng cải thiện sau khoảng mười đoạn. Các chunk thêm vào mang theo yếu tố gây nhiễu và tốn thêm token trong prompt, và mô hình dùng phần giữa của một ngữ cảnh dài kém tin cậy hơn phần đầu và phần cuối. Xếp hạng lại rồi chỉ giữ vài đoạn tốt nhất, đặt lên đầu, thường hiệu quả hơn.
+Recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời đến một lúc sẽ chững lại: sau khoảng mười đoạn ở Hình 3, và ở những giá trị khác với mô hình hay kích thước chunk khác. Các chunk thêm vào mang theo yếu tố gây nhiễu và tốn thêm token trong prompt, và nhiều mô hình dùng phần giữa của một ngữ cảnh dài kém tin cậy hơn phần đầu và phần cuối. Xếp hạng lại rồi chỉ giữ vài đoạn tốt nhất, đặt lên đầu, thường hiệu quả hơn.
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): mô hình RAG gồm retriever cộng generator, và kết quả của nó trên bài toán hỏi–đáp miền mở.
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về hỏi–đáp và truy xuất.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): tìm kiếm ngữ nghĩa bằng embedding và chỉ mục vector.
+- [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663): 18 bộ dữ liệu truy xuất, và một baseline BM25 đơn giản đứng vững ra sao trước các retriever học được.
+- [Anthropic, Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval): thêm ngữ cảnh vào chunk, hybrid search và xếp hạng lại, đo hiệu quả của từng bước.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về agent, dùng công cụ và RAG.
+- [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): tìm kiếm ngữ nghĩa bằng embedding và chỉ mục vector.

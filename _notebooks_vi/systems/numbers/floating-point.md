@@ -2,7 +2,7 @@
 title: Floating-Point Numbers
 subtitle: "Số dấu phẩy động"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
@@ -136,7 +136,7 @@ $$
 
 Các số dưới chuẩn lấp khoảng trống giữa 0 và số chuẩn nhỏ nhất bằng những giá trị cách đều nhau một khoảng $$2^{1-\text{bias}-p}$$: với fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$. Nếu không có chúng, bước nhảy từ 0 lên $$2^{-14}$$ sẽ lớn gấp nghìn lần khoảng cách ngay phía trên $$2^{-14}$$, và $$x - y$$ có thể bằng 0 dù $$x \ne y$$. Cái giá phải trả: số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong $$f$$ làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.
 
-Các định dạng fp8 không theo hẳn những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là $$1.75 \times 2^{8} = 448$$, chứ không phải $$2^{\text{bias}+1} = 256$$ như quy tắc ở trên gợi ý. E5M2 thì theo đúng quy ước IEEE: $$1.75 \times 2^{15} = 57{,}344$$.
+Các định dạng fp8 không theo hẳn những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là $$1.75 \times 2^{8} = 448$$, chứ không phải $$(2 - 2^{-3}) \times 2^{7} = 240$$ như khi áp dụng quy tắc ở trên. E5M2 thì theo đúng quy ước IEEE: $$1.75 \times 2^{15} = 57{,}344$$.
 
 **Phạm vi hẹp của fp16 trong thực tế.** $$300 \times 300 = 90{,}000 > 65{,}504$$ bị tràn thành `inf`. Ở đầu kia, số dưới chuẩn nhỏ nhất của fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$, nên một gradient bằng $$10^{-8}$$, hay giá trị mặc định $$\epsilon = 10^{-8}$$ của Adam, đều bị làm tròn thành 0.
 
@@ -202,6 +202,8 @@ Các định dạng dùng trong deep learning, đặt cạnh nhau:
 Bảng này cho thấy sự đánh đổi. fp16 và bf16 đều có 16 bit, nhưng chia chúng theo cách khác nhau. Chuyển 3 bit từ mantissa sang số mũ (từ fp16 sang bf16) nâng giá trị lớn nhất từ 65,504 lên $$3.4 \times 10^{38}$$, đổi lại khoảng cách giữa các số thô hơn $$2^3 = 8$$ lần.
 
 Với huấn luyện, đây là lựa chọn đúng. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành `inf` hoặc 0, đủ để làm hỏng cả lượt huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của [[Stochastic Gradient Descent|stochastic gradient]]. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 ([[Mixed-Precision Training]]).
+
+Các GPU gần đây còn đi thêm một bước và nhân cả số dấu phẩy động 4 bit: 1 bit dấu, 2 bit số mũ và 1 bit mantissa, không dành mã nào cho vô cực hay NaN. Các độ lớn biểu diễn được chỉ gồm 0, 0.5, 1, 1.5, 2, 3, 4 và 6, nên những định dạng này cần một hệ số tỉ lệ riêng cho mỗi khối 16 hoặc 32 giá trị ([[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|MXFP4 và NVFP4]]).
 
 ## Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình {#what-the-formats-mean-for-training-and-serving}
 - [[Mixed-Precision Training]] tính toán ở bf16/fp16 nhưng giữ trọng số chính ở fp32 (xem phần cập nhật bị mất ở trên), và với fp16 thì nhân loss lên (loss scaling) để các gradient nhỏ không bị tràn dưới (underflow) (xem phạm vi của fp16 ở trên).

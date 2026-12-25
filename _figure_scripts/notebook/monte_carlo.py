@@ -110,3 +110,8 @@ print("IS max dev", np.abs(imp - true).max(), "plain counts", vals, counts)
 print("IS mean", imp.mean(), "rel sd", rel_imp, "variance ratio", plain.var() / imp.var())
 for s_, r_ in res.items():
     print("step", s_, "accept", r_[0], "ESS", r_[1], "frac >0", r_[2])
+# effective sample size of the weights in the rare-event example, without and with f (quoted in the text)
+y = rng.standard_normal((500, n)) + 4
+w = np.exp(-4 * y + 8)
+wf = w * (y > 4)
+print("ESS of w: median", np.median(w.sum(1) ** 2 / (w**2).sum(1)), " of w*f: median", np.median(wf.sum(1) ** 2 / (wf**2).sum(1)))

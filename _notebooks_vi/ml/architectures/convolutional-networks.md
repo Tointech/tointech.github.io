@@ -2,7 +2,7 @@
 title: Convolutional Neural Networks
 subtitle: "Mạng nơ-ron tích chập"
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -13,7 +13,7 @@ aliases: [CNN]
 {: .nb-path}
 
 ## Lớp dense hiểu sai điều gì về ảnh {#what-a-dense-layer-gets-wrong-about-images}
-Một ảnh RGB 224×224 có $$224 \cdot 224 \cdot 3 = 150{,}528$$ giá trị đầu vào. Chỉ một lớp kết nối đầy đủ với 1,000 đơn vị ẩn đặt lên trên đã cần $$150{,}528 \times 1{,}000 \approx 150$$ triệu trọng số, nhiều hơn cả một mô hình phân loại ảnh hiện đại hoàn chỉnh. Tệ hơn nữa, các trọng số đó bỏ qua những gì ta đã biết về ảnh:
+Một ảnh RGB 224×224 có $$224 \cdot 224 \cdot 3 = 150{,}528$$ giá trị đầu vào. Chỉ một lớp kết nối đầy đủ với 1,000 đơn vị ẩn đặt lên trên đã cần $$150{,}528 \times 1{,}000 \approx 150$$ triệu trọng số, gấp khoảng sáu lần cả một mạng ResNet-50. Tệ hơn nữa, các trọng số đó bỏ qua những gì ta đã biết về ảnh:
 
 - **Tính cục bộ.** Cạnh, góc và kết cấu được xác định bởi một điểm ảnh và các điểm lân cận của nó. Một nơ-ron phát hiện cạnh ở góc trên bên trái không cần quan tâm đến một điểm ảnh ở góc dưới bên phải, thế nhưng lớp dense vẫn cho nó một trọng số ứng với từng điểm ảnh.
 - **Tịnh tiến.** Một bộ phát hiện cạnh hữu ích ở vị trí này thì cũng hữu ích như thế ở mọi vị trí khác. Lớp dense phải học lại nó riêng cho từng vị trí, từ những ví dụ tình cờ có cạnh nằm đúng chỗ đó.
@@ -21,9 +21,9 @@ Một ảnh RGB 224×224 có $$224 \cdot 224 \cdot 3 = 150{,}528$$ giá trị đ
 Lớp tích chập cài sẵn cả hai điều này: mỗi đầu ra chỉ nhìn vào một cửa sổ nhỏ (tính cục bộ), và cùng một bộ trọng số được dùng ở mọi vị trí (**chia sẻ trọng số**, weight sharing). Kết quả là số tham số ít hơn rất nhiều và mô hình học được từ ít ví dụ hơn rất nhiều.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Hai đồ thị đường biểu diễn phần trăm lỗi theo bước huấn luyện, từ 0 đến 100,000. Bên trái, CNN với 2,050 tham số: lỗi huấn luyện giảm chậm về gần 0, lỗi test chững lại ở khoảng 17 phần trăm. Bên phải, mạng kết nối đầy đủ với 150,185 tham số: lỗi huấn luyện về 0 trong khoảng 20,000 bước, nhưng lỗi test đứng yên ở khoảng 40 phần trăm." width="640" loading="lazy">
-<figcaption>Hình 1. Lỗi huấn luyện và lỗi test trên MNIST-1D (tín hiệu 1 chiều, 10 lớp) của (a) một CNN với 2,050 tham số và (b) một mạng kết nối đầy đủ có cùng số lớp ẩn và 150,185 tham số. Cả hai đều khớp hoàn hảo tập huấn luyện, nhưng CNN kết thúc ở mức lỗi test khoảng 17%, còn mạng dense khoảng 40%: khi tính cục bộ và chia sẻ trọng số được cài sẵn, cùng một lượng dữ liệu được tận dụng tốt hơn nhiều.
-<span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8. CC BY-NC-ND 4.0.</span></figcaption>
+<img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Hai đồ thị đường biểu diễn phần trăm lỗi theo bước huấn luyện, từ 0 đến 100,000. Bên trái, CNN với 2,050 tham số: lỗi huấn luyện giảm chậm về gần 0, lỗi test chững lại ở khoảng 14 phần trăm. Bên phải, mạng kết nối đầy đủ với 59,065 tham số: lỗi huấn luyện về 0 trong khoảng 20,000 bước, nhưng lỗi test đứng yên ở khoảng 40 phần trăm." width="640" loading="lazy">
+<figcaption>Hình 1. Lỗi huấn luyện và lỗi test trên MNIST-1D (tín hiệu 1 chiều, 10 lớp) của (a) một CNN với 2,050 tham số và (b) một mạng kết nối đầy đủ có cùng số lớp ẩn và số đơn vị ẩn, với 59,065 tham số. Cả hai đều khớp hoàn hảo tập huấn luyện, nhưng CNN kết thúc ở mức lỗi test khoảng 14%, còn mạng dense khoảng 40%: khi tính cục bộ và chia sẻ trọng số được cài sẵn, cùng một lượng dữ liệu được tận dụng tốt hơn nhiều.
+<span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8 (bản in đã sửa). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## Phép tích chập {#the-convolution-operation}
@@ -47,11 +47,11 @@ Nói cho chặt chẽ, đây là *tương quan chéo* (cross-correlation): phép
 
 Đầu ra $$(0, 1, 1, 0)$$ khác 0 đúng ở chỗ tín hiệu thay đổi: kernel này là một phép đạo hàm rời rạc.
 
-**Trường hợp 2 chiều.** Một ảnh 5×5 mà hàng nào cũng là $$(0, 0, 1, 1, 1)$$ có một cạnh dọc nằm giữa cột 2 và cột 3. Dùng kernel 3×3 có mọi hàng bằng $$(-1, 0, 1)$$. Tại mỗi vị trí, đầu ra là tổng qua ba hàng của (cột phải trừ cột trái) trong cửa sổ. Với cửa sổ bắt đầu ở cột 0: $$3 \cdot (1 - 0) = 3$$; ở cột 1: $$3 \cdot (1 - 0) = 3$$; ở cột 2: $$3 \cdot (1 - 1) = 0$$. Đầu ra là một bản đồ 3×3 có mọi hàng là $$(3, 3, 0)$$: lớn ở chỗ cửa sổ vắt ngang qua cạnh, bằng 0 ở vùng phẳng. Một cạnh ngang sẽ cho 0 ở mọi nơi, nên bộ lọc này là một **bộ phát hiện cạnh dọc**. Lớp đầu tiên của một CNN đã huấn luyện tự học được rất nhiều bộ phát hiện cạnh theo các hướng và bộ phát hiện màu như vậy.
+**Trường hợp 2 chiều.** Một ảnh 5×5 mà hàng nào cũng là $$(0, 0, 1, 1, 1)$$ có một cạnh dọc nằm giữa cột 1 và cột 2 (đếm từ 0). Dùng kernel 3×3 có mọi hàng bằng $$(-1, 0, 1)$$. Tại mỗi vị trí, đầu ra là tổng qua ba hàng của (cột phải trừ cột trái) trong cửa sổ. Với cửa sổ bắt đầu ở cột 0: $$3 \cdot (1 - 0) = 3$$; ở cột 1: $$3 \cdot (1 - 0) = 3$$; ở cột 2: $$3 \cdot (1 - 1) = 0$$. Đầu ra là một bản đồ 3×3 có mọi hàng là $$(3, 3, 0)$$: lớn ở chỗ cửa sổ vắt ngang qua cạnh, bằng 0 ở vùng phẳng. Một cạnh ngang sẽ cho 0 ở mọi nơi, nên bộ lọc này là một **bộ phát hiện cạnh dọc**. Lớp đầu tiên của một CNN đã huấn luyện tự học được rất nhiều bộ phát hiện cạnh theo các hướng và bộ phát hiện màu như vậy.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="convolution" data-config='{"kernel":"edge-x","stride":1,"padding":0}'></div>
-<figcaption>Thử xem: một kernel 3×3 trượt trên một ảnh 8×8; mỗi điểm ảnh đầu ra là tích vô hướng của kernel với một cửa sổ. Thiết lập sẵn edge-x là kernel Sobel, tức bộ phát hiện cạnh dọc trong ví dụ tính tay, với hàng giữa được nhân trọng số 2. Bấm **Chạy** hoặc di chuột lên đầu ra, đổi thiết lập sẵn, bấm vào các ô của kernel để sửa, và thay đổi stride và padding để thấy công thức kích thước đầu ra hoạt động (8×8 với k = 3, không padding, stride 1 cho ra 6×6).</figcaption>
+<figcaption>Thử xem: một kernel 3×3 trượt trên một ảnh 8×8; mỗi điểm ảnh đầu ra là tích vô hướng của kernel với một cửa sổ. Thiết lập sẵn cạnh-x là kernel Sobel, tức bộ phát hiện cạnh dọc trong ví dụ tính tay, với hàng giữa được nhân trọng số 2. Bấm Chạy hoặc di chuột lên đầu ra, đổi thiết lập sẵn, bấm vào các ô của kernel để sửa, và thay đổi stride và padding để thấy công thức kích thước đầu ra hoạt động (8×8 với k = 3, không padding, stride 1 cho ra 6×6).</figcaption>
 </figure>
 
 ### Kênh vào, kênh ra {#channels-in-channels-out}
@@ -125,11 +125,13 @@ Mỗi lớp thêm $$k - 1$$ bước, và mỗi bước rộng bằng khoảng c�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Bốn sơ đồ của một mạng 1 chiều vẽ bằng các cột hình tròn: một cột đầu vào gồm 11 đơn vị và các lớp ẩn, mỗi lớp có vài kênh. Các hình nêm màu xám cho thấy những đầu vào nào ảnh hưởng đến các đơn vị được tô sáng. (a) Lớp ẩn thứ nhất: 3 đầu vào. (b) Lớp ẩn thứ hai: 5 đầu vào. (c) Lớp ẩn thứ ba, với stride 2: 7 đầu vào. (d) Lớp ẩn thứ tư: toàn bộ đầu vào." width="520" loading="lazy">
-<figcaption>Hình 3. Vùng tiếp nhận lớn dần trong một mạng 1 chiều với kernel kích thước 3 (mỗi cột hình tròn là một kênh; màu xám cho thấy những gì ảnh hưởng đến các đơn vị được tô sáng). (a) Các đơn vị của lớp ẩn thứ nhất thấy 3 đầu vào, và (b) của lớp thứ hai thấy 5. (c) Lớp thứ ba với stride 2 nới rộng lên 7. (d) Các đầu vào của lớp thứ tư giờ cách nhau 2, nên mỗi bước của nó thêm 4 và một đơn vị phủ toàn bộ 11 phần tử đầu vào, đúng như công thức ở trên dự đoán.
+<figcaption>Hình 3. Vùng tiếp nhận lớn dần trong một mạng 1 chiều với kernel kích thước 3 (mỗi cột hình tròn là một kênh; màu xám cho thấy những gì ảnh hưởng đến các đơn vị được tô sáng). (a) Các đơn vị của lớp ẩn thứ nhất thấy 3 đầu vào, và (b) của lớp thứ hai thấy 5. (c) Lớp thứ ba với stride 2 nới rộng lên 7. (d) Các đầu vào của lớp thứ tư giờ cách nhau 2, nên mỗi bước trong hai bước của nó thêm 2, tổng cộng 4, và một đơn vị phủ toàn bộ 11 phần tử đầu vào, đúng như công thức ở trên dự đoán.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Vì sao xếp chồng các lớp 3×3.** Hai lớp 3×3 có vùng tiếp nhận 5×5, giống một lớp 5×5, nhưng chỉ cần $$2 \cdot 9 = 18$$ thay vì 25 trọng số cho mỗi cặp kênh, lại có thêm một hàm phi tuyến ở giữa. Ba lớp 3×3 tương đương một lớp 7×7 với 27 thay vì 49 trọng số. Nhận xét này (từ VGG) là lý do gần như mọi CNN hiện đại đều dùng kernel 3×3.
+**Điều mà công thức chưa nói.** Công thức cho biết vùng *có thể* ảnh hưởng đến một đơn vị, chứ không cho biết mỗi điểm ảnh tác động nhiều hay ít. Một điểm ảnh gần tâm đi tới đơn vị đó qua các lớp theo nhiều đường hơn hẳn một điểm ở rìa: ba lớp có kernel rộng 3 xếp chồng nối một đơn vị với 7 đầu vào của nó lần lượt theo 1, 3, 6, 7, 6, 3 và 1 đường. Mức ảnh hưởng giảm dần từ tâm ra rìa, gần giống hình chuông Gauss, nên **vùng tiếp nhận hiệu dụng** (effective receptive field) chỉ là một phần của vùng tiếp nhận lý thuyết (Luo và cộng sự, 2016), và một đơn vị cần thấy cả một vật thể phải có vùng tiếp nhận lý thuyết lớn hơn hẳn vật thể đó. Ngoài việc giảm kích thước, có thể nới rộng vùng tiếp nhận bằng tích chập **dilated** (tích chập giãn), trong đó các trọng số của kernel được đặt cách nhau $$d$$ điểm ảnh ([[Image Segmentation]]).
+
+**Vì sao xếp chồng các lớp 3×3.** Hai lớp 3×3 có vùng tiếp nhận 5×5, giống một lớp 5×5, nhưng chỉ cần $$2 \cdot 9 = 18$$ thay vì 25 trọng số cho mỗi cặp kênh, lại có thêm một hàm phi tuyến ở giữa. Ba lớp 3×3 tương đương một lớp 7×7 với 27 thay vì 49 trọng số. Nhận xét này (từ VGG) là lý do các CNN ra đời sau đó, như ResNet và U-Net, thực hiện gần như toàn bộ phần lọc không gian bằng kernel 3×3. Kernel lớn quay trở lại cùng với tích chập depthwise (xem bên dưới), nơi một kernel $$k \times k$$ chỉ tốn $$k^2$$ trọng số cho mỗi kênh: ConvNeXt dùng 7×7.
 
 ## Backpropagation qua phép tích chập {#backpropagation-through-a-convolution}
 Phép tích chập là một ánh xạ tuyến tính, tức một ma trận thưa rất lớn với các trọng số kernel lặp lại dọc theo các đường chéo, nên có thể áp dụng [[Backpropagation]] trực tiếp. Có hai kết quả nên biết:
@@ -145,7 +147,7 @@ Phần lớn các ý tưởng ở trên đã có từ cuối thập niên 1990; 
 | LeNet-5 | 1998 | conv, pool, conv, pool, các lớp dense; đọc chữ số viết tay trên séc; khoảng 60k tham số |
 | AlexNet | 2012 | cùng ý tưởng đó ở quy mô lớn trên hai GPU, với [[ReLU]], dropout và tăng cường dữ liệu; khoảng 60M tham số |
 | VGG | 2014 | chỉ dùng tích chập 3×3, 16 đến 19 lớp; VGG-16 có khoảng 138M tham số, phần lớn nằm ở các lớp dense |
-| ResNet | 2015 | [[Residual Connections]] và BatchNorm; 50 đến 152 lớp (ResNet-50: khoảng 25.6M tham số) |
+| ResNet | 2015 | [[Residual Connections]] và BatchNorm; 18 đến 152 lớp (ResNet-50: khoảng 25.6M tham số) |
 | U-Net | 2015 | kiến trúc encoder–decoder với các skip connection giữa các tầng cùng độ phân giải, dùng để phân vùng (segmentation) từng điểm ảnh |
 
 Kết quả của AlexNet trên ImageNet (lỗi top-5 15.3% so với 26.2% của đội về nhì) thường được xem là điểm khởi đầu của kỷ nguyên deep learning trong thị giác máy tính. Số tham số của ResNet-50, nhỏ hơn nhiều so với VGG-16, cho thấy xu hướng: mạng sâu hơn, hẹp hơn, dùng global average pooling thay cho những lớp dense khổng lồ. Encoder của U-Net giảm kích thước để nắm bắt ngữ cảnh, decoder tăng kích thước trở lại độ phân giải đầy đủ, còn các skip connection mang chi tiết nhỏ đi tắt qua; chính hình dạng này đã trở thành bộ khử nhiễu tiêu chuẩn của [[Diffusion Models]].
@@ -204,3 +206,4 @@ Với các lớp tích chập thì được: tham số của chúng không phụ
 - [CS231n course notes](https://cs231n.github.io/): "Convolutional Neural Networks: Architectures, Convolution / Pooling Layers".
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 9 (Convolutional Networks).
 - [Understanding Deep Learning](https://udlbook.github.io/udlbook/): chương 10 (Convolutional networks) và chương 11 (Residual networks).
+- Luo và cộng sự, [Understanding the Effective Receptive Field in Deep Convolutional Neural Networks](https://arxiv.org/abs/1701.04128): vì sao một đơn vị thực sự thấy ít hơn nhiều so với công thức.

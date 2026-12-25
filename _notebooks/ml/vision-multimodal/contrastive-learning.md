@@ -1,7 +1,7 @@
 ---
 title: Contrastive Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
@@ -59,7 +59,7 @@ In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.
 </figure>
 
 ## InfoNCE bounds mutual information
-Why the name, and what does the loss estimate? At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimising the loss maximises a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
+Why the name, and what does the loss estimate? NCE is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. "Info" stands for mutual information. At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimising the loss maximises a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
 
 ## Batch size: why more negatives help
 Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
@@ -125,10 +125,10 @@ So do not use the projection output downstream: $$z$$ is tuned to be invariant t
 - **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
 
 ## Beyond SimCLR: queues and teachers
-Other families keep the idea but change the negatives: MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch; BYOL and DINO drop negatives altogether and avoid collapse with a teacher network.
+Other families keep the idea but change the negatives. MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch. BYOL and DINO drop negatives altogether: a student network learns to match the output of a teacher, which is a slowly moving average of the student itself. The slow teacher alone does not prevent collapse. BYOL also needs a small extra predictor on the student, and DINO centres and sharpens the teacher's output ([[Self-Supervised Learning]] shows why). DINOv2 (2023) and DINOv3 (2025), common choices today for a frozen image encoder, build on this last family.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Diagram: x-query goes through an encoder to q; keys x0, x1, x2 and more go through a momentum encoder to k0, k1, k2 held in a queue; q and the keys meet in a similarity that feeds a contrastive loss, with gradient arrows only on the query side." width="320" loading="lazy">
+<img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Diagram: x-query goes through an encoder to q; keys x0, x1, x2 and more go through a momentum encoder to k0, k1, k2 held in a queue; q and the keys meet in a similarity that feeds a contrastive loss." width="320" loading="lazy">
 <figcaption>Figure 4. MoCo. The query (one view of an image) passes through the encoder being trained. The keys, its positive partner and many negatives, come from a momentum encoder, a slowly updated moving average of the query encoder that receives no gradient, and are kept in a queue spanning many past batches. The queue gives many negatives without a huge batch, and the slow encoder keeps the queued keys comparable.
 <span class="nb-credit">Source: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
@@ -151,7 +151,7 @@ The logits are $$(1.6, 0.8, 0.0)$$, with exponentials $$4.953 + 2.226 + 1.000 = 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can't a contrastive method simply pull the two views of each image together and leave out the negatives?</summary>
 
-Because the encoder could then map every image to the same point: all positive pairs would match perfectly and the representation would carry no information. The negatives in the denominator of InfoNCE are what keep different images apart and the embedding space spread out. Methods without negatives, such as BYOL and DINO, need another mechanism (a teacher network) to avoid this collapse.
+Because the encoder could then map every image to the same point: all positive pairs would match perfectly and the representation would carry no information. The negatives in the denominator of InfoNCE are what keep different images apart and the embedding space spread out. Methods without negatives need other mechanisms to avoid this collapse: a slowly moving teacher together with a predictor on the student (BYOL), or with centring and sharpening of the teacher's output (DINO).
 
 </details>
 
@@ -178,6 +178,6 @@ Two crops of the same photo share its colour distribution, so the encoder can fi
 
 ## Learn more
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Figure 2 and Section 2.1 for the framework and NT-Xent; the augmentation and projection-head ablations are the best part.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post "Contrastive Representation Learning" surveys the losses (triplet, NCE, InfoNCE) and methods (SimCLR, MoCo, BYOL, CLIP).
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): the post "Contrastive Representation Learning" surveys the losses (triplet, NCE, InfoNCE) and methods (SimCLR, MoCo, BYOL, CLIP).
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Book 1, the chapter on learning with fewer labelled examples (self-supervised and contrastive learning).
 - [CS231n](https://cs231n.github.io/): the lecture on self-supervised learning (pretext tasks, contrastive methods).

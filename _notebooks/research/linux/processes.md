@@ -1,7 +1,7 @@
 ---
 title: Processes and Resources
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
@@ -73,7 +73,7 @@ Every process except the first has a parent, so they form a tree rooted at PID 1
 <text class="ts" x="222" y="132">to bash, which passes it</text>
 <text class="ts" x="222" y="146">on to its jobs</text>
 <line class="c2 dash" x1="215" y1="141" x2="215" y2="196"/>
-<text class="ts" x="545" y="225">survives logout</text>
+<text class="ts tc" x="465" y="229">survives logout</text>
 </svg>
 <figcaption>Figure 1. The process tree after logging in. A job started from the login shell (left) belongs to that SSH session and receives its hang-up signal when the connection drops. A job started inside tmux (right) belongs to the tmux server, which is not attached to the SSH session, so it keeps running.</figcaption>
 </figure>
@@ -98,7 +98,7 @@ The columns of `ps aux` mean:
 | Column | Meaning |
 |---|---|
 | USER, PID | owner and process ID |
-| %CPU | CPU use; can exceed 100 for a multi-threaded process (400 means four cores busy) |
+| %CPU | CPU use, averaged since the process started (`top` shows the current value); can exceed 100 for a multi-threaded process (400 means four cores busy) |
 | %MEM, RSS | share and amount (in KiB) of physical RAM it uses |
 | VSZ | virtual memory size: address space reserved, mostly not real memory |
 | TTY | the terminal it is attached to; `?` means none (a daemon, or a job in a detached session) |
@@ -130,7 +130,7 @@ A **signal** is a short notification the kernel delivers to a process: a number 
 
 | Signal | No. | Sent by | Default | Can be caught? |
 |---|---|---|---|---|
-| SIGHUP | 1 | the terminal going away (logout, dropped SSH) | terminate | yes |
+| SIGHUP | 1 | the terminal going away (closed window, dropped SSH) | terminate | yes |
 | SIGINT | 2 | Ctrl-C in the terminal | terminate | yes (Python raises `KeyboardInterrupt`) |
 | SIGKILL | 9 | `kill -9`, the OOM killer | terminate at once | **no** |
 | SIGTERM | 15 | `kill` without options, `scancel`, `docker stop`, shutdown | terminate | yes |
@@ -140,7 +140,7 @@ A **signal** is a short notification the kernel delivers to a process: a number 
 
 ```bash
 kill 48213          # SIGTERM: "please exit"; the polite default
-kill -INT 48213     # same as pressing Ctrl-C in its terminal
+kill -INT 48213     # the signal Ctrl-C sends, but to this process only (Ctrl-C reaches the whole job)
 kill -9 48213       # SIGKILL: no handler runs, no cleanup, immediate death
 pkill -u alice -f 'train.py --exp a3'   # signal every process of yours whose command line matches
 kill -0 48213 && echo alive             # signal 0 only checks whether the process exists
@@ -153,10 +153,11 @@ In Python, SIGINT becomes a `KeyboardInterrupt` exception, so `finally` blocks r
 ```python
 import signal
 stop = False
-def on_term(signum, frame):        # runs when SIGTERM (or SIGUSR1) arrives
+def on_term(signum, frame):        # runs when SIGTERM or SIGUSR1 arrives
     global stop
     stop = True                    # only set a flag; act on it at a safe point
 signal.signal(signal.SIGTERM, on_term)
+signal.signal(signal.SIGUSR1, on_term)   # the early warning a scheduler can send
 
 for step in range(start_step, total_steps):
     train_step()
@@ -169,7 +170,7 @@ for step in range(start_step, total_steps):
 
 ### Why your job dies when you log out
 
-When your SSH connection closes, for any reason (you typed `exit`, the Wi-Fi dropped, the laptop slept), `sshd` closes the pseudo-terminal. The kernel then sends **SIGHUP** ("hang-up", a name from modem days) to the session's controlling process, your login shell. Bash, before exiting, resends SIGHUP to all of its jobs, running or stopped. The default action of SIGHUP is to terminate. Your three-day training run started with `python train.py &` dies with the connection.
+When your SSH connection is cut (the Wi-Fi dropped, the laptop slept, you closed the terminal window), `sshd` closes the pseudo-terminal. The kernel then sends **SIGHUP** ("hang-up", a name from modem days) to the session's controlling process, your login shell. Bash, before exiting, resends SIGHUP to all of its jobs, running or stopped. The default action of SIGHUP is to terminate. Your three-day training run started with `python train.py &` dies with the connection. (If you leave with `exit` instead, bash does not send SIGHUP to running jobs unless its `huponexit` option is set. The next problem still applies.)
 
 Even a job that survives SIGHUP can die later: its stdout and stderr still point at the closed terminal, and the next `print` fails with an I/O error. The fixes, from weakest to best:
 
@@ -218,14 +219,14 @@ free -h
 ```text
                total        used        free      shared  buff/cache   available
 Mem:           503Gi        61Gi       180Gi        12Gi       262Gi       430Gi
-Swap:          8.0Gi       0.5Gi       7.5Gi
+Swap:          8.0Gi       512Mi       7.5Gi
 ```
 
 Read the **available** column, not "free". Linux uses otherwise idle RAM as a **page cache** for files you read recently (`buff/cache`): the second epoch over a dataset that fits in RAM reads from memory, not from disk. That cache is given back the moment programs need memory, so "free" is low on any healthy server and "available" is the real headroom. **Swap** is disk space used as overflow memory; a machine that is actively swapping becomes very slow for everyone.
 
 Per process, two numbers are reported:
 
-- **RSS** (resident set size) is the physical RAM the process is using now. This is the number that matters.
+- **RSS** (resident set size) is the physical RAM the process is using now. This is the number that matters. It counts memory shared with other processes in full, so do not add up the RSS of data loader workers.
 - **VSZ** or VIRT is the virtual address space it has reserved. It can be enormous without meaning anything: a PyTorch process with CUDA initialised typically shows tens or hundreds of GB of virtual memory, because the CUDA driver reserves a large address range. Ignore it.
 
 When RAM and swap are exhausted, the kernel's **OOM killer** picks a process (usually the largest) and sends it SIGKILL. There is no Python traceback, because Python never gets to run again. The only evidence is the exit status 137 and a line in the kernel log:
@@ -235,7 +236,13 @@ dmesg -T | grep -i -E 'out of memory|killed process'   # may need sudo on recent
 journalctl -k --since '1 hour ago' | grep -i oom       # the same kernel log through systemd
 ```
 
-Common causes in training: too many data loader workers, each holding its own copy of a big Python list of file names or annotations (reference counting touches the objects, so the memory that fork shared is gradually copied for each worker); a dataset cached in RAM per worker; an evaluation loop that keeps every prediction tensor on the CPU. Watch RSS grow with `htop` or `ps -o rss`, and in PyTorch, store large metadata as NumPy arrays rather than lists of Python objects. A related failure is the shared memory area `/dev/shm`, through which workers pass batches to the main process: inside Docker it defaults to 64 MB, which gives "bus error" or shared-memory errors from the data loader until you start the container with a larger `--shm-size` ([[CUDA, Drivers and Python Environments]]).
+If the victim is a data loader worker, the main process survives and raises an error: `DataLoader worker (pid 12345) is killed by signal: Killed` up to Python 3.13, but only `DataLoader worker (pid(s) 12345) exited unexpectedly` since Python 3.14. In a Slurm job or a container the limit is the memory given to the job, so this can happen while `free -h` still shows plenty ([[Job Schedulers and Slurm]]).
+
+Common causes in training: too many data loader workers, each holding its own copy of a big Python list of file names or annotations; a dataset cached in RAM per worker; an evaluation loop that keeps every prediction tensor on the CPU. Watch the `available` column of `free -h` shrink.
+
+How the list gets copied depends on the Python version. Since Python 3.14, a worker on Linux by default receives the dataset by pickling ([[PyTorch Essentials]]), so it has a full copy from the start. Up to Python 3.13 it starts as a fork of the main process and shares the list with it, but reference counting writes to every object the worker touches, so the shared memory is gradually copied. The RSS of the workers does not show this gradual copying, because it counted the shared pages in full from the start. The `Pss` line in `/proc/12345/smaps_rollup` does: it splits each shared page among the processes that use it. The remedy in both cases is to store large metadata in a few large PyTorch tensors rather than in a list of Python objects, because the workers share the memory of a tensor. For file names, that means one `uint8` tensor with all the bytes and one with the position where each name starts. A NumPy array is shared only up to Python 3.13.
+
+A related failure is the shared memory area `/dev/shm`, where PyTorch keeps tensors that several processes share, such as the batches that workers pass to the main process: inside Docker it defaults to 64 MB, which gives "bus error" or shared-memory errors from the data loader until you start the container with a larger `--shm-size` ([[CUDA, Drivers and Python Environments]]).
 
 ## CPU: cores, load and being nice
 
@@ -248,8 +255,8 @@ The **load average** is the average number of processes that are running or wait
 
 Two causes of CPU overload are specific to ML:
 
-- **Thread oversubscription.** PyTorch, NumPy and OpenCV each start a thread pool sized to all cores. Eight data loader workers that each start 64 threads on a 64-core machine fight over the cores and run slower than with one thread each. Set `OMP_NUM_THREADS` (and `torch.set_num_threads`) to a small number per process; `torchrun` sets `OMP_NUM_THREADS=1` when it starts several processes and you have not set it, for this reason.
-- **Too many workers on a shared box.** `num_workers=32` per GPU on an eight-GPU machine shared by four people is 1,024 processes.
+- **Thread oversubscription.** PyTorch, NumPy and OpenCV each start a thread pool sized to all cores. Eight data loader workers that each start 64 threads on a 64-core machine fight over the cores and run slower than with one thread each. Set `OMP_NUM_THREADS` (and `torch.set_num_threads`) to a small number per process; `torchrun` sets `OMP_NUM_THREADS=1` when it starts several processes and you have not set it, for this reason. Inside a data loader worker PyTorch already limits itself to one thread, but OpenCV from pip has its own thread pool, which `OMP_NUM_THREADS` does not control: call `cv2.setNumThreads(1)` in the worker.
+- **Too many workers on a shared box.** `num_workers=32` per GPU on an eight-GPU machine is 256 worker processes, four for every core of a 64-core server.
 
 To be considerate with background work such as preprocessing, lower its priority:
 
@@ -275,13 +282,13 @@ Both effects are easy to measure with a few short-lived processes pinned to chos
 df -h                     # free space per file system
 df -i                     # free inodes per file system
 du -sh ~/runs             # total size of a directory
-du -sh -- * | sort -h     # size of everything here, smallest to largest
+du -sh -- * | sort -h     # size of each visible entry here, smallest to largest
 ncdu ~                    # optional: interactive browser of disk usage
 ```
 
-`du -sh -- *` lists each entry of the current directory; `sort -h` understands the K, M and G suffixes. A full disk makes training crash at the next checkpoint, often with a confusing error, and on a shared disk it breaks everyone's jobs. Two less obvious ways to run out:
+`du -sh -- *` lists each entry of the current directory except the hidden ones, because `*` skips names that start with a dot; `sort -h` understands the K, M and G suffixes. `du -ah -d 1 ~ | sort -h` includes the hidden ones. In a home directory that matters: `~/.cache`, where Hugging Face, PyTorch and pip keep their downloads by default, is often the largest. A full disk makes training crash at the next checkpoint, often with a confusing error, and on a shared disk it breaks everyone's jobs. Two less obvious ways to run out:
 
-- **Inodes.** Each file uses one inode, and a file system has a fixed number of them. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while `df -h` still shows free space; writes then fail with "No space left on device". Packing them into a few large files (HDF5, Zarr, WebDataset tar shards, LMDB) avoids this and is also much faster to read.
+- **Inodes.** Each file uses one inode, and many file systems, ext4 among them, have a fixed number of inodes, set when they are created. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while `df -h` still shows free space; writes then fail with "No space left on device". Packing them into a few large files (HDF5, WebDataset tar shards, LMDB, or Zarr with sharding, since plain Zarr writes one file per chunk) avoids this and is also much faster to read.
 - **Deleted but open.** Deleting a 200 GB log that a running process is still writing to does not free the space until the process closes it. `lsof +L1` lists such files.
 
 Clean up `/tmp` and scratch space after your jobs, and keep checkpoints from failed runs only as long as you need them.
@@ -295,14 +302,14 @@ An **orphan** is a live process whose parent died. The kernel re-parents it to P
 Find what holds the GPU and kill it:
 
 ```bash
-nvidia-smi --query-compute-apps=pid,used_memory --format=csv   # PIDs using each GPU
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv   # PIDs using a GPU, and the GPU memory of each
 ps -o pid,ppid,user,etime,cmd -p 48213                         # who owns that PID and what it is
-fuser -v /dev/nvidia*                                          # every process with a GPU device open
+fuser -v /dev/nvidia*                                          # every process with a GPU device open (other users' only with sudo)
 lsof /dev/nvidia0                                              # the same for GPU 0
 pkill -u alice -f train.py                                     # then SIGTERM your leftovers; -9 only if needed
 ```
 
-`fuser` and `lsof` catch processes that `nvidia-smi` does not list, such as orphaned workers that opened the device, and inside containers where `nvidia-smi` cannot map PIDs. You can only signal your own processes; if another user's orphan holds a GPU, write to them or the admin. A process stuck in state `D` (uninterruptible wait, for example on a hung network file system) ignores even SIGKILL until the I/O returns. [[Monitoring GPUs]] continues with the GPU side.
+`fuser` and `lsof` catch processes that `nvidia-smi` does not list, such as orphaned workers that opened the device, and inside containers where `nvidia-smi` cannot map PIDs. Without `sudo` they list only your own processes. You can only signal your own processes; if another user's orphan holds a GPU, write to them or the admin. A process stuck in state `D` (uninterruptible wait, for example on a hung network file system) ignores even SIGKILL until the I/O returns. [[Monitoring GPUs]] continues with the GPU side.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"List every process on the machine, with owner and resource use.","hint":"ps aux","check":[{"type":"command_matches","regex":"^\\s*ps\\s+(aux|-ef|-e)"},{"type":"output_contains","text":"48213"}]},{"prompt":"Show the GPUs. Which PID is using GPU 1?","hint":"nvidia-smi, then read the Processes table at the bottom","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi"},{"type":"output_contains","text":"48213"}]},{"prompt":"Who owns that process? Filter ps aux for its PID.","hint":"ps aux | grep 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b.*\\|\\s*grep"},{"type":"output_contains","text":"bob "}]},{"prompt":"How much memory is available? Show it in human-readable units.","hint":"free -h (look at the available column)","check":{"type":"command_matches","regex":"^\\s*free\\s+-h"}},{"prompt":"Which file system is closest to full?","hint":"df -h (look at Use%)","check":{"type":"command_matches","regex":"^\\s*df\\s+-h"}}]}'></div>
@@ -329,9 +336,9 @@ The commands from this note, for quick lookup.
 | `nproc`, `uptime` | cores and load average |
 | `nice -n 19 cmd`, `ionice -c 3 cmd` | run politely at low priority |
 | `df -h`, `df -i` | disk space and inodes |
-| `du -sh -- *` piped to `sort -h` | what is using the space here |
+| `du -sh -- *` piped to `sort -h` | what is using the space here (hidden entries not included) |
 | `lsof +L1` | deleted files still held open |
-| `fuser -v /dev/nvidia*` | every process that has a GPU open |
+| `fuser -v /dev/nvidia*` | your processes that have a GPU open (everyone's with `sudo`) |
 
 ## Check yourself
 
@@ -366,7 +373,7 @@ About 430 GiB: read the available column. Most of the difference is the page cac
 <details class="nb-check" markdown="1">
 <summary markdown="span">After you killed a training run with `kill -9`, `nvidia-smi` still shows GPU memory in use. What is the likely cause and what do you check?</summary>
 
-Orphaned children, such as data loader workers or a multi-GPU launcher's processes, outlived the main process and still hold the GPU. `fuser -v /dev/nvidia*` (or `lsof /dev/nvidia0`) lists every process with a GPU device open, including ones `nvidia-smi` does not show; check them with `ps`, then send them SIGTERM.
+Orphaned children, such as data loader workers or a multi-GPU launcher's processes, outlived the main process and still hold the GPU. `fuser -v /dev/nvidia*` (or `lsof /dev/nvidia0`) lists every process of yours with a GPU device open, including ones `nvidia-smi` does not show; check them with `ps`, then send them SIGTERM.
 
 </details>
 

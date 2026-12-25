@@ -2,12 +2,12 @@
 title: Calibration and Uncertainty
 subtitle: "Hiệu chuẩn và độ bất định"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
-> **Vì sao quan trọng?** Một bộ phát hiện gian lận nói "92% là gian lận" chỉ có ích nếu, trong tất cả các giao dịch mà nó nói 92%, có khoảng 92% thật sự là gian lận, và nếu nó biết nói "tôi không biết" với những đầu vào khác hẳn mọi thứ nó từng thấy. Các mạng nơ-ron hiện đại có accuracy cao nhưng quá tự tin một cách có hệ thống, và độ tự tin của chúng tệ nhất đúng ở chỗ chúng sai: trên những đầu vào bất thường hoặc đã bị dịch chuyển phân phối. Bài này nói về cách đo điều đó, cách sửa nó với chi phí thấp, cách tách các loại độ bất định (uncertainty), và cách biến điểm số thành những cam kết có bảo đảm.
+> **Vì sao quan trọng?** Một bộ phát hiện gian lận nói "92% là gian lận" chỉ có ích nếu, trong tất cả các giao dịch mà nó nói 92%, có khoảng 92% thật sự là gian lận, và nếu nó biết nói "tôi không biết" với những đầu vào khác hẳn mọi thứ nó từng thấy. Các mạng nơ-ron hiện đại có accuracy cao nhưng thường quá tự tin, và độ tự tin của chúng tệ nhất đúng ở chỗ chúng sai: trên những đầu vào bất thường hoặc đã bị dịch chuyển phân phối. Bài này nói về cách đo điều đó, cách sửa nó với chi phí thấp, cách tách các loại độ bất định (uncertainty), cách biến điểm số thành những cam kết có bảo đảm, và cách làm những việc đó với văn bản do mô hình sinh ra.
 
 **Cần biết trước:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
 {: .nb-path}
@@ -22,7 +22,7 @@ $$
 
 Nói bằng lời: trong tất cả các trường hợp nó nói 80%, có 80% là đúng. Hiệu chuẩn là chuyện khác với accuracy. Một mô hình luôn dự đoán tần suất của các lớp cho mọi đầu vào thì được hiệu chuẩn hoàn hảo nhưng vô dụng; còn một mô hình xếp hạng hoàn hảo vẫn có thể hiệu chuẩn rất tệ. Bài [[Evaluation Metrics]] đã giới thiệu ngắn gọn biểu đồ độ tin cậy và sai số hiệu chuẩn kỳ vọng; ở đây ta xem kỹ chúng, rồi đến cách sửa hiệu chuẩn và những gì cần làm thêm ngoài hiệu chuẩn.
 
-Một khái niệm mạnh hơn, hiệu chuẩn **theo từng lớp (classwise)**, đòi hỏi điều tương tự cho mọi xác suất lớp $$\hat p_k$$, không chỉ xác suất cao nhất. Điều này quan trọng khi ta dùng cả vector, chẳng hạn để tính chi phí kỳ vọng của một quyết định hoặc để kết hợp nhiều mô hình.
+Một khái niệm thứ hai, hiệu chuẩn **theo từng lớp (classwise)**, đòi hỏi điều tương tự cho mọi xác suất lớp $$\hat p_k$$, không chỉ xác suất cao nhất. Có được cái này không có nghĩa là có cái kia: Kull và cộng sự (2019) đưa ra một mạng trên CIFAR-10 mà sau temperature scaling (xem bên dưới) gần như được hiệu chuẩn theo nhãn cao nhất, nhưng xác suất của từng lớp riêng lẻ vẫn lệch một cách có hệ thống. Hiệu chuẩn theo từng lớp quan trọng khi ta dùng cả vector, chẳng hạn để tính chi phí kỳ vọng của một quyết định hoặc để kết hợp nhiều mô hình.
 
 ## Đo hiệu chuẩn: biểu đồ độ tin cậy và ECE {#measuring-it-reliability-diagrams-and-ece}
 
@@ -109,11 +109,13 @@ Hình 2 cho thấy hiệu ứng này trong dữ liệu của họ.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-reliability-diagrams.png" alt="Bốn ô cho LeNet (1998, cột trái) và ResNet (2016, cột phải) trên CIFAR-100. Hàng trên: histogram của độ tự tin; của LeNet trải rộng, với độ tự tin trung bình và accuracy đều gần 0.5, còn của ResNet dồn về gần 1.0, với độ tự tin trung bình gần 0.9 và accuracy gần 0.7. Hàng dưới: biểu đồ độ tin cậy; các cột xanh của LeNet nằm sát đường chéo, còn các cột của ResNet nằm thấp hẳn dưới đường chéo, với các vùng chênh lệch lớn màu hồng. Sai số test của LeNet là 44.9, của ResNet là 30.6." width="520" loading="lazy">
-<figcaption>Hình 2. Một mạng cũ và một mạng hiện đại trên CIFAR-100. Trên: histogram độ tự tin, có đánh dấu độ tự tin trung bình và accuracy; với LeNet hai giá trị trùng nhau, còn ResNet-110 tự tin hơn accuracy thực tế khoảng 20 điểm. Dưới: biểu đồ độ tin cậy (accuracy theo từng bin độ tự tin, như ở Hình 1); các vùng chênh lệch màu hồng cho thấy các cột của ResNet nằm dưới đường chéo ở gần như mọi bin. ResNet có sai số test thấp hơn (30.6% so với 44.9%) nhưng hiệu chuẩn tệ hơn.
+<figcaption>Hình 2. Một mạng cũ và một mạng hiện đại trên CIFAR-100. Trên: histogram độ tự tin, có đánh dấu độ tự tin trung bình và accuracy; với LeNet hai giá trị gần như trùng nhau, còn ResNet-110 tự tin hơn accuracy thực tế khoảng 20 điểm. Dưới: biểu đồ độ tin cậy (accuracy theo từng bin độ tự tin, như ở Hình 1); các vùng chênh lệch màu hồng cho thấy các cột của ResNet nằm dưới đường chéo ở gần như mọi bin. ResNet có sai số test thấp hơn (30.6% so với 44.9%) nhưng hiệu chuẩn tệ hơn.
 <span class="nb-credit">Nguồn: Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 Có hai lựa chọn huấn luyện phổ biến đẩy theo chiều ngược lại. **Label smoothing** huấn luyện hướng tới $$1 - \epsilon$$ thay vì 1, nên quá một ngưỡng nào đó loss không còn thưởng cho logit lớn hơn nữa; cách này thường giảm sự quá tự tin (và có thể đi quá đà thành thiếu tự tin). **Focal loss** ([[Data Quality]]) giảm trọng số của các mẫu đã tự tin và có tác dụng tương tự. Không cách nào trong hai cách này thay thế được việc đo hiệu chuẩn trên dữ liệu giữ riêng (held-out).
+
+Quá tự tin là một xu hướng thường gặp, không phải quy luật. Minderer và cộng sự (2021) so sánh các bộ phân loại ImageNet mới hơn và thấy rằng vài họ mô hình có accuracy cao nhất, Vision Transformer và MLP-Mixer, cũng nằm trong nhóm được hiệu chuẩn tốt nhất. Kích thước mô hình và lượng pretraining không giải thích được hết sự khác biệt, nên nhiều khả năng nó đến từ chính kiến trúc. Vì vậy hãy đo trên đúng mô hình bạn dùng, thay vì mặc định rằng nó được hiệu chuẩn tệ, hay tốt.
 
 ## Temperature scaling {#temperature-scaling}
 
@@ -125,7 +127,7 @@ $$
 \hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-Tìm $$T$$ bằng cách cực tiểu hóa NLL trên một tập hiệu chuẩn giữ riêng (thường dùng chính tập validation). Với $$T > 1$$, phân phối dẹt ra và độ tự tin giảm; với $$T < 1$$, phân phối nhọn hơn. Vì chia cho một hằng số dương không làm đổi thứ tự các logit, lớp được dự đoán, accuracy và AUC đều giữ nguyên. Đây là cách sửa chỉ với một tham số, và trong so sánh của Guo và cộng sự, nó tốt ngang hoặc tốt hơn các phương pháp phức tạp hơn trên hầu hết các tập dữ liệu.
+Tìm $$T$$ bằng cách cực tiểu hóa NLL trên một tập hiệu chuẩn giữ riêng (thường dùng chính tập validation). Với $$T > 1$$, phân phối dẹt ra và độ tự tin giảm; với $$T < 1$$, phân phối nhọn hơn. Vì chia cho một hằng số dương không làm đổi thứ tự các logit, lớp được dự đoán và accuracy giữ nguyên; với mô hình nhị phân, AUC cũng vậy. Khi có từ ba lớp trở lên, thứ tự *giữa các mẫu* có thể thay đổi: hai bộ logit $$(3, 2.5, -5)$$ và $$(3, 1.5, 1.5)$$ cho xác suất cao nhất là $$0.62$$ và $$0.69$$ khi $$T = 1$$, nhưng là $$0.56$$ và $$0.51$$ khi $$T = 2$$. Temperature scaling là cách sửa chỉ với một tham số, và trong so sánh của Guo và cộng sự, nó tốt ngang hoặc tốt hơn các phương pháp phức tạp hơn trên hầu hết các tập dữ liệu.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
@@ -164,7 +166,7 @@ tại nhiệt độ tốt nhất, logit của lớp đúng, tính trung bình, b
 
 ### Các phương pháp hiệu chuẩn lại khác {#other-recalibration-methods}
 
-- **Platt scaling** (nhị phân) khớp $$\sigma(a z + b)$$, tức một [[Logistic Regression]] trên logit; temperature scaling là trường hợp đặc biệt đa lớp với $$b = 0$$. **Vector scaling và matrix scaling** cho mỗi lớp một hệ số co giãn và bias riêng; chúng có nhiều tham số hơn và dễ overfitting trên các tập hiệu chuẩn nhỏ.
+- **Platt scaling** (nhị phân) khớp $$\sigma(a z + b)$$, tức một [[Logistic Regression]] trên logit; temperature scaling là trường hợp đặc biệt đa lớp với $$b = 0$$. **Vector scaling** cho mỗi lớp một hệ số co giãn và bias riêng; **matrix scaling** nhân các logit với một ma trận đầy đủ rồi cộng bias. Với $$K$$ lớp, chúng có $$2K$$ và $$K^2 + K$$ tham số, nên dễ overfitting trên các tập hiệu chuẩn nhỏ, nhất là matrix scaling.
 - **Histogram binning** thay độ tự tin của mỗi bin bằng accuracy quan sát được của bin đó; **isotonic regression** khớp hàm bậc thang đơn điệu tốt nhất. Cả hai đều phi tham số và cần nhiều dữ liệu hiệu chuẩn hơn.
 
 Tất cả các phương pháp này đều được khớp trên một phân phối. Dưới [[Distribution Shift]], hiệu chuẩn xấu đi, thường còn nhanh hơn accuracy: Ovadia và cộng sự (2019) thấy rằng một mô hình được hiệu chuẩn tốt trong phân phối (in-distribution) ngày càng quá tự tin khi dữ liệu test dịch chuyển càng xa. Một mô hình được hiệu chuẩn lại trên dữ liệu từ một nguồn (một cơ sở, một thiết bị hay một khoảng thời gian) sẽ không được hiệu chuẩn ở nguồn khác; hãy hiệu chuẩn lại cho từng nơi triển khai, chỉ cần bạn có vài trăm mẫu có nhãn ở đó.
@@ -217,8 +219,8 @@ Hình 3 cho thấy sự bất đồng giữa các thành viên trông ra sao tro
 Hiệu chuẩn là một tính chất trung bình, còn điểm độ bất định thì không có bảo đảm gì. **Conformal prediction** biến điểm số của bất kỳ mô hình nào thành một *tập* nhãn chứa nhãn đúng với xác suất do bạn chọn, chỉ với giả định rằng các mẫu hiệu chuẩn và mẫu test là khả hoán (exchangeable).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Ba bức ảnh sóc cáo, dưới mỗi ảnh in tập dự đoán. Trái, một góc chụp nghiêng rõ nét: tập chỉ gồm fox squirrel, 0.99. Giữa, một con sóc trên cây cạnh một cái xô: fox squirrel 0.82, gray fox, bucket và rain barrel. Phải, một con vật mờ, bị che một phần, trên nền sỏi: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver và polecat." width="640" loading="lazy">
-<figcaption>Hình 4. Các tập conformal prediction từ một bộ phân loại ImageNet cho ba bức ảnh sóc cáo ngày càng khó; mỗi nhãn đi kèm điểm softmax của nó. Với ảnh dễ, tập chỉ có một nhãn; với ảnh khó nhất, tập tăng lên sáu nhãn, và lớp đúng vẫn nằm trong đó. Kích thước của tập chính là độ bất định của mô hình, được diễn đạt bằng số nhãn.
+<img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Ba bức ảnh có nhãn fox squirrel (sóc cáo), dưới mỗi ảnh in tập dự đoán. Trái, một góc chụp nghiêng rõ nét: tập chỉ gồm fox squirrel, 0.99. Giữa, một con sóc trên cây cạnh một cái xô: fox squirrel 0.82, gray fox, bucket và rain barrel. Phải, một con vật trên nền sỏi, mặt bị mép trái của ảnh cắt mất: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver và polecat." width="640" loading="lazy">
+<figcaption>Hình 4. Các tập conformal prediction từ một bộ phân loại ImageNet cho ba bức ảnh ngày càng khó, đều có nhãn fox squirrel (sóc cáo); mỗi nhãn đi kèm điểm softmax của nó. Với ảnh dễ, tập chỉ có một nhãn; với ảnh khó nhất, tập tăng lên sáu nhãn, và lớp được gán nhãn vẫn nằm trong đó. Kích thước của tập chính là độ bất định của mô hình, được diễn đạt bằng số nhãn. Dải chữ dưới bức ảnh thứ ba ghi "nd-Squirrel (Alaska)", nên có lẽ đó là một con sóc đất (ground squirrel), loài không nằm trong 1000 lớp của bài toán ImageNet này: bảo đảm này nói về nhãn trong dữ liệu, dù nhãn đó đúng hay sai.
 <span class="nb-credit">Nguồn: Angelopoulos and Bates (2021), <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -272,12 +274,64 @@ $$
 
 Mô hình xử lý bốn trong năm ca với tỉ lệ lỗi 2.5%, và một chuyên gia xem ca thứ năm. Chấp nhận được hay không là quyết định của từng ứng dụng; việc của khâu đánh giá là báo cáo toàn bộ đường cong, chọn $$\tau$$ trên dữ liệu validation, rồi kiểm tra rủi ro có chọn lọc trên tập test và, tốt nhất, tại một cơ sở bên ngoài, vì thứ tự xếp hạng theo độ tự tin cũng có thể xấu đi khi dữ liệu dịch chuyển.
 
+## Độ bất định khi mô hình sinh văn bản {#uncertainty-for-generated-text}
+
+Cho đến đây, đầu ra là một lớp hoặc một con số. Một mô hình ngôn ngữ, hay một [[Vision-Language Models|mô hình thị giác–ngôn ngữ]], lại trả lời bằng văn bản tự do, và ở đó cách tính độ tự tin dễ nghĩ đến nhất sẽ đánh lừa bạn. Tích các xác suất token là xác suất của *đúng những từ này*: nó giảm theo mỗi token thêm vào, và bị chia nhỏ cho mọi cách nói cùng một ý. Điều bạn muốn biết là mô hình chắc chắn đến đâu về *ý nghĩa*.
+
+**Lấy mẫu rồi so ý nghĩa.** Hỏi cùng một câu khoảng mười lần ở [[Temperature|nhiệt độ]] 1 rồi gom các câu trả lời theo ý nghĩa: hai câu thuộc cùng một nhóm nếu từ câu này suy ra được câu kia và ngược lại; việc chấm này có thể giao cho một mô hình ngôn ngữ thứ hai. [[Entropy|Entropy]] của tần suất các nhóm được gọi là **semantic entropy** (entropy theo ý nghĩa; Kuhn và cộng sự, 2023; Farquhar và cộng sự, 2024). Các bài báo này gán trọng số cho câu trả lời theo xác suất của nó; chỉ đếm số lần thôi cũng cho kết quả gần như tương đương.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 172" width="580" role="img" aria-label="Mười câu trả lời được lấy mẫu cho một câu hỏi. Gom theo cách viết thì có bốn nhóm gồm 4, 2, 2 và 2 câu; gom theo ý nghĩa thì chỉ có hai nhóm, Canberra với 8 câu và Sydney với 2 câu">
+<text class="tb" x="8" y="18">theo cách viết</text>
+<text class="tb" x="352" y="18">theo ý nghĩa</text>
+<text class="t" x="170" y="50" text-anchor="end">“Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="37" width="64" height="18"/>
+<text class="t" x="248" y="50">4</text>
+<text class="t" x="170" y="78" text-anchor="end">“Đó là Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="65" width="32" height="18"/>
+<text class="t" x="216" y="78">2</text>
+<text class="t" x="170" y="106" text-anchor="end">“Thủ đô là Canberra”</text>
+<rect class="f1" fill-opacity="0.75" x="178" y="93" width="32" height="18"/>
+<text class="t" x="216" y="106">2</text>
+<text class="t" x="170" y="134" text-anchor="end">“Sydney”</text>
+<rect class="f2" fill-opacity="0.75" x="178" y="121" width="32" height="18"/>
+<text class="t" x="216" y="134">2</text>
+<path class="cm" d="M264,46 C308,46 300,74 344,74"/>
+<path class="cm" d="M264,74 L344,74"/>
+<path class="cm" d="M264,102 C308,102 300,74 344,74"/>
+<path class="cm" d="M264,130 L344,130"/>
+<text class="t" x="412" y="78" text-anchor="end">Canberra</text>
+<rect class="f1" fill-opacity="0.75" x="420" y="65" width="128" height="18"/>
+<text class="t" x="554" y="78">8</text>
+<text class="t" x="412" y="134" text-anchor="end">Sydney</text>
+<rect class="f2" fill-opacity="0.75" x="420" y="121" width="32" height="18"/>
+<text class="t" x="458" y="134">2</text>
+<text class="ts" x="178" y="162">entropy 1.33 nats</text>
+<text class="ts" x="420" y="162">entropy 0.50 nats</text>
+</svg>
+<figcaption>Hình 5. Mười câu trả lời được lấy mẫu cho câu hỏi "Thủ đô của Úc là gì?" (số liệu tự đặt cho ví dụ này). Ba trong bốn cách viết nói cùng một điều, nên gom theo ý nghĩa làm entropy giảm từ 1.33 xuống 0.50 nats: mô hình thật ra chắc chắn hơn nhiều so với ấn tượng mà các cách viết khác nhau của nó gây ra.</figcaption>
+</figure>
+
+Tính tay: bốn cách viết ở Hình 5 có entropy $$-(0.4 \ln 0.4 + 3 \cdot 0.2 \ln 0.2) = 1.33$$ nats, còn hai ý nghĩa có $$-(0.8 \ln 0.8 + 0.2 \ln 0.2) = 0.50$$ nats. Nếu bạn hỏi ngày sinh của một người mà mô hình không biết gì về họ, mười mẫu có thể cho mười ngày khác nhau: $$\ln 10 = 2.30$$ nats, mức cao nhất mà mười mẫu có thể cho thấy. Tính trung bình trên 30 tổ hợp mô hình và tác vụ, semantic entropy tách câu trả lời sai khỏi câu trả lời đúng với AUC 0.79, so với 0.69 của entropy không gom nhóm (Farquhar và cộng sự, 2024).
+
+Nó đo sự nhất quán, không đo sự đúng đắn. Một mô hình đã học phải một hiểu lầm phổ biến sẽ lặp lại nó cả mười lần và có entropy bằng 0; còn một câu hỏi có nhiều đáp án đúng ("hãy nêu một số nguyên tố") có thể có entropy cao dù mô hình không hề thiếu hiểu biết. Với mô hình thị giác–ngôn ngữ, hãy thay đổi cả đầu vào: làm mờ ảnh một chút, diễn đạt lại câu hỏi, rồi tính entropy trên tất cả các câu trả lời (Zhang và cộng sự, 2024). Hãy thử cả một ảnh trống. Nếu mô hình vẫn đưa ra câu trả lời đó với độ tự tin như cũ, độ tự tin ấy chỉ đến từ phần văn bản ([[Vision-Language Models#Hallucination and answering without looking|trả lời mà không nhìn ảnh]]).
+
+**Hỏi chính mô hình.** Cách này rẻ hơn. Cho mô hình trả lời, hỏi nó câu trả lời đó có đúng không, rồi đọc xác suất của từ "True" (Kadavath và cộng sự, 2022). Hoặc yêu cầu nó nói ra độ tự tin bằng lời hay bằng phần trăm, gọi là **verbalized confidence** (độ tự tin nói thành lời). Với các mô hình chat, con số này thường được hiệu chuẩn tốt hơn xác suất của chính mô hình (Tian và cộng sự, 2023), nhưng không có gì buộc "95%" mà nó nói phải đúng là 95%: Xiong và cộng sự (2024) thấy các giá trị được nói ra phần lớn nằm giữa 80% và 100% và quá tự tin. Vì vậy hãy đối xử với nó như mọi điểm số khác: vẽ biểu đồ độ tin cậy trên các câu hỏi đã biết đáp án, rồi hiệu chuẩn lại. Hãy làm việc này với đúng mô hình bạn triển khai, không phải với bản gốc (base) của nó. Với xác suất mà mô hình gán cho các chữ cái đáp án, báo cáo kỹ thuật của GPT-4 (2023, Fig. 8) cho ECE là 0.007 sau pretraining và 0.074 sau post-training, trên một phần của MMLU.
+
+**Thưởng cho câu "tôi không biết".** Mỗi điểm số ở trên đều có thể đóng vai $$g(x)$$ trong quy tắc từ chối trả lời ở mục trước (với entropy thì lấy dấu âm). Còn mô hình có tự biết từ chối hay không thì tùy vào cách chấm điểm. Nếu trả lời sai và nói "tôi không biết" đều được 0 điểm, đoán bừa không bao giờ mất điểm, và một bảng xếp hạng chỉ ghi accuracy sẽ thưởng cho việc đoán (Kalai và cộng sự, 2025). Cách sửa của họ: 1 điểm cho câu đúng, 0 điểm cho "tôi không biết" và $$-t/(1-t)$$ điểm cho câu sai. Khi đó, với một mô hình có xác suất trả lời đúng là $$p$$, trả lời có lợi khi và chỉ khi nó chắc chắn hơn mức $$t$$:
+
+$$
+p - (1 - p)\,\frac{t}{1 - t} > 0 \iff p > t .
+$$
+
+Với $$t = 0.8$$, một câu sai bị trừ 4 điểm. Cũng vì lý do đó, khi so sánh các mô hình, hãy báo cáo độ phủ và rủi ro có chọn lọc. Trên bộ câu hỏi SimpleQA, OpenAI (2025) báo cáo o4-mini đúng 24%, sai 75% và từ chối 1%, còn gpt-5-thinking-mini lần lượt là 22%, 26% và 52%. Xét theo accuracy thì mô hình thứ nhất nhỉnh hơn một chút, nhưng rủi ro có chọn lọc của nó là $$75/99 = 0.76$$, so với $$26/48 = 0.54$$.
+
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Chạy temperature scaling trên tập validation, bạn được $$T = 1.8$$. Accuracy trên tập test thay đổi thế nào, và giá trị này cho biết gì về mô hình?</summary>
 
-Accuracy (và AUC) giữ nguyên hoàn toàn: chia mọi logit cho cùng một hằng số dương không làm đổi thứ tự của chúng, nên không dự đoán nào thay đổi. Chỉ độ tự tin thay đổi. $$T > 1$$ làm softmax dẹt ra, nghĩa là trước đó mô hình đang quá tự tin (xem [Temperature scaling](#temperature-scaling)).
+Accuracy giữ nguyên hoàn toàn: chia mọi logit cho cùng một hằng số dương không làm đổi thứ tự của chúng, nên không dự đoán nào thay đổi (với mô hình nhị phân, AUC cũng giữ nguyên). Chỉ độ tự tin thay đổi. $$T > 1$$ làm softmax dẹt ra, nghĩa là trước đó mô hình đang quá tự tin (xem [Temperature scaling](#temperature-scaling)).
 
 </details>
 
@@ -312,8 +366,12 @@ Khi một mẫu đã được phân loại đúng, loss $$-\log \hat p_y$$ của
 ## Tìm hiểu thêm {#learn-more}
 
 - Guo, Pleiss, Sun and Weinberger, [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599): sự quá tự tin của mạng sâu, biểu đồ độ tin cậy, ECE và temperature scaling.
+- Minderer et al., [Revisiting the Calibration of Modern Neural Networks](https://arxiv.org/abs/2106.07998): các kiến trúc mới hơn có thể vừa chính xác hơn vừa được hiệu chuẩn tốt hơn.
 - Angelopoulos and Bates, [A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification](https://arxiv.org/abs/2107.07511): split conformal, tập thích ứng, độ phủ có điều kiện, kèm code.
 - Lakshminarayanan, Pritzel and Blundell, [Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles](https://arxiv.org/abs/1612.01474).
 - Gal and Ghahramani, [Dropout as a Bayesian Approximation](https://arxiv.org/abs/1506.02142): MC dropout.
 - Ovadia et al., [Can You Trust Your Model's Uncertainty?](https://arxiv.org/abs/1906.02530): các phương pháp hiệu chuẩn và ước lượng độ bất định đứng vững đến đâu khi tập dữ liệu bị dịch chuyển.
+- Farquhar, Kossen, Kuhn and Gal, [Detecting hallucinations in large language models using semantic entropy](https://www.nature.com/articles/s41586-024-07421-0); với ảnh, xem Zhang, Zhang and Zheng, [VL-Uncertainty](https://arxiv.org/abs/2411.11919).
+- Kadavath et al., [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221), và Xiong et al., [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063): hỏi chính mô hình, và nên tin câu trả lời của nó đến đâu.
+- Kalai, Nachum, Vempala and Zhang, [Why Language Models Hallucinate](https://arxiv.org/abs/2509.04664): cách chấm điểm khuyến khích việc đoán bừa như thế nào. Các con số SimpleQA ở trên lấy từ [bài tóm tắt của OpenAI](https://openai.com/index/why-language-models-hallucinate/). Kirichenko et al., [AbstentionBench](https://arxiv.org/abs/2506.09038), thử mô hình trên những câu hỏi không nên trả lời: mô hình lớn hơn hầu như không làm tốt hơn, còn huấn luyện suy luận làm khả năng này kém đi.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, các chương về độ bất định của dự đoán và mạng nơ-ron Bayes.

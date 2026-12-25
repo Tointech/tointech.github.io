@@ -1,7 +1,7 @@
 ---
 title: KV Cache
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [scaling, inference]
 ---
@@ -68,18 +68,18 @@ So store them. For every layer, keep a growing matrix of keys and one of values.
 <text class="ts tc" x="445" y="30">a</text>
 <text class="ts tc" x="479" y="30">new</text>
 <rect class="f2" fill-opacity="0.8" x="528" y="100" width="60" height="28"/><text class="t tc" x="558" y="119">q (new)</text>
-<line class="c2 thin" x1="528" y1="108" x2="105" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="139" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="173" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="207" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="241" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="275" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="309" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="343" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="377" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="411" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="445" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="479" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="105" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="139" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="173" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="207" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="241" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="275" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="309" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="343" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="377" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="411" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="445" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="479" y2="69"/>
 <text class="ts" x="90" y="198">blue: the new query scores every cached key; green: the softmax weights mix every cached value</text>
 <line class="c3 thin dash" x1="528" y1="122" x2="105" y2="150"/>
 <line class="c3 thin dash" x1="528" y1="122" x2="139" y2="150"/>
@@ -121,14 +121,14 @@ A 4096-token context needs $$4096 \times 0.5$$ MiB $$= 2$$ GiB, and a batch of 1
 **Llama 2 70B** uses [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] with 8 KV heads over its 80 layers:
 
 $$
-2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KB per token},
+2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KiB per token},
 $$
 
 1.25 GiB for 4096 tokens, less per token than the 7B model with full multi-head attention, despite being ten times larger.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div>
-<figcaption>Try it: a 7B-class model (32 layers, 32 KV heads of size 128, bf16) needs 2 GiB of cache per 4096-token request. Raise the batch until the cache fills what is left of the GPU after the 14 GB of weights, then set KV heads to 8 and see the batch you can serve grow 4×.</figcaption>
+<figcaption>Try it: a 7B-class model (32 layers, 32 KV heads of size 128, bf16) needs 2 GiB of cache per 4096-token request. Raise the batch until the cache fills what is left of the GPU after the 14 GB of weights, at about 30 requests. Then set KV heads to 8: the same batch needs a quarter of the memory, so you can raise it again, to about 120 requests.</figcaption>
 </figure>
 
 ## Prefill and decode
@@ -171,10 +171,10 @@ The point generalizes. Per-token throughput in decode is roughly (HBM bandwidth)
 ## Making the cache smaller
 Each factor of the size formula has been attacked.
 
-- **Fewer KV heads ($$n_{\text{kv}}$$).** Multi-query attention keeps one KV head, grouped-query attention a few ([[Attention#Sharing keys and values: MQA and GQA|MQA and GQA]]). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek's models) goes further and caches one compressed latent vector per token from which keys and values are reconstructed.
+- **Fewer KV heads ($$n_{\text{kv}}$$).** Multi-query attention keeps one KV head, grouped-query attention a few ([[Attention#Sharing keys and values: MQA and GQA|MQA and GQA]]). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek-V2 to V3.2) goes further: for each token and layer it caches one compressed latent vector, from which keys and values are reconstructed, plus a short key shared by all heads that carries the position. In DeepSeek-V3 that is 61 layers × (512 + 64) numbers, about 69 KiB per token in bf16, less than a quarter of Llama 2 70B's.
 - **Fewer bytes ($$b$$).** [[Quantization|Quantizing]] the cache to int8 or fp8 halves it, int4 quarters it. Keys tend to have outlier channels, so per-channel or per-group scales matter here as they do for weights.
 - **Fewer tokens ($$t$$).** Sliding-window attention lets each token attend only to the last $$W$$ tokens, so the cache stops growing at $$W$$ per layer; some models alternate window layers with full-attention layers. Eviction schemes drop tokens judged unimportant, at some risk to quality.
-- **Fewer layers holding their own cache.** Some architectures share one layer's keys and values across neighbouring layers.
+- **Fewer layers holding their own cache.** Some architectures share one layer's keys and values across neighbouring layers. [[State-Space Models#Hybrids|Hybrid models]] go further and replace most attention layers with recurrent ones, whose state keeps a fixed size however long the context gets.
 
 Figure 2 shows the first of these: how many key and value heads the queries share.
 
@@ -188,12 +188,12 @@ Figure 2 shows the first of these: how many key and value heads the queries shar
 A cache that grows one token at a time is awkward to allocate. A naive server reserves a contiguous buffer for the maximum length of each request up front. Most requests end far earlier, so much of the reserved memory is never used, and the gaps between buffers of different sizes fragment the rest. Figure 3 shows the three kinds of waste.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="A row of memory slots holding the KV cache of two requests. Request A: seven slots for its prompt tokens, one slot for the token being generated, two reserved slots for future tokens, then 2038 slots that will never be used. Then two empty slots between the buffers, labelled external fragmentation. Request B: three prompt slots, one current slot, one reserved slot, then 507 slots never used." width="680" loading="lazy">
+<img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="A row of memory slots holding the KV cache of two requests. Request A: seven slots for its prompt tokens, one slot for a token already generated, one slot for the current iteration, two reserved slots for future tokens, then 2038 slots that will never be used. Then two empty slots between the buffers, labelled external fragmentation. Request B: three prompt slots, one current slot, one reserved slot, then 507 slots never used." width="680" loading="lazy">
 <figcaption>Figure 3. KV cache memory under contiguous pre-allocation, for two requests (one word per slot). Each buffer is sized for the maximum length, so beyond the slots in use it holds <em>reserved</em> slots that will be filled later, and a long tail that the request ends before reaching (<em>internal fragmentation</em>: 2038 slots for request A, 507 for B). The gap between the two buffers is too small for another request (<em>external fragmentation</em>). Paging removes the tail and the gaps.
 <span class="nb-credit">Source: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
-vLLM's **PagedAttention** borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens by default), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be **shared**: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. **Prefix caching** keeps such blocks around between requests so a repeated prompt skips its prefill.
+vLLM's **PagedAttention** borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens in the paper; vLLM's default has been 64 since version 0.34), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be **shared**: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. **Prefix caching** keeps such blocks around between requests so a repeated prompt skips its prefill.
 
 When even paged GPU memory runs out, servers either preempt a request (drop its cache and recompute it later, or swap its blocks to host memory) or refuse new work. That scheduling is the subject of [[Inference Serving]].
 
@@ -221,7 +221,7 @@ No. Each sequence attends to its own cache, so a batch of 64 reads 64 caches. Th
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Llama 2 70B (320 KB of cache per token) is served in bf16 on two 80 GB GPUs. Ignoring other overheads, how many 4096-token requests fit at once?</summary>
+<summary markdown="span">Llama 2 70B (320 KiB of cache per token) is served in bf16 on two 80 GB GPUs. Ignoring other overheads, how many 4096-token requests fit at once?</summary>
 
 The weights take 140 GB of the 160 GB, leaving about 20 GB. Each request needs $$4096 \times 320$$ KiB $$= 1.25$$ GiB $$\approx 1.34$$ GB, so $$\lfloor 20 / 1.34 \rfloor = 14$$ requests. Without grouped-query attention (64 KV heads instead of 8) each would need 8 times as much, and only one would fit.
 
@@ -230,7 +230,7 @@ The weights take 140 GB of the 160 GB, leaving about 20 GB. Each request needs $
 <details class="nb-check" markdown="1">
 <summary markdown="span">A server reserves a contiguous 8192-token cache buffer per request, but requests use 1000 tokens on average. What share of the reserved memory is wasted, and how does PagedAttention avoid it?</summary>
 
-About $$7192 / 8192 \approx 88\%$$ of each buffer is never used, and the gaps between buffers fragment the rest. PagedAttention stores the cache in fixed blocks of 16 tokens mapped by a per-sequence block table and takes a new block only when the last one is full, so the waste is under one block per sequence ([Paged memory](#paged-memory)).
+About $$7192 / 8192 \approx 88\%$$ of each buffer is never used, and the gaps between buffers fragment the rest. PagedAttention stores the cache in small fixed blocks (16 to 64 tokens) mapped by a per-sequence block table and takes a new block only when the last one is full, so the waste is under one block per sequence ([Paged memory](#paged-memory)).
 
 </details>
 

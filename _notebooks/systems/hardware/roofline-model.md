@@ -1,12 +1,12 @@
 ---
 title: Arithmetic Intensity and the Roofline Model
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]
 ---
-> **Why it matters.** Every GPU kernel is limited either by how fast the chip can do math or by how fast it can move data from memory. One number — FLOPs per byte moved, the *arithmetic intensity* — tells you which, before you run anything. It explains why big matmuls hit 70–80% of peak while LayerNorm or batch-1 LLM decoding hit a few percent, and what to change (batch more, fuse, quantize) to go faster.
+> **Why it matters.** Every GPU kernel is limited either by how fast the chip can do math or by how fast it can move data from memory. One number — FLOPs per byte moved, the *arithmetic intensity* — tells you which, before you run anything. It explains why big matmuls hit 70–80% of peak while LayerNorm or batch-1 LLM decoding hit about 1%, and what to change (batch more, fuse, quantize) to go faster.
 
 **Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
@@ -36,7 +36,7 @@ Figure 1 shows the knee in a measurement: a fused kernel that reads a tensor onc
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/roofline-model-measured-roofline.png" alt="Three log-log panels against repeat count from 1 to 256: runtime in microseconds stays flat near 100 until repeat 32 and then rises steeply; achieved teraflops climbs linearly toward a green peak line near 10; achieved memory bandwidth stays flat and then drops after repeat 32." width="680" loading="lazy">
-<figcaption>Figure 1. The roofline measured on a GPU. Up to about 32 repeats the runtime (left) does not change: the kernel is memory-bound, the extra multiplies are free, and achieved FLOP/s climbs along the bandwidth slope (middle) while bandwidth stays at its peak (right). Past the ridge the kernel becomes compute-bound: FLOP/s flattens just under the peak line, runtime grows with the work, and achieved bandwidth falls.
+<figcaption>Figure 1. The roofline measured on a GPU. Up to about 32 repeats the runtime (left) does not change: the kernel is memory-bound, the extra multiplies are free, and achieved FLOP/s climbs along the bandwidth slope (middle) while bandwidth stays flat just below its peak line (right; the values are in TB/s, although the original label says GB). Past the ridge the kernel becomes compute-bound: FLOP/s flattens just under the peak line, runtime grows with the work, and achieved bandwidth falls.
 <span class="nb-credit">Source: Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
 </figure>
 
@@ -47,7 +47,7 @@ $$
 I^\star \approx \frac{312 \times 10^{12}}{2.0 \times 10^{12}} \approx 156 \text{ FLOPs/byte}.
 $$
 
-To use the Tensor Cores fully, a kernel must do about 156 FLOPs for every byte it reads or writes. (For an H100 SXM, about 989 TFLOP/s and 3.35 TB/s give a ridge near 295: compute grew faster than bandwidth, so the bar keeps rising.)
+To use the Tensor Cores fully, a kernel must do about 156 FLOPs for every byte it reads or writes. (For an H100 SXM, about 989 TFLOP/s and 3.35 TB/s give a ridge near 295, because compute grew faster than bandwidth. In bf16 the next generations went the other way: about 280 on a B200 and 210 on Rubin.)
 
 **There are two ceilings.** FP32 math on ordinary cores has a much lower roof (≈ 19.5 TFLOP/s on an A100) than bf16 Tensor Cores; a matmul accidentally run in plain FP32 can be up to 16× slower (TF32 Tensor Cores, when enabled, narrow the gap).
 
@@ -60,7 +60,7 @@ $$
 I = \frac{2n^3}{3 \cdot 2n^2} = \frac{n}{3},
 $$
 
-which grows with $$n$$ — big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity stays below 1.
+which grows with $$n$$ — big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity does not grow: it is $$1/6$$ for an add and only a few FLOPs per byte for costlier functions.
 
 ### Only as intense as the smallest dimension
 For general shapes, cancel the 2s and divide the numerator and the denominator by $$mkn$$:
@@ -97,7 +97,7 @@ Memory time $$\approx 16.8\ \mu\text{s}$$; math time $$\approx 0.11\ \mu\text{s}
 
 ## Climbing the roofline
 - [[FLOPs and Memory of a Transformer]]: training-time matmuls have large batch × sequence dimensions and sit near the ceiling; this is where "model FLOPs utilization" (MFU) numbers come from.
-- [[KV Cache]] and decoding in [[Language Models]]: each new token reads all weights and cached keys/values, so decode speed ≈ bytes / bandwidth; batching raises intensity.
+- [[KV Cache]] and decoding in [[Language Models]]: each new token reads all weights and cached keys/values, so the time per token ≈ bytes / bandwidth; batching raises intensity.
 - [[Quantization]] to int8/int4 halves or quarters the bytes per weight, which speeds up memory-bound decoding almost proportionally even if the math is unchanged.
 - [[FlashAttention]] does not reduce attention FLOPs; it raises intensity by keeping the $$n \times n$$ scores in on-chip SRAM instead of writing them to HBM.
 - Kernel fusion (e.g. `torch.compile`) merges elementwise ops such as [[Activation Functions]] and [[Initialization and Normalization|Layer Normalization]] so their data crosses HBM once.
@@ -128,7 +128,7 @@ About $$3.35 / 2.0 \approx 1.7$$ times, the ratio of bandwidths. A memory-bound 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With $$d = 4096$$, about how many tokens $$b$$ must share each weight before decoding stops being bandwidth-bound on an H100 SXM (ridge about 295)?</summary>
 
-Solve $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, so $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ tokens, about twice the 170 an A100 needs. Because the ridge of newer GPUs keeps rising, they need even bigger batches to use their compute.
+Solve $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, so $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ tokens, about twice the 170 an A100 needs. The ridge sets the batch a GPU needs: on Rubin, where it is near 210 in bf16, about 230 tokens are enough.
 
 </details>
 

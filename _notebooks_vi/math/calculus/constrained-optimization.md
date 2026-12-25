@@ -2,7 +2,7 @@
 title: Constrained Optimization and Lagrange Multipliers
 subtitle: "Tối ưu có ràng buộc và nhân tử Lagrange"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
@@ -71,7 +71,7 @@ Dấu chỉ là quy ước; con số $$\lambda$$ là **nhân tử Lagrange** (La
 <text class="t" x="159.6" y="223.5">(5, 5)</text>
 <text class="ts" x="300" y="60">đường mức xy = c</text>
 </svg>
-<figcaption>Hình 1. Cực đại hóa f = xy trên đường thẳng x + y = 10 (màu cam). Các đường cong màu xanh dương là các đường mức xy = 9, 16, 25, 36, 49. Đi dọc theo đường thẳng, f tăng dần cho đến khi đường thẳng vừa chạm đường mức xy = 25 tại (5, 5), rồi giảm dần sau đó. Tại đó, đường mức tiếp xúc với đường thẳng, nên ∇f = (y, x) = (5, 5) và ∇g = (1, 1) chỉ cùng một hướng: ∇f = 5 ∇g.</figcaption>
+<figcaption>Hình 1. Cực đại hóa f = xy trên đường thẳng x + y = 10 (màu cam). Các đường cong màu xanh dương là các đường mức xy = 9, 16, 25, 36, 49. Đi dọc theo đường thẳng, f tăng dần cho đến khi đường thẳng vừa chạm đường mức xy = 25 tại (5, 5), rồi giảm dần sau đó. Tại đó, đường mức tiếp xúc với đường thẳng, nên ∇f = (y, x) = (5, 5) và ∇g = (1, 1) chỉ cùng một hướng: ∇f = 5 ∇g. (Độ dài mũi tên không theo tỉ lệ.)</figcaption>
 </figure>
 
 ## Hàm Lagrange {#the-lagrangian}
@@ -106,7 +106,7 @@ $$
 \frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,
 $$
 
-đúng bằng $$\lambda$$ ta đã tìm được. Tăng ngân sách $$x + y$$ từ 10 lên 10.1 làm diện tích tăng khoảng $$5 \times 0.1 = 0.5$$ m² (chính xác là $$5.05^2 - 25 = 0.5025$$). Trong kinh tế học, $$\lambda$$ được gọi là giá bóng (shadow price); trong SVM ở bên dưới, nhân tử lớn đánh dấu những điểm huấn luyện đang "ghim" lời giải tại chỗ.
+đúng bằng $$\lambda$$ ta đã tìm được. Tăng ngân sách $$x + y$$ từ 10 lên 10.1 làm diện tích tăng khoảng $$5 \times 0.1 = 0.5$$ m² (chính xác là $$5.05^2 - 25 = 0.5025$$). Dấu thì tùy theo quy ước: ở đây $$\mathcal{L} = f - \lambda g$$; nếu viết $$\mathcal{L} = f + \lambda g$$ thì tốc độ này bằng $$-\lambda$$. Trong kinh tế học, $$\lambda$$ được gọi là giá bóng (shadow price); trong SVM ở bên dưới, nhân tử lớn đánh dấu những điểm huấn luyện đang "ghim" lời giải tại chỗ.
 
 ### Điểm dừng là một ứng viên, chưa phải đáp án {#a-stationary-point-is-a-candidate-not-an-answer}
 
@@ -151,7 +151,7 @@ Các điểm dừng là các [[Eigenvectors|vector riêng]] của $$\Sigma$$, v�
 Phần lớn ràng buộc thực tế là bất đẳng thức: một xác suất phải $$\ge 0$$, một lề phải $$\ge 1$$, một chuẩn phải $$\le r$$. Viết chúng thành $$h_j(\mathbf{x}) \le 0$$ và cực tiểu hóa $$f$$. Tại điểm tối ưu, mỗi bất đẳng thức ở một trong hai trạng thái.
 
 - **Không hoạt động** (inactive, $$h_j < 0$$): điểm nằm hẳn bên trong, quanh điểm đó ràng buộc không có tác dụng gì, nên nó không được ảnh hưởng tới điều kiện gradient.
-- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên, như đang tựa vào một bức tường. Lúc này chỉ một phía bị cấm, nên $$\nabla f$$ có thể chỉ vào bức tường nhưng không được có thành phần dọc theo tường, và không được chỉ ra xa phía khả thi.
+- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên, như đang tựa vào một bức tường. Lúc này chỉ một phía bị cấm, nên hướng xuống dốc $$-\nabla f$$ có thể chỉ thẳng vào bức tường. Nếu đây là ràng buộc hoạt động duy nhất, $$-\nabla f$$ không được có thành phần dọc theo tường và không được chỉ ngược về phía khả thi: nếu có, bạn vẫn giảm được $$f$$ mà không vi phạm ràng buộc. (Ở một góc, nhiều bức tường cùng đẩy lại; điều kiện điểm dừng ở dưới bao gồm cả trường hợp đó.)
 
 ### Một ví dụ một chiều {#a-one-dimensional-example}
 
@@ -160,13 +160,13 @@ Cực tiểu hóa $$f(x) = (x - 2)^2$$ với ràng buộc $$x \le c$$, tức là
 - **$$c = 3$$.** Cực tiểu không ràng buộc $$x = 2$$ là khả thi. Ràng buộc không hoạt động, $$\mu = 0$$, và $$f'(2) = 0$$.
 - **$$c = 1$$.** Cực tiểu bị đẩy sát vào tường, $$x^\ast = 1$$. Điều kiện điểm dừng cho $$2(1 - 2) + \mu = 0$$, nên $$\mu = 2$$. Hàm mục tiêu muốn đi sang phải (đạo hàm của nó bằng $$-2$$) và bức tường đẩy ngược lại với lực $$\mu = 2$$.
 
-Như trước, nhân tử là một cái giá: $$f^\ast(c) = (c - 2)^2$$ với $$c < 2$$, và $$-\,df^\ast/dc = 2(2 - c) = 2$$ tại $$c = 1$$. Nới bức tường ra một lượng $$\delta$$ làm loss tốt nhất giảm $$2\delta$$.
+Như trước, nhân tử là một cái giá: $$f^\ast(c) = (c - 2)^2$$ với $$c < 2$$, và $$-\,df^\ast/dc = 2(2 - c) = 2$$ tại $$c = 1$$. Nới bức tường ra một lượng nhỏ $$\delta$$ làm loss tốt nhất giảm khoảng $$2\delta$$.
 
 ### Bốn điều kiện {#the-four-conditions}
 
 **Các điều kiện Karush–Kuhn–Tucker (KKT)** gom tất cả những điều trên vào một danh sách. Khi cực tiểu hóa $$f$$ với ràng buộc $$g_i(\mathbf{x}) = 0$$ và $$h_j(\mathbf{x}) \le 0$$, với $$\mathcal{L} = f + \sum_i \lambda_i g_i + \sum_j \mu_j h_j$$, một điểm tối ưu (với vài điều kiện chính quy nhẹ) thỏa mãn:
 
-1. **Điều kiện dừng (stationarity):** $$\nabla f + \sum_i \lambda_i \nabla g_i + \sum_j \mu_j \nabla h_j = 0$$.
+1. **Điều kiện điểm dừng (stationarity):** $$\nabla f + \sum_i \lambda_i \nabla g_i + \sum_j \mu_j \nabla h_j = 0$$.
 2. **Khả thi của bài toán gốc (primal feasibility):** $$g_i(\mathbf{x}) = 0$$ và $$h_j(\mathbf{x}) \le 0$$.
 3. **Khả thi của bài toán đối ngẫu (dual feasibility):** $$\mu_j \ge 0$$. Bức tường chỉ có thể đẩy, không thể kéo.
 4. **Điều kiện bù (complementary slackness):** $$\mu_j\, h_j(\mathbf{x}) = 0$$ với mỗi $$j$$. Hoặc ràng buộc hoạt động ($$h_j = 0$$), hoặc nhân tử của nó bằng 0 ($$\mu_j = 0$$).
@@ -177,7 +177,7 @@ Hình 2 kiểm tra các điều kiện này trên dữ liệu thật: bài toán
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c = 0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c = 0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c = 0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy">
-<figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của ridge regression: chọn λ là chọn cái giá thay vì chọn ngân sách.
+<figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của ridge regression (thường viết là λ): chọn nó là chọn cái giá thay vì chọn ngân sách.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -195,7 +195,7 @@ $$
 q(\lambda, \mu) \le \mathcal{L}(\tilde{\mathbf{x}}, \lambda, \mu) = f(\tilde{\mathbf{x}}) + \sum_j \mu_j h_j(\tilde{\mathbf{x}}) \le f(\tilde{\mathbf{x}}) .
 $$
 
-Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá trị khả thi, nên chặn tốt nhất, tức **bài toán đối ngẫu** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, thỏa mãn $$d^\ast \le p^\ast$$, giá trị tối ưu của bài toán gốc. Hiệu $$p^\ast - d^\ast \ge 0$$ là **khoảng cách đối ngẫu** (duality gap). Hàm đối ngẫu là cực tiểu của các hàm tuyến tính theo $$(\lambda, \mu)$$, nên nó luôn lõm: bài toán đối ngẫu luôn dễ xử lý, kể cả khi bài toán gốc thì không.
+Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá trị khả thi, nên chặn tốt nhất, tức **bài toán đối ngẫu** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, thỏa mãn $$d^\ast \le p^\ast$$, giá trị tối ưu của bài toán gốc. Hiệu $$p^\ast - d^\ast \ge 0$$ là **khoảng cách đối ngẫu** (duality gap). Hàm đối ngẫu là cực tiểu của các hàm affine theo $$(\lambda, \mu)$$, nên nó luôn lõm: bài toán đối ngẫu luôn dễ xử lý, kể cả khi bài toán gốc thì không.
 
 **Đối ngẫu mạnh.** Với các bài toán [[Convexity|lồi]] ($$f$$ và $$h_j$$ lồi, $$g_i$$ affine) và có một điểm thỏa mãn chặt mọi bất đẳng thức (điều kiện Slater), khoảng cách bằng 0: $$d^\ast = p^\ast$$, và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.
 
@@ -242,7 +242,7 @@ Hai hệ quả sau là nền tảng của cả chương SVM.
 
 Ràng buộc cứng hiếm gặp trong học sâu hơn là trong học máy cổ điển, nhưng các ý tưởng này vẫn quay lại dưới hình thức khác.
 
-- **Số hạng phạt thực chất là một nhân tử.** Với một loss lồi, cực tiểu hóa $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) chính là hàm Lagrange của bài toán "cực tiểu hóa $$L$$ với ràng buộc $$\lVert \theta \rVert^2 \le r$$" với một bán kính $$r$$ tương ứng; vặn núm weight decay là chọn cái giá thay vì chọn ngân sách.
+- **Số hạng phạt thực chất là một nhân tử.** Với một loss lồi, cực tiểu hóa $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) chính là hàm Lagrange của bài toán "cực tiểu hóa $$L$$ với ràng buộc $$\lVert \theta \rVert^2 \le r$$" với một ngân sách $$r$$ tương ứng; vặn núm weight decay là chọn cái giá thay vì chọn ngân sách.
 - **Ràng buộc KL.** Các phương pháp trust region trong [[Policy Gradients]] và số hạng phạt KL của [[RLHF and DPO|RLHF]] giữ cho policy mới ở gần policy cũ; hệ số phạt đóng vai trò của một nhân tử, và một số phương pháp điều chỉnh nó như một biến đối ngẫu.
 - **Phép chiếu.** Các ràng buộc đơn giản (một đơn hình xác suất, một quả cầu chuẩn) thường được xử lý bằng cách đi một bước gradient rồi chiếu ngược về tập khả thi; phép chiếu này chính là lời giải mà các điều kiện KKT của bài toán "tìm điểm khả thi gần nhất" cho ra.
 
@@ -279,7 +279,7 @@ Nhân tử là cái giá của ràng buộc, $$df^\ast/dc = 5$$, nên diện tí
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sau khi huấn luyện một SVM lề cứng, bạn xóa một điểm huấn luyện có nhân tử $$\alpha_i = 0$$ rồi huấn luyện lại. Điều gì thay đổi?</summary>
 
-Không có gì thay đổi. Theo điều kiện bù, $$\alpha_i = 0$$ nghĩa là điểm đó không phải vector hỗ trợ, và $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ không dùng đến nó. Chỉ những điểm nằm đúng trên lề, với $$\alpha_i > 0$$, mới giữ lời giải ở đúng chỗ.
+Không có gì thay đổi. Điểm có $$\alpha_i = 0$$ không phải vector hỗ trợ: cả $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ lẫn $$\sum_i \alpha_i y_i = 0$$ đều không dùng đến nó. Vì vậy $$\mathbf{w}$$, $$b$$ cũ và các nhân tử còn lại vẫn thỏa mọi điều kiện KKT của bài toán nhỏ hơn, và vì bài toán này lồi, chúng chính là lời giải của nó. Chỉ những điểm nằm đúng trên lề, với $$\alpha_i > 0$$, mới giữ lời giải ở đúng chỗ.
 
 </details>
 
@@ -287,4 +287,4 @@ Không có gì thay đổi. Theo điều kiện bù, $$\alpha_i = 0$$ nghĩa là
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.2 về tối ưu có ràng buộc và nhân tử Lagrange.
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chương 5 (Duality), về hàm Lagrange, bài toán đối ngẫu và các điều kiện KKT.
-- [CS229 lecture notes](https://cs229.stanford.edu/): chương về Support Vector Machine, mục về đối ngẫu Lagrange (Lagrange duality).
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về Support Vector Machine, mục về đối ngẫu Lagrange (Lagrange duality).

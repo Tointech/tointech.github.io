@@ -2,7 +2,7 @@
 title: Contrastive Learning
 subtitle: "Học tương phản"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
@@ -60,7 +60,7 @@ Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss
 </figure>
 
 ## InfoNCE là cận dưới của thông tin tương hỗ {#infonce-bounds-mutual-information}
-Vì sao có cái tên này, và loss này ước lượng cái gì? Ở mức ngẫu nhiên (mọi độ tương đồng bằng nhau), loss bằng $$\log(K+1)$$. Van den Oord và cộng sự đã chỉ ra rằng $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, nên cực tiểu hóa loss chính là cực đại hóa một cận dưới của [[Mutual Information]] giữa hai view; càng nhiều mẫu âm thì cận này có thể càng cao.
+Vì sao có cái tên này, và loss này ước lượng cái gì? NCE là noise-contrastive estimation, một cách cũ hơn để khớp mô hình: huấn luyện nó phân biệt dữ liệu thật với các mẫu nhiễu. Ở đây các mẫu âm đóng vai nhiễu. Còn "Info" là thông tin tương hỗ (mutual information). Ở mức ngẫu nhiên (mọi độ tương đồng bằng nhau), loss bằng $$\log(K+1)$$. Van den Oord và cộng sự đã chỉ ra rằng $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, nên cực tiểu hóa loss chính là cực đại hóa một cận dưới của [[Mutual Information]] giữa hai view; càng nhiều mẫu âm thì cận này có thể càng cao.
 
 ## Kích thước batch: vì sao nhiều mẫu âm lại có ích {#batch-size-why-more-negatives-help}
 Có hai lý do, cả hai đều kiểm tra được bằng con số. Thứ nhất, nhiệm vụ trở nên khó hơn và cho nhiều thông tin hơn: loss ở mức ngẫu nhiên, cũng là trần của cận thông tin tương hỗ, bằng $$\log(K+1)$$; con số này là 5.55 nats với một batch cho $$K = 255$$ mẫu âm, nhưng là 9.70 nats với batch 8192 ảnh của SimCLR ($$K = 2N - 2 = 16{,}382$$). Thứ hai, gradient chủ yếu đến từ các mẫu âm khó, mà chúng thì hiếm: nếu cứ 1,000 ảnh mới có 1 ảnh thật sự dễ gây nhầm với một anchor cho trước, thì một batch có 255 mẫu âm trung bình chỉ chứa 0.26 ảnh như vậy, còn batch có 16,382 mẫu âm chứa khoảng 16 ảnh. Batch nhỏ gần như toàn mẫu âm dễ, với gradient gần bằng không. Cái giá phải trả là bộ nhớ để chứa activation của encoder cho cả batch; đó là lý do MoCo (bên dưới) giữ một hàng đợi các embedding cũ thay vì dùng batch lớn.
@@ -126,10 +126,10 @@ Vậy đừng dùng đầu ra của projection cho các tác vụ phía sau: $$z
 - **Lối tắt (shortcut).** Nếu có một dấu hiệu rẻ tiền đủ để nhận ra view cùng cặp (histogram màu, watermark của máy ảnh, thống kê batch norm bị rò rỉ trong cùng một thiết bị), mạng sẽ học dấu hiệu đó thay vì nội dung. Vì lý do này, SimCLR dùng làm méo màu và batch norm được đồng bộ giữa các thiết bị.
 
 ## Ngoài SimCLR: hàng đợi và mạng teacher {#beyond-simclr-queues-and-teachers}
-Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm: MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ; BYOL và DINO bỏ hẳn mẫu âm và tránh sụp đổ nhờ một mạng teacher (mạng thầy).
+Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm. MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ. BYOL và DINO bỏ hẳn mẫu âm: một mạng student (mạng trò) học cách khớp với đầu ra của một teacher (mạng thầy), vốn là trung bình trượt thay đổi chậm của chính student. Chỉ riêng teacher thay đổi chậm thì chưa ngăn được sụp đổ (collapse). BYOL còn cần thêm một predictor nhỏ ở phía student, còn DINO căn giữa và làm sắc đầu ra của teacher ([[Self-Supervised Learning]] giải thích vì sao). DINOv2 (2023) và DINOv3 (2025), những lựa chọn phổ biến hiện nay khi cần một encoder ảnh đóng băng, phát triển từ họ cuối cùng này.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Sơ đồ: x-query đi qua một encoder để thành q; các key x0, x1, x2 và nhiều key khác đi qua một momentum encoder để thành k0, k1, k2 được giữ trong một hàng đợi; q và các key gặp nhau ở một phép tính độ tương đồng đưa vào contrastive loss, chỉ có mũi tên gradient ở phía query." width="320" loading="lazy">
+<img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Sơ đồ: x-query đi qua một encoder để thành q; các key x0, x1, x2 và nhiều key khác đi qua một momentum encoder để thành k0, k1, k2 được giữ trong một hàng đợi; q và các key gặp nhau ở một phép tính độ tương đồng đưa vào contrastive loss." width="320" loading="lazy">
 <figcaption>Hình 4. MoCo. Query (một view của một ảnh) đi qua encoder đang được huấn luyện. Các key, gồm mẫu dương cùng cặp với nó và rất nhiều mẫu âm, đến từ một momentum encoder, tức một trung bình trượt cập nhật chậm của query encoder và không nhận gradient; các key được giữ trong một hàng đợi trải dài qua nhiều batch trước đó. Hàng đợi cho ta nhiều mẫu âm mà không cần batch khổng lồ, còn encoder cập nhật chậm giữ cho các key trong hàng đợi vẫn so sánh được với nhau.
 <span class="nb-credit">Nguồn: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
@@ -152,7 +152,7 @@ Các logit là $$(1.6, 0.8, 0.0)$$, tổng các lũy thừa là $$4.953 + 2.226 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao một phương pháp contrastive không thể chỉ kéo hai view của mỗi ảnh lại gần nhau mà bỏ qua các mẫu âm?</summary>
 
-Vì khi đó encoder có thể ánh xạ mọi ảnh về cùng một điểm: mọi cặp dương đều khớp hoàn hảo, còn biểu diễn thì không mang thông tin gì. Chính các mẫu âm ở mẫu số của InfoNCE giữ các ảnh khác nhau ở xa nhau và giữ cho không gian embedding được trải rộng. Các phương pháp không dùng mẫu âm, như BYOL và DINO, phải có cơ chế khác (một mạng teacher) để tránh sự sụp đổ này.
+Vì khi đó encoder có thể ánh xạ mọi ảnh về cùng một điểm: mọi cặp dương đều khớp hoàn hảo, còn biểu diễn thì không mang thông tin gì. Chính các mẫu âm ở mẫu số của InfoNCE giữ các ảnh khác nhau ở xa nhau và giữ cho không gian embedding được trải rộng. Các phương pháp không dùng mẫu âm phải có cơ chế khác để tránh sự sụp đổ này: một teacher thay đổi chậm đi kèm một predictor ở phía student (BYOL), hoặc đi kèm việc căn giữa và làm sắc đầu ra của teacher (DINO).
 
 </details>
 
@@ -179,6 +179,6 @@ Hai mảnh cắt từ cùng một bức ảnh có chung phân phối màu, nên 
 
 ## Tìm hiểu thêm {#learn-more}
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Hình 2 và Mục 2.1 trình bày khung phương pháp và NT-Xent; các thí nghiệm ablation về augmentation và projection head là phần hay nhất.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Contrastive Representation Learning" tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): bài "Contrastive Representation Learning" tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít mẫu có nhãn (self-supervised learning và contrastive learning).
 - [CS231n](https://cs231n.github.io/): bài giảng về self-supervised learning (pretext task, các phương pháp contrastive).

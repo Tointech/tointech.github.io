@@ -2,7 +2,7 @@
 title: Cosine Similarity
 subtitle: "Độ tương đồng cosine"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -69,14 +69,14 @@ Số lần xuất hiện của các từ trong bộ từ vựng (*learning*, *mo
 A so với B: $$A^\top B = 10 + 10 + 0 = 20$$, $$\lVert A \rVert = \sqrt{2} = 1.414$$, $$\lVert B \rVert = \sqrt{201} = 14.18$$, nên
 
 $$
-\cos(A, B) = \frac{20}{1.414 \times 14.18} = 0.998.
+\cos(A, B) = \frac{20}{\sqrt{2}\,\sqrt{201}} = 0.998.
 $$
 
 A so với C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, nên $$\cos(A, C) = 1/2 = 0.5$$.
 
 Khoảng cách Euclid lại nói điều ngược lại: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ nhưng $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Theo cosine, bài báo dài gần ghi chú ngắn nhất (đúng chủ đề); theo khoảng cách Euclid, ghi chú về mèo mới là gần nhất (độ dài tương tự).
 
-Điều tương tự xảy ra với văn bản thật (Hình 2). Ta cắt lời thoại của chín nhân vật Shakespeare, mỗi người thuộc một vở kịch khác nhau, thành các đoạn trích có độ dài ngẫu nhiên, biến mỗi đoạn thành một vector đếm từ, rồi xem đoạn nào gần đoạn nào nhất.
+Điều tương tự xảy ra với văn bản thật (Hình 2). Ta cắt lời thoại của chín nhân vật Shakespeare, trong chín vở kịch, thành các đoạn trích có độ dài ngẫu nhiên, biến mỗi đoạn thành một vector đếm từ, rồi xem đoạn nào gần đoạn nào nhất.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Ba ô hình. a: biểu đồ điểm log–log giữa độ dài mỗi đoạn trích và độ dài láng giềng gần nhất của nó; các láng giềng Euclid màu cam nằm dưới đường chéo, nhiều điểm ở độ dài tối thiểu 20 từ, còn các láng giềng cosine màu xanh dương phần lớn nằm ở phía trên, 400 đến 600 từ, bất kể đoạn truy vấn dài bao nhiêu. b: với một đoạn trích 174 từ của Romeo, độ tương đồng cosine với mọi đoạn khác theo độ dài của đoạn đó; độ tương đồng tăng theo độ dài; láng giềng gần nhất theo Euclid (vòng cam) là một đoạn 45 từ của nhân vật khác với cosine 0.41, láng giềng gần nhất theo cosine (vòng xanh dương) là một đoạn 481 từ của Romeo với cosine 0.56. c: các cột cho biết tần suất láng giềng gần nhất thuộc cùng một nhân vật: 29% với khoảng cách Euclid trên số đếm thô, 43% với cosine, 43% với khoảng cách Euclid trên vector độ dài đơn vị, so với đường nét đứt mức ngẫu nhiên 12%." loading="lazy">
@@ -134,7 +134,7 @@ $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, nên khoảng cá
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai người dùng chấm cùng ba bộ phim là $$(1, 1, 1)$$ và $$(5, 5, 5)$$ trên thang 1–5. Độ tương đồng cosine nói gì về họ, và điều đó có đúng không?</summary>
 
-Cosine bằng 1, tức "gu giống hệt nhau", trong khi một người ghét mọi bộ phim còn người kia thích tất cả. Ở đây chính độ lớn mang thông tin, và cosine vứt nó đi. Hãy trừ điểm trung bình của từng người trước, hoặc dùng một thước đo giữ lại độ lớn, như khoảng cách Euclid.
+Cosine bằng 1, tức "gu giống hệt nhau", trong khi một người ghét mọi bộ phim còn người kia thích tất cả. Ở đây chính độ lớn mang thông tin, và cosine vứt nó đi. Hãy trừ điểm giữa của thang đo, tức 3, trước: hai vector thành $$(-2, -2, -2)$$ và $$(2, 2, 2)$$, và cosine của chúng bằng $$-1$$. Hoặc dùng một thước đo giữ lại độ lớn, như khoảng cách Euclid. (Trừ điểm trung bình của riêng từng người, một bước quen thuộc trong các hệ thống gợi ý, không giúp gì ở đây: cả hai vector đều thành 0 và cosine không xác định.)
 
 </details>
 

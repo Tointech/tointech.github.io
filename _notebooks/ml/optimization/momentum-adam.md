@@ -1,7 +1,7 @@
 ---
 title: Momentum and Adam
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -13,7 +13,7 @@ aliases: [Adam, Momentum]
 
 ## The problem: one step size for a narrow valley
 
-Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. Stability in the steep direction forces $$\eta < 2/10$$; with such an $$\eta$$ the shallow direction shrinks by at least $$1 - 0.2 = 0.8$$ per step, and in practice, to avoid zig-zag, much more slowly. The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps per factor $$e$$ of progress ([[Convexity]]).
+Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. Stability in the steep direction forces $$\eta < 2/10$$; with such an $$\eta$$ the error along the shallow direction is still multiplied by more than $$1 - 0.2 = 0.8$$ at every step, and in practice, to avoid zig-zag, it shrinks much more slowly. The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps per factor $$e$$ of progress ([[Convexity]]).
 
 Real losses are far worse: $$\kappa$$ in the thousands, and gradients whose sizes differ wildly between an embedding row seen once per batch and a layer-norm gain seen every step. Two ideas help, and Adam combines them.
 
@@ -58,7 +58,7 @@ $$
 \eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 ,
 $$
 
-the error shrinks by a factor $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ per step in every direction, against $$(\kappa - 1)/(\kappa + 1)$$ for the best plain gradient descent. For $$\kappa = 100$$: $$0.818$$ against $$0.980$$, so reducing the error by $$10^6$$ takes about 69 steps instead of 691. Momentum replaces $$\kappa$$ by $$\sqrt\kappa$$. (The optimal $$\beta$$ here is $$0.67$$; with noisy mini-batch gradients the theory is less clean, and $$0.9$$ is the standard default.)
+the error shrinks in the long run by a factor $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ per step in every direction, against $$(\kappa - 1)/(\kappa + 1)$$ for the best plain gradient descent. For $$\kappa = 100$$: $$0.818$$ against $$0.980$$. From these rates alone, reducing the error by $$10^6$$ takes about 69 steps instead of 691; an actual run from rest takes about 90, because the first steps are slower than the long-run rate. Momentum replaces $$\kappa$$ by $$\sqrt\kappa$$. (The optimal $$\beta$$ here is $$0.67$$; with noisy mini-batch gradients the theory is less clean, and $$0.9$$ is the standard default.)
 
 ### Nesterov momentum
 
@@ -116,7 +116,7 @@ $$
 m_t = (1 - \beta_1)\big(g + \beta_1 g + \dots + \beta_1^{t-1} g\big) = (1 - \beta_1^t)\, g .
 $$
 
-The same holds in expectation for stationary random gradients. Dividing by $$1 - \beta_1^t$$ removes exactly this shrinkage. It matters most for $$v$$: with $$\beta_2 = 0.999$$, after 10 steps $$1 - \beta_2^{10} \approx 0.01$$, so the uncorrected $$v_t$$ is 100 times too small and the step $$m/\sqrt{v}$$ about 10 times too large. As $$t$$ grows the corrections tend to 1 and disappear.
+The same holds in expectation for stationary random gradients. Dividing by $$1 - \beta_1^t$$ removes exactly this shrinkage. It matters most for $$v$$: with $$\beta_2 = 0.999$$, after 10 steps $$1 - \beta_2^{10} \approx 0.01$$, so the uncorrected $$v_t$$ is 100 times too small and the step $$\hat m/\sqrt{v}$$ about 10 times too large. As $$t$$ grows the corrections tend to 1 and disappear.
 
 ### What the update means
 
@@ -132,7 +132,7 @@ Since $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, this ratio has 
 - the update is **invariant to rescaling the loss**: multiply $$L$$ by 100 and $$m$$ grows 100-fold, $$\sqrt v$$ too, and the step is unchanged;
 - noisy coordinates are automatically damped, a signal-to-noise ratio built into the step.
 
-Figure 1 shows the consequence on the bowl. Because every coordinate moves by about $$\eta$$, Adam's first steps head diagonally, at the same speed in $$x$$ and $$y$$, rather than straight down the steep side. It reaches the bottom region quickly, but then, with a fixed $$\eta$$, it keeps taking steps of order $$\eta$$ and circles around the minimum. That is why Adam is always run with a learning-rate schedule that decays $$\eta$$ ([[Stochastic Gradient Descent]]).
+Figure 1 shows the consequence on the bowl. Because every coordinate moves by about $$\eta$$, Adam's first steps head diagonally, at the same speed in $$x$$ and $$y$$, rather than straight down the steep side. It reaches the bottom region quickly, but then, with a fixed $$\eta$$, it keeps taking steps of order $$\eta$$ and circles around the minimum. That is why Adam is usually run with a learning-rate schedule that decays $$\eta$$ ([[Stochastic Gradient Descent]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Paths of gradient descent, momentum and Adam on the elongated bowl one half of x squared plus 10 y squared, 40 steps each">
@@ -199,7 +199,33 @@ $$
 \theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
 $$
 
-with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shrinks by the same factor $$1 - \eta\lambda$$ per step. Empirically this generalizes better and makes the learning rate and the decay easier to tune separately; it is the standard optimizer for Transformers and for most large-scale training.
+with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shrinks by the same factor $$1 - \eta\lambda$$ per step. Empirically this generalizes better and makes the learning rate and the decay easier to tune separately; it is the standard optimizer for Transformers and for most large-scale training, although several of the largest recent language models use [Muon](#muon-rescaling-a-whole-matrix) for their weight matrices.
+
+## Muon: rescaling a whole matrix
+
+Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop-a-step-size-per-coordinate)). Matrix-preconditioned optimizers rescale the whole matrix at once. Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) keeps only the momentum, as a matrix $$M$$. It takes the SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, drops $$\Sigma$$, and steps
+
+$$
+W_t = W_{t-1} - \eta\, U V^\top .
+$$
+
+The directions in $$U$$ and $$V$$ stay, and dropping $$\Sigma$$ sets every singular value to 1.
+
+**By hand.** Tilt the bowl. Give every column $$w$$ of a $$2 \times 2$$ matrix $$W$$ the loss $$\tfrac12 w^\top A w$$ with
+
+$$
+A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
+$$
+
+The curvature is 3 along $$(1, 1)/\sqrt2$$ and 1 along $$(1, -1)/\sqrt2$$, both diagonal directions. The gradient is $$AW$$ and the minimum is $$W = 0$$. Start at $$W_0 = I$$, where the gradient is $$A$$ itself.
+
+- Gradient descent steps along $$A$$: three times as far in the steep direction as in the shallow one.
+- Adam's first step is $$\eta$$ times the sign of each entry, here a matrix of ones. Its singular values are 2 and 0, so the shallow direction gets no step at all.
+- Muon's first step has $$UV^\top = I$$, so $$W_1 = (1 - \eta)\, I$$: from this start it heads straight for the minimum.
+
+An SVD at every step would be slow on a GPU, so Muon approximates $$UV^\top$$ using matrix products only, with the **Newton–Schulz iteration**. Scale $$M$$ so that its singular values are at most 1, then repeat $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Each pass keeps $$U$$ and $$V$$ and maps every singular value $$s$$ to $$\tfrac32 s - \tfrac12 s^3$$, which pushes it towards 1: 0.5 becomes 0.688, then 0.869, 0.975 and 0.999. Muon uses a tuned fifth-degree version and stops after about five passes, with singular values only roughly equal to 1. It stores one extra matrix per weight matrix, where Adam stores two.
+
+Muon is meant for the weight matrices of hidden layers. Embeddings, the output layer, biases and normalization gains usually stay with AdamW, so one training run uses both. By the end of 2026, several of the largest open language models had been pretrained with Muon or a close variant: Kimi K2 and GLM-4.5 in 2025, GLM-5 and DeepSeek-V4 in 2026. Others stay with AdamW, for example Nemotron 3 Super (2026). How much Muon saves is less settled. The study that scaled it up, by adding AdamW-style weight decay and rescaling each update ([Liu et al., 2025](https://arxiv.org/abs/2502.16982)), reports about twice the compute efficiency of AdamW. A comparison that tuned every optimizer ([Wen et al., 2025](https://arxiv.org/abs/2509.02046)) finds a speedup of 1.4 times at 0.1 billion parameters and only 1.1 times at 1.2 billion.
 
 ## Adam in practice
 
@@ -208,7 +234,7 @@ with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shr
 - **What not to decay.** Weight decay is usually not applied to biases and normalization gains, which have no reason to be pulled toward zero.
 - **ε matters at low precision.** $$\epsilon$$ sets a floor on the denominator. If gradients are tiny, as can happen in [[Mixed-Precision Training|mixed precision]], $$\epsilon = 10^{-8}$$ can dominate $$\sqrt{\hat v}$$ and silently turn Adam into SGD for those parameters; some codebases tune it.
 - **Memory.** Adam stores two extra numbers per parameter. With mixed-precision training the usual accounting is 16 bytes per parameter: 2 for bf16 weights, 2 for bf16 gradients, and 12 for the fp32 master weights, $$m$$ and $$v$$. For a 7-billion-parameter model that is 112 GB before any activations, which is why optimizer state is the first thing sharded across GPUs ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
-- **SGD still has a place.** For many vision models trained from scratch, well-tuned SGD with momentum matches or beats Adam on test accuracy. Adam's advantage is robustness: it works across very different layers (embeddings, attention, normalization) with one learning rate, which is why it dominates for Transformers.
+- **SGD still has a place.** For convolutional networks such as ResNets, well-tuned SGD with momentum often matches or beats Adam on test accuracy. Vision Transformers are different: in the ablation of the DeiT paper ([Touvron et al., 2020](https://arxiv.org/abs/2012.12877)), one trained from scratch on ImageNet reaches 81.8% top-1 accuracy with AdamW and 74.5% with SGD. Adam's advantage is robustness: it works across very different layers (embeddings, attention, normalization) with one learning rate, which is why it dominates for Transformers.
 
 ## Check yourself
 
@@ -251,4 +277,5 @@ $$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before any activations: more th
 
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): the whole article; interactive analysis of momentum on quadratics.
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): sections on Momentum, Nesterov, Adagrad, RMSprop and Adam.
-- [Dive into Deep Learning](https://d2l.ai/): Optimization Algorithms chapter (Momentum, RMSProp, Adam sections with code).
+- [Dive into Deep Learning](https://d2l.ai/): Optimization Algorithms chapter (the Momentum, Adam and AdamW, and Muon sections, with code).
+- [Keller Jordan, Muon: An optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/): the original post; the update, the Newton–Schulz iteration and the link to Shampoo.

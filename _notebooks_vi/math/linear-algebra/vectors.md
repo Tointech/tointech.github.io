@@ -1,7 +1,7 @@
 ---
 title: Vectors
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [linear-algebra]
 ---
@@ -16,7 +16,7 @@ Có hai cách hình dung một vector, và học máy dùng cả hai liên tục
 - **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
 - **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Không ai vẽ một mũi tên 768 chiều, nhưng các phép tính thì giống hệt như trong 2 chiều.
 
-Điều kỳ diệu của đại số tuyến tính là trực giác xây dựng từ mũi tên 2 chiều vẫn đúng trong 768 chiều.
+Điều kỳ diệu của đại số tuyến tính là trực giác xây dựng từ mũi tên 2 chiều vẫn dùng được trong 768 chiều: độ dài, góc và phép chiếu vẫn theo đúng các công thức đó. Điều thay đổi là những gì được coi là điển hình. Hai hướng ngẫu nhiên trong 768 chiều gần như vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
 
 ## Cách viết một vector {#writing-a-vector-down}
 Một vector có $$n$$ thành phần thực được viết là
@@ -113,4 +113,4 @@ Nó có $$28 \cdot 28 = 784$$ thành phần. Trung bình, $$\tfrac{1}{100}(\math
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 1 "Vectors, what even are they?" và chương 2 "Linear combinations, span, and basis vectors".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2 (Linear Algebra), mục 2.4 về không gian vector.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.1 (số vô hướng, vector, ma trận và tensor).
-- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 1, "Introduction to Vectors".
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 1, "Vectors and Matrices" (trong ấn bản thứ 5 là "Introduction to Vectors").

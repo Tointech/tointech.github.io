@@ -1,7 +1,7 @@
 ---
 title: Transformer
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -92,13 +92,15 @@ Vị trí đặt LayerNorm quyết định đường đồng nhất có thật s
 
 **Post-norm** (thiết kế gốc, Hình 1) đặt LN *trên* đường residual: $$x \leftarrow \mathrm{LN}(x + f(x))$$. Luồng được chuẩn hóa lại sau mỗi lớp con, nên gradient đi xuống theo đường residual phải qua $$2N$$ Jacobian của LayerNorm. Trong thực tế, các mạng post-norm khá khó huấn luyện: lúc khởi tạo, gradient gần đầu ra rất lớn, và các mô hình sâu thường phân kỳ nếu không có giai đoạn warm-up tăng learning rate từ từ.
 
-**Pre-norm** (GPT-2 và gần như mọi mô hình sau đó) chỉ chuẩn hóa *bản sao* mà một lớp con đọc vào, rồi cộng kết quả vào một luồng không được chuẩn hóa:
+**Pre-norm** (GPT-2 và phần lớn các LLM sau đó) chỉ chuẩn hóa *bản sao* mà một lớp con đọc vào, rồi cộng kết quả vào một luồng không được chuẩn hóa:
 
 $$
 X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
 $$
 
-Giờ luồng residual đúng bằng tổng ở phần trước, và đường đồng nhất từ loss về embedding hoàn toàn không có phép chuẩn hóa nào; các mạng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ: chuẩn (norm) của luồng tăng theo độ sâu (vì nó là tổng của các cập nhật), nên mỗi cập nhật về sau tương đối nhỏ hơn, và cần một **LayerNorm cuối** trước lớp đầu ra.
+Giờ luồng residual đúng bằng tổng ở phần trước, và đường đồng nhất đi xuyên qua mọi khối mà không gặp phép chuẩn hóa nào; các mạng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ: chuẩn (norm) của luồng tăng theo độ sâu (vì nó là tổng của các cập nhật), nên mỗi cập nhật về sau tương đối nhỏ hơn, và cần một **LayerNorm cuối** trước lớp đầu ra.
+
+**Chuẩn hóa đầu ra.** Phép chuẩn hóa cũng có thể đặt ở *đầu ra* của lớp con, vẫn nằm trong nhánh: $$x \leftarrow x + \mathrm{Norm}(f(x))$$. [OLMo 2](https://arxiv.org/abs/2501.00656) dùng cách này thay cho chuẩn hóa đầu vào; [Gemma 2](https://arxiv.org/abs/2408.00118) dùng cả hai, $$x \leftarrow x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$$. Luồng residual vẫn là một tổng thuần túy, còn phép chuẩn hóa cố định độ lớn của mỗi cập nhật, giúp các lần huấn luyện lớn ổn định hơn. Cách này đôi khi cũng được gọi là "post-norm", nên hãy nhìn xem phép chuẩn hóa nằm ở đâu: trên đường residual như trong Hình 1, hay bên trong nhánh.
 
 **RMSNorm** bỏ bước trừ trung bình và độ dời $$\beta$$:
 
@@ -125,7 +127,7 @@ $$
 
 Llama 2 7B có $$d = 4096$$, nên $$\tfrac83 d \approx 10{,}923$$, được làm tròn lên thành $$d_{ff} = 11{,}008 = 43 \times 256$$ để kích thước ma trận thuận lợi cho phần cứng.
 
-Như vậy, một khối hiện đại (kiểu Llama) kết hợp tất cả những điều trên: pre-RMSNorm, attention với [[Positional Encoding|RoPE]] trên query và key cùng [[Attention|dùng chung key/value]] theo nhóm query (grouped-query), một MLP SwiGLU, và không có vector bias.
+Như vậy, một khối hiện đại (kiểu Llama) kết hợp tất cả những điều trên: pre-RMSNorm, attention với [[Positional Encoding|RoPE]] trên query và key cùng [[Attention|dùng chung key/value]] theo nhóm query (grouped-query), một MLP SwiGLU, và không có vector bias. Các mô hình mở lớn nhất gần đây phần lớn vẫn giữ khung này và thay hai phần. MLP trở thành một [[Mixture of Experts]]: nhiều MLP, mà mỗi token chỉ dùng vài cái. Và phần lớn các lớp thay full attention bằng một biến thể rẻ hơn (xem [[Attention#The quadratic cost|Chi phí bậc hai]]).
 
 ## Từ các khối đến một mô hình {#from-blocks-to-a-model}
 Token embedding cộng [[Positional Encoding]] → $$N$$ khối → LayerNorm cuối → một lớp tuyến tính ra kích thước từ vựng → [[Softmax]]. Ba họ mô hình dùng cùng một khối:
@@ -147,7 +149,7 @@ Hình 2 là mô hình encoder–decoder gốc như được vẽ trong bài báo
 <figcaption>Thử xem: trọng số attention bên trong một mô hình decoder-only. Khi bật causal mask, mỗi hàng (một token query) chỉ phân bổ trọng số cho chính nó và các token đứng trước, nên mô hình không thể nhìn trộm token mà nó phải dự đoán. Tắt mask để thấy kiểu encoder-only (giống BERT), trong đó mọi token thấy mọi token khác.</figcaption>
 </figure>
 
-Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]], với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
+Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]] (vài mô hình thuộc loại lớn nhất gần đây dùng [[Adam#Muon: rescaling a whole matrix|Muon]] thay cho nó), với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Sơ đồ một Transformer decoder-only trong lúc huấn luyện. Trái, các token start, It, takes, great, courage, to, let được ánh xạ thành word embedding. Giữa, một khối xám gồm masked self-attention và một MLP, mỗi phần có một phép cộng residual, lặp lại K lần. Phải, mỗi vị trí đi qua một lớp linear và softmax để ra một vector xác suất trên từ vựng (a, aardvark, abacus, ..., zero, zeta), với mục tiêu là từ tiếp theo: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
@@ -171,7 +173,7 @@ Số đếm chính xác cho một khối của mô hình base gốc, $$d = 512$$
 | hai LayerNorm (mỗi cái có $$\gamma, \beta$$) | $$2 \cdot 2d$$ | 2,048 |
 | **tổng một khối** | | **3,152,384** |
 
-Quy tắc ước lượng cho $$12 \cdot 512^2 = 3{,}145{,}728$$, sai lệch dưới 0.2%. MLP chiếm khoảng hai phần ba khối, và số tham số không phụ thuộc vào độ dài chuỗi $$n$$ (chỉ lượng tính toán mới phụ thuộc: tính toán và bộ nhớ của attention tăng theo $$n^2$$). 6 lớp encoder của mô hình base chứa $$6 \times 3{,}152{,}384 \approx 18.9$$ triệu tham số.
+Quy tắc ước lượng cho $$12 \cdot 512^2 = 3{,}145{,}728$$, thấp hơn 0.2%. MLP chiếm khoảng hai phần ba khối, và số tham số không phụ thuộc vào độ dài chuỗi $$n$$ (chỉ lượng tính toán mới phụ thuộc: tính toán và bộ nhớ của attention tăng theo $$n^2$$). 6 lớp encoder của mô hình base chứa $$6 \times 3{,}152{,}384 \approx 18.9$$ triệu tham số.
 
 **GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 khối, từ vựng 50,257, ngữ cảnh 1,024): cùng công thức đó cho 7,087,872 mỗi khối và 85,054,464 cho 12 khối. Cộng thêm 38,597,376 tham số token embedding, 786,432 tham số position embedding được học và 1,536 cho LayerNorm cuối: **124,439,808**, chính là mô hình "124M" (lớp đầu ra dùng lại ma trận token embedding, nên không thêm tham số nào). Quy tắc $$12 N d^2 + V d$$ cho 123.5M.
 
@@ -183,7 +185,7 @@ Quy tắc ước lượng cho $$12 \cdot 512^2 = 3{,}145{,}728$$, sai lệch dư
 - một khối: 202,383,360; nhân 32 khối: 6,476,267,520
 - embedding đầu vào và lớp đầu ra: $$2 \cdot 32{,}000 \cdot 4096 = 262{,}144{,}000$$; chuẩn hóa cuối 4,096
 
-Tổng cộng **6,738,415,616**, chính là mô hình "7B". Quy tắc ước lượng cho $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, sai lệch dưới 0.5%. [[FLOPs and Memory of a Transformer]] biến các số đếm như vậy thành chi phí huấn luyện (khoảng 6 FLOP cho mỗi tham số trên mỗi token), còn [[FlashAttention]] và [[KV Cache]] làm phần attention chạy nhanh khi huấn luyện và khi sinh văn bản.
+Tổng cộng **6,738,415,616**, chính là mô hình "7B". Quy tắc ước lượng cho $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, thấp hơn 0.5%. [[FLOPs and Memory of a Transformer]] biến các số đếm như vậy thành chi phí huấn luyện (khoảng 6 FLOP cho mỗi tham số trên mỗi token), còn [[FlashAttention]] và [[KV Cache]] làm phần attention chạy nhanh khi huấn luyện và khi sinh văn bản.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -197,7 +199,7 @@ Các khối: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, khoảng
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao một Transformer sâu dùng pre-norm huấn luyện ổn định hơn chính mô hình đó dùng post-norm?</summary>
 
-Với pre-norm, LayerNorm chỉ áp dụng lên bản sao mà mỗi lớp con đọc vào, nên luồng residual là một tổng thuần túy và gradient đi về tới embedding qua hàm đồng nhất, không qua phép chuẩn hóa nào. Post-norm đặt một LayerNorm trên đường residual sau mỗi lớp con, nên gradient phải đi qua $$2N$$ Jacobian của phép chuẩn hóa, và các mạng sâu thường phân kỳ nếu không warm-up cẩn thận (xem [Pre-norm, post-norm và RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
+Với pre-norm, LayerNorm chỉ áp dụng lên bản sao mà mỗi lớp con đọc vào, nên luồng residual là một tổng thuần túy và gradient đi qua mọi khối theo đường đồng nhất, không gặp phép chuẩn hóa nào. Post-norm đặt một LayerNorm trên đường residual sau mỗi lớp con, nên gradient phải đi qua $$2N$$ Jacobian của phép chuẩn hóa, và các mạng sâu thường phân kỳ nếu không warm-up cẩn thận (xem [Pre-norm, post-norm và RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
 
 </details>
 

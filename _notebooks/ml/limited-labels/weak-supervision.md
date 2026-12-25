@@ -1,7 +1,7 @@
 ---
 title: Weak Supervision
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -110,7 +110,7 @@ $$
 \log \frac{P(y = +1 \mid \lambda)}{P(y = -1 \mid \lambda)} = \log \frac{\pi}{1 - \pi} + \sum_{j:\, \lambda_j \ne 0} \lambda_j \log \frac{a_j}{1 - a_j} .
 $$
 
-This is a **weighted vote**: each LF's vote counts with weight $$w_j = \log\big(a_j / (1 - a_j)\big)$$, its log-odds of being right, and the posterior is the [[Logistic Regression|sigmoid]] of the total. An LF at 50% accuracy gets weight 0; a 95% LF gets weight $$\log 19 = 2.94$$; a 99% LF gets $$\log 99 = 4.60$$. Majority vote is the special case where all accuracies are equal.
+This is a **weighted vote**: each LF's vote counts with weight $$w_j = \log\big(a_j / (1 - a_j)\big)$$, its log-odds of being right, and the posterior is the [[Logistic Regression|sigmoid]] of the total. An LF at 50% accuracy gets weight 0; a 95% LF gets weight $$\log 19 = 2.94$$; a 99% LF gets $$\log 99 = 4.60$$. Majority vote is the special case where all accuracies are equal and the classes are balanced.
 
 ### Majority vote and weighted vote on one comment
 Take the three spam LFs with accuracies $$a_1 = 0.95$$, $$a_2 = 0.6$$, $$a_3 = 0.6$$, and balanced classes ($$\pi = 0.5$$, so the prior term is 0). The comment "check out my channel" triggers all three: LF₁ votes spam ($$+1$$, it names a channel), LF₂ votes not spam ($$-1$$, it has four words), LF₃ votes not spam ($$-1$$, its tone is positive).
@@ -148,7 +148,7 @@ Whether the label model is worth fitting depends on how many LFs vote on each ex
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Line plot of modelling advantage, from 0 to 0.2, against the number of labelling functions on a log axis from 1 to 1000. Two vertical lines split the axis into low density (choose MV) below about 6 LFs, mid density (choose GM) from about 6 to 150, and high density (choose MV) above. The learned generative model's advantage (red) rises from 0 to a peak of about 0.08 near 25 to 40 LFs and falls back to 0 by about 250. The optimal model (green) and the optimizer's upper bound (orange) have the same hump shape, higher; a low-density bound (blue) rises steeply on the left." width="520" loading="lazy">
-<figcaption>Figure 2. How much label accuracy a learned label model gains over majority vote (the "modelling advantage"), against the number of labelling functions, on synthetic data where each LF is 75% accurate and votes on 10% of examples. The learned model (red) helps only in the middle regime; with few LFs (left) or many (right) majority vote is as good. The other curves are the gain of the optimal weights (green) and bounds used by Snorkel to decide whether to fit the model at all.
+<figcaption>Figure 2. How much label accuracy a learned label model gains over majority vote (the "modelling advantage"), against the number of labelling functions, on synthetic data where the LFs are 75% accurate on average and each votes on 10% of the examples. The learned model (red) helps only in the middle regime; with few LFs (left) or many (right) majority vote is as good. The other curves are the gain of the optimal weights (green) and bounds used by Snorkel to decide whether to fit the model at all.
 <span class="nb-credit">Source: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption>
 </figure>
 

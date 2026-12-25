@@ -1,7 +1,7 @@
 ---
 title: Kernels and Compilers
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [hardware, compilers]
 aliases: [Triton, torch.compile, Kernel Fusion, CUDA Kernels]
@@ -52,7 +52,7 @@ Elementwise and reduction ops have intensity far below the A100's ridge point of
 <figcaption>Try it: LayerNorm does about 7 FLOPs per element while reading and writing 2 bytes each way, about 1.75 FLOPs per byte, two orders of magnitude left of the ridge. Making it bigger never moves it up the slope; only moving fewer bytes does, which is what fusion is for.</figcaption>
 </figure>
 
-Figure 1 shows what this costs in a real model, a BERT encoder layer in PyTorch: the normalizations (softmax, LayerNorm) and elementwise ops (bias, dropout, activations) account for under 0.2% of the FLOPs but almost 40% of the runtime, all of it spent moving bytes.
+Figure 1 shows what this costs in a real model, a BERT encoder layer in PyTorch: the normalizations (softmax, LayerNorm) and elementwise ops (bias, dropout, activations) account for about 0.2% of the FLOPs but almost 40% of the runtime, all of it spent moving bytes.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Table with columns operator class, percent of FLOPs and percent of runtime. Tensor contraction: 99.80 percent of FLOPs, 61.0 percent of runtime. Statistical normalization: 0.17 and 25.5. Element-wise: 0.03 and 13.5." width="420" loading="lazy">
@@ -222,7 +222,7 @@ For training, the backward pass must be compiled too. **AOTAutograd** traces the
 ### Code generation: TorchInductor
 **TorchInductor** lowers the graphs to kernels. It groups pointwise ops and reductions into fused kernels and emits them as Triton code on GPUs (and C++ with OpenMP on CPUs). Matmuls and convolutions usually go to cuBLAS or cuDNN, while pointwise ops before and after them may be fused into neighbouring kernels. Two modes matter in practice:
 
-- `mode="max-autotune"` also benchmarks Triton matmul templates against the library kernels and picks the fastest for each shape, which takes longer to compile;
+- `mode="max-autotune"` also benchmarks Triton matmul templates against the library kernels and picks the fastest for each shape, which takes longer to compile; on a GPU it also turns on CUDA graphs (`"max-autotune-no-cudagraphs"` leaves them off);
 - `mode="reduce-overhead"` wraps the compiled code in **CUDA graphs**, below, to cut launch overhead.
 
 Typical results are a modest speedup for large, matmul-dominated training (the matmuls were already fast) and much larger ones for models with many small or elementwise ops. JAX takes the same approach by default: `jax.jit` traces a whole function into XLA's intermediate representation, and the XLA compiler fuses and schedules it, on TPUs as well as GPUs.
@@ -380,6 +380,6 @@ A CUDA graph replays exactly what was recorded, including kernel arguments, grid
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute-, memory- and overhead-bound regimes, operator fusion, and why Python overhead matters, with PyTorch measurements.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the GPU and kernels lectures, and the assignment where you write a Triton kernel for FlashAttention.
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): the programming model (grids, blocks, shared memory) and the section on CUDA graphs.
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): the programming model (grids, blocks, shared memory) and the section on CUDA graphs.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the GPU architecture and CUDA lectures, for the thread-level model Triton abstracts away.
 - Tillet, Kung and Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations" (MAPL 2019): the original Triton paper and its block-level programming model.

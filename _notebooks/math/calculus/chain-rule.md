@@ -1,7 +1,7 @@
 ---
 title: Chain Rule
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [calculus]
 ---
@@ -46,7 +46,7 @@ $$
 
 The same nudge argument explains the sum. Nudging $$x$$ by $$h$$ moves every $$u_j$$ by about $$\frac{\partial u_j}{\partial x} h$$. Then $$z$$, a function of all the $$u_j$$, changes by the gradient dotted with those moves ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Small effects through different routes simply add, because to first order they do not interact.
 
-Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a weight is used in two places (shared weights, residual connections), its gradient is the sum of both contributions.
+Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a value is used in two places (a shared weight, the input of a residual block), its gradient is the sum of both contributions.
 
 With many intermediate nodes the number of paths multiplies, but the sum never has to be listed path by path. Figure 1 shows three routes from $$X$$ to $$Y$$ and three from $$Y$$ to $$Z$$: nine paths in all, yet their sum factors as $$(\alpha + \beta + \gamma)(\delta + \epsilon + \zeta)$$ once the contributions are merged at $$Y$$.
 
@@ -72,6 +72,16 @@ J_{f \circ g} = J_f \, J_g .
 $$
 
 This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices. The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$; the order matters too, since $$J_f J_g$$ is not $$J_g J_f$$ (usually it does not even have valid shapes).
+
+**By hand.** Take $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ and $$f(u_1, u_2) = u_1 u_2$$ at $$\mathbf{x} = (2, 1)$$, so $$\mathbf{u} = (2, 3)$$. Then
+
+$$
+J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix}, \qquad
+J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
+J_f J_g = \begin{bmatrix} 5 & 8 \end{bmatrix} .
+$$
+
+The 5 is the sum of the two paths from $$x_1$$: $$3 \cdot 1$$ through $$u_1$$ plus $$2 \cdot 1$$ through $$u_2$$. Direct check: $$z = x_1^2 x_2 + x_1 x_2^2$$, so $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ and $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
 
 ## The backward pass on a computation graph
 Write the calculation as a graph: inputs on the left, each node a simple operation, the loss on the right. Then:
@@ -194,7 +204,7 @@ Two practical consequences:
 - **The backward pass costs about twice the forward pass.** A linear layer's backward step does two matrix products of the forward one's size: one for the gradient of its input and one for the gradient of its weights ([[Jacobian, Hessian and Matrix Calculus]]). That is the origin of the usual estimate of about 6 FLOPs per parameter per training token: 2 forward, 4 backward ([[FLOPs and Memory of a Transformer]]).
 - **Reverse mode pays in memory.** The local derivatives depend on the forward values (the $$\times$$ node in Figure 2 needs $$x$$ and $$w$$), so the forward pass must store its activations until the backward pass reaches them. Activation memory, not parameter memory, often limits batch size; recomputing some activations instead of storing them (activation checkpointing) trades compute back for memory.
 
-Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as Hessian–vector products; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
+Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as [[Jacobian, Hessian and Matrix Calculus|Hessian–vector products]]; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
 
 ## Long chains in real networks
 - [[Neural Networks]]: the gradient of a layer's weights is "gradient from above × local derivative of the layer", e.g. $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ for $$\mathbf{z} = W\mathbf{x}$$.

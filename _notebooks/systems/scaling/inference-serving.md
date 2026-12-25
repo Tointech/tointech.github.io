@@ -1,7 +1,7 @@
 ---
 title: Inference Serving
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 9
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
@@ -55,13 +55,13 @@ Read the table in three ways:
 
 - **Batch 32 gives 20× the throughput of batch 1**, while each user's TPOT rises only from 7 to 11 ms.
 - **The cache term catches up.** Weights are shared across the batch, the cache is not. By batch 64 the cache is as large as the weights, and throughput grows sub-linearly. With longer contexts this happens sooner; this is where [[Attention#Sharing keys and values: MQA and GQA|GQA]] and fp8 caches pay off.
-- **Compute is still far away.** Even at batch 128 the step is memory-bound. With weights alone, the crossover would be near $$B \approx 156$$, the A100's ridge point; in practice memory capacity for the cache runs out first.
+- **Compute never catches up.** With weights alone, the step would become compute-bound near $$B \approx 156$$, the A100's ridge point. With the cache it never does: each extra sequence adds 0.13 ms of cache reads but only 0.045 ms of compute. What ends the growth is memory capacity. The 66 GB beside the weights hold about 245 sequences of 512 tokens, but only 30 of 4096 tokens.
 
-Figure 2 shows the same shape measured on TPUs for one layer of about 600M parameters: throughput grows almost linearly with the batch, then flattens once the step becomes compute-bound. The knee sits near batch 240, the ridge point of that chip; on an A100 the corresponding point is near 156.
+Figure 2 shows the weights-only case measured on TPUs, for a test layer of just two matmuls (about 600M parameters; no attention, so no cache to read): throughput grows almost linearly with the batch, then flattens once the step becomes compute-bound. The knee sits near batch 240, the ridge point of that chip; on an A100 the corresponding point is near 156.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/inference-serving-batch-throughput.png" alt="Line plot titled per-layer throughput for a 600M parameter Transformer layer: layer throughput in tokens per microsecond against batch size from 0 to 1000. Throughput rises steeply and almost linearly from about 0.03 at batch 16 to about 0.26 at batch 256, then stays flat at about 0.265 up to batch 1024." width="520" loading="lazy">
-<figcaption>Figure 2. Measured decode throughput of one Transformer layer (about 600M parameters, sharded over 4 TPU chips) against batch size. Below about 240 sequences the step time barely changes, so each extra sequence adds throughput almost for free; above it the layer is compute-bound and the step time grows in proportion to the batch, so throughput stays flat.
+<figcaption>Figure 2. Measured throughput of one Transformer layer without attention (two matmuls, about 600M parameters, sharded over 4 TPU chips) against batch size. Below about 240 sequences the step time barely changes, so each extra sequence adds throughput almost for free; above it the layer is compute-bound and the step time grows in proportion to the batch, so throughput stays flat.
 <span class="nb-credit">Source: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model</a>, "All About Transformer Inference", Appendix A. MIT.</span></figcaption>
 </figure>
 
@@ -123,8 +123,8 @@ Requests do not arrive in tidy groups, and their outputs have very different len
 Three things make continuous batching work in practice:
 
 - **Ragged batches.** The sequences in one step have different lengths, so attention cannot be one rectangular matmul. Kernels such as PagedAttention take a list of sequences, each with its own cache length; the weight matmuls just stack the $$B$$ current tokens, whatever their positions.
-- **Paged KV memory.** Sequences come and go every step, so their caches are allocated in small fixed-size blocks ([[KV Cache#Paged memory|Paged memory]]) rather than as contiguous maximum-length buffers. Waste stays below one block per sequence, which directly raises the batch that fits. When memory runs out, the scheduler preempts a sequence, swapping its blocks to host memory or dropping them to recompute later.
-- **Mixing prefill and decode.** A new request needs a prefill, which is long and compute-bound, while the running ones need decode steps, short and memory-bound. Running a long prefill alone stalls every user's stream (a TPOT spike). **Chunked prefill** splits a prompt into pieces and adds one piece to each decode step, filling the compute that decode leaves idle. Large deployments go further and **disaggregate**: separate GPUs do prefill and decode, and the KV cache is shipped from one to the other.
+- **Paged KV memory.** Sequences come and go every step, so their caches are allocated in small fixed-size blocks ([[KV Cache#Paged memory|Paged memory]]) rather than as contiguous maximum-length buffers. Waste stays below one block per sequence, which directly raises the batch that fits. When memory runs out, the scheduler preempts a sequence, swapping its blocks to host memory or dropping them to recompute later (vLLM's default).
+- **Mixing prefill and decode.** A new request needs a prefill, which is long and compute-bound, while the running ones need decode steps, short and memory-bound. Running a long prefill alone stalls every user's stream (a TPOT spike). **Chunked prefill** splits a prompt into pieces and adds one piece to each decode step, filling the compute that decode leaves idle; vLLM does this by default. Large deployments go further and **disaggregate**: separate GPUs do prefill and decode, and the KV cache is shipped from one to the other.
 
 ## Speculative decoding
 Batching raises throughput, but one user's tokens still come one forward pass at a time. Since a decode step is memory-bound, verifying several tokens in one pass costs about the same as generating one: the weights are read once either way. **Speculative decoding** exploits this.
@@ -178,8 +178,8 @@ With $$\alpha = 0.8$$ and $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ tokens per
 Figure 4 shows these effects measured on a 70B target model with a 4B draft model.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Three panels against the number of draft tokens K from 0 to 7. Left: mean time to sample 128 tokens falls from 1800 ms at K = 0 to about 700 ms for HumanEval and about 940 ms for XSum at K = 3, after which XSum rises slightly. Middle: acceptance rate falls from 1.0 to about 0.68 for HumanEval and 0.46 for XSum at K = 7. Right: time per loop grows linearly from 14 to 28 ms." width="680" loading="lazy">
-<figcaption>Figure 4. Speculative sampling with a 70B target (Chinchilla) and a 4B draft model, against the number of draft tokens k. Left: time to generate 128 tokens, with its spread shaded. Middle: the fraction of drafted tokens accepted, which falls as k grows and is lower for summarization (XSum) than for code (HumanEval). Right: each round costs more as k grows. The best k is where these balance: about 3 for XSum, while code, whose drafts are accepted more often, keeps gaining up to k = 7.
+<img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Three panels against the number of draft tokens K from 0 to 7. Left: mean time to sample 128 tokens starts at 1800 ms for K = 0; XSum reaches its lowest value, about 940 ms, at K = 3 and then rises slightly, while HumanEval keeps falling, to about 680 ms at K = 7. Middle: acceptance rate falls from 1.0 to about 0.68 for HumanEval and 0.46 for XSum at K = 7. Right: time per loop grows linearly from 14 to 28 ms." width="680" loading="lazy">
+<figcaption>Figure 4. Speculative sampling with a 70B target (Chinchilla) and a 4B draft model, against the number of draft tokens k. Left: time to generate 128 tokens, with its spread shaded. Middle: the tokens kept per round divided by the most a round can give, k + 1; this falls as k grows and is lower for summarization (XSum) than for code (HumanEval). Right: each round costs more as k grows. The best k is where these balance: about 3 for XSum, while code, whose drafts are accepted more often, keeps gaining up to k = 7.
 <span class="nb-credit">Source: Chen et al. (2023), <a href="https://arxiv.org/abs/2302.01318">Accelerating Large Language Model Decoding with Speculative Sampling</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -230,4 +230,5 @@ The new request's prefill is long and compute-bound, and run as one piece it occ
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): latency and throughput of prefill and decode, and how batch size moves you along the roofline.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): the latency/throughput/cost trade-offs of serving large models across many chips.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapters on Transformer inference and serving.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): her post on large-transformer inference optimization surveys batching, quantization and speculative methods.
+- [Fast Inference from Transformers via Speculative Decoding (Leviathan et al.)](https://arxiv.org/abs/2211.17192): the same idea as in Chen et al. (Figure 4), found independently at about the same time.
+- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): a survey of ways to make the model itself cheaper to run: distillation, quantization, pruning, sparsity and efficient attention.

@@ -2,7 +2,7 @@
 title: Convexity
 subtitle: "Tính lồi"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -87,7 +87,7 @@ hay tương đương, mọi [[Eigenvalues|trị riêng]] của $$\nabla^2 f(x)$$
 
 Hai ví dụ kiểm tra:
 
-- **Softplus** $$f(z) = \log(1 + e^z)$$, tức logistic loss viết theo biên (margin). $$f'(z) = \sigma(z)$$ và $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Lồi.
+- **Softplus** $$f(z) = \log(1 + e^z)$$, tức logistic loss viết theo lề (margin). $$f'(z) = \sigma(z)$$ và $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Lồi.
 - **Log-sum-exp** $$f(z) = \log \sum_k e^{z_k}$$, hằng số chuẩn hóa của [[Softmax]]. Hessian của nó là $$\operatorname{diag}(p) - p\,p^\top$$ với $$p = \operatorname{softmax}(z)$$. Với mọi $$\mathbf{h}$$,
 
 $$
@@ -136,7 +136,7 @@ $$
 L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
 $$
 
-Khoảng cách tới điểm tối ưu co lại theo một hệ số cố định sau mỗi bước: **hội tụ tuyến tính** (trông như đường thẳng trên đồ thị thang log). Với $$\kappa = 10$$, hệ số là $$0.9$$, và để giảm khoảng cách đi $$10^6$$ lần cần $$\ln(10^6)/(-\ln 0.9) \approx 131$$ bước. Với $$\kappa = 1000$$ thì cần khoảng 13,800 bước. Chính số điều kiện, chứ không phải số chiều, quyết định chi phí; đó là lý do các thung lũng hẹp trong [[Gradient Descent]] lại chậm, và vì sao [[Momentum and Adam|momentum]] (cải thiện sự phụ thuộc thành $$\sqrt\kappa$$ trên hàm bậc hai) và preconditioning (tiền điều kiện) lại giúp ích.
+Khoảng cách tới giá trị tối ưu co lại ít nhất theo một hệ số cố định sau mỗi bước: **hội tụ tuyến tính** (trông như đường thẳng trên đồ thị thang log). Với $$\kappa = 10$$, hệ số là $$0.9$$, và để giảm khoảng cách đi $$10^6$$ lần cần nhiều nhất $$\ln(10^6)/(-\ln 0.9) \approx 131$$ bước. Với $$\kappa = 1000$$ thì cần nhiều nhất khoảng 13,800 bước. (Trên một cái bát bậc hai, khoảng cách co lại theo bình phương của hệ số này, $$(1 - 1/\kappa)^2$$, nên chỉ cần một nửa số bước; Hình 2 trong [[Gradient Descent]] đo đúng tốc độ đó.) Chính số điều kiện, chứ không phải số chiều, quyết định chi phí; đó là lý do các thung lũng hẹp trong [[Gradient Descent]] lại chậm, và vì sao [[Momentum and Adam|momentum]] (cải thiện sự phụ thuộc thành $$\sqrt\kappa$$ trên hàm bậc hai) và preconditioning (tiền điều kiện) lại giúp ích.
 
 Không có lồi mạnh ($$\mu = 0$$, cho phép có các hướng phẳng), gradient descent vẫn hội tụ, nhưng chỉ theo tốc độ $$L(\theta_T) - L^\ast \le \beta\, \lVert \theta_0 - \theta^\ast \rVert^2 / (2T)$$: muốn giảm khoảng cách đi một nửa thì phải gấp đôi số bước.
 
@@ -160,7 +160,7 @@ Giờ thì mỗi mô hình cổ điển chỉ cần một dòng để kiểm tra
 
 Lồi không đồng nghĩa với có cực tiểu duy nhất. Bình phương tối thiểu có Hessian $$2X^\top X$$, luôn nửa xác định dương, nhưng chỉ xác định dương (lồi chặt) khi các cột đặc trưng độc lập tuyến tính ([[Span, Basis and Rank]]). Khi các đặc trưng cộng tuyến, các điểm cực tiểu tạo thành một đường thẳng, đúng như tính lồi cho phép. Thêm số hạng phạt L2 sẽ cộng $$2\lambda$$ vào mọi trị riêng, làm bài toán trở thành lồi mạnh với $$\mu \ge 2\lambda$$. Tương tự, logistic regression trên dữ liệu tách được tuyến tính không hề có điểm cực tiểu: loss cứ giảm mãi khi $$\lVert w \rVert \to \infty$$.
 
-Một hệ quả có ích cho deep learning: chỉ huấn luyện một lớp tuyến tính (hoặc một đầu logistic) trên các đặc trưng đã **đóng băng** (frozen) là một bài toán lồi. Vì lý do đó, linear probe, thường dùng để đánh giá các biểu diễn học bằng [[Contrastive Learning|self-supervised learning]], có một nghiệm tối ưu duy nhất và tái lập được.
+Một hệ quả có ích cho deep learning: chỉ huấn luyện một lớp tuyến tính (hoặc một đầu logistic) trên các đặc trưng đã **đóng băng** (frozen) là một bài toán lồi. Vì lý do đó, linear probe, thường dùng để đánh giá các biểu diễn học bằng [[Contrastive Learning|self-supervised learning]], không có cực tiểu cục bộ xấu; thêm số hạng phạt L2 thì nghiệm tối ưu còn là duy nhất, nên kết quả tái lập được.
 
 ## Mạng nơ-ron không lồi {#neural-networks-are-not-convex}
 
@@ -207,9 +207,9 @@ Không. Ma trận Hessian của nó là $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bm
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Chạy gradient descent với $$\eta = 1/\beta$$ trên một loss lồi mạnh có số điều kiện $$\kappa = 100$$: cần khoảng bao nhiêu bước để khoảng cách tới giá trị tối ưu giảm đi $$10^4$$ lần?</summary>
+<summary markdown="span">Chạy gradient descent với $$\eta = 1/\beta$$ trên một loss lồi mạnh có số điều kiện $$\kappa = 100$$: bao nhiêu bước là đủ để khoảng cách tới giá trị tối ưu giảm đi $$10^4$$ lần?</summary>
 
-Mỗi bước nhân khoảng cách với nhiều nhất $$1 - 1/\kappa = 0.99$$. Cần $$0.99^T \le 10^{-4}$$, nên $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ bước.
+Mỗi bước nhân khoảng cách với nhiều nhất $$1 - 1/\kappa = 0.99$$. Mức giảm này chắc chắn đạt được khi $$0.99^T \le 10^{-4}$$, tức là sau $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ bước. Có thể nhanh hơn: trên hàm bậc hai chỉ cần nhiều nhất một nửa số bước đó.
 
 </details>
 

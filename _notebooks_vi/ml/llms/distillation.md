@@ -2,7 +2,7 @@
 title: Knowledge Distillation
 subtitle: "Chưng cất tri thức"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
@@ -28,7 +28,7 @@ $$
 p_i^{(T)} = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}, \qquad q_i^{(T)} = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}} ,
 $$
 
-trong đó $$z$$ là logit của teacher và $$v$$ là logit của student. Với logit của teacher $$z = (6, 3.5, 2, -1)$$ trên (mèo, chó, cáo, ô tô):
+trong đó $$z$$ là logit của teacher và $$v$$ là logit của student. Với logit của teacher $$z = (5, 2.5, 1, -2)$$ trên (mèo, chó, cáo, ô tô):
 
 | $$T$$ | mèo | chó | cáo | ô tô | entropy (bit) |
 |---|---|---|---|---|---|
@@ -39,7 +39,7 @@ trong đó $$z$$ là logit của teacher và $$v$$ là logit của student. Vớ
 Ở $$T = 4$$, thứ tự mèo > chó > cáo > ô tô vẫn được giữ, nhưng giờ mỗi lớp đều có đủ xác suất để tác động lên loss.
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","car"],"logits":[6,3.5,2,-1],"temperature":1}'></div>
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","car"],"logits":[5,2.5,1,-2],"temperature":1}'></div>
 <figcaption>Thử xem: logit của teacher lấy từ bảng trên. Ở T = 1, gần như toàn bộ xác suất dồn vào mèo và các lớp sai gần như không thấy được. Tăng temperature lên 4, tri thức ẩn hiện ra: chó, cáo và ô tô vẫn giữ thứ tự, với xác suất đủ lớn để student học được.</figcaption>
 </figure>
 
@@ -72,7 +72,7 @@ $$
 
 Có hai kết luận. Thứ nhất, ở temperature cao, distillation trở thành **khớp logit** (logit matching): đây là gradient của $$\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2$$, tức sai số bình phương giữa logit của student và của teacher. Thứ hai, gradient co lại theo $$1/T^2$$. Nhân loss mềm với $$T^2$$ sẽ bù lại điều đó, nhờ vậy tỷ lệ cân bằng giữa hai thành phần do $$\alpha$$ quy định không đổi khi bạn thay đổi $$T$$.
 
-**Kiểm tra bằng số.** Lấy logit của student $$v = (4, 4, 1, 0)$$, tức đang sai khi cho mèo và chó ngang nhau. Ở $$T = 1$$, gradient mềm là $$(-0.425, 0.409, 0.007, 0.008)$$, chuẩn bằng 0.59. Ở $$T = 4$$, nó là $$(-0.032, 0.024, -0.003, 0.012)$$, chuẩn 0.042: nhỏ hơn khoảng 14 lần, gần với $$T^2 = 16$$. Sau khi nhân với $$T^2 = 16$$, nó thành $$(-0.52, 0.38, -0.04, 0.18)$$. Hãy so sánh hướng của hai vector: ở $$T = 1$$, gradient trên cáo và ô tô chỉ bằng khoảng 1% gradient trên mèo, nên student hầu như không học được gì về chúng; ở $$T = 4$$, thành phần ô tô bằng một phần ba thành phần mèo và đẩy logit ô tô của student xuống gần logit của teacher. Đó chính là tri thức ẩn đang được truyền sang.
+**Kiểm tra bằng số.** Lấy logit của student $$v = (4, 4, 1, 0)$$, tức đang sai khi cho mèo và chó ngang nhau. Ở $$T = 1$$, gradient mềm là $$(-0.425, 0.409, 0.007, 0.008)$$, chuẩn bằng 0.59. Ở $$T = 4$$, nó là $$(-0.032, 0.024, -0.003, 0.012)$$, chuẩn 0.042: nhỏ hơn khoảng 14 lần, gần với $$T^2 = 16$$. Sau khi nhân với $$T^2 = 16$$, nó thành $$(-0.52, 0.38, -0.04, 0.18)$$. Hãy so sánh hướng của hai vector: ở $$T = 1$$, gradient trên cáo và ô tô chỉ bằng khoảng 2% gradient trên mèo, nên student hầu như không học được gì về chúng; ở $$T = 4$$, thành phần ô tô bằng một phần ba thành phần mèo và đẩy logit ô tô của student xuống gần logit của teacher. Đó chính là tri thức ẩn đang được truyền sang.
 
 Trong thực tế, $$T$$ thường nằm trong khoảng từ 1 đến khoảng 5, và khi teacher mạnh thì thành phần mềm thường được gán trọng số lớn nhất. Với mô hình ngôn ngữ, người ta hay dùng $$T = 1$$ và bỏ hẳn thành phần nhãn cứng: phân phối token tiếp theo của teacher vốn đã trải trên nhiều token hợp lý.
 
@@ -200,7 +200,9 @@ $$
 
 Cực đại hóa biểu thức này chính là reinforcement learning (học tăng cường, xem [[Policy Gradients]]), trong đó mỗi token nhận phần thưởng là "log-xác suất mà teacher gán cho nó", cộng thêm một khoản thưởng entropy. So với RLHF ([[RLHF and DPO]]): ở đó chỉ có một phần thưởng duy nhất (một con số) cho cả câu trả lời, do một reward model đưa ra. Ở đây phần thưởng dày đặc, mỗi token một phần thưởng, nên cần ít mẫu hơn nhiều để học, và teacher có thể chỉ cho student biết chính xác nó sai ở đâu.
 
-**Vì sao dùng KL ngược cho student nhỏ.** Phân phối của teacher thường có nhiều mode (nhiều cách diễn đạt hoặc nhiều hướng giải hợp lệ khác nhau). Một student quá nhỏ để biểu diễn hết các mode đó, nếu được huấn luyện bằng KL thuận, buộc phải rải xác suất để phủ mọi mode, kể cả vùng xác suất thấp nằm giữa chúng, và khi lấy mẫu nó sẽ tạo ra những thứ pha trộn mà không mode nào sinh ra. KL ngược cho phép nó tập trung vào những mode nó biểu diễn tốt và chỉ phạt nó khi nó viết ra thứ mà teacher thấy khó xảy ra. Đây chính là sự đánh đổi giữa phủ khối xác suất (mass-covering) và bám mode (mode-seeking) của [[Cross-Entropy and KL Divergence#Forward and reverse KL|KL thuận và KL ngược]], nay ở mức cả câu trả lời. Cái giá của on-policy distillation là student phải sinh văn bản trong lúc huấn luyện, chậm hơn so với teacher forcing trên văn bản cố định.
+**Vì sao dùng KL ngược cho student nhỏ.** Phân phối của teacher thường có nhiều mode (nhiều cách diễn đạt hoặc nhiều hướng giải hợp lệ khác nhau). Một student quá nhỏ để biểu diễn hết các mode đó, nếu được huấn luyện bằng KL thuận, buộc phải rải xác suất để phủ mọi mode, kể cả vùng xác suất thấp nằm giữa chúng, và khi lấy mẫu nó sẽ tạo ra những thứ pha trộn mà không mode nào sinh ra. KL ngược cho phép nó tập trung vào những mode nó biểu diễn tốt và chỉ phạt nó khi nó viết ra thứ mà teacher thấy khó xảy ra. Đây chính là sự đánh đổi giữa phủ khối xác suất (mass-covering) và bám mode (mode-seeking) của [[Cross-Entropy and KL Divergence#Forward and reverse KL|KL thuận và KL ngược]], nay ở mức cả câu trả lời. Cái giá của on-policy distillation là student phải sinh văn bản trong lúc huấn luyện, chậm hơn so với teacher forcing trên văn bản cố định. Teacher cũng phải cho biết xác suất của từng token mà student viết ra, nên một API chỉ trả về văn bản là không đủ, và hai mô hình thường phải dùng chung tokenizer.
+
+**Làm lần lượt cả hai.** Sequence-level distillation và on-policy distillation phối hợp tốt khi chạy nối tiếp nhau. Trước hết fine-tune student trên các câu trả lời do teacher viết, để câu trả lời của nó bắt đầu giống của teacher; sau đó chuyển sang on-policy distillation để sửa những chỗ nó vẫn còn sai. Báo cáo Qwen3 (2025) huấn luyện các mô hình nhỏ theo cách này: xuất phát từ cùng một mô hình 8B đã qua giai đoạn đầu, giai đoạn on-policy cho kết quả toán và lập trình tốt hơn reinforcement learning, mà chỉ tốn khoảng một phần mười số giờ GPU.
 
 ## Giới hạn trong thực tế {#practical-limits}
 - **Khoảng cách năng lực.** Teacher mạnh hơn nhiều chưa chắc đã là teacher tốt hơn. Khi khoảng cách quá lớn, student không theo kịp, và việc distill qua một "trợ giảng" (teacher assistant) cỡ trung gian (Mirzadeh và cộng sự, 2020) hoặc từ một teacher yếu hơn một chút có thể cho kết quả tốt hơn.
@@ -227,7 +229,7 @@ Gradient của loss mềm theo logit của student nhỏ đi cỡ $$1/T^2$$ (m�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Teacher của bạn chỉ dùng được qua một API trả về văn bản, và nó dùng tokenizer khác với student. Bạn vẫn làm được kiểu distillation nào?</summary>
 
-Sequence-level distillation: cho teacher viết câu trả lời cho các prompt của bạn rồi fine-tune student trên đó bằng cross-entropy thông thường. Logit distillation thì không được, vì hai lẽ: nó cần phân phối token tiếp theo của teacher, và cần hai mô hình dùng chung bộ từ vựng. Bạn còn có thể lọc câu trả lời của teacher, chẳng hạn chỉ giữ những đoạn code chạy qua được test.
+Sequence-level distillation: cho teacher viết câu trả lời cho các prompt của bạn rồi fine-tune student trên đó bằng cross-entropy thông thường. Logit distillation thì không được, vì hai lẽ: nó cần phân phối token tiếp theo của teacher, và cần hai mô hình dùng chung bộ từ vựng. On-policy distillation theo cách mô tả ở trên cũng không được, vì đúng hai lẽ đó: teacher phải chấm điểm từng token mà student viết ra. Bạn còn có thể lọc câu trả lời của teacher, chẳng hạn chỉ giữ những đoạn code chạy qua được test.
 
 </details>
 
@@ -249,5 +251,5 @@ Không. Khi khoảng cách năng lực quá lớn, student không bắt chước
 - [Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): nhãn mềm, temperature, hệ số T² và giới hạn temperature cao chính là khớp logit.
 - [Kim and Rush, Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947): distillation mức từ so với mức chuỗi, và phép xấp xỉ bằng beam search.
 - [Sanh et al., DistilBERT](https://arxiv.org/abs/1910.01108): một công thức hoàn chỉnh, quy mô nhỏ để distillation một Transformer.
-- Agarwal et al., On-Policy Distillation of Language Models (GKD), và Gu et al., MiniLLM: on-policy distillation và distillation bằng KL ngược cho LLM.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết về tối ưu inference cho các mô hình Transformer lớn, trình bày distillation bên cạnh lượng tử hóa và pruning.
+- [Agarwal et al., On-Policy Distillation of Language Models (GKD)](https://arxiv.org/abs/2306.13649), và [Gu et al., MiniLLM](https://arxiv.org/abs/2306.08543): on-policy distillation và distillation bằng KL ngược cho LLM.
+- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): distillation bên cạnh lượng tử hóa và pruning.

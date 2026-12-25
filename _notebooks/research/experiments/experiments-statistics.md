@@ -1,7 +1,7 @@
 ---
 title: Experiments and Statistics
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
@@ -158,7 +158,9 @@ $$
 \operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x^B) - 2\operatorname{Cov}(x^A, x^B).
 $$
 
-When the seed affects both methods the same way, the covariance is positive and subtracts. Here the correlation between A and B across seeds is 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. The unpaired test ignores the covariance and so overstates the noise by a factor of $$\sqrt{0.224 / 0.025} \approx 3$$. For pairing to be valid, the pairs must really share something: the same seeds (same data order and initialisation where the architectures allow), the same data splits, the same test examples.
+When the seed affects both methods the same way, the covariance is positive and subtracts. Here the correlation between A and B across seeds is 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. The unpaired test ignores the covariance and so overstates the noise by a factor of $$\sqrt{0.224 / 0.025} \approx 3$$.
+
+Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialisation. A shared seed number does not guarantee any of this. The two networks behind Figure 2 (below) have different widths, so one seed gives them different initial weights, and different batch orders too, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$. Pairing such runs is still valid, but it removes no noise and costs degrees of freedom: with 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
 
 ### Pairing over test examples: McNemar's test
 
@@ -205,7 +207,7 @@ $$
 n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2} = \frac{2 \times (1.96 + 0.84)^2\, \sigma^2}{\delta^2} \approx \frac{15.7\, \sigma^2}{\delta^2}.
 $$
 
-To detect a gain equal to one seed standard deviation ($$\delta = \sigma$$) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise. Pairing helps a lot: the formula becomes $$n \approx 7.8\, \sigma_d^2 / \delta^2$$ with the (often much smaller) standard deviation of the differences, $$\sigma_d$$. When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.
+To detect a gain equal to one seed standard deviation ($$\delta = \sigma$$) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise. Pairing helps when the paired scores are correlated: the formula becomes $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, where the differences have variance $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$. By this formula $$\rho = 0.9$$ cuts the number of seeds to a tenth, and $$\rho = 0$$ saves nothing. With only a few pairs a t test needs more than the formula says: 4 seeds instead of 1.6 for $$\rho = 0.9$$ and $$\delta = \sigma$$. When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
@@ -231,6 +233,8 @@ $$
 It holds whatever the dependence between tests, and it is conservative. **Holm's** step-down version is uniformly more powerful with the same guarantee: sort the p-values $$p_{(1)} \le \dots \le p_{(m)}$$, compare $$p_{(j)}$$ with $$\alpha / (m - j + 1)$$, and reject until the first one that fails. When many hypotheses are screened and a few false discoveries are acceptable, control the **false discovery rate** with the Benjamini–Hochberg procedure instead.
 
 The quieter version of the same problem is selection: picking the best of many hyperparameter settings, checkpoints or prompts and reporting its score. That number is biased upward (the winner's curse in [[Train, Validation and Test Sets]]). The remedy is to select on validation data and report the selected model, once, on data that played no part in the selection.
+
+Adding seeds until the result turns significant is the same mistake in another form. Take two identical methods with 3 seeds each; while $$p \ge 0.05$$, add one seed to both and test again, up to 10 seeds. In 40,000 simulated experiments (Gaussian scores, Welch's $$t$$ test) this rule found a "difference" 14% of the time instead of 5%. Fix the number of seeds before you start. If the first runs look promising, confirm with new seeds and test only those.
 
 Figure 2 checks three claims of this note (the two kinds of noise, the number of seeds, the false positives of many comparisons) on 400 real training runs: small neural networks classifying the scikit-learn digits.
 

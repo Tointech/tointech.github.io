@@ -395,7 +395,7 @@
     presets.forEach(function (p) {
       H.button(bt, p[0], function () {
         for (var i = 0; i < 4; i++) {
-          A[i] = Math.round(p[1][i] * 100) / 100;
+          A[i] = p[1][i]; // exact, so that a rotation has determinant 1; sliders and labels round it
           setSlider(inputs[i], A[i], false);
         }
         draw();
@@ -515,7 +515,9 @@
         svgEl("circle", { cx: sx(xv[0]), cy: sy(xv[1]), r: 4, class: "fm" }, g);
         svgEl("circle", { cx: sx(xv[0]), cy: sy(xv[1]), r: 4, class: "cm" }, g);
         svgEl("circle", { cx: sx(ax[0]), cy: sy(ax[1]), r: 4.5, class: "f1" }, g);
-        text(g, sx(xv[0]) + 6, sy(xv[1]) + 14, "x", "ts");
+        // x can sit on the tip of Ae₁, whose label is at the lower right: then write "x" at the upper left
+        var onTip = Math.hypot(xv[0] - e1[0], xv[1] - e1[1]) < 0.4;
+        text(g, sx(xv[0]) + (onTip ? -13 : 6), sy(xv[1]) + (onTip ? -6 : 14), "x", "ts");
         text(g, sx(ax[0]) + 7, sy(ax[1]) - 6, "Ax", "t", { "font-size": 12 });
       }
       svgEl("rect", { x: L0, y: T0, width: S, height: S, class: "cm thin", "stroke-opacity": 0.4 }, svg);

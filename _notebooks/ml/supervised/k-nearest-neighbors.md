@@ -1,7 +1,7 @@
 ---
 title: k-Nearest Neighbors
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [supervised, geometry]
 aliases: [kNN]
@@ -93,7 +93,7 @@ Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that i
 
 In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube $$[0, 1]^d$$. To capture a fraction $$r$$ of the data, a smaller cube needs volume $$r$$, so edge length $$r^{1/d}$$. For 1% of the data ($$r = 0.01$$): edge 0.1 in $$d = 2$$, but $$0.01^{1/10} = 0.63$$ in $$d = 10$$ and $$0.01^{1/100} = 0.95$$ in $$d = 100$$. The "neighbourhood" of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.
 
-Distances also **concentrate**: they become nearly equal. With 1,000 uniform points and a random query (a quick simulation), the ratio of the farthest to the nearest distance is about 136 in $$d = 2$$, 4.5 in $$d = 10$$, 1.4 in $$d = 100$$ and 1.1 in $$d = 1000$$. When the nearest point is barely nearer than the farthest, "nearest" carries little information. The reason: the squared distance is a sum of $$d$$ independent terms, its mean grows like $$d$$ and its spread only like $$\sqrt d$$.
+Distances also **concentrate**: they become nearly equal. With 1,000 uniform points and a random query, the ratio of the farthest to the nearest distance is about 70 in $$d = 2$$, 3.7 in $$d = 10$$, 1.4 in $$d = 100$$ and 1.1 in $$d = 1000$$ (the median over many simulated draws). When the nearest point is barely nearer than the farthest, "nearest" carries little information. The reason: the squared distance is a sum of $$d$$ independent terms, its mean grows like $$d$$ and its spread only like $$\sqrt d$$.
 
 Real data escape the curse when they lie near a low-dimensional structure. Images have millions of pixels but natural images occupy a tiny, structured part of that space. This is why kNN on raw pixels is weak (the CS231n notes show it on CIFAR-10) while kNN on the [[Embeddings]] of a good network is strong: the network maps inputs to a space where distance tracks meaning.
 

@@ -2,7 +2,7 @@
 title: Random Variables and Distributions
 subtitle: "Biến ngẫu nhiên và phân phối"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
@@ -89,9 +89,9 @@ Mật độ là xác suất *trên một đơn vị* của $$x$$: với một đ
 Hình 2 dựng một hàm mật độ như giới hạn của một PMF. Chia thời gian chờ thành các ô 5 phút, mỗi ô nhận một khối lượng xác suất; chia đôi các ô thì mỗi cột cũng giảm khoảng một nửa. Chia mỗi khối lượng cho độ rộng ô của nó sẽ giữ cho chiều cao ổn định, và khi chuyển qua giới hạn, các cột vẽ nên một đường cong trơn mà diện tích dưới nó trên một khoảng chính là xác suất của khoảng đó.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Ba hình con về một chuyến xe buýt đến sau 2 giờ chiều t phút, t từ 0 đến 30. Trái: biểu đồ cột khối lượng xác suất theo các ô 5 phút, ô từ 15 đến 20 được tô cam, cao khoảng 0.15. Giữa: tương tự nhưng với các ô 2.5 phút, cao khoảng một nửa, hai ô từ 15 đến 20 được tô cam. Phải: một đường cong mật độ xác suất trơn, đạt đỉnh gần t = 8 ở mức khoảng 0.032, phần diện tích giữa 15 và 20 được tô cam." width="680" loading="lazy">
-<figcaption>Hình 2. Từ khối lượng đến mật độ, với thời điểm xe buýt đến. Trái và giữa: khối lượng xác suất theo các ô 5 phút và 2.5 phút; các cột màu cam phủ cùng một khoảng, từ phút 15 đến phút 20, và tổng của chúng vẫn giữ ở khoảng 0.15 dù từng cột nhỏ lại. Phải: khi độ rộng ô tiến về 0, các cột trở thành một hàm mật độ, có đơn vị là xác suất trên mỗi phút, và P(15 ≤ T ≤ 20) là phần diện tích màu cam dưới đường cong.
-<span class="nb-credit">Nguồn: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distributions".</span></figcaption>
+<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Ba hình con về một chuyến xe buýt đến sau 2 giờ chiều t phút, t từ 0 đến 30. a: biểu đồ cột khối lượng xác suất theo các ô 5 phút, lần lượt là 0.13, 0.32, 0.27, 0.15, 0.07 và 0.03, ô từ 15 đến 20 được tô cam. b: tương tự nhưng với các ô 2.5 phút, cùng thang đo, các cột cao khoảng một nửa, hai ô từ 15 đến 20 được tô cam và ghi 0.09 + 0.06 = 0.15. c: mỗi khối lượng chia cho độ rộng ô của nó, vẽ thành bậc thang màu xám cho các ô 5 phút và màu xanh dương cho các ô 2.5 phút; cả hai đều bám theo một đường cong mật độ trơn màu đen, đạt đỉnh gần t = 8 ở mức khoảng 0.068 trên mỗi phút, và phần diện tích dưới đường cong từ 15 đến 20 được tô cam, ghi 0.15." loading="lazy">
+<figcaption>Hình 2. Từ khối lượng đến mật độ, với thời điểm T mà xe buýt đến, theo một phân phối giả định có mật độ p(t) = t² e<sup>−t/4</sup>/128. (a, b) Khối lượng xác suất theo các ô 5 phút và 2.5 phút, vẽ cùng thang đo. Các cột màu cam phủ cùng một khoảng, từ phút 15 đến phút 20, và tổng của chúng vẫn là 0.15 dù từng cột nhỏ lại. (Các cột cộng lại được 0.98; 0.02 còn lại nằm sau phút 30.) (c) Cũng các khối lượng đó, khi chia cho độ rộng ô thì không nhỏ lại nữa: mỗi bậc của các ô 5 phút (xám) là trung bình của hai bậc 2.5 phút (xanh dương) trên cùng khoảng đó. Khi độ rộng ô tiến về 0, chúng trở thành hàm mật độ (đen), có đơn vị là xác suất trên mỗi phút, và P(15 ≤ T ≤ 20) là phần diện tích màu cam dưới đường cong, cũng bằng 0.15.
+<span class="nb-credit">Hình vẽ riêng cho notebook này (tính toán), phỏng theo ví dụ xe buýt của Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
 
 **Ví dụ: phân phối mũ.** Với $$p(x) = e^{-x}$$ khi $$x \ge 0$$:
@@ -116,7 +116,7 @@ Và $$p(0) = 1$$ trong khi $$P(X = 0) = 0$$: mật độ không phải là xác 
 Chỉ từ bảng này, ta làm được ba phép toán.
 
 - **Phân phối biên** (marginal — cộng gộp những gì ta không quan tâm): $$p(x) = \sum_y p(x, y)$$. Các tổng hàng chính là phân phối của riêng thời tiết, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. Chúng nằm ở *lề* (margin) của bảng, nên mới có tên như vậy.
-- **Phân phối có điều kiện** (conditional — phóng to vào một phần rồi chuẩn hóa lại): $$p(y \mid x) = p(x, y) / p(x)$$. Để tính $$P(\text{rain} \mid \text{umbrella})$$, chỉ giữ cột "mang ô" (tổng 0.31) rồi co giãn nó sao cho tổng bằng 1: $$0.24 / 0.31 \approx 0.77$$. Chia cho $$p(x)$$ chính là phép co giãn đó; không có nó, tổng của cột sẽ là 0.31 chứ không phải 1.
+- **Phân phối có điều kiện** (conditional — phóng to vào một phần rồi chuẩn hóa lại): $$p(y \mid x) = p(x, y) / p(x)$$, và theo chiều ngược lại $$p(x \mid y) = p(x, y) / p(y)$$. Để tính $$P(\text{rain} \mid \text{umbrella})$$, chỉ giữ cột "mang ô" (tổng 0.31) rồi co giãn nó sao cho tổng bằng 1: $$0.24 / 0.31 \approx 0.77$$. Chia cho $$p(y)$$, ở đây là $$P(\text{umbrella}) = 0.31$$, chính là phép co giãn đó; không có nó, tổng của cột sẽ là 0.31 chứ không phải 1.
 - **Độc lập:** $$p(x, y) = p(x)\,p(y)$$ với mọi ô, nghĩa là biết $$x$$ không làm thay đổi phân phối của $$y$$. Ở đây $$P(\text{rain})\,P(\text{umbrella}) = 0.30 \cdot 0.31 = 0.093$$, khác xa giá trị thực 0.24, nên thời tiết và việc mang ô là phụ thuộc nhau. Độc lập là một giả định mạnh: naive Bayes và giả định dữ liệu huấn luyện i.i.d. đều dựa vào nó, nhưng dữ liệu thật (chuỗi thời gian, các mẫu bị trùng lặp) thường vi phạm giả định này.
 
 Lưu ý rằng $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ không phải là $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Chuyển từ xác suất có điều kiện này sang xác suất có điều kiện kia là việc của [[Bayes' Theorem|định lý Bayes]].
@@ -159,14 +159,14 @@ Chúng là những viên gạch xây nên các mô hình học máy:
 <details class="nb-check" markdown="1">
 <summary markdown="span">Gieo hai con xúc xắc cân đối. Xác suất để tổng của chúng ít nhất là 10 bằng bao nhiêu?</summary>
 
-Tổng 10 có 3 kết quả, (4,6), (5,5), (6,4); tổng 11 có 2; tổng 12 có 1. Vậy $$P(S \ge 10) = (3 + 2 + 1)/36 = 6/36 = 1/6$$.
+Tổng 10 có 3 kết cục, (4,6), (5,5), (6,4); tổng 11 có 2; tổng 12 có 1. Vậy $$P(S \ge 10) = (3 + 2 + 1)/36 = 6/36 = 1/6$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">$$X$$ phân phối đều trên $$[0, 0.25]$$. Mật độ của nó là bao nhiêu, mật độ lớn hơn 1 có được phép không, và $$P(X = 0.1)$$ bằng bao nhiêu?</summary>
 
-Mật độ bằng $$1/0.25 = 4$$ trên đoạn đó, để diện tích bằng $$4 \cdot 0.25 = 1$$. Điều này được phép: mật độ là xác suất trên mỗi đơn vị của $$x$$, và chỉ có diện tích mới phải không vượt quá 1. $$P(X = 0.1) = 0$$, vì một điểm đơn lẻ có độ rộng bằng 0; còn $$P(0.1 \le X \le 0.2) = 4 \cdot 0.1 = 0.4$$.
+Mật độ bằng $$1/0.25 = 4$$ trên đoạn đó, để diện tích bằng $$4 \cdot 0.25 = 1$$. Điều này được phép: mật độ là xác suất trên mỗi đơn vị của $$x$$, và chỉ diện tích mới không được vượt quá 1. $$P(X = 0.1) = 0$$, vì một điểm đơn lẻ có độ rộng bằng 0; còn $$P(0.1 \le X \le 0.2) = 4 \cdot 0.1 = 0.4$$.
 
 </details>
 
@@ -195,4 +195,4 @@ Theo quy tắc chuỗi, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. Không có giả đ�
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về biến ngẫu nhiên, hàm khối lượng xác suất, phân phối liên tục và phân phối đồng thời.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6 (Probability and Distributions), các mục về xác suất rời rạc và liên tục, quy tắc tổng, quy tắc nhân và định lý Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.2–3.9 (từ biến ngẫu nhiên đến các phân phối thường gặp).
-- [CS229](https://cs229.stanford.edu/): tài liệu ôn tập lý thuyết xác suất đi kèm bài giảng.
+- [CS229](https://cs229.stanford.edu/section/cs229-prob.pdf): tài liệu ôn tập lý thuyết xác suất đi kèm bài giảng.

@@ -1,7 +1,7 @@
 ---
 title: Pipes and Text Processing
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
@@ -106,7 +106,7 @@ The shell starts both programs at the same time and creates a **pipe**, a small 
 <text class="t tc" x="440" y="62">wc -l</text>
 <text class="ts tc" x="440" y="79">process 2</text>
 <line class="c3 thick" x1="100" y1="65" x2="160" y2="65"/>
-<text class="ts tc" x="130" y="58">fd 0</text>
+<text class="ts tc" x="130" y="58">fd 3</text>
 <rect class="f3" fill-opacity="0.25" x="300" y="55" width="70" height="20" rx="3"/>
 <text class="ts tc" x="335" y="69">pipe buffer</text>
 <line class="c3 thick" x1="280" y1="65" x2="300" y2="65"/>
@@ -122,7 +122,7 @@ The shell starts both programs at the same time and creates a **pipe**, a small 
 <line class="c2 dash" x1="560" y1="135" x2="560" y2="85"/>
 <text class="ts" x="250" y="155">fd 2 (stderr) of both processes still goes to the terminal</text>
 </svg>
-<figcaption>Figure 1. A two-stage pipeline. Green: the data path through stdin (fd 0), stdout (fd 1) and the kernel's pipe buffer. Orange: stderr is not piped, so error messages from any stage still reach your screen.</figcaption>
+<figcaption>Figure 1. A two-stage pipeline. Green: the data path. <code>grep</code> opens train.log itself (fd 3, the next free number) and writes to its stdout (fd 1); the kernel's pipe buffer carries the lines to the stdin (fd 0) of <code>wc</code>. Orange: stderr is not piped, so error messages from any stage still reach your screen.</figcaption>
 </figure>
 
 Because stderr is not part of the pipe, piping `python train.py` into `grep loss` shows tracebacks on the screen but does not let `grep` see them. To pipe both streams, redirect stderr into stdout first:
@@ -147,14 +147,14 @@ python train.py 2>&1 | tee -a train.log     # append instead of overwrite
 
 ### Output buffering: why the log is empty
 
-You start `python train.py > train.log` and `tail -f train.log` shows nothing for minutes. The program is fine. When stdout is a terminal, Python flushes after every line; when it is a file or a pipe, Python collects output in a buffer (several kilobytes) and writes it in chunks, which is faster but delays what you see. Fix it with any of:
+You start `python train.py > train.log` and `tail -f train.log` shows nothing for minutes, or for hours. The program is fine. When stdout is a terminal, Python flushes after every line; when it is a file or a pipe, Python collects output in a buffer and writes it in chunks, which is faster but delays what you see. On a local disk the buffer holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. With 3.14 on a local disk, a log like the one above stays empty for its first 2,000 lines or so, which is 18 hours of training. Fix it with any of:
 
 ```bash
 python -u train.py > train.log              # -u: unbuffered stdout and stderr
 PYTHONUNBUFFERED=1 python train.py > train.log
 ```
 
-or `print(..., flush=True)` in the code. Progress bars from `tqdm` go to stderr, which Python does not buffer. The same issue appears in the middle of a pipeline, because `grep` also buffers when its output is a pipe:
+or `print(..., flush=True)` in the code. Progress bars from `tqdm` go to stderr, which Python flushes after every line even when it is redirected. The same issue appears in the middle of a pipeline, because `grep` also buffers when its output is a pipe:
 
 ```bash
 tail -f train.log | grep val | cut -c1-40                   # may print nothing for a long time
@@ -244,7 +244,7 @@ The histogram idiom scales well beyond toy logs. Figure 2 runs a word count (`tr
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Three panels. a: horizontal bar chart of the twelve most frequent words in tiny-shakespeare as counted by the pipeline, led by the (6,287), and, i and to; 208,503 words, 11,455 distinct. b: log-log plot of wall time against input size from 5.6 to 178 MB; the sort pipeline and Python rise together to about 14 and 12 seconds, awk to 6 seconds, and grep -c, which only reads the file, to 0.3 seconds. c: log-log plot of peak memory against input size; awk and grep stay near 3 MiB, the pipeline near 8 MiB and Python near 12 MiB at every size, while sort given a file of words (dashed) grows from about 100 MiB to 3,200 MiB." loading="lazy">
-<figcaption>Figure 2. A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache. (a) What the pipeline prints for the original 1.1 MB text: the command-line histogram. (b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace. (c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached 3.2 GB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
+<figcaption>Figure 2. A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache. (a) What the pipeline prints for the original 1.1 MB text: the command-line histogram. (b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace. (c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached about 3,200 MiB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
 <span class="nb-credit">Data: tiny-shakespeare from Karpathy's char-rnn repository (2015, MIT licence), text of Shakespeare's plays (public domain). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -415,7 +415,7 @@ Nothing: the file is empty. The shell truncates `data.txt` to zero bytes before 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You start `python train.py > train.log`, and `tail -f train.log` shows nothing for several minutes although the job is running. What is the likely cause and the fix?</summary>
 
-Output buffering. When stdout is a file rather than a terminal, Python collects output in a buffer of several kilobytes and writes it in chunks. Run `python -u train.py`, set `PYTHONUNBUFFERED=1`, or use `print(..., flush=True)`.
+Output buffering. When stdout is a file rather than a terminal, Python collects output in a buffer (128 KiB since Python 3.14, sometimes 1 MiB on NFS) and writes it in chunks. Run `python -u train.py`, set `PYTHONUNBUFFERED=1`, or use `print(..., flush=True)`.
 
 </details>
 
@@ -435,7 +435,7 @@ The stages run at the same time and pass lines through a small kernel pipe buffe
 
 ## Learn more
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Data Wrangling" does exactly this kind of log analysis with `grep`, `sed`, `awk`, `sort` and `uniq`.
-- [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): chapters on redirection, regular expressions and text processing (Part 3 of the book).
+- [The Missing Semester of Your CS Education (MIT), "Data Wrangling"](https://missing.csail.mit.edu/2020/data-wrangling/): a lecture of the 2020 edition that does exactly this kind of log analysis with `grep`, `sed`, `awk`, `sort` and `uniq`.
+- [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): the chapters "Redirection" (Part 1), "Regular Expressions" and "Text Processing" (both in Part 3).
 - `man 7 regex` for the regular-expression syntax, and the GNU awk manual (`info gawk`, or `man awk` for your system's awk) for awk's built-in functions.
-- The jq manual, reachable from the jq project home page (jqlang.github.io/jq), with many examples of filters.
+- [The jq manual](https://jqlang.org/manual/), with many examples of filters.

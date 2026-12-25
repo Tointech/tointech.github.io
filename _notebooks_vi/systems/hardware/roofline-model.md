@@ -2,12 +2,12 @@
 title: Arithmetic Intensity and the Roofline Model
 subtitle: "Cường độ số học và mô hình Roofline"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]
 ---
-> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị giới hạn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Chỉ một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt vài phần trăm. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
+> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị giới hạn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Chỉ một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt khoảng 1%. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
@@ -37,7 +37,7 @@ Hình 1 cho thấy chỗ gãy đó qua một phép đo. Kernel ở đây đã đ
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/roofline-model-measured-roofline.png" alt="Ba khung đồ thị log-log theo số lần lặp từ 1 đến 256: thời gian chạy tính bằng micro giây gần như không đổi quanh 100 cho tới 32 lần lặp rồi tăng vọt; số teraflop đạt được tăng tuyến tính về phía đường đỉnh màu xanh lá gần 10; băng thông bộ nhớ đạt được giữ nguyên rồi giảm sau 32 lần lặp." width="680" loading="lazy">
-<figcaption>Hình 1. Roofline đo trên một GPU. Cho tới khoảng 32 lần lặp, thời gian chạy (trái) không đổi: kernel đang memory-bound, các phép nhân thêm vào là "miễn phí", số FLOP/s đạt được tăng dọc theo đường dốc băng thông (giữa), còn băng thông vẫn ở mức đỉnh (phải). Qua điểm gãy, kernel trở thành compute-bound: FLOP/s đi ngang ngay dưới đường đỉnh, thời gian chạy tăng theo lượng việc, và băng thông đạt được giảm xuống.
+<figcaption>Hình 1. Roofline đo trên một GPU. Cho tới khoảng 32 lần lặp, thời gian chạy (trái) không đổi: kernel đang memory-bound, các phép nhân thêm vào là "miễn phí", số FLOP/s đạt được tăng dọc theo đường dốc băng thông (giữa), còn băng thông giữ nguyên ngay dưới đường đỉnh (phải; giá trị tính bằng TB/s, dù nhãn gốc ghi GB). Qua điểm gãy, kernel trở thành compute-bound: FLOP/s đi ngang ngay dưới đường đỉnh, thời gian chạy tăng theo lượng việc, và băng thông đạt được giảm xuống.
 <span class="nb-credit">Nguồn: Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
 </figure>
 
@@ -48,7 +48,7 @@ $$
 I^\star \approx \frac{312 \times 10^{12}}{2.0 \times 10^{12}} \approx 156 \text{ FLOPs/byte}.
 $$
 
-Muốn dùng hết sức Tensor Core, một kernel phải làm khoảng 156 FLOP cho mỗi byte nó đọc hoặc ghi. (Với H100 SXM, khoảng 989 TFLOP/s và 3.35 TB/s cho điểm gãy gần 295: năng lực tính toán tăng nhanh hơn băng thông, nên ngưỡng này ngày càng cao.)
+Muốn dùng hết sức Tensor Core, một kernel phải làm khoảng 156 FLOP cho mỗi byte nó đọc hoặc ghi. (Với H100 SXM, khoảng 989 TFLOP/s và 3.35 TB/s cho điểm gãy gần 295, vì năng lực tính toán tăng nhanh hơn băng thông. Ở bf16, các thế hệ sau đó lại đi theo chiều ngược lại: khoảng 280 trên B200 và 210 trên Rubin.)
 
 **Có hai trần.** Phép tính FP32 trên các core thông thường có trần thấp hơn nhiều (≈ 19.5 TFLOP/s trên A100) so với Tensor Core bf16. Một phép nhân ma trận lỡ chạy bằng FP32 thuần có thể chậm hơn tới 16 lần (nếu bật Tensor Core TF32 thì khoảng cách này hẹp lại).
 
@@ -61,7 +61,7 @@ $$
 I = \frac{2n^3}{3 \cdot 2n^2} = \frac{n}{3},
 $$
 
-tức cường độ tăng theo $$n$$: nhân ma trận lớn là compute-bound. Các phép toán theo từng phần tử (elementwise) chỉ làm $$O(1)$$ FLOP cho mỗi phần tử dù kích thước lớn đến đâu, nên cường độ của chúng luôn dưới 1.
+tức cường độ tăng theo $$n$$: nhân ma trận lớn là compute-bound. Các phép toán theo từng phần tử (elementwise) chỉ làm $$O(1)$$ FLOP cho mỗi phần tử dù kích thước lớn đến đâu, nên cường độ của chúng không tăng theo: $$1/6$$ với phép cộng, và chỉ vài FLOP mỗi byte với các hàm tốn nhiều phép tính hơn.
 
 ### Cường độ bị chặn bởi chiều nhỏ nhất {#only-as-intense-as-the-smallest-dimension}
 Với kích thước bất kỳ, rút gọn số 2 rồi chia cả tử và mẫu cho $$mkn$$:
@@ -98,7 +98,7 @@ Thời gian bộ nhớ $$\approx 16.8\ \mu\text{s}$$; thời gian tính $$\appro
 
 ## Leo lên roofline {#climbing-the-roofline}
 - [[FLOPs and Memory of a Transformer]]: các phép nhân ma trận khi huấn luyện có chiều batch × độ dài chuỗi lớn và nằm sát trần; đây là nguồn gốc của các con số "mức tận dụng FLOP của mô hình" (model FLOPs utilization, MFU).
-- [[KV Cache]] và bước decode trong [[Language Models]]: mỗi token mới phải đọc toàn bộ trọng số cùng các key/value trong cache, nên tốc độ decode ≈ số byte / băng thông; gom batch giúp tăng cường độ.
+- [[KV Cache]] và bước decode trong [[Language Models]]: mỗi token mới phải đọc toàn bộ trọng số cùng các key/value trong cache, nên thời gian cho mỗi token ≈ số byte / băng thông; gom batch giúp tăng cường độ.
 - [[Quantization]] xuống int8/int4 giảm số byte mỗi trọng số đi một nửa hoặc ba phần tư, nhờ đó bước decode (vốn memory-bound) nhanh lên gần như tương ứng, dù phần tính toán không đổi.
 - [[FlashAttention]] không giảm số FLOP của attention; nó tăng cường độ bằng cách giữ ma trận điểm $$n \times n$$ trong SRAM trên chip thay vì ghi ra HBM.
 - Gộp kernel (kernel fusion, ví dụ `torch.compile`) ghép các phép toán theo phần tử như [[Activation Functions]] và [[Initialization and Normalization|Layer Normalization]] lại với nhau, để dữ liệu của chúng chỉ đi qua HBM một lần.
@@ -129,7 +129,7 @@ Khoảng $$3.35 / 2.0 \approx 1.7$$ lần, đúng bằng tỉ lệ băng thông.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với $$d = 4096$$, cần khoảng bao nhiêu token $$b$$ dùng chung mỗi trọng số thì bước decode trên H100 SXM (điểm gãy khoảng 295) mới thôi bị giới hạn bởi băng thông?</summary>
 
-Giải $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, nên $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ token, gần gấp đôi con số 170 mà A100 cần. Điểm gãy của các GPU mới cứ tăng lên, nên chúng cần batch còn lớn hơn mới tận dụng được khả năng tính toán.
+Giải $$bd/(d + 2b) = 295$$: $$4096\,b = 295 \cdot 4096 + 590\,b$$, nên $$b \approx 1{,}208{,}000 / 3506 \approx 345$$ token, gần gấp đôi con số 170 mà A100 cần. Điểm gãy quyết định batch mà một GPU cần: trên Rubin, nơi điểm gãy ở bf16 chỉ gần 210, khoảng 230 token là đủ.
 
 </details>
 

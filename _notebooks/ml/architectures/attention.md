@@ -1,7 +1,7 @@
 ---
 title: Attention
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -17,7 +17,7 @@ So the new representation of *it* becomes mostly the value of *animal*, plus a l
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Attention visualisation for the sentence 'The animal didn't cross the street because it was too tired', split into word pieces and listed twice. Lines run from the token 'it' in the right-hand list to every token in the left-hand list; the shading is strongest for 'The' and 'animal' and weaker for the rest." width="400" loading="lazy">
-<figcaption>Figure 1. The lookup in a trained model: attention from the token "it" in one head of the fifth layer of a Transformer translation model, for the sentence above. The strongest weights go to "The animal", so the new representation of "it" is built mostly from their values.
+<figcaption>Figure 1. The lookup in a trained model: attention from the token "it" in one head of the top encoder layer (layer 5, counting from 0) of a Transformer translation model, for the sentence above. The strongest weights go to "The" and "animal", so in this head the new representation of "it" draws most on their values.
 <span class="nb-credit">Source: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption>
 </figure>
 
@@ -120,7 +120,7 @@ The output for "sat" is now close to the value of "cat", $$(1, 0)$$: the verb ha
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div>
-<figcaption>Try it: the scaled scores QKᵀ/√2 from step 1 above. Hover a row to see its softmax weights; the row for "sat" should read 0.045, 0.768, 0.187. Turn on the causal mask: "the" can now only attend to itself (weight 1), and "cat" renormalises over "the" and "cat" to 0.20 and 0.80.</figcaption>
+<figcaption>Try it: the scaled scores QKᵀ/√2 from step 1 above. Hover a row to see its softmax weights; the row for "sat" shows 0.05, 0.77, 0.19, the weights of step 2 rounded. Turn on the causal mask: "the" can now only attend to itself (weight 1), and "cat" renormalizes over "the" and "cat" to 0.20 and 0.80.</figcaption>
 </figure>
 
 ## Why separate queries, keys and values
@@ -167,6 +167,8 @@ $$
 
 and when one $$\alpha$$ is near 1 and the rest near 0, every entry is near 0, so almost no gradient reaches the queries and keys. Dividing by $$\sqrt{d_k}$$ is the same as running the softmax at temperature $$\sqrt{d_k}$$, chosen so that the temperature grows with the spread of the scores.
 
+**Later in training.** The argument above covers the start of training only. Later the queries and keys can grow, the scores grow with them, and the softmax saturates again: in one vision Transformer with 8 billion parameters the scores passed 50,000 and the loss diverged ([Dehghani et al., 2023](https://arxiv.org/abs/2302.05442)). Many recent models therefore also normalize each query and key, with [[Layer Normalization|LayerNorm or RMSNorm]], before the dot product. With this **QK-norm** both vectors have length $$\sqrt{d_k}$$ (before the learned scale), so by Cauchy–Schwarz the scaled score stays between $$-\sqrt{d_k}$$ and $$\sqrt{d_k}$$, that is ±8 for $$d_k = 64$$.
+
 ## Causal masking
 In a language model, token $$i$$ must not see future tokens. A *causal mask* sets $$s_{ij} = -\infty$$ for $$j > i$$ before the softmax, which makes those weights exactly 0 and renormalizes each row over the visible tokens. Mask the *scores*, not the weights: zeroing weights after the softmax leaves rows that no longer sum to 1.
 
@@ -186,7 +188,7 @@ The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-multi-head.svg" alt="Block diagram: queries, keys and values each feed several groups of three fully connected (FC) layers; each group feeds its own attention block; the outputs of all attention blocks are concatenated and passed through a final FC layer." width="520" loading="lazy">
 <figcaption>Figure 3. Multi-head attention as a block diagram. Each head has its own three projections (the FC boxes: W_Q, W_K and W_V of head r) and runs attention independently; the h outputs are concatenated and mixed by one more linear layer, W_O.
-<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, first edition, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 The original Transformer paper draws the same computation in two pieces (Figure 4).
@@ -227,17 +229,21 @@ where $$h_{kv}$$ is the number of key/value heads. At every generation step the 
 - **Multi-query attention (MQA):** all $$h$$ query heads share *one* key head and one value head, $$h_{kv} = 1$$. The cache shrinks by a factor $$h$$, at some cost in quality.
 - **Grouped-query attention (GQA):** the query heads are split into $$g$$ groups and each group shares one key/value head, $$h_{kv} = g$$. It interpolates between the two ($$g = h$$ is MHA, $$g = 1$$ is MQA) and keeps quality close to MHA.
 
-Each query head still forms its own scores and weights; it simply reads the shared keys and values through its own query. Example: Llama 2 70B has 80 layers, 64 query heads of size 128, and 8 key/value heads, so each KV head serves 8 query heads. In bf16 (2 bytes) the cache costs $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ bytes (320 KB) per token, or 1.25 GB for a 4,096-token sequence; with 64 KV heads it would be 10 GB per sequence. GQA also shrinks $$W_K$$ and $$W_V$$ to $$d \times g d_k$$.
+Each query head still forms its own scores and weights; it simply reads the shared keys and values through its own query. Example: Llama 2 70B has 80 layers, 64 query heads of size 128, and 8 key/value heads, so each KV head serves 8 query heads. In bf16 (2 bytes) the cache costs $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ bytes (320 KiB) per token, or 1.25 GiB for a 4,096-token sequence; with 64 KV heads it would be 10 GiB per sequence. GQA also shrinks $$W_K$$ and $$W_V$$ to $$d \times g d_k$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":80,"kv_heads":8,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div>
-<figcaption>Try it: the KV cache of Llama 2 70B (80 layers, 8 KV heads of size 128, bf16) for one 4,096-token sequence is 1.25 GB, counting 1 GB = 1024³ bytes. Raise KV heads to 64 (plain multi-head attention) and it grows 8×; then raise the batch to see why serving many users at long context needs GQA.</figcaption>
+<figcaption>Try it: the KV cache of Llama 2 70B (80 layers, 8 KV heads of size 128, bf16) for one 4,096-token sequence is 1.25 GiB. Raise KV heads to 64 (plain multi-head attention) and it grows 8×; then raise the batch to see why serving many users at long context needs GQA.</figcaption>
 </figure>
 
+Sharing heads is not the only way to shrink the cache. **Multi-head latent attention (MLA)** keeps separate keys and values for every head but stores them compressed: each layer caches little more than one short vector per token, and learned matrices rebuild all the keys and values from it. In DeepSeek-V2, which introduced it, a layer with 128 heads needs only as much cache as GQA with about two KV heads (see [[KV Cache#Making the cache smaller|KV Cache]]).
+
 ## The quadratic cost
-$$Q K^\top$$ is an $$n \times n$$ matrix, and each entry is a dot product, so attention costs $$O(n^2 d)$$ time and stores $$O(n^2)$$ scores per head. Doubling the context length quadruples this part. Concretely, per layer the two products $$Q K^\top$$ and $$\alpha V$$ cost about $$4 n^2 d$$ FLOPs, against $$8 n d^2$$ for the four projections, so the quadratic term dominates once $$n$$ exceeds about $$2d$$ (8,192 tokens for $$d = 4096$$). This quadratic term is why long contexts are expensive.
+$$Q K^\top$$ is an $$n \times n$$ matrix, and each entry is a dot product, so attention costs $$O(n^2 d)$$ time and stores $$O(n^2)$$ scores per head. Doubling the context length quadruples this part. Concretely, in one attention layer the two products $$Q K^\top$$ and $$\alpha V$$ cost about $$4 n^2 d$$ FLOPs, against $$8 n d^2$$ for the four projections, so the quadratic term dominates once $$n$$ exceeds about $$2d$$ (8,192 tokens for $$d = 4096$$). Counting the block's MLP too (another $$16 n d^2$$) moves the crossover to $$6d$$, and a kernel that skips the masked half of the scores moves it to $$12d$$. This quadratic term is why long contexts are expensive.
 
 [[FlashAttention]] computes exactly the same result without ever storing the $$n \times n$$ score matrix, which removes the memory problem (though not the $$n^2$$ FLOPs). During generation, the [[KV Cache]] of the previous section means each new token costs $$O(n d)$$ instead of recomputing everything.
+
+**Looking at fewer tokens.** Other designs change what is computed. *Sliding-window* attention lets a token see only the last $$W$$ tokens, which costs $$O(n W d)$$. *Sparse* attention attends to a chosen subset, for example the past tokens that a cheap first score ranks highest. Linear attention and [[State-Space Models]] keep a state of fixed size instead of all past keys and values. Each of these can miss or blur a detail far back that full attention would find, so many recent large models [[State-Space Models#Hybrids|mix them]]: most layers use a cheap variant, and every few layers one with full or sparse attention can still reach any token ([[Long Context#Attending to fewer tokens|Long Context]]).
 
 ## Check yourself
 
@@ -265,14 +271,14 @@ The remaining weights in each row no longer sum to 1, so the output is a shrunke
 <details class="nb-check" markdown="1">
 <summary markdown="span">A model has 32 layers, 32 query heads of size 128 and 8 key/value heads, and stores its cache in bf16. How large is the KV cache for one 8,192-token sequence, and how large would it be with plain multi-head attention?</summary>
 
-Per token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ bytes (128 KB). For 8,192 tokens that is $$2^{17} \cdot 2^{13} = 2^{30}$$ bytes, 1 GB. With 32 KV heads it would be 4 times larger, 4 GB.
+Per token: $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072$$ bytes (128 KiB). For 8,192 tokens that is $$2^{17} \cdot 2^{13} = 2^{30}$$ bytes, 1 GiB. With 32 KV heads it would be 4 times larger, 4 GiB.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You feed a self-attention layer with no positional information the tokens "dog bites man" and then "man bites dog". How do the two outputs relate?</summary>
+<summary markdown="span">You feed a self-attention layer with no positional information and no causal mask the tokens "dog bites man" and then "man bites dog". How do the two outputs relate?</summary>
 
-They contain the same three output vectors, just reordered: the output for "dog" is identical in both sentences. Attention treats its input as a set, so word order is invisible to it until [[Positional Encoding]] adds position information.
+They contain the same three output vectors, just reordered: the output for "dog" is identical in both sentences. Attention treats its input as a set, so word order is invisible to it until [[Positional Encoding]] adds position information. (With a causal mask the outputs do differ: each token sees only itself and earlier tokens, so "dog" sees one word in the first sentence and all three in the second.)
 
 </details>
 
@@ -281,4 +287,5 @@ They contain the same three output vectors, just reordered: the output for "dog"
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): the `attention` function and multi-headed attention in about 30 lines of PyTorch.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on self-attention and Transformers.
 - [Lilian Weng, Attention? Attention!](https://lilianweng.github.io/posts/2018-06-24-attention/): the history from RNN attention to self-attention, with the many scoring variants.
-- [Dive into Deep Learning](https://d2l.ai/): the Attention Mechanisms and Transformers chapter, with runnable code.
+- [Sebastian Raschka, A Visual Guide to Attention Variants in Modern LLMs](https://magazine.sebastianraschka.com/p/visual-attention-variants): GQA, MLA, sliding-window, sparse and hybrid attention, with a figure for each.
+- [Dive into Deep Learning](https://d2l.ai/): the Attention chapter, from scoring and multiple heads to the cost of attention and its windowed and linear variants, with runnable code.

@@ -1,7 +1,7 @@
 ---
 title: Neural Networks
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
@@ -90,7 +90,7 @@ Figure 2 builds such a function step by step for a scalar input and three hidden
 </figure>
 
 ## Width versus depth
-The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
+The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a closed, bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
 
 Depth matters because composition *multiplies* pieces while width only *adds* them. For a scalar input, a single hidden layer of $$m$$ ReLUs has at most $$m$$ kinks, so at most $$m + 1$$ linear pieces. Now take the "tent" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, which rises from 0 to 1 on $$[0, \tfrac12]$$ and falls back on $$[\tfrac12, 1]$$. It maps $$[0, 1]$$ onto itself twice, so feeding its output into another copy of $$g$$ doubles the number of teeth:
 
@@ -115,12 +115,12 @@ Depth matters because composition *multiplies* pieces while width only *adds* th
 
 So $$k$$ layers of 2 units each make $$2^k$$ pieces, while one hidden layer needs at least $$2^k - 1$$ units for the same function. With $$k = 20$$ that is 40 units against about a million. Real data are not sawtooth functions, but the lesson carries over: deeper networks build complex functions by reusing intermediate features (edges → textures → parts → objects in an image model), and in practice they reach the same accuracy with far fewer parameters than wide shallow ones.
 
-The counting argument extends to general networks. Figure 4 plots the largest possible number of linear regions against the number of parameters for networks of depth K = 1 to 5: at any fixed parameter budget, each extra layer raises the ceiling by orders of magnitude, and with 10 inputs the gap is astronomically large.
+The counting argument extends to general networks. Figure 4 plots how many linear regions a network can reach against its number of parameters, for depths K = 1 to 5. With one input the curves are the exact maximum: at 1,000 parameters it climbs from about 330 regions at K = 1 to about a million at K = 5. With 10 inputs they show what a known construction reaches; beyond one hidden layer the true maximum can be higher ([Serra et al., 2018](https://arxiv.org/abs/1711.02114)). At 20,000 parameters the construction climbs from about $$10^{26}$$ to about $$10^{47}$$: its second hidden layer adds little, and each one after it adds about seven orders of magnitude.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Two log-scale plots of the maximum number of linear regions against number of parameters, with one curve per depth K = 1 to 5. Left, input dimension 1, parameters up to 1000, regions up to 10 to the 6. Right, input dimension 10, parameters up to 20000, regions up to 10 to the 200. In both, deeper networks lie far above shallower ones." width="640" loading="lazy">
-<figcaption>Figure 4. Maximum number of linear regions of a ReLU network against its number of parameters, for depths K = 1 (one hidden layer) to K = 5, with (a) a 1-D input and (b) a 10-D input. Note the logarithmic vertical axes: at equal parameter counts the deeper networks can represent far more pieces. This is a ceiling, not what training reaches, but it is the general form of the tent-map argument.
-<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7. CC BY-NC-ND 4.0.</span></figcaption>
+<img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Two log-scale plots of the maximum number of linear regions against number of parameters, with one curve per depth K = 1 to 5. Left, input dimension 1, parameters up to 1000, regions up to 10 to the 6. Right, input dimension 10, parameters up to 20000, regions up to 10 to the 50. In both, deeper networks lie far above shallower ones, except that K = 1 and K = 2 almost coincide on the right." width="640" loading="lazy">
+<figcaption>Figure 4. Number of linear regions that a ReLU network can reach against its number of parameters, for depths K = 1 (one hidden layer) to K = 5, with (a) a 1-D input and (b) a 10-D input. Note the logarithmic vertical axes: at equal parameter counts the deeper networks can represent far more pieces. The large dots are K = 5 networks with 471 parameters (161,051 regions) and 10,801 parameters (more than 10⁴⁰). This is what well-chosen weights reach, not what training reaches, but it is the general form of the tent-map argument.
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7 (corrected printing). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## Initialisation: why the scale of the weights matters
@@ -148,14 +148,14 @@ $$
 \mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
 $$
 
-After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric series, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
+After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric progression, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
 
 - $$\sigma^2 = 1/n$$: factor ½ per layer; the signal's mean square falls to about $$10^{-15}$$.
 - $$\sigma = 0.01$$ ("small random numbers"): factor 0.026 per layer; the output is numerically zero.
 - $$\sigma = 1$$: factor 256 per layer; the values overflow float32.
 - $$\sigma^2 = 2/n$$: factor exactly 1; the mean square stays near its starting value at every depth.
 
-The last choice is **He (Kaiming) initialisation**, the default for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialisation, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialisation only fixes the start of training; [[Initialization and Normalization|normalization layers]] and [[Residual Connections|residual connections]] keep activations well-scaled throughout, and [[Backpropagation]] shows the same geometric effect on gradients.
+The last choice is **He (Kaiming) initialisation**, the standard choice for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialisation, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialisation only fixes the start of training. [[Initialization and Normalization|Normalization layers]] keep activations well-scaled throughout, [[Residual Connections|residual connections]] give the gradient a direct path back, and [[Backpropagation]] shows the same geometric effect on gradients.
 
 ## Training it, and how big it gets
 Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
@@ -166,7 +166,7 @@ Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="neural-net" data-config='{"data":"circles","hidden":4,"activation":"tanh","lr":0.5}'></div>
-<figcaption>Try it: a 2 → m → 1 network trained live by gradient descent on the cross-entropy loss. Press Train and watch the decision regions bend around the data. Then set m = 2 on the circles (it cannot enclose the centre), switch to ReLU (the boundary becomes piecewise linear), or raise the learning rate until training gets unstable.</figcaption>
+<figcaption>Try it: a 2 → m → 1 network trained live by gradient descent on the cross-entropy loss. Press Train and watch the decision regions bend around the data. Then set m = 2 on the circles (it cannot enclose the centre), or go back to m = 4 and switch to ReLU (the boundary becomes piecewise linear). With ReLU, push the learning rate to its maximum, then press Reset and Train: the loss falls, jumps up after about 25 epochs and comes down again.</figcaption>
 </figure>
 
 The same building block reappears everywhere: [[CNN|convolutional networks]] and [[RNN|recurrent networks]] are MLPs with weights shared across space or time, and every [[Transformer]] block contains an MLP applied to each token separately, holding about two thirds of the block's parameters.
@@ -204,7 +204,7 @@ Most libraries' cross-entropy losses expect raw logits and apply the softmax int
 <details class="nb-check" markdown="1">
 <summary markdown="span">A $$2 \to m \to 1$$ ReLU network must separate the points inside a circle from a ring around them. Why does $$m = 2$$ fail?</summary>
 
-Each hidden ReLU unit contributes one straight cut, and the output is linear in the region where every unit is off. With two cuts, that region is an unbounded wedge on which the output is constant, so no closed boundary around the centre is possible. Three units can form a triangle around it, and more units round the boundary into a polygon.
+Along any straight line, a hidden unit's contribution to the output (its ReLU times its output weight) only rises or only falls; it never turns back. So each unit can block at most half of the directions leading out of the centre: the half in which it pushes the output towards the other class. Two units cannot block every direction, so there is always a way to walk out through the ring without changing class, and the region around the centre never closes. Three units can form a triangle around it, and more units round the boundary into a polygon.
 
 </details>
 

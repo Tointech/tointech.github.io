@@ -1,7 +1,7 @@
 ---
 title: Graph Neural Networks
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -175,6 +175,8 @@ $$
 
 A score is computed for every edge, a [[Softmax]] over each node's neighbourhood turns the scores into weights that sum to 1, and the update is the weighted average of the transformed neighbours. The structure is that of attention with the scores restricted to edges: node $$i$$ attends only to its neighbours. As in a Transformer, several heads run in parallel and their outputs are concatenated. A neighbour that is irrelevant to node $$i$$ (a noisy link) can be given a small weight, which a GCN cannot do.
 
+**GATv2.** This attention is weaker than it looks. Split $$a = [a_1 \Vert a_2]$$: the score is $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$, and since LeakyReLU is increasing, the order in which node $$i$$ ranks its neighbours depends only on $$a_2^\top W h_j$$. If one node prefers neighbour 3 to neighbour 4, every node linked to both does too. GATv2 (Brody, Alon and Yahav, 2021) applies $$a$$ after the nonlinearity, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, so the ranking can depend on $$i$$. It costs about the same and did better than GAT across the paper's benchmarks, so it is the better default.
+
 **Which aggregator?** The choice limits what a GNN can tell apart. A mean cannot distinguish a node with one neighbour of type $$x$$ from a node with three neighbours of type $$x$$; a max cannot either. A sum can. Xu et al. (2019) showed that message-passing GNNs can distinguish at most the graphs that the classical Weisfeiler–Lehman isomorphism test distinguishes, and that a sum followed by an MLP, $$h_i' = \mathrm{MLP}\big((1 + \epsilon) h_i + \sum_{j \in N(i)} h_j\big)$$ (the **GIN** layer), reaches that bound. Mean aggregation is still the right choice when the *proportion* of neighbour types matters more than their count.
 
 ## Node, edge and graph tasks
@@ -197,7 +199,7 @@ A CNN works best with dozens of layers; a typical GNN uses two to four. The reas
 <span class="nb-credit">Data: Zachary (1977), via networkx. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-Figure 3c measures this on the karate club. After one step, members of the same faction have mean cosine similarity 0.23 and members of different factions 0.05. At three steps the numbers are 0.70 and 0.31, the most useful separation. By 16 steps they are 0.99 and 0.94, and by 32 steps every pair is at 1.00. A few rounds of smoothing help, because neighbours tend to share labels; many rounds destroy the signal.
+Figure 3c measures this on the karate club. After one step, members of the same faction have mean cosine similarity 0.23 and members of different factions 0.05. At three steps the numbers are 0.70 and 0.31, the most useful separation. By 16 steps they are 0.99 and 0.94, and by 32 steps both averages round to 1.00 (the least similar pair is at 0.99). A few rounds of smoothing help, because neighbours tend to share labels; many rounds destroy the signal.
 
 Remedies borrow from deep CNNs: [[Residual Connections]] ($$H^{(l+1)} = \sigma(\hat A H^{(l)} W^{(l)}) + H^{(l)}$$, used in the GCN paper's own depth experiments), concatenating the outputs of all layers ("jumping knowledge"), graph-specific normalization, and randomly dropping edges during training. A related problem is **over-squashing**: the number of nodes within $$L$$ hops can grow exponentially, and all their information must squeeze through fixed-size vectors along a few edges.
 
@@ -213,7 +215,7 @@ The trade-off is cost. Attention on the complete graph costs $$O(n^2)$$ per laye
 
 ## In practice
 
-- **Libraries.** PyTorch Geometric and DGL store a graph as an edge index (a $$2 \times \lvert E \rvert$$ array) and aggregate with a scatter-add: one message per edge, added into its target node.
+- **Libraries.** PyTorch Geometric and DGL store a graph as an edge index (a $$2 \times \lvert E \rvert$$ array) and aggregate with a scatter-add: one message per edge, added into its target node. PyTorch Geometric is the one under active development; DGL has had no release since 2024.
 - **Start with baselines.** An MLP on node features alone, and label propagation (spread known labels along edges, no learning), are cheap and sometimes hard to beat. If the GNN does not beat both, the graph is not helping the way it is used.
 - **Homophily.** GCN-style averaging assumes that linked nodes tend to be alike. On **heterophilous** graphs, where links join different kinds of nodes (buyers and sellers), averaging blurs the needed information; models that keep self and neighbours separate (GraphSAGE's concatenation), or a plain MLP, can do better.
 - **Splits.** In transductive node classification the test nodes and their edges are visible during training, only their labels are hidden; report which setting you use. For link prediction, remove the test edges from the graph used for message passing, or the model is told the answer.
@@ -261,5 +263,6 @@ On a directed graph in which token $$i$$ receives messages from every token $$j 
 - Kipf and Welling, [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (ICLR 2017): the GCN layer, its derivation from spectral filters, and the karate-club and citation-network experiments.
 - Hamilton, Ying and Leskovec, [Inductive Representation Learning on Large Graphs](https://arxiv.org/abs/1706.02216) (NeurIPS 2017): GraphSAGE, neighbour sampling and the aggregators.
 - Veličković et al., [Graph Attention Networks](https://arxiv.org/abs/1710.10903) (ICLR 2018): attention over neighbourhoods, with multi-head attention.
+- Brody, Alon and Yahav, [How Attentive are Graph Attention Networks?](https://arxiv.org/abs/2105.14491) (ICLR 2022): why GAT ranks neighbours the same way for every node, and GATv2.
 - Sanchez-Lengeling et al., [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) (Distill, 2021): an interactive tour of graphs as data, message passing and readout.
 - William L. Hamilton, [Graph Representation Learning](https://www.cs.mcgill.ca/~wlh/grl_book/) (2020): a short book covering node embeddings, GNNs, their theory and generative models of graphs.

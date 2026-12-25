@@ -1,12 +1,12 @@
 ---
 title: Mixture of Experts
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
 ---
-> **Vì sao quan trọng?** Trong một [[Transformer]] dense, mọi tham số đều xử lý mọi token, nên mô hình có số tham số gấp đôi thì chi phí tính toán cho mỗi token cũng gấp đôi. Lớp mixture-of-experts (MoE) thay khối MLP duy nhất trong một block bằng nhiều MLP "expert" và một router nhỏ, router này chỉ gửi mỗi token đến một vài expert. Nhờ vậy mô hình có nhiều tham số hơn hẳn (nhiều kiến thức hơn) mà chỉ tốn chi phí tính toán của một mô hình nhỏ hơn nhiều. Mixtral, DeepSeek-V3 và nhiều mô hình mở lớn khác đều là mô hình MoE, và ý tưởng này quyết định cách chúng được huấn luyện và triển khai.
+> **Vì sao quan trọng?** Trong một [[Transformer]] dense, mọi tham số đều xử lý mọi token, nên mô hình có số tham số gấp đôi thì chi phí tính toán cho mỗi token cũng gấp đôi. Lớp mixture-of-experts (MoE) thay khối MLP duy nhất trong một block bằng nhiều MLP "expert" và một router nhỏ, router này chỉ gửi mỗi token đến một vài expert. Nhờ vậy mô hình có nhiều tham số hơn hẳn (nhiều kiến thức hơn) mà chỉ tốn chi phí tính toán của một mô hình nhỏ hơn nhiều. Mixtral, DeepSeek-V3 và phần lớn các mô hình mở lớn nhất từ đó đến nay đều là mô hình MoE, và ý tưởng này quyết định cách chúng được huấn luyện và triển khai.
 
 **Cần biết trước:** [[Transformer]] · [[Softmax]] · [[Neural Networks]] · [[Gaussian Mixture Models and EM]]<br>**Đọc tiếp:** [[Pretraining and Scaling Laws]] · [[Tensor and Pipeline Parallelism]] · [[Collective Communication]] · [[Inference Serving]]
 {: .nb-path}
@@ -19,7 +19,7 @@ Có nhất thiết phải như vậy không? Một token trong file Python và m
 Ý tưởng này đã có từ lâu. Jacobs, Jordan, Nowlan và Hinton (1991) huấn luyện vài "expert cục bộ" cùng một mạng cổng (gating network) để lấy trọng số cho đầu ra của chúng, một phiên bản học được của các mixture model trong [[Gaussian Mixture Models and EM]]. Cổng của họ là cổng mềm: mọi expert đều chạy trên mọi đầu vào, nên chẳng tiết kiệm được phép tính nào. Phiên bản hiện đại làm cho cổng trở nên **thưa** (sparse). Shazeer và cộng sự (2017) đặt một lớp có hàng nghìn expert, mỗi token chỉ chạy qua vài expert, vào giữa các lớp LSTM; GShard (2020) và Switch Transformer (2021) đưa nó vào Transformer, nơi nó thay thế lớp con MLP.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Hai đồ thị đường thang log của perplexity trên tập test. Bên trái, theo số tham số mô hình từ 10 triệu đến 10 tỉ với lượng tính toán cố định: một điểm baseline ở gần 45, các mô hình MoE phẳng giảm từ 45 xuống khoảng 36, các mô hình MoE phân cấp tiếp tục giảm xuống khoảng 34. Bên phải, theo ngân sách tính toán từ khoảng 2 triệu đến 100 triệu phép tính mỗi bước thời gian: các mô hình LSTM giảm từ khoảng 54 xuống 35, các mô hình MoE nằm thấp hơn hẳn, từ khoảng 34 xuống 28." width="680" loading="lazy">
+<img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Hai đồ thị đường thang log của perplexity trên tập test. Bên trái, theo số tham số mô hình từ 10 triệu đến 10 tỉ với lượng tính toán cố định: một điểm baseline ở gần 45, các mô hình MoE phẳng giảm từ 45 xuống khoảng 36, các mô hình MoE phân cấp tiếp tục giảm xuống khoảng 34. Bên phải, theo ngân sách tính toán từ khoảng 2 triệu đến 150 triệu phép tính mỗi bước thời gian: các mô hình LSTM giảm từ khoảng 54 xuống 35, các mô hình MoE nằm thấp hơn hẳn, từ khoảng 34 xuống 28." width="680" loading="lazy">
 <figcaption>Hình 1. MoE thưa quy mô lớn đầu tiên, trên một benchmark mô hình hóa ngôn ngữ 1 tỉ từ (perplexity càng thấp càng tốt). Bên trái: với chi phí cố định khoảng 8 triệu phép tính mỗi token, tăng từ 4 lên 4,096 expert làm số tham số tăng vài trăm lần và giảm perplexity trên tập test từ khoảng 45 xuống 34. Bên phải: ở mọi mức ngân sách tính toán, các mô hình MoE 4 tỉ tham số (xanh lá) đều thắng các LSTM dense (xanh dương) có cùng chi phí.
 <span class="nb-credit">Nguồn: Shazeer et al. (2017), <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>, Fig. 2.</span></figcaption>
 </figure>
@@ -29,14 +29,14 @@ Một lớp MoE chứa $$E$$ mạng expert $$\mathrm{FFN}_1, \dots, \mathrm{FFN}
 
 1. logit của router $$s = W_r x \in \mathbb{R}^E$$, mỗi expert một điểm;
 2. xác suất của router $$p = \mathrm{softmax}(s)$$ ([[Softmax]]);
-3. tập $$\mathcal{T}$$ gồm $$k$$ expert có $$p_i$$ lớn nhất (top-$$k$$, thường $$k = 1$$ hoặc $$2$$, có thể tới 8 trong các thiết kế chia nhỏ);
+3. tập $$\mathcal{T}$$ gồm $$k$$ expert có $$p_i$$ lớn nhất (top-$$k$$: $$k = 1$$ hoặc $$2$$ khi có ít expert lớn, thường từ 4 đến 10 khi có từ 100 expert nhỏ trở lên);
 4. đầu ra
 
 $$
 y = \sum_{i \in \mathcal{T}} g_i \, \mathrm{FFN}_i(x), \qquad g_i = \frac{p_i}{\sum_{j \in \mathcal{T}} p_j} .
 $$
 
-Chỉ $$k$$ expert được chọn mới được tính; $$E - k$$ expert còn lại không tốn gì với token này. Các trọng số cổng $$g_i$$ là xác suất của router được chuẩn hóa lại trên các expert đã chọn, nên tổng của chúng bằng 1. (Chuẩn hóa lại sau bước top-$$k$$ cũng giống như lấy softmax chỉ trên $$k$$ logit được chọn, và Mixtral viết theo cách đó.) Lớp này nằm ở chỗ của MLP, bên trong nhánh residual, nên block tính $$h + y$$. Có mô hình dùng lớp MoE ở mọi block (Mixtral), có mô hình chỉ dùng xen kẽ, cứ hai block một lớp (GShard, Switch).
+Chỉ $$k$$ expert được chọn mới được tính; $$E - k$$ expert còn lại không tốn gì với token này. Các trọng số cổng $$g_i$$ là xác suất của router được chuẩn hóa lại trên các expert đã chọn, nên tổng của chúng bằng 1. (Chuẩn hóa lại sau bước top-$$k$$ cũng giống như lấy softmax chỉ trên $$k$$ logit được chọn, và Mixtral viết theo cách đó.) Lớp này nằm ở chỗ của MLP, bên trong nhánh residual, nên block tính $$h + y$$. Có mô hình dùng lớp MoE ở mọi block (Mixtral), có mô hình chỉ dùng xen kẽ, cứ hai block một lớp (GShard, Switch), hoặc dùng ở mọi block trừ vài block đầu (DeepSeek-V3).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 330" width="580" role="img" aria-label="Một lớp mixture-of-experts: router chấm điểm tám MLP expert cho một token, hai expert đứng đầu được chạy và đầu ra của chúng được cộng lại với trọng số 0.62 và 0.38">
@@ -51,7 +51,7 @@ Chỉ $$k$$ expert được chọn mới được tính; $$E - k$$ expert còn l
 <text class="ts" x="223.4" y="129">0.42</text>
 <text class="ts" x="113" y="152">E3</text>
 <rect class="fm" x="135" y="142" width="7.0" height="14"/>
-<text class="ts" x="146.0" y="153">0.04</text>
+<text class="ts" x="146.0" y="153">0.03</text>
 <text class="ts" x="113" y="176">E4</text>
 <rect class="fm" x="135" y="166" width="12.6" height="14"/>
 <text class="ts" x="151.6" y="177">0.06</text>
@@ -163,7 +163,7 @@ cao hơn 26% so với giá trị cân bằng là 1, và gradient lớn nhất r�
 ### Các cách cân bằng khác {#other-balancing-schemes}
 - **Router z-loss** (ST-MoE): một khoản phạt trên bình phương log-sum-exp của các logit router, giúp giữ logit nhỏ. Logit lớn làm softmax của router kém ổn định khi tính ở độ chính xác thấp ([[Numerical Stability]]); cũng vì lý do này, Switch Transformer tính router ở fp32 ngay cả khi phần còn lại chạy ở bf16 ([[Mixed-Precision Training]]).
 - **Expert-choice routing**: đảo ngược việc chọn, để mỗi expert tự chọn các token hàng đầu của nó trong batch. Tải luôn cân bằng nhờ chính cách thiết kế, nhưng một token có thể không được expert nào chọn hoặc được nhiều expert chọn, và lựa chọn phụ thuộc vào các token khác trong batch, điều rất bất tiện khi giải mã tự hồi quy (autoregressive decoding).
-- **Cân bằng bằng bias** (DeepSeek-V3): cộng một bias riêng cho từng expert vào các điểm, *chỉ dùng để chọn* top $$k$$; sau mỗi bước, bias được nhích lên với expert thiếu tải và nhích xuống với expert quá tải. Các giá trị cổng vẫn được tính từ điểm không có bias, nên việc cân bằng không "giằng co" với loss mô hình hóa ngôn ngữ qua gradient.
+- **Cân bằng bằng bias** (DeepSeek-V3): cộng một bias riêng cho từng expert vào các điểm, *chỉ dùng để chọn* top $$k$$; sau mỗi bước, bias được nhích lên với expert thiếu tải và nhích xuống với expert quá tải. Các giá trị cổng vẫn được tính từ điểm không có bias, nên việc cân bằng không "giằng co" với loss mô hình hóa ngôn ngữ qua gradient. DeepSeek-V3 còn chấm điểm mỗi expert bằng một hàm sigmoid riêng thay vì một softmax trên mọi expert, nên điểm của expert này không phụ thuộc vào các expert khác; điểm của những expert được chọn sau đó được chuẩn hóa lại như ở trên. Phần lớn các mô hình theo cách này cũng làm vậy, nhưng DeepSeek-V4 dùng căn bậc hai của softplus, còn ERNIE 4.5 dùng softmax.
 
 ## Capacity factor và token bị loại {#capacity-factor-and-dropped-tokens}
 Các bộ tăng tốc phần cứng (accelerator) cần tensor có kích thước cố định: mỗi expert xử lý một buffer token có kích thước cố định. Với $$T$$ token, top-$$k$$ và $$E$$ expert, tải trung bình là $$kT/E$$ lượt định tuyến cho mỗi expert, và kích thước buffer được đặt là
@@ -207,13 +207,13 @@ $$
 \text{active} \approx 32 \, (2 \cdot 176.2\text{M} + 41.9\text{M}) + 0.26\text{B} \approx 12.9\text{B} .
 $$
 
-Cái tên "8x7B" gợi ý con số 56B, nhưng attention và embedding được dùng chung, nên tổng chỉ là 46.7B. Mỗi token tốn chi phí xấp xỉ một mô hình dense 13B, trong khi trọng số chiếm bộ nhớ như một mô hình 47B (khoảng 93 GB ở bf16). DeepSeek-V3 còn đẩy tỉ lệ này xa hơn: tổng 671B tham số, 37B tham số hoạt động mỗi token.
+Cái tên "8x7B" gợi ý con số 56B, nhưng attention và embedding được dùng chung, nên tổng chỉ là 46.7B. Mỗi token tốn chi phí xấp xỉ một mô hình dense 13B, trong khi trọng số chiếm bộ nhớ như một mô hình 47B (khoảng 93 GB ở bf16). DeepSeek-V3 còn đẩy tỉ lệ này xa hơn: tổng 671B tham số, 37B tham số hoạt động mỗi token (5.5%, so với 28% của Mixtral). Phần lớn các mô hình mở lớn ra đời sau đó chỉ dùng khoảng 3 đến 10% số tham số của mình cho mỗi token.
 
 ### Expert chia nhỏ và expert dùng chung {#fine-grained-and-shared-experts}
-Nên chia một ngân sách tham số expert cố định như thế nào? DeepSeekMoE chủ trương dùng **nhiều expert nhỏ**. Tách mỗi expert trong 16 expert thành 4 expert có độ rộng bằng một phần tư, rồi gửi mỗi token đến 8 trong 64 expert thay vì 2 trong 16: số tham số và FLOP không đổi, nhưng số tổ hợp expert có thể có tăng từ $$\binom{16}{2} = 120$$ lên $$\binom{64}{8} \approx 4.4 \times 10^9$$, nên các expert có thể chuyên môn hóa tinh tế hơn. Một **expert dùng chung** (shared expert) mà token nào cũng luôn đi qua có thể chứa kiến thức chung (cú pháp, các từ hay gặp), nếu không có nó thì expert được định tuyến nào cũng phải tự học lại những kiến thức đó.
+Nên chia một ngân sách tham số expert cố định như thế nào? DeepSeekMoE chủ trương dùng **nhiều expert nhỏ**. Tách mỗi expert trong 16 expert thành 4 expert có độ rộng bằng một phần tư, rồi gửi mỗi token đến 8 trong 64 expert thay vì 2 trong 16: số tham số và FLOP không đổi, nhưng số tổ hợp expert có thể có tăng từ $$\binom{16}{2} = 120$$ lên $$\binom{64}{8} \approx 4.4 \times 10^9$$, nên các expert có thể chuyên môn hóa tinh tế hơn. Một **expert dùng chung** (shared expert) mà token nào cũng luôn đi qua có thể chứa kiến thức chung (cú pháp, các từ hay gặp), nếu không có nó thì expert được định tuyến nào cũng phải tự học lại những kiến thức đó. Đây hiện là cách bố trí thông dụng: từ một trăm expert nhỏ trở lên ở mỗi lớp, vài expert được chọn cho mỗi token, thường kèm thêm một expert dùng chung.
 
 ### Các expert học được gì {#what-experts-learn}
-Chữ "expert" (chuyên gia) gợi ý các chủ đề, nhưng sự chuyên môn hóa quan sát được trong thực tế chủ yếu ở mức nông: việc định tuyến tương quan với loại token, cú pháp và vị trí nhiều hơn là với lĩnh vực nội dung, và trong phân tích của chính Mixtral, cách gán expert nhìn chung khá giống nhau giữa các lĩnh vực như bài báo arXiv, văn bản sinh học và triết học. Các expert là một cách rẻ để tăng năng lực cho mô hình, chứ không phải những "chuyên gia" có thể diễn giải dễ dàng.
+Chữ "expert" (chuyên gia) gợi ý các chủ đề. Ở Mixtral, sự chuyên môn hóa chủ yếu ở mức nông: việc định tuyến tương quan với loại token, cú pháp và vị trí nhiều hơn là với lĩnh vực nội dung, và trong phân tích của chính bài báo, cách gán expert nhìn chung khá giống nhau giữa các lĩnh vực như bài báo arXiv, văn bản sinh học và triết học. Các mô hình có nhiều expert nhỏ chuyên môn hóa rõ hơn. Ở OLMoE (64 expert mỗi lớp, huấn luyện từ đầu), một số expert được dùng nhiều hơn hoặc ít hơn hẳn mức ngẫu nhiên khi gặp bài báo arXiv hay mã nguồn GitHub, và DeepSeek-V3 cho biết sự phân hóa theo lĩnh vực rõ hơn khi cân bằng tải bằng bias thay vì bằng loss phụ. Dù vậy, các expert vẫn là một cách rẻ để tăng năng lực cho mô hình, chứ không phải những "chuyên gia" có thể diễn giải dễ dàng.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixture-of-experts-mixtral-routing.png" alt="Ba mẫu văn bản: code Python cho một lớp MoE, các câu hỏi toán kèm đáp án, và một câu hỏi trắc nghiệm vật lý bằng tiếng Anh; nền của mỗi token được tô màu theo expert mà nó được gửi tới ở lớp 31. Trong đoạn code, phần thụt lề ở đầu mỗi dòng gần như đều cùng một màu vàng." width="400" loading="lazy">
@@ -287,5 +287,7 @@ Chuẩn hóa lại trên một expert duy nhất luôn cho $$g = 1$$, một hằ
 - Fedus, Zoph and Shazeer, [Switch Transformers](https://arxiv.org/abs/2101.03961): định tuyến top-1, loss cân bằng $$f_i P_i$$, capacity factor và việc chỉ tính router ở fp32.
 - Lepikhin et al., [GShard](https://arxiv.org/abs/2006.16668): Transformer MoE top-2 được huấn luyện với song song expert.
 - Jiang et al., [Mixtral of Experts](https://arxiv.org/abs/2401.04088): kiến trúc đã tính ở trên và phân tích về định tuyến.
+- Dai et al., [DeepSeekMoE](https://arxiv.org/abs/2401.06066): expert chia nhỏ và expert dùng chung. Điểm sigmoid và cách cân bằng bằng bias nằm trong [báo cáo DeepSeek-V3](https://arxiv.org/abs/2412.19437).
+- Muennighoff et al., [OLMoE](https://arxiv.org/abs/2409.02060): một MoE mở hoàn toàn, với các thí nghiệm ablation cho những lựa chọn thiết kế này và phần phân tích xem các expert của nó chuyên về gì.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần song song expert, và cách nó kết hợp với các chiều song song khác.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài giảng về mixture of experts.

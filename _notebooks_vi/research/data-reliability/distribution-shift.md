@@ -2,7 +2,7 @@
 title: Distribution Shift
 subtitle: "Dịch chuyển phân phối"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [data-reliability, robustness]
 aliases: [Domain Shift, Covariate Shift, Domain Generalization]
@@ -14,7 +14,7 @@ aliases: [Domain Shift, Covariate Shift, Domain Generalization]
 
 ## Một mô hình chạy tốt ở địa điểm A {#a-model-that-worked-at-site-a}
 
-Giả sử bạn huấn luyện một bộ phân loại cho biết một bức ảnh từ bẫy ảnh (camera trap) chụp động vật hoang dã có chứa con vật nào hay chỉ là khung hình trống. Bạn dùng 20,000 ảnh từ các máy ảnh ở địa điểm A, chia tập theo máy ảnh, và đạt AUC 0.95 trên tập test. Địa điểm B dùng một mẫu máy ảnh khác, ảnh ban đêm ra màu xanh hơn và nhiễu hơn; máy ảnh ở đó đặt gần đám cỏ bị gió lay, nên số khung hình trống nhiều hơn hẳn; và người gán nhãn ở đó tính một khung hình chỉ thấy cái đuôi là "có động vật", trong khi người gán nhãn ở địa điểm A thì không. Mỗi điều trên là một kiểu thay đổi khác nhau trong phân phối đồng thời của đầu vào và nhãn, và mỗi kiểu đòi hỏi một cách ứng phó khác. Ký hiệu $$p(x, y)$$ là phân phối huấn luyện và $$q(x, y)$$ là phân phối lúc triển khai. Rủi ro kỳ vọng khi triển khai là
+Giả sử bạn huấn luyện một bộ phân loại cho biết một bức ảnh từ bẫy ảnh (camera trap) chụp động vật hoang dã có chứa con vật nào hay chỉ là khung hình trống. Bạn dùng 20,000 ảnh từ các máy ảnh ở địa điểm A, chia tập theo máy ảnh, và đạt AUC 0.95 trên tập test. Địa điểm B dùng một mẫu máy ảnh khác, ảnh ban đêm ngả xanh lá hơn và nhiễu hơn; máy ảnh ở đó đặt gần đám cỏ bị gió lay, nên số khung hình trống nhiều hơn hẳn; và người gán nhãn ở đó tính một khung hình chỉ thấy cái đuôi là "có động vật", trong khi người gán nhãn ở địa điểm A thì không. Mỗi điều trên là một kiểu thay đổi khác nhau trong phân phối đồng thời của đầu vào và nhãn, và mỗi kiểu đòi hỏi một cách ứng phó khác. Ký hiệu $$p(x, y)$$ là phân phối huấn luyện và $$q(x, y)$$ là phân phối lúc triển khai. Rủi ro kỳ vọng khi triển khai là
 
 $$
 R_q(f) = \mathbb{E}_{(x, y) \sim q}\big[\ell(f(x), y)\big],
@@ -119,7 +119,7 @@ Muốn cách này chạy được, bộ phân loại phải được hiệu chu�
 
 ## Sửa label shift {#correcting-label-shift}
 
-Dưới label shift, $$p(x \mid y)$$ cố định và chỉ có tỉ lệ các lớp thay đổi từ $$\pi_p(y)$$ sang $$\pi_q(y)$$. Nếu biết tỉ lệ mới, cách sửa chính là phép hiệu chỉnh tiên nghiệm đã suy ra trong [[Data Quality]]: nhân mỗi xác suất dự đoán với $$\pi_q(y) / \pi_p(y)$$ rồi chuẩn hóa lại. Không cần huấn luyện lại.
+Dưới label shift, $$p(x \mid y)$$ cố định và chỉ có tỉ lệ các lớp thay đổi từ $$\pi_p(y)$$ sang $$\pi_q(y)$$. Nếu biết tỉ lệ mới, cách sửa chính là phép hiệu chỉnh tiên nghiệm đã suy ra trong [[Data Quality]]: nhân mỗi xác suất dự đoán với $$\pi_q(y) / \pi_p(y)$$ rồi chuẩn hóa lại. Không cần huấn luyện lại, nhưng các xác suất phải được hiệu chuẩn trên miền nguồn.
 
 Nếu không biết, ta có thể ước lượng chúng từ dữ liệu triển khai chưa gán nhãn bằng chính ma trận nhầm lẫn của mô hình (**black-box shift estimation**, Lipton và cộng sự, 2018). Vì $$p(x \mid y)$$ cố định, phân phối của dự đoán theo lớp thật, $$C(\hat y \mid y)$$, cũng cố định; bạn đo nó trên dữ liệu validation có nhãn của miền nguồn. Khi đó phân phối của các dự đoán trên miền đích là
 
@@ -138,6 +138,8 @@ $$
 $$
 
 Ước lượng đơn giản, "gắn cờ 24% nên có 24% dương tính", bị sai vì dương tính giả và các ca bỏ sót không triệt tiêu nhau. Với miền nguồn có tỉ lệ dương tính 50%, trọng số ở miền đích là $$0.2 / 0.5 = 0.4$$ cho lớp dương và $$0.8 / 0.5 = 1.6$$ cho lớp âm.
+
+Ước lượng $$\pi$$ theo cách này không cần xác suất đã hiệu chuẩn, nhưng có hai điều kiện. Mọi lớp xuất hiện ở miền đích cũng phải có ở miền nguồn, và ma trận nhầm lẫn phải khả nghịch: một mô hình gắn cờ cả hai lớp với tỉ lệ như nhau không cho biết gì về $$\pi$$. Phép chia còn khuếch đại nhiễu. Con số 24% từ 1,000 ảnh có sai số chuẩn 1.35 điểm, và sai số đó thành $$1.35 / 0.7 = 1.9$$ điểm đối với $$\pi$$, chưa kể nhiễu trong chính ma trận nhầm lẫn.
 
 ## Phát hiện dịch chuyển {#detecting-shift}
 
@@ -200,7 +202,7 @@ Câu hỏi trung thực là mô hình sẽ làm tốt đến đâu ở một đ�
 - **Kiểm tra xem địa điểm có bị lẫn (confounding) với nhãn không.** Nếu tỉ lệ nhãn khác nhau nhiều giữa các địa điểm, mô hình có thể học ra địa điểm; hãy so sánh AUC theo từng địa điểm và kiểm tra xem có dự đoán được địa điểm từ các đặc trưng của mô hình không ([[Data Quality]], phần về lối tắt).
 - **Kiểm tra lại hiệu chuẩn và ngưỡng cho từng địa điểm.** Dưới dịch chuyển, accuracy thường giảm từ từ trong khi hiệu chuẩn giảm rất tệ, và một ngưỡng được tinh chỉnh ở một địa điểm sẽ cho độ nhạy khác ở địa điểm khác ([[Calibration and Uncertainty]]).
 
-Benchmark **WILDS** tập hợp các dịch chuyển thực tế kiểu này, với các miền như vị trí đặt bẫy ảnh, bệnh viện, vùng ảnh vệ tinh và năm; trên phần lớn các tập dữ liệu của nó, hiệu năng ngoài phân phối (out-of-distribution) của cách huấn luyện tiêu chuẩn thấp hơn hẳn hiệu năng trong phân phối (in-distribution).
+Benchmark **WILDS** tập hợp các dịch chuyển thực tế kiểu này, với các miền như vị trí đặt bẫy ảnh, bệnh viện, vùng ảnh vệ tinh và năm; trên cả mười tập dữ liệu của nó, hiệu năng ngoài phân phối (out-of-distribution) của cách huấn luyện tiêu chuẩn thấp hơn hẳn hiệu năng trong phân phối (in-distribution).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distribution-shift-iwildcam-locations.jpg" alt="Lưới các ảnh bẫy ảnh có nhãn loài. Phần Train: ảnh từ location 1 (một cảnh đen trắng có gà guinea kền kền, một ảnh cận cảnh con bò), location 2 (voi và bò ở một vũng nước vào ban ngày) và location 245 (các khung hình rừng tối, một khung có nhãn unknown, một khung có khỉ đuôi lợn). Phần Test (ID): ảnh mới từ chính ba vị trí đó (hươu cao cổ, linh dương impala, gấu chó). Phần Test (OOD): ảnh từ location 246, chưa xuất hiện khi huấn luyện, chụp một con ngựa hoang và một con gà lôi đại curassow trên nền rừng." width="600" loading="lazy">

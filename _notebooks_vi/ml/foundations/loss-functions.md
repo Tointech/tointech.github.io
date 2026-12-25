@@ -2,7 +2,7 @@
 title: Loss Functions
 subtitle: "Hàm mất mát"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
@@ -92,7 +92,7 @@ Chỉ riêng phần dư bằng 2 đã chiếm $$4 / 5.25 = 76\%$$ MSE, nhưng ch
 
 ## Một lỗi sai tự tin, tính bằng số {#one-confident-mistake-by-the-numbers}
 
-Một bộ phân loại gán xác suất cho lớp đúng là $$p = 0.9, 0.6, 0.1$$ trên ba ví dụ. Cross-entropy của từng ví dụ: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; trung bình $$0.973$$. Sai số bình phương trên cùng các xác suất đó, $$(1-p)^2$$, cho $$0.01, 0.16, 0.81$$. Lỗi sai tự tin bị phạt 2.3 theo cross-entropy nhưng chưa tới 1 theo sai số bình phương. Gradient theo logit cũng nói lên điều tương tự: với ví dụ thứ ba, cross-entropy cho $$p - 1 = -0.9$$, còn sai số bình phương trên $$p = \sigma(z)$$ cho $$2(p - 1)\,p(1 - p) = -0.162$$, vì nó bị nhân với độ dốc $$p(1 - p)$$ của hàm sigmoid (xem cách tính trong bài [[Logistic Regression]]). Cross-entropy học nhiều nhất từ những lỗi tệ nhất của nó; sai số bình phương trên xác suất lại học ít nhất từ chính những lỗi đó. Đó là lý do các bộ phân loại được huấn luyện bằng cross-entropy.
+Một bộ phân loại gán xác suất cho lớp đúng là $$p = 0.9, 0.6, 0.1$$ trên ba ví dụ. Cross-entropy của từng ví dụ: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; trung bình $$0.973$$. Sai số bình phương trên cùng các xác suất đó, $$(1-p)^2$$, cho $$0.01, 0.16, 0.81$$. Lỗi sai tự tin bị phạt 2.3 theo cross-entropy nhưng chưa tới 1 theo sai số bình phương. Gradient theo logit cũng nói lên điều tương tự: với ví dụ thứ ba, cross-entropy cho $$p - 1 = -0.9$$, còn sai số bình phương trên $$p = \sigma(z)$$ cho $$2(p - 1)\,p(1 - p) = -0.162$$, vì nó bị nhân với độ dốc $$p(1 - p)$$ của hàm sigmoid (xem cách tính trong bài [[Logistic Regression]]). Cross-entropy học nhiều nhất từ những lỗi tệ nhất của nó. Sai số bình phương trên xác suất thì ngược lại: khi $$p$$ xuống dưới 1/3, lỗi càng tự tin nó càng học được ít, vì thừa số $$p(1 - p)$$ tiến về 0 khi $$p \to 0$$. Đó là lý do các bộ phân loại được huấn luyện bằng cross-entropy.
 
 ## Mỗi loss là một negative log-likelihood {#each-loss-is-a-negative-log-likelihood}
 
@@ -195,7 +195,7 @@ Nhiễu Gauss, $$y = \hat y + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): phần "probabilistic interpretation" của linear regression (bình phương tối thiểu = MLE với nhiễu Gauss) và mục logistic regression.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần "probabilistic interpretation" của linear regression (bình phương tối thiểu = MLE với nhiễu Gauss) và mục logistic regression.
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): bảng tóm tắt gọn các hàm mất mát thông dụng.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 6, mục 6.2 "Gradient-Based Learning": các hàm chi phí suy ra từ ước lượng hợp lý cực đại, và các đơn vị đầu ra.
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, quyển 1): mục robust linear regression (loss Laplace và Huber).

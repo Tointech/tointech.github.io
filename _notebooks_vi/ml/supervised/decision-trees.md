@@ -2,12 +2,12 @@
 title: Decision Trees and Ensembles
 subtitle: "Cây quyết định và mô hình tổ hợp"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
 ---
-> **Vì sao quan trọng?** Decision tree (cây quyết định) chia không gian đầu vào bằng những câu hỏi có/không đơn giản, xử lý được các loại đặc trưng lẫn lộn mà không cần chuẩn hóa thang đo, và rất dễ đọc. Khi được lấy trung bình (random forest) hoặc cộng dồn (gradient boosting), chúng vẫn là những mô hình mạnh nhất cho dữ liệu dạng bảng mà gần như dùng ngay được, không cần tinh chỉnh nhiều.
+> **Vì sao quan trọng?** Decision tree (cây quyết định) chia không gian đầu vào bằng những câu hỏi có/không đơn giản, xử lý được các loại đặc trưng lẫn lộn mà không cần chuẩn hóa thang đo, và rất dễ đọc. Khi được cộng dồn lần lượt (gradient boosting), chúng vẫn thuộc nhóm mô hình mạnh nhất cho dữ liệu dạng bảng; khi được lấy trung bình (random forest), chúng là một baseline nhanh gọn.
 
 **Cần biết trước:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Gradient Descent]] · [[Neural Networks]]
 {: .nb-path}
@@ -81,7 +81,7 @@ trong đó $$[x \in R_m]$$ bằng 1 nếu $$x$$ rơi vào vùng $$R_m$$ và bằ
 <text class="ts" x="318" y="99">4</text>
 <text class="ts tc" x="558" y="249">6</text>
 <text class="ts" x="318" y="29">6</text>
-<text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="19">x₂</text>
+<text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="13">x₂</text>
 </svg>
 <figcaption>Hình 1. Một cây độ sâu 2 (trái) và cách nó chia không gian (phải). Phép kiểm tra ở gốc x₁ &lt; 3 là đường thẳng đứng đậm; sau đó mỗi nút con chia nửa của mình tại một độ cao x₂ khác nhau. Bốn lá, bốn hình chữ nhật, mỗi hình một giá trị dự đoán hằng số (cam hoặc xanh dương). Mọi đường biên đều song song với một trục.</figcaption>
 </figure>
@@ -103,7 +103,7 @@ $$
 \Delta = I(\text{parent}) - \frac{n_L}{n}\, I(\text{left}) - \frac{n_R}{n}\, I(\text{right}),
 $$
 
-với $$I$$ là $$G$$ hoặc $$H$$ (parent, left, right là nút cha, nút con trái và nút con phải). Các nút con được đánh trọng số theo kích thước, nên một phép tách không thể thắng chỉ bằng cách tách riêng một mẫu ra. Khi dùng entropy, $$\Delta$$ là **độ lợi thông tin (information gain)**: [[Mutual Information|thông tin tương hỗ]] giữa phép tách và nhãn, tức số bit mà câu trả lời cho bạn biết về lớp.
+với $$I$$ là $$G$$ hoặc $$H$$ (parent, left, right là nút cha, nút con trái và nút con phải). Các nút con được đánh trọng số theo kích thước, nên việc tách riêng một mẫu ra khỏi một nút lớn, hỗn tạp hầu như không mang lại lợi ích gì. Khi dùng entropy, $$\Delta$$ là **độ lợi thông tin (information gain)**: [[Mutual Information|thông tin tương hỗ]] giữa phép tách và nhãn, tức số bit mà câu trả lời cho bạn biết về lớp.
 
 ### Độ lợi thông tin trên tám mẫu {#information-gain-on-eight-examples}
 
@@ -137,6 +137,8 @@ Lý do nằm ở độ cong. Độ hỗn tạp có trọng số của các nút 
 ### Cây hồi quy {#regression-trees}
 
 Với biến mục tiêu là số thực, lá dự đoán giá trị trung bình $$\bar y$$ của các mẫu trong nó, và độ hỗn tạp là tổng bình phương sai số quanh giá trị đó, $$\sum_{i \in \text{node}} (y_i - \bar y)^2$$. Phép tách tốt nhất là phép tách làm giảm nhiều nhất tổng bình phương sai số của hai nút con: một [[Loss Functions|loss bình phương]] được cực tiểu hóa theo từng phép tách một.
+
+Mỗi lá dự đoán một hằng số, nên cây hồi quy là một hàm bậc thang. Ra ngoài miền giá trị của đầu vào huấn luyện, nó giữ nguyên giá trị của lá ngoài cùng, dù xu hướng có rõ đến đâu. Khác với [[Linear Regression]], cây không ngoại suy được, và các rừng cùng boosted tree ở phần dưới cũng vậy.
 
 ## Cây sâu thì overfit {#deep-trees-overfit}
 
@@ -178,7 +180,7 @@ $$
 
 Số hạng thứ hai biến mất khi $$B$$ tăng; số hạng thứ nhất thì không. Với $$\rho = 0.6$$, dù có vô số cây thì phương sai cũng chỉ giảm xuống $$0.6\,\sigma^2$$; với $$\rho = 0.3$$ là $$0.3\,\sigma^2$$. Thêm cây không bao giờ có hại (nó không gây overfitting) nhưng lợi ích nhanh chóng chững lại. Muốn đi xa hơn, phải giảm $$\rho$$.
 
-**Random forest (rừng ngẫu nhiên)** giảm nó bằng cách đưa thêm yếu tố ngẫu nhiên vào mỗi phép tách: tại mỗi nút, chỉ được xét một tập con ngẫu nhiên gồm $$m$$ trong số $$d$$ đặc trưng. Giá trị mặc định thường dùng là $$m \approx \sqrt d$$ cho phân loại và $$m \approx d/3$$ cho hồi quy. Khi đó, một đặc trưng áp đảo không thể đứng đầu mọi cây nữa, nên các cây khác nhau nhiều hơn và sai số của chúng triệt tiêu nhau một phần. Từng cây tệ đi một chút, nhưng trung bình lại tốt hơn.
+**Random forest (rừng ngẫu nhiên)** giảm nó bằng cách đưa thêm yếu tố ngẫu nhiên vào mỗi phép tách: tại mỗi nút, chỉ được xét một tập con ngẫu nhiên gồm $$m$$ trong số $$d$$ đặc trưng. Giá trị mặc định thường dùng là $$m \approx \sqrt d$$ cho phân loại và $$m \approx d/3$$ cho hồi quy. Khi đó, một đặc trưng áp đảo không thể đứng đầu mọi cây nữa, nên các cây khác nhau nhiều hơn và sai số của chúng triệt tiêu nhau một phần. Từng cây tệ đi một chút, nhưng trung bình lại tốt hơn. Hãy kiểm tra giá trị mặc định trong thư viện bạn dùng: `RandomForestRegressor` của scikit-learn xét cả $$d$$ đặc trưng, tức là bagging thuần túy, trừ khi bạn đặt `max_features`.
 
 Hình 2 đặt một cây nông, một cây phát triển hết cỡ và một rừng cạnh nhau trên dữ liệu thật: phân biệt ba loài chim cánh cụt dựa trên hai số đo của mỏ.
 
@@ -224,6 +226,8 @@ $$
 Như vậy, mỗi vòng tính gradient âm tại mọi điểm huấn luyện và dịch giá trị dự đoán một bước cỡ $$\nu$$ theo hướng đó: đây chính là [[Gradient Descent]], với "tham số" là $$n$$ giá trị dự đoán. Cần đến cây vì bước đi phải là một hàm xác định ở mọi nơi, chứ không chỉ tại các điểm huấn luyện: $$h_m$$ là xấp xỉ tốt nhất có dạng cây của gradient âm. **Gradient boosting** áp dụng công thức này cho mọi loss khả vi: với loss logistic, "phần dư" trở thành $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán, đúng là tín hiệu lỗi của [[Logistic Regression]]. AdaBoost, thuật toán boosting thành công đầu tiên, hóa ra cũng chính là cơ chế này với loss mũ (exponential loss).
 
 Các thư viện hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), gradient-boosted tree vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; còn mạng nơ-ron thắng trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
+
+Đối thủ mạnh nhất của chúng mới xuất hiện gần đây. Các **mô hình nền tảng cho dữ liệu dạng bảng** (tabular foundation model) như [TabPFN](https://arxiv.org/abs/2207.01848) là những transformer được pretrain trên các bảng dữ liệu tổng hợp. Chúng đọc toàn bộ tập huấn luyện làm ngữ cảnh rồi dự đoán các hàng của tập test trong một lượt forward, không cần khớp tham số ([[In-Context Learning]]). Trên 142 tập dữ liệu của một benchmark năm 2026, [BeyondArena](https://arxiv.org/abs/2606.30410), các mô hình mở thuộc loại này dẫn đầu trên các bảng nhỏ và vẫn cạnh tranh được tới khoảng 100,000 hàng huấn luyện. Boosted tree và mạng nơ-ron đã được tinh chỉnh vẫn thắng trên các bảng lớn hơn, và trên dữ liệu theo nhóm, nơi các hàng của tập test đến từ những nhóm (khách hàng, máy móc, địa điểm) chưa từng xuất hiện trong lúc huấn luyện. Thứ hạng này thay đổi nhanh: tháng 12 năm 2026, một mô hình mới hơn có trọng số mở (chỉ cho mục đích phi thương mại), [Causilo 1.5](https://arxiv.org/abs/2612.08668), báo cáo rằng nó dẫn đầu cả trên dữ liệu theo nhóm, nhưng vẫn chưa dẫn đầu trên các bảng có hơn 100,000 hàng huấn luyện.
 
 ## Đọc hiểu một rừng {#reading-a-forest}
 

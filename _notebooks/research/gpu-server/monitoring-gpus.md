@@ -1,7 +1,7 @@
 ---
 title: Monitoring GPUs
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
@@ -56,23 +56,24 @@ The output below is an example from a server with two A100 80GB SXM cards, one b
 ### The header line
 
 - **Driver Version** is the version of the NVIDIA kernel driver installed on the machine. Only an administrator can change it.
-- **CUDA Version** is *not* the CUDA you are using. It is the newest CUDA version this driver can run. Your PyTorch may bundle an older CUDA, and that is fine; [[CUDA, Drivers and Python Environments]] explains the rule.
+- **CUDA Version** is *not* the CUDA you are using. It is the newest CUDA version this driver fully supports. Your PyTorch may bundle an older CUDA, and that is fine; [[CUDA, Drivers and Python Environments]] explains the rule.
+- Drivers from the 610 branch (2026) on label these two **KMD Version** (kernel-mode driver) and **CUDA UMD Version** (user-mode driver). The meaning is the same.
 
 ### The per-GPU block
 
 Each GPU gets three lines. Going left to right, top to bottom:
 
-- **GPU** is the index (0, 1, ...) in PCI bus order. **Name** is the model. **Bus-Id** is its PCI address; it is the one identifier that never changes, which helps when indices get renumbered.
+- **GPU** is the index (0, 1, ...) in PCI bus order. **Name** is the model. **Bus-Id** is its PCI address. It belongs to the slot, which helps when indices get renumbered. The card itself has a permanent ID, the UUID that `nvidia-smi -L` prints.
 - **Persistence-M** (persistence mode). Normally the driver unloads its state when no program uses the GPU, and the next program waits a second or more while it is set up again. With persistence mode **On** the driver keeps the GPU initialised. Servers usually turn it on at boot (via the `nvidia-persistenced` daemon); you do not need to touch it.
-- **Disp.A** says whether a display is attached. On a server it is Off.
+- **Disp.A** (display active) says whether a display is set up on the GPU. On a server it is Off.
 - **Volatile Uncorr. ECC** counts *uncorrectable* memory errors since the driver was loaded. ECC (error-correcting code) memory detects and fixes single-bit flips; uncorrectable ones mean data was corrupted. Datacenter cards (A100, H100) have ECC on; workstation cards often show Off or N/A. Anything other than 0 here means hardware trouble: tell the admin and do not trust results computed on that card.
 - **Fan** is N/A on passively cooled datacenter cards (the server's fans cool them). **Temp** is the GPU die temperature. When a card gets too hot it lowers its clocks to protect itself, and your job slows down without any error message. `nvidia-smi -q -d TEMPERATURE` prints your card's own slowdown and shutdown thresholds.
-- **Perf** is the performance state, from P0 (maximum performance) to P8 or P12 (idle, low clocks). A working GPU sits in P0. An idle GPU in P8 is normal.
+- **Perf** is the performance state, from P0 (maximum performance) to P8 or P12 (idle, low clocks). A working datacenter card sits in P0, while a GeForce card usually runs CUDA programs in P2. Both are normal, and so is an idle GPU in P8.
 - **Pwr:Usage/Cap** is the current power draw and the limit. This is a better "is it really working" signal than GPU-Util: dense matrix multiplications on Tensor Cores make a card draw close to its cap (the A100 SXM is a 400 W card), while a GPU that is "100% utilised" by small or memory-bound kernels draws much less.
 - **Memory-Usage** is device memory in use out of the total, in MiB (1 MiB = 2²⁰ bytes, so 81920 MiB = 80 GiB). It counts everything every process has reserved, including PyTorch's cache (see below), so it is an upper bound on what your tensors need.
 - **GPU-Util** is explained in its own section, because it is the most misread number on the screen.
 - **Compute M.** (compute mode). *Default* lets several processes share the GPU. *Exclusive_Process* allows only one process at a time; some clusters set it so jobs cannot collide.
-- **MIG M.** is Multi-Instance GPU mode. A100 and H100 can be split in hardware into up to seven smaller, isolated GPUs, each with its own memory and SMs. If MIG is *Enabled*, `nvidia-smi -L` lists the instances, each with an ID that starts with `MIG-`, and you select one with `CUDA_VISIBLE_DEVICES=MIG-...`. Workstation cards (A5000, A6000) do not support MIG.
+- **MIG M.** is Multi-Instance GPU mode. A100 and H100 can be split in hardware into up to seven smaller, isolated GPUs, each with its own memory and SMs. If MIG is *Enabled*, `nvidia-smi -L` lists the instances, each with an ID that starts with `MIG-`, and you select one with `CUDA_VISIBLE_DEVICES=MIG-...`. Older workstation cards (A5000, A6000) do not support MIG; some newer ones, such as the RTX PRO 6000 Blackwell, do.
 
 ### The process table
 
@@ -185,7 +186,7 @@ kill %1        # later: stop the background logger (job number 1 in this shell)
 The file looks like this:
 
 ```text
-timestamp, index, utilization.gpu [%], utilization.memory [%], memory.used [MiB], power.draw [W], temperature.gpu, clocks.sm [MHz]
+timestamp, index, utilization.gpu [%], utilization.memory [%], memory.used [MiB], power.draw [W], temperature.gpu, clocks.current.sm [MHz]
 2026/12/06 10:15:02.511, 0, 97 %, 41 %, 71234 MiB, 351.84 W, 61, 1410 MHz
 ```
 
@@ -283,7 +284,7 @@ torch.cuda.empty_cache()             # give unused cached blocks back to the dri
 
 `empty_cache()` frees only blocks that no tensor uses. It does not free tensors you still reference, and it makes the next allocations slower, so do not call it in a training loop. Its real use is in a Jupyter notebook: after `del model` and `import gc; gc.collect()`, it returns the memory so another process can use it. A Jupyter kernel that has touched CUDA holds its context and cache until you restart the kernel, which is the most common way to "lose" a GPU on a shared server.
 
-When you hit `CUDA out of memory`, read the whole message. It reports how much is allocated by PyTorch and how much is *reserved but unallocated*. If the reserved-but-unallocated part is large, the memory is fragmented into blocks of the wrong size; setting `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` before starting often helps. Otherwise you really need less: a smaller batch with gradient accumulation, [[Mixed-Precision Training]], [[Activation Checkpointing]], or sharding with [[ZeRO and FSDP]].
+When you hit `CUDA out of memory`, read the whole message. It reports how much is allocated by PyTorch and how much is *reserved but unallocated*. If the reserved-but-unallocated part is large, the memory is fragmented into blocks of the wrong size; setting `PYTORCH_ALLOC_CONF=expandable_segments:True` before starting often helps (before PyTorch 2.10 the variable was called `PYTORCH_CUDA_ALLOC_CONF`, a name that still works). Otherwise you really need less: a smaller batch with gradient accumulation, [[Mixed-Precision Training]], [[Activation Checkpointing]], or sharding with [[ZeRO and FSDP]].
 
 ### Leftover processes
 
@@ -347,7 +348,7 @@ loader = torch.utils.data.DataLoader(
 )
 ```
 
-- **CPU bound**: more `num_workers` (up to the cores you are allowed; `nproc` prints the count), cheaper augmentation, decode at lower resolution, move augmentation to the GPU, or preprocess once and store the result (e.g. resized images, pre-extracted features, or tiles of a whole-slide image instead of reading the slide each time).
+- **CPU bound**: more `num_workers` (up to the cores you are allowed; `nproc` prints the count), cheaper augmentation, decode at lower resolution, move augmentation to the GPU, or preprocess once and store the result (e.g. resized images, pre-extracted features, or tiles cut from a very large image instead of reading all of it each time).
 - **I/O bound**: many small files on a network filesystem are slow; pack them into a few large files (WebDataset tar shards, HDF5, LMDB), or copy the dataset to the node's local SSD at the start of the job.
 - **Copy overhead**: `pin_memory=True` with `.cuda(non_blocking=True)` overlaps the host-to-device copy with compute ([[NVLink, PCIe and Interconnects]] explains why pinned memory is faster).
 - **Small kernels** (GPU-Util high, but slow): a bigger batch, [[Mixed-Precision Training]], `torch.compile` and CUDA graphs ([[Kernels and Compilers]]).
@@ -361,7 +362,7 @@ from torch.profiler import profile, schedule, ProfilerActivity
 
 with profile(
     activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-    schedule=schedule(wait=1, warmup=1, active=3),         # skip 1 step, warm up 1, record 3
+    schedule=schedule(wait=1, warmup=1, active=3, repeat=1),   # skip 1 step, warm up 1, record 3, then stop
     on_trace_ready=lambda p: p.export_chrome_trace("trace.json"),
 ) as prof:
     for step, (x, y) in enumerate(loader):
@@ -373,17 +374,19 @@ with profile(
 print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=15))
 ```
 
+Keep the `repeat=1`. Without it a second cycle starts right away, its warm-up clears the recorded events, and the table at the end comes out empty.
+
 The table lists the operators that took the most GPU time: in a healthy Transformer the top rows are matrix multiplications (`aten::mm`, `aten::addmm`, `aten::bmm`) and attention. The file `trace.json` is a timeline: copy it to your laptop (`scp` or `rsync`, [[SSH and Remote Servers]]) and open it at ui.perfetto.dev or `chrome://tracing`. Look for three things:
 
 - **Gaps on the GPU row**: the GPU is idle. If the CPU row shows `enumerate(DataLoader)...__next__` during the gap, the data loader is the cause.
 - **A long row of tiny kernels**: overhead-bound; fusion and compilation help.
 - **Unexpected `cudaStreamSynchronize` or memcpy calls**: something forces the CPU to wait for the GPU, often a `.item()`, `.cpu()` or `print(loss)` inside the loop. Log the loss every *n* steps instead of every step.
 
-Figure 2 is a real trace of one data-parallel training step, annotated.
+Figure 2 is a real trace of one training step on several GPUs, annotated.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="A PyTorch profiler trace opened in a timeline viewer. Top: two CPU threads, one running the forward pass and one the backward pass, launching kernels. Bottom: GPU 0 rows with SM efficiency, utilization, a compute stream and two communication streams. Arrows show the CPU launching kernels ahead of the GPU; the gradient all-reduce overlaps the backward computation, and at the end the compute stream sits idle while a final NCCL all-reduce kernel runs." width="680" loading="lazy">
-<figcaption>Figure 2. One training step of a data-parallel run in the trace viewer. The CPU threads (top) run ahead and queue kernels asynchronously; the GPU rows (bottom) show when the work actually executes. Compute (stream 7) and the gradient all-reduce (streams 32 and 40) overlap during the backward pass, but at the end the compute stream sits idle for almost a second while the last all-reduce finishes: a gap on the GPU row, caused by communication rather than the data loader.
+<img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="A PyTorch profiler trace opened in a timeline viewer. Top: two CPU threads, one running the forward pass and one the backward pass, launching kernels. Bottom: GPU 0 rows with SM efficiency, utilization, a compute stream and two communication streams. Arrows show the CPU launching kernels ahead of the GPU. The first communication stream is busy at the same time as the compute stream; after the backward pass the compute stream sits idle while a long NCCL all-reduce kernel runs on the second one. During that gap the utilization row stays high and the SM efficiency row drops to nearly zero." width="680" loading="lazy">
+<figcaption>Figure 2. One training step of a multi-GPU run in the trace viewer. The CPU threads (top) run ahead and queue kernels asynchronously; the GPU rows (bottom) show when the work actually executes. The communication on stream 32 overlaps the computation on stream 7. The all-reduce on stream 40 does not: it starts only when the backward pass is done, and the compute stream then sits idle for almost a second. This gap on the GPU row is caused by communication, not by the data loader. The utilization row stays high during the gap, because the all-reduce is a kernel too; only the SM efficiency row, the estimated share of SMs in use, drops to nearly zero.
 <span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Profiling GPU compute and communication". Apache-2.0.</span></figcaption>
 </figure>
 
@@ -411,7 +414,7 @@ These are the commands from this note you will use most often.
 | `export CUDA_DEVICE_ORDER=PCI_BUS_ID` | make CUDA's numbering match nvidia-smi |
 | `torch.cuda.memory_summary()` | PyTorch's own view: live tensors vs cache |
 | `torch.cuda.max_memory_allocated()` | peak memory of live tensors (for choosing a batch size) |
-| `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | reduce fragmentation-induced out-of-memory errors |
+| `PYTORCH_ALLOC_CONF=expandable_segments:True` | reduce fragmentation-induced out-of-memory errors |
 | `pgrep -u "$USER" -af train.py` | list your matching processes before you kill them |
 
 ## Check yourself
@@ -454,7 +457,7 @@ PyTorch's caching allocator keeps freed blocks reserved for reuse, because askin
 ## Learn more
 
 - [nvidia-smi documentation (NVIDIA)](https://docs.nvidia.com/deploy/nvidia-smi/index.html): the official description of every field, including the exact definition of GPU-Util and the query options.
-- [PyTorch CUDA semantics](https://pytorch.org/docs/stable/notes/cuda.html): the sections on asynchronous execution, memory management and the caching allocator, and `PYTORCH_CUDA_ALLOC_CONF`.
+- [PyTorch CUDA semantics](https://pytorch.org/docs/stable/notes/cuda.html): the sections on asynchronous execution, memory management and the caching allocator, and `PYTORCH_ALLOC_CONF`.
 - [PyTorch profiler recipe](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html): a short tutorial on `torch.profiler`, the key averages table and exporting traces.
 - [PyTorch data loading (torch.utils.data)](https://pytorch.org/docs/stable/data.html): what `num_workers`, `pin_memory`, `persistent_workers` and `prefetch_factor` do.
 - [nvtop on GitHub](https://github.com/Syllo/nvtop): installation and the meaning of its graphs.

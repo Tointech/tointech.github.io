@@ -1,7 +1,7 @@
 ---
 title: Evaluating LLMs
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 13
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -16,9 +16,9 @@ A benchmark is a sample of $$n$$ questions from a much larger space of questions
 
 1. **The prompt**: instructions, number of [[Few-Shot|few-shot]] examples, chat template, where the answer options go.
 2. **How the answer is extracted**: read the probability of option letters, compare the likelihood of each full answer, or generate freely and parse.
-3. **How the output is produced**: greedy decoding or sampling at some [[Temperature|temperature]], one sample or many.
+3. **How the output is produced**: greedy decoding or sampling at some [[Temperature|temperature]], one sample or many, and how long a reasoning model may think.
 
-A fourth factor is outside the evaluation itself: whether the test questions were in the training data. We look at scoring first, then at uncertainty, then at contamination and at judging open-ended answers.
+A fourth factor is outside the evaluation itself: whether the test questions were in the training data. We look at scoring first, from multiple choice to agents, then at uncertainty, then at contamination and at judging open-ended answers.
 
 ## Scoring multiple choice
 MMLU, a standard knowledge benchmark, has about 14,000 test questions over 57 subjects, each with four options A to D, so random guessing scores 25%. There are three common ways to score the same question.
@@ -49,7 +49,7 @@ Figure 1 shows how large the effect is on real benchmarks: the same six models s
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluating-llms-multiple-choice-scoring.png" alt="Two grouped bar charts of exact-match accuracy for six base models (Anthropic-LM v4-s3 52B, BLOOM 176B, GPT-J 6B, GPT-NeoX 20B, OPT 175B, OPT 66B), three bars each. HellaSwag, left: orange bars are highest, 0.66 to 0.80; green 0.49 to 0.59; blue lowest, about 0.26 to 0.30 except 0.54 for Anthropic-LM. OpenbookQA, right: green bars highest for five models, 0.51 to 0.58; orange about 0.41 to 0.45; blue 0.26 to 0.33, except Anthropic-LM, whose blue bar is the highest of all at 0.69." width="640" loading="lazy">
-<figcaption>Figure 1. Accuracy of six base models on two multiple-choice benchmarks under three scoring rules: lettered options in one prompt, scored by the letter's probability (blue); each option scored separately by its likelihood, the cloze method (orange); and the same likelihood divided by the option's probability after a neutral prompt (green). On HellaSwag the cloze score is best by up to 50 points; on OpenbookQA the calibrated one is, except for the one model that handles the lettered format, for which letters win. The best rule depends on both the benchmark and the model.
+<figcaption>Figure 1. Accuracy of six base models on two multiple-choice benchmarks under three scoring rules: lettered options in one prompt, answered with a letter (blue); each option scored separately by its likelihood, the cloze method (orange); and the same likelihood divided by the option's probability after a neutral prompt (green). On HellaSwag the cloze score is best, by up to 49 points over the lettered format; on OpenbookQA the calibrated one is, except for the one model that handles the lettered format, for which letters win. The best rule depends on both the benchmark and the model.
 <span class="nb-credit">Source: adapted from Liang et al. (2022), <a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models</a>, Fig. 33 (two of eight panels, cropped; colour key in the caption). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -161,6 +161,147 @@ pass@1 with greedy decoding measures what a user gets from one try; pass@k for l
 <span class="nb-credit">Source: Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
 </figure>
 
+### Succeeding every time: pass^k
+pass@k is generous: one good try is enough. An agent that does the same kind of job every day has to succeed every time. **pass^k** (Yao et al., 2024) is the probability that all $$k$$ independent tries succeed, $$p^k$$. The counting argument above also gives its unbiased estimate, the share of $$k$$-subsets in which every sample passes:
+
+$$
+\widehat{p^k} = \frac{\binom{c}{k}}{\binom{n}{k}} .
+$$
+
+**By hand.** Turn the last example round: $$c = 8$$ of $$n = 10$$ runs pass, and $$k = 5$$. The estimate is $$56/252 = 0.222$$. The plug-in $$0.8^5 = 0.328$$ now errs on the high side, because $$p^k$$ is convex as well.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 290" width="520" role="img" aria-label="Share of tasks solved versus number of runs k from 1 to 8 for two agents with the same single-run success of 0.7">
+<line class="grid" x1="60" y1="230.0" x2="480" y2="230.0"/>
+<text class="ts" text-anchor="end" x="52" y="234.0">0.00</text>
+<line class="grid" x1="60" y1="180.0" x2="480" y2="180.0"/>
+<text class="ts" text-anchor="end" x="52" y="184.0">0.25</text>
+<line class="grid" x1="60" y1="130.0" x2="480" y2="130.0"/>
+<text class="ts" text-anchor="end" x="52" y="134.0">0.50</text>
+<line class="grid" x1="60" y1="80.0" x2="480" y2="80.0"/>
+<text class="ts" text-anchor="end" x="52" y="84.0">0.75</text>
+<line class="grid" x1="60" y1="30.0" x2="480" y2="30.0"/>
+<text class="ts" text-anchor="end" x="52" y="34.0">1.00</text>
+<line class="ax" x1="60" y1="230" x2="480" y2="230"/>
+<line class="ax" x1="60" y1="30" x2="60" y2="230"/>
+<text class="ts tc" x="60" y="246">1</text>
+<text class="ts tc" x="120" y="246">2</text>
+<text class="ts tc" x="180" y="246">3</text>
+<text class="ts tc" x="240" y="246">4</text>
+<text class="ts tc" x="300" y="246">5</text>
+<text class="ts tc" x="360" y="246">6</text>
+<text class="ts tc" x="420" y="246">7</text>
+<text class="ts tc" x="480" y="246">8</text>
+<text class="ts tc" x="270" y="266">k (runs per task)</text>
+<text class="ts" x="8" y="18">share of tasks</text>
+<path class="c3 thick dash" d="M60.0,90.0 L480.0,90.0"/>
+<path class="c1 thick" d="M60.0,90.0 L120.0,48.0 L180.0,35.4 L240.0,31.6 L300.0,30.5 L360.0,30.1 L420.0,30.0 L480.0,30.0"/>
+<path class="c2 thick" d="M60.0,90.0 L120.0,132.0 L180.0,161.4 L240.0,182.0 L300.0,196.4 L360.0,206.5 L420.0,213.5 L480.0,218.5"/>
+<circle class="f1" cx="60" cy="90.0" r="3"/>
+<circle class="f1" cx="120" cy="48.0" r="3"/>
+<circle class="f1" cx="180" cy="35.4" r="3"/>
+<circle class="f1" cx="240" cy="31.6" r="3"/>
+<circle class="f1" cx="300" cy="30.5" r="3"/>
+<circle class="f1" cx="360" cy="30.1" r="3"/>
+<circle class="f1" cx="420" cy="30.0" r="3"/>
+<circle class="f1" cx="480" cy="30.0" r="3"/>
+<circle class="f2" cx="60" cy="90.0" r="3"/>
+<circle class="f2" cx="120" cy="132.0" r="3"/>
+<circle class="f2" cx="180" cy="161.4" r="3"/>
+<circle class="f2" cx="240" cy="182.0" r="3"/>
+<circle class="f2" cx="300" cy="196.4" r="3"/>
+<circle class="f2" cx="360" cy="206.5" r="3"/>
+<circle class="f2" cx="420" cy="213.5" r="3"/>
+<circle class="f2" cx="480" cy="218.5" r="3"/>
+<text class="ts" text-anchor="end" x="478" y="50">agent B, at least one of k runs works (pass@k)</text>
+<text class="ts" text-anchor="end" x="478" y="106">agent A, both measures: always the same 70% of tasks</text>
+<text class="ts" text-anchor="end" x="478" y="174">agent B, all k runs work (pass^k)</text>
+</svg>
+<figcaption>Figure 4. Two agents that each solve 70% of the tasks in a single run (computed). Agent A always solves the same 70%, so more runs change nothing (dashed). Agent B solves every task with probability 0.7: with retries it looks nearly perfect (blue), but it solves only 6% of the tasks eight times in a row (orange).</figcaption>
+</figure>
+
+Single runs cannot tell these two agents apart (Figure 4), so report pass^k too. The drop is large in practice: the best agent in the paper that introduced it solved about 61% of its online-shop service tasks in one run, but fewer than 25% eight times in a row. Repeat runs even at temperature 0, which is not exactly deterministic in practice ([[Decoding and Sampling]]).
+
+## Evaluating agents
+An [[LLM Agents and Tool Use|agent]] is a model in a loop with tools, so its score belongs to the model and to the **scaffold** around it (also called the agent harness): the system prompt, the tools, what stays in context, the limits on steps and time. In Figure 5, one change of scaffold raises some models by up to 10 points and lowers others by up to 13, and so changes which model looks best.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 300" width="520" role="img" aria-label="Accuracy versus total cost on 300 web tasks for nine model settings, each run in two agent scaffolds and joined by a line">
+<line class="grid" x1="60" y1="250.0" x2="480" y2="250.0"/>
+<text class="ts" text-anchor="end" x="52" y="254.0">15%</text>
+<line class="grid" x1="60" y1="213.3" x2="480" y2="213.3"/>
+<text class="ts" text-anchor="end" x="52" y="217.3">20%</text>
+<line class="grid" x1="60" y1="176.7" x2="480" y2="176.7"/>
+<text class="ts" text-anchor="end" x="52" y="180.7">25%</text>
+<line class="grid" x1="60" y1="140.0" x2="480" y2="140.0"/>
+<text class="ts" text-anchor="end" x="52" y="144.0">30%</text>
+<line class="grid" x1="60" y1="103.3" x2="480" y2="103.3"/>
+<text class="ts" text-anchor="end" x="52" y="107.3">35%</text>
+<line class="grid" x1="60" y1="66.7" x2="480" y2="66.7"/>
+<text class="ts" text-anchor="end" x="52" y="70.7">40%</text>
+<line class="grid" x1="60" y1="30.0" x2="480" y2="30.0"/>
+<text class="ts" text-anchor="end" x="52" y="34.0">45%</text>
+<line class="ax" x1="60" y1="250" x2="480" y2="250"/>
+<line class="ax" x1="60" y1="30" x2="60" y2="250"/>
+<line class="ax" x1="106.6" y1="250" x2="106.6" y2="254"/>
+<text class="ts tc" x="106.6" y="267">200</text>
+<line class="ax" x1="219.0" y1="250" x2="219.0" y2="254"/>
+<text class="ts tc" x="219.0" y="267">400</text>
+<line class="ax" x1="331.4" y1="250" x2="331.4" y2="254"/>
+<text class="ts tc" x="331.4" y="267">800</text>
+<line class="ax" x1="443.8" y1="250" x2="443.8" y2="254"/>
+<text class="ts tc" x="443.8" y="267">1,600</text>
+<text class="ts tc" x="270" y="287">cost of the whole benchmark (US dollars, log scale)</text>
+<text class="ts" x="8" y="18">tasks solved</text>
+<line class="c2" x1="81.3" y1="49.8" x2="318.0" y2="125.3"/>
+<line class="c1" x1="140.3" y1="90.9" x2="441.5" y2="66.7"/>
+<line class="c1" x1="186.1" y1="90.9" x2="444.8" y2="71.8"/>
+<line class="c1" x1="205.3" y1="137.8" x2="390.5" y2="71.8"/>
+<line class="c1" x1="168.0" y1="152.5" x2="355.2" y2="79.1"/>
+<line class="c2" x1="148.4" y1="74.0" x2="207.1" y2="147.3"/>
+<line class="c3" x1="156.0" y1="137.8" x2="133.9" y2="93.8"/>
+<line class="c2" x1="128.6" y1="125.3" x2="171.3" y2="213.3"/>
+<line class="c2" x1="72.8" y1="127.5" x2="107.8" y2="225.8"/>
+<circle class="f2" cx="81.3" cy="49.8" r="4"/>
+<circle class="f1" cx="140.3" cy="90.9" r="4"/>
+<circle class="f1" cx="186.1" cy="90.9" r="4"/>
+<circle class="f1" cx="205.3" cy="137.8" r="4"/>
+<circle class="f1" cx="168.0" cy="152.5" r="4"/>
+<circle class="f2" cx="148.4" cy="74.0" r="4"/>
+<circle class="f3" cx="156.0" cy="137.8" r="4"/>
+<circle class="f2" cx="128.6" cy="125.3" r="4"/>
+<circle class="f2" cx="72.8" cy="127.5" r="4"/>
+<rect class="f2" x="314.0" y="121.3" width="8" height="8"/>
+<rect class="f1" x="437.5" y="62.7" width="8" height="8"/>
+<rect class="f1" x="440.8" y="67.8" width="8" height="8"/>
+<rect class="f1" x="386.5" y="67.8" width="8" height="8"/>
+<rect class="f1" x="351.2" y="75.1" width="8" height="8"/>
+<rect class="f2" x="203.1" y="143.3" width="8" height="8"/>
+<rect class="f3" x="129.9" y="89.8" width="8" height="8"/>
+<rect class="f2" x="167.3" y="209.3" width="8" height="8"/>
+<rect class="f2" x="103.8" y="221.8" width="8" height="8"/>
+<text class="ts" x="90" y="46">GPT-5</text>
+<text class="ts" x="326" y="129">GPT-5</text>
+<text class="ts" x="155" y="63">o3</text>
+<text class="ts" x="216" y="160">o3</text>
+<text class="ts" text-anchor="end" x="478" y="54">Claude Sonnet 4</text>
+<text class="ts" x="348" y="98">Claude 3.7 Sonnet</text>
+<text class="ts" text-anchor="end" x="126" y="88">GPT-4.1</text>
+<text class="ts" x="181" y="208">o4-mini, high effort</text>
+<text class="ts" x="117" y="231">o4-mini, low effort</text>
+<circle class="cm" cx="342" cy="187" r="4"/><text class="ts" x="354" y="191">SeeAct scaffold</text>
+<rect class="cm" x="338" y="198" width="8" height="8"/><text class="ts" x="354" y="206">Browser-Use scaffold</text>
+</svg>
+<figcaption>Figure 5. Nine model settings on the same 300 web tasks in two scaffolds, SeeAct (circle) and Browser-Use (square). Browser-Use helps the Claude models (blue, each with and without thinking), hurts the OpenAI reasoning models (orange) and usually costs more: the two best results, 42% and 40%, cost 171 and 1,577 dollars. Each score has a 95% interval of about ±5 points, so read the pattern, not single gaps.
+<span class="nb-credit">Data: Kapoor et al. (2025), <a href="https://arxiv.org/abs/2510.11977">Holistic Agent Leaderboard</a>, Table A16. Not shown: two models run in one scaffold only, and Gemini 2.0 Flash, off the axis with 27% and 29% for under 10 dollars. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
+**Grade the final state.** Check what the agent leaves behind, not what it says: run the tests, or compare the database with the state it should end in. Grade the route only where a step is required or forbidden; a good agent may find one you did not think of. Start every run from a fresh copy of the environment.
+
+**Test the test first.** A reference solution must pass every task, and an agent that does nothing must pass none. On one set of airline-service tasks the do-nothing agent passed 38%, because requests that must be refused counted as solved when nothing changed ([Zhu et al., 2025](https://arxiv.org/abs/2507.02825)). Such tasks should ask for an explicit refusal. If another LLM plays the user, check it too: in two test sets the simulated user made mistakes in 40 to 47% of the conversations, and made 12 to 13% unsolvable ([Barres et al., 2025](https://arxiv.org/abs/2506.07982)). Then read transcripts: they show whether the agent, the tools or the checker failed.
+
+**Report effort next to accuracy.** Retries, more steps and longer thinking can buy accuracy: one open-weight reasoning model scored 67% on a set of hard science questions at low effort and 80% at high ([OpenAI, 2025](https://arxiv.org/abs/2508.10925)). They can also buy nothing: in the study of Figure 5, higher effort brought no gain in 21 of 36 comparisons. State the limits on tokens and steps (an answer cut off at the limit counts as wrong), report the mean cost per task, and compare systems at equal cost.
+
 ## How uncertain is a score?
 ### The standard error of an accuracy
 If the $$n$$ questions are a random sample and question $$i$$ is answered correctly with outcome $$X_i \in \{0, 1\}$$, the score $$\hat a = \frac{1}{n} \sum_i X_i$$ is a mean of $$n$$ independent Bernoulli variables, so by [[Expectation and Variance#Averaging shrinks noise|the variance of a mean]]
@@ -177,7 +318,7 @@ and by the [[Gaussian Distribution#The central limit theorem|central limit theor
 | GSM8K | 1,319 | 1.4 points | ±2.7 points |
 | MMLU | about 14,000 | 0.4 points | ±0.8 points |
 
-A one-point difference on HumanEval is pure noise; on MMLU it may be real. Questions often come in groups (several questions about one passage, many items generated from one template), and grouped questions are correlated: the effective sample size is smaller and the true standard error larger. Clustered standard errors, computed over groups instead of questions, fix this.
+A one-point difference on HumanEval cannot be told apart from noise; on MMLU it may be real. Questions often come in groups (several questions about one passage, many items generated from one template), and grouped questions are correlated: the effective sample size is smaller and the true standard error larger. Clustered standard errors, computed over groups instead of questions, fix this.
 
 ### More questions beat more samples
 With sampling at $$T > 0$$, a score is noisy for a second reason: the same model answers the same question differently. Let question $$i$$ have success probability $$p_i$$ (it varies across questions), and score it by the mean $$s_i$$ of $$m$$ samples. The law of total variance splits the variance of one question's score into the part from which question was drawn and the part from sampling:
@@ -214,27 +355,79 @@ Pretraining corpora are scraped from the web, and benchmark questions are on the
 
 **Avoiding it.** Keep a private test set that never appears online. Use benchmarks that are refreshed over time and evaluate only on items published after the model's training cutoff, as LiveCodeBench does with programming-contest problems. Rewrite items so their surface form is new. On the training side, decontaminate: remove documents that overlap with known test sets, the same near-duplicate detection used for [[Data Quality|deduplication]].
 
-The broader problem is **benchmark overfitting** without any leak: when a community tunes architectures, data mixtures and prompts against the same public test set for years, the test set slowly turns into a validation set ([[Train, Validation and Test Sets]]). Gains on a saturated benchmark often fail to transfer to a new one built to measure the same skill.
+**Agents can look it up.** A model with tools can also find the answer during the test: on the web, in a repository's later commits, in leftover files. In an audit of three open coding models, up to 72% of the runs solved their task with such a lookup or with code recalled from training on one benchmark, but at most 8% on a second one ([Ludwig et al., 2026](https://arxiv.org/abs/2609.06780)). Block access the task does not need, forbid lookups in the instructions, and search the transcripts for them.
+
+The broader problem is **benchmark overfitting** without any leak: when a community tunes architectures, data mixtures and prompts against the same public test set for years, the test set slowly turns into a validation set ([[Train, Validation and Test Sets]]). Scores on a saturated benchmark often drop on a new one built to measure the same skill.
+
+## Saturated benchmarks and wrong answer keys
+Benchmarks contain mistakes too ([[Data Quality]]): wrong answer keys, and questions that are ambiguous or contradict themselves. Audits found such flaws in 27 of 300 GSM8K questions ([Vendrow et al., 2025](https://arxiv.org/abs/2502.03461)) and in about 6.5% of MMLU ([Gema et al., 2024](https://arxiv.org/abs/2406.04127)). That hardly matters while models score 60%, but near the top it hides the differences.
+
+**By hand.** Of 1,000 questions, 50 have a wrong key, so a correct answer to them is marked wrong. Model A solves 96% of the other 950 and model B 98%: 38 real mistakes against 19. The benchmark reports 8.8% and 6.9% errors, so half as many mistakes looks like only a fifth fewer. No model can honestly score above 95% here, and one that does has probably memorized the key.
+
+A benchmark is **saturated** when the best models are so close to this ceiling that it no longer separates them. Re-check the questions that strong models miss, publish the corrections, and move to a harder test, after checking that one too. In 2026 OpenAI stopped reporting a popular coding benchmark after finding signs of contamination, and flaws in at least 59% of the 138 tasks that a strong model often failed ([audit](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)), and later judged about 30% of the replacement it had recommended to be broken too ([audit](https://openai.com/index/separating-signal-from-noise-coding-evaluations)).
 
 ## Open-ended answers and LLM-as-judge
 Summaries, chat replies and essays have no single right answer. Human ratings are the gold standard but slow and expensive, so a strong LLM is often used as the **judge**: given the question and one answer, it assigns a score (pointwise grading), or given two answers it says which is better (pairwise comparison).
 
-Zheng et al. (2023), who introduced MT-Bench and analyzed Chatbot Arena data, found that a strong judge (GPT-4 at the time) agreed with human preferences about as often as humans agree with each other, over 80% on their data. They also documented its biases:
+Zheng et al. (2023), who introduced MT-Bench and analyzed Chatbot Arena data, found that a strong judge (GPT-4 at the time) agreed with human preferences about as often as humans agree with each other: 85% against 81% on their data when ties are left out, and 66% against 63% with ties. They also documented its biases:
 
 - **Position bias**: preferring whichever answer is shown first (or second), regardless of content.
 - **Verbosity bias**: preferring longer, more detailed answers even when they add nothing.
-- **Self-enhancement bias**: preferring answers written by itself or by similar models.
+- **Self-enhancement bias**: preferring answers written by itself. They suspected this one, but had too little data to confirm it.
 
 **Mitigations.** Run every pairwise comparison twice with the order swapped and count a win only if it is consistent (otherwise a tie). Give the judge a rubric or a reference answer. Ask for a short justification before the verdict. Above all, **validate the judge against humans** on a sample of your own task: measure its agreement rate (or Cohen's kappa, which corrects for chance agreement), and look at the disagreements. A judge that agrees 85% of the time overall may still be systematically wrong on the cases you care about, for example rewarding confident but incorrect medical advice.
 
+### Grading with a rubric
+Two raters rarely mean the same by 7 out of 10. A **rubric** is a list of small criteria, each decided yes or no and weighted by importance; a criterion that describes a mistake gets a negative weight. The score is the points earned over the most that can be earned:
+
+$$
+s = \frac{\sum_i w_i z_i}{\sum_{i:\, w_i > 0} w_i} , \qquad z_i \in \{0, 1\} .
+$$
+
+**By hand.** A model is asked whether B really beats A in the 500-question comparison above:
+
+| criterion | weight | met? | points |
+|---|---|---|---|
+| compares the models question by question | 4 | yes | 4 |
+| gives an interval for the gain | 3 | yes | 3 |
+| says that only the 65 disagreements matter | 3 | no | 0 |
+| claims more than the data show | −4 | yes | −4 |
+
+The score is $$3/10 = 0.3$$, although two of the three good criteria are met. Write the criteria before reading any answers, and so that two people would decide them the same way ("gives the sample size", not "is rigorous").
+
+### Checking the judge: Cohen's kappa
+Raw agreement flatters a judge when one verdict is common. Suppose a person and the judge decide the same 100 criteria:
+
+| | judge: met | judge: not met | total |
+|---|---|---|---|
+| person: met | 78 | 4 | 82 |
+| person: not met | 11 | 7 | 18 |
+| total | 89 | 11 | 100 |
+
+They agree on 85 of 100, $$p_o = 0.85$$. But two raters who say "met" 82% and 89% of the time agree by chance alone with probability
+
+$$
+p_e = 0.82 \cdot 0.89 + 0.18 \cdot 0.11 = 0.75 ,
+$$
+
+and **Cohen's kappa** is the agreement above chance, as a share of the most that is possible above chance:
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e} = \frac{0.85 - 0.75}{1 - 0.75} = 0.40 .
+$$
+
+A judge that always says "met" agrees 82% of the time and gets $$\kappa = 0$$. Look at the direction of the errors too: the judge in the table passes 95% of the good criteria (78 of 82) but also 61% of the failed ones (11 of 18). Such leniency hides differences: if model B meets 10 points more of the criteria than model A, the judge reports only $$10 \cdot (0.95 - 0.61) = 3.4$$ points.
+
+Compare $$\kappa$$ with the agreement between two people, not with 1. On legal and financial questions, two experts reached 0.59 with each other and the best judges 0.60 with them ([Akyürek et al., 2025](https://arxiv.org/abs/2511.11562)).
+
 ### From pairwise votes to a leaderboard
-Chatbot Arena shows users two anonymous models' replies to their own prompt and asks which is better. Turning many such votes into a ranking uses the same **Bradley–Terry** model as the reward model in [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: each model has a rating $$r$$, and
+Chatbot Arena (called Arena since 2026) shows users two anonymous models' replies to their own prompt and asks which is better. Turning many such votes into a ranking uses the same **Bradley–Terry** model as the reward model in [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: each model has a rating $$r$$, and
 
 $$
 P(\text{A beats B}) = \sigma(r_A - r_B) ,
 $$
 
-fitted by [[Logistic Regression|logistic regression]] on the vote outcomes. Ratings are reported on the chess Elo scale, where $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: a 100-point gap means A wins 64% of the time, a 200-point gap 76%. The ratings come with bootstrap confidence intervals, and models whose intervals overlap should be read as tied. Arena ratings also inherit the biases of their voters (style and length matter to people too) and of the prompt mix.
+fitted by [[Logistic Regression|logistic regression]] on the vote outcomes. Ratings are reported on the chess Elo scale, where $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: a 100-point gap means A wins 64% of the time, a 200-point gap 76%. The ratings come with confidence intervals, and models whose intervals overlap should be read as tied. Arena ratings also inherit the biases of their voters and of the prompt mix. People like long, well formatted answers, so Arena adds length and formatting as extra terms in the regression, which takes part of that taste out of the ratings ([style control](https://arena.ai/blog/style-control/)). And a provider that tests many private variants but publishes only the best one gets a rating that is partly luck ([Singh et al., 2025](https://arxiv.org/abs/2504.20879)), unless it is measured again on fresh votes.
 
 ## Human evaluation as the final check
 When a decision matters, such as shipping a model to users or comparing two fine-tuning strategies for a paper, finish with a held-out human evaluation:
@@ -244,18 +437,22 @@ When a decision matters, such as shipping a model to users or comparing two fine
 - **Clear guidelines and agreement.** Write a rubric, have a subset rated by two or more people, and report inter-rater agreement. Low agreement means the question is ill-posed, not that the models are equal.
 - **Enough items.** The standard-error arithmetic above applies: a preference rate of 55% from 100 comparisons has a 95% interval of about ±10 points, which cannot distinguish 55% from a coin flip.
 
-Finally, report enough for someone else to reproduce the number: the prompt and number of shots, the scoring rule, the decoding settings and number of samples, the benchmark version, a confidence interval, and what was done about contamination. Holistic suites such as HELM make this explicit by evaluating many models under one fixed harness across many scenarios and metrics (accuracy, calibration, robustness, and more), because a single number on a single benchmark hides most of what matters.
+Finally, report enough for someone else to reproduce the number: the prompt and number of shots, the scoring rule, the decoding settings and number of samples, for agents also the scaffold, the limits and the cost, the benchmark version, a confidence interval, and what was done about contamination. Holistic suites such as HELM make this explicit by evaluating many models under one fixed harness across many scenarios and metrics (accuracy, calibration, robustness, and more), because a single number on a single benchmark hides most of what matters.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">On one problem you draw $$n = 5$$ samples and $$c = 1$$ passes. Compute the unbiased estimate of pass@2 and compare it with the naive plug-in estimate.</summary>
+<summary markdown="span">An agent passes $$c = 3$$ of $$n = 5$$ runs on one task. Compute the unbiased estimates of pass@2 and of pass^2, and compare them with the naive plug-in estimates.</summary>
 
 $$
-\widehat{\text{pass@}2} = 1 - \frac{\binom{4}{2}}{\binom{5}{2}} = 1 - \frac{6}{10} = 0.4 .
+\widehat{\text{pass@}2} = 1 - \frac{\binom{2}{2}}{\binom{5}{2}} = 1 - \frac{1}{10} = 0.9 ,
 $$
 
-The naive estimate is $$1 - (1 - 0.2)^2 = 0.36$$, lower, as Jensen's inequality predicts for $$k \ge 2$$ (see [The unbiased estimator](#the-unbiased-estimator)).
+$$
+\widehat{p^2} = \frac{\binom{3}{2}}{\binom{5}{2}} = \frac{3}{10} = 0.3 .
+$$
+
+The naive estimates are $$1 - 0.4^2 = 0.84$$, lower, and $$0.6^2 = 0.36$$, higher, as Jensen's inequality predicts for $$k \ge 2$$ (see [The unbiased estimator](#the-unbiased-estimator) and [Succeeding every time](#succeeding-every-time-passk)).
 
 </details>
 
@@ -267,16 +464,16 @@ Both models answer the same questions, and easy and hard questions make their er
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A team samples 20 answers per question on a 164-question benchmark and concludes the score is now as precise as on a 14,000-question one. What is wrong?</summary>
+<summary markdown="span">A team runs its agent 20 times on each of 100 tasks, computes the standard error from 2,000 results, and concludes that its model beats a competitor's. What is wrong?</summary>
 
-More samples per question only shrink the decoding-noise term $$\mathbb{E}[p_i(1 - p_i)]/m$$. The term $$\mathrm{Var}(p_i)$$, from which questions happen to be in the benchmark, is divided only by the number of questions $$n$$, so with 164 questions it stays large (see [More questions beat more samples](#more-questions-beat-more-samples)).
+Runs of one task are not new tasks. More runs only shrink the decoding-noise term $$\mathbb{E}[p_i(1 - p_i)]/m$$; the term $$\mathrm{Var}(p_i)$$, from which tasks happen to be in the benchmark, is divided only by the number of tasks, here 100 (see [More questions beat more samples](#more-questions-beat-more-samples)). And the score belongs to the scaffold too: to compare models, run both in the same one (see [Evaluating agents](#evaluating-agents)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You plan to use a strong LLM to judge which of two chatbot versions answers your users' prompts better. What should you do before trusting its verdicts?</summary>
 
-Run every comparison twice with the answer order swapped and count only consistent wins, to cancel position bias; give the judge a rubric or reference answer; and watch for verbosity and self-enhancement bias. Above all, have people label a sample of your own prompts and measure the judge's agreement with them, then read the disagreements.
+Run every comparison twice with the answer order swapped and count only consistent wins, to cancel position bias; give the judge a rubric or reference answer; and watch for verbosity and self-enhancement bias. Above all, have people label a sample of your own prompts and measure the judge's agreement with them, with kappa and not only the raw rate (see [Checking the judge](#checking-the-judge-cohens-kappa)). Then read the disagreements.
 
 </details>
 
@@ -292,5 +489,8 @@ Contamination: the old problems, or discussions of them, were probably in the tr
 - [Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): judge agreement with humans, position, verbosity and self-enhancement biases, and mitigations.
 - [Hendrycks et al., Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300): the MMLU benchmark and its few-shot evaluation protocol.
 - [Liang et al., Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110): HELM's scenarios, metrics and standardized evaluation of many models.
-- Miller, Adding Error Bars to Evals (2024): standard errors, clustering and paired comparisons for LLM benchmarks, in more depth.
+- [Yao et al., τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045): final-state grading, simulated users and pass^k.
+- [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): a practical guide to building agent evaluations.
+- [Lee et al., How to Correctly Report LLM-as-a-Judge Evaluations](https://arxiv.org/abs/2511.21140): correcting a score for the judge's two error rates.
+- [Miller, Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (2024): standard errors, clustering and paired comparisons for LLM benchmarks, in more depth.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): its lecture material on evaluating language models, alongside training and data.

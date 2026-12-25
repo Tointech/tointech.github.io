@@ -76,6 +76,15 @@ panel(b, "b", "Posteriors", "same likelihoods, three priors; dots: observed")
 lm, ld = llr(mass, pm), llr(depth, pd)
 acc1 = ((lm > 0) == male).mean()
 acc2 = ((lm + ld > 0) == male).mean()
+
+
+def joint_logpdf(m):  # both measurements in one Gaussian per sex, correlation included (only for the caption)
+    z = np.c_[mass, depth] - [mass[m].mean(), depth[m].mean()]
+    S = np.cov(mass[m], depth[m])
+    return -0.5 * np.einsum("ij,ij->i", z @ np.linalg.inv(S), z) - 0.5 * np.log(np.linalg.det(S))
+
+
+lj = joint_logpdf(male) - joint_logpdf(~male)
 c.scatter(lm[~male], ld[~male], s=9, color=C["orange"], alpha=0.75, lw=0, label="female")
 c.scatter(lm[male], ld[male], s=9, color=C["blue"], alpha=0.75, lw=0, label="male")
 lim = (-9, 6)
@@ -96,4 +105,7 @@ save(fig, "bayes-theorem-penguin-sex")
 print("n", n, "males", n_m, "prior", prior)
 print("mass fits", pm, "depth fits", pd)
 print("LR at", x0, l_m / l_f, "post", post(x0, pm, prior), post(x0, pm, 0.1), post(x0, pm, 0.9))
-print("acc mass", acc1, "acc both", acc2, "corr within male", np.corrcoef(mass[male], depth[male])[0, 1])
+print("acc mass", acc1, "acc both", acc2, "corr within male", np.corrcoef(mass[male], depth[male])[0, 1],
+      "within female", np.corrcoef(mass[~male], depth[~male])[0, 1])
+print("with the correlation modelled: acc", ((lj > 0) == male).mean(), "mean |log ratio|", np.abs(lj).mean(),
+      "against", np.abs(lm + ld).mean(), "for the sum")

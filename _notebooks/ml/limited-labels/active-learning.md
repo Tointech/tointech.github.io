@@ -1,7 +1,7 @@
 ---
 title: Active Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [limited-labels, data]
 aliases: [Uncertainty Sampling, Query Strategies, Pool-Based Active Learning]
@@ -148,8 +148,8 @@ Entropy sampling scores $$A$$ and $$B$$ equally; BALD picks $$B$$ and ignores $$
 Figure 2 shows how these scores compare on a real problem: MNIST digits with a small convolutional network and MC-dropout, starting from 20 labelled images and acquiring 10 more per round.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Test accuracy in percent, 80 to 100, against the number of acquired images, 0 to 1000, for five acquisition functions. BALD, Var Ratios and Max Entropy rise fastest, reaching about 94% by 300 images and about 97.5% by 1000. Mean STD and Random overlap below them, reaching about 92% at 500 images and about 95% at 1000." width="520" loading="lazy">
-<figcaption>Figure 2. MNIST test accuracy (vertical axis, %) against the number of images acquired from the pool (horizontal axis) for five acquisition functions, each computed from MC-dropout samples. BALD, variation ratios and max entropy reach a given accuracy with roughly half the labels that random sampling needs; mean standard deviation does no better than random. The gap is widest early, when labels are scarcest.
+<img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Test accuracy in percent, 80 to 100, against the number of acquired images, 0 to 1000, for five acquisition functions. BALD, Var Ratios and Max Entropy rise fastest, reaching about 94% by 300 images and about 97.5% by 1000. Mean STD and Random overlap below them, reaching about 93% at 500 images and about 95% at 1000." width="520" loading="lazy">
+<figcaption>Figure 2. MNIST test accuracy (vertical axis, %) against the number of images acquired from the pool (horizontal axis) for five acquisition functions, all but Random computed from MC-dropout samples. BALD, variation ratios and max entropy reach 90% accuracy with about half to two thirds of the labels that random sampling needs, and 95% with less than half; mean standard deviation is hardly better than random. For the first 40 images or so the curves coincide: the model is still too weak to choose well (the cold start, below). The gap is widest between about 50 and 300 images.
 <span class="nb-credit">Source: Gal, Islam &amp; Ghahramani (2017), <a href="https://arxiv.org/abs/1703.02910">Deep Bayesian Active Learning with Image Data</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -193,15 +193,15 @@ $$
 \nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
 $$
 
-where $$e_c$$ is the one-hot vector for $$c$$ (the [[Softmax]] gradient). BADGE uses the model's own prediction $$\hat y = \arg\max_c p(c \mid x)$$ as a hypothetical label and represents each example by this gradient, flattened. Its norm is $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: small for confident predictions (for $$x_1$$ above, $$\lVert p - e_{\hat y} \rVert = 0.12$$; for $$x_3$$, $$0.74$$). The batch is then chosen by k-means++ seeding ([[k-Means Clustering]]), which picks points with probability proportional to their squared distance from those already chosen. Large gradients (uncertain) and different directions (diverse) are both favoured, without a tuning knob between them.
+where $$e_c$$ is the one-hot vector for $$c$$ (the [[Softmax]] gradient). BADGE uses the model's own prediction $$\hat y = \arg\max_c p(c \mid x)$$ as a hypothetical label and represents each example by this gradient, flattened. Its norm is $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: small for confident predictions (for $$x_1$$ above, $$\lVert p - e_{\hat y} \rVert = 0.12$$; for $$x_3$$, $$0.73$$). The batch is then chosen by k-means++ seeding ([[k-Means Clustering]]), which picks points with probability proportional to their squared distance from those already chosen. Large gradients (uncertain) and different directions (diverse) are both favoured, without a tuning knob between them.
 
 ### The cold start
-In round one there is no useful model to score with: a classifier trained on 20 random labels gives unreliable uncertainties, and uncertainty sampling can then fixate on one region. Common starts are a random seed set, or a diversity-only selection in a pretrained embedding space: cluster the pool with features from a [[Transfer Learning|pretrained]] or [[Self-Supervised Learning|self-supervised]] model and label the example nearest each cluster centre. With very small budgets, typical, representative examples help more than uncertain ones; uncertainty becomes useful only once the model is decent.
+In round one there is no useful model to score with: a classifier trained on 20 random labels gives unreliable uncertainties, and uncertainty sampling can then fixate on one region. Common starts are a random seed set, or a diversity-only selection in a pretrained embedding space: cluster the pool with features from a [[Transfer Learning|pretrained]] or [[Self-Supervised Learning|self-supervised]] model and label the example nearest each cluster centre. With very small budgets, typical, representative examples help more than uncertain ones (Hacohen et al., 2022); uncertainty becomes useful only once the model is decent.
 
 ## Evaluating active learning honestly
 
 ### Random sampling is a strong baseline
-Random sampling is unbiased, automatically diverse, matches the test distribution, and costs nothing to compute. Many reported active learning gains shrink or vanish when the baseline is trained as well as the method: with data augmentation, a good pretrained backbone, semi-supervised use of the pool, and retuned hyperparameters. Gains are also larger with small batches and many rounds than in the large-batch regime practice often forces. None of this means active learning does not work; it means a claim needs the comparison below.
+Random sampling is unbiased, automatically diverse, matches the test distribution, and costs nothing to compute. Many reported active learning gains shrink or vanish when the baseline is trained as well as the method: with data augmentation, a good pretrained backbone, semi-supervised use of the pool, and retuned hyperparameters (Munjal et al., 2022; Lüth et al., 2023). Gains are also larger with small batches and many rounds than in the large-batch regime practice often forces. None of this means active learning does not work; it means a claim needs the comparison below.
 
 ### The protocol
 - **Label budget curves.** Plot test accuracy (or the metric that matters) against the number of labels, for each strategy, from the seed set to the full budget. A single point at one budget hides whether a method helps early and hurts late. The area under the curve, or the labels needed to reach a target accuracy, are good summaries.
@@ -215,7 +215,7 @@ After a few rounds, $$\mathcal{L}$$ is drawn from a distribution chosen by the m
 - Accuracy, calibration and class priors estimated on $$\mathcal{L}$$ are biased. Use a separate random validation set for model selection and [[Calibration and Uncertainty|calibration]].
 - The learned model can be biased too: a region the early model was confidently wrong about is never queried, so the error is never discovered. Mixing a fraction of random queries into each batch protects against this.
 - If example $$x$$ was queried with probability $$q(x)$$, weighting its loss by $$1/q(x)$$ makes the training loss unbiased for the pool distribution (the importance-weighting identity from [[Distribution Shift]]); importance-weighted active learning (Beygelzimer, Dasgupta and Langford, 2009) builds on this.
-- The labelled set is tuned to the model that chose it. A dataset collected with one architecture is not guaranteed to be a good training set for the next one.
+- The labelled set is tuned to the model that chose it. A dataset collected with one architecture is not guaranteed to be a good training set for the next one (Lowell et al., 2019).
 
 ## Combining with semi- and self-supervised learning
 Active learning ignores most of the pool: only the queried examples are ever used for training. The other methods in this chapter use the rest.
@@ -275,7 +275,7 @@ Not by uncertainty: a model trained on a handful of labels gives unreliable scor
 
 ## Learn more
 - Burr Settles, "Active Learning Literature Survey": the classic survey of settings and query strategies (uncertainty, query by committee, expected model change, density weighting).
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post "Learning with not Enough Data Part 2: Active Learning" covers deep active learning methods including BALD, core-set and BADGE.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2022-02-20-active-learning/): the post "Learning with not Enough Data Part 2: Active Learning" covers deep active learning methods including BALD, core-set and BADGE.
 - [Houlsby et al., Bayesian Active Learning for Classification and Preference Learning](https://arxiv.org/abs/1112.5745): the BALD objective and its derivation in output space.
 - [Gal, Islam and Ghahramani, Deep Bayesian Active Learning with Image Data](https://arxiv.org/abs/1703.02910): BALD and other scores with MC dropout for deep networks.
 - [Sener and Savarese, Active Learning for Convolutional Neural Networks: A Core-Set Approach](https://arxiv.org/abs/1708.00489): k-center greedy selection and its analysis.

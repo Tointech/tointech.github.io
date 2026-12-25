@@ -1,7 +1,7 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
@@ -70,7 +70,7 @@ The sign is a convention; the number $$\lambda$$ is the **Lagrange multiplier**.
 <text class="t" x="159.6" y="223.5">(5, 5)</text>
 <text class="ts" x="300" y="60">contours xy = c</text>
 </svg>
-<figcaption>Figure 1. Maximizing f = xy on the line x + y = 10 (orange). The blue curves are level sets xy = 9, 16, 25, 36, 49. Moving along the line, f rises until the line just touches the level set xy = 25 at (5, 5), and falls after. There the contour is tangent to the line, so ∇f = (y, x) = (5, 5) and ∇g = (1, 1) point the same way: ∇f = 5 ∇g.</figcaption>
+<figcaption>Figure 1. Maximizing f = xy on the line x + y = 10 (orange). The blue curves are level sets xy = 9, 16, 25, 36, 49. Moving along the line, f rises until the line just touches the level set xy = 25 at (5, 5), and falls after. There the contour is tangent to the line, so ∇f = (y, x) = (5, 5) and ∇g = (1, 1) point the same way: ∇f = 5 ∇g. (Arrow lengths are not to scale.)</figcaption>
 </figure>
 
 ## The Lagrangian
@@ -105,7 +105,7 @@ $$
 \frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,
 $$
 
-exactly the $$\lambda$$ we found. Raising the budget $$x + y$$ from 10 to 10.1 adds about $$5 \times 0.1 = 0.5$$ m² of area (exactly $$5.05^2 - 25 = 0.5025$$). In economics $$\lambda$$ is called a shadow price; in the SVM below, a large multiplier marks a training point that holds the solution in place.
+exactly the $$\lambda$$ we found. Raising the budget $$x + y$$ from 10 to 10.1 adds about $$5 \times 0.1 = 0.5$$ m² of area (exactly $$5.05^2 - 25 = 0.5025$$). The sign follows the convention: here $$\mathcal{L} = f - \lambda g$$; with $$\mathcal{L} = f + \lambda g$$ the same rate is $$-\lambda$$. In economics $$\lambda$$ is called a shadow price; in the SVM below, a large multiplier marks a training point that holds the solution in place.
 
 ### A stationary point is a candidate, not an answer
 
@@ -150,7 +150,7 @@ The stationary points are the [[Eigenvectors|eigenvectors]] of $$\Sigma$$, and a
 Most real constraints are inequalities: a probability is $$\ge 0$$, a margin is $$\ge 1$$, a norm is $$\le r$$. Write them as $$h_j(\mathbf{x}) \le 0$$ and minimize $$f$$. At the optimum each inequality is in one of two states.
 
 - **Inactive** ($$h_j < 0$$): the point is strictly inside, the constraint has no say locally, and it should not affect the gradient condition.
-- **Active** ($$h_j = 0$$): the point is on the boundary. Now only one side is forbidden, so $$\nabla f$$ may point into the wall but not along it, and not away from the feasible side.
+- **Active** ($$h_j = 0$$): the point is on the boundary, against a wall. Now only one side is forbidden, so the downhill direction $$-\nabla f$$ may point straight into the wall. If this is the only active constraint, $$-\nabla f$$ must have no part along the wall and must not point back to the feasible side: either would let you lower $$f$$ and stay feasible. (In a corner several walls push back together; the stationarity condition below covers that case.)
 
 ### A one-dimensional example
 
@@ -159,7 +159,7 @@ Minimize $$f(x) = (x - 2)^2$$ subject to $$x \le c$$, i.e. $$h(x) = x - c \le 0$
 - **$$c = 3$$.** The unconstrained minimum $$x = 2$$ is feasible. The constraint is inactive, $$\mu = 0$$, and $$f'(2) = 0$$.
 - **$$c = 1$$.** The minimum is pushed against the wall, $$x^\ast = 1$$. Stationarity gives $$2(1 - 2) + \mu = 0$$, so $$\mu = 2$$. The objective would like to move right (its derivative is $$-2$$) and the wall pushes back with force $$\mu = 2$$.
 
-As before, the multiplier is a price: $$f^\ast(c) = (c - 2)^2$$ for $$c < 2$$, and $$-\,df^\ast/dc = 2(2 - c) = 2$$ at $$c = 1$$. Loosening the wall by $$\delta$$ lowers the best loss by $$2\delta$$.
+As before, the multiplier is a price: $$f^\ast(c) = (c - 2)^2$$ for $$c < 2$$, and $$-\,df^\ast/dc = 2(2 - c) = 2$$ at $$c = 1$$. Loosening the wall by a small $$\delta$$ lowers the best loss by about $$2\delta$$.
 
 ### The four conditions
 
@@ -176,7 +176,7 @@ Figure 2 checks the conditions on a real fit: least squares with a budget on the
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Three panels. a: grey elliptical contours of a least-squares loss over two weights, an orange disc of radius 0.4 for the constraint, and the constrained optimum on the disc's edge where a blue contour just touches the circle; at that point a blue arrow (gradient of the loss) points into the disc and an orange arrow (gradient of the constraint) points out of it along the same line; a dashed curve runs from the origin through the optimum to the unconstrained minimum outside the disc. b: the best achievable loss against the budget c, falling steeply and flattening at c = 0.46, with a dashed tangent of slope −0.62 at c = 0.16. c: the multiplier μ from the KKT conditions against c as a black curve falling from about 10 to 0 at c = 0.46, with orange dots for numerically measured slopes lying exactly on it." loading="lazy">
-<figcaption>Figure 2. Least squares on 342 Palmer penguins (body mass in kg from standardized flipper length and bill length, which are correlated at 0.66), subject to ‖w‖² ≤ c. (a) The unconstrained minimum w = (0.68, 0.03) lies outside the budget c = 0.16. The constrained optimum w* = (0.37, 0.14) is where a contour of L first touches the circle. There ∇L and ∇h are antiparallel, ∇L = −μ∇h with μ = 0.62, which is stationarity of the Lagrangian. The dashed curve collects the optima for every budget. (b) The best loss f*(c) has slope −μ at c = 0.16: raising the budget to 0.17 lowers the loss by 0.0059 kg², about 0.62 × 0.01. (c) The multiplier from the KKT conditions (black) equals the measured −df*/dc (dots, finite differences) to within 2·10⁻⁷. Past c = 0.46, the size of the unconstrained solution, the constraint is inactive and complementary slackness sets μ = 0. Read the other way, μ is the weight-decay coefficient of ridge regression: choosing λ is choosing the price instead of the budget.
+<figcaption>Figure 2. Least squares on 342 Palmer penguins (body mass in kg from standardized flipper length and bill length, which are correlated at 0.66), subject to ‖w‖² ≤ c. (a) The unconstrained minimum w = (0.68, 0.03) lies outside the budget c = 0.16. The constrained optimum w* = (0.37, 0.14) is where a contour of L first touches the circle. There ∇L and ∇h are antiparallel, ∇L = −μ∇h with μ = 0.62, which is stationarity of the Lagrangian. The dashed curve collects the optima for every budget. (b) The best loss f*(c) has slope −μ at c = 0.16: raising the budget to 0.17 lowers the loss by 0.0059 kg², about 0.62 × 0.01. (c) The multiplier from the KKT conditions (black) equals the measured −df*/dc (dots, finite differences) to within 2·10⁻⁷. Past c = 0.46, the size of the unconstrained solution, the constraint is inactive and complementary slackness sets μ = 0. Read the other way, μ is the weight-decay coefficient of ridge regression (usually written λ): choosing it is choosing the price instead of the budget.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -194,7 +194,7 @@ $$
 q(\lambda, \mu) \le \mathcal{L}(\tilde{\mathbf{x}}, \lambda, \mu) = f(\tilde{\mathbf{x}}) + \sum_j \mu_j h_j(\tilde{\mathbf{x}}) \le f(\tilde{\mathbf{x}}) .
 $$
 
-Every dual value is a lower bound on every feasible value, so the best bound, the **dual problem** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, satisfies $$d^\ast \le p^\ast$$, the primal optimum. The difference $$p^\ast - d^\ast \ge 0$$ is the **duality gap**. The dual function is a minimum of functions that are linear in $$(\lambda, \mu)$$, so it is always concave: the dual problem is a nice one even when the primal is not.
+Every dual value is a lower bound on every feasible value, so the best bound, the **dual problem** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, satisfies $$d^\ast \le p^\ast$$, the primal optimum. The difference $$p^\ast - d^\ast \ge 0$$ is the **duality gap**. The dual function is a minimum of functions that are affine in $$(\lambda, \mu)$$, so it is always concave: the dual problem is a nice one even when the primal is not.
 
 **Strong duality.** For [[Convexity|convex]] problems (convex $$f$$ and $$h_j$$, affine $$g_i$$) and a strictly feasible point (Slater's condition), the gap is zero: $$d^\ast = p^\ast$$, and the KKT conditions are not only necessary but sufficient.
 
@@ -241,7 +241,7 @@ Two consequences carry the whole SVM chapter.
 
 Hard constraints are rarer in deep learning than in classical ML, but the ideas reappear.
 
-- **Penalties are multipliers in disguise.** For a convex loss, minimizing $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) is the Lagrangian of "minimize $$L$$ subject to $$\lVert \theta \rVert^2 \le r$$" for a matching radius $$r$$; turning the weight-decay knob is choosing the price instead of the budget.
+- **Penalties are multipliers in disguise.** For a convex loss, minimizing $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) is the Lagrangian of "minimize $$L$$ subject to $$\lVert \theta \rVert^2 \le r$$" for a matching budget $$r$$; turning the weight-decay knob is choosing the price instead of the budget.
 - **KL constraints.** Trust-region methods in [[Policy Gradients]] and the KL penalty of [[RLHF and DPO|RLHF]] keep a new policy close to an old one; the penalty coefficient plays the role of a multiplier, and some methods adapt it like a dual variable.
 - **Projections.** Simple constraints (a probability simplex, a norm ball) are often handled by taking a gradient step and projecting back onto the feasible set, which is what the KKT conditions of "nearest feasible point" compute.
 
@@ -278,7 +278,7 @@ The multiplier is the price of the constraint, $$df^\ast/dc = 5$$, so the gain i
 <details class="nb-check" markdown="1">
 <summary markdown="span">After training a hard-margin SVM, you delete a training point whose multiplier is $$\alpha_i = 0$$ and train again. What changes?</summary>
 
-Nothing. By complementary slackness, $$\alpha_i = 0$$ means the point is not a support vector, and $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ does not use it. Only points on the margin, with $$\alpha_i > 0$$, hold the solution in place.
+Nothing. A point with $$\alpha_i = 0$$ is not a support vector: neither $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$ nor $$\sum_i \alpha_i y_i = 0$$ uses it. So the old $$\mathbf{w}$$, $$b$$ and the other multipliers still satisfy all the KKT conditions of the smaller problem, and because that problem is convex, they are its solution. Only points on the margin, with $$\alpha_i > 0$$, hold the solution in place.
 
 </details>
 
@@ -286,4 +286,4 @@ Nothing. By complementary slackness, $$\alpha_i = 0$$ means the point is not a s
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.2 on constrained optimization and Lagrange multipliers.
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): ch. 5 (Duality), the Lagrangian, the dual problem and the KKT conditions.
-- [CS229 lecture notes](https://cs229.stanford.edu/): the support vector machine chapter, its section on Lagrange duality.
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the support vector machine chapter, its section on Lagrange duality.

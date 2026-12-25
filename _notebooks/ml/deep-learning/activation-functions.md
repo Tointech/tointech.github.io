@@ -1,7 +1,7 @@
 ---
 title: Activation Functions
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
@@ -53,7 +53,7 @@ A product $$p(1 - p)$$ with $$p \in (0, 1)$$ is largest at $$p = 1/2$$, i.e. at 
 For tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, which reaches 1 at $$z = 0$$. That is four times better than the sigmoid near the origin, but tanh saturates just the same on its tails.
 
 ### Why zero-centred outputs help
-Sigmoid outputs are always positive. Consider a neuron in the next layer, $$z = w^\top h + b$$, whose inputs $$h$$ are all positive. Its weight gradient is $$\partial L / \partial w = (\partial L / \partial z)\, h$$: a scalar times a positive vector. So all its weights must move up together or down together in one step, and reaching a target that needs some weights up and others down takes a zig-zag path. Tanh outputs are centred on 0, which avoids this, and is the main reason tanh replaced the sigmoid in hidden layers (and why the [[RNN|recurrent networks]] of the 1990s and 2000s use tanh).
+Sigmoid outputs are always positive. Consider a neuron in the next layer, $$z = w^\top h + b$$, whose inputs $$h$$ are all positive. Its weight gradient is $$\partial L / \partial w = (\partial L / \partial z)\, h$$: a scalar times a positive vector. So each training example pushes all its weights up together or all down together, and reaching a target that needs some weights up and others down takes a zig-zag path. (Averaging over a mini-batch mixes the two signs, which softens the problem.) Tanh outputs are centred on 0, which avoids this, and is the main reason tanh replaced the sigmoid in hidden layers (and why the [[RNN|recurrent networks]] of the 1990s and 2000s use tanh).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="activations" data-config='{"fns":["relu","leaky","sigmoid","tanh","gelu","silu"],"derivative":true}'></div>
@@ -112,7 +112,7 @@ Fixes give the negative side a small slope so that the gradient never vanishes c
 
 - **Leaky ReLU**: $$\max(\alpha z, z)$$ with a small fixed $$\alpha$$, typically $$0.01$$.
 - **PReLU**: the same, with $$\alpha$$ learned per channel.
-- **ELU**: $$z$$ for $$z > 0$$ and $$\alpha(e^{z} - 1)$$ for $$z \le 0$$, smooth at 0 and with outputs closer to zero-mean.
+- **ELU**: $$z$$ for $$z > 0$$ and $$\alpha(e^{z} - 1)$$ for $$z \le 0$$, with outputs closer to zero-mean and, for the usual $$\alpha = 1$$, no kink at 0.
 
 In practice, plain ReLU with sensible initialization and learning rate works well, and the leaky variants give modest gains at best.
 
@@ -141,7 +141,7 @@ Both are **non-monotonic**: they dip below zero before rising. GELU's minimum is
 The modern Transformer MLP goes one step further and lets the network *learn* its gate. A **gated linear unit** computes two linear maps of the input and multiplies them elementwise:
 
 $$
-\mathrm{SwiGLU}(x) = \big( \mathrm{SiLU}(W_1 x) \odot W_3 x \big)\, W_2 .
+\mathrm{SwiGLU}(x) = W_2 \big( \mathrm{SiLU}(W_1 x) \odot W_3 x \big) .
 $$
 
 Here $$W_1 x$$ and $$W_3 x$$ are two projections to the hidden width, $$\odot$$ is elementwise product, and $$W_2$$ projects back. Compare with GELU, which gates $$z$$ by a fixed function of the same $$z$$: in SwiGLU the gate $$\mathrm{SiLU}(W_1 x)$$ and the gated signal $$W_3 x$$ are separate, learned features. So the unit is no longer an "activation function" in the strict sense; it is a small multiplicative layer. The product of two linear terms makes the MLP quadratic in its input near 0, a richer basic unit than a ramp.
@@ -157,7 +157,7 @@ Everything above concerns **hidden** layers, where the goal is gradient flow. Th
 | binary or multi-label | sigmoid per output | binary cross-entropy |
 | one of $$K$$ classes | [[Softmax]] | cross-entropy |
 
-In each case the gradient with respect to the logits is "prediction minus target", because the derivative of the log in the loss cancels the derivative of the output activation (derived in [[Logistic Regression]] and [[Softmax]]). That cancellation is also why a sigmoid is fine at the output even though it is a poor hidden activation: there the saturation is undone by the loss.
+In each case the gradient with respect to the last linear layer's output is "prediction minus target" (writing the squared error as $$\tfrac12 (\hat y - y)^2$$). For the sigmoid and the softmax, that is because the derivative of the log in the loss cancels the derivative of the output activation (derived in [[Logistic Regression]] and [[Softmax]]). That cancellation is also why a sigmoid is fine at the output even though it is a poor hidden activation: there the saturation is undone by the loss.
 
 ## Check yourself
 

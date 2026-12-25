@@ -94,7 +94,7 @@
       </nav>
     </header>
 
-    <div class="container mt-5" role="main">
+    <div class="container mt-5{% if page.layout == 'notebook' %} nb-page-wide{% endif %}" role="main">
       {{ content }}
     </div>
 
@@ -113,6 +113,20 @@
           location.href = a.href;
         }, 300);
       });
+      // On a phone the back-to-top button would lie on the text, so it shows only while the reader scrolls up.
+      (function () {
+        var last = window.scrollY;
+        window.addEventListener(
+          "scroll",
+          function () {
+            var y = window.scrollY;
+            if (Math.abs(y - last) < 8) return;
+            document.body.classList.toggle("nb-scrolls-up", y < last);
+            last = y;
+          },
+          { passive: true }
+        );
+      })();
       // Coming back with the browser's Back button may restore the page mid-slide: undo it.
       window.addEventListener("pageshow", function () {
         document.querySelectorAll(".nb-lang-going").forEach(function (a) {

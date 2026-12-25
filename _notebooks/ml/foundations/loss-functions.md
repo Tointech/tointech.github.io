@@ -1,7 +1,7 @@
 ---
 title: Loss Functions
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
@@ -91,7 +91,7 @@ The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 
 
 ## One confident mistake, by the numbers
 
-A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. Cross-entropy per example: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; mean $$0.973$$. Squared error on the same probabilities, $$(1-p)^2$$, gives $$0.01, 0.16, 0.81$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error. The gradients with respect to the logit tell the same story: for the third example, cross-entropy gives $$p - 1 = -0.9$$, while squared error on $$p = \sigma(z)$$ gives $$2(p - 1)\,p(1 - p) = -0.162$$, because the sigmoid's slope $$p(1 - p)$$ multiplies it (derived in [[Logistic Regression]]). Cross-entropy learns most from its worst mistakes; squared error on probabilities learns least from them. That is why classifiers are trained with cross-entropy.
+A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. Cross-entropy per example: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; mean $$0.973$$. Squared error on the same probabilities, $$(1-p)^2$$, gives $$0.01, 0.16, 0.81$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error. The gradients with respect to the logit tell the same story: for the third example, cross-entropy gives $$p - 1 = -0.9$$, while squared error on $$p = \sigma(z)$$ gives $$2(p - 1)\,p(1 - p) = -0.162$$, because the sigmoid's slope $$p(1 - p)$$ multiplies it (derived in [[Logistic Regression]]). Cross-entropy learns most from its worst mistakes. Squared error on a probability learns less and less from a mistake once $$p$$ falls below 1/3, because the factor $$p(1 - p)$$ goes to 0 as $$p \to 0$$. That is why classifiers are trained with cross-entropy.
 
 ## Each loss is a negative log-likelihood
 
@@ -194,7 +194,7 @@ Gaussian noise, $$y = \hat y + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): linear regression's "probabilistic interpretation" (least squares = Gaussian MLE) and the logistic regression section.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): linear regression's "probabilistic interpretation" (least squares = Gaussian MLE) and the logistic regression section.
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): the compact table of common loss functions.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 6, section 6.2 "Gradient-Based Learning": cost functions derived from maximum likelihood, and output units.
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, book 1): the robust linear regression section (Laplace and Huber losses).

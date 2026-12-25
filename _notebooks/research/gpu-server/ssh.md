@@ -1,7 +1,7 @@
 ---
 title: SSH and Remote Servers
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -37,7 +37,7 @@ The same encrypted channel can carry more than a terminal: file transfers (scp, 
 
 ### How key authentication works
 
-A key pair is two files. The **private key** stays on your laptop and never leaves it. The **public key** can be shown to anyone. You put the public key on the server, in `~/.ssh/authorized_keys`. When you connect, the server picks a challenge, your client signs it with the private key, and the server checks the signature with the public key. Only someone holding the private key can produce a valid signature, and the private key itself is never sent. That is why keys are safer than passwords (nothing to steal by watching the network, nothing to guess) and also more convenient (no typing).
+A key pair is two files. The **private key** stays on your laptop and never leaves it. The **public key** can be shown to anyone. You put the public key on the server, in `~/.ssh/authorized_keys`. When you connect, your client uses the private key to sign an identifier that is unique to this connection (it comes out of the key exchange), and the server checks the signature with the public key. Only someone holding the private key can produce a valid signature, and the private key itself is never sent. That is why keys are safer than passwords (nothing to steal by watching the network, nothing to guess) and also more convenient (no typing).
 
 ### Making a key and installing it
 
@@ -52,13 +52,13 @@ ssh alice@gpu-server                         # should now log in without the acc
 
 `ssh-keygen` asks for a **passphrase**. Use one. The passphrase encrypts the private key file, so a stolen laptop backup does not give away access to every server you use. The `-C` text is only a comment that helps you recognise the key later in `authorized_keys`.
 
-If `ssh-copy-id` is missing (older macOS), do the same by hand: copy the one line in `id_ed25519.pub` and append it to `~/.ssh/authorized_keys` on the server.
+If `ssh-copy-id` is missing (Windows, older macOS), do the same by hand: copy the one line in `id_ed25519.pub` and append it to `~/.ssh/authorized_keys` on the server.
 
 One key per laptop is the usual habit. If a laptop is lost, you delete that one line from `authorized_keys` on each server and the other machines keep working.
 
 ### The agent: type the passphrase once
 
-A passphrase would be annoying if you typed it at every connection. The **ssh-agent** is a small background program that holds your decrypted key in memory for the session and signs challenges on your behalf.
+A passphrase would be annoying if you typed it at every connection. The **ssh-agent** is a small background program that holds your decrypted key in memory for the session and makes these signatures on your behalf.
 
 ```bash
 eval "$(ssh-agent -s)"        # start an agent (most desktops already run one; this is for bare shells)
@@ -94,9 +94,11 @@ Host gateway
     User alice
 
 Host gpu01
-    HostName 10.0.0.5          # the address as seen from the gateway
+    # the address as seen from the gateway
+    HostName 10.0.0.5
     User alice
-    ProxyJump gateway          # first connect to gateway, then hop to gpu01 through it
+    # first connect to gateway, then hop to gpu01 through it
+    ProxyJump gateway
 
 Host gpu02
     HostName 10.0.0.6
@@ -105,9 +107,11 @@ Host gpu02
 
 Host *
     IdentityFile ~/.ssh/id_ed25519
-    AddKeysToAgent yes         # add the key to the agent the first time you use it
-    ServerAliveInterval 60     # send a keep-alive every 60 s
-    ServerAliveCountMax 3      # give up after 3 unanswered keep-alives
+    # add the key to the agent the first time you use it
+    AddKeysToAgent yes
+    # send a keep-alive every 60 s, and give up after 3 unanswered ones
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
 ```
 
 Now `ssh gpu01` does everything. Two rules about this file:
@@ -128,8 +132,10 @@ If the gateway asks for a one-time code (two-factor login), every new terminal, 
 ```bash
 # add inside "Host gateway" (or Host *)
     ControlMaster auto
-    ControlPath ~/.ssh/cm-%r@%h:%p   # a socket file per user@host:port
-    ControlPersist 10m               # keep the master open 10 min after the last session closes
+    # a socket file per user@host:port
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    # keep the master open 10 min after the last session closes
+    ControlPersist 10m
 ```
 
 ## Port forwarding for Jupyter and TensorBoard
@@ -201,7 +207,7 @@ Common problems:
 
 - `bind [127.0.0.1]:8888: Address already in use` means something on your laptop already uses 8888 (often a local Jupyter or an old tunnel). Pick another local port: `-L 8899:localhost:8888`, then browse to `localhost:8899`.
 - On a shared server, another user's Jupyter may already hold 8888, so yours starts on 8889 (Jupyter prints the port it chose). Forward the port it actually printed. Choosing a personal port number (say 8800 plus a number of your own) avoids the collision.
-- On a cluster where the job runs on compute node `gpu07` that only the login node can reach, the target can be another host: `ssh -N -L 8888:gpu07:8888 login`. "gpu07" is resolved by the login node.
+- On a cluster the job runs on a compute node, say `gpu07`, that only the login node can reach. If you may SSH to the node of your own job (many clusters allow it), hop through the login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`. If not, the tunnel's target can be another host, `ssh -N -L 8888:gpu07:8888 login`, where "gpu07" is resolved by the login node. This second form fails with "Connection refused" while Jupyter listens only on `localhost`, so start Jupyter with `--ip=0.0.0.0`. Other users of the cluster can then reach the port too, and only the token protects it.
 
 There is also **remote forwarding** (`-R`), the mirror image: a port on the server is carried back to your laptop. You rarely need it for ML work.
 
@@ -263,7 +269,7 @@ The VS Code **Remote-SSH** extension reads your `~/.ssh/config`, connects to a h
 
 Things to know:
 
-- It needs the same working SSH setup as above (keys, ProxyJump). If `ssh gpu01` works in a terminal, VS Code will work.
+- It needs the same working SSH setup as above (keys, ProxyJump), so get `ssh gpu01` working in a terminal first. The server's Linux must also be recent enough: since March 2025 the VS Code server needs glibc 2.28 or newer (Ubuntu 20.04, RHEL 8 or later), which CentOS 7 does not have.
 - The VS Code server and its extensions take a few hundred MB in your home directory and can hit a small home quota. They also keep running processes on the server; on a shared login node, close the window when you are done.
 - VS Code terminals are not a safe place for a 3-day training run: they end when the window or connection closes for long enough. Start long jobs in tmux or through the scheduler, then watch them from VS Code.
 
@@ -283,9 +289,10 @@ Most problems become clear with verbose output: `ssh -v gpu01` prints each step 
 
 - **`Permission denied (publickey)`**: the server did not accept any key offered. Check that the public key is in the server's `authorized_keys`, that permissions are as above, and in `ssh -v` output which key file was actually offered.
 - **`WARNING: UNPROTECTED PRIVATE KEY FILE!`**: your private key is readable by others; ssh refuses to use it. Fix with `chmod 600 ~/.ssh/id_ed25519`.
-- **`WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`**: the server's host key differs from the one in `known_hosts`. Usually the machine was reinstalled; rarely, someone is intercepting the connection. Ask the admin to confirm, then remove the old entry with `ssh-keygen -R gpu01` (or the IP) and connect again. Do not just delete the whole `known_hosts` file.
+- **`WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`**: the server's host key differs from the one in `known_hosts`. Usually the machine was reinstalled; rarely, someone is intercepting the connection. Ask the admin to confirm, then remove the old entry with `ssh-keygen -R 10.0.0.5` and connect again. Use the server's real address (its `HostName`), as the warning prints it: `known_hosts` does not know the nickname `gpu01`. Do not just delete the whole `known_hosts` file.
 - **`Too many authentication failures`**: the agent offered many keys and the server stopped after its limit. Add `IdentitiesOnly yes` to the host's config block so only the listed `IdentityFile` is tried.
 - **`Connection timed out`** versus **`Connection refused`**: a timeout means nothing answered at all (wrong address, a firewall, or you need the gateway or VPN); refused means the machine answered but nothing listens on that port (sshd down or a different port).
+- **`WARNING: connection is not using a post-quantum key exchange algorithm`**: OpenSSH 10.1 and later print this when the server offers none of the newer key exchanges, usually because it runs an OpenSSH older than 8.9. The login works and is encrypted as before. The warning is about traffic that someone records today to decrypt later with a quantum computer. The fix is a newer OpenSSH on the server; until then, `WarnWeakCrypto no-pq-kex` in the host's config block silences it.
 
 ## Cheat sheet
 
@@ -306,7 +313,7 @@ The commands below cover nearly all daily SSH work; host names refer to the conf
 | `rsync -avP --dry-run ...` | preview what rsync would change |
 | `sshfs gpu01:/path ~/mnt/gpu01` | mount a remote directory locally |
 | `fusermount -u ~/mnt/gpu01` | unmount it (Linux) |
-| `ssh-keygen -R gpu01` | forget a changed host key (after confirming) |
+| `ssh-keygen -R 10.0.0.5` | forget a changed host key (after confirming); takes the `HostName`, not the nickname |
 | `chmod 700 ~/.ssh` | fix directory permissions sshd requires |
 | `ssh gpu01 nvidia-smi` | run one command remotely and return |
 
@@ -349,7 +356,7 @@ With `ProxyJump` the gateway only forwards a TCP stream, and your laptop runs an
 
 ## Learn more
 
-- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the "Command-line Environment" lecture covers SSH keys, config, port forwarding and file copying, with exercises.
+- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the "Command-line Environment" lecture covers SSH keys, the config file and file copying, with exercises.
 - [OpenSSH manual pages](https://www.openssh.com/manual.html): the reference for `ssh`, `ssh_config` (every config option above), `ssh-keygen` and `sshd`. Locally: `man ssh_config`.
 - [VS Code: Remote Development using SSH](https://code.visualstudio.com/docs/remote/ssh): setup and troubleshooting for Remote-SSH.
 - `man rsync`: the sections on the trailing slash and on `--delete` are worth reading once.

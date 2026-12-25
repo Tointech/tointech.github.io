@@ -1,7 +1,7 @@
 ---
 title: Cross-Entropy and KL Divergence
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
@@ -38,7 +38,15 @@ $$
 **Điểm xuất phát của widget, tính bằng bit.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
 
 1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit.
-2. Cross-entropy: $$H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75$$ bit.
+2. Cross-entropy, tính bằng bit:
+
+   $$
+   \begin{aligned}
+   H(p, q) &= -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] \\
+   &= 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75.
+   \end{aligned}
+   $$
+
 3. KL: $$1.75 - 1.5 = 0.25$$ bit. Tính trực tiếp: $$0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25$$. ✓
 
 <figure class="nb-fig">
@@ -87,7 +95,7 @@ Hình 1 cho thấy cả hai hiệu ứng trên một bộ phân loại thật, c
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Ba ô hình. a: histogram, trên trục log, của loss cross-entropy cho từng chữ số trong 1497 chữ số viết tay được giữ lại để kiểm tra; phần lớn chữ số đoán đúng có loss từ 0.0001 đến 0.1 nat, còn 83 chữ số bị phân loại sai, màu đỏ, nằm ở đầu bên phải, từ khoảng 0.7 đến 11 nat, một phần ba trong số đó vượt quá đường nét đứt tại ln 10. b: theo số bước gradient descent trên trục log, cross-entropy trên tập huấn luyện giảm gần về 0, cross-entropy trên tập test giảm tới cực tiểu gần 0.19 (có đánh dấu) rồi tăng nhẹ, còn tỉ lệ lỗi trên tập test đi ngang gần 0.06. c: histogram chiều dài cánh hoa của 150 bông iris với hai cụm tách rời, gần 1.5 cm và từ 4 đến 6 cm; một Gaussian rộng màu xanh dương khớp bằng KL xuôi trải qua cả hai cụm và khoảng trống ở giữa, còn một Gaussian hẹp màu cam khớp bằng KL ngược chỉ nằm trên cụm lớn hơn." loading="lazy">
-<figcaption>Hình 1. Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng chỉ đóng góp rất ít loss. 83 lỗi sai (5.5% số chữ số) chiếm tới 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat. (b) Không dùng chính quy hóa (regularization), loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này làm giảm loss ở các câu trả lời đúng nhưng làm tăng loss ở các câu sai. (c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.83 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 với đường xanh và 1.58 nat với đường cam.
+<figcaption>Hình 1. Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng chỉ đóng góp rất ít loss. 83 lỗi sai (5.5% số chữ số) chiếm tới 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat. (b) Không dùng chính quy hóa (regularization), loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này làm giảm loss ở các câu trả lời đúng nhưng làm tăng loss ở các câu sai. (c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.84 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 nat với đường xanh và 1.62 với đường cam, còn KL(q ‖ p) bằng 0.78 với đường xanh và 0.39 với đường cam.
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak) và Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -161,7 +169,7 @@ $$H(p) = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + 2 \cdot \tfrac18 \cdot 3 = 1.75$$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phân loại 1000 lớp vừa khởi tạo báo cross-entropy 45 nat ở batch đầu tiên. Bạn chờ đợi con số nào, và khoảng chênh này gợi ý điều gì?</summary>
 
-Một mô hình chưa biết gì nên dự đoán gần như đều, cho $$\ln 1000 \approx 6.91$$ nat. Loss 45 nghĩa là ngay từ đầu nó đã sai một cách rất tự tin, chẳng hạn vì logit ban đầu quá lớn, đưa nhầm nhãn, hoặc truyền xác suất vào chỗ cần logit.
+Một mô hình chưa biết gì nên dự đoán gần như đều, cho $$\ln 1000 \approx 6.91$$ nat. Loss 45 nghĩa là ngay từ đầu nó đã sai một cách rất tự tin. Nguyên nhân thường gặp là logit ban đầu quá lớn, do trọng số được khởi tạo với phương sai quá lớn hoặc đầu vào chưa được chuẩn hóa. Hai lỗi phổ biến khác thì không khớp với con số này. Chỉ đưa nhầm nhãn thì không đủ, vì dự đoán theo phân phối đều thì luôn tốn 6.91 nat, dù nhãn là gì. Truyền xác suất vào chỗ cần logit cũng không: các giá trị từ 0 đến 1 cho một softmax gần như đều, nên loss chỉ nằm trong khoảng 5.91 đến 6.91 nat.
 
 </details>
 
@@ -189,5 +197,5 @@ Nếu kết quả đó xuất hiện, loss của nó là $$-\log 0$$, tức vô 
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory), về KL divergence và cross-entropy; chương 5, mục 5.5 về mối liên hệ với ước lượng hợp lý cực đại.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), các mục về entropy tương đối (KL divergence).
-- [CS229](https://cs229.stanford.edu/): tài liệu bài giảng chính về logistic regression và softmax regression (generalized linear models), nơi loss cross-entropy được suy ra từ ước lượng hợp lý cực đại.
-- [Dive into Deep Learning](https://d2l.ai/): chương về mạng nơ-ron tuyến tính cho bài toán phân loại, mục softmax regression và phần kiến thức cơ bản về lý thuyết thông tin.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): tài liệu bài giảng chính, chương 2 (logistic regression và phân loại nhiều lớp), nơi loss cross-entropy được suy ra từ ước lượng hợp lý cực đại.
+- [Dive into Deep Learning](https://d2l.ai/): mục "Softmax Regression" trong chương Linear Classification, và mục "Entropy, Cross-Entropy, and KL Divergence" ở phần toán học.

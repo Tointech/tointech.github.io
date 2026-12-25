@@ -1,7 +1,7 @@
 ---
 title: Numerical Stability
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
@@ -21,7 +21,7 @@ A floating-point computation can go wrong in three ways:
 The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.
 
 ## Softmax without overflow: the max-shift
-Start with a concrete failure. The logits $$z = (1000, 1001, 1002)$$ are not unusual for an untrained or badly scaled model, and the textbook formula for their softmax returns `NaN`:
+Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up when a model is badly scaled or diverging, and the textbook formula for their softmax returns `NaN`:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="Naive softmax overflows to NaN; subtracting the max gives correct probabilities">
@@ -112,7 +112,7 @@ The result is exact for every $$c$$, so we choose the $$c$$ that is best for flo
 Terms that do underflow to 0 belong to logits more than about 104 below the max (in fp32, counting subnormals), whose true probability is below $$10^{-45}$$ anyway. Nothing of value is lost.
 
 ### Where overflow starts
-The largest argument $$e^x$$ can take before overflowing is $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and only 11.1 in fp16, so in 16 bits even modest logits overflow without the shift.
+The largest argument $$e^x$$ can take before overflowing is $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and bf16, and only 11.1 in fp16, so in fp16 even modest logits overflow without the shift.
 
 The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
 
@@ -223,7 +223,7 @@ $$
 
 The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ is the **condition number** of subtraction. When $$a \approx b$$ it is huge: the subtraction does not create error, it *reveals* the error already sitting in $$a$$ and $$b$$, which is now large compared with the small result.
 
-**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is about 0.0066. The one-pass formula $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, and $$\kappa \approx 2 \times 10^8 / 0.0066 \approx 3 \times 10^{10}$$. In fp32 both terms round to exactly $$100{,}000{,}000$$ and the result is 0. The two-pass formula, $$\mathbb{E}[(x - \bar x)^2]$$, subtracts the mean *before* squaring; the deviations $$(-0.1, 0, 0.1)$$ are small numbers with full relative precision, and it returns the correct 0.0066. Welford's algorithm does the same in one streaming pass.
+**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is $$0.02/3 \approx 0.0067$$. The one-pass formula $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, and $$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$. In fp32 both terms round to exactly $$100{,}000{,}000$$ and the result is 0. The two-pass formula, $$\mathbb{E}[(x - \bar x)^2]$$, subtracts the mean *before* squaring. This subtraction is exact and only reveals the rounding already in the inputs: fp32 stores 9999.9 as 9999.9004, so the deviations are $$(-0.0996, 0, 0.0996)$$ and the result is 0.0066, 0.8% too low instead of 100% wrong. Welford's algorithm does the same in one streaming pass.
 
 The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. `log1p(x)` and `expm1(x)` are such rewrites for $$\log(1+x)$$ and $$e^x - 1$$ at small $$x$$. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
 
@@ -231,7 +231,7 @@ Figure 3 runs these rewrites against their naive versions over a whole range of 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Three panels. a: relative error of log(1 + x) against x from 1e-18 to 1 on log axes; the direct formula is 100 percent wrong below about 6e-8 in fp32 and 1e-16 in fp64 and its error falls like u over x above that, while log1p stays below the unit roundoff of each format. b: relative error of the variance of penguin body masses against an offset added to every mass, from 1 to 10 million grams; the one-pass formula follows a dashed condition-number line up to more than 100 percent error, Welford rises to about 0.2 percent, the two-pass formula stays near 1e-7. c: cross-entropy loss for logits (0, m) against m from 0 to 120; the log-sum-exp form follows the true loss, about m, all the way; the naive softmax becomes infinite at 88.8 and the max-shifted softmax at 104; clamping p with 1e-8 flattens the loss at 18.4." loading="lazy">
-<figcaption>Figure 3. Naive formulas against their stable rewrites (computed). (a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32). (b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E[x²], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g and is off by a factor of 12 at the largest offsets. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³. (c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z_y is right everywhere (within 5 × 10⁻⁷).
+<figcaption>Figure 3. Naive formulas against their stable rewrites (computed). (a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32). (b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E[x²], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g, and near the largest offsets the result means nothing: it is negative at 4.2 × 10⁶ g, 13 times the true variance at 7.5 × 10⁶ g and 0 at 10⁷ g. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³. (c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z_y is right everywhere (within 5 × 10⁻⁷).
 <span class="nb-credit">Data (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 

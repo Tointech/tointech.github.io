@@ -1,7 +1,7 @@
 ---
 title: Train, Validation and Test Sets
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [foundations, evaluation]
 aliases: [Cross-Validation]
@@ -19,7 +19,7 @@ Building a model involves three different questions, and each needs its own data
 2. **Which model?** Every choice the training loop does not make for you is a **hyperparameter**: the polynomial degree, the penalty $$\lambda$$ in [[Regularization]], the depth of a tree, the $$k$$ in [[k-Nearest Neighbors]], the learning rate, the number of epochs, even the architecture. You compare candidates by their error on a **validation set** (also called a development or dev set).
 3. **How good is the final model?** You report its error on a **test set** that played no part in any decision.
 
-Why not reuse data? [[Overfitting and Generalization]] showed that the training error of $$\hat\theta$$ is biased low, because $$\hat\theta$$ was chosen to fit those very points. The same argument applies one level up. If you try 50 hyperparameter settings and keep the one with the best validation score, that score is biased low too: the winner won partly by luck on those particular validation points. So the validation score is fine for *ranking* candidates but not for *reporting*. The test set, used once at the very end, is the only number that is an unbiased estimate of performance on new data.
+Why not reuse data? [[Overfitting and Generalization]] showed that the training error of $$\hat\theta$$ is biased low, because $$\hat\theta$$ was chosen to fit those very points. The same argument applies one level up. If you try 50 hyperparameter settings and keep the one with the best validation score, that score is too optimistic as well: the winner won partly by luck on those particular validation points. So the validation score is fine for *ranking* candidates but not for *reporting*. The test set, used once at the very end, is the only number that is an unbiased estimate of performance on new data.
 
 A useful rule: every time you look at a dataset's score and then change something, that dataset becomes a little more like training data.
 
@@ -31,7 +31,7 @@ $$
 \sqrt{\frac{p(1 - p)}{n}} = \sqrt{\frac{0.8 \times 0.2}{500}} = 0.018 .
 $$
 
-The best of 20 independent draws from a normal distribution lies on average about $$1.87$$ standard deviations above the mean. So the winner shows a validation accuracy of about $$0.80 + 1.87 \times 0.018 \approx 0.833$$, a 3-point improvement that does not exist. In terms of expectations, the same inequality as for training error holds:
+The best of 20 independent draws from a normal distribution lies on average about $$1.87$$ standard deviations above the mean. So the winner shows a validation accuracy of about $$0.80 + 1.87 \times 0.018 \approx 0.833$$, a 3-point improvement that does not exist. (Real candidates are scored on the same validation examples, so their errors move together and the gap is smaller than for independent draws. Figure 2b measures it.) In terms of expectations, the same inequality as for training error holds:
 
 $$
 \mathbb{E}\Big[\min_{m} \widehat{\text{err}}_{\text{val}}(m)\Big] \le \min_m \mathbb{E}\big[\widehat{\text{err}}_{\text{val}}(m)\big] .
@@ -46,7 +46,7 @@ The same formula sizes the test set. A classifier with true accuracy 0.9 measure
 - $$n = 1{,}000$$: standard error $$0.0095$$, so a 95% interval of about $$\pm 1.9$$ points;
 - $$n = 10{,}000$$: standard error $$0.003$$, about $$\pm 0.6$$ points.
 
-So with a thousand test examples, two models that differ by one point of accuracy are not distinguishable. Papers that claim half-point gains on small benchmarks are often inside the noise.
+So if two models are measured on different samples of a thousand examples, a one-point difference between them is well inside the noise. On the *same* test set the comparison is sharper: the examples that both models get right, or both get wrong, cancel out, and only the disagreements count (see [[Experiments and Statistics#Pairing over test examples: McNemars test|McNemar's test]]). Even then, the half-point gains that papers claim on small benchmarks are often inside the noise.
 
 ## Typical splits
 
@@ -115,19 +115,19 @@ Every example is used for validation exactly once and for training $$k - 1$$ tim
 
 Once CV has chosen the hyperparameters, you **refit on all the non-test data** with those settings. The $$k$$ models trained inside the loop were only instruments for scoring.
 
-**Choosing k.** Each fold's model is trained on a fraction $$(k-1)/k$$ of the data, so it is slightly worse than the final model; CV is therefore a little pessimistic, more so for small $$k$$. At the other extreme, **leave-one-out** cross-validation (LOOCV, $$k = n$$) trains on $$n - 1$$ points each time and is almost unbiased, but costs $$n$$ fits and its $$n$$ training sets are nearly identical, so the errors are highly correlated and the average has high variance. $$k = 5$$ or $$k = 10$$ is the usual compromise. The standard deviation of the $$k$$ fold scores, divided by $$\sqrt{k}$$, gives a rough error bar (rough because the folds share training data). The **one-standard-error rule** uses it: among all models whose CV score is within one standard error of the best, pick the simplest.
+**Choosing k.** Each fold's model is trained on a fraction $$(k-1)/k$$ of the data, so it is slightly worse than the final model; CV is therefore a little pessimistic, more so for small $$k$$. At the other extreme, **leave-one-out** cross-validation (LOOCV, $$k = n$$) trains on $$n - 1$$ points each time and is almost unbiased, but costs $$n$$ fits. It is often said to have high variance too, because its $$n$$ training sets are nearly identical and the errors are correlated. That can happen when the fitted model is unstable, but it is not a general rule: for least squares LOOCV is no noisier than 5-fold CV (Zhang and Yang, 2015). For the degree-3 polynomials of the next section, over 3,000 simulated datasets, the score has a standard deviation of about 0.024 with LOOCV and 0.031 with 5-fold CV. $$k = 5$$ or $$k = 10$$ is the usual compromise between bias and cost. The standard deviation of the $$k$$ fold scores, divided by $$\sqrt{k}$$, gives a rough error bar (rough because the folds share training data). The **one-standard-error rule** uses it: among all models whose CV score is within one standard error of the best, pick the simplest.
 
 **Stratified** k-fold keeps the class proportions the same in every fold, which matters when one class is rare: with 2% positives and 50 examples per fold, an unstratified fold may contain no positives at all.
 
 ### Leave-one-out for free in linear regression
 
-For least squares (and any method whose predictions are a linear function $$\hat y = H y$$ of the targets, such as ridge regression), LOOCV needs only one fit. The diagonal entries $$h_{ii}$$ of the **hat matrix** $$H = X (X^\top X)^{-1} X^\top$$ measure how strongly point $$i$$ pulls the fit toward itself (its *leverage*). Then
+For least squares, LOOCV needs only one fit. The **hat matrix** $$H = X (X^\top X)^{-1} X^\top$$ turns the targets into the predictions, $$\hat y = H y$$, and its diagonal entries $$h_{ii}$$ measure how strongly point $$i$$ pulls the fit toward itself (its *leverage*). Then
 
 $$
 \mathrm{CV}_{(n)} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{y_i - \hat y_i}{1 - h_{ii}} \right)^2 .
 $$
 
-The full-data residual $$y_i - \hat y_i$$ is too small because point $$i$$ helped fit itself; dividing by $$1 - h_{ii}$$ inflates it to exactly the residual you would get had point $$i$$ been left out. A point with leverage close to 1 (far from the others, such as an endpoint for a high-degree polynomial) gets its residual inflated a lot, which is why high-degree fits have terrible LOOCV scores.
+The full-data residual $$y_i - \hat y_i$$ is too small because point $$i$$ helped fit itself; dividing by $$1 - h_{ii}$$ inflates it to exactly the residual you would get had point $$i$$ been left out. A point with leverage close to 1 (far from the others, such as an endpoint for a high-degree polynomial) gets its residual inflated a lot, which is why high-degree fits tend to have poor LOOCV scores. The shortcut is also exact for ridge regression with a fixed penalty, with $$H = X (X^\top X + \lambda I)^{-1} X^\top$$, but not for every method that is linear in $$y$$.
 
 ## Choosing the polynomial degree by 5-fold CV
 
@@ -141,7 +141,7 @@ Take the setting of [[Overfitting and Generalization]]: inputs $$x$$ uniform on 
 | 4 | 0.046 | 0.110 | 0.074 |
 | 5 | 0.037 | 0.091 | 0.089 |
 | 6 | 0.036 | 0.133 | 0.073 |
-| 9 | 0.033 | 0.194 | 2.193 |
+| 9 | 0.033 | 0.194 | 2.158 |
 
 Read it column by column:
 
@@ -150,19 +150,21 @@ Read it column by column:
 - **CV values are bumpy.** Degrees 4, 5 and 6 go 0.110, 0.091, 0.133, not monotonically. With 6 points per fold, each fold's score is noisy. Repeating CV with several random fold assignments and averaging smooths this.
 - **CV is not a test estimate for the winner.** It happens to be close here (0.079 vs 0.069), but it was selected as the minimum of nine noisy numbers, so on average it is optimistic. To report a number, use a test set.
 
-The fitted degree-9 polynomial has a training MSE of 0.033, half that of degree 3, and a true test MSE of 2.19, thirty times worse: it shoots off between and beyond the training points.
+The fitted degree-9 polynomial has a training MSE of 0.033, about a third lower than that of degree 3, and a true test MSE of 2.16, thirty times worse. Almost all of that error comes from the left edge: the smallest training input is 0.08, and below it the polynomial shoots up to 11.8 at $$x = 0$$. CV sees little of this (0.194), because no held-out point lies in that gap.
 
 ## Leakage: when the held-out data is not really held out
 
-The guarantees above rest on one assumption: validation and test examples are **new**, drawn the way future inputs will be, and nothing about them influenced training. **Leakage** is any violation of that, and it produces scores that are too good and collapse in deployment. Four common forms:
+The guarantees above rest on one assumption: validation and test examples are **new**, drawn the way future inputs will be, and nothing about them influenced training. **Leakage** is any violation of that, and it produces scores that are too good and collapse in deployment. Five common forms:
 
 **Preprocessing fitted on all the data.** Standardizing features with a mean and standard deviation computed over the full dataset, selecting the 100 features most correlated with the label, or fitting a [[Principal Component Analysis|PCA]] before splitting, all let validation data shape the model. Feature selection is the worst case: with 10,000 random features and 50 samples, some features correlate with the label by chance, and selecting them on all the data gives a high CV accuracy on pure noise. The fix: every step that learns anything from data goes *inside* the CV loop and is fitted on the training folds only (a "pipeline").
 
-**Duplicates and near-duplicates.** The same image saved twice, the same sentence in two documents, or a test question that appears on the web: if one copy lands in training and the other in test, the test measures memorization. For [[Language Models]] trained on web-scale text, this is **benchmark contamination**, and deduplicating evaluation sets against the training corpus is part of honest evaluation.
+**Features that know the answer.** A column that is filled in after the outcome, or because of it, gives the label away: the number of payment reminders when predicting who will pay late, or the date an account was closed when predicting who will leave. No split catches this, because the column is just as informative in the test set. Ask of every feature: at the moment of prediction, would it already exist with this value?
+
+**Duplicates and near-duplicates.** The same image saved twice, the same sentence in two documents, or a test question that appears on the web: if one copy lands in training and the other in test, the test measures memorization. You can also make the copies yourself: oversampling a rare class or augmenting the data *before* the split puts versions of one example on both sides, so split first. For [[Language Models]] trained on web-scale text, this is **benchmark contamination**, and deduplicating evaluation sets against the training corpus is part of honest evaluation.
 
 **Time.** If the data has a time order (prices, user behaviour, sensor logs), a random split lets the model train on the future and predict the past. Split by time instead: train on everything before a cut-off, validate on the period after. Cross-validation becomes a **rolling origin**: train on months 1 to 6, validate on 7; train on 1 to 7, validate on 8; and so on.
 
-**Groups.** Many datasets have several samples per source: many reviews by one user, many utterances by one speaker, many frames from one video, several scans per patient. A random split puts samples from the same source on both sides, and the model can score well by recognizing the source (a user's writing style, a speaker's voice and microphone, a patient's anatomy) instead of learning the task. Split by **group**: every patient, user or source goes entirely into one set. If the model will be deployed at new sites or on new devices, hold out whole sites or devices.
+**Groups.** Many datasets have several samples per source: many reviews by one user, many utterances by one speaker, many frames from one video, several scans per patient. A random split puts samples from the same source on both sides, and the model can score well by recognizing the source (a user's writing style, a speaker's voice and microphone, a patient's anatomy) instead of learning the task. Split by **group**: every patient, user or source goes entirely into one set. If the model will be deployed at new sites or on new devices, hold out whole sites or devices. Groups change the error bars too: 5,000 utterances from 50 speakers are not 5,000 independent test examples, so the formula in [How big the test set must be](#how-big-the-test-set-must-be) gives an interval that is too narrow. Resample whole speakers instead ([[Experiments and Statistics#Resample what is independent: groups, not items|cluster bootstrap]]).
 
 The common question to ask: *at deployment, what will be genuinely new?* New time periods, new users, new sites. The split should make exactly those things new.
 
@@ -178,21 +180,21 @@ Figure 2 measures three of the effects above: the noise of a held-out score, the
 
 When data is too scarce to set aside a test set, **nested CV** gives an honest estimate of the whole procedure "tune by CV, then fit": an outer k-fold loop holds out a fold as the test fold; inside, an inner CV over the remaining folds chooses the hyperparameters; the chosen model is scored on the outer fold. The outer average estimates how well *the procedure* generalizes, which is what you can report.
 
-In deep learning, CV is rarely used because a single training run can take days. The practice is a single fixed validation set, used for early stopping (the epoch with the lowest validation loss is a hyperparameter too) and for hyperparameter search, and a test set or public benchmark touched as little as possible. Shared benchmarks have their own slow leak: when a whole research community tunes on the same test set for years, the reported numbers drift up partly through selection, the winner's curse at community scale. Fresh test sets, held-out leaderboards and the [[Evaluation Metrics|metrics]] you choose all help.
+In deep learning, CV is rarely used because a single training run can take days. The practice is a single fixed validation set, used for early stopping (the epoch with the lowest validation loss is a hyperparameter too) and for hyperparameter search, and a test set or public benchmark touched as little as possible. Shared benchmarks have their own slow leak: when a whole research community tunes on the same test set for years, the reported numbers can drift up through selection, the winner's curse at community scale. Measured on two famous benchmarks, this effect was smaller than feared: on newly collected test sets accuracy fell by 3 to 15 points for CIFAR-10 and 11 to 14 for ImageNet, but gains on the old test set carried over to the new one, and the authors blame slightly harder images rather than reuse of the test set (Recht et al., 2019). Fresh test sets, held-out leaderboards and the [[Evaluation Metrics|metrics]] you choose all help.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A classifier scores 0.80 accuracy on 400 test examples. What is the standard error, and is a second model at 0.82 on the same test set convincingly better?</summary>
 
-$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, so a 95% interval is about $$\pm 0.04$$, or 4 points. A 2-point gap is well inside that noise; you would need a much larger test set to tell the two apart.
+$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, so a 95% interval is about $$\pm 0.04$$, or 4 points. A 2-point gap is well inside that noise, so the two accuracies alone do not settle it. But both models saw the same 400 examples, so look at the ones where only one of them is right: the second model is ahead by 8. If it won 24 of 40 such examples, that is still noise, $$(24 - 16)/\sqrt{40} = 1.26$$ standard deviations. If it won 8 of 8, that is convincing, $$p = 2 \times 0.5^8 = 0.008$$ ([[Experiments and Statistics#Pairing over test examples: McNemars test|McNemar's test]]).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You tried 50 hyperparameter settings and kept the one with the best validation score. Why can you not report that validation score as the model's expected performance?</summary>
 
-The winner was chosen partly because it got lucky on those particular validation points, so its score is biased upward: the minimum of noisy estimates is on average below the minimum of their means (see [How big the winner's curse is](#how-big-the-winners-curse-is)). Report the score on a test set that played no part in the choice.
+The winner was chosen partly because it got lucky on those particular validation points, so its score is biased in its favour: for errors, the minimum of noisy estimates is on average below the minimum of their means (see [How big the winner's curse is](#how-big-the-winners-curse-is)). Report the score on a test set that played no part in the choice.
 
 </details>
 
@@ -222,3 +224,6 @@ None of the five fold models. Refit with the chosen settings on all the non-test
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 5 "Resampling Methods" (validation set, LOOCV, k-fold).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5, section 5.3 "Hyperparameters and Validation Sets".
 - [CS229 machine learning tips and tricks cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks): model selection and cross-validation.
+- Kapoor and Narayanan (2023), [Leakage and the Reproducibility Crisis in ML-based Science](https://arxiv.org/abs/2207.07048): eight types of leakage found in published studies from many fields, and a sheet to fill in that helps to rule them out.
+- Zhang and Yang (2015), [Cross-validation for selecting a model selection procedure](https://doi.org/10.1016/j.jeconom.2015.02.006): section 7 corrects common misconceptions about CV, including the variance of leave-one-out.
+- Recht et al. (2019), [Do ImageNet Classifiers Generalize to ImageNet?](https://arxiv.org/abs/1902.10811): new test sets for CIFAR-10 and ImageNet, and what they say about years of reuse.

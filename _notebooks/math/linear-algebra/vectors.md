@@ -1,7 +1,7 @@
 ---
 title: Vectors
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [linear-algebra]
 ---
@@ -16,7 +16,7 @@ There are two pictures of a vector, and ML uses both all the time.
 - **An arrow.** A vector in the plane is an arrow from the origin to a point. It has a direction and a length. Adding vectors means walking along one arrow and then the other.
 - **A list of features.** A house can be described by (floor area 120 m², 3 bedrooms, 15 years old). That is a vector with 3 entries. Nobody draws a 768-dimensional arrow, but the arithmetic is exactly the same as in 2-D.
 
-The magic of linear algebra is that intuition built on 2-D arrows keeps working in 768 dimensions.
+The magic of linear algebra is that intuition built on 2-D arrows keeps working in 768 dimensions: lengths, angles and projections follow the same formulas. What changes is what is typical. Two random directions in 768 dimensions are almost perpendicular ([[Dot Product and Norms]]), and random points are all about equally far apart ([[Euclidean Distance]]).
 
 ## Writing a vector down
 A vector with $$n$$ real entries is written
@@ -113,4 +113,4 @@ It has $$28 \cdot 28 = 784$$ entries. The average, $$\tfrac{1}{100}(\mathbf{x}_1
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 1 "Vectors, what even are they?" and chapter 2 "Linear combinations, span, and basis vectors".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2 (Linear Algebra), section 2.4 on vector spaces.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.1 (scalars, vectors, matrices and tensors).
-- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 1, "Introduction to Vectors".
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 1, "Vectors and Matrices" ("Introduction to Vectors" in the 5th edition).

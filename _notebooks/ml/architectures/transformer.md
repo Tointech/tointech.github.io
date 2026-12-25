@@ -1,7 +1,7 @@
 ---
 title: Transformer
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -92,13 +92,15 @@ Where the LayerNorm sits decides whether the identity path is really clean.
 
 **Post-norm** (the original, Figure 1) puts LN *on* the residual path: $$x \leftarrow \mathrm{LN}(x + f(x))$$. The stream is renormalized after every sublayer, so the gradient travelling down the residual path passes through $$2N$$ LayerNorm Jacobians. In practice post-norm stacks are fragile: at initialization the gradients near the output are large, and deep models often diverge unless the learning rate is warmed up slowly.
 
-**Pre-norm** (GPT-2 and almost every model since) normalizes only the *copy* that a sublayer reads, and adds the result to an un-normalized stream:
+**Pre-norm** (GPT-2 and most LLMs since) normalizes only the *copy* that a sublayer reads, and adds the result to an un-normalized stream:
 
 $$
 X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
 $$
 
-Now the stream is exactly the sum of the previous section, and the identity path from the loss to the embedding contains no normalization at all; deep pre-norm stacks train stably. Two side effects: the stream's norm grows with depth (it is a sum of updates), so each later update is relatively smaller, and a **final LayerNorm** is needed before the output layer.
+Now the stream is exactly the sum of the previous section, and the identity path runs through all the blocks without meeting a normalization; deep pre-norm stacks train stably. Two side effects: the stream's norm grows with depth (it is a sum of updates), so each later update is relatively smaller, and a **final LayerNorm** is needed before the output layer.
+
+**Normalizing the output.** A norm can also sit on the *output* of the sublayer, still inside the branch: $$x \leftarrow x + \mathrm{Norm}(f(x))$$. [OLMo 2](https://arxiv.org/abs/2501.00656) uses this instead of the input norm; [Gemma 2](https://arxiv.org/abs/2408.00118) uses both, $$x \leftarrow x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$$. The stream stays a plain sum, and the norm fixes the size of each update, which helps stability in large runs. This is sometimes called "post-norm" too, so look at where the norm sits: on the residual path, as in Figure 1, or inside the branch.
 
 **RMSNorm** drops the mean subtraction and the shift $$\beta$$:
 
@@ -125,7 +127,7 @@ $$
 
 Llama 2 7B has $$d = 4096$$, so $$\tfrac83 d \approx 10{,}923$$, rounded up to $$d_{ff} = 11{,}008 = 43 \times 256$$ for efficient matrix shapes.
 
-A modern (Llama-style) block thus combines everything: pre-RMSNorm, attention with [[Positional Encoding|RoPE]] on the queries and keys and grouped-query [[Attention|key/value sharing]], a SwiGLU MLP, and no bias vectors.
+A modern (Llama-style) block thus combines everything: pre-RMSNorm, attention with [[Positional Encoding|RoPE]] on the queries and keys and grouped-query [[Attention|key/value sharing]], a SwiGLU MLP, and no bias vectors. The largest recent open models mostly keep this skeleton and change two parts. The MLP becomes a [[Mixture of Experts]]: many MLPs, of which each token uses only a few. And most layers replace full attention by a cheaper variant (see [[Attention#The quadratic cost|The quadratic cost]]).
 
 ## From blocks to a model
 Token embeddings plus [[Positional Encoding]] → $$N$$ blocks → final LayerNorm → a linear layer to vocabulary size → [[Softmax]]. Three families use the same block:
@@ -147,7 +149,7 @@ Figure 2 is the original encoder–decoder as drawn in the 2017 paper.
 <figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
 </figure>
 
-Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
+Training is plain cross-entropy with [[Adam|AdamW]] (several of the largest recent models use [[Adam#Muon: rescaling a whole matrix|Muon]] instead) and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Diagram of a decoder-only Transformer during training. Left, the tokens start, It, takes, great, courage, to, let are mapped to word embeddings. Middle, a gray block with masked self-attention and an MLP, each with a residual addition, repeated K times. Right, each position goes through a linear and softmax layer to a probability vector over the vocabulary (a, aardvark, abacus, ..., zero, zeta), whose target is the next word: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
@@ -171,7 +173,7 @@ Exact counts for one block of the original base model, $$d = 512$$, $$d_{ff} = 2
 | two LayerNorms ($$\gamma, \beta$$ each) | $$2 \cdot 2d$$ | 2,048 |
 | **block total** | | **3,152,384** |
 
-The rule gives $$12 \cdot 512^2 = 3{,}145{,}728$$, within 0.2%. The MLP holds about two thirds of the block, and the count does not depend on the sequence length $$n$$ (only compute does: attention compute and memory grow as $$n^2$$). The base model's 6 encoder layers contain $$6 \times 3{,}152{,}384 \approx 18.9$$ million parameters.
+The rule gives $$12 \cdot 512^2 = 3{,}145{,}728$$, 0.2% less. The MLP holds about two thirds of the block, and the count does not depend on the sequence length $$n$$ (only compute does: attention compute and memory grow as $$n^2$$). The base model's 6 encoder layers contain $$6 \times 3{,}152{,}384 \approx 18.9$$ million parameters.
 
 **GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 blocks, vocabulary 50,257, context 1,024): the same formula gives 7,087,872 per block and 85,054,464 for 12 blocks. Add 38,597,376 token embeddings, 786,432 learned position embeddings and 1,536 for the final LayerNorm: **124,439,808**, the "124M" model (the output layer reuses the token embedding matrix, so it adds nothing). The rule $$12 N d^2 + V d$$ gives 123.5M.
 
@@ -183,7 +185,7 @@ The rule gives $$12 \cdot 512^2 = 3{,}145{,}728$$, within 0.2%. The MLP holds ab
 - block: 202,383,360; times 32 blocks: 6,476,267,520
 - input embeddings and output layer: $$2 \cdot 32{,}000 \cdot 4096 = 262{,}144{,}000$$; final norm 4,096
 
-Total **6,738,415,616**, the "7B" model. The rule gives $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, within 0.5%. [[FLOPs and Memory of a Transformer]] turns such counts into training cost (about 6 FLOPs per parameter per token), and [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
+Total **6,738,415,616**, the "7B" model. The rule gives $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, 0.5% less. [[FLOPs and Memory of a Transformer]] turns such counts into training cost (about 6 FLOPs per parameter per token), and [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
 
 ## Check yourself
 
@@ -197,7 +199,7 @@ Blocks: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, about 302M. E
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does a deep pre-norm Transformer train more stably than the same model in post-norm?</summary>
 
-In pre-norm, LayerNorm is applied only to the copy each sublayer reads, so the residual stream is a plain sum and the gradient reaches the embedding through the identity with no normalization in between. Post-norm puts a LayerNorm on the residual path after every sublayer, so the gradient passes through $$2N$$ normalization Jacobians, and deep stacks often diverge without careful warm-up (see [Pre-norm, post-norm and RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
+In pre-norm, LayerNorm is applied only to the copy each sublayer reads, so the residual stream is a plain sum and the gradient passes through every block along the identity, with no normalization in between. Post-norm puts a LayerNorm on the residual path after every sublayer, so the gradient passes through $$2N$$ normalization Jacobians, and deep stacks often diverge without careful warm-up (see [Pre-norm, post-norm and RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
 
 </details>
 

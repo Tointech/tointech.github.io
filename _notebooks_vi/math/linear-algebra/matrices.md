@@ -2,7 +2,7 @@
 title: Matrices
 subtitle: "Ma trận"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
@@ -117,7 +117,7 @@ Một lớp nơ-ron có 3 đầu vào và 2 đầu ra có ma trận trọng số
 
 - [[Neural Networks]]: mỗi lớp kết nối đầy đủ là $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, một phép nhân ma trận rồi đến một hàm phi tuyến.
 - [[Linear Regression]] xếp dữ liệu thành một ma trận thiết kế (design matrix) $$X$$ và dự đoán $$\hat{\mathbf{y}} = X\mathbf{w}$$; nghiệm dạng đóng giải hệ $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$.
-- [[Attention]] được xây từ ba phép nhân ma trận: $$Q = XW_Q$$, ma trận điểm số $$QK^\top$$, và tổng có trọng số của các value.
+- [[Attention]] được xây từ ba loại phép nhân ma trận: các phép chiếu như $$Q = XW_Q$$, ma trận điểm số $$QK^\top$$, và tổng có trọng số của các value.
 - [[Eigenvalues and Eigenvectors]] và [[Singular Value Decomposition|SVD]] cho thấy những hướng mà ma trận kéo giãn nhiều nhất — nền tảng của [[PCA]].
 - [[How a GPU Works]]: GPU và các Tensor Core của nó được thiết kế để thực hiện thật nhanh những phép nhân ma trận khổng lồ.
 
@@ -154,7 +154,7 @@ $$\det A = 4 - 4 = 0$$: cột thứ hai gấp đôi cột thứ nhất, nên c�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một batch $$X$$ gồm 32 embedding cỡ 768 (xếp theo hàng) đi qua một lớp tuyến tính với $$W \in \mathbb{R}^{256 \times 768}$$. Phép nhân nào cho ra đầu ra, kết quả có kích thước bao nhiêu, và tốn khoảng bao nhiêu FLOP?</summary>
 
-$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, mỗi mẫu một hàng đầu ra. Nó tốn $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOP. Viết `X @ W` sẽ lỗi vì kích thước không khớp, còn `X * W` là phép nhân từng phần tử.
+$$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, mỗi mẫu một hàng đầu ra. Nó tốn $$2 \cdot 32 \cdot 768 \cdot 256 \approx 1.26 \times 10^7$$ FLOP. Viết `X @ W` sẽ lỗi vì kích thước không khớp, và `X * W` cũng vậy: đó là phép nhân từng phần tử, không thể ghép 32 hàng với 256 hàng.
 
 </details>
 
@@ -162,4 +162,4 @@ $$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, mỗi mẫu 
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 3 "Linear transformations and matrices", chương 4 "Matrix multiplication as composition", chương 6 "The determinant".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2, mục 2.2 (ma trận) và 2.7 (ánh xạ tuyến tính).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.2–2.3 (nhân ma trận và vector; ma trận đơn vị và ma trận nghịch đảo).
-- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 2, "Solving Linear Equations" (phép khử và phép nhân ma trận).
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 2, "Solving Linear Equations" (phép khử); phép nhân ma trận nằm ở mục 1.4 của ấn bản thứ 6 và mục 2.4 của ấn bản thứ 5.

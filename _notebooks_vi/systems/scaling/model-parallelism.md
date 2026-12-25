@@ -2,7 +2,7 @@
 title: Tensor and Pipeline Parallelism
 subtitle: "Song song tensor và pipeline"
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 5
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
@@ -156,9 +156,9 @@ Batch bị triệt tiêu: thêm token thì tính toán và giao tiếp đều t�
 Giờ hãy so nó với tỉ số của phần cứng, tức FLOP/s đỉnh chia cho băng thông đường truyền, đúng như trong [[Arithmetic Intensity and the Roofline Model|mô hình roofline]]:
 
 - **NVLink trong một server A100** (khoảng 300 GB/s mỗi chiều cho mỗi GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs mỗi byte. Con số 3500 của lớp cao hơn khá nhiều, nên giao tiếp chỉ mất khoảng 30% thời gian tính toán: đáng kể nhưng chấp nhận được, và có thể chồng lấp (overlap) một phần.
-- **Một đường InfiniBand giữa các server** (200 Gb/s, khoảng 25 GB/s): $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs mỗi byte. Lúc này giao tiếp mất thời gian gấp khoảng 3.6 lần tính toán.
+- **Một đường InfiniBand giữa các server** (200 Gb/s, khoảng 25 GB/s), khi mỗi GPU của nhóm nằm ở một server khác nhau: $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs mỗi byte. Lúc này giao tiếp mất thời gian gấp khoảng 3.6 lần tính toán. Một nhóm chiếm trọn hai server ($$t = 16$$) đỡ hơn, vì tám đường mạng của mỗi server cùng chia nhau lưu lượng: 200 GB/s, tức 1,560 FLOPs mỗi byte. Nhưng khi đó $$3d/(t-1)$$ chỉ còn khoảng 1,640, nên giao tiếp vẫn mất gần bằng thời gian tính toán, trong khi ở $$t = 8$$ chỉ mất 30%.
 
-Từ đó có quy tắc: tensor parallelism với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không.
+Từ đó có quy tắc: tensor parallelism với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không. Vì vậy một miền NVLink (NVLink domain) lớn hơn chỉ nới giới hạn này ra một chút. Một [[NVLink, PCIe and Interconnects#NVLink: a direct GPU-to-GPU link|rack GB200 NVL72]] nối 72 GPU với nhau, nhưng mỗi GPU có đỉnh khoảng 2,800 FLOPs cho mỗi byte NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). Với $$d = 8192$$, $$3d/(t-1)$$ giảm xuống mức đó ngay ở $$t \approx 10$$, khi giao tiếp mất đúng bằng thời gian tính toán.
 
 Hình 4 cho thấy quy tắc này qua một phép đo trên các server 8 GPU.
 
@@ -241,6 +241,8 @@ Với $$p = 4$$: $$m = 4$$ cho $$3/7 \approx 43\%$$ thời gian rảnh, $$m = 8$
 
 <h3 id="1f1b-the-same-bubble-less-memory">1F1B: bubble như cũ, bớt bộ nhớ</h3>
 GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bubble vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$. Các lịch **đan xen (interleaved)** còn đi xa hơn: mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bubble cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
+
+Các lịch **zero-bubble** (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) thì lấp luôn những ô rảnh. Chúng tách mỗi backward pass làm hai phần: gradient theo input của stage, thứ mà stage trước đang chờ, và gradient theo trọng số của stage, thứ chưa ai cần trước bước optimizer. Phần thứ hai có thể chạy vào một ô đáng lẽ bị bỏ trống. Với cùng bộ nhớ như 1F1B, cách này giảm bubble còn khoảng một phần ba; với bộ nhớ gấp khoảng hai lần, bubble gần như biến mất. Lịch DualPipe của DeepSeek-V3 cũng dùng cách tách này.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-1f1b-interleaved.png" alt="Hai dòng thời gian pipeline trên 4 GPU, với các khối forward (xanh mòng két) và backward (hồng) được đánh số, và các khối rảnh màu xám. Trên: 1F1B, mỗi GPU làm vài forward rồi xen kẽ một forward và một backward. Dưới: 1F1B đan xen, forward và backward cho các lớp đầu và cuối của mỗi GPU được vẽ bằng bốn sắc độ và các khối ngắn bằng một nửa." width="680" loading="lazy">

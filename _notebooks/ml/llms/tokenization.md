@@ -1,7 +1,7 @@
 ---
 title: Tokenization
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -53,10 +53,10 @@ Where does the count 9 come from? The pair (e, s) appears once in "newest" (×6)
 
 Now encode words **not in the training data** by replaying the merges in order:
 
-- "lowest": l o w e s t → (merge 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 tokens (Figure 1).
+- "lowest": l o w e s t → (merge 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 tokens (Figure 2).
 - "newer": n e w e r → (5) ne w e r → (6) **new e r**: 3 tokens.
 
-The merges discovered morphology on their own: a stem "low", a suffix "est". That is the whole appeal of subwords.
+On this corpus the merges happen to find a stem, "low", and a suffix, "est". But BPE knows nothing about morphology; it only follows frequency. Trained on real English text, one BPE tokenizer cut "tricycles" into "t", "ric", "y", "cles" (Bostrom and Durrett, 2020). The appeal of subwords is simpler: frequent pieces are shared between words, so even a word never seen before gets a short encoding.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 220" width="480" role="img" aria-label="Merge tree for the unseen word lowest: e+s, then es+t, then l+o, then lo+w, giving the two tokens low and est">
@@ -94,7 +94,7 @@ The merges discovered morphology on their own: a stem "low", a suffix "est". Tha
 </figure>
 
 ## Bytes, not characters
-Unicode has about 150,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
+Unicode has more than 170,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
 
 ## Pre-tokenization rules
 GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
@@ -118,7 +118,7 @@ The number of merges sets $$V$$, and $$V$$ is a genuine trade-off between sequen
 
 **A smaller vocabulary** has the opposite profile: small tables, but long sequences and more steps per word.
 
-In practice the choice has drifted upward: GPT-2 used 50,257 tokens, Llama 2 32,000, GPT-4's tokenizer about 100,000 and Llama 3 128,256. Two reasons: the table cost $$V d$$ shrinks relative to the rest of a large model (about $$12 L d^2$$ for $$L$$ layers, see [[Transformer]]), and a larger vocabulary encodes code and non-English text in fewer tokens.
+In practice the choice has drifted upward: GPT-2 used 50,257 tokens, Llama 2 32,000, GPT-4's tokenizer about 100,000, Llama 3 128,256, and several later open models more than 200,000. Two reasons: the table cost $$V d$$ shrinks relative to the rest of a large model (about $$12 L d^2$$ for $$L$$ layers, see [[Transformer]]), and a larger vocabulary encodes code and non-English text in fewer tokens.
 
 ## What a token costs
 For English text with a modern ~100k-token vocabulary, a common rule of thumb is about 4 characters or ¾ of a word per token, i.e. roughly 1.3 tokens per word. Code, rare words and many non-English languages need more tokens per word, so the same content costs more and fits less into a context window.
@@ -133,6 +133,8 @@ So never assume one token is one word when you estimate cost or context length; 
 - **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it.
 
 Several tricks work around these effects: splitting numbers into single digits, and writing out intermediate digits in [[Reasoning and Chain-of-Thought|chain-of-thought]] reasoning, which sidesteps awkward number tokens.
+
+**Can we drop the tokenizer?** Feeding raw bytes removes most of these effects, but English text then becomes about four times as long, and [[Attention]] pays for the length. Byte-level models therefore group bytes inside the network. The Byte Latent Transformer runs its large Transformer over patches of bytes and starts a new patch where the next byte is hard to predict; in tests with up to 8 billion parameters it matched token-based models (Pagnoni et al., 2024). Subword tokenizers remain the default.
 
 ## Check yourself
 
@@ -174,5 +176,6 @@ Each table grows by $$50{,}000 \times 4096 \approx 205$$ million parameters, so 
 ## Learn more
 - [Andrej Karpathy, Let's build the GPT Tokenizer](https://karpathy.ai/zero-to-hero.html) (in Neural Networks: Zero to Hero): byte-level BPE from scratch, the GPT-2/GPT-4 regex, and a long list of tokenization-caused failures.
 - [Sennrich, Haddow, Birch, Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909): the BPE paper; the toy corpus above comes from it.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): the tokenizers chapter (BPE, WordPiece and Unigram, with code).
+- [Hugging Face LLM Course, chapter 6](https://huggingface.co/learn/llm-course/chapter6/1): BPE, WordPiece and Unigram, with code.
+- [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](https://arxiv.org/abs/2412.09871): a language model that reads raw bytes, compared with token-based ones at equal compute.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): assignment 1 has you implement and train a byte-level BPE tokenizer.

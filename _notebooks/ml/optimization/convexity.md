@@ -1,7 +1,7 @@
 ---
 title: Convexity
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -135,7 +135,7 @@ $$
 L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
 $$
 
-The gap to the optimum shrinks by a fixed factor every step: **linear convergence** (linear on a log plot). With $$\kappa = 10$$, the factor is $$0.9$$, and cutting the gap by $$10^6$$ takes $$\ln(10^6)/(-\ln 0.9) \approx 131$$ steps. With $$\kappa = 1000$$ it takes about 13,800. The condition number, not the dimension, sets the cost; that is why the narrow valleys in [[Gradient Descent]] are slow, and why [[Momentum and Adam|momentum]] (which improves the dependence to $$\sqrt\kappa$$ on quadratics) and preconditioning help.
+The gap to the optimum shrinks by at least a fixed factor every step: **linear convergence** (linear on a log plot). With $$\kappa = 10$$, the factor is $$0.9$$, and cutting the gap by $$10^6$$ takes at most $$\ln(10^6)/(-\ln 0.9) \approx 131$$ steps. With $$\kappa = 1000$$ it takes at most about 13,800. (On a quadratic bowl the gap shrinks by the square of this factor, $$(1 - 1/\kappa)^2$$, so half as many steps are enough; Figure 2 of [[Gradient Descent]] measures that rate.) The condition number, not the dimension, sets the cost; that is why the narrow valleys in [[Gradient Descent]] are slow, and why [[Momentum and Adam|momentum]] (which improves the dependence to $$\sqrt\kappa$$ on quadratics) and preconditioning help.
 
 Without strong convexity ($$\mu = 0$$, flat directions allowed) gradient descent still converges, but only as $$L(\theta_T) - L^\ast \le \beta\, \lVert \theta_0 - \theta^\ast \rVert^2 / (2T)$$: halving the gap doubles the steps.
 
@@ -159,7 +159,7 @@ Now the classical models follow in one line each. The common pattern: a convex f
 
 Convex is not the same as having a unique minimum. Least squares has Hessian $$2X^\top X$$, which is positive semidefinite always, but positive definite (strictly convex) only if the feature columns are independent ([[Span, Basis and Rank]]). With collinear features the minimizers form a line, as convexity allows. Adding an L2 penalty adds $$2\lambda$$ to every eigenvalue, making the problem strongly convex with $$\mu \ge 2\lambda$$. Similarly, logistic regression on linearly separable data has no minimizer at all: the loss keeps decreasing as $$\lVert w \rVert \to \infty$$.
 
-A useful corollary for deep learning: training only a linear layer (or a logistic head) on top of **frozen** features is a convex problem. Linear probes, used to evaluate [[Contrastive Learning|self-supervised]] representations, have a unique, reproducible optimum for that reason.
+A useful corollary for deep learning: training only a linear layer (or a logistic head) on top of **frozen** features is a convex problem. Linear probes, used to evaluate [[Contrastive Learning|self-supervised]] representations, have no bad local minima for that reason; with an L2 penalty the optimum is also unique, so the result is reproducible.
 
 ## Neural networks are not convex
 
@@ -206,9 +206,9 @@ No. Its Hessian is $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$$, with eigenv
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Gradient descent with $$\eta = 1/\beta$$ on a strongly convex loss with condition number $$\kappa = 100$$: roughly how many steps cut the gap to the optimum by a factor of $$10^4$$?</summary>
+<summary markdown="span">Gradient descent with $$\eta = 1/\beta$$ on a strongly convex loss with condition number $$\kappa = 100$$: how many steps are enough to cut the gap to the optimum by a factor of $$10^4$$?</summary>
 
-Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. You need $$0.99^T \le 10^{-4}$$, so $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ steps.
+Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. The cut is guaranteed once $$0.99^T \le 10^{-4}$$, that is after $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ steps. It may come sooner: a quadratic needs at most half as many.
 
 </details>
 

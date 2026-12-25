@@ -2,7 +2,7 @@
 title: Expectation and Variance
 subtitle: "Kỳ vọng và phương sai"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -47,7 +47,7 @@ $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
 
-"Trung bình của bình phương trừ bình phương của trung bình." Vì phương sai không thể âm, điều này cũng chứng minh $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. Tổng quát hơn, $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ trừ khi $$g$$ tuyến tính, và với $$g(x) = x^2$$, phần chênh lệch đúng bằng phương sai.
+"Trung bình của bình phương trừ bình phương của trung bình." Vì phương sai không thể âm, điều này cũng chứng minh $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. Nói chung $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ khi $$g$$ không tuyến tính, và với $$g(x) = x^2$$, phần chênh lệch đúng bằng phương sai. Với hàm lồi $$g$$, chẳng hạn $$x^2$$, phần chênh lệch luôn cùng một dấu, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: đó là bất đẳng thức Jensen ([[Convexity]]).
 
 ### Hai viên xúc xắc có cùng giá trị trung bình {#two-dice-with-the-same-mean}
 <figure class="nb-fig">
@@ -207,7 +207,7 @@ $$
 \mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .
 $$
 
-Do được tính từ chính dữ liệu, $$\bar X$$ luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn khoảng cách tới trung bình thật. Chia cho $$n - 1$$ thay vì $$n$$ sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong [[Maximum Likelihood and MAP Estimation]] chia cho $$n$$, nên nhỏ hơn đúng một hệ số $$(n-1)/n$$.
+Do được tính từ chính dữ liệu, $$\bar X$$ luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn khoảng cách tới trung bình thật. Chia cho $$n - 1$$ thay vì $$n$$ sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong [[Maximum Likelihood and MAP Estimation]] chia cho $$n$$, nên tính trung bình thì nó chỉ bằng đúng $$(n-1)/n$$ lần phương sai thật.
 
 Trong code: `np.var` của NumPy mặc định chia cho $$n$$, còn `torch.var` của PyTorch chia cho $$n - 1$$.
 
@@ -216,10 +216,10 @@ Một nơ-ron tính $$z = \sum_{i=1}^{n} w_i x_i$$ trên $$n$$ đầu vào. Lúc
 
 1. Mỗi số hạng có trung bình $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ và phương sai $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. Các số hạng không tương quan với nhau (với $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), nên phương sai của chúng cộng lại: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
-3. Với $$n = 512$$ và $$s = 1$$, mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Sau vài lớp, các activation lớn tới mức tràn số (overflow).
+3. Với $$n = 512$$ và $$s = 1$$, mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Với tốc độ đó, các activation vượt quá số lớn nhất của float16, 65,504, ngay ở lớp thứ 4, và vượt quá số lớn nhất của float32, khoảng $$3.4 \times 10^{38}$$, sau khoảng 28 lớp.
 4. Chọn $$s^2 = 1/n$$ sẽ giữ $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. Với đầu vào đối xứng quanh 0, ReLU đưa một nửa giá trị về 0, làm $$\mathbb{E}[x^2]$$ giảm một nửa, nên He initialization dùng $$s^2 = 2/n$$ để bù lại.
 
-Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Attention]]: tích vô hướng của hai vector ngẫu nhiên $$d_k$$ chiều, với các thành phần độc lập có phương sai 1, có phương sai $$d_k$$, và chia cho $$\sqrt{d_k}$$ đưa nó về lại 1.
+Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Attention]]: tích vô hướng của hai vector ngẫu nhiên $$d_k$$ chiều, với các thành phần độc lập có trung bình 0 và phương sai 1, có phương sai $$d_k$$, và chia cho $$\sqrt{d_k}$$ đưa nó về lại 1.
 
 ## Ma trận hiệp phương sai {#covariance-matrices}
 Với một vector ngẫu nhiên $$\mathbf{X} \in \mathbb{R}^d$$ có trung bình $$\boldsymbol\mu$$, **ma trận hiệp phương sai** (covariance matrix) gom tất cả các hiệp phương sai từng cặp, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, hay viết gọn trong một công thức $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. Đường chéo chứa phương sai của từng tọa độ.

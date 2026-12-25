@@ -1,7 +1,7 @@
 ---
 title: Linear Regression
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [supervised, regression]
 ---
@@ -69,7 +69,7 @@ $$
 
 Look at the problem in $$\mathbb{R}^n$$, one axis per training example. The targets $$y$$ are one point there. The predictions $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ are combinations of the columns $$x^{(j)}$$ of $$X$$, so whatever $$\theta$$ we pick, $$X\theta$$ lies in the **column space** of $$X$$: a flat subspace of dimension $$d + 1$$ inside $$\mathbb{R}^n$$. Usually $$y$$ is not in it (the data are noisy), so no $$\theta$$ fits exactly.
 
-Least squares asks for the point of the subspace at the smallest [[Euclidean Distance]] from $$y$$. The closest point of a plane is the foot of the perpendicular (Figure 1). So the residual $$y - X\hat\theta$$ must be perpendicular to every column:
+Least squares asks for the point of the subspace at the smallest [[Euclidean Distance]] from $$y$$. The closest point of a plane is the foot of the perpendicular (Figure 2). So the residual $$y - X\hat\theta$$ must be perpendicular to every column:
 
 $$
 X^\top (y - X\hat\theta) = 0.
@@ -79,19 +79,20 @@ That is the normal equations again, now with a meaning: **at the optimum the res
 
 - With an intercept, one column is all ones, so $$\mathbf{1}^\top r = 0$$: the residuals sum to zero.
 - The map $$y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py$$ is a projection: $$P^2 = P$$ (projecting twice changes nothing) and $$P^\top = P$$.
-- Pythagoras splits the data: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (total = explained + residual sum of squares). The share explained, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, is the usual goodness-of-fit number.
+- With an intercept, $$\bar y \mathbf{1}$$ also lies in the column space, so Pythagoras splits the data: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (total = explained + residual sum of squares). The share explained, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, is the usual goodness-of-fit number.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 250" width="560" role="img" aria-label="The target vector y projected orthogonally onto the plane spanned by the columns of X; the residual is perpendicular to the plane">
 <path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
 <path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
-<text class="ts" x="400" y="222">column space of X: all predictions Xθ</text>
+<text class="ts" x="436" y="212">column space of X:</text>
+<text class="ts" x="436" y="226">all predictions Xθ</text>
 <line class="c3 thick" x1="150" y1="215" x2="234" y2="215"/>
 <polygon class="f3" points="243,215 234,219 234,211"/>
-<text class="ts" x="214" y="232">x⁽⁰⁾</text>
+<text class="ts" x="214" y="226">x⁽⁰⁾</text>
 <line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"/>
 <polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"/>
-<text class="ts" x="186" y="176">x⁽¹⁾</text>
+<text class="ts" x="220" y="185">x⁽¹⁾</text>
 <line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"/>
 <polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"/>
 <text class="tb" x="382" y="44">y (targets)</text>
@@ -156,7 +157,7 @@ Figure 3 runs the whole recipe on real measurements.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Three panels. a: body mass against flipper length for 342 penguins with the least-squares line and orange vertical residuals. b: histogram of the residuals with a Gaussian curve of standard deviation 0.39 kg on top. c: circular contours of the squared loss over intercept and slope, with a gradient-descent path of orange dots running straight to the minimum found by the normal equations." loading="lazy">
-<figcaption>Figure 3. Least squares on 342 Palmer penguins: predict body mass from flipper length. (a) The fitted line; each kilogram of body mass comes with about 20 mm of flipper. (b) The residuals are roughly bell-shaped and centred on zero, the noise model that makes squared loss the maximum-likelihood choice. (c) The loss J(θ) over intercept and slope. With the feature standardized the bowl is round, so gradient descent heads straight for the closed-form minimum; with raw millimetres it would be a long, narrow valley.
+<figcaption>Figure 3. Least squares on 342 Palmer penguins: predict body mass from flipper length. (a) The fitted line: 20 mm more flipper goes with about 1 kg more body mass. Read the slope only in this direction: the regression of flipper length on body mass gives 15 mm per kilogram, not 20. (b) The residuals are roughly bell-shaped and centred on zero, the noise model that makes squared loss the maximum-likelihood choice. (c) The loss J(θ) over intercept and slope. With the feature standardized the bowl is round, so gradient descent heads straight for the closed-form minimum; with raw millimetres it would be a long, narrow valley.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -164,7 +165,7 @@ Figure 3 runs the whole recipe on real measurements.
 
 Forming $$X^\top X$$ costs about $$n d^2$$ operations and solving the $$d \times d$$ system about $$d^3$$. That is instant for $$d$$ in the hundreds, but not for a million features or data that do not fit in memory. One step of [[Gradient Descent]] costs only about $$nd$$ (two matrix-vector products), and a [[Stochastic Gradient Descent|mini-batch]] step much less; since $$J$$ is convex, they reach the same minimum. How fast depends on how elongated the bowl is, which is set by the eigenvalues of $$X^\top X$$: correlated or unscaled features make it a narrow valley.
 
-The closed form has one numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable. In code, use a least-squares solver based on QR or the SVD, never an explicit inverse. [[Regularization|Ridge]] regression adds $$\lambda \lVert \theta \rVert^2$$ to the loss, which gives $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$ and makes the matrix safely invertible for any $$\lambda > 0$$.
+The closed form has one numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable. Forming $$X^\top X$$ makes this worse, because it squares the condition number of $$X$$ ([[Singular Value Decomposition]]). In code, use a least-squares solver that works on $$X$$ itself through QR or the SVD, never an explicit inverse. [[Regularization|Ridge]] regression adds $$\lambda \lVert \theta \rVert^2$$ to the sum of squares $$\lVert X\theta - y \rVert^2$$, which gives $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$ and makes the matrix safely invertible for any $$\lambda > 0$$.
 
 ## A building block for bigger models
 
@@ -209,7 +210,7 @@ The closed form needs $$X^\top X$$, about $$n d^2 = 10^{19}$$ operations and a $
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): Part I, linear regression (LMS, the normal equations, the probabilistic interpretation).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): Part I, linear regression (LMS, the normal equations, the probabilistic interpretation).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 3 "Linear Regression".
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 9 "Linear Regression" (MLE, MAP and the Bayesian view, with the projection picture).
-- [Dive into Deep Learning](https://d2l.ai/): the "Linear Neural Networks for Regression" chapter, for the minibatch-SGD implementation.
+- [Dive into Deep Learning](https://d2l.ai/): the "Linear Regression" chapter, for the minibatch-SGD implementation.

@@ -2,7 +2,7 @@
 title: Evaluation Metrics
 subtitle: "Các thước đo đánh giá"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
@@ -55,9 +55,30 @@ $$
 
 Với $$\mathrm{TPR} = 0.8$$ và $$\mathrm{FPR} = 0.022$$: tại $$\pi = 0.01$$, ta được $$0.008 / (0.008 + 0.022) = 0.267$$, đúng như khi đếm ở trên. Cũng bộ phân loại đó, dùng cho một nhóm dân số nguy cơ cao hơn với $$\pi = 0.1$$, có precision $$0.08 / (0.08 + 0.02) = 0.80$$. Mô hình không hề thay đổi; chỉ có nhóm dân số thay đổi. Vì vậy một con số precision sẽ vô nghĩa nếu không kèm tỉ lệ mẫu dương lúc đo, và một tập validation có các lớp được cân bằng nhân tạo sẽ báo cáo precision tốt hơn nhiều so với khi triển khai thật.
 
+Phép tính này giả định rằng mỗi lớp trông như nhau ở cả hai nhóm dân số và chỉ có tỉ lệ pha trộn là thay đổi (đây là *label shift*, xem [[Distribution Shift]]). Nếu nhóm mới còn có những ca dương khó hơn hoặc những ca âm khác hẳn, TPR và FPR cũng thay đổi và phải được đo lại.
+
+### Mỗi tỉ lệ có cỡ mẫu riêng {#each-rate-has-its-own-sample-size}
+
+Xét nghiệm được chạy trên 1,000 ca, nhưng recall của nó chỉ dựa trên 10 ca dương, còn precision chỉ dựa trên 30 lần báo động. Một tỉ lệ $$\hat p$$ đo trên $$n$$ ca độc lập có sai số chuẩn $$\sqrt{\hat p (1 - \hat p) / n}$$, trong đó $$n$$ là mẫu số của chính tỉ lệ đó, không phải kích thước tập test. Khi số đếm nhỏ thế này, cách tính quen thuộc "cộng trừ 1.96 sai số chuẩn" không còn đúng: với recall, nó cho khoảng từ 0.55 đến 1.05, mà recall thì không thể vượt quá 1. **Khoảng Wilson (Wilson interval)** luôn nằm giữa 0 và 1 và vẫn đáng tin khi số đếm nhỏ. Với $$z = 1.96$$ cho mức 95%, hai đầu của khoảng là
+
+$$
+\frac{1}{1 + z^2/n} \left( \hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}\, \right) .
+$$
+
+| | số đếm | giá trị | khoảng tin cậy 95% |
+|---|---|---|---|
+| recall | 8 trên 10 | 0.80 | 0.49 đến 0.94 |
+| precision | 8 trên 30 | 0.27 | 0.14 đến 0.44 |
+| FPR | 22 trên 990 | 0.022 | 0.015 đến 0.033 |
+| accuracy | 976 trên 1,000 | 0.976 | 0.965 đến 0.984 |
+
+Accuracy được biết chính xác đến khoảng một điểm phần trăm, còn với recall, đầu trên của khoảng gần gấp đôi đầu dưới. Kiểm tra thêm 1,000 ca âm cũng không giúp gì cho recall; chỉ có thêm ca dương mới làm khoảng này hẹp lại. Vì vậy, khi lên kế hoạch cho một tập test, hãy đếm số ca dương: cần khoảng 100 ca dương để biết một recall quanh 0.8 với sai số trong vòng 8 điểm.
+
+Các công thức này chỉ đúng cho một tỉ lệ tính trên các ca độc lập. F1, AUC và AP không có dạng đó, nên hãy dùng bootstrap cho chúng ([[Experiments and Statistics#The bootstrap: error bars for any metric|Experiments and Statistics]]). Và nếu tập test có nhiều mẫu từ cùng một nguồn, chẳng hạn nhiều khung hình từ một video, thì các ca không còn độc lập và mọi khoảng ở trên đều quá hẹp: khi đó hãy lấy mẫu lại (resample) trọn từng nguồn, thay vì từng ca.
+
 ## F1 và ngưỡng {#f1-and-the-threshold}
 
-Hầu hết các bộ phân loại trả về một điểm số, chẳng hạn xác suất $$\hat p(x)$$ từ [[Logistic Regression|logistic regression]], và dự đoán dương khi điểm số vượt quá một **ngưỡng (threshold)** $$t$$. Giá trị mặc định $$t = 0.5$$ là tùy ý. Hạ $$t$$ xuống sẽ đánh dấu nhiều ca hơn: recall tăng (ít bỏ sót hơn) và precision thường giảm (nhiều báo động giả hơn). Nâng $$t$$ lên thì ngược lại. Chọn $$t$$ là một quyết định về chi phí, và nên được thực hiện trên dữ liệu validation, không phải dữ liệu test ([[Train, Validation and Test Sets]]).
+Hầu hết các bộ phân loại trả về một điểm số, chẳng hạn xác suất $$\hat p(x)$$ từ [[Logistic Regression|logistic regression]], và dự đoán dương khi điểm số đạt từ **ngưỡng (threshold)** $$t$$ trở lên. Giá trị mặc định $$t = 0.5$$ là tùy ý. Hạ $$t$$ xuống sẽ đánh dấu nhiều ca hơn: recall tăng (ít bỏ sót hơn) và precision thường giảm (nhiều báo động giả hơn). Nâng $$t$$ lên thì ngược lại. Chọn $$t$$ là một quyết định về chi phí (được tính cụ thể trong [[Data Quality#Threshold moving|Data Quality]]), và nên được thực hiện trên dữ liệu validation, không phải dữ liệu test ([[Train, Validation and Test Sets]]).
 
 Khi cần một con số duy nhất, **điểm F1** là trung bình điều hòa của precision $$P$$ và recall $$R$$:
 
@@ -99,7 +120,7 @@ Sắp xếp cả mười ví dụ theo điểm số và hạ ngưỡng xuống, 
 <circle class="f1" cx="96.7" cy="85.0" r="3.5"/>
 <text class="ts" x="102.7" y="98.0">t = 0.55</text>
 <circle class="f1" cx="133.3" cy="85.0" r="3.5"/>
-<text class="ts" x="139.3" y="98.0">t = 0.5</text>
+<text class="ts" x="147" y="98.0">t = 0.5</text>
 <circle class="f1" cx="133.3" cy="30.0" r="3.5"/>
 <text class="ts" x="139.3" y="43.0">t = 0.4</text>
 <circle class="f1" cx="170.0" cy="30.0" r="3.5"/>
@@ -141,25 +162,27 @@ $$
 
 **Kiểm tra bằng cách đếm cặp.** Có $$4 \times 6 = 24$$ cặp dương–âm. Ca dương 0.9 thắng cả 6 ca âm, 0.8 thắng 6, 0.55 thắng 5 (tất cả trừ 0.7), 0.4 thắng 4. Tổng cộng $$21$$, nên $$\mathrm{AUC} = 21/24 = 0.875$$: đúng bằng vùng tô màu trong Hình 1.
 
-Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi đơn điệu của điểm số đều giữ nguyên AUC, nên nó không nói gì về việc các xác suất có đúng hay không, cũng không nói nên dùng ngưỡng nào. Một bộ chấm điểm ngẫu nhiên đạt 0.5; một bộ xếp hạng hoàn hảo đạt 1; dưới 0.5 nghĩa là điểm số bị đảo ngược.
+Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi tăng ngặt của điểm số đều giữ nguyên AUC, nên nó không nói gì về việc các xác suất có đúng hay không, cũng không nói nên dùng ngưỡng nào. Một bộ chấm điểm ngẫu nhiên đạt 0.5; một bộ xếp hạng hoàn hảo đạt 1; dưới 0.5 nghĩa là điểm số bị đảo ngược.
 
 ### Khi lớp dương hiếm: đường cong precision-recall {#when-positives-are-rare-the-precision-recall-curve}
 
-Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng lại là điểm yếu khi lớp dương hiếm. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision phụ thuộc vào tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin (information retrieval) và object detection. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
+Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng khi lớp dương hiếm, biểu đồ có thể che mất việc có bao nhiêu báo động là giả. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision phụ thuộc vào tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin (information retrieval) và object detection. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
+
+**ROC AUC hay AP?** Cả hai đều chấm cùng một thứ tự xếp hạng. Trên cùng một tập test, nếu đường cong của một mô hình nằm phía trên đường cong của mô hình kia ở mọi nơi trong không gian ROC, thì trong không gian precision-recall cũng vậy, và ngược lại (Davis và Goadrich, 2006). Khi hai đường cong cắt nhau, hai con số có thể cho kết luận khác nhau, vì chúng đặt trọng số cho các sai lầm theo những cách khác nhau. Lấy mười ví dụ, trong đó có hai ca dương. Mô hình A xếp hai ca dương ở vị trí thứ 1 và thứ 6, mô hình B xếp chúng ở vị trí thứ 3 và thứ 4. Mỗi mô hình thắng 12 trong 16 cặp dương–âm, nên cả hai đều có AUC $$0.75$$. AP là trung bình của precision tại từng ca dương: $$(1/1 + 2/6)/2 = 0.67$$ với A và $$(1/3 + 2/4)/2 = 0.42$$ với B. AUC tính mọi cặp bị xếp sai như nhau, còn AP thường phạt một sai lầm càng nặng khi nó càng gần đầu danh sách (McDermott et al., 2024). Vì vậy, chỉ riêng việc lớp dương hiếm chưa phải là lý do để chọn AP; điều quyết định là điểm số được dùng vào việc gì. Nếu chỉ phần đầu danh sách được xử lý, như trong tìm kiếm, hãy báo cáo AP. Nếu toàn bộ thứ hạng đều quan trọng, hoặc các tập test có tỉ lệ mẫu dương khác nhau, hãy báo cáo AUC.
 
 ## Xác suất có đúng không? Hiệu chuẩn (calibration) {#are-the-probabilities-right-calibration}
 
 Một mô hình được **hiệu chuẩn tốt (well calibrated)** nếu trong tất cả các ca nó dự đoán xác suất 0.8, có khoảng 80% là dương. Hiệu chuẩn quan trọng mỗi khi chính xác suất được dùng đến: quyết định điều trị cho ai, kết hợp các mô hình, hay từ chối trả lời khi không chắc chắn. AUC không nhìn thấy điều này, vì nó chỉ dùng thứ hạng.
 
-Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo độ tự tin (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành khoảng chênh trung bình, có trọng số theo kích thước từng khoảng,
+Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo xác suất dự đoán (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành khoảng chênh trung bình, có trọng số theo kích thước từng khoảng,
 
 $$
 \mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,
 $$
 
-trong đó khoảng $$b$$ chứa $$n_b$$ trong số $$N$$ dự đoán, $$\mathrm{conf}_b$$ là xác suất dự đoán trung bình của chúng và $$\mathrm{acc}_b$$ là accuracy quan sát được.
+trong đó khoảng $$b$$ chứa $$n_b$$ trong số $$N$$ dự đoán, $$\mathrm{conf}_b$$ là xác suất dự đoán trung bình của chúng và $$\mathrm{acc}_b$$ là tỉ lệ ca thực sự dương trong số đó. (Với nhiều hơn hai lớp, phiên bản thường dùng chia khoảng theo xác suất của lớp được dự đoán, và khi đó $$\mathrm{acc}_b$$ là accuracy trong khoảng: xem [[Calibration and Uncertainty]].)
 
-Các bộ phân loại deep learning hiện đại thường **quá tự tin**: huấn luyện bằng cross-entropy cứ đẩy các logit ra xa nhau mãi (xem [[Softmax]]). Một cách sửa rẻ là **temperature scaling**: chia mọi logit cho một số vô hướng duy nhất $$T > 1$$, được chọn để cực tiểu hóa log loss trên tập validation. Cách này thay đổi độ tự tin mà không làm thay đổi bất kỳ dự đoán nào, cũng không đổi AUC.
+Các bộ phân loại deep learning hiện đại thường **quá tự tin**: huấn luyện bằng cross-entropy cứ đẩy các logit ra xa nhau mãi (xem [[Softmax]]). Một cách sửa rẻ là **temperature scaling**: chia mọi logit cho một số vô hướng duy nhất $$T > 1$$, được chọn để cực tiểu hóa log loss trên tập validation. Cách này thay đổi độ tự tin nhưng không làm thay đổi lớp được dự đoán, và trong trường hợp nhị phân, AUC cũng giữ nguyên.
 
 Có hai thước đo thưởng cho cả khả năng xếp hạng lẫn độ hiệu chuẩn, vì giá trị kỳ vọng của chúng đạt cực tiểu tại xác suất thật (chúng là các *proper scoring rule*): **log loss** (cross-entropy trong bài [[Loss Functions]]) và **Brier score**, tức sai số bình phương trung bình giữa xác suất dự đoán và nhãn 0/1.
 
@@ -167,7 +190,7 @@ Hình 2 ghép ba phần vừa rồi lại trên một bài toán thật: quyết
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Ba hình con. a: đường cong ROC của logistic regression (AUC 0.977) và random forest (AUC 0.996) khi phát hiện chữ số 8 trong 899 chữ số test, cả hai đều bám sát góc trên bên trái, với ngưỡng 0.5 của logistic regression được đánh dấu tại tỉ lệ dương tính thật 0.71. b: đường cong precision-recall của logistic regression ở tỉ lệ mẫu dương 9.7% của tập test (average precision 0.84) và tính lại cho tỉ lệ mẫu dương 1% (average precision 0.49); tại ngưỡng 0.5, precision giảm từ 0.84 xuống 0.33. c: biểu đồ độ tin cậy; logistic regression bám theo đường chéo (ECE 0.011), còn random forest nằm phía trên, mọi chữ số mà nó gán xác suất khoảng 0.5 đến 0.9 thực ra đều là số 8 (ECE 0.062)." loading="lazy">
-<figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn logistic regression (AUC 0.996 so với 0.977). Tại t = 0.5, logistic regression đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của logistic regression. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC không hề thay đổi, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Logistic regression gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0.9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại có xác suất tệ hơn, và AUC không thể cho thấy điều đó.
+<figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn logistic regression (AUC 0.996 so với 0.977). Tại t = 0.5, logistic regression đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của logistic regression. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC không hề thay đổi, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Logistic regression gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0.9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại hiệu chuẩn kém hơn, và AUC không thể cho thấy điều đó. Brier score, vốn thưởng cho cả khả năng xếp hạng lẫn độ hiệu chuẩn, vẫn chấm random forest tốt hơn (0.026 so với 0.031, càng thấp càng tốt).
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -186,7 +209,7 @@ Với các dự đoán giá trị thực có sai số $$e_i = y_i - \hat y_i$$:
 
 - **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ và căn bậc hai của nó, **RMSE**, có cùng đơn vị với $$y$$. Phép bình phương làm các sai số lớn lấn át phần còn lại.
 - **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, ít bị các điểm ngoại lai (outlier) chi phối hơn. Hằng số cực tiểu hóa MSE là trung bình của $$y$$; hằng số cực tiểu hóa MAE là trung vị.
-- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: tỉ lệ phương sai được giải thích, so với việc luôn dự đoán giá trị trung bình.
+- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: tỉ lệ phương sai được giải thích, so với việc luôn dự đoán giá trị trung bình. Nó âm khi mô hình còn tệ hơn cả cách dự đoán đó.
 
 Các sai số $$(1, -1, 2, -10)$$ cho MSE $$= (1 + 1 + 4 + 100)/4 = 26.5$$, RMSE $$= 5.15$$ và MAE $$= 3.5$$: riêng sai số bằng 10 đã đóng góp 100 trong tổng số 106 đơn vị bình phương.
 
@@ -200,7 +223,7 @@ Một mô hình phân phối đều trên bộ từ vựng gồm $$V$$ token có
 
 ## Chọn thước đo {#choosing-a-metric}
 
-Thước đo nên xuất phát từ quyết định mà mô hình hỗ trợ, và nên được cố định trước khi nhìn vào kết quả test. Từ các phần ở trên có thể rút ra vài quy tắc kinh nghiệm. Khi các lớp cân bằng và chi phí của các loại sai lầm như nhau, accuracy là đủ. Khi lớp dương hiếm, hãy báo cáo precision và recall tại ngưỡng vận hành, kèm đường cong PR hoặc AP; dùng ROC AUC để so sánh khả năng xếp hạng giữa các thiết lập. Khi xác suất được dùng để ra quyết định, hãy báo cáo thêm độ hiệu chuẩn và log loss. Và dù dùng thước đo nào, hãy báo cáo cả độ bất định của nó: như bài [[Train, Validation and Test Sets]] đã cho thấy, accuracy đo trên 1,000 ví dụ có khoảng tin cậy 95% vào khoảng $$\pm 2$$ điểm.
+Thước đo nên xuất phát từ quyết định mà mô hình hỗ trợ, và nên được cố định trước khi nhìn vào kết quả test. Từ các phần ở trên có thể rút ra vài quy tắc kinh nghiệm. Khi các lớp cân bằng và chi phí của các loại sai lầm như nhau, accuracy là đủ. Khi lớp dương hiếm, hãy báo cáo precision và recall tại ngưỡng vận hành và vẽ đường cong PR; thêm AP nếu chỉ phần đầu danh sách được dùng, và ROC AUC nếu toàn bộ thứ hạng đều quan trọng hoặc các tập có tỉ lệ mẫu dương khác nhau. Khi xác suất được dùng để ra quyết định, hãy báo cáo thêm độ hiệu chuẩn và log loss. Và dù dùng thước đo nào, hãy báo cáo cả độ bất định của nó: như bài [[Train, Validation and Test Sets]] đã cho thấy, accuracy đo trên 1,000 ví dụ có khoảng tin cậy 95% vào khoảng $$\pm 2$$ điểm, và các tỉ lệ đo trên một lớp hiếm có khoảng rộng hơn nhiều ([Mỗi tỉ lệ có cỡ mẫu riêng](#each-rate-has-its-own-sample-size)). Khi so sánh hai mô hình, hãy tính khoảng tin cậy cho *hiệu* của chúng: trong Hình 2, bootstrap ghép cặp trên 899 chữ số cho thấy mức dẫn trước 0.019 về AUC của random forest nằm trong khoảng từ 0.010 đến 0.030, nên khả năng xếp hạng tốt hơn của nó không phải do may mắn.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -221,7 +244,7 @@ Trung bình điều hòa bị kéo về phía giá trị nhỏ hơn, nên mô h�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phân loại có AUC trên tập test là 0.99. Như vậy có thể tin ngay các xác suất mà nó dự đoán không?</summary>
 
-Không. AUC chỉ phụ thuộc vào cách điểm số xếp các ca dương so với các ca âm; mọi phép biến đổi đơn điệu của điểm số đều giữ nguyên nó. Trong Hình 2, random forest có AUC tốt hơn nhưng lại hiệu chuẩn kém hơn. Hãy xem biểu đồ độ tin cậy hoặc ECE (xem [Hiệu chuẩn](#are-the-probabilities-right-calibration)).
+Không. AUC chỉ phụ thuộc vào cách điểm số xếp các ca dương so với các ca âm; mọi phép biến đổi tăng ngặt của điểm số đều giữ nguyên nó. Trong Hình 2, random forest có AUC tốt hơn nhưng lại hiệu chuẩn kém hơn. Hãy xem biểu đồ độ tin cậy hoặc ECE (xem [Hiệu chuẩn](#are-the-probabilities-right-calibration)).
 
 </details>
 
@@ -250,3 +273,5 @@ Cứ khoảng mười hai lần báo động thì chỉ một lần là thật, 
 - [CS229 cheatsheets (Amidi)](https://stanford.edu/~shervine/teaching/cs-229/): tờ "Machine learning tips and tricks" (ma trận nhầm lẫn, ROC, AUC, các thước đo).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/): chương 4 (Classification), phần bàn về các loại sai số, ngưỡng và đường cong ROC.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương lý thuyết quyết định (đường cong ROC và precision–recall).
+- Davis và Goadrich (2006), [The Relationship Between Precision-Recall and ROC Curves](https://doi.org/10.1145/1143844.1143874): khi nào hai đường cong cho cùng kết luận, và khi nào diện tích của chúng thì không.
+- McDermott et al. (2024), [A Closer Look at AUROC and AUPRC under Class Imbalance](https://arxiv.org/abs/2401.06091): hai diện tích này đặt trọng số cho các sai lầm ra sao, và vì sao AP không tự động là lựa chọn tốt hơn khi lớp dương hiếm.

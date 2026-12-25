@@ -1,7 +1,7 @@
 ---
 title: Interpretability
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
@@ -138,10 +138,12 @@ Plain gradients and Grad-CAM passed these tests; some methods popular at the tim
 Figure 2 shows the model-randomization test on a real image.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="A grid of saliency maps for a photo of a small grey bird on a branch. Rows are eight methods: Gradient, SmoothGrad, Gradient times Input, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients and Integrated Gradients with SmoothGrad. Columns go from the original explanation through 17 stages in which the network's layers are randomized, from the logits down to the first convolution. The Guided Back-propagation and Guided GradCAM rows keep showing a clear bird outline in every column; the Gradient and GradCAM rows lose the bird after the first few columns." width="680" loading="lazy">
-<figcaption>Figure 2. Cascading randomization of Inception v3: moving right, the weights are re-initialized one block at a time, from the logits down to the first convolution. Grad-CAM maps change as soon as the top block is randomized and gradient maps keep changing as more layers go, so both depend on what the network learned. Guided backpropagation and guided Grad-CAM still draw the bird's outline when almost the whole network is random: they reflect the image, not the model.
+<img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="A grid of saliency maps for a photo of a small grey bird on a branch. Rows are eight methods: Gradient, SmoothGrad, Gradient times Input, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients and Integrated Gradients with SmoothGrad. Columns go from the original explanation through 17 stages in which the network's layers are randomized, from the logits down to the first convolution. The Guided Back-propagation and Guided GradCAM rows keep showing a clear bird outline in most columns. The Gradient row is scattered dots whose pattern keeps changing, and the compact GradCAM spot on the bird becomes a shapeless patch from the third column on. In the Integrated Gradients row the bird is a pale silhouette among dots, faint in the third to fifth columns but visible again up to the last one." width="680" loading="lazy">
+<figcaption>Figure 2. Cascading randomization of Inception v3: moving right, the weights are re-initialized one block at a time, from the logits down to the first convolution. Grad-CAM keeps its spot when only the logits layer is random and breaks up at the next block (mixed_7c), and gradient maps keep changing as more layers go, so both depend on what the network learned. Guided backpropagation and guided Grad-CAM still draw the bird's outline when almost the whole network is random: they reflect the image, not the model.
 <span class="nb-credit">Source: Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
+
+Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random, because the map is multiplied by the input and the input's structure shows through. The attributions themselves do change: their signs are scrambled, and the rank correlation with the original map, signs included, falls to zero almost as soon as the top layers are randomized. So compare these maps with a number that keeps the signs, not by eye: the structural similarity (SSIM), for example, stays near 0.8.
 
 Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
 
@@ -205,11 +207,11 @@ $$
 \mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
 $$
 
-Each column of $$W_d$$ is a candidate feature direction, and $$f$$ says which features are active. Applied to language models (Anthropic's "Towards Monosemanticity" and follow-up work), many of the learned features are far more interpretable than neurons, responding to a single recognizable concept, and turning a feature up or down changes the model's behaviour accordingly.
+The columns of $$W_d$$ are kept at unit norm; otherwise the penalty could be dodged by shrinking $$f$$ and growing $$W_d$$. (Some newer versions keep only the $$k$$ largest entries of $$f$$ instead of using the penalty; Gao et al., 2024.) Each column of $$W_d$$ is a candidate feature direction, and $$f$$ says which features are active. Applied to language models (Anthropic's "Towards Monosemanticity" and follow-up work), many of the learned features are far more interpretable than neurons, responding to a single recognizable concept, and turning a feature up or down changes the model's behaviour accordingly.
 
-**Circuits and patching.** A **circuit** is a subgraph of features and weights that implements a behaviour; the classic example in transformers is the **induction head**, a pair of attention heads that completes a repeated pattern "A B ... A" with "B" and underlies much of [[In-Context Learning|in-context learning]]. Circuits are found and verified with causal interventions: **activation patching** runs the model on a clean and a corrupted input, copies one component's activation from the clean run into the corrupted run, and measures how much of the correct behaviour returns. A component whose patch restores the answer is causally involved.
+**Circuits and patching.** A **circuit** is a subgraph of features and weights that implements a behaviour; the classic example in transformers is the **induction head**, a pair of attention heads that completes a repeated pattern "A B ... A" with "B". It explains much of [[In-Context Learning|in-context learning]] in small models; in larger ones, few-shot performance depends mostly on other heads, which encode the task itself (Yin and Steinhardt, 2025). Circuits are found and verified with causal interventions: **activation patching** runs the model on a clean and a corrupted input, copies one component's activation from the clean run into the corrupted run, and measures how much of the correct behaviour returns. A component whose patch restores the answer is causally involved.
 
-This line of work is most developed for language models and is still young: features found by sparse autoencoders do not explain all of a model's computation, and complete circuits are known only for narrow behaviours.
+This line of work is most developed for language models and is still young: features found by sparse autoencoders do not explain all of a model's computation, and complete circuits are known only for narrow behaviours. **Attribution graphs** (Lindsey et al., 2025) trace which features drive which others for a single prompt in a production language model; the authors report satisfying insight for about a quarter of the prompts they tried. And if all you need is a detector for some property, start with a plain linear probe: when Kantamneni et al. (2025) compared the two, sparse-autoencoder features did not consistently do better.
 
 ## Using interpretability without fooling yourself
 
@@ -222,6 +224,8 @@ In practice, the methods earn their keep as debugging tools more than as explana
 5. When a hypothesis emerges ("the model uses the background"), test it by intervention: mask those regions, or remove the concept direction, and measure the change in prediction.
 
 And state results in the language of the method: "these regions received high attention" or "this concept direction increases the score", not "the model decides by looking at X".
+
+Treat a language model's own explanation with the same care: it is output, not a readout of the computation ([[Reasoning and Chain-of-Thought]]). When Chen et al. (2025) planted hints in prompts, reasoning models that used a hint said so in only 25% (Claude 3.7 Sonnet) and 39% (DeepSeek R1) of the cases on average.
 
 ## Check yourself
 
@@ -269,4 +273,7 @@ After the first layer each position holds a mixture of many tokens, so a weight 
 - Hewitt and Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
 - Kim et al., [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
 - Elhage et al., [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
+- Bricken et al., [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features), and Kantamneni et al., [Are Sparse Autoencoders Useful?](https://arxiv.org/abs/2502.16681): what sparse autoencoders find, and a test of them against simple baselines.
+- Lindsey et al., [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html): attribution graphs at work, with a section on their limits.
+- Chen et al., [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410).
 - Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) and [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

@@ -2,7 +2,7 @@
 title: Interpretability
 subtitle: "Khả năng diễn giải mô hình"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
@@ -139,10 +139,12 @@ Gradient thông thường và Grad-CAM vượt qua các phép kiểm tra này; m
 Hình 2 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ảnh thật.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="Một lưới saliency map cho ảnh chụp một con chim nhỏ màu xám đậu trên cành. Các hàng là tám phương pháp: Gradient, SmoothGrad, Gradient nhân đầu vào, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients và Integrated Gradients kết hợp SmoothGrad. Các cột đi từ lời giải thích gốc qua 17 giai đoạn, trong đó các lớp của mạng lần lượt bị ngẫu nhiên hóa, từ lớp logit xuống đến lớp tích chập đầu tiên. Các hàng Guided Back-propagation và Guided GradCAM vẫn hiện rõ đường viền con chim ở mọi cột; các hàng Gradient và GradCAM mất hình con chim sau vài cột đầu." width="680" loading="lazy">
-<figcaption>Hình 2. Ngẫu nhiên hóa lần lượt (cascading randomization) trên Inception v3: đi sang phải, trọng số được khởi tạo lại từng khối một, từ lớp logit xuống đến lớp tích chập đầu tiên. Bản đồ Grad-CAM thay đổi ngay khi khối trên cùng bị ngẫu nhiên hóa, còn bản đồ gradient tiếp tục thay đổi khi thêm nhiều lớp bị ngẫu nhiên hóa, nên cả hai đều phụ thuộc vào những gì mạng đã học. Guided backpropagation và guided Grad-CAM vẫn vẽ ra đường viền con chim khi gần như toàn bộ mạng đã ngẫu nhiên: chúng phản ánh bức ảnh, chứ không phải mô hình.
+<img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="Một lưới saliency map cho ảnh chụp một con chim nhỏ màu xám đậu trên cành. Các hàng là tám phương pháp: Gradient, SmoothGrad, Gradient nhân đầu vào, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients và Integrated Gradients kết hợp SmoothGrad. Các cột đi từ lời giải thích gốc qua 17 giai đoạn, trong đó các lớp của mạng lần lượt bị ngẫu nhiên hóa, từ lớp logit xuống đến lớp tích chập đầu tiên. Các hàng Guided Back-propagation và Guided GradCAM vẫn hiện rõ đường viền con chim ở phần lớn các cột. Hàng Gradient chỉ là những chấm rải rác với kiểu phân bố thay đổi liên tục, còn đốm GradCAM gọn trên con chim biến thành một mảng không rõ hình từ cột thứ ba trở đi. Ở hàng Integrated Gradients, con chim là một hình bóng nhạt giữa các chấm, mờ đi từ cột thứ ba đến cột thứ năm rồi lại nhìn ra được cho đến cột cuối." width="680" loading="lazy">
+<figcaption>Hình 2. Ngẫu nhiên hóa lần lượt (cascading randomization) trên Inception v3: đi sang phải, trọng số được khởi tạo lại từng khối một, từ lớp logit xuống đến lớp tích chập đầu tiên. Bản đồ Grad-CAM vẫn giữ được đốm sáng khi chỉ lớp logit bị ngẫu nhiên hóa và vỡ ra ngay ở khối kế tiếp (mixed_7c), còn bản đồ gradient tiếp tục thay đổi khi thêm nhiều lớp bị ngẫu nhiên hóa, nên cả hai đều phụ thuộc vào những gì mạng đã học. Guided backpropagation và guided Grad-CAM vẫn vẽ ra đường viền con chim khi gần như toàn bộ mạng đã ngẫu nhiên: chúng phản ánh bức ảnh, chứ không phải mô hình.
 <span class="nb-credit">Nguồn: Adebayo và cộng sự (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
+
+Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên, vì bản đồ được nhân với đầu vào nên cấu trúc của đầu vào hiện ra qua đó. Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn, và tương quan thứ hạng với bản đồ gốc, tính cả dấu, giảm về 0 gần như ngay khi các lớp trên cùng bị ngẫu nhiên hóa. Vì vậy hãy so sánh những bản đồ này bằng một con số có tính đến dấu, đừng bằng mắt: chẳng hạn, độ tương đồng cấu trúc (SSIM) vẫn ở gần 0.8.
 
 Vượt qua các phép kiểm tra này là điều kiện cần, chưa phải điều kiện đủ. Để đo **độ trung thực (faithfulness)**, hãy xóa các pixel (hoặc các mảng ảnh) mà phương pháp xếp hạng quan trọng nhất rồi theo dõi điểm số: một bản đồ trung thực sẽ làm điểm số giảm nhanh (gọi là **deletion curve**, đường cong xóa; chiều ngược lại là insertion curve, đường cong chèn). Vì những vùng bị xóa tạo ra đầu vào không tự nhiên, phương pháp **ROAR** (remove and retrain, xóa rồi huấn luyện lại) huấn luyện lại mô hình trên các ảnh đã bị xóa những đặc trưng xếp hạng cao nhất, rồi kiểm tra xem accuracy có giảm nhiều hơn so với khi xóa các đặc trưng ngẫu nhiên hay không.
 
@@ -206,11 +208,11 @@ $$
 \mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
 $$
 
-Mỗi cột của $$W_d$$ là một hướng đặc trưng ứng viên, còn $$f$$ cho biết đặc trưng nào đang hoạt động. Khi áp dụng cho mô hình ngôn ngữ (công trình "Towards Monosemanticity" của Anthropic và các nghiên cứu tiếp theo), nhiều đặc trưng học được dễ diễn giải hơn hẳn so với từng nơ-ron: mỗi đặc trưng phản ứng với một khái niệm duy nhất, dễ nhận ra, và việc tăng hay giảm một đặc trưng sẽ làm hành vi của mô hình thay đổi tương ứng.
+Các cột của $$W_d$$ được giữ ở chuẩn bằng 1; nếu không, mô hình có thể lách số hạng phạt bằng cách thu nhỏ $$f$$ và phóng to $$W_d$$. (Một số phiên bản mới hơn chỉ giữ lại $$k$$ phần tử lớn nhất của $$f$$ thay vì dùng số hạng phạt; Gao và cộng sự, 2024.) Mỗi cột của $$W_d$$ là một hướng đặc trưng ứng viên, còn $$f$$ cho biết đặc trưng nào đang hoạt động. Khi áp dụng cho mô hình ngôn ngữ (công trình "Towards Monosemanticity" của Anthropic và các nghiên cứu tiếp theo), nhiều đặc trưng học được dễ diễn giải hơn hẳn so với từng nơ-ron: mỗi đặc trưng phản ứng với một khái niệm duy nhất, dễ nhận ra, và việc tăng hay giảm một đặc trưng sẽ làm hành vi của mô hình thay đổi tương ứng.
 
-**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B", và là nền tảng của phần lớn [[In-Context Learning|in-context learning]]. Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
+**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B". Nó giải thích phần lớn [[In-Context Learning|in-context learning]] ở các mô hình nhỏ; ở các mô hình lớn hơn, hiệu năng few-shot phụ thuộc chủ yếu vào những head khác, những head mã hóa chính nhiệm vụ cần làm (Yin và Steinhardt, 2025). Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
 
-Hướng nghiên cứu này phát triển mạnh nhất với mô hình ngôn ngữ và vẫn còn non trẻ: các đặc trưng mà sparse autoencoder tìm ra chưa giải thích được toàn bộ phép tính của mô hình, và các mạch hoàn chỉnh mới chỉ được biết cho những hành vi hẹp.
+Hướng nghiên cứu này phát triển mạnh nhất với mô hình ngôn ngữ và vẫn còn non trẻ: các đặc trưng mà sparse autoencoder tìm ra chưa giải thích được toàn bộ phép tính của mô hình, và các mạch hoàn chỉnh mới chỉ được biết cho những hành vi hẹp. **Attribution graph** (Lindsey và cộng sự, 2025) cho thấy đặc trưng nào tác động lên đặc trưng nào, xét từng prompt một, trong một mô hình ngôn ngữ đang được dùng thực tế; các tác giả cho biết họ rút ra được hiểu biết thỏa đáng với khoảng một phần tư số prompt đã thử. Còn nếu bạn chỉ cần một bộ phát hiện cho một thuộc tính nào đó, hãy bắt đầu bằng một linear probe thông thường: khi Kantamneni và cộng sự (2025) so sánh hai cách, đặc trưng của sparse autoencoder không tốt hơn một cách nhất quán.
 
 ## Dùng diễn giải mà không tự lừa mình {#using-interpretability-without-fooling-yourself}
 
@@ -223,6 +225,8 @@ Trong thực tế, các phương pháp này phát huy giá trị như công cụ
 5. Khi một giả thuyết xuất hiện ("mô hình dùng phần nền"), hãy kiểm chứng nó bằng can thiệp: che những vùng đó đi, hoặc loại bỏ hướng khái niệm, rồi đo mức thay đổi của dự đoán.
 
 Và hãy phát biểu kết quả bằng ngôn ngữ của phương pháp: "những vùng này nhận attention cao" hay "hướng khái niệm này làm tăng điểm số", chứ không phải "mô hình quyết định bằng cách nhìn vào X".
+
+Hãy thận trọng như vậy với cả lời tự giải thích của một mô hình ngôn ngữ: đó là đầu ra, không phải bản ghi lại phép tính bên trong ([[Reasoning and Chain-of-Thought]]). Khi Chen và cộng sự (2025) cài gợi ý vào prompt, các mô hình suy luận có dùng gợi ý, tính trung bình, chỉ nói ra điều đó trong 25% (Claude 3.7 Sonnet) và 39% (DeepSeek R1) số trường hợp.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -270,4 +274,7 @@ Sau lớp đầu tiên, mỗi vị trí đã chứa một hỗn hợp của nhi�
 - Hewitt và Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
 - Kim và cộng sự, [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
 - Elhage và cộng sự, [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
+- Bricken và cộng sự, [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features), và Kantamneni và cộng sự, [Are Sparse Autoencoders Useful?](https://arxiv.org/abs/2502.16681): sparse autoencoder tìm được gì, và một phép so sánh với các baseline đơn giản.
+- Lindsey và cộng sự, [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html): attribution graph trong thực tế, có một phần nói về giới hạn của chúng.
+- Chen và cộng sự, [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410).
 - Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) và [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

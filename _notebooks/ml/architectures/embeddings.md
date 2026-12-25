@@ -1,7 +1,7 @@
 ---
 title: Embeddings
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -25,7 +25,7 @@ $$
 
 where row $$i$$ is the vector of item $$i$$ and $$e_i$$ is the one-hot vector for $$i$$. Multiplying a one-hot vector by $$E$$ simply selects a row, so in code it is implemented as a table lookup (`nn.Embedding`), never as a real matrix product.
 
-- The rows of $$E$$ are ordinary parameters, trained by [[Backpropagation]] together with the rest of the network; only the rows of items in the mini-batch receive a gradient.
+- The rows of $$E$$ are ordinary parameters, trained by [[Backpropagation]] together with the rest of the network; through this lookup, only the rows of items in the mini-batch receive a gradient.
 - Similarity between items is measured with the dot product or [[Cosine Similarity]] $$\cos(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
 
 ## Cosine similarity on a toy table, by hand
@@ -44,7 +44,7 @@ $$
 
 "cat" is far more similar to "dog" than to "apple", which the one-hot encoding (cosine 0 for every pair) could never express.
 
-That is why similarity is usually measured with [[Cosine Similarity]] rather than the raw dot product: frequent words often get larger norms, and normalizing removes that effect when you want "similar meaning".
+Similarity is usually measured with [[Cosine Similarity]] rather than the raw dot product, because a vector's norm also reflects things other than meaning, such as how often the item occurs in the training data, and normalizing removes that effect when you want "similar meaning".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 300" width="520" role="img" aria-label="Two-dimensional projection of toy word embeddings in which people, animals and fruit form three clusters">
@@ -99,7 +99,7 @@ Skip-gram is one of the two models of the original word2vec paper (Figure 2); th
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Scatter plot of 27 labelled dots, the 26 lowercase letters and a period, at their learned 2-D embedding coordinates. The vowels a, e, i, o and u sit together at the far left; q lies alone at the far right, g alone at the top, and the period near the bottom." width="400" loading="lazy">
-<figcaption>Figure 3. Geometry that comes from training rather than from hand-made features: the 2-D embedding table of a small character-level language model (an MLP that predicts the next letter of a name from the previous three) after training on about 32,000 names. The vowels, which occur in similar contexts, end up close together; rare letters such as q, and the end-of-name token “.”, sit apart.
+<figcaption>Figure 3. Geometry that comes from training rather than from hand-made features: the 2-D embedding table of a small character-level language model (an MLP that predicts the next letter of a name from the previous three) after training on names from a list of about 32,000. The vowels, which occur in similar contexts, end up close together; the rare letter q, and the token “.” that marks where a name starts and ends, sit apart.
 <span class="nb-credit">Source: Karpathy (2022), <a href="https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb">Neural Networks: Zero to Hero, makemore part 2 (MLP)</a>. MIT.</span></figcaption>
 </figure>
 

@@ -2,7 +2,7 @@
 title: tmux and Long-Running Jobs
 subtitle: "tmux và các job chạy lâu"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]
@@ -167,7 +167,7 @@ set -g history-limit 50000       # số dòng lịch sử cuộn mỗi pane (m�
 set -g base-index 1              # đánh số window từ 1, khớp với hàng phím số
 setw -g pane-base-index 1
 setw -g mode-keys vi             # phím vi trong copy mode (/ để tìm, Space và Enter để chép)
-set -s escape-time 10            # tmux chờ chừng này sau phím Esc; độ trễ mặc định khiến Vim có cảm giác bị giật
+set -s escape-time 10            # chỉ chờ 10 ms sau phím Esc; trước tmux 3.5 mặc định là 500 ms, khiến Vim có cảm giác bị giật
 bind '"' split-window -v -c "#{pane_current_path}"   # pane mới mở ở thư mục hiện tại
 bind % split-window -h -c "#{pane_current_path}"
 bind r source-file ~/.tmux.conf \; display "config reloaded"   # Ctrl-b r nạp lại file này
@@ -190,7 +190,7 @@ Hãy đọc từng phần:
 
 - `2>&1` gửi output lỗi (stderr, nơi Python ghi traceback và nhiều thư viện ghi cảnh báo) vào cùng luồng với output bình thường, nhờ vậy thông báo lỗi khi crash cũng nằm trong log. Xem [[Pipes and Text Processing]] để hiểu về file descriptor và chuyển hướng (redirection).
 - `tee -a` ghi nối vào cuối file và vẫn in ra pane, nên bạn có thể theo dõi trực tiếp.
-- `-u` tắt bộ đệm của Python. Khi stdout là một pipe chứ không phải terminal, Python gom output vào một bộ đệm 8 KB rồi ghi theo từng cục, nên nếu không có `-u`, log sẽ chậm hơn thực tế vài phút, và những dòng cuối trước khi crash có thể bị mất. Đặt `export PYTHONUNBUFFERED=1` cũng có tác dụng tương tự.
+- `-u` tắt bộ đệm của Python. Khi stdout là một pipe chứ không phải terminal, Python gom output vào một bộ đệm (8 KiB, và 128 KiB từ Python 3.14) rồi ghi theo từng cục, nên nếu không có `-u`, log sẽ chậm hơn thực tế vài phút hoặc lâu hơn, và những dòng cuối trước khi crash có thể bị mất. Đặt `export PYTHONUNBUFFERED=1` cũng có tác dụng tương tự.
 - `$(date ...)` chèn thời điểm chạy vào tên file để các lần chạy không ghi đè lên nhau.
 
 Giờ từ một pane khác hoặc một lần đăng nhập khác, bạn có thể theo dõi job bằng `tail -f logs/vit-*.log`, và có thể tìm trong log bằng grep rất lâu sau khi session đã mất. Phần lớn các framework huấn luyện cũng ghi các chỉ số ra file hoặc gửi lên một công cụ theo dõi (tracker); nhưng khi có gì đó crash, log dạng văn bản vẫn là thứ bạn đọc.
@@ -281,9 +281,9 @@ Khi kết nối đóng, kernel gửi SIGHUP tới shell đăng nhập, shell chu
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Bạn ghi log bằng `python train.py 2>&1 | tee -a run.log`. File log chậm hơn màn hình đến vài phút, và sau khi chương trình crash thì mất mấy dòng cuối. Bạn sửa gì?</summary>
+<summary markdown="span">Bạn ghi log bằng `python train.py 2>&1 | tee -a run.log`. File log chậm hơn thực tế đến vài phút, và sau khi chương trình crash thì mất mấy dòng cuối. Bạn sửa gì?</summary>
 
-Thêm `-u` (hoặc `export PYTHONUNBUFFERED=1`). Khi stdout là một pipe, Python gom output thành từng khối 8 KB, nên các dòng tới `tee` muộn, và phần còn trong bộ đệm mất luôn khi tiến trình chết.
+Thêm `-u` (hoặc `export PYTHONUNBUFFERED=1`). Khi stdout là một pipe, Python gom output thành từng khối lớn (8 KiB, và 128 KiB từ Python 3.14), nên các dòng tới `tee` muộn, và phần còn trong bộ đệm mất luôn khi tiến trình chết.
 
 </details>
 

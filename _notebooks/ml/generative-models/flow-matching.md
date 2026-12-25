@@ -1,7 +1,7 @@
 ---
 title: Flow Matching
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
@@ -18,7 +18,7 @@ $$
 \frac{d x_t}{d t} = v(x_t, t)
 $$
 
-until $$t = 1$$, and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a **continuous normalizing flow** (CNF): a deterministic, invertible map from noise to data, defined by a neural network $$v_\theta$$ and computed by an ODE solver. (Convention in this note: $$t = 0$$ is noise and $$t = 1$$ is data, as in the flow-matching papers; the [[Diffusion Models]] note runs time the other way.)
+until $$t = 1$$, and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a **continuous normalizing flow** (CNF): a deterministic, invertible map from noise to data, defined by a neural network $$v_\theta$$ and computed by an ODE solver. (Convention in this note: $$t = 0$$ is noise and $$t = 1$$ is data, as in the flow-matching papers; the [[Diffusion Models]] note runs time the other way, and so does the Stable Diffusion 3 paper.)
 
 CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. The log density along a trajectory obeys $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (the divergence, the trace of the Jacobian of $$v$$), so evaluating the likelihood of one training example means solving an ODE and estimating traces at every solver step. That made training slow, and CNFs stayed niche. **Flow matching** (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model's noise predictor.
 
@@ -29,7 +29,7 @@ $$
 \frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .
 $$
 
-In one dimension it reads $$\partial_t p = -\partial_x (p v)$$: the product $$p v$$ is the flux of mass through the point $$x$$, and the density in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.
+In one dimension it reads $$\partial_t p = -\partial_x (p v)$$: the product $$p v$$ is the flux of mass through the point $$x$$, and the mass in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.
 
 ## The flow matching objective
 If we knew a field $$u_t(x)$$ that generates a path from noise to data, we could fit the network to it:
@@ -199,7 +199,7 @@ Figure 1 shows the key geometric fact. The **conditional** paths are straight bu
 
 - One step ($$h = 1$$): at $$t = 0$$, $$\hat{x}_1 = 0$$, so $$u_0(0.5) = -0.5$$ and $$x_1 = 0.5 - 0.5 = 0$$. Every starting point lands on $$0$$, the *mean* of the data, which is not a data point at all. This is the one-step failure of any such model: the first velocity points at the average, a blurry image in the image case.
 - Two steps ($$h = 0.5$$): first $$x = 0.5 + 0.5 \cdot (-0.5) = 0.25$$ at $$t = 0.5$$. There $$\hat{x}_1 = 2 \tanh(2 \cdot 0.25 \cdot 0.5 / 0.25) = 2 \tanh(1) = 1.523$$, so $$u = (1.523 - 0.25)/0.5 = 2.546$$ and $$x = 0.25 + 0.5 \cdot 2.546 = 1.523$$.
-- Four steps: 2.000 (to three decimals), as does the exact ODE solution.
+- Four steps: 2.000 (to three decimals), the same as the exact ODE solution.
 
 Notice that the last Euler step always lands on $$\hat{x}_1$$ at the last time visited: a step of size $$1 - t$$ along $$(\hat{x}_1 - x)/(1 - t)$$ jumps exactly to the predicted destination. Sampling is a sequence of "predict the destination, move part of the way, predict again".
 
@@ -216,6 +216,8 @@ The Euler error comes entirely from curvature. If every marginal trajectory were
 
 **Better couplings.** Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.
 
+**Learning long steps.** A third idea leaves the trajectories curved and changes what the network predicts. The *average velocity* between times $$t$$ and $$s$$ is the displacement divided by the time it took, $$(x_s - x_t)/(s - t)$$; one step with it lands exactly on the trajectory, however much the trajectory bends. In the toy above, the exact trajectory from $$x_0 = 0.5$$ ends at 2, so its average velocity over $$[0, 1]$$ is 1.5, although the velocity at $$t = 0$$ is −0.5. MeanFlow (Geng et al., 2025) trains a network to predict this average velocity for any pair of times, without a pretrained teacher. Consistency models (Song et al., 2023), which map any point of a trajectory to its end, and shortcut models (Frans et al., 2024), which take the step size as an input, are close relatives. All of them can generate in one or a few network evaluations.
+
 In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun's method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.
 
 ## Relation to diffusion
@@ -225,10 +227,10 @@ $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data), and its conditional velocity target is $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. The linear path is $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. The variance-preserving path of a DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
+with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data), and its conditional velocity target is $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. The linear path is $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. (Here $$\alpha_t$$ is the weight of the data, $$\sqrt{\bar{\alpha}_t}$$ in the notation of [[Diffusion Models]], not $$1 - \beta_t$$.) The variance-preserving path of a DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': six coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': six straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">
+<img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': seven coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': seven straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">
 <figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed.
 <span class="nb-credit">Source: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
 </figure>
@@ -306,7 +308,8 @@ It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories 
 ## Learn more
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): the FM and CFM objectives, the equal-gradient theorem and Gaussian paths.
 - Liu, Gong and Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): the linear path, reflow and its straightening.
+- Geng et al., [Mean Flows for One-step Generative Modeling](https://arxiv.org/abs/2505.13447): learning the average velocity instead of the instantaneous one.
 - Chen et al., [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366): continuous normalizing flows and the instantaneous change of variables.
-- Lipman et al., "Flow Matching Guide and Code" (2024): a long tutorial with derivations and a reference implementation.
+- Lipman et al., [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) (2024): a long tutorial with derivations and a reference implementation.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): the notes on normalizing flows, the starting point for continuous flows.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapters on normalizing flows and diffusion models.

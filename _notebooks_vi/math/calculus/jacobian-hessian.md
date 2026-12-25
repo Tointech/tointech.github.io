@@ -2,7 +2,7 @@
 title: "Jacobian, Hessian and Matrix Calculus"
 subtitle: "Jacobian, Hessian và giải tích ma trận"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
@@ -43,6 +43,8 @@ $$
 
 ## Backpropagation nhân các ma trận Jacobian mà không cần dựng chúng ra {#backpropagation-multiplies-jacobians-without-building-them}
 Với một hàm hợp, các ma trận Jacobian nhân với nhau: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — đó là phép cộng theo các đường đi của [[Chain Rule|quy tắc chuỗi]], được thực hiện bằng phép nhân ma trận. Khi hàm cuối cùng là một loss vô hướng $$L$$, thừa số ngoài cùng bên trái là một vector hàng $$\partial L / \partial \mathbf{y}$$, và tích $$\frac{\partial L}{\partial \mathbf{y}} J$$ là một **tích vector–Jacobian** (vector–Jacobian product). [[Backpropagation]] tính đúng những tích này, đi ngược từ loss, và không bao giờ dựng ra một ma trận Jacobian: với ReLU, tích đó là một mặt nạ (mask) theo từng phần tử; với lớp tuyến tính, nó là $$W^\top \boldsymbol\delta$$. (Ma trận Jacobian của ReLU trên một lớp rộng 4096 sẽ có $$4096^2 \approx 16.8$$ triệu phần tử, và tất cả trừ 4096 phần tử đều bằng 0.)
+
+**Hàng hay cột?** Vì mỗi đầu ra ứng với một hàng, đạo hàm của một loss vô hướng là một hàng $$1 \times n$$, và quy tắc chuỗi được viết là $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. Với lớp tuyến tính, đó là $$\boldsymbol\delta^\top W$$, trong đó $$\boldsymbol\delta$$ là vector cột gồm các số $$\partial L / \partial y_i$$. Gradient thường được lưu thành cột, nên phần lớn thời gian bạn sẽ gặp dạng chuyển vị, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, ở đây là $$W^\top \boldsymbol\delta$$. Mỗi sách viết một kiểu: Mathematics for Machine Learning viết gradient thành hàng, Deep Learning book viết thành cột. Các con số vẫn như nhau, nên hãy kiểm tra shape trước khi chép một đẳng thức. Từ đây trở đi, gradient là vector cột.
 
 ## Gradient theo một ma trận trọng số {#gradients-with-respect-to-a-weight-matrix}
 Với một loss vô hướng $$L$$ và một ma trận trọng số $$W \in \mathbb{R}^{m \times n}$$, gradient $$\partial L / \partial W$$ là ma trận $$m \times n$$ gồm các đạo hàm riêng $$\partial L / \partial W_{ij}$$ — **có cùng kích thước (shape) với $$W$$** (đó chính là thứ mà `W.grad` lưu). Chỉ cần kiểm tra shape là bắt được phần lớn lỗi. Vài đẳng thức sau là đủ cho hầu hết các phép tính (vector cột, $$A$$ là ma trận hằng):
@@ -148,7 +150,7 @@ $$
 - Lượt xuôi: $$\mathbf{y} = W\mathbf{x} = (5, -2, 5)$$ và $$L = \tfrac12 (1 + 4 + 0) = 2.5$$.
 - Từ phía trên truyền xuống: $$\boldsymbol\delta = \mathbf{y} - \mathbf{t} = (1, -2, 0)$$.
 - Trọng số: $$\partial L / \partial W = \boldsymbol\delta \mathbf{x}^\top = \begin{bmatrix} 1 & 2 \\ -2 & -4 \\ 0 & 0 \end{bmatrix}$$. Hàng cuối bằng 0: đầu ra 3 đã đúng rồi, nên các trọng số của nó không bị quy lỗi.
-- Đầu vào: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta = (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0) = (1, 4)$$.
+- Đầu vào: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta$$ $$= (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0)$$ $$= (1, 4)$$.
 - Kiểm tra một phần tử: tăng $$W_{21}$$ từ 0 lên 0.001. Khi đó $$y_2 = -1.999$$, $$L = \tfrac12 (1 + 3.996001) = 2.4980005$$, và độ dốc là $$-0.0019995 / 0.001 \approx -2$$, đúng phần tử $$(2, 1)$$. ✓
 
 
@@ -167,7 +169,7 @@ Với các hàm trơn, thứ tự lấy đạo hàm không quan trọng, nên $$
 ### Cực tiểu, cực đại hay điểm yên ngựa {#minimum-maximum-or-saddle}
 Tại một điểm có gradient bằng 0, số hạng tuyến tính biến mất và chỉ riêng ma trận Hessian quyết định chuyện gì xảy ra ở lân cận: $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \tfrac12\, \mathbf{h}^\top H\, \mathbf{h}$$. Viết trong hệ tọa độ vector riêng $$\mathbf{y}$$ của $$H$$, dạng toàn phương trở thành $$\mathbf{h}^\top H \mathbf{h} = \sum_i \lambda_i y_i^2$$ ([[Eigenvalues and Eigenvectors]]), nên mỗi trị riêng là **độ cong** dọc theo vector riêng của nó.
 
-- Mọi trị riêng đều dương: mọi hướng đều cong lên, như một cái bát, nên điểm đó là cực tiểu địa phương. Mọi trị riêng đều âm: cực đại.
+- Mọi trị riêng đều dương: mọi hướng đều cong lên, như một cái bát, nên điểm đó là cực tiểu cục bộ. Mọi trị riêng đều âm: cực đại.
 - Dấu lẫn lộn: một **điểm yên ngựa** (saddle point), như với $$f = x^2 - y^2$$ có $$H = \mathrm{diag}(2, -2)$$, cong lên theo $$x$$ và cong xuống theo $$y$$.
 - Có trị riêng bằng 0: có những hướng phẳng, ở đó phép kiểm tra bậc hai không kết luận được.
 
@@ -200,11 +202,13 @@ Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lam
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
-<figcaption>Thử xem: f(x, y) = ½(x² + 10y²) có ma trận Hessian diag(1, 10) và số điều kiện 10. Gradient descent phải giữ η dưới 2/10 = 0.2 để ổn định theo hướng y dốc; η = 0.18 gần với bước cố định tốt nhất 2/11: sai số theo y đổi dấu và co lại 0.8 lần mỗi bước, sai số theo x co lại 0.82 lần, nên không hướng nào đi nhanh hơn được. Giảm η thì hết zig-zag nhưng x lại bò còn chậm hơn; thêm momentum để tăng tốc theo hướng phẳng.</figcaption>
+<figcaption>Thử xem: f(x, y) = ½(x² + 10y²) có ma trận Hessian diag(1, 10) và số điều kiện 10. Gradient descent phải giữ η dưới 2/10 = 0.2 để ổn định theo hướng y dốc; η = 0.18 gần với bước cố định tốt nhất 2/11: sai số theo y đổi dấu và chỉ còn 0.8 lần sau mỗi bước, sai số theo x còn 0.82 lần, nên không hướng nào đi nhanh hơn được mà không làm hướng kia chậm lại. Giảm η thì hết zig-zag nhưng x lại bò còn chậm hơn; thêm momentum để tăng tốc theo hướng phẳng.</figcaption>
 </figure>
 
 ### Phương pháp Newton, và vì sao học sâu không dùng nó {#newtons-method-and-why-deep-learning-does-without-it}
-**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. Trên một hàm bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử — $$10^{18}$$ với một tỷ tham số — nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
+**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. (Điểm đó chỉ là cực tiểu nếu mọi trị riêng của $$H$$ đều dương; nếu không, nó là điểm yên ngựa hoặc cực đại, xem [[Taylor Series]].) Trên một cái bát bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử — $$10^{18}$$ với một tỷ tham số — nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
+
+Thứ bạn vẫn tính được là một tích với $$H$$. Ma trận Hessian là ma trận Jacobian của gradient, nên $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: **tích Hessian–vector** (Hessian–vector product) $$H\mathbf{v}$$ cho biết gradient thay đổi thế nào khi bạn đi theo $$\mathbf{v}$$. Vi phân tự động (automatic differentiation) tính nó chính xác, với chi phí chỉ gấp vài lần chi phí tính một gradient, và không bao giờ phải lưu $$H$$. Lặp lại $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, xem [[Eigenvalues and Eigenvectors]]) sẽ tìm ra trị riêng có trị tuyệt đối lớn nhất, kể cả với một mạng lớn. Nếu nó dương thì đó là $$\lambda_{\max}$$. Nếu nó âm, chẳng hạn $$-c$$, hãy chạy lại phép lặp đó trên $$H + cI$$ rồi trừ $$c$$ khỏi kết quả.
 
 ### Bình phương tối thiểu: gradient, Hessian và phương trình chuẩn {#least-squares-gradient-hessian-and-normal-equations}
 Khớp một đường thẳng $$\hat y = w_0 + w_1 x$$ với các điểm $$(0, 1), (1, 2), (2, 4)$$. Với ma trận thiết kế (design matrix) $$X$$ (các hàng $$(1, x_i)$$), loss là $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, nên theo đẳng thức ở trên
@@ -217,7 +221,7 @@ $$
 - Kiểm tra: các phần dư $$X\mathbf{w} - \mathbf{y} = (-1/6,\ 1/3,\ -1/6)$$ có tổng bằng 0 và trực giao với cột $$x$$: $$0 \cdot (-\tfrac16) + 1 \cdot \tfrac13 + 2 \cdot (-\tfrac16) = 0$$. ✓
 - Ma trận Hessian là hằng số (vì loss là hàm bậc hai), với các trị riêng $$8 \pm \sqrt{40} \approx 14.3$$ và $$1.7$$: cả hai đều dương, nên đây là cực tiểu duy nhất, và $$\kappa \approx 8.5$$. Gradient descent trên loss này cần $$\eta < 2/14.3 \approx 0.14$$, và ngay cả với bước cố định tốt nhất, sai số chỉ co lại theo thừa số $$(\kappa - 1)/(\kappa + 1) \approx 0.79$$ mỗi bước, trong khi phương pháp Newton giải xong trong một bước (chính là giải phương trình chuẩn).
 
-Phân tích tương tự áp dụng được cho một bài hồi quy thật với 12 đặc trưng (Hình 2). Ma trận Hessian vẫn là $$2X^\top X / n$$, giờ có kích thước 12 × 12, và mọi dự đoán trong mục về số điều kiện đều kiểm chứng được bằng một lần chạy gradient descent thật.
+Phân tích tương tự áp dụng được cho một bài hồi quy thật với 12 đặc trưng (Hình 2). Loss giờ được lấy trung bình trên $$n$$ mẫu, nên ma trận Hessian là $$2X^\top X / n$$, có kích thước 12 × 12, và mọi dự đoán trong mục về số điều kiện đều kiểm chứng được bằng một lần chạy gradient descent thật.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Ba ô hình. a: 12 trị riêng của ma trận Hessian bình phương tối thiểu cho dữ liệu rượu vang, theo thang log, đã sắp xếp; với đơn vị gốc chúng giảm từ khoảng 200,000 xuống 0.016, với đặc trưng đã chuẩn hóa thì từ 9.3 xuống 0.21. b: sai số tuyệt đối của gradient descent theo ba vector riêng, theo số bước, trên thang log; các vòng tròn đo được nằm đúng trên các đường thẳng; hướng có trị riêng lớn nhất và nhỏ nhất co lại chậm với thừa số −0.96 và +0.96, hướng thứ sáu co lại nhanh với thừa số 0.74. c: phần loss vượt trên giá trị cực tiểu theo số bước, trên thang log; gradient descent lúc đầu giảm nhanh rồi giảm theo một đường thẳng chậm, luôn nằm dưới đường nét đứt của trường hợp xấu nhất; một mũi tên đánh dấu rằng phương pháp Newton tới cực tiểu sau một bước." loading="lazy">
@@ -267,3 +271,4 @@ Nó không bao giờ dựng ma trận đó ra. Ma trận Jacobian là ma trận 
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4, mục 4.3.1 (Beyond the Gradient: Jacobian and Hessian Matrices); chương 6, mục 6.5 (Back-Propagation) về gradient của tensor.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", phần giải tích ma trận (gradient, Hessian, các đẳng thức hữu ích).
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chương 9 (Unconstrained Minimization), về gradient descent, số điều kiện và phương pháp Newton.
+- [JAX, The Autodiff Cookbook](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html): các tích Jacobian–vector, vector–Jacobian và Hessian–vector chỉ trong vài dòng code.

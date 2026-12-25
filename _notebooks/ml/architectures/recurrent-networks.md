@@ -1,7 +1,7 @@
 ---
 title: Recurrent Neural Networks
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -111,13 +111,13 @@ $$
 \Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
 $$
 
-If the largest singular value of $$W_{hh}$$ is below 1, the gradient from $$T - t$$ steps back shrinks **at least** geometrically: with 0.9 and 30 steps, $$0.9^{30} \approx 0.04$$. If $$W_{hh}$$ has an [[Eigenvalues|eigenvalue]] of magnitude above 1, the product can grow geometrically along that eigenvector: $$1.1^{30} \approx 17$$, and saturating tanh units are the only brake. (Without the tanh, $$W_{hh}^{T-t}$$ behaves exactly like powers of its largest eigenvalue.)
+If the largest singular value of $$W_{hh}$$ is below 1, the gradient from $$T - t$$ steps back shrinks **at least** geometrically: with 0.9 and 30 steps, $$0.9^{30} \approx 0.04$$. If $$W_{hh}$$ has an [[Eigenvalues|eigenvalue]] of magnitude above 1, the product can grow geometrically along that eigenvector: $$1.1^{30} \approx 17$$, and saturating tanh units are the only brake. (Without the tanh, the product is $$W_{hh}^{T-t}$$, which for large $$T - t$$ grows or shrinks like the same power of the magnitude of its largest eigenvalue.)
 
-The consequence is specific. A *vanishing* gradient does not stop training; it makes the network blind to **long-range dependencies**. The gradient signal saying "the verb at step 40 should agree with the subject at step 2" is $$0.9^{38}$$ times weaker than local signals, so in practice vanilla RNNs learn dependencies spanning about 10 to 20 steps and little beyond.
+The consequence is specific. A *vanishing* gradient does not stop training; it makes the network blind to **long-range dependencies**. The gradient signal saying "the verb at step 40 should agree with the subject at step 2" arrives scaled down by $$0.9^{38} \approx 0.02$$ and is drowned by local signals, so in practice vanilla RNNs learn dependencies spanning about 10 to 20 steps and little beyond.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="rnn-unroll" data-config='{"rho":0.9,"T":30,"tanh":true}'></div>
-<figcaption>Try it: backpropagation through time in an RNN with 8 hidden units and W = ρ·(orthogonal matrix), so every singular value of W equals ρ. The gradient norm at step t is at most ρ^(T−t) (dashed), the bound derived above: at ρ = 0.9 it falls below 0.05 over 30 steps. Move ρ just above 1 and it grows instead; switch off tanh to see the pure geometric rate, since the tanh slopes can only shrink it further.</figcaption>
+<figcaption>Try it: backpropagation through time in an RNN with 8 hidden units and W = ρ·(orthogonal matrix), so every singular value of W equals ρ. The gradient norm at step t is at most ρ^(T−t) (dashed), the bound derived above. At ρ = 0.9 the bound falls below 0.05 over 30 steps; the gradient itself falls much further, to about 10⁻⁶, because the tanh slopes shrink it at every step. Switch off tanh and the two curves coincide; then move ρ just above 1 and the gradient grows instead. With tanh on, it vanishes here even at ρ = 1.5.</figcaption>
 </figure>
 
 **Gradient clipping** handles the exploding side. If the gradient's norm exceeds a threshold $$c$$, rescale it:
@@ -163,7 +163,7 @@ $$
 
 There is no weight matrix and no tanh slope on this path, only the forget gate. When the network wants to remember something, it keeps $$f_t \approx 1$$ for that entry, and the gradient flows back through many steps almost undiminished: the same "identity plus something" structure that makes [[Residual Connections]] work, here along time instead of depth. (The forget gate was added a few years after the original LSTM, which effectively had $$f_t = 1$$; a common trick initializes $$b_f$$ to 1 or more so that cells start out remembering.)
 
-**Cost.** An LSTM has four weight matrices of size $$d_h \times (d_h + d_x)$$ plus four biases, $$4 \big( d_h (d_h + d_x) + d_h \big)$$ parameters, four times a plain RNN. With $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$.
+**Cost.** An LSTM has four weight matrices of size $$d_h \times (d_h + d_x)$$ plus four biases, $$4 \big( d_h (d_h + d_x) + d_h \big)$$ parameters, four times a plain RNN. With $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$. (PyTorch's `nn.LSTM` reports 526,336 for this layer, because it keeps two bias vectors in each of the four places where one would do.)
 
 The **GRU** (gated recurrent unit, 2014) is a lighter variant with two gates and no separate cell: an update gate $$z_t$$ interpolates between the old state and a candidate, $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$, and a reset gate controls how much of $$h_{t-1}$$ the candidate sees. It performs about as well as the LSTM on many tasks with three matrices instead of four.
 
@@ -175,7 +175,7 @@ In the 2014 **encoder–decoder** (sequence-to-sequence) model for translation, 
 - **Path length.** In an RNN, information from step 1 reaches step $$T$$ through $$T - 1$$ applications of the recurrence, and gradients travel the same long path. In self-attention every token reaches every other in one step.
 - **Parallelism.** $$h_t$$ cannot be computed before $$h_{t-1}$$, so training an RNN on a sequence of length $$T$$ takes $$T$$ sequential steps, each a small matrix–vector product that uses a GPU poorly. Attention processes all positions of a training sequence at once as large matrix products ([[How a GPU Works]]).
 
-The trade goes the other way at inference. An RNN carries a fixed-size state, so generating each new token costs the same and memory does not grow with context; a Transformer must keep a [[KV Cache]] that grows linearly with context. Recent **linear recurrent** architectures (state-space models such as Mamba, and RNN-like models such as RWKV) try to get both: their recurrences are linear in the state, which lets training run in parallel over the sequence (as a scan), while generation keeps a constant-size state. Whether they can fully match attention on tasks that need precise recall from long contexts is an active research question.
+The trade goes the other way at inference. An RNN carries a fixed-size state, so generating each new token costs the same and memory does not grow with context; a Transformer must keep a [[KV Cache]] that grows linearly with context. Recent **linear recurrent** architectures (state-space models such as Mamba, and RNN-like models such as RWKV) try to get both: their recurrences are linear in the state, which lets training run in parallel over the sequence (as a scan), while generation keeps a constant-size state. The price is that a fixed-size state cannot store an arbitrarily long context exactly, so these models fall behind attention on tasks that need precise recall, and large models built from them usually keep a few attention layers ([[State-Space Models]]).
 
 ## Check yourself
 
@@ -203,7 +203,7 @@ No. Clipping only caps the length of very large gradients, which handles explodi
 <details class="nb-check" markdown="1">
 <summary markdown="span">How many parameters does an LSTM layer with hidden size $$d_h = 128$$ and input size $$d_x = 64$$ have?</summary>
 
-Four gates, each with a $$d_h \times (d_h + d_x)$$ matrix and a bias:
+Three gates and the candidate, each with a $$d_h \times (d_h + d_x)$$ matrix and a bias:
 
 $$
 4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .

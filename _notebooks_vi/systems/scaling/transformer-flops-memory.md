@@ -2,7 +2,7 @@
 title: FLOPs and Memory of a Transformer
 subtitle: "Số FLOPs và bộ nhớ của một Transformer"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
@@ -76,8 +76,8 @@ $$
 C_{\text{train}} \approx (2N + 4N)\, D = 6 N D .
 $$
 
-Các phép tính theo từng phần tử (hàm kích hoạt, chuẩn hóa, softmax, bước cập nhật của optimizer) chỉ thêm $$O(d)$$ FLOPs cho mỗi token ở mỗi lớp, không đáng kể so với các phép nhân ma trận cỡ $$O(d^2)$$.
-**6ND chỉ là mức sàn.** Activation checkpointing (tính lại activation) thêm một forward pass nữa (khoảng $$8ND$$), và ngữ cảnh dài thì thêm phần attention.
+Các phép tính theo từng phần tử (hàm kích hoạt, chuẩn hóa) chỉ thêm $$O(d)$$ FLOPs cho mỗi token ở mỗi lớp, không đáng kể so với các phép nhân ma trận cỡ $$O(d^2)$$. Bước cập nhật của optimizer tốn hơn chục FLOPs cho mỗi tham số, nhưng chỉ một lần mỗi bước huấn luyện, nên chia đều cho hàng nghìn token trong batch thì cũng không đáng kể.
+**6ND chỉ là mức sàn.** Activation checkpointing (tính lại activation) thêm một forward pass nữa (khoảng $$8ND$$), và ngữ cảnh dài thì thêm phần attention. Với mô hình [[Mixture of Experts]], $$N$$ trong các công thức này chỉ là số tham số mà một token thực sự đi qua, còn các phép đếm bộ nhớ ở dưới phải tính mọi tham số.
 
 ### FLOPs của attention {#attention-flops}
 Attention còn làm hai phép nhân ma trận không dính đến tham số nào. Hãy theo một token ở vị trí $$t$$ tính attention lên $$n_{\text{ctx}}$$ token trước đó, trong một head kích thước $$d_{\text{head}}$$:
@@ -85,7 +85,7 @@ Attention còn làm hai phép nhân ma trận không dính đến tham số nào
 - **Điểm** $$q \cdot k_j$$ với mọi key: $$n_{\text{ctx}}$$ tích vô hướng độ dài $$d_{\text{head}}$$, nên tốn $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
 - **Tổng có trọng số** $$\sum_j a_j v_j$$: nhân $$n_{\text{ctx}}$$ vector kích thước $$d_{\text{head}}$$ với hệ số rồi cộng lại, lại tốn $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
 
-Với $$h$$ head và $$h\, d_{\text{head}} = d$$, ta được $$4 n_{\text{ctx}} d$$ FLOPs cho mỗi token ở mỗi lớp, hay $$4 L\, n_{\text{ctx}}\, d$$ cho forward pass ($$12 L\, n_{\text{ctx}}\, d$$ nếu tính cả backward). So với FLOPs của phần tham số:
+Với $$h$$ head và $$h\, d_{\text{head}} = d$$, ta được $$4 n_{\text{ctx}} d$$ FLOPs cho mỗi token ở mỗi lớp (softmax chỉ thêm vài FLOPs cho mỗi điểm, so với $$4 d_{\text{head}}$$ của hai phép nhân ma trận), hay $$4 L\, n_{\text{ctx}}\, d$$ cho forward pass ($$12 L\, n_{\text{ctx}}\, d$$ nếu tính cả backward). So với FLOPs của phần tham số:
 
 $$
 \frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
@@ -151,7 +151,7 @@ Mức tận dụng FLOPs của mô hình (model FLOPs utilization, MFU) bằng $
 <figcaption>Hình 2. Một mô hình 7B tham số. Phục vụ nó ở bf16 cần 14 GB trọng số cộng với KV cache; huấn luyện nó với Adam và mixed precision cần 16 byte mỗi tham số = 112 GB, chưa tính activation — nhiều hơn dung lượng của một GPU 80 GB.</figcaption>
 </figure>
 
-**GB và GiB.** $$10^9$$ và $$2^{30}$$ byte chênh nhau 7%; bộ nhớ GPU thường được ghi bằng GB, còn các công cụ thường in ra GiB.
+**GB và GiB.** $$10^9$$ và $$2^{30}$$ byte chênh nhau 7%, và các công cụ thường in ra GiB hoặc MiB. Con số "80 GB" trong tên một GPU thật ra gần bằng 80 GiB: `nvidia-smi` báo 81,559 MiB trên H100 80GB, tức khoảng 85.5 GB.
 
 ### Bộ nhớ activation {#activation-memory}
 Các công thức backward ở trên cần $$X$$ để tính $$\partial L / \partial W = X^\top G$$. Vì vậy input của mọi lớp, cùng mọi giá trị trung gian mà backward của các phép tính theo từng phần tử cần đến, đều phải được giữ từ forward pass cho đến khi backward pass đi tới chúng. Khác với 16 byte cho mỗi tham số, phần này tăng theo batch size $$b$$ và độ dài chuỗi $$s$$.
@@ -191,7 +191,7 @@ Các số hạng này không tồn tại cùng một lúc. Hình 3 là biểu đ
 Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích thước $$d_{\text{head}} = 128$$, và bộ từ vựng $$V = 32{,}000$$.
 
 1. **Tham số.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B trong các lớp, cộng $$32{,}000 \cdot 4096 \approx 0.13$$B cho embedding đầu vào (thêm 0.13B nữa nếu lớp output tách riêng): khoảng 6.6–6.7B. Dưới đây ta làm tròn thành $$N = 7 \times 10^9$$.
-2. **Trọng số.** Ở bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Trạng thái huấn luyện: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, đã vượt quá một A100 80GB, nên phải chia nhỏ trạng thái optimizer ([[Data Parallelism|ZeRO]]) hoặc chia mô hình ([[Tensor and Pipeline Parallelism|song song mô hình]]).
+2. **Trọng số.** Ở bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Trạng thái huấn luyện: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, đã vượt quá một A100 80GB, nên phải chia nhỏ trạng thái optimizer ([[ZeRO and FSDP|ZeRO]]) hoặc chia mô hình ([[Tensor and Pipeline Parallelism|song song mô hình]]).
 3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày — tức khoảng 7.6 ngày trên 1024 GPU A100.
 4. **Phần attention thêm vào** ở $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ FLOPs thêm cho mỗi token, so với $$2N \approx 1.4 \times 10^{10}$$: nhiều hơn khoảng 15%.
 5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention. Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.

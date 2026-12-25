@@ -2,7 +2,7 @@
 title: Debugging Training
 subtitle: "Tìm lỗi khi huấn luyện"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -143,7 +143,14 @@ Nếu không làm được, đó là bug, chứ không phải vấn đề siêu 
 
 Khi một batch đã chạy đúng, hãy tăng dần lượng dữ liệu theo từng bậc: một batch, rồi vài trăm mẫu, rồi toàn bộ tập. Ở mỗi bậc, kết quả phải đúng như mong đợi: vài trăm mẫu cũng phải được học thuộc, còn toàn bộ tập phải cho loss huấn luyện giảm đều và loss validation đi theo nó.
 
-Một phép kiểm tra đi kèm hữu ích là **kiểm tra với nhãn ngẫu nhiên**. Thay nhãn bằng nhãn ngẫu nhiên rồi huấn luyện. Một mạng lớn vẫn có thể học thuộc tập huấn luyện, nhưng accuracy trên validation phải ở mức đoán mò. Nếu accuracy validation cao hơn mức đoán mò khi dùng nhãn ngẫu nhiên, thông tin đang rò rỉ từ tập huấn luyện sang tập validation (mẫu trùng lặp, cùng một người dùng hay bệnh nhân xuất hiện ở cả hai phía). Xem [[Train, Validation and Test Sets]] về rò rỉ dữ liệu.
+Một phép kiểm tra đi kèm hữu ích là **kiểm tra với nhãn ngẫu nhiên**. Thay nhãn bằng nhãn ngẫu nhiên rồi huấn luyện. Một mạng lớn vẫn có thể học thuộc tập huấn luyện, nhưng accuracy trên validation phải ở mức đoán mò. Nếu không, thông tin đang rò rỉ từ tập huấn luyện sang tập validation. Cách bạn gán nhãn quyết định phép thử nhìn thấy được những rò rỉ nào:
+
+- Nhãn được xáo trước mọi bước tiền xử lý sẽ làm lộ ra một bước đã nhìn vào nhãn của mọi hàng, chẳng hạn việc chọn đặc trưng trước khi chia dữ liệu.
+- Mẫu trùng lặp, hay cùng một người dùng hoặc bệnh nhân nằm ở cả hai phía, chỉ lộ ra khi mọi bản sao của một mẫu, hoặc mọi hàng của một người dùng, nhận cùng một nhãn ngẫu nhiên. Nếu mỗi hàng có nhãn riêng, bản sao trong tập validation sẽ mang nhãn khác với nhãn đã được học thuộc, và accuracy vẫn ở mức đoán mò dù có rò rỉ.
+
+Xem [[Train, Validation and Test Sets]] về rò rỉ dữ liệu.
+
+**Kiểm tra cái gì phụ thuộc vào cái gì.** Các phép thử ở trên không nhìn thấy được việc thiếu causal mask: loss ở bước 0 vẫn là $$\ln C$$, và một batch vẫn được học thuộc dù có mask hay không. Vì vậy hãy kiểm tra thẳng sự phụ thuộc. Cho một batch chạy qua mô hình, cộng các logit tại một vị trí $$t$$ của một mẫu, gọi `backward`, rồi xem gradient theo embedding đầu vào. Với mô hình ngôn ngữ, gradient này phải bằng đúng 0 tại mọi vị trí sau $$t$$ và với mọi mẫu khác trong batch. Một giá trị khác 0 ở sau $$t$$ nghĩa là mask bị thiếu hoặc lệch một vị trí. Một giá trị khác 0 ở một mẫu khác nghĩa là một phép reshape hay transpose đã làm lẫn lộn chiều batch, hoặc [[Batch Normalization|batch normalization]] đang ở chế độ huấn luyện, vốn trộn các mẫu một cách có chủ ý. Bài hướng dẫn của Karpathy, trong phần [Tìm hiểu thêm](#learn-more), khuyên dùng phép kiểm tra này.
 
 ### Kiểm tra gradient bằng sai phân hữu hạn {#checking-a-gradient-by-finite-differences}
 
@@ -220,14 +227,14 @@ Một NaN ("not a number", không phải là số) trong loss không làm hỏng
 
 1. Làm cho lỗi tái hiện được. Cố định mọi seed, lưu lại batch và checkpoint ngay trước khi lỗi xảy ra. Một NaN mà bạn chạy lại được trong một phút thì rất dễ tìm.
 2. Kiểm tra đầu vào của batch đó trước tiên, xem có giá trị không hữu hạn hay khoảng giá trị vô lý không.
-3. Thêm forward hook để khẳng định (assert) đầu ra của mọi module đều hữu hạn, rồi chạy batch đó. Module đầu tiên thất bại là chỗ cần xem. Chế độ phát hiện bất thường của PyTorch (`torch.autograd.set_detect_anomaly(True)`) làm điều tương tự cho backward pass, nhưng chậm đi rất nhiều, nên chỉ dùng nó lúc chạy lại.
+3. Thêm forward hook để khẳng định (assert) đầu ra của mọi module đều hữu hạn, rồi chạy batch đó. Module đầu tiên thất bại là chỗ cần xem. Chế độ phát hiện bất thường của PyTorch (`torch.autograd.set_detect_anomaly(True)`) theo dõi backward pass, nhưng chỉ với NaN: nó báo lỗi ở phép toán backward đầu tiên trả về NaN. Giá trị vô cực thì lọt qua, nên một gradient vô cực của $$\sqrt{x}$$ tại $$x = 0$$ chỉ được báo ở phép toán phía sau, nơi nó biến thành NaN. Chế độ này làm huấn luyện chậm đi rất nhiều, nên chỉ dùng nó lúc chạy lại.
 4. Với [[Mixed-Precision Training]] dùng fp16, bộ co giãn loss động (dynamic loss scaler) sẽ bỏ qua những bước có gradient chứa vô cực và giảm hệ số co giãn. Thỉnh thoảng bỏ qua một bước là bình thường. Bỏ qua nhiều bước liên tiếp nghĩa là có tràn số thật sự trong forward pass, và không hệ số co giãn nào sửa được; bf16, với khoảng số mũ giống fp32, tránh được phần lớn các trường hợp này.
 
 ## Đỉnh nhọn của loss {#loss-spikes}
 
 Các lần chạy lớn, nhất là pretraining Transformer, có một kiểu hỏng đặc trưng: loss đang giảm êm thì bỗng vọt lên chỉ trong vài bước. Đôi khi nó hồi phục sau vài trăm bước. Đôi khi nó không bao giờ quay lại đường cong cũ, hoặc phân kỳ thành NaN.
 
-Các nguyên nhân thường gặp, xếp gần đúng từ hay gặp nhất:
+Các nguyên nhân thường gặp:
 
 - **Learning rate ở sát giới hạn ổn định**: learning rate đỉnh quá cao, hoặc warmup quá ngắn.
 - **Một batch xấu**: dữ liệu bị hỏng hoặc lặp lại cực nhiều, một chuỗi dài bất thường, một nguồn dữ liệu bị lấy mẫu quá nhiều. Nếu đỉnh nhọn xuất hiện ở cùng một bước trong hai lần chạy có cùng thứ tự dữ liệu nhưng khác seed, hãy nghi ngờ dữ liệu.
@@ -256,7 +263,7 @@ Trong trường hợp cực đoan, một tọa độ có gradient bằng 0 suố
 - Giảm $$\beta_2$$ (0.95), và đừng để $$\epsilon$$ nhỏ hơn quá nhiều so với $$\sqrt{v}$$ điển hình, vì một mẫu số rất nhỏ sẽ khuếch đại mọi thứ.
 - Chuẩn hóa query và key trước tích vô hướng ("QK-norm") để logit attention không thể tăng vô hạn.
 - Thêm một **z-loss** phụ nhỏ $$\alpha \log^2 Z$$, trong đó $$Z = \sum_k e^{z_k}$$ là hằng số chuẩn hóa của softmax ở lớp đầu ra, để các logit luôn ở gần một thang cố định. PaLM dùng $$\alpha = 10^{-4}$$.
-- Biện pháp cuối cùng: khởi động lại từ một checkpoint ngay trước đỉnh nhọn và bỏ qua các batch xung quanh nó. Báo cáo PaLM mô tả đúng cách làm này: khởi động lại khoảng 100 bước trước đỉnh nhọn và bỏ qua khoảng 200 đến 500 batch, sau đó đỉnh nhọn không lặp lại nữa.
+- Biện pháp cuối cùng: khởi động lại từ một checkpoint ngay trước đỉnh nhọn và bỏ qua các batch xung quanh nó. Báo cáo PaLM mô tả đúng cách làm này: khởi động lại khoảng 100 bước trước đỉnh nhọn và bỏ qua khoảng 200 đến 500 batch, sau đó đỉnh nhọn không lặp lại nữa. Các tác giả không đổ lỗi cho bản thân dữ liệu: cũng những batch đó, chạy lại từ một checkpoint sớm hơn, không gây ra đỉnh nhọn nào.
 
 Hãy ghi lại mọi đỉnh nhọn, bước xảy ra và những gì bạn đã thay đổi. Nếu đỉnh nhọn vẫn tiếp tục xuất hiện ở những bước khác sau khi bạn đã bỏ qua dữ liệu, thì dữ liệu không phải là nguyên nhân.
 
@@ -285,16 +292,16 @@ Phần lớn là không: một mạng hàng triệu tham số phải học thu�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Để kiểm tra, bạn huấn luyện với nhãn bị xáo ngẫu nhiên, và accuracy trên validation lại cao hơn hẳn mức đoán mò. Điều đó nói lên gì?</summary>
+<summary markdown="span">Để kiểm tra rò rỉ, bạn gán cho mỗi người dùng trong một tập ảnh một nhãn ngẫu nhiên, giống nhau cho mọi ảnh của người đó, rồi huấn luyện. Accuracy trên validation lại cao hơn hẳn mức đoán mò. Điều đó nói lên gì?</summary>
 
-Thông tin đang rò rỉ từ tập huấn luyện sang tập validation: có mẫu trùng hoặc gần trùng, hoặc cùng một người dùng, một video hay một nguồn nào đó nằm ở cả hai phía. Với nhãn ngẫu nhiên thì chẳng có gì thật để học, nên chỉ những mẫu huấn luyện đã học thuộc rồi xuất hiện lại trong validation mới cho điểm cao hơn mức đoán mò.
+Có những người dùng nằm ở cả tập huấn luyện lẫn tập validation. Nhãn ngẫu nhiên không nói gì về một bức ảnh ngoài việc nó là của ai, nên khi có nhiều người dùng trong tập validation, chỉ một mô hình nhận ra được những người dùng đã gặp lúc huấn luyện mới vượt được mức đoán mò. (Với mười người dùng, chỉ riêng may mắn đã cho từ 60% trở lên trong khoảng một phần năm số lần chạy.) Hãy chia theo người dùng rồi thử lại. Nếu bạn xáo nhãn theo từng ảnh thì hai ảnh của cùng một người sẽ mang hai nhãn không liên quan gì đến nhau, và phép thử sẽ bỏ sót rò rỉ này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Loss của bạn thành NaN ở bước 41,200. Sau khi đã lưu checkpoint và batch ngay trước đó, lệnh PyTorch nào giúp tìm phép toán backward sinh ra NaN đầu tiên, và vì sao không bật nó suốt cả lần chạy?</summary>
 
-`torch.autograd.set_detect_anomaly(True)`. Nó kiểm tra từng phép toán backward và báo phép nào sinh ra giá trị không hữu hạn, nhưng làm huấn luyện chậm đi rất nhiều, nên chỉ bật khi chạy lại batch đã lưu. Hãy kiểm tra đầu vào của batch đó trước, và dùng forward hook cho lượt forward ([Truy tìm NaN](#nan-hunting)).
+`torch.autograd.set_detect_anomaly(True)`. Nó kiểm tra đầu ra của từng phép toán backward và báo lỗi ở phép đầu tiên trả về NaN, nhưng làm huấn luyện chậm đi rất nhiều, nên chỉ bật khi chạy lại batch đã lưu. Hãy kiểm tra đầu vào của batch đó trước, và dùng forward hook cho lượt forward ([Truy tìm NaN](#nan-hunting)).
 
 </details>
 

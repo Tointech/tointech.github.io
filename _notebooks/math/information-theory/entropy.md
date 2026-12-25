@@ -1,7 +1,7 @@
 ---
 title: Entropy
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [information-theory]
 ---
@@ -15,7 +15,7 @@ Think of **surprise**. If an event was certain, seeing it tells you nothing (sur
 
 **Entropy is the average surprise.** A fair coin is maximally unpredictable (1 bit per flip). A coin that lands heads 90% of the time is boring: you are rarely surprised, so its entropy is low (0.47 bits). A two-headed coin has entropy 0.
 
-Another reading: entropy is the smallest average number of yes/no questions (bits) needed to encode outcomes from the distribution.
+Another reading: entropy is the smallest average number of yes/no questions (bits) per outcome, if you may encode many outcomes together. A single flip of the 90% coin still takes one question, but a long run of flips can be coded in about 0.47 bits per flip (see [the length of the best code](#entropy-is-the-length-of-the-best-code)).
 
 ## Why surprise is a logarithm
 Why $$-\log p$$ and not, say, $$1/p$$ or $$1 - p$$? Write down what a measure of surprise $$s(p)$$ should do:
@@ -76,7 +76,7 @@ $$
 </figure>
 
 - **Fair coin:** $$H = -\tfrac12 \log_2 \tfrac12 - \tfrac12 \log_2 \tfrac12 = \tfrac12 + \tfrac12 = 1$$ bit.
-- **Biased coin, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1 \approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322 \approx 0.137 + 0.332 = 0.469$$ bits.
+- **Biased coin, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1$$ $$\approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322$$ $$\approx 0.137 + 0.332 = 0.469$$ bits.
 
 ### The uniform distribution is the most uncertain
 For $$K$$ outcomes, $$H(p) \le \log K$$, with equality only for the uniform distribution $$u(x) = 1/K$$. One line of proof uses the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative:
@@ -139,7 +139,7 @@ Figure 2 measures the ideas of this note on real text: the entropy of English le
 ## Entropy across ML
 - [[Cross-Entropy and KL Divergence]]: cross-entropy is the average surprise when you *expect* one distribution but data come from another; entropy is its lower bound.
 - [[Decision Trees and Ensembles]]: a split is chosen to maximize information gain, the drop in label entropy after the split.
-- [[Language Models]]: the loss per token is measured in nats (or bits); perplexity $$= e^{\text{loss}}$$ is the "effective number of choices" per token.
+- [[Language Models]]: the loss per token is measured in nats (or bits); with the loss in nats, perplexity $$= e^{\text{loss}}$$ is the "effective number of choices" per token.
 - [[Policy Gradients]] often add an entropy bonus so the policy does not become deterministic too early.
 
 ## Check yourself

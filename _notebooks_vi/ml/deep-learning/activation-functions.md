@@ -2,7 +2,7 @@
 title: Activation Functions
 subtitle: "Hàm kích hoạt"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
@@ -54,7 +54,7 @@ Tích $$p(1 - p)$$ với $$p \in (0, 1)$$ lớn nhất tại $$p = 1/2$$, tức 
 Với tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, đạt giá trị 1 tại $$z = 0$$. Gần gốc tọa độ, con số này tốt gấp bốn lần sigmoid, nhưng ở hai đuôi tanh vẫn bão hòa giống hệt sigmoid.
 
 ### Vì sao đầu ra quanh số 0 lại có lợi {#why-zero-centred-outputs-help}
-Đầu ra của sigmoid luôn dương. Xét một nơ-ron ở lớp kế tiếp, $$z = w^\top h + b$$, có mọi đầu vào $$h$$ đều dương. Gradient theo trọng số của nó là $$\partial L / \partial w = (\partial L / \partial z)\, h$$: một số vô hướng nhân với một vector dương. Vì vậy trong một bước, mọi trọng số của nó phải cùng tăng hoặc cùng giảm. Nếu điểm cần đến đòi hỏi tăng một số trọng số và giảm những trọng số khác, nó phải đi theo đường zig-zag. Đầu ra của tanh có tâm tại 0 nên tránh được vấn đề này. Đó là lý do chính khiến tanh thay thế sigmoid ở các lớp ẩn (và vì sao các [[RNN]] của thập niên 1990 và 2000 dùng tanh).
+Đầu ra của sigmoid luôn dương. Xét một nơ-ron ở lớp kế tiếp, $$z = w^\top h + b$$, có mọi đầu vào $$h$$ đều dương. Gradient theo trọng số của nó là $$\partial L / \partial w = (\partial L / \partial z)\, h$$: một số vô hướng nhân với một vector dương. Vì vậy mỗi ví dụ huấn luyện đẩy mọi trọng số của nơ-ron cùng tăng hoặc cùng giảm. Nếu điểm cần đến đòi hỏi tăng một số trọng số và giảm những trọng số khác, nó phải đi theo đường zig-zag. (Lấy trung bình trên một mini-batch trộn hai dấu lại với nhau, nên vấn đề nhẹ đi.) Đầu ra của tanh có tâm tại 0 nên tránh được vấn đề này. Đó là lý do chính khiến tanh thay thế sigmoid ở các lớp ẩn (và vì sao các [[RNN]] của thập niên 1990 và 2000 dùng tanh).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="activations" data-config='{"fns":["relu","leaky","sigmoid","tanh","gelu","silu"],"derivative":true}'></div>
@@ -113,7 +113,7 @@ Cách khắc phục là cho phía âm một độ dốc nhỏ, để gradient kh
 
 - **Leaky ReLU**: $$\max(\alpha z, z)$$ với $$\alpha$$ nhỏ và cố định, thường là $$0.01$$.
 - **PReLU**: giống như trên, nhưng $$\alpha$$ được học riêng cho từng kênh.
-- **ELU**: bằng $$z$$ khi $$z > 0$$ và bằng $$\alpha(e^{z} - 1)$$ khi $$z \le 0$$, trơn tại 0 và có đầu ra gần với trung bình 0 hơn.
+- **ELU**: bằng $$z$$ khi $$z > 0$$ và bằng $$\alpha(e^{z} - 1)$$ khi $$z \le 0$$, có đầu ra gần với trung bình 0 hơn và, với giá trị thường dùng $$\alpha = 1$$, không bị gãy tại 0.
 
 Trong thực tế, ReLU thường, với cách khởi tạo và learning rate hợp lý, đã chạy tốt; các biến thể leaky chỉ cải thiện chút ít, nếu có.
 
@@ -142,7 +142,7 @@ Cả hai đều **không đơn điệu**: chúng trũng xuống dưới 0 trư�
 Khối MLP trong Transformer hiện đại tiến thêm một bước: để mạng tự *học* cái cổng của mình. Một **gated linear unit** (GLU, đơn vị tuyến tính có cổng) tính hai ánh xạ tuyến tính của đầu vào rồi nhân chúng với nhau theo từng phần tử:
 
 $$
-\mathrm{SwiGLU}(x) = \big( \mathrm{SiLU}(W_1 x) \odot W_3 x \big)\, W_2 .
+\mathrm{SwiGLU}(x) = W_2 \big( \mathrm{SiLU}(W_1 x) \odot W_3 x \big) .
 $$
 
 Ở đây $$W_1 x$$ và $$W_3 x$$ là hai phép chiếu lên chiều ẩn, $$\odot$$ là tích theo từng phần tử, và $$W_2$$ chiếu trở lại. Hãy so với GELU, vốn dùng một hàm cố định của chính $$z$$ làm cổng cho $$z$$: trong SwiGLU, cổng $$\mathrm{SiLU}(W_1 x)$$ và tín hiệu đi qua cổng $$W_3 x$$ là hai đặc trưng riêng biệt, đều được học. Vì vậy nó không còn là một "hàm kích hoạt" theo nghĩa hẹp nữa, mà là một lớp nhỏ có phép nhân. Tích của hai số hạng tuyến tính khiến MLP có dạng bậc hai theo đầu vào ở gần 0, một khối cơ bản phong phú hơn một đường dốc (ramp) như ReLU.
@@ -158,7 +158,7 @@ Mọi điều ở trên nói về các lớp **ẩn**, nơi mục tiêu là cho 
 | nhị phân hoặc đa nhãn | sigmoid cho từng đầu ra | binary cross-entropy |
 | một trong $$K$$ lớp | [[Softmax]] | cross-entropy |
 
-Trong mỗi trường hợp, gradient theo logit đều là "dự đoán trừ mục tiêu", vì đạo hàm của hàm log trong loss triệt tiêu đạo hàm của hàm kích hoạt đầu ra (được chứng minh trong [[Logistic Regression]] và [[Softmax]]). Sự triệt tiêu này cũng giải thích vì sao sigmoid dùng ở đầu ra vẫn ổn dù nó là một lựa chọn tồi cho lớp ẩn: ở đầu ra, loss xóa đi tác hại của hiện tượng bão hòa.
+Trong mỗi trường hợp, gradient theo đầu ra của lớp tuyến tính cuối cùng đều là "dự đoán trừ mục tiêu" (khi viết sai số bình phương là $$\tfrac12 (\hat y - y)^2$$). Với sigmoid và softmax, đó là vì đạo hàm của hàm log trong loss triệt tiêu đạo hàm của hàm kích hoạt đầu ra (được chứng minh trong [[Logistic Regression]] và [[Softmax]]). Sự triệt tiêu này cũng giải thích vì sao sigmoid dùng ở đầu ra vẫn ổn dù nó là một lựa chọn tồi cho lớp ẩn: ở đầu ra, loss xóa đi tác hại của hiện tượng bão hòa.
 
 ## Tự kiểm tra {#check-yourself}
 

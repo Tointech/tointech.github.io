@@ -2,7 +2,7 @@
 title: Support Vector Machines
 subtitle: "Máy vector hỗ trợ"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
@@ -67,21 +67,21 @@ $$
 <circle class="ax" cx="154.0" cy="212.0" r="10"/>
 <circle class="ax" cx="154.0" cy="136.0" r="10"/>
 <line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"/>
-<text class="ts" x="139" y="170">2/‖w‖ = 1.41</text>
-<text class="ts" x="232" y="240">wᵀx + b = 0</text>
-<text class="ts" x="46" y="41">khoanh tròn: support vector</text>
+<text class="ts" x="114" y="188" text-anchor="end">2/‖w‖ = 1.41</text>
+<text class="ts tc" x="198" y="213" transform="rotate(45 198 218)">wᵀx + b = 0</text>
+<text class="ts" x="76" y="41">khoanh tròn: support vector</text>
 <text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text>
 <line class="ax" x1="340" y1="250" x2="580" y2="250"/><line class="ax" x1="412" y1="250" x2="412" y2="52"/>
 <path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"/>
 <path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"/>
 <path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"/>
-<text class="ts tc" x="364" y="265">-1</text>
+<text class="ts tc" x="364" y="265">−1</text>
 <text class="ts tc" x="412" y="265">0</text>
 <text class="ts tc" x="460" y="265">1</text>
 <text class="ts tc" x="508" y="265">2</text>
 <text class="ts tc" x="556" y="265">3</text>
-<text class="ts" x="400" y="199">1</text>
-<text class="ts" x="400" y="144">2</text>
+<text class="ts" x="334" y="199" text-anchor="end">1</text>
+<text class="ts" x="334" y="144" text-anchor="end">2</text>
 <text class="ts tc" x="460" y="282">lề m = y·f(x)</text>
 <text class="ts" x="458" y="129">hinge max(0, 1 − m)</text>
 <text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text>
@@ -118,12 +118,12 @@ $$
 \min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
 $$
 
-Như vậy SVM là một mô hình tuyến tính được huấn luyện với **hinge loss** cộng một số hạng phạt L2 ([[Regularization]]), và có thể huấn luyện bằng [[Stochastic Gradient Descent|SGD]] như mọi mô hình khác (dùng subgradient tại điểm gãy). Hãy so sánh với logistic regression, vốn cực tiểu hóa $$\log(1 + e^{-y f(x)})$$ cộng cùng số hạng phạt đó. Hình 1 (bên phải) vẽ hai loss này cạnh nhau, dưới dạng hàm của lề $$m = y f(x)$$. Cả hai đều phạt các câu trả lời sai gần như tuyến tính, và cả hai đều là cận trên lồi của loss 0–1. Khác biệt nằm ở phía bên phải: hinge loss bằng *đúng* 0 khi một điểm đã vượt ra ngoài lề, nên những điểm đó không đóng góp gì vào gradient hay vào nghiệm. Logistic loss thì vẫn kéo nhẹ mọi điểm. Tính thưa (sparsity) của SVM đến từ đây, và đây cũng là lý do SVM không cho ra xác suất, trong khi logistic regression thì có.
+Như vậy SVM là một mô hình tuyến tính được huấn luyện với **hinge loss** cộng một số hạng phạt L2 ([[Regularization]]), và có thể huấn luyện bằng [[Stochastic Gradient Descent|SGD]] như mọi mô hình khác (dùng subgradient tại điểm gãy). Hãy so sánh với logistic regression, vốn cực tiểu hóa $$\log(1 + e^{-y f(x)})$$ cộng cùng số hạng phạt đó. Hình 1 (bên phải) vẽ hai loss này cạnh nhau, dưới dạng hàm của lề $$m = y f(x)$$. Cả hai đều phạt các câu trả lời sai gần như tuyến tính, và cả hai đều là cận trên lồi của loss 0–1 (logistic loss thì phải tính theo bit, như trong hình). Khác biệt nằm ở phía bên phải: hinge loss bằng *đúng* 0 khi một điểm đã vượt ra ngoài lề, nên những điểm đó không đóng góp gì vào gradient hay vào nghiệm. Logistic loss thì vẫn kéo nhẹ mọi điểm. Tính thưa (sparsity) của SVM đến từ đây, và đây cũng là lý do SVM không cho ra xác suất, trong khi logistic regression thì có.
 
 Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có các lớp chồng lấn nhau, và (xem trước phần [kernel trick](#the-kernel-trick)) cùng bộ máy đó làm được gì với kernel Gauss.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Ba ô hình vẽ các con chim cánh cụt theo chiều dài mỏ (trục x, mm) và độ sâu mỏ (trục y, mm), với biên quyết định f = 0 là đường liền, các đường lề f = ±1 là nét đứt, và các support vector được khoanh tròn màu đen. a: Adelie (màu cam) với Chinstrap (màu xanh dương), SVM tuyến tính với C = 0.03; một hành lang rộng chứa 84 support vector được khoanh tròn, nhiều điểm nằm bên trong lề. b: cùng dữ liệu với C = 100; hành lang hẹp và chỉ còn 12 support vector được khoanh tròn gần biên. c: Chinstrap (màu xanh dương) với Adelie và Gentoo gộp chung (màu cam), dùng kernel RBF; biên liền là một đường cong khép kín bao quanh cụm Chinstrap ở góc trên bên phải, và 53 support vector nằm dọc theo nó." loading="lazy">
+<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Ba ô hình vẽ các con chim cánh cụt theo chiều dài mỏ (trục x, mm) và độ dày mỏ (trục y, mm), với biên quyết định f = 0 là đường liền, các đường lề f = ±1 là nét đứt, và các support vector được khoanh tròn màu đen. a: Adelie (màu cam) với Chinstrap (màu xanh dương), SVM tuyến tính với C = 0.03; một hành lang rộng chứa 84 support vector được khoanh tròn, nhiều điểm nằm bên trong lề. b: cùng dữ liệu với C = 100; hành lang hẹp và chỉ còn 12 support vector được khoanh tròn gần biên. c: Chinstrap (màu xanh dương) với Adelie và Gentoo gộp chung (màu cam), dùng kernel RBF; biên liền là một đường cong khép kín bao quanh cụm Chinstrap ở góc trên bên phải, và 53 support vector được khoanh tròn nằm trên các đường lề nét đứt hoặc giữa chúng, vài điểm ở rìa ngoài của các cụm khác, cách xa biên liền." loading="lazy">
 <figcaption>Hình 2. SVM lề mềm trên dữ liệu chim cánh cụt Palmer, các đặc trưng được chuẩn hóa trước khi khớp. (a) Adelie (−1) với Chinstrap (+1), 219 con, kernel tuyến tính, vi phạm chỉ bị phạt nhẹ, C = 0.03: hành lang giữa f = −1 và f = +1 (nét đứt) rộng 1.68 độ lệch chuẩn và có 84 điểm chạm hoặc lọt vào trong; mỗi điểm như vậy đều là một support vector (khoanh tròn). (b) Cùng dữ liệu với C = 100: vi phạm trở nên đắt đỏ, hành lang co lại còn 0.29 độ lệch chuẩn và chỉ còn 12 support vector. Biên bị nghiêng đi, nhưng cả hai thiết lập đều phân loại các con chim giữ lại để kiểm tra tốt như nhau (96% theo 10-fold cross-validation); C là nút vặn cân bằng độ chệch và phương sai, cần được tinh chỉnh, chứ không phải cứ vặn lên là mô hình tốt hơn. (c) Chinstrap với hai loài còn lại (342 con), không có đường thẳng nào tách được: kernel RBF với γ = 1 tạo một biên khép kín bao quanh cụm Chinstrap, dùng 53 support vector, và đạt accuracy 95% trên dữ liệu giữ lại, so với 88% của SVM tuyến tính.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
@@ -200,11 +200,11 @@ Mẹo này không chỉ dành riêng cho SVM. Bất kỳ thuật toán nào ch�
 
 ## Điểm mạnh, chi phí và vị trí của SVM ngày nay {#strengths-costs-and-where-svms-stand}
 
-Bài toán tối ưu của SVM là lồi, nên không có cực tiểu cục bộ và không phải lo về cách khởi tạo, và việc cực đại hóa lề hoạt động tốt khi có ít mẫu nhưng nhiều đặc trưng. Phân loại văn bản với đặc trưng bag-of-words từng là thế mạnh lâu năm của SVM, và với một kernel tốt, SVM là phương pháp dẫn đầu trên nhiều benchmark trong những năm 2000.
+Bài toán tối ưu của SVM là lồi, nên không có cực tiểu cục bộ và không phải lo về cách khởi tạo, và việc cực đại hóa lề hoạt động tốt khi có ít mẫu nhưng nhiều đặc trưng. Lề là một khoảng cách Euclid, nên đặc trưng có khoảng giá trị lớn sẽ lấn át các đặc trưng khác, giống như trong [[k-Nearest Neighbors]]: hãy chuẩn hóa các đặc trưng trước, như ở Hình 2. Phân loại văn bản với đặc trưng bag-of-words từng là thế mạnh lâu năm của SVM, và với một kernel tốt, SVM là phương pháp dẫn đầu trên nhiều benchmark trong những năm 2000.
 
 Cái giá phải trả là ma trận kernel: $$n^2$$ phần tử cần lưu trữ và, với các bộ giải tiêu chuẩn, khoảng từ $$n^2$$ đến $$n^3$$ phép tính để huấn luyện. Với $$n = 100{,}000$$, riêng ma trận Gram đã có $$10^{10}$$ phần tử. Hơn nữa, kernel phải được chọn tay từ trước khi huấn luyện, trong khi [[Neural Networks]] tự học ánh xạ đặc trưng $$\phi$$ từ dữ liệu và huấn luyện bằng SGD với thời gian tuyến tính theo $$n$$. Trên các tập dữ liệu lớn về ảnh, âm thanh và văn bản, đặc trưng học được đã thắng. Lớp cuối của một mạng nơ-ron vẫn là một bộ phân loại tuyến tính trên các đặc trưng học được, và một số mạng thậm chí còn được huấn luyện với hinge loss; ý tưởng về lề vẫn sống tiếp trong metric learning và [[Contrastive Learning]], nơi các hàm loss đòi hỏi những cặp khớp nhau phải có điểm số cao hơn những cặp không khớp ít nhất một khoảng lề nào đó.
 
-Khi có nhiều hơn hai lớp, cách thông thường là kết hợp các SVM nhị phân: **one-vs-rest** (một lớp với phần còn lại) huấn luyện mỗi lớp một bộ phân loại để tách lớp đó khỏi tất cả các lớp khác, rồi dự đoán lớp có $$f(x)$$ lớn nhất.
+Khi có nhiều hơn hai lớp, cách thông thường là kết hợp các SVM nhị phân. **One-vs-rest** (một lớp với phần còn lại) huấn luyện mỗi lớp một bộ phân loại để tách lớp đó khỏi tất cả các lớp khác, rồi dự đoán lớp có $$f(x)$$ lớn nhất. **One-vs-one** (từng cặp lớp) huấn luyện một bộ phân loại cho mỗi cặp lớp (45 bộ khi có mười lớp), mỗi bộ trên một tập dữ liệu nhỏ hơn, rồi cho chúng bỏ phiếu; `SVC` của scikit-learn làm theo cách này.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -245,6 +245,6 @@ $$n^2 = 4 \times 10^{10}$$ phần tử, mỗi phần tử 8 byte, khoảng 320 G
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): các chương về kernel method và support vector machine.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): các chương về kernel method và support vector machine.
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 12 "Classification with Support Vector Machines".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 9 "Support Vector Machines".

@@ -1,7 +1,7 @@
 ---
 title: Embeddings
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -25,7 +25,7 @@ $$
 
 trong đó hàng $$i$$ là vector của phần tử $$i$$, còn $$e_i$$ là vector one-hot của $$i$$. Nhân một vector one-hot với $$E$$ thực chất chỉ là chọn ra một hàng, nên trong code nó được cài đặt như một phép tra bảng (`nn.Embedding`), không bao giờ là một phép nhân ma trận thật.
 
-- Các hàng của $$E$$ là tham số bình thường, được huấn luyện bằng [[Backpropagation]] cùng với phần còn lại của mạng; chỉ những hàng ứng với các phần tử có trong mini-batch mới nhận gradient.
+- Các hàng của $$E$$ là tham số bình thường, được huấn luyện bằng [[Backpropagation]] cùng với phần còn lại của mạng; qua phép tra bảng này, chỉ những hàng ứng với các phần tử có trong mini-batch mới nhận gradient.
 - Độ giống nhau giữa các phần tử được đo bằng tích vô hướng hoặc [[Cosine Similarity|độ tương đồng cosine]] $$\cos(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
 
 ## Tính tay độ tương đồng cosine trên một bảng nhỏ {#cosine-similarity-on-a-toy-table-by-hand}
@@ -44,7 +44,7 @@ $$
 
 "cat" giống "dog" hơn nhiều so với "apple", điều mà mã hóa one-hot (cosine bằng 0 với mọi cặp) không bao giờ thể hiện được.
 
-Đó là lý do độ giống nhau thường được đo bằng [[Cosine Similarity|độ tương đồng cosine]] thay vì tích vô hướng thô: các từ hay gặp thường có chuẩn lớn hơn, và việc chuẩn hóa sẽ loại bỏ ảnh hưởng đó khi điều bạn cần là "nghĩa giống nhau".
+Độ giống nhau thường được đo bằng [[Cosine Similarity|độ tương đồng cosine]] thay vì tích vô hướng thô, vì chuẩn của một vector còn phản ánh những thứ ngoài nghĩa, chẳng hạn phần tử đó xuất hiện bao nhiêu lần trong dữ liệu huấn luyện, và việc chuẩn hóa sẽ loại bỏ ảnh hưởng đó khi điều bạn cần là "nghĩa giống nhau".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 300" width="520" role="img" aria-label="Phép chiếu hai chiều của các embedding từ đơn giản, trong đó người, động vật và trái cây tạo thành ba cụm">
@@ -99,7 +99,7 @@ Skip-gram là một trong hai mô hình của bài báo word2vec gốc (Hình 2)
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Biểu đồ phân tán gồm 27 điểm có nhãn, là 26 chữ cái thường và một dấu chấm, đặt tại tọa độ embedding 2 chiều học được. Các nguyên âm a, e, i, o và u nằm cạnh nhau ở tận cùng bên trái; q nằm riêng ở tận cùng bên phải, g nằm riêng ở trên cùng, và dấu chấm ở gần đáy." width="400" loading="lazy">
-<figcaption>Hình 3. Hình học sinh ra từ huấn luyện chứ không phải từ đặc trưng làm bằng tay: bảng embedding 2 chiều của một mô hình ngôn ngữ nhỏ ở mức ký tự (một MLP dự đoán chữ cái tiếp theo của một cái tên từ ba chữ cái trước đó) sau khi huấn luyện trên khoảng 32,000 cái tên. Các nguyên âm, vốn xuất hiện trong ngữ cảnh giống nhau, nằm gần nhau; các chữ hiếm như q, và token kết thúc tên “.”, nằm tách riêng.
+<figcaption>Hình 3. Hình học sinh ra từ huấn luyện chứ không phải từ đặc trưng làm bằng tay: bảng embedding 2 chiều của một mô hình ngôn ngữ nhỏ ở mức ký tự (một MLP dự đoán chữ cái tiếp theo của một cái tên từ ba chữ cái trước đó) sau khi huấn luyện trên những cái tên lấy từ một danh sách khoảng 32,000 tên. Các nguyên âm, vốn xuất hiện trong ngữ cảnh giống nhau, nằm gần nhau; chữ hiếm q, và token “.” đánh dấu chỗ bắt đầu và kết thúc của một cái tên, nằm tách riêng.
 <span class="nb-credit">Nguồn: Karpathy (2022), <a href="https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb">Neural Networks: Zero to Hero, makemore part 2 (MLP)</a>. MIT.</span></figcaption>
 </figure>
 

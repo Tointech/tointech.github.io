@@ -1,7 +1,7 @@
 ---
 title: KV Cache
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [scaling, inference]
 ---
@@ -68,18 +68,18 @@ Vậy thì lưu chúng lại. Ở mỗi lớp, giữ một ma trận key và m�
 <text class="ts tc" x="445" y="30">a</text>
 <text class="ts tc" x="479" y="30">mới</text>
 <rect class="f2" fill-opacity="0.8" x="528" y="100" width="60" height="28"/><text class="t tc" x="558" y="119">q (mới)</text>
-<line class="c2 thin" x1="528" y1="108" x2="105" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="139" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="173" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="207" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="241" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="275" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="309" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="343" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="377" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="411" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="445" y2="69"/>
-<line class="c2 thin" x1="528" y1="108" x2="479" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="105" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="139" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="173" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="207" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="241" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="275" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="309" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="343" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="377" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="411" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="445" y2="69"/>
+<line class="c1 thin" x1="528" y1="108" x2="479" y2="69"/>
 <text class="ts" x="90" y="198">xanh dương: query mới tính điểm với mọi key; xanh lá: trọng số softmax trộn mọi value</text>
 <line class="c3 thin dash" x1="528" y1="122" x2="105" y2="150"/>
 <line class="c3 thin dash" x1="528" y1="122" x2="139" y2="150"/>
@@ -121,14 +121,14 @@ Một ngữ cảnh 4096 token cần $$4096 \times 0.5$$ MiB $$= 2$$ GiB, và m�
 **Llama 2 70B** dùng [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] với 8 KV head trên 80 lớp:
 
 $$
-2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KB per token},
+2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KiB per token},
 $$
 
 tức 1.25 GiB cho 4096 token. Tính trên mỗi token, con số này còn nhỏ hơn mô hình 7B dùng multi-head attention đầy đủ, dù mô hình lớn hơn gấp mười lần.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div>
-<figcaption>Thử xem: một mô hình cỡ 7B (32 lớp, 32 KV head kích thước 128, bf16) cần 2 GiB cache cho mỗi request 4096 token. Tăng batch cho đến khi cache lấp đầy phần GPU còn lại sau 14 GB trọng số, rồi đặt số KV head thành 8 và xem batch phục vụ được tăng gấp 4.</figcaption>
+<figcaption>Thử xem: một mô hình cỡ 7B (32 lớp, 32 KV head kích thước 128, bf16) cần 2 GiB cache cho mỗi request 4096 token. Tăng batch cho đến khi cache lấp đầy phần GPU còn lại sau 14 GB trọng số, ở khoảng 30 request. Rồi đặt số KV head thành 8: cùng batch đó chỉ cần một phần tư bộ nhớ, nên có thể tăng batch tiếp, đến khoảng 120 request.</figcaption>
 </figure>
 
 ## Prefill và decode {#prefill-and-decode}
@@ -171,10 +171,10 @@ Khi đó một bước decode đọc $$14 + 30 \cdot 2.15 \approx 78$$ GB, mất
 ## Làm cache nhỏ lại {#making-the-cache-smaller}
 Thừa số nào trong công thức kích thước cũng đã có người tìm cách giảm.
 
-- **Ít KV head hơn ($$n_{\text{kv}}$$).** Multi-query attention chỉ giữ một KV head, grouped-query attention giữ vài head ([[Attention#Sharing keys and values: MQA and GQA|MQA và GQA]]). Giảm từ 32 xuống 8 KV head làm cache nhỏ đi 4 lần mà chất lượng giảm rất ít, nên GQA giờ đã thành tiêu chuẩn. Multi-head latent attention (dùng trong các mô hình của DeepSeek) còn đi xa hơn: nó chỉ lưu một vector ẩn (latent) đã nén cho mỗi token, rồi dựng lại key và value từ đó.
+- **Ít KV head hơn ($$n_{\text{kv}}$$).** Multi-query attention chỉ giữ một KV head, grouped-query attention giữ vài head ([[Attention#Sharing keys and values: MQA and GQA|MQA và GQA]]). Giảm từ 32 xuống 8 KV head làm cache nhỏ đi 4 lần mà chất lượng giảm rất ít, nên GQA giờ đã thành tiêu chuẩn. Multi-head latent attention (dùng trong DeepSeek-V2 đến V3.2) còn đi xa hơn: với mỗi token ở mỗi lớp, nó chỉ lưu hai thứ: một vector ẩn (latent) đã nén, từ đó dựng lại được key và value, và một key ngắn dùng chung cho mọi head để mang thông tin vị trí. Với DeepSeek-V3, đó là 61 lớp × (512 + 64) con số, khoảng 69 KiB mỗi token ở bf16, chưa tới một phần tư của Llama 2 70B.
 - **Ít byte hơn ($$b$$).** [[Quantization|Lượng tử hóa]] cache xuống int8 hoặc fp8 làm nó nhỏ đi một nửa, int4 còn một phần tư. Key thường có những kênh chứa giá trị ngoại lai (outlier), nên ở đây, cũng như với trọng số, dùng hệ số tỉ lệ (scale) riêng cho từng kênh hay từng nhóm là rất quan trọng.
 - **Ít token hơn ($$t$$).** Sliding-window attention cho mỗi token chỉ nhìn vào $$W$$ token gần nhất, nên cache ngừng lớn lên khi đạt $$W$$ mỗi lớp; một số mô hình xen kẽ lớp dùng cửa sổ với lớp dùng attention đầy đủ. Các chính sách eviction (loại token khỏi cache) bỏ đi những token được xem là không quan trọng, chấp nhận chút rủi ro về chất lượng.
-- **Ít lớp có cache riêng hơn.** Một số kiến trúc cho các lớp liền kề dùng chung key và value của một lớp.
+- **Ít lớp có cache riêng hơn.** Một số kiến trúc cho các lớp liền kề dùng chung key và value của một lớp. [[State-Space Models#Hybrids|Mô hình lai (hybrid)]] còn đi xa hơn: chúng thay phần lớn các lớp attention bằng lớp hồi quy, có trạng thái giữ nguyên kích thước dù ngữ cảnh dài đến đâu.
 
 Hình 2 minh họa cách đầu tiên: bao nhiêu query dùng chung một head key và value.
 
@@ -188,12 +188,12 @@ Hình 2 minh họa cách đầu tiên: bao nhiêu query dùng chung một head k
 Một cache lớn dần từng token một rất khó cấp phát. Một server đơn giản sẽ đặt trước cho mỗi request một vùng nhớ liền mạch, đủ cho độ dài tối đa. Phần lớn request kết thúc sớm hơn nhiều, nên phần lớn bộ nhớ đã đặt không bao giờ được dùng, và các khoảng trống giữa những vùng nhớ có kích thước khác nhau làm phần còn lại bị phân mảnh. Hình 3 cho thấy ba kiểu lãng phí.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="Một dãy ô nhớ chứa KV cache của hai request. Request A: bảy ô cho các token của prompt, một ô cho token đang được sinh, hai ô đặt trước cho các token tương lai, rồi 2038 ô sẽ không bao giờ được dùng. Tiếp theo là hai ô trống giữa hai vùng nhớ, ghi là phân mảnh ngoài. Request B: ba ô prompt, một ô hiện tại, một ô đặt trước, rồi 507 ô không bao giờ được dùng." width="680" loading="lazy">
+<img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="Một dãy ô nhớ chứa KV cache của hai request. Request A: bảy ô cho các token của prompt, một ô cho token đã sinh, một ô cho bước hiện tại, hai ô đặt trước cho các token tương lai, rồi 2038 ô sẽ không bao giờ được dùng. Tiếp theo là hai ô trống giữa hai vùng nhớ, ghi là phân mảnh ngoài. Request B: ba ô prompt, một ô hiện tại, một ô đặt trước, rồi 507 ô không bao giờ được dùng." width="680" loading="lazy">
 <figcaption>Hình 3. Bộ nhớ KV cache khi cấp phát trước các vùng liền mạch, cho hai request (mỗi ô một từ). Mỗi vùng nhớ có kích thước bằng độ dài tối đa, nên ngoài các ô đang dùng, nó còn chứa các ô <em>đặt trước</em> sẽ được lấp sau, và một đoạn đuôi dài mà request đã kết thúc trước khi chạm tới (<em>phân mảnh trong</em>: 2038 ô với request A, 507 ô với B). Khoảng trống giữa hai vùng nhớ quá nhỏ để chứa thêm request khác (<em>phân mảnh ngoài</em>). Phân trang loại bỏ cả đoạn đuôi lẫn các khoảng trống.
 <span class="nb-credit">Nguồn: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
-**PagedAttention** của vLLM mượn ý tưởng bộ nhớ ảo của hệ điều hành: cache được lưu thành các khối có kích thước cố định (mặc định 16 token), mỗi chuỗi có một bảng khối ánh xạ vị trí logic sang khối vật lý, và kernel attention đi theo bảng đó. Một chuỗi chỉ lấy khối mới khi khối cuối của nó đã đầy, nên phần lãng phí luôn dưới một khối cho mỗi chuỗi. Các khối còn có thể **dùng chung**: những request có cùng system prompt, hay nhiều mẫu sinh từ cùng một prompt, trỏ đến cùng các khối vật lý cho phần prefix chung, và chỉ sao chép một khối khi chúng bắt đầu khác nhau. **Prefix caching** giữ lại những khối như vậy giữa các request, để prompt lặp lại khỏi phải prefill lần nữa.
+**PagedAttention** của vLLM mượn ý tưởng bộ nhớ ảo của hệ điều hành: cache được lưu thành các khối có kích thước cố định (16 token trong bài báo; từ phiên bản 0.34, vLLM mặc định dùng 64 token), mỗi chuỗi có một bảng khối ánh xạ vị trí logic sang khối vật lý, và kernel attention đi theo bảng đó. Một chuỗi chỉ lấy khối mới khi khối cuối của nó đã đầy, nên phần lãng phí luôn dưới một khối cho mỗi chuỗi. Các khối còn có thể **dùng chung**: những request có cùng system prompt, hay nhiều mẫu sinh từ cùng một prompt, trỏ đến cùng các khối vật lý cho phần prefix chung, và chỉ sao chép một khối khi chúng bắt đầu khác nhau. **Prefix caching** giữ lại những khối như vậy giữa các request, để prompt lặp lại khỏi phải prefill lần nữa.
 
 Khi ngay cả bộ nhớ GPU phân trang cũng cạn, server hoặc tạm dừng (preempt) một request (bỏ cache của nó rồi tính lại sau, hoặc chuyển các khối của nó sang bộ nhớ CPU (host)), hoặc từ chối nhận thêm việc. Việc lập lịch đó là chủ đề của bài [[Inference Serving]].
 
@@ -221,7 +221,7 @@ Không. Mỗi chuỗi attend tới cache của riêng nó, nên batch 64 phải 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Llama 2 70B (320 KB cache mỗi token) được phục vụ ở bf16 trên hai GPU 80 GB. Bỏ qua các chi phí khác, cùng lúc chứa được bao nhiêu request 4096 token?</summary>
+<summary markdown="span">Llama 2 70B (320 KiB cache mỗi token) được phục vụ ở bf16 trên hai GPU 80 GB. Bỏ qua các chi phí khác, cùng lúc chứa được bao nhiêu request 4096 token?</summary>
 
 Trọng số chiếm 140 GB trong 160 GB, còn lại khoảng 20 GB. Mỗi request cần $$4096 \times 320$$ KiB $$= 1.25$$ GiB $$\approx 1.34$$ GB, nên chứa được $$\lfloor 20 / 1.34 \rfloor = 14$$ request. Nếu không dùng grouped-query attention (64 KV head thay vì 8), mỗi request sẽ cần gấp 8 lần, và chỉ vừa đúng một request.
 
@@ -230,7 +230,7 @@ Trọng số chiếm 140 GB trong 160 GB, còn lại khoảng 20 GB. Mỗi reque
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một server dành sẵn một vùng cache liền mạch 8192 token cho mỗi request, nhưng trung bình mỗi request chỉ dùng 1000 token. Bao nhiêu phần bộ nhớ đã dành bị lãng phí, và PagedAttention tránh điều đó thế nào?</summary>
 
-Khoảng $$7192 / 8192 \approx 88\%$$ mỗi vùng không bao giờ được dùng, và khoảng trống giữa các vùng còn làm phân mảnh phần còn lại. PagedAttention lưu cache thành các khối cố định 16 token, ánh xạ qua bảng khối của từng chuỗi, và chỉ lấy khối mới khi khối cuối đã đầy, nên phần lãng phí dưới một khối cho mỗi chuỗi ([Bộ nhớ phân trang](#paged-memory)).
+Khoảng $$7192 / 8192 \approx 88\%$$ mỗi vùng không bao giờ được dùng, và khoảng trống giữa các vùng còn làm phân mảnh phần còn lại. PagedAttention lưu cache thành các khối nhỏ cố định (16 đến 64 token), ánh xạ qua bảng khối của từng chuỗi, và chỉ lấy khối mới khi khối cuối đã đầy, nên phần lãng phí dưới một khối cho mỗi chuỗi ([Bộ nhớ phân trang](#paged-memory)).
 
 </details>
 

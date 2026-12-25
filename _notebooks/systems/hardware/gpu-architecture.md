@@ -1,7 +1,7 @@
 ---
 title: How a GPU Works
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
@@ -106,7 +106,7 @@ A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cac
 <text class="t tc" x="535.0" y="243">L1 / shared 192 KB</text>
 <text class="ts" x="16" y="290">HBM ↔ L2 ↔ SMs: ~2 TB/s total from 80 GB of HBM2e</text>
 </svg>
-<figcaption>Figure 1. A GPU is many SMs (blue, 24 of A100's 108 drawn) sharing an L2 cache (orange) and off-chip HBM (green). Each SM has its own cores, Tensor Cores, registers and fast shared memory; everything an SM computes on must first travel in from HBM.</figcaption>
+<figcaption>Figure 1. A GPU is many SMs (blue, 24 of A100's 108 drawn) sharing an L2 cache (orange) and off-chip HBM (green; the full chip design has six HBM stacks, the A100 uses five of them). Each SM has its own cores, Tensor Cores, registers and fast shared memory; everything an SM computes on must first travel in from HBM.</figcaption>
 </figure>
 
 ## Programming it: kernels, warps and blocks
@@ -318,5 +318,5 @@ Every warp of 32 threads contains both kinds, and a warp runs one instruction st
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute vs memory bandwidth vs overhead, and operator fusion — the best first read.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on GPU architecture and CUDA programming (SIMD/SIMT, warps, latency hiding).
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): the "Programming Model" chapter (kernels, thread hierarchy, memory hierarchy) and the hardware implementation chapter (SIMT, warps).
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): the "Programming Model" section (kernels, thread hierarchy, memory hierarchy) and, under "Advanced Kernel Programming", the hardware implementation (SIMT, warps).
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): its GPU chapter, on how SMs, HBM and NVLink set the limits for LLM training and inference.

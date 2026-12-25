@@ -2,7 +2,7 @@
 title: Residual Connections
 subtitle: "Kết nối tắt"
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -76,7 +76,7 @@ $$
 
 Giờ "không làm gì" có nghĩa là $$F(x) = 0$$, mà đó chính là thứ một khối có trọng số nhỏ vốn đã tính ra. 36 lớp thêm vào trong thí nghiệm tưởng tượng ở trên trở nên không tốn gì: nếu chúng vô ích, chúng cứ ở gần 0, và mạng chạy như một mạng nông hơn. Nếu chúng hữu ích, mỗi khối học một *phần hiệu chỉnh* cho những gì có trước nó. Thực nghiệm cho thấy các phần dư học được trong các ResNet đã huấn luyện quả thật nhỏ, nên cách đặt lại bài toán này khớp với điều mà mạng muốn làm.
 
-Với các khối residual, mạng 56 lớp huấn luyện tới lỗi *thấp hơn* mạng 20 lớp, đúng như lẽ ra phải thế, và cùng bài báo đó đã huấn luyện một mạng 152 lớp trên ImageNet, thắng cuộc thi phân loại ImageNet năm 2015. Một nghiên cứu tiếp theo đã huấn luyện một ResNet 1,001 lớp trên CIFAR-10.
+Với các khối residual, mạng 56 lớp huấn luyện tới lỗi *thấp hơn* mạng 20 lớp, đúng như lẽ ra phải thế. Cùng bài báo đó đã huấn luyện các mạng sâu tới 152 lớp trên ImageNet, và một tập hợp (ensemble) các mạng này đã thắng cuộc thi phân loại ImageNet năm 2015. Một nghiên cứu tiếp theo đã huấn luyện một ResNet 1,001 lớp trên CIFAR-10.
 
 ## Vì sao gradient không bị mất {#why-gradients-survive}
 Nhìn vào backward pass sẽ thấy hiệu ứng này rõ hơn. Lấy đạo hàm của khối:
@@ -116,7 +116,7 @@ $$
 0.9^{20} \approx 0.12 .
 $$
 
-Các nhánh "yếu" y như trước, vậy mà vẫn còn lại 12% gradient thay vì một phần triệu. Với $$F' = 0$$, con số này sẽ đúng bằng 1. Bài học tổng quát: trong một mạng thông thường, hệ số mỗi lớp là bất cứ giá trị nào mà lớp đó tình cờ có, và nó bị lũy thừa lên mũ $$L$$; trong một mạng residual, hệ số mỗi lớp là $$1$$ cộng một số nhỏ, và $$(1 + \delta)^L$$ vẫn ở mức vừa phải khi $$\lvert \delta \rvert$$ vào khoảng $$1/L$$ hoặc nhỏ hơn.
+Các nhánh còn yếu hơn cả các lớp thông thường ở trên (độ dốc có độ lớn 0.1 so với 0.5), vậy mà vẫn còn lại 12% gradient thay vì một phần triệu. Với $$F' = 0$$, con số này sẽ đúng bằng 1. Bài học tổng quát: trong một mạng thông thường, hệ số mỗi lớp là bất cứ giá trị nào mà lớp đó tình cờ có, và nó bị lũy thừa lên mũ $$L$$; trong một mạng residual, hệ số mỗi lớp là $$1$$ cộng một số nhỏ, và $$(1 + \delta)^L$$ vẫn ở mức vừa phải khi $$\lvert \delta \rvert$$ vào khoảng $$1/L$$ hoặc nhỏ hơn.
 
 ### Nhiều đường đi với độ dài khác nhau {#many-paths-of-different-lengths}
 Trải ba khối ra, $$x_3 = x_2 + F_3(x_2)$$ và cứ thế, rồi nhân các Jacobian ra:
@@ -169,9 +169,9 @@ $$
 y = x + F\big(\mathrm{ReLU}(\mathrm{BN}(x))\big) ,
 $$
 
-để không còn gì nằm trên đường tắt. Khi đó $$x_L = x_\ell + \sum_{k > \ell} F_k(\cdot)$$ một cách chính xác, và gradient từ loss đến được mọi khối qua một hàm đồng nhất thuần túy. Đây là điều giúp mạng 1,001 lớp huấn luyện được.
+để không còn gì nằm trên đường tắt. Khi đó $$x_L = x_\ell + \sum_{k > \ell} F_k(\cdot)$$ một cách chính xác, và gradient từ loss đến được mọi khối qua một hàm đồng nhất thuần túy. Nhờ vậy các mạng rất sâu dễ tối ưu hơn: trên CIFAR-10, lỗi kiểm tra của một ResNet 1,001 lớp giảm từ 7.61% xuống 4.92%.
 
-Cùng lựa chọn này xuất hiện lại trong Transformer dưới dạng **post-norm** (LayerNorm sau phép cộng, thiết kế ban đầu) so với **pre-norm** (LayerNorm ở đầu mỗi nhánh, từ GPT-2 và gần như mọi mô hình sau đó); pre-norm dễ huấn luyện hơn cũng vì lý do đó. Bài [[Transformer]] so sánh hai cách này.
+Cùng lựa chọn này xuất hiện lại trong Transformer dưới dạng **post-norm** (LayerNorm sau phép cộng, thiết kế ban đầu) so với **pre-norm** (LayerNorm ở đầu mỗi nhánh, dùng trong GPT-2 và phần lớn các mô hình sau đó); pre-norm dễ huấn luyện hơn cũng vì lý do đó. Bài [[Transformer]] so sánh hai cách này.
 
 ### Luồng residual lớn dần theo độ sâu {#the-stream-grows-with-depth}
 Đường đi thông suốt này cũng có cái giá của nó. Nếu đầu ra của các nhánh gần như độc lập với luồng residual, phương sai của chúng cộng dồn lại:
@@ -180,7 +180,9 @@ $$
 \mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,
 $$
 
-nên phương sai của luồng residual tăng tuyến tính theo số khối. Có hai cách chữa tiêu chuẩn. Cách thứ nhất là cho mỗi nhánh bắt đầu gần 0, bằng cách đặt hệ số thang đo $$\gamma$$ của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0 (khi đó mỗi khối khởi đầu đúng là hàm đồng nhất). Cách thứ hai, dùng trong GPT-2, nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$ khi có $$N$$ khối residual, để phương sai của tổng không phụ thuộc độ sâu ([[Initialization and Normalization]]).
+nên phương sai của luồng residual tăng tuyến tính theo số khối. Điều này chỉ đúng khi trong mỗi nhánh có một lớp chuẩn hóa, nhờ đó phương sai mà nhánh ghi ra không phụ thuộc vào phương sai mà nó đọc vào. Nếu không có, một nhánh khởi tạo kiểu He bắt đầu bằng ReLU, như khối pre-activation ở trên, ghi ra lượng phương sai xấp xỉ lượng nó đọc vào, nên mỗi khối làm phương sai của luồng *tăng gấp đôi*: sau 24 khối, nó đã tăng $$2^{24} \approx 1.7 \times 10^7$$ lần. (Một nhánh bắt đầu bằng lớp trọng số ghi ra gấp đôi lượng nó đọc vào, nên còn tăng nhanh hơn nữa.)
+
+Có hai cách chữa tiêu chuẩn cho mức tăng tuyến tính. Cách thứ nhất là cho mỗi nhánh bắt đầu gần 0, bằng cách đặt hệ số thang đo $$\gamma$$ của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0 (khi đó mỗi khối khởi đầu đúng là hàm đồng nhất). Cách thứ hai, dùng trong GPT-2, nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$ khi có $$N$$ nhánh residual (mỗi khối Transformer có hai nhánh), để phương sai của tổng không phụ thuộc độ sâu ([[Initialization and Normalization]]).
 
 ## Luồng residual trong Transformer {#the-residual-stream-in-transformers}
 Transformer áp dụng cùng ý tưởng đó cho hai loại lớp con, attention và MLP, mỗi lớp con được cộng vào một vector chạy dọc theo mạng:

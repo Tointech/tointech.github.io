@@ -2,7 +2,7 @@
 title: "Bayes' Theorem"
 subtitle: "Định lý Bayes"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -50,10 +50,10 @@ Tính lại bằng cách đếm người (như phần hiển thị của widget)
 <figcaption>Thử xem: tỉ lệ mắc bệnh 1%, xét nghiệm có độ nhạy 99% và tỉ lệ dương tính giả 5% (độ đặc hiệu 95%). Cứ 10,000 người thì có 99 người bệnh và 495 người khỏe cho kết quả dương tính, nên P(bệnh ∣ +) = 99/594 = 1/6. Hãy tăng độ đặc hiệu lên 99.9% hoặc tăng tiên nghiệm lên 20% và xem hậu nghiệm nhảy vọt.</figcaption>
 </figure>
 
-Nhầm lẫn $$P(+ \mid D) = 99\%$$ với $$P(D \mid +) = 17\%$$ được gọi là **bỏ qua tỉ lệ nền** (base-rate neglect), và đây là lỗi xác suất phổ biến nhất (trong y khoa, ở tòa án, và cả khi đánh giá mô hình học máy: precision không phải là recall).
+Nhầm lẫn $$P(+ \mid D) = 99\%$$ với $$P(D \mid +) = 17\%$$ được gọi là **bỏ qua tỉ lệ nền** (base-rate neglect), và đây là một trong những lỗi xác suất phổ biến nhất (trong y khoa, ở tòa án, và cả khi đánh giá mô hình học máy: precision không phải là recall).
 
 ### Xét nghiệm dương tính lần thứ hai {#a-second-positive-test}
-Giả sử một xét nghiệm thứ hai, độc lập với lần đầu, cũng cho kết quả dương tính. Hậu nghiệm của hôm qua trở thành tiên nghiệm của hôm nay, $$P(D) = 1/6$$:
+Giả sử một xét nghiệm thứ hai cũng cho kết quả dương tính, và hai kết quả độc lập với nhau *khi đã biết* bạn có bệnh hay không. (Một xét nghiệm lặp lại đúng sai sót cũ trên cùng một người thì không cho thêm thông tin gì.) Hậu nghiệm của hôm qua trở thành tiên nghiệm của hôm nay, $$P(D) = 1/6$$:
 
 $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
@@ -76,7 +76,7 @@ $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-Mỗi bằng chứng độc lập cộng log tỉ số hợp lý của riêng nó vào một điểm số tích lũy. Đây đúng là dạng của [[Logistic Regression]]: logit $$\mathbf{w}^\top \mathbf{x} + b$$ là một log-odds, bias $$b$$ đóng vai trò tiên nghiệm, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
+Mỗi bằng chứng, nếu độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai, cộng log tỉ số hợp lý của riêng nó vào một điểm số tích lũy. Đây đúng là dạng của [[Logistic Regression]]: logit $$\mathbf{w}^\top \mathbf{x} + b$$ là một log-odds, log-odds tiên nghiệm nằm trong bias $$b$$, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
 
 **Bài toán xét nghiệm theo tỉ lệ cược.** Tỉ số hợp lý của xét nghiệm là $$0.99 / 0.05 = 19.8$$. Tỉ lệ cược tiên nghiệm là $$1 : 99$$.
 
@@ -89,7 +89,7 @@ Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đ
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Ba hình con. a: histogram cân nặng của 73 con cái và 73 con đực chim cánh cụt Adelie, mỗi giới có một đường Gauss được khớp; tại 3.9 kg, đường của con đực cao gấp 5.0 lần đường của con cái. b: xác suất hậu nghiệm là con đực theo cân nặng, một đường cong hình chữ S cho tiên nghiệm 0.5 với tỉ lệ con đực quan sát được trong tám khoảng cân nặng nằm trên đó, và cùng đường cong đó dịch sang trái khi tiên nghiệm là 0.9, sang phải khi tiên nghiệm là 0.1. c: biểu đồ phân tán, mỗi con chim cánh cụt là một điểm với log tỉ số hợp lý từ độ dày mỏ theo log tỉ số hợp lý từ cân nặng, con cái ở góc dưới trái và con đực ở góc trên phải, được tách bởi đường chéo nơi tổng hai log tỉ số bằng 0; chỉ dùng cân nặng thì phân loại đúng 84%, dùng cả hai số đo thì đúng 89%." loading="lazy">
-<figcaption>Hình 1. Quy tắc Bayes trên 146 con chim cánh cụt Adelie (73 cái, 73 đực): con này có phải con đực không? (a) Độ hợp lý p(x ∣ đực) và p(x ∣ cái) của cân nặng x, mỗi đường được khớp bằng một phân phối Gauss. Với một con nặng 3.9 kg, giả thuyết "đực" có độ hợp lý cao gấp 5.0 lần. (b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong. (c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes; ở đây hệ số tương quan giữa chúng trong nhóm con đực chỉ là 0.16.
+<figcaption>Hình 1. Quy tắc Bayes trên 146 con chim cánh cụt Adelie (73 cái, 73 đực): con này có phải con đực không? (a) Độ hợp lý p(x ∣ đực) và p(x ∣ cái) của cân nặng x, mỗi đường được khớp bằng một phân phối Gauss. Với một con nặng 3.9 kg, giả thuyết "đực" có độ hợp lý cao gấp 5.0 lần. (b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong. (c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes. Ở đây điều đó chỉ gần đúng: hệ số tương quan giữa chúng là 0.16 trong nhóm con đực và 0.40 trong nhóm con cái, nên phép cộng đếm hai lần một phần bằng chứng. Nếu mô hình hóa cả sự tương quan này, các log tỉ số nhỏ đi trung bình khoảng một phần năm, nhưng tỉ lệ phân loại đúng vẫn là 89%.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -120,7 +120,7 @@ Tỉ lệ cược tiên nghiệm là $$1 : 4$$; từ "prize" có tỉ số hợp
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phát hiện gian lận bắt được 95% giao dịch gian lận và báo động nhầm 2% giao dịch trung thực. Gian lận chiếm 0.1% tổng số giao dịch. Một giao dịch bị báo động: khả năng nó là gian lận có phải 95% không?</summary>
 
-Không, đó chính là lỗi bỏ qua tỉ lệ nền. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Giao dịch trung thực nhiều đến mức số báo động nhầm của chúng gấp khoảng 21 lần số gian lận thật. Nói theo ngôn ngữ đánh giá mô hình: recall là 95%, còn precision chỉ 4.5%.
+Không, đó chính là lỗi bỏ qua tỉ lệ nền. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Giao dịch trung thực nhiều đến mức số báo động nhầm của chúng gấp khoảng 21 lần số gian lận bắt được. Nói theo ngôn ngữ đánh giá mô hình: recall là 95%, còn precision chỉ 4.5%.
 
 </details>
 

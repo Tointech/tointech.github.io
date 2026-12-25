@@ -2,7 +2,7 @@
 title: Mutual Information
 subtitle: "Thông tin tương hỗ"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [information-theory]
 ---
@@ -15,11 +15,11 @@ tags: [information-theory]
 
 Cho $$X$$ nhận giá trị $$-1$$, $$0$$ hoặc $$1$$ với xác suất bằng nhau, và $$Y = X^2$$. Biết $$X$$ là biết chính xác $$Y$$. Thế nhưng hệ số tương quan của chúng bằng 0: $$\mathbb{E}[X] = 0$$ và $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, nên $$\mathrm{Cov}(X, Y) = 0$$. Hệ số tương quan chỉ đo sự phụ thuộc *tuyến tính*, còn sự phụ thuộc ở đây là một parabol.
 
-Hình 1 cho thấy cùng thất bại đó trên dữ liệu mẫu. Ở hàng dưới cùng, hai biến phụ thuộc nhau rất mạnh (một đường sin, một parabol, một đường tròn, bốn cụm), vậy mà hệ số r của Pearson xấp xỉ bằng 0; còn MIC, một điểm số đo sự phụ thuộc xây dựng từ thông tin tương hỗ, vẫn lớn hơn 0 rõ rệt với hầu hết các trường hợp.
+Hình 1 cho thấy cùng thất bại đó trên dữ liệu mẫu. Ở sáu ô đầu của hàng dưới cùng (một đường cong hình chữ W, hai hình vuông xoay, một parabol, một chữ X và một đường tròn), hai biến phụ thuộc nhau, vậy mà hệ số r của Pearson xấp xỉ bằng 0. MIC, một điểm số đo sự phụ thuộc xây dựng từ thông tin tương hỗ, đạt ít nhất 0.2 ở cả sáu ô, trong khi nhiễu thuần túy (đám mây tròn ở hàng trên) chỉ được 0.1. Ô cuối cùng thì khác. Bốn cụm trông có vẻ có cấu trúc, nhưng dù x bằng bao nhiêu, y vẫn rơi vào cụm trên hay cụm dưới với cùng khả năng như nhau, nên x và y độc lập, và cả hai điểm số đều thấp là đúng.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Hai mươi mốt biểu đồ điểm nhỏ xếp thành ba hàng, mỗi biểu đồ có tiêu đề ghi r Pearson và MIC. Hàng trên: các đám mây Gauss với r từ 1 đến −1, trong đó MIC giảm từ 1.0 xuống 0.1 rồi tăng lại. Hàng giữa: các đường thẳng hoàn hảo với độ dốc khác nhau, MIC bằng 1.0 cho tất cả trừ đường nằm ngang. Hàng dưới: các hình phi tuyến như sóng sin, hình vuông xoay, parabol, chữ X, đường tròn và bốn cụm, tất cả có r trong khoảng −0.0 đến 0.1 nhưng MIC lên tới 0.8." width="680" loading="lazy">
-<figcaption>Hình 1. Hệ số tương quan Pearson r so với hệ số thông tin cực đại (maximal information coefficient, MIC, một điểm số thông tin tương hỗ đã chuẩn hóa về khoảng 0 đến 1) trên 21 tập dữ liệu tổng hợp. Hàng trên: với các đám mây Gauss, cả hai thước đo đều phản ánh độ mạnh của xu hướng tuyến tính. Hàng dưới: r gần bằng 0 với mọi hình, trong khi MIC đạt 0.8 với đường sin và 0.6 với đường tròn, vì biết x thực sự giúp thu hẹp các giá trị có thể của y.
+<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Hai mươi mốt biểu đồ điểm nhỏ xếp thành ba hàng, mỗi biểu đồ có tiêu đề ghi r Pearson và MIC. Hàng trên: các đám mây Gauss với r từ 1 đến −1, trong đó MIC giảm từ 1.0 xuống 0.1 rồi tăng lại. Hàng giữa: các đường thẳng hoàn hảo với độ dốc khác nhau, MIC bằng 1.0 cho tất cả trừ đường nằm ngang. Hàng dưới: một đường cong hình chữ W, hai hình vuông xoay, một parabol, một chữ X, một đường tròn và bốn cụm, tất cả có r trong khoảng −0.0 đến 0.1; MIC lần lượt là 0.8, 0.2, 0.2, 0.4, 0.4, 0.6 và 0.1." width="680" loading="lazy">
+<figcaption>Hình 1. Hệ số tương quan Pearson r so với hệ số thông tin cực đại (maximal information coefficient, MIC, một điểm số thông tin tương hỗ đã chuẩn hóa về khoảng 0 đến 1) trên 21 tập dữ liệu tổng hợp. Hàng trên: với các đám mây Gauss, cả hai thước đo đều phản ánh độ mạnh của xu hướng tuyến tính. Hàng dưới: r gần bằng 0 với mọi hình, trong khi MIC đạt 0.8 với đường cong chữ W và 0.6 với đường tròn, vì biết x thực sự giúp thu hẹp các giá trị có thể của y. Với bốn cụm thì không, và MIC chỉ là 0.1, thấp như đám mây tròn ở hàng trên.
 <span class="nb-credit">Nguồn: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. File hình theo giấy phép MIT (probml/pml-book).</span></figcaption>
 </figure>
 
@@ -183,7 +183,7 @@ $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số tính trung bình đều bằng 1 và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; các công trình sau đã chứng minh cận này đúng với mọi critic.)
+**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1, không ứng viên nào nổi bật, và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; các công trình sau đã chứng minh cận này đúng với mọi critic.)
 
 **Hệ quả.**
 
@@ -232,4 +232,4 @@ $$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nat. Vì loss không th
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về thông tin tương hỗ.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chương 2 (Probabilities), phần lý thuyết thông tin về entropy có điều kiện và thông tin tương hỗ.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết về contrastive representation learning, để hiểu InfoNCE và cận thông tin tương hỗ của nó.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): bài "Contrastive Representation Learning", để hiểu InfoNCE và mối liên hệ của nó với thông tin tương hỗ. Bản thân cận đó được chứng minh ở mục 2.3 của [bài báo CPC](https://arxiv.org/abs/1807.03748).

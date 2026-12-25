@@ -1,7 +1,7 @@
 ---
 title: Git on the Command Line
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]
@@ -16,7 +16,7 @@ aliases: [Git, Branches, Commits]
 Git feels confusing when you think of it as a list of changes. It is simpler than that. A Git repository is a small database in the hidden `.git` folder of your project, and it stores three kinds of things:
 
 - A **commit** is a snapshot of every tracked file in the project at one moment, plus a little metadata: the author, the time, a message, and the ID of its **parent** commit (the snapshot it came from). Git stores unchanged files only once, so a snapshot of a big project is cheap.
-- Each commit is named by a **hash**: a 40-character hexadecimal ID such as `3f9a1c2…`, computed from the commit's content and its parent's hash. If anything in the history changed, every later hash would change too. That is why a hash is a reliable fingerprint of "exactly this code": the property we will use to make experiments reproducible. Usually the first 7 characters are enough to name a commit.
+- Each commit is named by a **hash**: a 40-character hexadecimal ID such as `3f9a1c2…` (64 characters in repositories that use the newer SHA-256 format, the planned default of Git 3.0), computed from the commit's content and its parent's hash. If anything in the history changed, every later hash would change too. That is why a hash is a reliable fingerprint of "exactly this code": the property we will use to make experiments reproducible. Usually the first 7 characters are enough to name a commit.
 - A **branch** is just a name that points to one commit. `main` is not a container of commits; it is a sticky note on the newest commit of that line of work. When you commit on a branch, the new commit's parent is the old tip, and the note moves forward to the new commit.
 
 Figure 1 contrasts the two ways a version-control system can store history.
@@ -138,7 +138,7 @@ git commit -m "Fix off-by-one in patch sampler"    # commit what is staged, with
 git commit                     # without -m: Git opens your editor for a longer message
 ```
 
-Avoid `git add .` and `git commit -a` until your `.gitignore` is in order (see below): they stage everything, including the 2 GB checkpoint you forgot was in the folder.
+Avoid `git add .` until your `.gitignore` is in order (see below): it stages everything in the folder, including the 2 GB checkpoint you forgot was there. `git commit -a` has the opposite gap: it commits every change to files Git already tracks, but never a new file, so the module you just created stays out of the commit.
 
 A good commit message has a short first line (about 50 characters) saying what the commit does, in the imperative ("Add focal loss", not "added stuff"), then a blank line and, if useful, a paragraph on *why*. The why is what you will need in six months.
 
@@ -147,7 +147,7 @@ A good commit message has a short first line (about 50 characters) saying what t
 ```bash
 git log --oneline                     # one line per commit: short hash and message
 git log --oneline --graph --all       # the commit graph of all branches, drawn in text (like Figure 2)
-git log -p -- src/model.py            # every change ever made to one file, with the diffs
+git log -p --follow -- src/model.py   # the changes to one file with the diffs, also before a rename (can miss commits from merged branches)
 git show 3f9a1c2                      # one commit: its message and its changes
 git blame src/model.py                # who last changed each line, and in which commit
 ```
@@ -187,6 +187,8 @@ cd ../my-project-exp && python train.py ...          # run there; keep editing m
 git worktree remove ../my-project-exp                # when the experiment is done
 ```
 
+Two things to know about the second folder. It starts with the tracked files only, so ignored ones such as `data/` and `.env` are missing there: pass full paths, or link them in (then write the pattern as `/data`, without the final slash, or Git treats the link as a new file). And `git worktree remove` deletes the folder. It refuses if there are modified or untracked files, but it says nothing about ignored ones, so a `checkpoints/` folder listed in `.gitignore` is gone without a warning. Write outputs to a path outside the worktree, or copy them out first.
+
 ## Merge and rebase
 
 When an experiment branch works, its commits need to get into `main`. There are two ways, and the difference is only in the shape of the graph.
@@ -214,7 +216,7 @@ Figure 4 shows the two results side by side for a branch `experiment` that split
 <figure class="nb-fig">
 <img src="/assets/img/notebook/git-cli-merge-vs-rebase.png" alt="Two commit graphs with commits C0, C1, C2 in a line, then C3 on the master line and C4 on a branch called experiment, both children of C2. Top (a): a new commit C5 has two parents, C3 and C4, and master points to C5. Bottom (b): C4 is greyed out; a new commit C4-prime sits after C3 in a straight line, experiment points to C4-prime and master still points to C3." width="600" loading="lazy">
 <figcaption>Figure 4. The same diverged history integrated two ways. (a) Merge: a new commit C5 with two parents, C3 and C4; the fork stays visible in the graph. (b) Rebase: the change of C4 is replayed on top of C3 as a new commit C4′ with a new hash, giving a straight line; the old C4 (grey) is abandoned, and a fast-forward of <code>master</code> to C4′ finishes the job.
-<span class="nb-credit">Source: Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (2nd ed.), Sec. 3.6, Figs. 28 and 29 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
+<span class="nb-credit">Source: Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (2nd ed.), Sec. 3.6, Figs. 36 and 37 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
 </figure>
 
 **Conflicts.** If both sides changed the same lines, Git stops and marks the file:
@@ -227,7 +229,7 @@ lr = 1e-3
 >>>>>>> exp-lr
 ```
 
-The part above `=======` is your current branch, the part below is the incoming one. Edit the file to the version you want, delete the three marker lines, then `git add` the file and run `git commit` (for a merge) or `git rebase --continue` (for a rebase). If you get lost, `git merge --abort` or `git rebase --abort` returns everything to how it was before you started.
+In a merge, the part above `=======` is your current branch and the part below is the incoming one. In a rebase the sides are swapped: `HEAD` is the branch you are rebasing onto, and the part below is your own commit, because Git is replaying your commits one by one on top of that branch. Edit the file to the version you want, delete the three marker lines, then `git add` the file and run `git commit` (for a merge) or `git rebase --continue` (for a rebase). If you get lost, `git merge --abort` or `git rebase --abort` takes you back to your last commit. Commit or stash your own edits before you start: an edit or a new file that you `git add` during the conflict is deleted by the abort.
 
 ## Remotes: fetch, pull, push
 
@@ -245,7 +247,7 @@ git push -u origin exp-lr        # first push of a new branch: -u remembers orig
 
 `git pull` is two steps, fetch and merge, and doing them separately on a server is a good habit: `git fetch`, look at what came in, then merge. Recent Git versions ask you to choose what `pull` should do with diverged histories; `git config --global pull.ff only` is a safe choice, since it refuses to merge unless it is a fast-forward and leaves the decision to you.
 
-If `git push` is rejected with "Updates were rejected because the remote contains work that you do not have", someone (maybe you, from your laptop) pushed first. Pull, then push again. Do not reach for `git push --force`: it replaces the remote branch with yours and deletes the other commits there. If you really must overwrite (for example after rebasing your own branch), use `git push --force-with-lease`, which refuses if the remote has commits you have not seen.
+If `git push` is rejected with "Updates were rejected because the remote contains work that you do not have", someone (maybe you, from your laptop) pushed first. The two histories have now diverged, so a plain `git pull` stops with an error, both with `pull.ff only` and with Git's default settings. Say how to combine them: `git pull --rebase` replays your unpushed commits on top of the new ones, `git pull --no-rebase` makes a merge commit. Then push again. Do not reach for `git push --force`: it replaces the remote branch with yours and deletes the other commits there. If you really must overwrite (for example after rebasing your own branch), use `git push --force-with-lease`, which refuses if the remote has commits you have not fetched yet.
 
 GitHub no longer accepts account passwords for Git over HTTPS. Use an SSH key ([[SSH and Remote Servers]]) with `git@github.com:...` URLs, or a personal access token.
 
@@ -269,7 +271,7 @@ Git can undo almost anything that was committed. It cannot undo what was never c
 - `--mixed` (the default) also resets the staging area. Your files keep the changes, unstaged.
 - `--hard` also overwrites your working tree. **Any uncommitted change in any tracked file is deleted without a prompt and cannot be recovered by Git.** Before typing it, run `git status`, and if anything there is worth keeping, `git stash` it or commit it to a temporary branch first.
 
-`git clean -fd` deletes untracked files and folders (things Git never saw, such as new scripts you did not add). That is also unrecoverable. Run `git clean -n` first: it only lists what would be deleted.
+`git clean -fd` deletes untracked files and folders (things Git never saw, such as new scripts you did not add). That is also unrecoverable. Run `git clean -nd` first: it only lists what would be deleted. Keep the `d`: plain `git clean -n` leaves out the untracked folders that `-fd` will delete.
 
 ### The reflog: the safety net
 
@@ -303,9 +305,9 @@ A `.gitignore` file at the top of the repository lists patterns Git should never
 ```bash
 # .gitignore
 # data and outputs: keep them outside Git, or on shared storage
-data/
-outputs/
-checkpoints/
+/data/
+/outputs/
+/checkpoints/
 *.pt
 *.pth
 *.ckpt
@@ -326,7 +328,9 @@ __pycache__/
 *.key
 ```
 
-`git check-ignore -v path/to/file` tells you which line of which ignore file matches, which helps when a file is unexpectedly ignored. Ignoring only affects untracked files: if a file is already committed, add it to `.gitignore` and then run `git rm --cached file` to stop tracking it (the file on disk stays).
+The leading `/` ties a pattern to the folder that holds the `.gitignore`. Without it, `data/` matches a folder of that name at any depth, so the code in `src/data/` would be ignored too: `git status` never shows its new files, and everyone who clones the project is missing them.
+
+`git check-ignore -v path/to/file` tells you which line of which ignore file matches, which helps when a file is unexpectedly ignored. Ignoring only affects untracked files: if a file is already committed, add it to `.gitignore` and then run `git rm --cached file` to stop tracking it. Your own copy on disk stays for now, but checking out an older commit that still tracks the file overwrites it without a warning, and coming back deletes it. The next `git pull` also deletes it in every other clone, including the one on the server. So keep a copy outside the repository first.
 
 What to do with what you ignored:
 
@@ -346,7 +350,7 @@ Git becomes a lab notebook if you follow a few habits. None of them takes more t
 ```bash
 git rev-parse HEAD                  # the full hash of the checked-out commit
 git rev-parse --short HEAD          # the 7-character version
-git describe --always --dirty       # short hash, with "-dirty" appended if there are uncommitted changes
+git describe --always --long --dirty  # last annotated tag (if any), commits since then, short hash; "-dirty" if tracked files changed
 git status --porcelain              # prints nothing if the working tree is clean (easy to test in scripts)
 ```
 
@@ -363,7 +367,7 @@ def git_state():
 print(git_state())   # e.g. {'commit': '3f9a1c2e...', 'dirty': False}
 ```
 
-A "dirty" run is not reproducible from its hash alone, because the hash does not include the uncommitted edits. So either commit before launching (a quick work-in-progress commit is fine), or save the output of `git diff HEAD` into the run directory too. Experiment trackers such as Weights & Biases can record the commit automatically, but it costs nothing to log it yourself. Months later, `git switch --detach 3f9a1c2` (or a new branch at that hash) brings back exactly the code of that run. Detached HEAD just means HEAD points to a commit directly instead of a branch; make a branch if you want to commit from there.
+A "dirty" run is not reproducible from its hash alone, because the hash does not include the uncommitted edits. So either commit before launching (a quick work-in-progress commit is fine), or save the output of `git diff HEAD` into the run directory too. That diff leaves out files Git has never seen (the `??` lines of `git status --porcelain`), so run `git add -N new_loss.py` on each of them first: it tells Git about the file without staging its content. Experiment trackers such as Weights & Biases can record the commit automatically, but it costs nothing to log it yourself. Months later, `git switch --detach 3f9a1c2` (or a new branch at that hash) brings back exactly the code of that run. Detached HEAD just means HEAD points to a commit directly instead of a branch; make a branch if you want to commit from there.
 
 **Tag the commits behind reported results.** When a table goes into a paper, tag the commit:
 
@@ -384,6 +388,7 @@ git bisect good paper-v1-table2  # this one was good
 # Git checks out a commit in the middle; test it (a short eval), then tell Git:
 git bisect good                  # or: git bisect bad
 # ... repeat until Git prints "<hash> is the first bad commit"
+git bisect run ../quick_eval.sh  # or let Git do the steps: the script exits with 0 for good, 1 for bad
 git bisect reset                 # return to where you started
 ```
 
@@ -437,7 +442,7 @@ Run `git reflog`, find the line where HEAD was at the newest of the three commit
 <details class="nb-check" markdown="1">
 <summary markdown="span">`git push` is rejected with "Updates were rejected because the remote contains work that you do not have". What do you do, and what should you not do?</summary>
 
-Someone pushed first: run `git pull` (or `git fetch`, look, then merge or rebase), resolve any conflicts, and push again. Do not use `git push --force`, which replaces the remote branch with yours and deletes the commits you had not seen.
+Someone pushed first, so the two histories have diverged: run `git pull --rebase` (or `git fetch`, look, then merge or rebase), resolve any conflicts, and push again. Do not use `git push --force`, which replaces the remote branch with yours and deletes the commits you had not seen.
 
 </details>
 
@@ -451,13 +456,13 @@ About 8, because each test halves the range and $$2^7 = 128 < 200 \le 256 = 2^8$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why is logging `git rev-parse HEAD` alone not enough to reproduce a run started with uncommitted edits?</summary>
 
-The hash names the committed snapshot only; the uncommitted edits are not part of it, so checking out that hash later gives different code. Log `git describe --always --dirty` or `git status --porcelain` to know the run was dirty, and either commit before launching or save `git diff HEAD` with the run (see [A research workflow](#a-research-workflow)).
+The hash names the committed snapshot only; the uncommitted edits are not part of it, so checking out that hash later gives different code. Log `git status --porcelain` to know the run was dirty (the `-dirty` mark of `git describe` misses new files), and either commit before launching or save `git diff HEAD` with the run, after `git add -N` on any new file (see [A research workflow](#a-research-workflow)).
 
 </details>
 
 ## Learn more
 
 - [Pro Git](https://git-scm.com/book) by Scott Chacon and Ben Straub, free online: chapters 2 (basics), 3 (branching, including rebasing) and 7.7 ("Reset Demystified", the clearest explanation of the three reset modes).
-- [The Missing Semester of Your CS Education, "Version Control (Git)"](https://missing.csail.mit.edu/2020/version-control/): Git's data model (blobs, trees, commits, references) first, then the commands, as in this note.
+- [The Missing Semester of Your CS Education, "Version Control and Git"](https://missing.csail.mit.edu/2026/version-control/): Git's data model (blobs, trees, commits, references) first, then the commands, as in this note.
 - [Git reference manual](https://git-scm.com/docs): every command's documentation; the same pages are available offline as `git help <command>`, e.g. `git help reset`.
 - [gitignore documentation](https://git-scm.com/docs/gitignore): the pattern rules (what `/`, `*`, `**` and `!` mean), and the [github/gitignore](https://github.com/github/gitignore) collection of `.gitignore` templates (the Python one is a good base).

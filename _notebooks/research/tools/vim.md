@@ -1,7 +1,7 @@
 ---
 title: Vim
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
@@ -43,10 +43,11 @@ You land in **Normal mode**, where keys are commands, not text. This is why typi
 
 If Vim refuses to quit with `E37: No write since last change`, you have unsaved edits: choose `:wq` or `:q!`. If you opened several files, `:qa!` quits all of them.
 
-Two traps that have nothing to do with Vim's modes:
+Three traps that have nothing to do with Vim's modes:
 
 - **The frozen screen.** If you press `Ctrl-s` by habit, many terminals stop drawing output (an old flow-control feature called XOFF). Nothing is broken: press `Ctrl-q` to resume.
 - **The swap-file warning.** Vim keeps unsaved changes in a hidden swap file (`.train.py.swp`). If you open a file and see `E325: ATTENTION Found a swap file`, either the file is already open in another Vim (maybe in a forgotten tmux window, see [[tmux and Long-Running Jobs]]) or an earlier session crashed. Press `q` to quit and find the other Vim, or `r` to recover the unsaved changes. Vim only offers `d` to delete the swap file when the process that made it is gone. Do not just choose "Edit anyway" on a shared project: two editors on one file means one person's save silently overwrites the other's.
+- **Arrow keys that type letters.** In vim-tiny started as `vi`, an arrow key pressed in Insert mode opens a new line with a stray letter (`A` to `D`) instead of moving the cursor, because the editor imitates the original `vi`. Press `Esc` and type `:set nocompatible` to turn that off, or move only in Normal mode, where the arrows work.
 
 ## Modes: why Vim has them
 
@@ -81,7 +82,7 @@ A normal editor has one mode: every key types a character, and commands need mod
 <text class="ts tc" x="385" y="89">v  V  Ctrl-v</text>
 <line class="c3" x1="430.0" y1="116.0" x2="348.0" y2="116.0"/>
 <polygon class="f3" points="340.0,116.0 348.0,112.0 348.0,120.0"/>
-<text class="ts tc" x="385" y="133">Esc, or d y c</text>
+<text class="ts tc" x="385" y="133">Esc, or d y &gt;</text>
 <line class="c1" x1="265.0" y1="130.0" x2="265.0" y2="192.0"/>
 <polygon class="f1" points="265.0,200.0 261.0,192.0 269.0,192.0"/>
 <text class="ts" x="257" y="170" text-anchor="end">:  /  ?</text>
@@ -124,13 +125,13 @@ Why `hjkl`? Bill Joy's terminal, the ADM-3A, printed its arrows on those keys. T
 
 What counts as a "word" for `w`, `b` and `e`? A run of letters, digits and underscores, or a run of other non-blank characters. So `model.train()` is four words: `model`, `.`, `train`, `()`. An empty line also counts as a word. The capital versions (`W`, `B`, `E`) treat everything between spaces as one WORD, which is often what you want in code.
 
-Any motion takes a **count**: `5j` moves down five lines, `3w` three words. With `:set relativenumber` (in the vimrc below), the left margin shows how far each line is from the cursor, so you can read the count off the screen.
+Most motions take a **count**: `5j` moves down five lines, `3w` three words. With `:set relativenumber` (in the vimrc below), the left margin shows how far each line is from the cursor, so you can read the count off the screen.
 
 How much do motions save? Figure 2 counts it on a real file: the fewest keystrokes that put the cursor on a target word, with and without them.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/vim-keystrokes.png" alt="Two panels. a: cumulative distributions of the keystrokes needed for 600 random trips from a cursor position to a word start up to 30 lines away in a 336-line Python training script. With motions, every trip takes 1 to 7 keys and the median is 4; with h j k l only, trips take from 2 to 141 keys and the median is 32. b: median keystrokes against the number of lines between cursor and target: with h j k l the median rises from 9 on the same line to about 48 at 26 to 30 lines; with motions it stays between 2 and 5." loading="lazy">
-<figcaption>Figure 2. Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. (a) With only <code>h j k l</code> the median trip takes 32 keys and one in ten takes more than 71. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7. (b) Arrow-key cost grows with distance, from 9 keys on the same line to about 48 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 8% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
+<img src="/assets/img/notebook/vim-keystrokes.png" alt="Two panels. a: cumulative distributions of the keystrokes needed for 600 random trips from a cursor position to a word start up to 30 lines away in a 336-line Python training script. With motions, every trip takes 1 to 7 keys and the median is 4; with h j k l only, trips take from 2 to 138 keys and the median is 25. b: median keystrokes against the number of lines between cursor and target: with h j k l the median rises from 10 on the same line to 34 at 26 to 30 lines; with motions it stays between 2 and 5." loading="lazy">
+<figcaption>Figure 2. Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. The cursor moves as in Vim: <code>j</code> and <code>k</code> remember their column when they cross a shorter line. (a) With only <code>h j k l</code> the median trip takes 25 keys and one in ten takes 54 or more. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7. (b) Arrow-key cost grows with distance, from 10 keys on the same line to 34 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 6% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
 <span class="nb-credit">Data: train.py from Karpathy's nanoGPT (2022, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
@@ -193,7 +194,7 @@ The cursor is anywhere inside `optimizer = AdamW(params, lr=3e-4)`. Then `ci(` d
 - A whole Insert-mode session (from `i` to `Esc`) is one change, so one `u` removes it all.
 - `.` repeats the last change at the cursor position.
 
-The dot is the most powerful key in Vim, and the grammar is what makes it useful: because `cw` + `new_name` + `Esc` is one change, `.` can replay it. A classic way to rename a variable in a few places: search for it with `/old_name`, type `cw new_name` and `Esc`, then press `n` to jump to the next match and `.` to repeat the change. Skip a match you want to keep with another `n`.
+The dot is the most powerful key in Vim, and the grammar is what makes it useful: because `cw` + `new_name` + `Esc` is one change, `.` can replay it. A classic way to rename a variable in a few places: search for it with `/old_name`, type `cw`, then `new_name` and `Esc`, then press `n` to jump to the next match and `.` to repeat the change. Skip a match you want to keep with another `n`.
 
 ### Visual mode
 
@@ -252,7 +253,7 @@ The common surprise: you yank a line, delete another line, press `p`, and get th
 **The clipboard over SSH** is a frequent frustration, and the reason is simple: the `"+` register talks to the clipboard of the machine Vim runs on. Over SSH that is the server, which has no screen and no clipboard. Run `vim --version` and look for `+clipboard` or `-clipboard`; on servers it is usually absent, or present but useless. What works:
 
 - **Select with the terminal.** Your terminal emulator (on your laptop) can copy whatever is on screen. If Vim's mouse support is on, hold `Shift` (on macOS often `Option`) while selecting so the terminal, not Vim, handles the mouse. Turn line numbers off first (`:set nonu nornu`) so they are not copied too.
-- **OSC 52.** Many modern terminals accept a special escape sequence that lets a remote program set your *local* clipboard. Neovim 0.10 and later use it automatically when no other clipboard is available; for Vim there are small plugins. tmux can pass it through too.
+- **OSC 52.** Many modern terminals accept a special escape sequence that lets a remote program set your *local* clipboard. Neovim 0.10 and later turn it on by themselves over SSH if the terminal reports support and you have not set the `clipboard` option. Inside tmux this check can fail; from 0.11 on, `let g:clipboard = 'osc52'` forces it. Vim 9.2 (2026) comes with an optional `osc52` package (`:help package-osc52`); older versions need a small plugin. tmux can pass it through too.
 - **Pasting in.** When you paste a block of code into Insert mode, old Vim versions auto-indent every line again and the code drifts to the right. Recent Vim and Neovim recognise a terminal paste (bracketed paste) and avoid this. If you still see the staircase, run `:set paste` before pasting and `:set nopaste` after.
 
 ## Files, buffers, windows and tabs
@@ -317,7 +318,7 @@ Why `expandtab` matters for Python in particular: Python 3 refuses code that mix
 - **`vimtutor`.** Run `vimtutor` in a terminal. It is a 30-minute interactive lesson inside Vim itself, shipped with every full Vim install (Neovim has `:Tutor`). Do it once, then again a week later.
 - **Use it for small things first.** Commit messages, config edits, quick fixes on the server. Keep your usual editor for big work until Vim feels natural.
 - **Learn one new thing a week.** A motion (`f`, `%`), a text object (`ci(`), the dot. Because of the grammar, each one multiplies with what you already know.
-- **Vim mode elsewhere.** Once the motions are in your fingers, you can keep them everywhere: VS Code has the VSCodeVim extension (and a Neovim-backed one), JetBrains IDEs have IdeaVim, and JupyterLab, Obsidian and many browsers have Vim-key extensions. Bash itself has a vi mode (`set -o vi` in `~/.bashrc`): press `Esc` on the command line and edit it with Vim motions. And `less`, `man` and `htop` already use `j`, `k`, `/` and `n`, as you saw in [[Pipes and Text Processing]].
+- **Vim mode elsewhere.** Once the motions are in your fingers, you can keep them everywhere: VS Code has the VSCodeVim extension (and a Neovim-backed one), JetBrains IDEs have IdeaVim, JupyterLab and many browsers have Vim-key extensions, and Obsidian has a setting for it. Bash itself has a vi mode (`set -o vi` in `~/.bashrc`): press `Esc` on the command line and edit it with Vim motions. And `less` and `man` already use `j`, `k`, `/` and `n`, as you saw in [[Pipes and Text Processing]]. Not every terminal program does: in `htop`, a plain `k` opens the menu that kills a process.
 
 ## Cheat sheet
 

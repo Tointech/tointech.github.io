@@ -1,7 +1,7 @@
 ---
 title: Random Variables and Distributions
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
@@ -88,9 +88,9 @@ A density is probability *per unit* of $$x$$: for a tiny width $$\Delta x$$, $$P
 Figure 2 builds a density as the limit of a PMF. Chop a waiting time into 5-minute bins and each bin gets a probability mass; halve the bins and every bar roughly halves. Dividing each mass by its bin width keeps the heights stable, and in the limit they trace a smooth curve whose area over an interval is the probability of that interval.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. Left: a bar chart of probability mass in 5-minute bins, with the bin from 15 to 20 highlighted in orange at about 0.15. Middle: the same with 2.5-minute bins, about half as tall, with the two bins from 15 to 20 highlighted. Right: a smooth probability density curve peaking near t = 8 at about 0.032, with the area between 15 and 20 shaded in orange." width="680" loading="lazy">
-<figcaption>Figure 2. From mass to density for the arrival time of a bus. Left and middle: probability mass in 5-minute and 2.5-minute bins; the orange bars cover the same interval, 15 to 20 minutes, and their total stays at about 0.15 even though each bar shrinks. Right: in the limit of zero bin width the bars become a density, with units of probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it.
-<span class="nb-credit">Source: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distributions".</span></figcaption>
+<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. a: a bar chart of probability mass in 5-minute bins, 0.13, 0.32, 0.27, 0.15, 0.07 and 0.03, with the bin from 15 to 20 in orange. b: the same with 2.5-minute bins on the same scale, the bars about half as tall, with the two bins from 15 to 20 in orange, marked 0.09 + 0.06 = 0.15. c: each mass divided by its bin width, as grey steps for the 5-minute bins and blue steps for the 2.5-minute bins; both follow a smooth black density curve that peaks near t = 8 at about 0.068 per minute, and the area under the curve between 15 and 20 is orange and marked 0.15." loading="lazy">
+<figcaption>Figure 2. From mass to density for the arrival time T of a bus, an invented distribution with density p(t) = t² e<sup>−t/4</sup>/128. (a, b) Probability mass in 5-minute and 2.5-minute bins, on the same scale. The orange bars cover the same interval, 15 to 20 minutes, and their total stays at 0.15 even though each bar shrinks. (The bars add up to 0.98; the other 0.02 lies beyond 30 minutes.) (c) The same masses divided by their bin width no longer shrink: each step of the 5-minute bins (grey) is the average of the two 2.5-minute steps (blue) over the same interval. As the width goes to zero they become the density (black), in probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it, again 0.15.
+<span class="nb-credit">Figure drawn for this notebook (computed), after the bus example in Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
 
 **Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
@@ -115,7 +115,7 @@ A **joint distribution** $$p(x, y)$$ gives the probability of each *combination*
 Three operations come out of this one table.
 
 - **Marginal** (sum out what you don't care about): $$p(x) = \sum_y p(x, y)$$. The row totals are the distribution of the weather alone, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. They sit in the *margins* of the table, hence the name.
-- **Conditional** (zoom in, then renormalize): $$p(y \mid x) = p(x, y) / p(x)$$. To get $$P(\text{rain} \mid \text{umbrella})$$, keep only the umbrella column (total 0.31) and rescale it so it sums to 1: $$0.24 / 0.31 \approx 0.77$$. Dividing by $$p(x)$$ is exactly that rescaling; without it the column would sum to 0.31, not 1.
+- **Conditional** (zoom in, then renormalize): $$p(y \mid x) = p(x, y) / p(x)$$, and the other way round $$p(x \mid y) = p(x, y) / p(y)$$. To get $$P(\text{rain} \mid \text{umbrella})$$, keep only the umbrella column (total 0.31) and rescale it so it sums to 1: $$0.24 / 0.31 \approx 0.77$$. Dividing by $$p(y)$$, here $$P(\text{umbrella}) = 0.31$$, is exactly that rescaling; without it the column would sum to 0.31, not 1.
 - **Independence:** $$p(x, y) = p(x)\,p(y)$$ for every cell, i.e. conditioning on $$x$$ does not change the distribution of $$y$$. Here $$P(\text{rain})\,P(\text{umbrella}) = 0.30 \cdot 0.31 = 0.093$$, far from the actual 0.24, so weather and umbrellas are dependent. Independence is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.
 
 Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Turning one conditional into the other is the job of [[Bayes' Theorem]].
@@ -194,4 +194,4 @@ By the chain rule, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. No independence was assum
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on random variables, probability mass functions, continuous distributions and joint distributions.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, sections 3.2–3.9 (random variables through common distributions).
-- [CS229](https://cs229.stanford.edu/): the probability theory review handout that accompanies the lecture notes.
+- [CS229](https://cs229.stanford.edu/section/cs229-prob.pdf): the probability theory review handout that accompanies the lecture notes.

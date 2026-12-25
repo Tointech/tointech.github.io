@@ -2,7 +2,7 @@
 title: Object Detection
 subtitle: "Phát hiện đối tượng"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -36,7 +36,7 @@ IoU bằng 1 khi hai khung trùng nhau và bằng 0 khi chúng rời nhau, và n
 
 **Tính tay.** Lấy $$A = (0, 0, 4, 4)$$ và dịch một bản sao sang phải nửa chiều rộng: $$B = (2, 0, 6, 4)$$. Phần giao là $$2 \times 4 = 8$$, phần hợp là $$16 + 16 - 8 = 24$$, nên $$\mathrm{IoU} = 8/24 = 0.33$$. Một khung lệch nửa chiều rộng chỉ được một phần ba, dưới ngưỡng "trúng" thường dùng là 0.5. IoU là một thước đo khắt khe.
 
-IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho gradient khi hai khung không chồng nhau. **Generalised IoU** sửa điều đó bằng cách trừ đi phần của khung bao nhỏ nhất $$C$$ mà không khung nào phủ: $$\mathrm{GIoU} = \mathrm{IoU} - |C \setminus (A \cup B)| / |C|$$. Với $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, IoU bằng 0, $$C$$ là $$5 \times 2 = 10$$ và phần hợp là 8, nên $$\mathrm{GIoU} = -0.2$$; đưa hai khung lại gần nhau sẽ làm nó tăng ngay cả trước khi chúng chạm nhau.
+IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho gradient khi hai khung không chồng nhau. **Generalised IoU** sửa điều đó bằng cách trừ đi phần của khung bao nhỏ nhất $$C$$ mà không khung nào phủ: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. Với $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, IoU bằng 0, $$C$$ là $$5 \times 2 = 10$$ và phần hợp là 8, nên $$\mathrm{GIoU} = -0.2$$; đưa hai khung lại gần nhau sẽ làm nó tăng ngay cả trước khi chúng chạm nhau.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="Hình a: hai khung 4 nhân 4 là A và B chồng lên nhau một nửa chiều rộng, phần chung được tô màu; IoU bằng 8 chia 24, tức 0.33. Hình b: non-maximum suppression; trước, bốn khung ô tô A, B, C, D kèm điểm, ba khung gần như chồng khít lên nhau; sau, chỉ còn A và C.">
@@ -75,17 +75,17 @@ Cách làm hiển nhiên nhất là chạy một bộ phân loại trên thật 
 - Detector **hai giai đoạn** (two-stage) trước hết đề xuất vài trăm đến vài nghìn vùng ứng viên có lẽ chứa *một* đối tượng nào đó, rồi phân loại và tinh chỉnh từng vùng.
 - Detector **một giai đoạn** (one-stage) dự đoán lớp và khung trực tiếp tại mọi vị trí của một feature map, chỉ trong một lượt.
 
-Cả hai đều bắt đầu từ một **backbone** CNN (hoặc [[Vision Transformer]]) đã pretrain cho phân loại ảnh rồi fine-tune cho phát hiện; tập dữ liệu phát hiện nhỏ hơn nhiều so với tập phân loại, nên [[Transfer Learning]] là lựa chọn mặc định.
+Cả hai đều bắt đầu từ một **backbone** CNN (hoặc [[Vision Transformer]]) đã pretrain cho phân loại ảnh, hoặc gần đây hơn là pretrain không cần nhãn ([[Self-Supervised Learning]]), rồi fine-tune cho phát hiện; tập dữ liệu phát hiện nhỏ hơn nhiều so với tập phân loại, nên [[Transfer Learning]] là lựa chọn mặc định.
 
 ## Detector hai giai đoạn: họ R-CNN {#two-stage-detectors-the-r-cnn-family}
 Dòng R-CNN cho thấy thiết kế hội tụ qua ba bước.
 
 1. **R-CNN** (2014) lấy khoảng 2,000 vùng đề xuất từ một thuật toán cổ điển (selective search), co giãn mỗi vùng cắt về một kích thước cố định, chạy CNN trên từng vùng một, rồi phân loại các đặc trưng. Chính xác so với thời đó, nhưng mỗi vùng đề xuất cần một lượt CNN nên mất hàng chục giây cho một ảnh.
 2. **Fast R-CNN** (2015) chạy CNN *một lần* trên cả bức ảnh và cắt từng vùng đề xuất ra khỏi feature map dùng chung bằng **RoI pooling**, phép max-pool một hình chữ nhật bất kỳ của feature map về một lưới cố định (7×7) để một head nhỏ phân loại và hồi quy ra khung chính xác hơn. Lúc này bước đề xuất cổ điển lại thành nút thắt cổ chai.
-3. **Faster R-CNN** (2015) thay bước đó bằng một **region proposal network** (RPN, mạng đề xuất vùng) được học, dùng chung đặc trưng với backbone. Cả detector là một mạng duy nhất, huấn luyện end to end, chạy khoảng 5 khung hình mỗi giây trên GPU với backbone VGG-16.
+3. **Faster R-CNN** (2015) thay bước đó bằng một **region proposal network** (RPN, mạng đề xuất vùng) được học, dùng chung đặc trưng với backbone. Cả detector giờ là một mạng duy nhất, chạy khoảng 5 khung hình mỗi giây trên GPU với backbone VGG-16. Bài báo huấn luyện luân phiên hai phần; các thư viện hiện nay huấn luyện chúng cùng lúc, bằng cách cộng các loss của chúng lại.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/object-detection-faster-rcnn.png" alt="Diagram stacked from bottom to top: an input image of a road with cyclists, a box labelled conv layers, a black feature map, an arrow to a white sheet labelled proposals with three rectangles (the Region Proposal Network), and arrows from both the proposals and the feature map to a second black map labelled RoI pooling with the same rectangles, topped by an arrow labelled classifier." width="380" loading="lazy">
+<img src="/assets/img/notebook/object-detection-faster-rcnn.png" alt="Sơ đồ xếp từ dưới lên trên: một ảnh đầu vào chụp con đường có người đi xe đạp, một khối ghi conv layers, một feature map màu đen, một mũi tên tới một tấm màu trắng ghi proposals có ba hình chữ nhật (Region Proposal Network), rồi các mũi tên từ cả proposals lẫn feature map tới một map đen thứ hai ghi RoI pooling với cùng các hình chữ nhật đó, trên cùng là một mũi tên ghi classifier." width="380" loading="lazy">
 <figcaption>Hình 2. Faster R-CNN. Các lớp tích chập dùng chung biến ảnh thành feature map; region proposal network đọc chúng và đề xuất các khung; RoI pooling cắt từng vùng đề xuất ra khỏi cùng feature map đó; một bộ phân loại gán nhãn cho từng vùng và tinh chỉnh khung của nó.
 <span class="nb-credit">Nguồn: Ren, He, Girshick and Sun (2015), <a href="https://arxiv.org/abs/1506.01497">Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks</a>, NeurIPS 2015, Fig. 2.</span></figcaption>
 </figure>
@@ -109,7 +109,7 @@ $$
 \mathcal{L} = \mathcal{L}_{\text{cls}}(p, c^\ast) + \lambda\, [c^\ast \ge 1]\, \mathcal{L}_{\text{box}}(t, t^\ast) ,
 $$
 
-với [[Cross-Entropy and KL Divergence|cross-entropy]] cho $$\mathcal{L}_{\text{cls}}$$ và loss **smooth L1** ($$0.5\,x^2$$ khi $$|x| < 1$$, $$|x| - 0.5$$ trong trường hợp còn lại) trên từng độ lệch cho $$\mathcal{L}_{\text{box}}$$: bậc hai gần không, tuyến tính khi sai số lớn, để vài khung tệ không lấn át tất cả (xem [[Loss Functions]]).
+với [[Cross-Entropy and KL Divergence|cross-entropy]] cho $$\mathcal{L}_{\text{cls}}$$ và loss **smooth L1** ($$0.5\,x^2$$ khi $$\lvert x \rvert < 1$$, $$\lvert x \rvert - 0.5$$ trong trường hợp còn lại) trên từng độ lệch cho $$\mathcal{L}_{\text{box}}$$: bậc hai gần không, tuyến tính khi sai số lớn, để vài khung tệ không lấn át tất cả (xem [[Loss Functions]]).
 
 Đối tượng có kích thước rất khác nhau được xử lý bằng **feature pyramid network** (FPN): các feature map sâu, thô nhưng giàu ngữ nghĩa của backbone được phóng to rồi cộng vào các map nông hơn, mịn hơn, và mỗi đối tượng được phát hiện ở tầng có độ phân giải hợp với nó.
 
@@ -152,7 +152,7 @@ NMS là một quy tắc viết tay, không được học, và ngưỡng của n
 **DETR** (DEtection TRansformer, 2020) bỏ cả anchor lẫn NMS bằng cách coi phát hiện là dự đoán một *tập hợp*. Một backbone CNN tạo ra feature map; map này được duỗi thành một chuỗi, gắn positional encoding, rồi đi qua một [[Transformer]] encoder. Sau đó một decoder nhận $$N = 100$$ vector học được gọi là **object query**; nhờ [[Attention]] tới đặc trưng ảnh và tới nhau, mỗi query biến thành một dự đoán: một lớp (kể cả lớp đặc biệt "no object" $$\varnothing$$) và một khung. Vì các query attend tới nhau, chúng học cách chia các đối tượng cho nhau, nên hiếm khi hai query dự đoán cùng một đối tượng và không cần NMS.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/object-detection-detr.png" alt="Left to right: a backbone box where a CNN produces a set of image features that are added to a positional encoding; a transformer encoder that maps a row of feature tokens to another row; a transformer decoder that takes four coloured object queries and attends to the encoder output; four feed-forward networks as prediction heads, outputting class and box for two queries and no object for the other two; a photo of two seagulls on a rock with a red and a yellow box." width="680" loading="lazy">
+<img src="/assets/img/notebook/object-detection-detr.png" alt="Từ trái sang phải: một khối backbone trong đó CNN tạo ra một tập đặc trưng ảnh, được cộng với positional encoding; một transformer encoder biến một hàng token đặc trưng thành một hàng khác; một transformer decoder nhận bốn object query có màu khác nhau và attend tới đầu ra của encoder; bốn mạng feed-forward làm prediction head, cho ra lớp và khung với hai query và no object với hai query còn lại; một bức ảnh hai con mòng biển trên mỏm đá, với một khung đỏ và một khung vàng." width="680" loading="lazy">
 <figcaption>Hình 3. DETR. Đặc trưng của CNN cộng positional encoding đi qua một transformer encoder; decoder biến một tập cố định các object query học được thành các dự đoán, mỗi dự đoán hoặc là một lớp kèm khung, hoặc là "no object". Ở đây hai trong bốn query tìm ra hai con mòng biển, hai query còn lại dự đoán no object.
 <span class="nb-credit">Nguồn: Carion et al. (2020), <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>, ECCV 2020, Fig. 2.</span></figcaption>
 </figure>
@@ -167,7 +167,7 @@ $$
 
 Ghép tham lam (greedy) lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1), rồi lấy dự đoán tốt nhất còn lại cho đối tượng 2, là dự đoán 3 (0.7): tổng 0.8. Thuật toán Hungarian xét mọi phép gán và tìm ra dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2, tổng $$0.2 + 0.3 = 0.5$$. Dự đoán 3 không được ghép và được huấn luyện về "no object". Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn; phép gán tối ưu thì không.
 
-Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất.
+Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng đã đi vào các detector dày đặc: YOLOv10 (2024) và YOLO26 (2026) huấn luyện thêm một head ghép mỗi đối tượng với đúng một dự đoán, bên cạnh head quen thuộc ghép mỗi đối tượng với nhiều dự đoán, nên chúng có thể chạy không cần NMS, đổi lại độ chính xác giảm nhẹ.
 
 ## Đánh giá: mean average precision {#evaluation-mean-average-precision}
 Một phát hiện được tính là **true positive** nếu IoU của nó với một khung thật cùng lớp đạt ngưỡng và khung đó chưa bị một phát hiện điểm cao hơn nhận trước; ngược lại nó là **false positive** (một bản trùng của đối tượng đã được tìm thấy là false positive). Các khung thật không bao giờ được ghép là **false negative**. Không có true negative nào để đếm, nên accuracy và đường ROC không có nghĩa ở đây; bài toán phát hiện dùng precision và recall ([[Evaluation Metrics]]).
@@ -222,6 +222,11 @@ Có hai quy ước chiếm ưu thế:
 
 Cùng một detector có thể đạt 0.60 theo AP@0.5 và 0.40 theo AP của COCO, nên luôn nói rõ một con số thuộc loại nào. So một AP@0.5 của bài báo này với một AP của COCO ở bài báo khác là lỗi hay gặp.
 
+## Phát hiện open-vocabulary {#open-vocabulary-detection}
+Mọi detector cho tới đây chỉ biết một danh sách cố định gồm $$K$$ lớp; thêm một lớp mới nghĩa là phải gán nhãn thêm khung và huấn luyện tiếp. Một detector **open-vocabulary** (từ vựng mở) thì nhận tên các lớp dưới dạng văn bản ngay lúc chạy. Trọng số của bộ phân loại $$K$$ lớp được thay bằng embedding văn bản của các tên đó, nên mỗi khung được chấm điểm theo mức độ khớp giữa đặc trưng của nó và từng tên: chính là bộ phân loại zero-shot của [[CLIP]], áp dụng cho từng khung thay vì cả bức ảnh. OWL-ViT (2022) làm điều này với một mô hình ảnh–văn bản được pretrain theo kiểu contrastive, giống CLIP. Grounding DINO (2023) đưa văn bản vào một detector kiểu DETR (chữ DINO ở đây là một biến thể của DETR, không phải phương pháp self-supervised cùng tên) và đạt 52.5 AP trên COCO mà không dùng dữ liệu huấn luyện nào của COCO.
+
+Các mô hình này hữu ích nhất khi chưa có nhãn: gõ tên lớp, nhận về các khung, rồi sửa khung thay vì vẽ từ đầu. Tuy vậy, chúng chủ yếu mạnh với các vật thông thường. Trên [Roboflow100-VL](https://arxiv.org/abs/2505.20612), gồm 100 tập dữ liệu với nhiều lớp lạ, Grounding DINO đạt 16 mAP khi chỉ được cho tên lớp, còn YOLO cỡ nhỏ nhất, huấn luyện trên các khung của từng tập, đạt 55. Khi danh sách lớp đã cố định và đã có khung gán nhãn, hãy huấn luyện trên các khung đó.
+
 ## Những lỗi thường gặp {#pitfalls}
 - **Định dạng khung.** Hai góc hay chiều rộng–chiều cao, tâm hay góc, pixel hay chuẩn hóa, $$(x, y)$$ hay $$(\text{row}, \text{col})$$: một chỗ lệch cho mAP gần bằng không, hoặc tệ hơn, một con số trông hợp lý nhưng sai. Hãy vẽ vài khung dự đoán và khung thật lên ảnh trước khi tin bất kỳ con số nào.
 - **Phép tăng cường dữ liệu phải dịch chuyển cả khung.** Lật, cắt hay đổi kích thước ảnh mà không áp cùng phép biến đổi cho các khung của nó sẽ âm thầm làm hỏng nhãn; khung bị cắt ngang phải được cắt gọn hoặc bỏ đi.
@@ -273,4 +278,5 @@ Không thể biết. 0.62 có thể là AP@0.5 (kiểu PASCAL), còn AP của CO
 - [Redmon et al., You Only Look Once](https://arxiv.org/abs/1506.02640): YOLO đầu tiên, một trình bày ngắn gọn, dễ đọc về phát hiện một giai đoạn.
 - [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): RetinaNet và lập luận về mất cân bằng lớp.
 - [Carion et al., End-to-End Object Detection with Transformers](https://arxiv.org/abs/2005.12872): DETR, dự đoán tập hợp và ghép cặp Hungarian.
+- [Liu et al., Grounding DINO](https://arxiv.org/abs/2303.05499): một detector kiểu DETR nhận tên lớp hoặc cụm từ dưới dạng văn bản.
 - [COCO detection evaluation](https://cocodataset.org/#detection-eval): định nghĩa chính thức của AP, AP50, AP75 và cách chia theo vật nhỏ/vừa/lớn.

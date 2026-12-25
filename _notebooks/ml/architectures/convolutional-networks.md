@@ -1,7 +1,7 @@
 ---
 title: Convolutional Neural Networks
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -12,7 +12,7 @@ aliases: [CNN]
 {: .nb-path}
 
 ## What a dense layer gets wrong about images
-A 224×224 RGB image has $$224 \cdot 224 \cdot 3 = 150{,}528$$ input values. A fully connected layer with just 1,000 hidden units on top of it needs $$150{,}528 \times 1{,}000 \approx 150$$ million weights, more than whole modern image classifiers. Worse, those weights ignore what we know about images:
+A 224×224 RGB image has $$224 \cdot 224 \cdot 3 = 150{,}528$$ input values. A fully connected layer with just 1,000 hidden units on top of it needs $$150{,}528 \times 1{,}000 \approx 150$$ million weights, about six times as many as a whole ResNet-50. Worse, those weights ignore what we know about images:
 
 - **Locality.** Edges, corners and textures are defined by a pixel and its neighbours. A unit detecting an edge at the top left has no use for a pixel at the bottom right, yet a dense layer gives it a weight for every pixel.
 - **Translation.** An edge detector useful at one position is equally useful at every other. A dense layer must learn it separately for each position, from examples that happen to have edges there.
@@ -20,9 +20,9 @@ A 224×224 RGB image has $$224 \cdot 224 \cdot 3 = 150{,}528$$ input values. A f
 A convolutional layer builds both facts in: each output looks only at a small window (locality), and the same weights are used at every position (**weight sharing**). The result has far fewer parameters and learns from far fewer examples.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Two line plots of percent error against training step, 0 to 100,000. Left, a convolutional network with 2,050 parameters: training error falls slowly to near zero, test error levels off at about 17 percent. Right, a fully connected network with 150,185 parameters: training error reaches zero within about 20,000 steps, but test error stays flat at about 40 percent." width="640" loading="lazy">
-<figcaption>Figure 1. Training and test error on MNIST-1D (1-D signals, 10 classes) for (a) a convolutional network with 2,050 parameters and (b) a fully connected network with the same number of hidden layers and 150,185 parameters. Both fit the training set perfectly, but the convolutional network ends near 17% test error and the dense one near 40%: with locality and weight sharing built in, the same data goes much further.
-<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8. CC BY-NC-ND 4.0.</span></figcaption>
+<img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Two line plots of percent error against training step, 0 to 100,000. Left, a convolutional network with 2,050 parameters: training error falls slowly to near zero, test error levels off at about 14 percent. Right, a fully connected network with 59,065 parameters: training error reaches zero within about 20,000 steps, but test error stays flat at about 40 percent." width="640" loading="lazy">
+<figcaption>Figure 1. Training and test error on MNIST-1D (1-D signals, 10 classes) for (a) a convolutional network with 2,050 parameters and (b) a fully connected network with the same numbers of hidden layers and hidden units, and 59,065 parameters. Both fit the training set perfectly, but the convolutional network ends near 14% test error and the dense one near 40%: with locality and weight sharing built in, the same data goes much further.
+<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8 (corrected printing). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## The convolution operation
@@ -46,7 +46,7 @@ Strictly, this is *cross-correlation*: the mathematical convolution flips the ke
 
 The output $$(0, 1, 1, 0)$$ is non-zero exactly where the signal changes: the kernel is a discrete derivative.
 
-**In 2-D.** A 5×5 image whose columns are $$(0, 0, 1, 1, 1)$$ in every row has a vertical edge between columns 2 and 3. Use the 3×3 kernel with every row equal to $$(-1, 0, 1)$$. At each position the output is the sum over three rows of (right column minus left column) of the window. For the window starting at column 0: $$3 \cdot (1 - 0) = 3$$; at column 1: $$3 \cdot (1 - 0) = 3$$; at column 2: $$3 \cdot (1 - 1) = 0$$. The output is a 3×3 map whose every row is $$(3, 3, 0)$$: large where the window straddles the edge, zero on the flat region. A horizontal edge would give 0 everywhere, so this filter is a **vertical-edge detector**. The first layer of a trained CNN learns many such oriented edge and colour detectors on its own.
+**In 2-D.** A 5×5 image whose columns are $$(0, 0, 1, 1, 1)$$ in every row has a vertical edge between columns 1 and 2 (counting from 0). Use the 3×3 kernel with every row equal to $$(-1, 0, 1)$$. At each position the output is the sum over three rows of (right column minus left column) of the window. For the window starting at column 0: $$3 \cdot (1 - 0) = 3$$; at column 1: $$3 \cdot (1 - 0) = 3$$; at column 2: $$3 \cdot (1 - 1) = 0$$. The output is a 3×3 map whose every row is $$(3, 3, 0)$$: large where the window straddles the edge, zero on the flat region. A horizontal edge would give 0 everywhere, so this filter is a **vertical-edge detector**. The first layer of a trained CNN learns many such oriented edge and colour detectors on its own.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="convolution" data-config='{"kernel":"edge-x","stride":1,"padding":0}'></div>
@@ -124,11 +124,13 @@ Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Four diagrams of a 1-D network drawn as columns of circles: an input column of 11 units and hidden layers with several channels each. Gray wedges trace which inputs influence the highlighted units. (a) First hidden layer: 3 inputs. (b) Second hidden layer: 5 inputs. (c) Third hidden layer, with stride 2: 7 inputs. (d) Fourth hidden layer: the entire input." width="520" loading="lazy">
-<figcaption>Figure 3. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so each of its steps adds 4 and one unit covers the entire 11-element input, as the formula above predicts.
+<figcaption>Figure 3. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so its two steps add 2 each, 4 in total, and one unit covers the entire 11-element input, as the formula above predicts.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Why stacks of 3×3.** Two 3×3 layers have a 5×5 receptive field, like one 5×5 layer, but with $$2 \cdot 9 = 18$$ instead of 25 weights per channel pair, and an extra nonlinearity in between. Three 3×3 layers match a 7×7 layer with 27 instead of 49. This observation (from VGG) is why almost all modern CNNs use 3×3 kernels.
+**What the formula leaves out.** It gives the region that *can* influence a unit, not how much each pixel does. A pixel near the centre reaches the unit along many more paths through the layers than one at the border: three stacked 3-wide layers connect a unit to its 7 inputs along 1, 3, 6, 7, 6, 3 and 1 paths. The influence falls off roughly like a Gaussian, so the **effective receptive field** is only a fraction of the theoretical one (Luo et al., 2016), and a unit that must see a whole object needs a theoretical receptive field well above the object's size. Besides downsampling, the field can be widened by a **dilated** convolution, which spaces the kernel's weights $$d$$ pixels apart ([[Image Segmentation]]).
+
+**Why stacks of 3×3.** Two 3×3 layers have a 5×5 receptive field, like one 5×5 layer, but with $$2 \cdot 9 = 18$$ instead of 25 weights per channel pair, and an extra nonlinearity in between. Three 3×3 layers match a 7×7 layer with 27 instead of 49. This observation (from VGG) is why the CNNs that followed, such as ResNet and U-Net, do almost all their spatial filtering with 3×3 kernels. Larger kernels came back with depthwise convolutions (below), where a $$k \times k$$ kernel costs only $$k^2$$ weights per channel: ConvNeXt uses 7×7.
 
 ## Backpropagation through a convolution
 A convolution is a linear map, a large sparse matrix with the kernel weights repeated along its diagonals, so [[Backpropagation]] applies directly. Two results are worth knowing:
@@ -144,7 +146,7 @@ The ideas above were mostly in place by the late 1990s; what changed later was d
 | LeNet-5 | 1998 | conv, pool, conv, pool, dense layers; read handwritten digits on cheques; about 60k parameters |
 | AlexNet | 2012 | the same idea at scale on two GPUs, with [[ReLU]], dropout and data augmentation; about 60M parameters |
 | VGG | 2014 | only 3×3 convolutions, 16 to 19 layers; VGG-16 has about 138M parameters, mostly in its dense layers |
-| ResNet | 2015 | [[Residual Connections]] and BatchNorm; 50 to 152 layers (ResNet-50: about 25.6M parameters) |
+| ResNet | 2015 | [[Residual Connections]] and BatchNorm; 18 to 152 layers (ResNet-50: about 25.6M parameters) |
 | U-Net | 2015 | an encoder–decoder with skip connections between equal resolutions, for per-pixel segmentation |
 
 AlexNet's ImageNet result (15.3% top-5 error against 26.2% for the runner-up) is usually taken as the start of the deep learning era in vision. ResNet-50's parameter count, much smaller than VGG-16's, shows the trend: deeper, narrower networks with global average pooling instead of huge dense layers. The U-Net's encoder downsamples to capture context, its decoder upsamples back to full resolution, and the skips carry fine detail across; the same shape became the standard denoiser of [[Diffusion Models]].
@@ -203,3 +205,4 @@ The convolutional layers, yes: their parameters do not depend on the image size,
 - [CS231n course notes](https://cs231n.github.io/): "Convolutional Neural Networks: Architectures, Convolution / Pooling Layers".
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 9 (Convolutional Networks).
 - [Understanding Deep Learning](https://udlbook.github.io/udlbook/): ch. 10 (Convolutional networks) and ch. 11 (Residual networks).
+- Luo et al., [Understanding the Effective Receptive Field in Deep Convolutional Neural Networks](https://arxiv.org/abs/1701.04128): why a unit sees much less than the formula says.

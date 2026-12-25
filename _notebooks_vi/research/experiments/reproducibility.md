@@ -2,7 +2,7 @@
 title: Experiment Tracking and Reproducibility
 subtitle: "Theo dõi thí nghiệm và khả năng tái lập"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -24,7 +24,7 @@ Chạy cùng một script huấn luyện hai lần, accuracy cuối cùng thư�
 
 Hình 1 đo các nhóm đầu tiên trên một bài toán nhỏ: một mạng hai lớp được huấn luyện 30 lần trên tập digits của scikit-learn, trên CPU. Accuracy trên tập test có độ lệch chuẩn 0.31 điểm giữa các seed (panel a), và chỉ thay đổi khởi tạo (0.34) hoặc chỉ thay đổi thứ tự dữ liệu (0.30) cũng cho độ phân tán gần bằng khi thay đổi cả hai (panel b): riêng một nguồn thôi đã đủ tạo ra toàn bộ độ dao động giữa các lần chạy. Với cùng seed, 30 lần chạy lại cho trọng số giống hệt nhau đến từng bit. Chạy cùng seed với 2 hoặc 8 luồng CPU thay vì 1 làm trọng số cuối cùng lệch tới $$6 \times 10^{-7}$$: một ví dụ thật, đo được, về tác động của thứ tự cộng. Ở đây nó không làm đổi dự đoán nào.
 
-Một khác biệt nhỏ như vậy quan trọng tới đâu tùy vào động lực học của quá trình huấn luyện. Panel c cho hai lần chạy bắt đầu từ các trọng số giống hệt nhau, trừ một trọng số bị xê dịch $$10^{-7}$$, cỡ một sai số làm tròn float32. Với learning rate 0.05, khoảng cách ở quanh $$10^{-6}$$. Với learning rate 0.2, nó tăng năm triệu lần trong vòng 500 bước, thành khoảng cách 0.5 giữa hai vector trọng số, bằng một phần hai mươi khoảng cách do một thứ tự dữ liệu khác gây ra. Với các mạng lớn, nghiên cứu đã thấy rằng chỉ một bit thay đổi lúc khởi tạo có thể tạo ra độ dao động ở mô hình cuối cùng lớn ngang với một random seed mới (Summers và Dinneen, 2021). Đó là lý do "cùng seed" trên GPU không có nghĩa là "cùng kết quả", trừ khi các kernel cũng tất định.
+Một khác biệt nhỏ như vậy quan trọng tới đâu tùy vào động lực học của quá trình huấn luyện. Panel c cho hai lần chạy bắt đầu từ các trọng số giống hệt nhau, trừ một trọng số bị xê dịch $$10^{-7}$$, cỡ một sai số làm tròn float32. Với learning rate 0.05, khoảng cách ở quanh $$10^{-6}$$. Với learning rate 0.2, nó tăng năm triệu lần trong vòng 500 bước, thành khoảng cách 0.5 giữa hai vector trọng số, bằng một phần hai mươi khoảng cách do một thứ tự dữ liệu khác gây ra. Với các mạng sâu hơn, từ những ResNet nhỏ trên CIFAR-10 đến một mô hình ngôn ngữ dùng RNN, chỉ đổi một bit lúc khởi tạo đã làm mô hình cuối cùng dao động gần ngang với khi dùng một random seed mới (Summers và Dinneen, 2021). Đó là lý do "cùng seed" trên GPU không có nghĩa là "cùng kết quả", trừ khi các kernel cũng tất định.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Ba panel. a: accuracy trên tập test theo epoch cho 30 seed của cùng một script huấn luyện, mỗi seed một đường xanh mảnh, trung bình màu đen; các đường tăng từ khoảng 82% lên khoảng 97.1% đến 98.3% sau 30 epoch. b: accuracy cuối cùng trên tập test của 30 lần chạy trong mỗi điều kiện: cả hai seed thay đổi (độ lệch chuẩn 0.31 điểm), chỉ seed khởi tạo thay đổi (0.34), chỉ seed thứ tự dữ liệu thay đổi (0.30), và cùng seed cho cả 30 lần chạy (0, tất cả đều 97.36%). c: khoảng cách L2 giữa vector tham số của hai lần chạy theo bước huấn luyện, thang log. Với thứ tự dữ liệu khác, khoảng cách tăng nhanh lên khoảng 2.3 ở learning rate 0.05 và khoảng 11.6 ở learning rate 0.2. Với một trọng số bị xê dịch 1e-7, khoảng cách ở dưới 1e-5 với learning rate 0.05, nhưng với learning rate 0.2 nó nhảy vọt sau 150 đến 250 bước rồi đi ngang gần 0.5." width="680" loading="lazy">
@@ -89,7 +89,7 @@ torch.backends.cudnn.deterministic = True      # deterministic cuDNN convolution
 #   export CUBLAS_WORKSPACE_CONFIG=:4096:8
 ```
 
-Cái giá phải trả thì tùy. Một số phép toán chậm đi (phiên bản tất định của scatter-add hay của backward cho embedding có thể phải tuần tự hóa phần việc vốn chạy song song), tắt `cudnn.benchmark` có thể làm chậm mạng tích chập, và một số ít phép toán hoàn toàn không có phiên bản tất định, nên công tắc sẽ dừng chương trình với thông báo lỗi nêu tên chúng. Bạn có thể truyền `warn_only=True` để chỉ nhận cảnh báo. Một cách dung hòa thường gặp: phát triển và debug ở chế độ tất định trên một cấu hình nhỏ, huấn luyện các lần chạy lớn bằng kernel nhanh, và dựa vào nhiều seed cho phần thống kê.
+Cái giá phải trả thì tùy. Một số phép toán chậm đi (phiên bản tất định của scatter-add hay của backward cho embedding có thể phải tuần tự hóa phần việc vốn chạy song song), tắt `cudnn.benchmark` có thể làm chậm mạng tích chập, và một số ít phép toán hoàn toàn không có phiên bản tất định, nên công tắc sẽ dừng chương trình với thông báo lỗi nêu tên chúng. Bạn có thể truyền `warn_only=True` để chỉ nhận cảnh báo, nhưng khi đó không còn gì bảo đảm lần chạy lặp lại được: chẳng hạn các kernel attention gộp (fused) của PyTorch chỉ cảnh báo một lần rồi vẫn dùng backward pass không tất định. Một cách dung hòa thường gặp: phát triển và debug ở chế độ tất định trên một cấu hình nhỏ, huấn luyện các lần chạy lớn bằng kernel nhanh, và dựa vào nhiều seed cho phần thống kê.
 
 Ngay cả chế độ tất định cũng chỉ hứa cùng kết quả trên cùng phần cứng và phần mềm. Đổi mẫu GPU, phiên bản CUDA hoặc số GPU, và các bit lại thay đổi. Vì vậy khả năng tái lập lâu dài dựa vào các ghi chép mô tả bên dưới, chứ không dựa vào từng bit.
 
@@ -108,7 +108,7 @@ model:
   layers: 4
   dropout: 0.1
 train:
-  lr: 3.0e-4
+  lr: 3.0e-4 # PyYAML reads 3e-4, without the dot, as a string
   batch_size: 64
   epochs: 10
   warmup_steps: 500
@@ -133,9 +133,9 @@ Ghi **step** kèm mỗi giá trị vô hướng, không chỉ epoch, để căn 
 
 Một **công cụ theo dõi thí nghiệm** (experiment tracker) gom tất cả những thứ này qua các lần chạy và cho bạn so sánh đường cong và bảng. Ba công cụ được dùng rộng rãi, mô tả trung lập:
 
-- **TensorBoard** ghi các file sự kiện vào một thư mục cục bộ; một web server nhỏ vẽ chúng ra. Không cần tài khoản, không cần server, chạy được khi không có mạng, nhưng việc so sánh nhiều lần chạy và config của chúng còn hạn chế.
+- **TensorBoard** ghi các file sự kiện vào một thư mục cục bộ; một web server nhỏ vẽ chúng ra. Không cần tài khoản, không cần server từ xa, chạy được khi không có mạng, nhưng việc so sánh nhiều lần chạy và config của chúng còn hạn chế.
 - **Weights & Biases** là một dịch vụ được lưu trữ sẵn (có tùy chọn tự host), lưu config, chỉ số, thống kê hệ thống và artifact, tự ghi lại commit Git, và có bảng, báo cáo và sweep. Dữ liệu rời khỏi máy bạn trừ khi bạn tự host, điều này quan trọng với các dự án nhạy cảm.
-- **MLflow** là mã nguồn mở; nó ghi tham số, chỉ số và artifact vào một thư mục cục bộ hoặc một server do bạn chạy, và có thêm một model registry.
+- **MLflow** là mã nguồn mở; nó ghi tham số, chỉ số và artifact ngay trên đĩa của bạn (mặc định là một file SQLite cục bộ, `mlflow.db`, và một thư mục artifact) hoặc vào một server do bạn chạy, và có thêm một model registry.
 
 Code của cả ba khá giống nhau:
 
@@ -162,9 +162,9 @@ Chọn cái nào không quan trọng bằng việc dùng nó một cách nhất 
 
 Config cho biết *bạn đã yêu cầu gì*. Để chạy lại, bạn còn cần đúng **code**, **dữ liệu** và **phần mềm** mà lần chạy đã dùng.
 
-**Code.** Ghi lại commit Git và việc thư mục làm việc có thay đổi chưa commit hay không, nếu có thì lưu cả diff ([[Git on the Command Line]] có các lệnh). Tốt hơn nữa: commit trước khi chạy, để chỉ riêng mã hash đã xác định được code. Gắn tag cho các commit đứng sau những bảng kết quả đã công bố.
+**Code.** Ghi lại commit Git và việc thư mục làm việc có thay đổi chưa commit hay không, nếu có thì lưu cả diff ([[Git on the Command Line]] có các lệnh). `git diff HEAD` bỏ sót những file mà Git chưa theo dõi, nên hãy chạy `git add -N` cho các file mới trước đã. Tốt hơn nữa: commit trước khi chạy, để chỉ riêng mã hash đã xác định được code. Gắn tag cho các commit đứng sau những bảng kết quả đã công bố.
 
-**Dữ liệu.** Dataset thay đổi: file được thêm vào, nhãn được sửa, tiền xử lý được chạy lại. Hãy ghi một phiên bản cho mỗi dataset mà lần chạy dùng tới: tên bản phát hành, hoặc một **hash nội dung**. Băm từng file của một dataset lớn thì chậm, nên hãy băm một **manifest**: danh sách đã sắp xếp các đường dẫn tương đối cùng kích thước file (hoặc hash riêng của chúng), cộng với các file chia tập. Lưu đúng danh sách mẫu của tập huấn luyện, validation và test cùng với lần chạy; nếu việc chia tập do code tính ra, seed của nó là một phần của config. Các công cụ như DVC hay lakeFS quản lý phiên bản dữ liệu lớn song song với Git; với nhiều dự án, một hash manifest là đủ.
+**Dữ liệu.** Dataset thay đổi: file được thêm vào, nhãn được sửa, tiền xử lý được chạy lại. Hãy ghi một phiên bản cho mỗi dataset mà lần chạy dùng tới: tên bản phát hành, hoặc một **hash nội dung**. Băm từng file của một dataset lớn thì chậm, nên hãy băm một **manifest**: danh sách đã sắp xếp các đường dẫn tương đối cùng kích thước file (hoặc hash riêng của chúng), cộng với các file chia tập. Kích thước cho biết file nào được thêm, bị mất hay bị cắt cụt, nhưng không cho biết một nhãn đã được sửa mà file vẫn dài như cũ, nên hãy băm theo nội dung các file nhỏ như file nhãn và file chia tập. Lưu đúng danh sách mẫu của tập huấn luyện, validation và test cùng với lần chạy; nếu việc chia tập do code tính ra, seed của nó là một phần của config. Các công cụ như DVC hay lakeFS quản lý phiên bản dữ liệu lớn song song với Git; với nhiều dự án, một hash manifest là đủ.
 
 **Môi trường.** Lưu phiên bản các gói (`pip freeze` hoặc `conda env export`), phiên bản Python, PyTorch, CUDA và cuDNN, driver và mẫu GPU. Một container image, xác định bằng digest của nó, ghim lại mọi thứ phía trên driver của kernel ([[CUDA, Drivers and Python Environments]] trình bày về môi trường và container).
 
@@ -182,6 +182,9 @@ def manifest_hash(root, paths):              # root: a pathlib.Path; paths: file
         h.update(f"{p}\t{(root / p).stat().st_size}\n".encode())
     return h.hexdigest()[:16]
 
+def file_hash(path):                         # hashes the content: for small files
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
 meta = {
     "git_commit": sh("git", "rev-parse", "HEAD"),
     "git_dirty": sh("git", "status", "--porcelain") != "",
@@ -192,12 +195,15 @@ meta = {
     "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
     "host": platform.node(),
     "data_manifest": manifest_hash(data_root, train_files + val_files + test_files),
+    "labels": file_hash(data_root / "labels.csv"), "splits": file_hash(data_root / "splits.json"),
     "command": " ".join(sys.argv),
 }
 (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
 (run_dir / "requirements.txt").write_text(sh(sys.executable, "-m", "pip", "freeze"))
 if meta["git_dirty"]:
-    (run_dir / "uncommitted.diff").write_text(sh("git", "diff", "HEAD"))
+    # raw bytes and --binary: a lost newline, a changed line ending or an image would make "git apply" reject the patch
+    diff = subprocess.run(["git", "diff", "--binary", "HEAD"], capture_output=True).stdout
+    (run_dir / "uncommitted.diff").write_bytes(diff)
 ```
 
 ## Checkpoint để tiếp tục huấn luyện {#checkpoints-for-resuming}
@@ -222,7 +228,25 @@ torch.save(state, tmp)
 tmp.replace(run_dir / "last.pt")       # atomic rename: a crash mid-save leaves the old file intact
 ```
 
-Khi khởi động, script tìm `last.pt` trong thư mục lần chạy của nó và, nếu có, nạp mọi thứ rồi tiếp tục từ bước đã lưu. Khôi phục các trạng thái ngẫu nhiên giúp lần chạy tiếp tục đi theo đúng thứ tự dữ liệu như một lần chạy không bị gián đoạn; phần lớn dự án tiếp tục ở ranh giới epoch, cách này đơn giản hơn và thường là đủ. Giữ checkpoint cuối cùng và checkpoint tốt nhất (theo điểm validation), xóa phần còn lại, hoặc giữ một checkpoint sau mỗi N bước nếu sau này bạn có thể cần nghiên cứu động lực học huấn luyện. [[PyTorch Essentials]] trình bày về `state_dict` và việc nạp qua các device.
+Khi khởi động, script tìm `last.pt` trong thư mục lần chạy của nó và, nếu có, nạp mọi thứ rồi tiếp tục từ bước đã lưu:
+
+```python
+# Since PyTorch 2.6, torch.load accepts only tensors and plain Python values by default.
+# NumPy's state is neither, so this needs weights_only=False: only for files you wrote yourself.
+state = torch.load(run_dir / "last.pt", map_location="cpu", weights_only=False)
+model.load_state_dict(state["model"])
+optimizer.load_state_dict(state["optimizer"])
+scheduler.load_state_dict(state["scheduler"])
+step, epoch, rng = state["step"], state["epoch"], state["rng"]
+random.setstate(rng["python"])
+np.random.set_state(rng["numpy"])
+torch.set_rng_state(rng["torch"])      # must be a CPU tensor, hence map_location="cpu"
+g.set_state(rng["loader"])
+if rng["cuda"] is not None:
+    torch.cuda.set_rng_state_all(rng["cuda"])
+```
+
+Khôi phục các trạng thái ngẫu nhiên giúp một lần chạy tiếp tục ở ranh giới epoch đi theo đúng thứ tự dữ liệu như một lần chạy không bị gián đoạn. Ở giữa epoch thì chưa đủ: loader rút ra toàn bộ thứ tự ngay khi epoch bắt đầu, nên hãy lưu trạng thái của bộ sinh tại thời điểm đó rồi bỏ qua các batch đã dùng. Phần lớn dự án tiếp tục ở ranh giới epoch, cách này đơn giản hơn và thường là đủ. Giữ checkpoint cuối cùng và checkpoint tốt nhất (theo điểm validation), xóa phần còn lại, hoặc giữ một checkpoint sau mỗi N bước nếu sau này bạn có thể cần nghiên cứu động lực học huấn luyện. [[PyTorch Essentials]] trình bày về `state_dict` và việc nạp qua các device.
 
 ## Đặt tên và tổ chức các lần chạy {#naming-and-organizing-runs}
 

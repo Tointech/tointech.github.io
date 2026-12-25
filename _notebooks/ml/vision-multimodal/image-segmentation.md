@@ -1,7 +1,7 @@
 ---
 title: Image Segmentation
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]
@@ -125,7 +125,7 @@ $$
 <figcaption>Figure 3. A transposed convolution with kernel (1, 2, 1) and stride 2, computed by hand. Each input value scales the kernel and places it two output positions further than the previous one; overlapping stamps add. Because the kernel size (3) is not a multiple of the stride (2), position 2 gets two contributions and its neighbours one: the uneven overlap behind checkerboard artifacts.</figcaption>
 </figure>
 
-When $$k$$ is not a multiple of $$s$$, as here, some output positions receive more stamps than others. In 2-D this uneven overlap makes a regular grid pattern, the **checkerboard artifact** visible in many early generated images. Choosing $$k$$ divisible by $$s$$ (such as $$k = 4, s = 2$$, or $$k = s = 2$$) or using interpolation followed by a convolution avoids it.
+When $$k$$ is not a multiple of $$s$$, as here, some output positions receive more stamps than others. In 2-D this uneven overlap makes a regular grid pattern, the **checkerboard artifact** visible in many early generated images. Choosing $$k$$ divisible by $$s$$ (such as $$k = 4, s = 2$$, or $$k = s = 2$$) removes the uneven overlap, although the learned kernel can still produce a milder pattern; interpolation followed by a convolution is the safer choice.
 
 ## Dilated convolutions
 Another way to keep resolution is to downsample less. Removing the last downsampling stages of a backbone keeps the map at stride 8 instead of 32, but then each 3×3 filter sees a smaller part of the image. A **dilated** (atrous) convolution restores the context by spreading the kernel's taps $$d$$ pixels apart. A kernel of size $$k$$ with dilation $$d$$ covers
@@ -140,8 +140,8 @@ pixels with only $$k$$ weights: a 3×3 kernel with $$d = 2$$ covers 5×5, with $
 Semantic segmentation cannot separate two touching cars, because both pixels say "car". Instance segmentation usually starts from an [[Object Detection|object detector]], which already separates objects into boxes, and segments inside each box. **Mask R-CNN** (2017) does exactly this. It is Faster R-CNN with a third head: for every region of interest, next to the class and box heads, a small fully convolutional network predicts a $$28 \times 28$$ mask, which is resized to the box and pasted into the image.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/image-segmentation-mask-rcnn.png" alt="Pipeline diagram. A photo of children playing football with a box around one player feeds a large feature-map block; a grid-shaped region inside it is extracted by RoIAlign into a smaller block, which branches to a class and box output and through two conv layers to a mask; on the right the same photo shows each player covered by a differently coloured mask." width="640" loading="lazy">
-<figcaption>Figure 4. Mask R-CNN. Each region proposal is sampled from the shared feature map with RoIAlign; one branch predicts the class and refines the box, as in Faster R-CNN, and a small convolutional branch predicts the object's mask. Output: one mask per detected person.
+<img src="/assets/img/notebook/image-segmentation-mask-rcnn.png" alt="Pipeline diagram. A photo of children playing football with a box around one player feeds a large feature-map block; a grid-shaped region inside it is extracted by RoIAlign into a smaller block, which branches to a class and box output and through two conv layers to a mask; on the right the same photo shows each player and the ball covered by a differently coloured mask." width="640" loading="lazy">
+<figcaption>Figure 4. Mask R-CNN. Each region proposal is sampled from the shared feature map with RoIAlign; one branch predicts the class and refines the box, as in Faster R-CNN, and a small convolutional branch predicts the object's mask. Output: one mask per detected object, the ball included.
 <span class="nb-credit">Source: He, Gkioxari, Dollár and Girshick (2017), <a href="https://arxiv.org/abs/1703.06870">Mask R-CNN</a>, ICCV 2017, Fig. 1.</span></figcaption>
 </figure>
 
@@ -192,12 +192,14 @@ where $$TP_c$$ counts pixels correctly labelled $$c$$, $$FP_c$$ pixels wrongly l
 
 Pixel accuracy cannot tell the two models apart; mIoU shows that B found most of the pole and A none of it. Check the Dice relation: $$2 \cdot 0.429 / 1.429 = 0.60$$.
 
-Two conventions matter when comparing numbers. Benchmarks such as Cityscapes and PASCAL VOC accumulate $$TP$$, $$FP$$ and $$FN$$ for each class over the *whole* test set and compute IoU once; averaging per-image IoUs gives a different number, and per-image IoU is undefined for a class absent from both the image and the prediction. For panoptic segmentation, **panoptic quality** (PQ) first matches predicted and true segments (IoU above 0.5) and then combines segmentation quality and detection quality: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (|TP| + \tfrac{1}{2}|FP| + \tfrac{1}{2}|FN|)$$.
+Two conventions matter when comparing numbers. Benchmarks such as Cityscapes and PASCAL VOC accumulate $$TP$$, $$FP$$ and $$FN$$ for each class over the *whole* test set and compute IoU once; averaging per-image IoUs gives a different number, and per-image IoU is undefined for a class absent from both the image and the prediction. For panoptic segmentation, **panoptic quality** (PQ) first matches predicted and true segments (IoU above 0.5) and then combines segmentation quality and detection quality: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Here $$TP$$, $$FP$$ and $$FN$$ are matched, extra and missed segments, not pixels.
 
 ## Promptable segmentation: Segment Anything
 Every model so far segments a fixed list of classes it was trained on. **Segment Anything** (SAM, 2023) instead segments whatever the user points at. It has three parts: a large [[Vision Transformer]] image encoder that runs once per image; a prompt encoder for points, boxes or a rough mask; and a light mask decoder that combines the two with [[Attention]] and outputs a mask in a fraction of a second, so a user can click interactively. A single click is ambiguous (a wheel, the car, or the car and its trailer?), so SAM outputs three candidate masks with a predicted IoU for each.
 
-SAM was trained on SA-1B, 11 million images with 1.1 billion masks, mostly produced by the model itself in a loop of annotation and retraining. It segments objects of kinds it never saw labelled, in everyday photos, satellite images or drawings, without fine-tuning. It is class-agnostic: it outputs masks, not names. In practice it is paired with something that supplies the prompts and the labels, such as a detector whose boxes become prompts, or an open-vocabulary model that names the regions. SAM 2 (2024) extends the same idea to video, tracking a prompted object across frames.
+SAM was trained on SA-1B, 11 million images with 1.1 billion masks, mostly produced by the model itself in a loop of annotation and retraining. It segments objects of kinds it never saw labelled, in everyday photos, drone images or paintings, without fine-tuning. It is class-agnostic: it outputs masks, not names, so it was usually paired with something that supplies the prompts and the labels, such as an [[Object Detection#Open-vocabulary detection|open-vocabulary detector]] whose boxes become prompts. SAM 2 (2024) extends the same idea to video, tracking a prompted object across frames.
+
+SAM 3 (2025) adds the missing part. Its prompt can be a concept: a short noun phrase such as "yellow school bus", or an example box. It returns a mask for every matching object in an image or a short video, and keeps each object's identity across frames. Inside, a DETR-style detector conditioned on the prompt finds the objects and a tracker with the architecture of SAM 2 follows them, so detector and segmenter are now one model. The phrases must be simple; a description that needs reasoning still has to go through a [[Vision-Language Models|vision-language model]] first.
 
 ## Pitfalls
 - **Resizing label maps.** Resize masks with nearest-neighbour interpolation. Bilinear interpolation of class ids 3 and 7 produces 5, a class that is not there.
@@ -251,3 +253,4 @@ Masks hold class ids, not intensities. Interpolating between neighbouring ids cr
 - [He et al., Mask R-CNN](https://arxiv.org/abs/1703.06870): instance segmentation on top of Faster R-CNN, with RoIAlign.
 - [Odena, Dumoulin and Olah, Deconvolution and Checkerboard Artifacts](https://distill.pub/2016/deconv-checkerboard/): an illustrated explanation of uneven overlap in transposed convolutions.
 - [Kirillov et al., Segment Anything](https://arxiv.org/abs/2304.02643): promptable segmentation and the SA-1B dataset.
+- [Carion et al., SAM 3: Segment Anything with Concepts](https://arxiv.org/abs/2511.16719): finding, segmenting and tracking every object that matches a phrase or an example.

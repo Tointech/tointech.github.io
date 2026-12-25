@@ -35,24 +35,23 @@ a.set_xlabel("mean μ (kg)")
 a.set_ylabel("standard deviation σ (kg)")
 panel(a, "a", "The NLL surface", f"{n} Gentoo body masses; NLL above its minimum")
 
-# b: profile log-likelihood of mu for growing n (sigma at its MLE for each n)
+# b: likelihood of mu for growing n, with sigma held at the full-sample estimate so that only n changes the width
 rng = np.random.default_rng(1)
 order = rng.permutation(n)
 g = np.linspace(4.4, 5.8, 600)
 for k, col in [(5, C["sky"]), (20, C["blue"]), (n, "black")]:
     d = x[order[:k]]
-    m_k, s_k = d.mean(), d.std()
-    ll = -(((d[:, None] - g) ** 2).sum(0) / (2 * s_k**2))
+    ll = -(((d[:, None] - g) ** 2).sum(0) / (2 * s_hat**2))
     ll -= ll.max()
-    se = s_k / np.sqrt(k)
+    se = s_hat / np.sqrt(k)
     b.plot(g, np.exp(ll), color=col, lw=1.4, label=f"n = {k}: σ/√n = {se:.3f}")
-    print(f"n={k}: mean {m_k:.3f}, sd {s_k:.3f}, SE {se:.3f}")
+    print(f"n={k}: mean {d.mean():.3f}, SE {se:.3f} (own sd {d.std():.3f})")
 b.set_ylim(0, 1.3)
-b.set_xlim(4.5, 5.7)
+b.set_xlim(4.4, 5.8)
 b.legend(loc="upper left", handlelength=1.6)
 b.set_xlabel("mean μ (kg)")
 b.set_ylabel("likelihood L(μ) / max L")
-panel(b, "b", "More data, sharper peak", "first n birds in a random order")
+panel(b, "b", "More data, sharper peak", f"first n birds, random order; σ = {s_hat:.3f} kg")
 
 # c: MLE vs MAP as data arrive; prior from the other two species
 other = mass[sp != "Gentoo"]

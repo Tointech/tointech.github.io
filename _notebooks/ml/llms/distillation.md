@@ -1,7 +1,7 @@
 ---
 title: Knowledge Distillation
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
@@ -27,7 +27,7 @@ $$
 p_i^{(T)} = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}, \qquad q_i^{(T)} = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}} ,
 $$
 
-where $$z$$ are the teacher's logits and $$v$$ the student's. For teacher logits $$z = (6, 3.5, 2, -1)$$ over (cat, dog, fox, car):
+where $$z$$ are the teacher's logits and $$v$$ the student's. For teacher logits $$z = (5, 2.5, 1, -2)$$ over (cat, dog, fox, car):
 
 | $$T$$ | cat | dog | fox | car | entropy (bits) |
 |---|---|---|---|---|---|
@@ -38,7 +38,7 @@ where $$z$$ are the teacher's logits and $$v$$ the student's. For teacher logits
 At $$T = 4$$ the ordering cat > dog > fox > car is still there, but every class now carries enough mass to shape the loss.
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","car"],"logits":[6,3.5,2,-1],"temperature":1}'></div>
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","car"],"logits":[5,2.5,1,-2],"temperature":1}'></div>
 <figcaption>Try it: the teacher logits from the table. At T = 1 almost all mass is on cat and the wrong classes are nearly invisible. Raise the temperature to 4 and the dark knowledge appears: dog, fox and car keep their order, with probabilities large enough for a student to learn from.</figcaption>
 </figure>
 
@@ -71,7 +71,7 @@ $$
 
 Two conclusions. First, at high temperature distillation becomes **logit matching**: this is the gradient of $$\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2$$, a squared error between student and teacher logits. Second, the gradient shrinks like $$1/T^2$$. Multiplying the soft loss by $$T^2$$ cancels that, so the balance between the two terms set by $$\alpha$$ does not change when you change $$T$$.
 
-**Checking it with numbers.** Take student logits $$v = (4, 4, 1, 0)$$, which wrongly tie cat and dog. At $$T = 1$$ the soft gradient is $$(-0.425, 0.409, 0.007, 0.008)$$, with norm 0.59. At $$T = 4$$ it is $$(-0.032, 0.024, -0.003, 0.012)$$, norm 0.042: about 14 times smaller, close to $$T^2 = 16$$. After multiplying by $$T^2 = 16$$ it becomes $$(-0.52, 0.38, -0.04, 0.18)$$. Compare the two directions: at $$T = 1$$ the gradient on fox and car is about 1% of the gradient on cat, so the student learns almost nothing about them; at $$T = 4$$ the car entry is a third of the cat entry and pushes the student's car logit down toward the teacher's. That is the dark knowledge being transferred.
+**Checking it with numbers.** Take student logits $$v = (4, 4, 1, 0)$$, which wrongly tie cat and dog. At $$T = 1$$ the soft gradient is $$(-0.425, 0.409, 0.007, 0.008)$$, with norm 0.59. At $$T = 4$$ it is $$(-0.032, 0.024, -0.003, 0.012)$$, norm 0.042: about 14 times smaller, close to $$T^2 = 16$$. After multiplying by $$T^2 = 16$$ it becomes $$(-0.52, 0.38, -0.04, 0.18)$$. Compare the two directions: at $$T = 1$$ the gradient on fox and car is about 2% of the gradient on cat, so the student learns almost nothing about them; at $$T = 4$$ the car entry is a third of the cat entry and pushes the student's car logit down toward the teacher's. That is the dark knowledge being transferred.
 
 In practice $$T$$ between 1 and about 5 is common, and when the teacher is strong the soft term usually gets most of the weight. For language models, $$T = 1$$ with no hard-label term at all is common: the teacher's next-token distribution is already spread over many plausible tokens.
 
@@ -199,7 +199,9 @@ $$
 
 Maximizing this is reinforcement learning ([[Policy Gradients]]) in which every token earns the reward "log-probability the teacher assigns to it", plus an entropy bonus. Compare RLHF ([[RLHF and DPO]]): one scalar reward for a whole answer from a reward model. Here the reward is dense, one per token, which makes learning far more sample-efficient, and the teacher can tell the student exactly where it went wrong.
 
-**Why reverse KL for a small student.** A teacher's distribution often has several modes (different valid phrasings or solution paths). A student too small to represent all of them, trained with forward KL, must spread mass to cover every mode, including the low-probability space between them, and at sampling time it produces blends that no mode would. Reverse KL lets it commit to the modes it can represent well and penalizes it only for writing what the teacher finds unlikely. This is the mass-covering versus mode-seeking trade-off of [[Cross-Entropy and KL Divergence#Forward and reverse KL|forward and reverse KL]], now at the level of whole answers. The cost of on-policy distillation is that the student must generate during training, which is slower than teacher forcing on fixed text.
+**Why reverse KL for a small student.** A teacher's distribution often has several modes (different valid phrasings or solution paths). A student too small to represent all of them, trained with forward KL, must spread mass to cover every mode, including the low-probability space between them, and at sampling time it produces blends that no mode would. Reverse KL lets it commit to the modes it can represent well and penalizes it only for writing what the teacher finds unlikely. This is the mass-covering versus mode-seeking trade-off of [[Cross-Entropy and KL Divergence#Forward and reverse KL|forward and reverse KL]], now at the level of whole answers. The cost of on-policy distillation is that the student must generate during training, which is slower than teacher forcing on fixed text. The teacher must also give a probability for every token the student wrote, so an API that returns only text is not enough, and the two models normally have to share a tokenizer.
+
+**One after the other.** Sequence-level and on-policy distillation work well in sequence. First fine-tune the student on answers the teacher wrote, so that its own answers start to look like the teacher's; then switch to on-policy distillation to fix what it still gets wrong. The Qwen3 report (2025) trains its smaller models this way: starting from the same first-stage 8B model, the on-policy stage gave better maths and coding results than reinforcement learning, for about a tenth of the GPU hours.
 
 ## Practical limits
 - **The capacity gap.** A much stronger teacher is not always a better teacher. When the gap is very large, the student cannot follow, and distilling through an intermediate-size "teacher assistant" (Mirzadeh et al., 2020) or from a slightly weaker teacher can work better.
@@ -226,7 +228,7 @@ The gradient of the soft loss with respect to the student's logits shrinks like 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your teacher is only available through an API that returns text, and it uses a different tokenizer from your student. Which kind of distillation can you still do?</summary>
 
-Sequence-level distillation: have the teacher write answers to your prompts and fine-tune the student on them with ordinary cross-entropy. Logit distillation is ruled out twice, since it needs the teacher's next-token distributions and a shared vocabulary. You can also filter the teacher's answers, for example keeping only code that passes tests.
+Sequence-level distillation: have the teacher write answers to your prompts and fine-tune the student on them with ordinary cross-entropy. Logit distillation is ruled out twice, since it needs the teacher's next-token distributions and a shared vocabulary. On-policy distillation as described above fails for the same two reasons, because the teacher has to score every token the student writes. You can also filter the teacher's answers, for example keeping only code that passes tests.
 
 </details>
 
@@ -248,5 +250,5 @@ No. When the capacity gap is very large the student cannot follow the teacher's 
 - [Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): soft targets, temperature, the T² factor and the high-temperature limit as logit matching.
 - [Kim and Rush, Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947): word-level versus sequence-level distillation and the beam-search approximation.
 - [Sanh et al., DistilBERT](https://arxiv.org/abs/1910.01108): a complete, small-scale recipe for distilling a Transformer.
-- Agarwal et al., On-Policy Distillation of Language Models (GKD), and Gu et al., MiniLLM: on-policy and reverse-KL distillation for LLMs.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post on large Transformer model inference optimization, which covers distillation alongside quantization and pruning.
+- [Agarwal et al., On-Policy Distillation of Language Models (GKD)](https://arxiv.org/abs/2306.13649), and [Gu et al., MiniLLM](https://arxiv.org/abs/2306.08543): on-policy and reverse-KL distillation for LLMs.
+- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): distillation alongside quantization and pruning.

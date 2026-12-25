@@ -82,6 +82,24 @@ Xem [Random Variables and Distributions](../math/probability/random-variables/) 
 | $$\arg\min_\theta f(\theta)$$            | Giá trị $$\theta$$ làm $$f$$ nhỏ nhất (không phải giá trị nhỏ nhất của $$f$$).             |
 | $$\approx$$                              | Xấp xỉ bằng (số đã làm tròn hoặc một phép xấp xỉ).                                         |
 
+## Mô hình ngôn ngữ và reinforcement learning {#language-models-and-reinforcement-learning}
+
+| Ký hiệu                         | Ý nghĩa                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| $$x$$, $$y$$                    | Prompt và câu trả lời. $$y_t$$ là token thứ $$t$$ của câu trả lời, $$y_{<t}$$ là các token đứng trước nó.                                               |
+| $$Q, K, V$$                     | Trong attention: các ma trận query, key và value. $$d_k$$ là số chiều của một key, $$h$$ là số head.                                                    |
+| $$T$$                           | Temperature khi lấy mẫu token. Ở những chỗ khác là số bước hoặc số token.                                                                               |
+| $$s$$, $$a$$, $$r$$             | Trạng thái, hành động và phần thưởng; $$s'$$ là trạng thái kế tiếp.                                                                                     |
+| $$\pi_\theta(a \mid s)$$        | Một policy: xác suất chọn hành động $$a$$ ở trạng thái $$s$$. Với mô hình ngôn ngữ, $$\pi_\theta(y \mid x)$$ là xác suất của cả câu trả lời.            |
+| $$\tau$$                        | Một quỹ đạo (trajectory), tức là một episode. Ở những chỗ khác là temperature (contrastive learning) hoặc ngưỡng độ tin cậy (semi-supervised learning). |
+| $$\gamma$$, $$G_t$$             | Hệ số chiết khấu; return, tức tổng có chiết khấu của các phần thưởng sau bước $$t$$.                                                                    |
+| $$V^\pi(s)$$, $$Q^\pi(s, a)$$   | Return kỳ vọng từ trạng thái $$s$$, và khi chọn hành động $$a$$ ở đó. Không phải $$V$$ và $$Q$$ của attention.                                          |
+| $$A^\pi(s, a)$$                 | Advantage $$Q^\pi(s, a) - V^\pi(s)$$: $$a$$ tốt hơn mức trung bình của policy bao nhiêu.                                                                |
+| $$\pi_{\text{ref}}$$, $$\beta$$ | Mô hình tham chiếu đã đóng băng, mốc để RLHF và DPO không đi quá xa; trọng số của phần phạt KL giữ mô hình ở gần mốc đó.                                |
+
+Xem [Attention](../ml/architectures/attention/), [Markov Decision Processes](../ml/reinforcement-learning/markov-decision-processes/),
+[Policy Gradients](../ml/reinforcement-learning/policy-gradients/) và [RLHF and DPO](../ml/llms/rlhf-dpo/).
+
 ## Đơn vị trong phần Systems {#systems-units}
 
 | Đơn vị                      | Ý nghĩa                                                                                                               |

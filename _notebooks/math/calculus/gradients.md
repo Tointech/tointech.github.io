@@ -1,7 +1,7 @@
 ---
 title: Partial Derivatives and Gradients
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
@@ -44,9 +44,9 @@ The rest of this note turns each of these three sentences into a short derivatio
 <line class="c2 thick" x1="350" y1="186" x2="368.7" y2="207.5"/>
 <polygon class="f2" points="374,213.5 366,209.9 371.5,205.1"/>
 <circle class="f2" cx="350" cy="186" r="3"/>
-<line class="c2 thick" x1="86" y1="78" x2="62.1" y2="47.2"/>
-<polygon class="f2" points="57.2,40.9 64.9,45 59.3,49.4"/>
-<circle class="f2" cx="86" cy="78" r="3"/>
+<line class="c2 thick" x1="86" y1="66.7" x2="61.6" y2="29.4"/>
+<polygon class="f2" points="57.2,22.7 64.6,27.4 58.6,31.4"/>
+<circle class="f2" cx="86" cy="66.7" r="3"/>
 <line class="c3 thick" x1="278" y1="92" x2="270.9" y2="113.2"/>
 <polygon class="f3" points="268.4,120.8 267.5,112.1 274.3,114.3"/>
 <circle class="f1" cx="230" cy="140" r="4"/>
@@ -112,7 +112,7 @@ One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div>
-<figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as computed above. Click farther out to start elsewhere, and push η past 1/3 to see the overshooting described below.</figcaption>
+<figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as computed above. Click farther out to start elsewhere, and push η up to 0.3, just below the limit 1/3 found in the next paragraph: y now overshoots and changes sign at every step (each step multiplies it by 1 − 6η = −0.8). Past 1/3 it diverges.</figcaption>
 </figure>
 
 The gradient is a local direction, not a destination. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
@@ -193,6 +193,6 @@ The loss becomes a long, narrow valley, so the gradient points mostly across it:
 
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).
-- [CS229](https://cs229.stanford.edu/): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3 (Gradient-Based Optimization).

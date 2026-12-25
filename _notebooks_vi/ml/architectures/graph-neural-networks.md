@@ -2,7 +2,7 @@
 title: Graph Neural Networks
 subtitle: "Mạng nơ-ron đồ thị"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -176,6 +176,8 @@ $$
 
 Một điểm số được tính cho mỗi cạnh, một [[Softmax]] trên vùng lân cận của mỗi nút biến các điểm số thành trọng số có tổng bằng 1, và phép cập nhật là trung bình có trọng số của các láng giềng đã biến đổi. Cấu trúc này chính là attention với điểm số bị giới hạn trên các cạnh: nút $$i$$ chỉ chú ý đến các láng giềng của nó. Như trong Transformer, nhiều head chạy song song và đầu ra của chúng được nối lại. Một láng giềng không liên quan đến nút $$i$$ (một liên kết nhiễu) có thể nhận trọng số nhỏ, điều mà GCN không làm được.
 
+**GATv2.** Attention này yếu hơn vẻ ngoài của nó. Tách $$a = [a_1 \Vert a_2]$$: điểm số là $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$, và vì LeakyReLU là hàm tăng, thứ tự mà nút $$i$$ xếp hạng các láng giềng chỉ phụ thuộc vào $$a_2^\top W h_j$$. Nếu một nút ưu tiên láng giềng 3 hơn láng giềng 4 thì mọi nút có liên kết với cả hai cũng vậy. GATv2 (Brody, Alon và Yahav, 2021) áp dụng $$a$$ sau hàm phi tuyến, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, nên thứ hạng có thể phụ thuộc vào $$i$$. Chi phí gần như không đổi, còn kết quả thì tốt hơn GAT trên các benchmark của bài báo, nên đây là lựa chọn mặc định tốt hơn.
+
 **Chọn hàm tổng hợp nào?** Lựa chọn này giới hạn những gì một GNN phân biệt được. Trung bình không phân biệt được một nút có một láng giềng loại $$x$$ với một nút có ba láng giềng loại $$x$$; max cũng không. Tổng thì phân biệt được. Xu và cộng sự (2019) chứng minh rằng GNN truyền thông điệp phân biệt được nhiều nhất là những đồ thị mà phép kiểm tra đẳng cấu Weisfeiler–Lehman cổ điển phân biệt được, và rằng một phép tổng theo sau bởi một MLP, $$h_i' = \mathrm{MLP}\big((1 + \epsilon) h_i + \sum_{j \in N(i)} h_j\big)$$ (lớp **GIN**), đạt được giới hạn đó. Tổng hợp bằng trung bình vẫn là lựa chọn đúng khi *tỉ lệ* các loại láng giềng quan trọng hơn số lượng của chúng.
 
 ## Bài toán ở mức nút, cạnh và đồ thị {#node-edge-and-graph-tasks}
@@ -198,7 +200,7 @@ Một CNN hoạt động tốt nhất với hàng chục lớp; một GNN điể
 <span class="nb-credit">Dữ liệu: Zachary (1977), qua networkx. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Hình 3c đo hiện tượng này trên câu lạc bộ karate. Sau một bước, các thành viên cùng phe có độ tương đồng cosine trung bình 0.23 và các thành viên khác phe 0.05. Sau ba bước, các con số là 0.70 và 0.31, mức tách biệt hữu ích nhất. Đến 16 bước chúng là 0.99 và 0.94, và đến 32 bước mọi cặp đều ở mức 1.00. Vài vòng làm mịn có ích, vì các láng giềng thường có chung nhãn; quá nhiều vòng sẽ phá hủy tín hiệu.
+Hình 3c đo hiện tượng này trên câu lạc bộ karate. Sau một bước, các thành viên cùng phe có độ tương đồng cosine trung bình 0.23 và các thành viên khác phe 0.05. Sau ba bước, các con số là 0.70 và 0.31, mức tách biệt hữu ích nhất. Đến 16 bước chúng là 0.99 và 0.94, và đến 32 bước cả hai trung bình đều làm tròn thành 1.00 (cặp ít giống nhau nhất ở mức 0.99). Vài vòng làm mịn có ích, vì các láng giềng thường có chung nhãn; quá nhiều vòng sẽ phá hủy tín hiệu.
 
 Các cách khắc phục vay mượn từ CNN sâu: [[Residual Connections|kết nối tắt]] ($$H^{(l+1)} = \sigma(\hat A H^{(l)} W^{(l)}) + H^{(l)}$$, được dùng trong chính các thí nghiệm về độ sâu của bài báo GCN), nối đầu ra của mọi lớp lại với nhau ("jumping knowledge"), các phép chuẩn hóa dành riêng cho đồ thị, và bỏ ngẫu nhiên một số cạnh trong lúc huấn luyện. Một vấn đề liên quan là **over-squashing** (nén quá mức): số nút trong phạm vi $$L$$ bước nhảy có thể tăng theo hàm mũ, và toàn bộ thông tin của chúng phải chen qua các vector kích thước cố định dọc theo vài cạnh.
 
@@ -214,7 +216,7 @@ Cái giá phải trả là chi phí. Attention trên đồ thị đầy đủ t�
 
 ## Trong thực tế {#in-practice}
 
-- **Thư viện.** PyTorch Geometric và DGL lưu đồ thị dưới dạng chỉ số cạnh (một mảng $$2 \times \lvert E \rvert$$) và tổng hợp bằng scatter-add: mỗi cạnh một thông điệp, cộng vào nút đích của nó.
+- **Thư viện.** PyTorch Geometric và DGL lưu đồ thị dưới dạng chỉ số cạnh (một mảng $$2 \times \lvert E \rvert$$) và tổng hợp bằng scatter-add: mỗi cạnh một thông điệp, cộng vào nút đích của nó. PyTorch Geometric là thư viện đang được phát triển tích cực; DGL không có bản phát hành mới nào từ sau năm 2024.
 - **Bắt đầu từ baseline.** Một MLP chỉ dùng đặc trưng nút, và lan truyền nhãn (label propagation: lan các nhãn đã biết dọc theo cạnh, không học gì), đều rẻ và đôi khi khó vượt qua. Nếu GNN không thắng được cả hai, thì đồ thị không giúp ích theo cách bạn đang dùng nó.
 - **Tính đồng loại (homophily).** Lấy trung bình kiểu GCN giả định rằng các nút nối với nhau thường giống nhau. Trên các đồ thị **dị loại** (heterophilous), nơi các liên kết nối những loại nút khác nhau (người mua và người bán), lấy trung bình làm nhòe chính thông tin cần dùng; các mô hình giữ riêng bản thân nút và láng giềng (như phép nối của GraphSAGE), hoặc một MLP đơn giản, có thể làm tốt hơn.
 - **Chia dữ liệu.** Trong phân loại nút truyền dẫn, các nút test và cạnh của chúng đều nhìn thấy được lúc huấn luyện, chỉ nhãn bị giấu; hãy nói rõ bạn dùng bối cảnh nào. Với dự đoán liên kết, hãy bỏ các cạnh test khỏi đồ thị dùng để truyền thông điệp, nếu không mô hình đã được cho biết đáp án.
@@ -262,5 +264,6 @@ Trên một đồ thị có hướng trong đó token $$i$$ nhận thông điệ
 - Kipf và Welling, [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (ICLR 2017): lớp GCN, cách suy ra nó từ các bộ lọc phổ, và các thí nghiệm trên câu lạc bộ karate và mạng trích dẫn.
 - Hamilton, Ying và Leskovec, [Inductive Representation Learning on Large Graphs](https://arxiv.org/abs/1706.02216) (NeurIPS 2017): GraphSAGE, lấy mẫu láng giềng và các hàm tổng hợp.
 - Veličković và cộng sự, [Graph Attention Networks](https://arxiv.org/abs/1710.10903) (ICLR 2018): attention trên vùng lân cận, với multi-head attention.
+- Brody, Alon và Yahav, [How Attentive are Graph Attention Networks?](https://arxiv.org/abs/2105.14491) (ICLR 2022): vì sao GAT xếp hạng láng giềng giống nhau với mọi nút, và GATv2.
 - Sanchez-Lengeling và cộng sự, [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) (Distill, 2021): một chuyến tham quan có tương tác qua đồ thị như dữ liệu, truyền thông điệp và readout.
 - William L. Hamilton, [Graph Representation Learning](https://www.cs.mcgill.ca/~wlh/grl_book/) (2020): một cuốn sách ngắn về embedding nút, GNN, lý thuyết của chúng và các mô hình sinh đồ thị.

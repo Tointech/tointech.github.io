@@ -1,7 +1,7 @@
 ---
 title: Vision Transformer
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]
@@ -115,6 +115,8 @@ Self-attention over $$N$$ tokens costs $$O(N^2 D)$$ per layer, and $$N$$ scales 
 
 So patch size is not a detail: ViT-B/16 and ViT-B/8 have nearly the same parameters but 16× different attention cost.
 
+The whole model does not cost 16× more, though, because at these sizes the $$N D^2$$ part is still the larger one. In multiply-adds, a layer spends $$2 N^2 D$$ on the two attention products and $$12 N D^2$$ on the projections and the MLP, so the first overtakes the second only at $$N = 6D$$, or 4,608 tokens for $$D = 768$$. At 224 pixels the 12 layers of ViT-B/16 take about 17.4 billion multiply-adds, 4% of them in the $$N^2$$ part; those of ViT-B/8 take about 78 billion, 15% of them there, so about 4.5 times as much in all ([[FLOPs and Memory of a Transformer]] does this count step by step).
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
 <figcaption>Try it: drop the patch size from 16 to 8. The token count goes from 196 to 784 (4×) and the attention cost by 16×. Then raise the image size to see why high-resolution inputs are expensive.</figcaption>
@@ -132,6 +134,8 @@ Models are often pre-trained at 224×224 and fine-tuned at a higher resolution w
 Skipping this step silently breaks a pre-trained model (or crashes it on a shape mismatch).
 
 The same care applies to preprocessing: each checkpoint expects its own resize, crop and normalisation; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
+
+Many newer ViTs need no resizing of position embeddings, because they drop the learned table and use rotary embeddings (RoPE, see [[Positional Encoding]]) in two dimensions. In every attention layer, half of the coordinate pairs of each query and key are rotated by an angle set by the patch's row, the other half by one set by its column. The angles are computed, not looked up, so any grid size works. DINOv3 (2025) is built this way.
 
 ## Inductive bias: why ViTs need more data
 A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **locality** (a filter sees only a small neighbourhood) and **translation equivariance** (the same filter everywhere). ViT has almost none: every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. That flexibility is why ViTs need more data.
@@ -174,7 +178,7 @@ A CNN has locality and translation equivariance built in, so one example of an e
 <details class="nb-check" markdown="1">
 <summary markdown="span">Going from 16×16 to 8×8 patches doubles the resolution of the token grid. Does it double the attention cost?</summary>
 
-No. The token count grows by $$2^2 = 4$$ (196 to 784 at 224 pixels), and attention cost grows with the square of the token count, so it rises $$4^2 = 16$$ times. The MLPs and projections, linear in $$N$$, grow only 4 times.
+No. The token count grows by $$2^2 = 4$$ (196 to 784 at 224 pixels), and attention cost grows with the square of the token count, so it rises $$4^2 = 16$$ times. The MLPs and projections, linear in $$N$$, grow only 4 times, and since they still dominate at these sizes, a whole ViT-B costs about 4.5 times as much.
 
 </details>
 
@@ -194,6 +198,6 @@ Not to. With so little data and no CNN priors, the ViT will overfit. Start from 
 
 ## Learn more
 - [Dosovitskiy et al., An Image is Worth 16x16 Words (ViT)](https://arxiv.org/abs/2010.11929): Figure 1 and Section 3.1 for the model and equations; the experiments on pre-training data size for the inductive-bias story.
-- [Dive into Deep Learning](https://d2l.ai/): the "Transformers for Vision" section implements patch embedding and a ViT from scratch.
+- [Dive into Deep Learning](https://d2l.ai/): the "Vision Transformer (ViT)" section of the Transformers chapter implements patch embedding and a ViT from scratch.
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): ch. 12 (Transformers), the part on Transformers for images.
 - [CS231n](https://cs231n.github.io/): the course lectures on attention and Transformers for vision; the CNN notes are the baseline to compare against.

@@ -110,7 +110,7 @@
     return String(Math.round(x * 100) / 100);
   }
   function fmtBytes(b) {
-    var u = ["B", "KB", "MB", "GB", "TB"];
+    var u = ["B", "KiB", "MiB", "GiB", "TiB"]; // b is divided by 1024
     var i = 0;
     while (b >= 1024 && i < u.length - 1) {
       b /= 1024;
@@ -356,7 +356,7 @@
     slider(box, {
       label: "learning rate η",
       min: 0.005,
-      max: 0.3,
+      max: Math.max(0.3, (2.4 * (1 + mu)) / b), // far enough to pass the stability limit 2(1 + β)/b
       step: 0.005,
       value: lr,
       fmt: function (v) {
@@ -552,7 +552,7 @@
         svgEl("rect", { x: bx + 58, y: y + 3, width: Math.max(0, 140 * A[sel][j]), height: rowH - 8, class: "f1", rx: 2 }, svg);
         text(svg, bx + 62 + 140 * A[sel][j], y + rowH / 2 + 4, pct(A[sel][j]), "ts");
       });
-      out.textContent = T("Each row is a softmax over the scores qᵢ·kⱼ/√d, so it sums to 1. Hover a row to inspect it") + (causal ? T("; masked cells (future tokens) get weight 0.") : ".");
+      out.textContent = T("Each row is a softmax over the scores qᵢ·kⱼ/√dₖ, so it sums to 1. Hover a row to inspect it") + (causal ? T("; masked cells (future tokens) get weight 0.") : ".");
     }
     draw();
   };
@@ -740,7 +740,7 @@
       if (hover && hover[0] < n && hover[1] < n) {
         svgEl("rect", { x: 10 + hover[0] * step, y: 10 + hover[1] * step, width: step, height: step, class: "c2 thick" }, svg);
       }
-      var x0 = 300;
+      var x0 = 280;
       text(svg, x0, 40, T("patch ") + P + "×" + P + T(" × 3 channels"), "t");
       text(svg, x0, 58, "= " + P * P * 3 + T(" numbers → linear layer → 1 token"), "t");
       text(svg, x0, 98, T("tokens: (") + size + "/" + P + ")² = " + N, "tb", { "font-size": 15 });
@@ -789,6 +789,22 @@
     var cell = Math.min(62, Math.floor(260 / n));
     var left = 100,
       topY = 64;
+    // Long captions (whole sentences, as in CLIP) are wrapped above their column and written above their bar
+    var maxChars = Math.floor(cell / 6);
+    var heads = cols.slice(0, n).map(function (t) {
+      var lines = [""];
+      T(t)
+        .split(" ")
+        .forEach(function (w) {
+          var last = lines[lines.length - 1];
+          if (last && last.length + 1 + w.length > maxChars) lines.push(w);
+          else lines[lines.length - 1] = last ? last + " " + w : w;
+        });
+      return lines;
+    });
+    var longCaptions = heads.some(function (lines) {
+      return lines.length > 1;
+    });
     var Wd = left + n * cell + 210,
       Hd = topY + n * cell + 30;
     var svg = makeSvg(root, Wd, Hd, "similarity matrix and softmax");
@@ -824,8 +840,10 @@
       lc /= n;
       text(svg, left + (n * cell) / 2, 14, c.title_cols || "texts", "ts tc");
       text(svg, 8, topY - 10, c.title_rows || "images", "ts");
-      cols.slice(0, n).forEach(function (t, j) {
-        text(svg, left + j * cell + cell / 2, topY - 8, t, "t tc", { "font-size": 11 });
+      heads.forEach(function (lines, j) {
+        lines.forEach(function (t, k) {
+          text(svg, left + j * cell + cell / 2, topY - 8 - 12 * (lines.length - 1 - k), t, "t tc", { "font-size": longCaptions ? 10.5 : 11 });
+        });
       });
       rows.slice(0, n).forEach(function (t, i) {
         text(svg, left - 6, topY + i * cell + cell / 2 + 4, t, i === sel ? "tb" : "t", { "text-anchor": "end", "font-size": 11 });
@@ -851,12 +869,16 @@
       svgEl("rect", { x: left - 2, y: topY + sel * cell - 2, width: n * cell + 2, height: cell + 2, class: "c1", rx: 3 }, svg);
       var bx = left + n * cell + 24;
       text(svg, bx, topY - 30, T("softmax of row “") + T(rows[sel]) + "”", "tb", { "font-size": 12 });
-      var rowH = Math.min(26, (n * cell) / n);
+      var rowH = Math.min(longCaptions ? 40 : 26, cell);
       for (var j = 0; j < n; j++) {
-        var y = topY + j * rowH;
-        text(svg, bx + 60, y + rowH / 2 + 4, cols[j], "t", { "text-anchor": "end", "font-size": 11 });
-        svgEl("rect", { x: bx + 66, y: y + 4, width: Math.max(0, 100 * Prow[sel][j]), height: rowH - 9, class: j === sel ? "f3" : "f2", rx: 2 }, svg);
-        text(svg, bx + 70 + 100 * Prow[sel][j], y + rowH / 2 + 4, pct(Prow[sel][j]), "ts");
+        var y = topY + j * rowH,
+          barX = longCaptions ? bx : bx + 66,
+          barY = longCaptions ? y + 17 : y + 4,
+          barH = longCaptions ? 13 : rowH - 9;
+        if (longCaptions) text(svg, bx, y + 12, cols[j], "t", { "font-size": 11 });
+        else text(svg, bx + 60, y + rowH / 2 + 4, cols[j], "t", { "text-anchor": "end", "font-size": 11 });
+        svgEl("rect", { x: barX, y: barY, width: Math.max(0, 100 * Prow[sel][j]), height: barH, class: j === sel ? "f3" : "f2", rx: 2 }, svg);
+        text(svg, barX + 4 + 100 * Prow[sel][j], longCaptions ? barY + 10 : y + rowH / 2 + 4, pct(Prow[sel][j]), "ts");
       }
       out.textContent =
         T("each cell: cosine similarity, and below it the row-softmax at temperature τ (green = the matching pair) · loss by rows ") +
@@ -951,7 +973,7 @@
         var lv = lmin + ((lmax - lmin) * k) / 4;
         text(svg, x0 - 6, Y(lv) + 4, lv.toFixed(2), "ts", { "text-anchor": "end" });
       }
-      text(svg, 12, y0 + 4, "loss", "ts");
+      text(svg, x0 - 6, y0 - 10, "loss", "ts", { "text-anchor": "end" });
       var d = pts
         .map(function (p, i) {
           return (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1);
@@ -1068,7 +1090,7 @@
     add("logctx", "context", 9, 17, 1, function (x) {
       return fmtNum(Math.pow(2, x)) + T(" tokens");
     });
-    add("batch", "batch", 1, 64, 1);
+    add("batch", "batch", 1, 128, 1);
     add("bytes", "bytes / value", 0.5, 4, 0.5, function (x) {
       return x + (x === 2 ? " (bf16)" : x === 1 ? " (int8/fp8)" : x === 0.5 ? " (int4)" : x === 4 ? " (fp32)" : "");
     });
@@ -1099,7 +1121,7 @@
       var frac = gb / gpu;
       svgEl("rect", { x: 20, y: 40, width: 480, height: 26, class: "fm", rx: 3 }, svg);
       svgEl("rect", { x: 20, y: 40, width: Math.min(480, 480 * frac), height: 26, class: frac > 1 ? "f2" : "f1", rx: 3 }, svg);
-      text(svg, 20, 30, "KV cache " + fmtBytes(total) + "  (" + (100 * frac).toFixed(frac < 0.1 ? 1 : 0) + T("% of a ") + gpu + T(" GB GPU)"), "tb");
+      text(svg, 20, 30, "KV cache " + fmtBytes(total) + "  (" + (100 * frac).toFixed(frac < 0.1 ? 1 : 0) + T("% of an ") + gpu + T(" GB GPU)"), "tb");
       text(svg, 20, 88, frac > 1 ? "does not fit: shorten the context, use fewer KV heads (GQA), quantise the cache, or shard it" : "fits, next to the model weights (which need their own memory)", "ts");
       out.textContent = T("size = 2 (K and V) × layers × KV heads × head dim × tokens × batch × bytes = ") + fmtBytes(perTok) + T(" per token.");
     }

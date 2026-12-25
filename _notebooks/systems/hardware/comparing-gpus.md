@@ -1,7 +1,7 @@
 ---
 title: Comparing GPUs
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]
@@ -30,7 +30,7 @@ The rest of this note goes through these in order and then works out concrete nu
 Two kinds of VRAM exist:
 
 - **GDDR** (GDDR6, GDDR6X, GDDR7) on consumer and workstation cards: chips placed around the GPU on the circuit board, connected by a bus a few hundred bits wide (384 bits on the RTX A6000). Cheap and large, moderate bandwidth: about 0.77 TB/s on an RTX A6000, about 1 TB/s on an RTX 4090.
-- **HBM** (high-bandwidth memory: HBM2e, HBM3, HBM3e) on datacenter cards: stacks of DRAM dies placed right beside the GPU die on the same package, connected by thousands of wires (a 5120-bit interface on the A100). Expensive, and the reason a datacenter card has 2–8 TB/s.
+- **HBM** (high-bandwidth memory: HBM2e, HBM3, HBM3e, HBM4) on datacenter cards: stacks of DRAM dies placed right beside the GPU die on the same package, connected by thousands of wires (a 5120-bit interface on the A100). Expensive, and the reason a datacenter card has 2–8 TB/s, or about 20 TB/s with HBM4 in 2026.
 
 `nvidia-smi` shows VRAM as "Memory-Usage", for example `30512MiB / 81920MiB` ([[Monitoring GPUs]] reads every field).
 
@@ -68,10 +68,10 @@ The error means one allocation could not be satisfied: the sum of everything abo
 
 1. **Smaller micro-batch** with gradient accumulation to keep the effective batch size: activations shrink linearly, the math stays the same.
 2. **bf16 autocast** if you train in fp32: halves activations and speeds up the matmuls.
-3. **[[Activation Checkpointing]]**: store a few activations and recompute the rest, at about a third more forward compute.
+3. **[[Activation Checkpointing]]**: store a few activations and recompute the rest, at the cost of about one extra forward pass, a third more compute per step.
 4. **Fewer trainable parameters**: [[Fine-Tuning and LoRA|LoRA]] removes most of the 14 bytes per parameter that are not the weights; QLoRA also shrinks the weights to 4 bits.
 5. **Shard across GPUs**: [[ZeRO and FSDP]] split weights, gradients and optimizer state over the cards.
-6. **Fragmentation**: if reported free memory is large but allocation still fails, setting `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` often helps.
+6. **Fragmentation**: if reported free memory is large but allocation still fails, setting `PYTORCH_ALLOC_CONF=expandable_segments:True` often helps (before PyTorch 2.10 the variable was called `PYTORCH_CUDA_ALLOC_CONF`, a name that still works).
 
 Also check that no other process holds the card (`nvidia-smi` lists them) and that you did not keep references to tensors across steps, such as accumulating `loss` instead of `loss.item()` for logging, which keeps every step's graph alive.
 
@@ -82,7 +82,7 @@ Almost all the FLOPs on a modern GPU come from [[How a GPU Works#Tensor Cores|Te
 - **TF32** (Ampere onward) keeps fp32's 8-bit exponent but only 10 mantissa bits, so fp32 code can use Tensor Cores at half the bf16 rate (about 156 TFLOP/s dense on an A100). PyTorch uses it for fp32 matmuls after `torch.set_float32_matmul_precision("high")`.
 - **bf16 / fp16** (bf16 from Ampere onward): the standard training precision, full Tensor Core rate. [[Floating-Point Numbers|bf16]] has fp32's range, so no loss scaling is needed.
 - **fp8** (Hopper onward, also on consumer Ada cards): twice the bf16 rate. Two formats, E4M3 for weights and activations and E5M2 for gradients, with per-tensor scale factors managed by NVIDIA's Transformer Engine library.
-- **fp6 / fp4** (Blackwell onward): mainly for inference, again higher rates.
+- **fp6 / fp4** (Blackwell onward): fp6 runs at the fp8 rate and only saves memory; fp4 is two to three times as fast as fp8. Both are used mainly for inference; NVIDIA has also published a recipe for training in 4 bits (NVFP4).
 
 A precision only helps if your code uses it. A model trained in plain fp32 on an H100 without TF32 runs on the slow fp32 path and wastes most of the chip. On cards older than Ampere (V100, RTX 20xx) there is no bf16 at all; fp16 needs loss scaling there.
 
@@ -131,18 +131,19 @@ The ratio of the two speeds is the **ridge point** of the roofline, the arithmet
 ## Consumer, workstation and datacenter cards
 NVIDIA sells the same generation in three tiers.
 
-- **Consumer GeForce** (RTX 3090, 4090, 5090): cheapest FLOPs, 24 GB of GDDR on the 3090 and 4090, gaming coolers. The RTX 4090 does about 165 TFLOP/s dense bf16 and 1 TB/s, which is more compute than an A6000. The 3090 could take an NVLink bridge; the 40-series dropped NVLink. Driver licensing restricts use in datacenters.
-- **Workstation RTX** (RTX A5000, A6000; later RTX 6000 Ada and the Blackwell RTX PRO cards): the same chip family as GeForce, but more memory (48 GB on the A6000), optional ECC on the GDDR, blower coolers that push heat out of the case so four cards can sit side by side, lower power (230 W for the A5000, 300 W for the A6000), and certified drivers.
+- **Consumer GeForce** (RTX 3090, 4090, 5090): cheapest FLOPs, 24 GB of GDDR on the 3090 and 4090 and 32 GB on the 5090, gaming coolers. The RTX 4090 does about 165 TFLOP/s dense bf16 and 1 TB/s, which is more compute than an A6000. The 3090 could take an NVLink bridge; the 40-series dropped NVLink. Driver licensing restricts use in datacenters.
+- **Workstation RTX** (RTX A5000, A6000; later RTX 6000 Ada and the Blackwell RTX PRO cards): the same chip family as GeForce, but more memory (48 GB on the A6000, 96 GB on the RTX PRO 6000 Blackwell), optional ECC on the GDDR, blower coolers that push heat out of the case so four cards can sit side by side, lower power (230 W for the A5000, 300 W for the A6000 and the Max-Q version of the RTX PRO 6000), and certified drivers. The full RTX PRO 6000 is an exception: 600 W, with a flow-through cooler like a gaming card.
 - **Datacenter** (A100, H100, H200, B200): a different chip design with more Tensor Core throughput per SM, HBM, ECC always on, passive heatsinks that rely on server fans (or liquid cooling), NVLink, and **MIG** (multi-instance GPU), which splits one card into up to 7 isolated smaller GPUs, useful for sharing a card among small jobs. No video outputs.
 
 Datacenter cards come in two form factors. **SXM** modules sit on a baseboard (NVIDIA's HGX board holds 8) that wires every GPU into an NVLink switch fabric, and they get a higher power budget: about 400 W for the A100 SXM and up to 700 W for the H100 SXM. **PCIe** cards plug into ordinary server slots, run at lower power and clocks, and talk mostly over PCIe; the H100 PCIe has about 2 TB/s instead of 3.35 TB/s. "A100" or "H100" alone does not say which one you have; `nvidia-smi` prints the full name, for example "NVIDIA H100 80GB HBM3" for the SXM part.
 
-## Generations: Ampere, Hopper, Blackwell
+## Generations: Ampere, Hopper, Blackwell, Rubin
 Each NVIDIA datacenter generation, roughly every two years, brought one or two new features that changed how models are trained.
 
 - **Ampere (2020)**: A100 and the RTX 30 / RTX A-series. bf16 and TF32 on Tensor Cores (so mixed precision no longer needed loss scaling), 2:4 structured sparsity, MIG, NVLink 3 (600 GB/s total per A100).
 - **Hopper (2022)**: H100 and H200. fp8 Tensor Cores with the Transformer Engine, about 3× the A100's dense bf16 rate, HBM3, NVLink 4 (900 GB/s total per GPU), and hardware for asynchronous data movement that kernels such as FlashAttention-3 use.
 - **Blackwell (2024–25)**: B200, GB200, B300. fp4 and fp6 Tensor Cores, two dies in one package, larger HBM3e, NVLink 5 (about 1.8 TB/s per GPU), and rack-scale NVLink domains: a GB200 NVL72 rack connects 72 GPUs in one NVLink domain, where an HGX server connects 8.
+- **Rubin (2026)**: HBM4 with more than twice Blackwell's memory bandwidth, NVLink 6 (3 TB/s per GPU), and extra compute that is mostly in low precision: about 1.8× a B200's dense bf16 rate, but 3.9× its fp8 rate. Like Blackwell, it is also sold as a 72-GPU rack, the Vera Rubin NVL72.
 
 The consumer and workstation lines follow the same architectures a little later (Ada Lovelace for the RTX 40 series sits between Ampere and Blackwell and has fp8 but no NVLink).
 
@@ -202,10 +203,10 @@ The table counts only weights and training state (bytes per parameter from the V
 | inference, bf16 | 2 | 14 GB: 24 GB card, little room for KV cache | 26 GB: 48 GB card | 140 GB: two 80 GB cards |
 | inference, int4 | about 0.5 | 3.5 GB: any 24 GB card | 6.5 GB: 24 GB card | 35 GB: 48 GB card |
 | LoRA on a bf16 base | about 2 + adapters | 14+ GB: tight on 24, easy on 48 | 26+ GB: 48 GB card | 140+ GB: several 80 GB cards |
-| QLoRA (4-bit base) | about 0.5 + adapters | about 5 GB: 24 GB card | about 8 GB: 24 GB card | about 35–40 GB: one 48 GB card |
+| QLoRA (4-bit base) | about 0.5 + adapters | about 7 GB: 24 GB card | about 11 GB: 24 GB card | about 40–48 GB: one 48 GB card, barely |
 | full fine-tuning, mixed-precision Adam | 16 | 112 GB: two 80 GB cards with ZeRO, or more | 208 GB: four 80 GB cards, sharded | 1120 GB: 16 or more 80 GB cards, sharded |
 
-How to read it: a 7B model can be served on an A5000, LoRA-tuned comfortably on an A6000, and fully fine-tuned only across several cards with [[ZeRO and FSDP|FSDP or ZeRO]] sharding: eight A6000s give 384 GB, or 14 GB of state per card with full sharding. The QLoRA paper fine-tuned a 65B model on a single 48 GB GPU, which is the reason the 70B row of QLoRA says one 48 GB card. A 70B model is the scale where datacenter hardware stops being optional for full training.
+How to read it: a 7B model can be served on an A5000, LoRA-tuned comfortably on an A6000, and fully fine-tuned only across several cards with [[ZeRO and FSDP|FSDP or ZeRO]] sharding: eight A6000s give 384 GB, and with full sharding each card holds only 14 GB of state. The QLoRA row follows the totals reported in the QLoRA paper for one sequence of 512 tokens: 6.9 GB for 7B, 11.3 GB for 13B and 45.0 GB for 65B. The 4-bit weights are 5.0, 8.5 and 37 GB of that; most of the rest is the adapters with their gradients and optimizer state. So a 70B model on one 48 GB card is at the limit: keep the adapters small and the sequences short. A 70B model is the scale where datacenter hardware stops being optional for full training.
 
 Figure 1 shows why the LoRA and QLoRA rows are so much smaller than full fine-tuning: the large optimizer state exists only for the small adapters, and QLoRA also stores the frozen base model in 4 bits.
 
@@ -220,11 +221,12 @@ The lineup changes every year; check vendor pages before buying or renting, and 
 
 - **NVIDIA H200**: the H100 chip with 141 GB of HBM3e at about 4.8 TB/s. Same compute as the H100, so it helps memory-bound work (decoding, long contexts) and lets bigger models fit per GPU.
 - **NVIDIA B200** (Blackwell): about 180–192 GB of HBM3e depending on the system, about 8 TB/s, NVLink 5 at about 1.8 TB/s per GPU, and roughly 2.25 PFLOP/s dense bf16 and 4.5 PFLOP/s dense fp8 (all approximate). The GB200 pairs two of them with an NVIDIA Grace CPU, and the NVL72 rack puts 72 in one NVLink domain.
-- **NVIDIA B300** (Blackwell Ultra): 288 GB of HBM3e per GPU, aimed especially at large-model inference and reasoning workloads.
-- **AMD Instinct MI300X**: 192 GB of HBM3 at about 5.3 TB/s, competitive on paper with H100-class hardware and with more memory; the newer MI325X and MI355X carry 256 and 288 GB. The caveat is software: AMD's ROCm stack runs PyTorch, but custom CUDA kernels, some libraries and multi-node tooling need porting or lag behind, so check that your stack runs before committing.
-- **Google TPUs** (v5p, Trillium v6e, Ironwood): not GPUs but matrix accelerators available only in Google Cloud, programmed mainly through JAX (and PyTorch/XLA), connected in large pods by Google's own interconnect. A strong option if your code is in JAX.
+- **NVIDIA B300** (Blackwell Ultra): up to 288 GB of HBM3e per GPU at about 8 TB/s, with the bf16 and fp8 rates of the B200, aimed especially at large-model inference and reasoning workloads.
+- **NVIDIA Rubin**: 288 GB of HBM4 at about 19 TB/s per GPU in the NVL72 rack (about 250 GB and 16 TB/s on the 8-GPU HGX board), NVLink 6 at 3 TB/s per GPU, and roughly 4 PFLOP/s dense bf16 and 17.5 PFLOP/s dense fp8. The first NVL72 racks were running at cloud providers by July 2026; regular shipments followed in the autumn.
+- **AMD Instinct**: the MI355X (2025) has 288 GB of HBM3e at 8 TB/s and about 2.5 PFLOP/s dense bf16, on paper close to a B200 and with more memory; the older MI300X and MI325X carry 192 and 256 GB. The MI455X (2026) has 432 GB of HBM4 at about 23 TB/s and about 5 PFLOP/s dense bf16, and is built for AMD's 72-GPU Helios rack. The caveat is software: AMD's ROCm stack runs PyTorch, but custom CUDA kernels, some libraries and multi-node tooling need porting or lag behind, so check that your stack runs before committing.
+- **Google TPUs** (v5p, Trillium v6e, Ironwood; the eighth generation, TPU 8t for training and 8i for inference, was announced in 2026): not GPUs but matrix accelerators, rented in Google Cloud and, since 2026, also sold to some customers for their own data centers. They are programmed mainly through JAX, or from PyTorch through TorchTPU (which replaces PyTorch/XLA), and connected in large pods by Google's own interconnect. A strong option if your code is in JAX.
 
-NVIDIA has announced Rubin as Blackwell's successor. Whatever comes next, compare it on the same axes: VRAM, bandwidth, dense FLOP/s in your precision, interconnect, and whether your software runs on it.
+Whatever comes next, compare it on the same axes: VRAM, bandwidth, dense FLOP/s in your precision, interconnect, and whether your software runs on it. And use the numbers of the product that ships, not of the launch: Rubin was announced with 22 TB/s of memory bandwidth and 3.6 TB/s of NVLink per GPU, and the NVL72 rack shipped with 19.2 and 3.0.
 
 ## When a slower card is the right choice
 The fastest GPU is not always the best one for the job.

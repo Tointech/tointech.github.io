@@ -1,7 +1,7 @@
 ---
 title: Retrieval-Augmented Generation
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -93,7 +93,7 @@ Figure 1 has two halves.
 3. **Generate**: build a prompt with instructions, the retrieved chunks (numbered, with their sources) and the question, and let the LLM answer, citing chunk numbers.
 
 ### Picking chunks by hand
-Question: "When was the Eiffel Tower finished?" Three chunks, with made-up 3-dimensional embeddings (real ones have hundreds of dimensions):
+Question: "When was the Eiffel Tower finished?" Three chunks, with made-up 3-dimensional embeddings (real ones have hundreds to thousands of dimensions):
 
 | chunk | text | embedding |
 |---|---|---|
@@ -118,13 +118,13 @@ $$
 
 Here $$f(t, d)$$ is how often $$t$$ occurs in document $$d$$, $$\lvert d \rvert$$ its length, avgdl the average length, $$\mathrm{IDF}(t)$$ is large for rare terms, and $$k_1$$ (around 1.2–2) and $$b$$ (around 0.75) are constants. The fraction saturates: the tenth occurrence of a term adds much less than the first, and long documents are penalized for containing many terms by chance. BM25 needs no training, is fast with an inverted index, and is excellent at exact matches: names, error codes, product numbers.
 
-**Dense retrieval** uses learned embeddings. A **bi-encoder** embeds queries and passages separately, so passage vectors can be precomputed. It is trained with a [[Contrastive Learning|contrastive]] (InfoNCE) loss on (question, relevant passage) pairs: the matching passage should score higher than the other passages in the batch. Dense retrieval handles paraphrase ("finished" vs "completed") that keyword matching misses, but can miss exact rare strings. Production systems often run both and merge the rankings (**hybrid retrieval**).
+**Dense retrieval** uses learned embeddings. A **bi-encoder** embeds queries and passages separately, so passage vectors can be precomputed. It is trained with a [[Contrastive Learning|contrastive]] (InfoNCE) loss on (question, relevant passage) pairs: the matching passage should score higher than the other passages in the batch. Dense retrieval handles paraphrase ("finished" vs "completed") that keyword matching misses, but can miss exact rare strings. Production systems often run both and merge the rankings (**hybrid retrieval**). BM25 scores and cosines live on different scales, so a common merge looks only at ranks: **reciprocal rank fusion** (Cormack et al., 2009) gives a passage $$1/(60 + \text{rank})$$ for each list it appears in and adds these up. A passage ranked 2nd and 5th gets $$1/62 + 1/65 = 0.0315$$ and beats one ranked 1st and 60th, with $$1/61 + 1/120 = 0.0247$$: agreement between the two lists counts for more than a single first place.
 
 ### Nearest neighbours at scale
-Exact search compares the query with every vector. With 10 million chunks of dimension 768 that is $$7.7 \times 10^9$$ multiply-adds per query, over 30.7 GB of fp32 vectors (15.4 GB in fp16). **Approximate nearest-neighbour** (ANN) indexes trade a little recall for orders of magnitude in speed and memory:
+Exact search compares the query with every vector. With 10 million chunks of dimension 768 that is $$7.7 \times 10^9$$ multiply-adds per query, over 30.7 GB of fp32 vectors (15.4 GB in fp16). **Approximate nearest-neighbour** (ANN) indexes trade a little recall for orders of magnitude in speed, and some of them also save memory:
 
 - **Inverted file (IVF)**: cluster the vectors with [[k-Means|k-means]], and at query time scan only the few clusters whose centroids are nearest the query.
-- **Graph indexes (HNSW)**: link each vector to its near neighbours and greedily walk the graph toward the query.
+- **Graph indexes (HNSW)**: link each vector to its near neighbours and greedily walk the graph toward the query. Fast and accurate, but the links take extra memory.
 - **Product quantization**: compress each vector to a few bytes by quantizing sub-vectors with small codebooks; at 64 bytes per vector, 10 million vectors fit in 640 MB.
 
 Libraries such as FAISS and vector databases implement these; recall@k against exact search is the number to monitor.
@@ -150,8 +150,9 @@ This is a mixture model: each passage proposes an answer distribution, weighted 
 Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen LLM, and the retrieved passages concatenated in the prompt. The marginalization is replaced by letting the model attend to all $$k$$ passages at once.
 
 ## The practical knobs
-- **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens with some overlap is a common start; splitting along document structure (sections, paragraphs, functions in code) beats fixed windows.
-- **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
+- **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens with some overlap is a common start; splitting along document structure (sections, paragraphs, functions in code) often beats fixed windows.
+- **Chunks that stand alone.** Cut out of its document, c₂ above no longer says which tower it means, so a search for the Eiffel Tower's height can miss it. Put the context back before embedding and indexing: the title and section heading, or a sentence or two written by a model that has read the whole document (**contextual retrieval**). In Anthropic's test (2024) such model-written sentences cut the share of relevant chunks missing from the top 20 from 5.7% to 3.7%.
+- **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Many models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
 - **Prompt and citations.** Instruct the model to answer only from the passages, to cite them by number, and to say so when they do not contain the answer. Citations make errors checkable.
 - **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a standalone query before retrieval.
 
@@ -163,10 +164,12 @@ Figure 3 shows the $$k$$ trade-off in the original RAG model on Natural Question
 <span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 3 (left and middle panels).</span></figcaption>
 </figure>
 
+Two cautions before copying these numbers. The point where accuracy levels off moves with the model, the chunk size and the task: in Anthropic's test above, 20 chunks worked better than 5 or 10, so tune $$k$$ on your own questions. And the lead over BM25 holds for the kind of questions the retriever was trained on. Across the 18 collections of the BEIR benchmark (Thakur et al., 2021), DPR, the dense retriever of this figure, scored on average 48% below BM25. Newer embedding models generalize much better, but BM25 is still the baseline to run on your own documents.
+
 ## Where RAG fails
 Debug the two halves separately. If the right passage is not in the top $$k$$ (measure **recall@k** on a set of questions with known source passages), no generator can fix it: improve chunking, the embedding model, hybrid search or re-ranking. If it was retrieved but the answer is wrong, the generator ignored or misread the context, or followed a distractor: improve the prompt, reduce $$k$$, re-rank, or use a stronger model. Other failure modes: conflicts between retrieved text and the model's parametric knowledge, outdated or contradictory documents in the index, and context that is simply too long for the model to use well. Retrieved text is also untrusted input: a document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do.
 
-Retrieval is also the natural long-term memory for [[LLM Agents and Tool Use|agents]], where "search" is just one tool the model can decide to call.
+**One search or several.** The pipeline above searches once, with the words of the question. That is not enough for "How tall is the statue whose frame Eiffel's company built?": only after reading c₃ do you know that the next search is about the Statue of Liberty. The fix is to make search a tool and let the model call it in a loop: search, read, decide whether the passages are enough, and search again with a better query. The tool can be a vector index, plain keyword search over files, or a web search engine. [[LLM Agents and Tool Use|Agents]] look things up this way, and searching their own stored notes also gives them a long-term memory. The price is several model calls per question, so a single search remains the right choice for simple look-ups.
 
 ## Check yourself
 
@@ -201,11 +204,13 @@ Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Raising $$k$$ from 5 to 50 retrieves the right passage more often. Why might the answers not get better?</summary>
 
-Recall keeps rising with $$k$$, but answer accuracy usually stops improving after about ten passages. The extra chunks add distractors and prompt tokens, and models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
+Recall keeps rising with $$k$$, but answer accuracy levels off: after about ten passages in Figure 3, at other values for other models and chunk sizes. The extra chunks add distractors and prompt tokens, and many models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
 
 </details>
 
 ## Learn more
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): the RAG model, retriever plus generator, and its results on open-domain question answering.
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on question answering and retrieval.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): semantic search with embeddings and a vector index.
+- [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663): 18 retrieval collections, and how well a simple BM25 baseline holds up against learned retrievers.
+- [Anthropic, Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval): adding context to chunks, hybrid search and re-ranking, measured one step at a time.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on agents, tool use and RAG.
+- [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): semantic search with embeddings and a vector index.

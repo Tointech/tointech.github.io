@@ -1,7 +1,7 @@
 ---
 title: Tensor and Pipeline Parallelism
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 5
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
@@ -155,9 +155,9 @@ The batch cancels: more tokens add compute and communication in the same proport
 Now compare it with the hardware's ratio, peak FLOP/s divided by link bandwidth, exactly as in the [[Arithmetic Intensity and the Roofline Model|Roofline Model]]:
 
 - **NVLink inside an A100 server** (about 300 GB/s in each direction per GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs per byte. The layer's 3,500 is well above it, so communication takes about 30% as long as compute: noticeable but acceptable, and partly overlappable.
-- **One InfiniBand link between servers** (200 Gb/s, about 25 GB/s): $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs per byte. Now communication takes about 3.6× longer than compute.
+- **One InfiniBand link between servers** (200 Gb/s, about 25 GB/s), for a group whose GPUs all sit in different servers: $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs per byte. Now communication takes about 3.6× longer than compute. A group that fills two servers ($$t = 16$$) does better, because the eight links of each server share the traffic: 200 GB/s, or 1,560 FLOPs per byte. But $$3d/(t-1)$$ is then only about 1,640, so communication still takes about as long as compute, against 30% at $$t = 8$$.
 
-Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication.
+Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication. So a larger NVLink domain moves the limit only a little. A [[NVLink, PCIe and Interconnects#NVLink: a direct GPU-to-GPU link|GB200 NVL72 rack]] joins 72 GPUs, but each has a peak of about 2,800 FLOPs per byte of NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). For $$d = 8192$$, $$3d/(t-1)$$ is down to that at $$t \approx 10$$, where communication takes as long as compute.
 
 Figure 4 shows the rule in a measurement on servers of 8 GPUs.
 
@@ -240,6 +240,8 @@ With $$p = 4$$: $$m = 4$$ gives $$3/7 \approx 43\%$$ idle, $$m = 8$$ gives $$3/1
 
 ### 1F1B: the same bubble, less memory
 GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$. **Interleaved** schedules go further: each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
+
+**Zero-bubble** schedules (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) fill the idle slots instead. They split each backward pass in two: the gradient with respect to the stage's input, which the previous stage is waiting for, and the gradient with respect to its weights, which nobody needs before the optimizer step. The second part can run in a slot that would otherwise be idle. With the memory of 1F1B this cuts the bubble to about a third; with about twice that memory it nearly disappears. DeepSeek-V3's DualPipe schedule uses the same split.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-1f1b-interleaved.png" alt="Two pipeline timelines on 4 GPUs, with numbered forward (teal) and backward (pink) blocks and grey idle blocks. Top: 1F1B, where each GPU does a few forwards and then alternates one forward and one backward. Bottom: interleaved 1F1B, where forwards and backwards for the first and last layers of each GPU are shown in four shades and the blocks are half as long." width="680" loading="lazy">

@@ -1151,7 +1151,7 @@
         }
       text(svg, KX + 45, KY + 3 * kc + 16, fracStr(), "ts tc");
       text(svg, KX + 45, KY + 3 * kc + 44, "out = Σ kernel ⊙ window", "ts tc");
-      text(svg, KX + 45, KY + 3 * kc + 70, tr("size: ") + "⌊(" + N + " + " + 2 * pad + " − 3)/" + stride + "⌋ + 1 = " + o, "ts tc");
+      text(svg, KX + 45, KY + 3 * kc + 70, tr("size = ") + "⌊(" + N + " + " + 2 * pad + " − 3)/" + stride + "⌋ + 1 = " + o, "ts tc");
       // output
       var vals = [],
         mx = 1e-9;
@@ -1386,7 +1386,7 @@
         tc +
         tr(" with the cosine one, which spends fewer steps on pure noise. At t = ") +
         T +
-        tr(" the samples are a standard Gaussian: the reverse (denoising) process starts there.");
+        tr(" the samples are very close to a standard Gaussian: the reverse (denoising) process starts there.");
     }
     draw();
   });

@@ -1,7 +1,7 @@
 ---
 title: In-Context Learning and Prompting
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 9
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -103,7 +103,7 @@ Nothing in pretraining asks for ICL explicitly, yet the next-token objective rew
 **Scale matters.** In GPT-3's experiments the gap between zero-shot and few-shot performance grew with model size: small models barely used the demonstrations, the largest used them well. This is one reason ICL became important only with large [[Pretraining and Scaling Laws|pretrained]] models. Figure 2 shows the effect on one task.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy in percent against the number of examples in context K, on a log axis from 0 to about 100, for GPT-3 models of 1.3B, 13B and 175B parameters, each with a natural-language prompt (solid) and without one (dashed). The 175B model rises from under 10% at zero-shot to about 45% one-shot and about 67% with many examples; 13B rises slowly to about 25%; 1.3B stays below 5%." width="640" loading="lazy">
+<img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy in percent against the number of examples in context K, on a log axis from 0 to about 50, for GPT-3 models of 1.3B, 13B and 175B parameters, each with a natural-language prompt (solid) and without one (dashed). The 175B model rises from under 10% at zero-shot to about 45% one-shot and about 67% with many examples; 13B rises slowly to about 25%; 1.3B stays below 5%." width="640" loading="lazy">
 <figcaption>Figure 2. In-context learning curves for GPT-3 on a task that asks the model to remove random symbols inserted into a word. The weights never change; only the number of demonstrations K in the prompt does. The 175B model improves steeply with each extra example, the 1.3B model hardly at all. A task description (solid lines) helps most when there are few or no examples and matters little once many are given.
 <span class="nb-credit">Source: Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Fig. 1.2.</span></figcaption>
 </figure>
@@ -125,12 +125,12 @@ Chat models are trained on conversations serialized with special tokens that mar
 In-context learning is not free; it moves the cost from training time to every inference call.
 
 - **Every call re-reads the demonstrations.** Four demonstrations of 50 tokens add 200 tokens to each request. The prefill cost of a forward pass is about $$2N$$ FLOPs per token for an $$N$$-parameter model ([[FLOPs and Memory of a Transformer]]), so for a 7B model that is about $$2 \cdot 7 \times 10^9 \cdot 200 = 2.8 \times 10^{12}$$ extra FLOPs per call, plus the [[KV Cache]] memory to hold those tokens during decoding. **Prefix caching** in serving systems reuses the KV cache of a shared prompt prefix across requests, which makes long fixed prompts much cheaper ([[Inference Serving]]).
-- **Context length** caps $$k$$, and very long prompts can dilute attention to the parts that matter.
+- **Context length** caps $$k$$. Long-context models can take hundreds or thousands of demonstrations, and accuracy often keeps rising (*many-shot* prompting, Agarwal et al., 2024), but the cost of a call grows with every one of them, and very long prompts can dilute attention to the parts that matter.
 - **No lasting learning.** The model forgets the task when the prompt is gone, and it cannot absorb more examples than fit in the window.
 - **Brittleness.** Accuracy can swing with wording, order and template; evaluate prompts on a held-out set, as you would a model.
 
 ## Prompting or fine-tuning?
-Start with prompting: it is the fastest way to find out whether the model can do the task at all. Move to [[Fine-Tuning and LoRA|fine-tuning]] when (a) you have hundreds or more labelled examples, more than a prompt can hold; (b) you need consistently reliable formatting or behaviour that prompting gets right only most of the time; (c) the per-call cost or latency of long prompts matters at your volume; or (d) the task needs knowledge or a skill the model does not have, which a few examples cannot teach. If the gap is missing *facts* rather than missing *skill*, [[Retrieval-Augmented Generation|retrieval]] is usually the better tool. In practice the approaches combine: fine-tune for format and skill, retrieve for facts, prompt for the specific request.
+Start with prompting: it is the fastest way to find out whether the model can do the task at all. Move to [[Fine-Tuning and LoRA|fine-tuning]] when (a) you have hundreds or more labelled examples, which training pays for once and a long prompt pays for on every call; (b) you need consistently reliable formatting or behaviour that prompting gets right only most of the time; (c) the per-call cost or latency of long prompts matters at your volume; or (d) the task needs knowledge or a skill the model does not have, which a few examples cannot teach. If the gap is missing *facts* rather than missing *skill*, [[Retrieval-Augmented Generation|retrieval]] is usually the better tool. In practice the approaches combine: fine-tune for format and skill, retrieve for facts, prompt for the specific request.
 
 ## Check yourself
 
@@ -165,11 +165,11 @@ About $$2N$$ FLOPs per token: $$2 \cdot 7 \times 10^9 \cdot 400 = 5.6 \times 10^
 <details class="nb-check" markdown="1">
 <summary markdown="span">You have 5,000 labelled support tickets, need output in an exact format every time, and expect millions of calls a day. Prompting or fine-tuning?</summary>
 
-Fine-tuning. You have far more examples than a prompt can hold, you need behaviour that prompting gets right only most of the time, and at that volume long prompts cost real money and latency. Prompting is still the quick first test of whether the model can do the task at all (see [Prompting or fine-tuning?](#prompting-or-fine-tuning)).
+Fine-tuning. Even if a very long context could hold all 5,000 examples, every one of those millions of calls would pay to read them, in money and in latency, while training pays once. You also need behaviour that prompting gets right only most of the time. Prompting is still the quick first test of whether the model can do the task at all (see [Prompting or fine-tuning?](#prompting-or-fine-tuning)).
 
 </details>
 
 ## Learn more
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): the zero-, one- and few-shot evaluation setup and how in-context learning grows with model size.
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on prompting, instruction fine-tuning and RLHF.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post on prompt engineering.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on prompting and on post-training (instruction fine-tuning and RLHF).
+- [Lilian Weng, Prompt Engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/): a survey of prompting methods, including how to choose and order demonstrations.

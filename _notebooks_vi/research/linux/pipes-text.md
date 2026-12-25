@@ -2,7 +2,7 @@
 title: Pipes and Text Processing
 subtitle: "Pipe và xử lý văn bản"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
@@ -107,7 +107,7 @@ Shell khởi động cả hai chương trình cùng lúc và tạo một **pipe*
 <text class="t tc" x="440" y="62">wc -l</text>
 <text class="ts tc" x="440" y="79">tiến trình 2</text>
 <line class="c3 thick" x1="100" y1="65" x2="160" y2="65"/>
-<text class="ts tc" x="130" y="58">fd 0</text>
+<text class="ts tc" x="130" y="58">fd 3</text>
 <rect class="f3" fill-opacity="0.25" x="300" y="55" width="70" height="20" rx="3"/>
 <text class="ts tc" x="335" y="69">pipe buffer</text>
 <line class="c3 thick" x1="280" y1="65" x2="300" y2="65"/>
@@ -123,7 +123,7 @@ Shell khởi động cả hai chương trình cùng lúc và tạo một **pipe*
 <line class="c2 dash" x1="560" y1="135" x2="560" y2="85"/>
 <text class="ts" x="250" y="155">fd 2 (stderr) của cả hai tiến trình vẫn đi ra terminal</text>
 </svg>
-<figcaption>Hình 1. Một pipeline hai chặng. Màu xanh lá: đường đi của dữ liệu qua stdin (fd 0), stdout (fd 1) và bộ đệm pipe của kernel. Màu cam: stderr không đi qua pipe, nên thông báo lỗi từ bất kỳ chặng nào vẫn hiện lên màn hình của bạn.</figcaption>
+<figcaption>Hình 1. Một pipeline hai chặng. Màu xanh lá: đường đi của dữ liệu. <code>grep</code> tự mở train.log (fd 3, số còn trống tiếp theo) và ghi ra stdout của nó (fd 1); bộ đệm pipe của kernel chuyển các dòng tới stdin (fd 0) của <code>wc</code>. Màu cam: stderr không đi qua pipe, nên thông báo lỗi từ bất kỳ chặng nào vẫn hiện lên màn hình của bạn.</figcaption>
 </figure>
 
 Vì stderr không nằm trong pipe, khi bạn pipe `python train.py` vào `grep loss`, traceback vẫn hiện trên màn hình nhưng `grep` không nhìn thấy chúng. Muốn pipe cả hai luồng, hãy chuyển hướng stderr vào stdout trước:
@@ -148,14 +148,14 @@ python train.py 2>&1 | tee -a train.log     # ghi nối vào cuối thay vì ghi
 
 ### Bộ đệm output: vì sao log trống trơn {#output-buffering-why-the-log-is-empty}
 
-Bạn chạy `python train.py > train.log` và `tail -f train.log` không hiện gì suốt mấy phút. Chương trình vẫn chạy bình thường. Khi stdout là terminal, Python đẩy output ra (flush) sau mỗi dòng; khi stdout là file hoặc pipe, Python gom output vào một bộ đệm (vài kilobyte) rồi ghi theo từng cục. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn. Sửa bằng một trong các cách sau:
+Bạn chạy `python train.py > train.log` và `tail -f train.log` không hiện gì suốt mấy phút, thậm chí mấy giờ. Chương trình vẫn chạy bình thường. Khi stdout là terminal, Python đẩy output ra (flush) sau mỗi dòng; khi stdout là file hoặc pipe, Python gom output vào một bộ đệm rồi ghi theo từng cục. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn. Trên ổ đĩa cục bộ, bộ đệm này chứa khoảng 8 KiB cho tới Python 3.13 và 128 KiB từ bản 3.14; trên hệ thống file qua mạng (NFS), nó có thể lên tới 1 MiB ở mọi phiên bản. Với bản 3.14 trên ổ cục bộ, một log như ở trên sẽ trống trơn suốt khoảng 2,000 dòng đầu, tức 18 giờ huấn luyện. Sửa bằng một trong các cách sau:
 
 ```bash
 python -u train.py > train.log              # -u: stdout và stderr không dùng bộ đệm
 PYTHONUNBUFFERED=1 python train.py > train.log
 ```
 
-hoặc dùng `print(..., flush=True)` trong code. Thanh tiến độ của `tqdm` ghi vào stderr, mà Python không đệm stderr. Vấn đề này cũng xuất hiện ở giữa một pipeline, vì `grep` cũng dùng bộ đệm khi output của nó là một pipe:
+hoặc dùng `print(..., flush=True)` trong code. Thanh tiến độ của `tqdm` ghi vào stderr, và Python đẩy stderr ra sau mỗi dòng ngay cả khi nó được chuyển hướng. Vấn đề này cũng xuất hiện ở giữa một pipeline, vì `grep` cũng dùng bộ đệm khi output của nó là một pipe:
 
 ```bash
 tail -f train.log | grep val | cut -c1-40                   # có thể không in gì trong một lúc lâu
@@ -245,7 +245,7 @@ Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiề
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Ba panel. a: biểu đồ cột ngang của mười hai từ xuất hiện nhiều nhất trong tiny-shakespeare theo kết quả đếm của pipeline, đứng đầu là the (6,287), and, i và to; tổng 208,503 từ, 11,455 từ khác nhau. b: đồ thị log-log của thời gian chạy theo kích thước đầu vào từ 5.6 đến 178 MB; pipeline dùng sort và Python cùng tăng lên khoảng 14 và 12 giây, awk lên 6 giây, còn grep -c, vốn chỉ đọc file, mất 0.3 giây. c: đồ thị log-log của bộ nhớ đỉnh theo kích thước đầu vào; awk và grep giữ quanh 3 MiB, pipeline quanh 8 MiB và Python quanh 12 MiB ở mọi kích thước, trong khi sort khi được đưa một file chứa các từ (nét đứt) tăng từ khoảng 100 MiB lên 3,200 MiB." loading="lazy">
-<figcaption>Hình 2. Đếm từ trên tiny-shakespeare, lặp lại từ 5 đến 160 lần (5.6 đến 178 MB), đo trên CPU của máy chủ với 4 lõi và file đã nằm sẵn trong page cache. (a) Kết quả pipeline in ra với văn bản gốc 1.1 MB: chính là histogram trên dòng lệnh. (b) Cả ba cách đều tăng tuyến tính theo đầu vào; ở 178 MB, pipeline mất 14.2 s, script Python dùng <code>collections.Counter</code> mất 12.4 s và chương trình awk một dòng mất 6.0 s, vì awk đếm bằng bảng băm (hash table) và không bao giờ phải sắp xếp 33 triệu từ. Chỉ đọc file (<code>grep -c</code>) mất 0.3 s, nên chính khối lượng tính toán, chứ không phải ổ đĩa, quyết định tốc độ. (c) Bộ nhớ đỉnh của tiến trình lớn nhất. Các công cụ xử lý theo luồng giữ mức bộ nhớ không đổi. <code>sort</code> là chặng duy nhất phải nhìn thấy toàn bộ đầu vào trước khi in ra bất cứ thứ gì: khi đọc từ pipe, nó giữ khoảng 8 MiB và ghi 329 MB file tạm, còn khi nhận cùng các từ đó dưới dạng file, nó đặt bộ đệm theo kích thước file và lên tới 3.2 GB. Cả hai đều ổn trên một server lớn; trên máy nhỏ hoặc khi <code>/tmp</code> đã đầy, <code>sort -S</code> (kích thước bộ đệm) và <code>-T</code> (thư mục tạm) giúp đặt giới hạn.
+<figcaption>Hình 2. Đếm từ trên tiny-shakespeare, lặp lại từ 5 đến 160 lần (5.6 đến 178 MB), đo trên CPU của máy chủ với 4 lõi và file đã nằm sẵn trong page cache. (a) Kết quả pipeline in ra với văn bản gốc 1.1 MB: chính là histogram trên dòng lệnh. (b) Cả ba cách đều tăng tuyến tính theo đầu vào; ở 178 MB, pipeline mất 14.2 s, script Python dùng <code>collections.Counter</code> mất 12.4 s và chương trình awk một dòng mất 6.0 s, vì awk đếm bằng bảng băm (hash table) và không bao giờ phải sắp xếp 33 triệu từ. Chỉ đọc file (<code>grep -c</code>) mất 0.3 s, nên chính khối lượng tính toán, chứ không phải ổ đĩa, quyết định tốc độ. (c) Bộ nhớ đỉnh của tiến trình lớn nhất. Các công cụ xử lý theo luồng giữ mức bộ nhớ không đổi. <code>sort</code> là chặng duy nhất phải nhìn thấy toàn bộ đầu vào trước khi in ra bất cứ thứ gì: khi đọc từ pipe, nó giữ khoảng 8 MiB và ghi 329 MB file tạm, còn khi nhận cùng các từ đó dưới dạng file, nó đặt bộ đệm theo kích thước file và lên tới khoảng 3,200 MiB. Cả hai đều ổn trên một server lớn; trên máy nhỏ hoặc khi <code>/tmp</code> đã đầy, <code>sort -S</code> (kích thước bộ đệm) và <code>-T</code> (thư mục tạm) giúp đặt giới hạn.
 <span class="nb-credit">Dữ liệu: tiny-shakespeare từ repository char-rnn của Karpathy (2015, giấy phép MIT), văn bản các vở kịch của Shakespeare (phạm vi công cộng). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
@@ -416,7 +416,7 @@ Không còn gì: file rỗng. Shell cắt `data.txt` về 0 byte trước khi kh
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn chạy `python train.py > train.log`, job vẫn đang chạy nhưng `tail -f train.log` không hiện gì suốt mấy phút. Nguyên nhân thường gặp là gì và sửa thế nào?</summary>
 
-Do bộ đệm output. Khi stdout là file chứ không phải terminal, Python gom output vào một bộ đệm vài kilobyte rồi mới ghi theo từng cục. Hãy chạy `python -u train.py`, đặt `PYTHONUNBUFFERED=1`, hoặc dùng `print(..., flush=True)`.
+Do bộ đệm output. Khi stdout là file chứ không phải terminal, Python gom output vào một bộ đệm (128 KiB từ Python 3.14, có khi 1 MiB trên NFS) rồi mới ghi theo từng cục. Hãy chạy `python -u train.py`, đặt `PYTHONUNBUFFERED=1`, hoặc dùng `print(..., flush=True)`.
 
 </details>
 
@@ -436,7 +436,7 @@ Các chặng chạy cùng lúc và chuyền từng dòng qua một bộ đệm p
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): bài giảng "Data Wrangling" làm đúng kiểu phân tích log này bằng `grep`, `sed`, `awk`, `sort` và `uniq`.
-- [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): các chương về chuyển hướng, biểu thức chính quy và xử lý văn bản (Phần 3 của cuốn sách).
+- [The Missing Semester of Your CS Education (MIT), "Data Wrangling"](https://missing.csail.mit.edu/2020/data-wrangling/): một bài giảng của bản 2020, làm đúng kiểu phân tích log này bằng `grep`, `sed`, `awk`, `sort` và `uniq`.
+- [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): các chương "Redirection" (Phần 1), "Regular Expressions" và "Text Processing" (đều ở Phần 3).
 - `man 7 regex` cho cú pháp biểu thức chính quy, và tài liệu GNU awk (`info gawk`, hoặc `man awk` cho bản awk trên máy bạn) cho các hàm có sẵn của awk.
-- Tài liệu hướng dẫn của jq, mở từ trang chủ dự án jq (jqlang.github.io/jq), có rất nhiều ví dụ về bộ lọc (filter).
+- [Tài liệu hướng dẫn của jq](https://jqlang.org/manual/), có rất nhiều ví dụ về bộ lọc (filter).

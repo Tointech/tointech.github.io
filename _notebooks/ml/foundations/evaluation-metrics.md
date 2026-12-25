@@ -1,7 +1,7 @@
 ---
 title: Evaluation Metrics
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
@@ -54,9 +54,30 @@ $$
 
 With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$: at $$\pi = 0.01$$ this is $$0.008 / (0.008 + 0.022) = 0.267$$, as counted above. The same classifier used in a higher-risk population where $$\pi = 0.1$$ has precision $$0.08 / (0.08 + 0.02) = 0.80$$. Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.
 
+The calculation assumes that each class looks the same in both populations and only the mix changes (this is *label shift*, see [[Distribution Shift]]). If the new population also has harder positives or different negatives, TPR and FPR change too and must be measured again.
+
+### Each rate has its own sample size
+
+The screen covered 1,000 cases, but its recall rests on only the 10 positives and its precision on the 30 alarms. A rate $$\hat p$$ measured on $$n$$ independent cases has standard error $$\sqrt{\hat p (1 - \hat p) / n}$$, where $$n$$ is the denominator of that rate, not the size of the test set. With counts this small, the usual "plus or minus 1.96 standard errors" breaks down: for the recall it gives 0.55 to 1.05, and a recall cannot exceed 1. The **Wilson interval** stays between 0 and 1 and holds up for small counts. With $$z = 1.96$$ for 95%, its two ends are
+
+$$
+\frac{1}{1 + z^2/n} \left( \hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}\, \right) .
+$$
+
+| | counts | value | 95% interval |
+|---|---|---|---|
+| recall | 8 of 10 | 0.80 | 0.49 to 0.94 |
+| precision | 8 of 30 | 0.27 | 0.14 to 0.44 |
+| FPR | 22 of 990 | 0.022 | 0.015 to 0.033 |
+| accuracy | 976 of 1,000 | 0.976 | 0.965 to 0.984 |
+
+The accuracy is known to about one point, the recall only to within a factor of two. Testing 1,000 more negatives would not help the recall; only more positives narrow it. So plan a test set by counting positives: it takes about 100 of them to know a recall near 0.8 to within 8 points.
+
+These formulas hold for a fraction of independent cases. F1, AUC and AP are not of that form, so use the bootstrap for them ([[Experiments and Statistics#The bootstrap: error bars for any metric|Experiments and Statistics]]). And if the test set has several samples per source, such as many frames from one video, the cases are not independent and all of these intervals are too narrow: resample whole sources instead.
+
 ## F1 and the threshold
 
-Most classifiers output a score, such as a probability $$\hat p(x)$$ from [[Logistic Regression]], and predict positive when the score exceeds a **threshold** $$t$$. The default $$t = 0.5$$ is arbitrary. Lowering $$t$$ flags more cases: recall goes up (fewer misses) and precision usually goes down (more false alarms). Raising $$t$$ does the opposite. Choosing $$t$$ is a decision about costs, and it should be made on validation data, not test data ([[Train, Validation and Test Sets]]).
+Most classifiers output a score, such as a probability $$\hat p(x)$$ from [[Logistic Regression]], and predict positive when the score is at least a **threshold** $$t$$. The default $$t = 0.5$$ is arbitrary. Lowering $$t$$ flags more cases: recall goes up (fewer misses) and precision usually goes down (more false alarms). Raising $$t$$ does the opposite. Choosing $$t$$ is a decision about costs (worked out in [[Data Quality#Threshold moving|Data Quality]]), and it should be made on validation data, not test data ([[Train, Validation and Test Sets]]).
 
 When one number is needed, the **F1 score** is the harmonic mean of precision $$P$$ and recall $$R$$:
 
@@ -98,7 +119,7 @@ Sort all ten by score and lower the threshold one example at a time. Each positi
 <circle class="f1" cx="96.7" cy="85.0" r="3.5"/>
 <text class="ts" x="102.7" y="98.0">t = 0.55</text>
 <circle class="f1" cx="133.3" cy="85.0" r="3.5"/>
-<text class="ts" x="139.3" y="98.0">t = 0.5</text>
+<text class="ts" x="147" y="98.0">t = 0.5</text>
 <circle class="f1" cx="133.3" cy="30.0" r="3.5"/>
 <text class="ts" x="139.3" y="43.0">t = 0.4</text>
 <circle class="f1" cx="170.0" cy="30.0" r="3.5"/>
@@ -140,25 +161,27 @@ $$
 
 **Check by counting pairs.** There are $$4 \times 6 = 24$$ positive-negative pairs. The positive 0.9 beats all 6 negatives, 0.8 beats 6, 0.55 beats 5 (all but 0.7), 0.4 beats 4. Total $$21$$, so $$\mathrm{AUC} = 21/24 = 0.875$$: exactly the shaded area in Figure 1.
 
-So AUC measures **ranking** quality only. Any monotone transformation of the scores leaves it unchanged, so it says nothing about whether the probabilities are right, and nothing about which threshold to use. A random scorer gets 0.5; a perfect ranker gets 1; below 0.5 means the scores are upside down.
+So AUC measures **ranking** quality only. Any strictly increasing transformation of the scores leaves it unchanged, so it says nothing about whether the probabilities are right, and nothing about which threshold to use. A random scorer gets 0.5; a perfect ranker gets 1; below 0.5 means the scores are upside down.
 
 ### When positives are rare: the precision-recall curve
 
-ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, and a weakness when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The **precision-recall curve** (precision against recall as $$t$$ sweeps) shows this directly, because precision feels the prevalence. Its area, **average precision** (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence $$\pi$$, not 0.5, so AP values must be read against that baseline.
+ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, but the plot can hide how many alarms are false when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The **precision-recall curve** (precision against recall as $$t$$ sweeps) shows this directly, because precision feels the prevalence. Its area, **average precision** (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence $$\pi$$, not 0.5, so AP values must be read against that baseline.
+
+**ROC AUC or AP?** Both score the same ranking. On one test set, if one model's curve lies above another's everywhere in ROC space, it also does in precision-recall space, and the reverse (Davis and Goadrich, 2006). When the curves cross, the two numbers can disagree, because they weigh mistakes differently. Take ten examples, two of them positive. Model A ranks the positives 1st and 6th, model B ranks them 3rd and 4th. Each model wins 12 of the 16 positive-negative pairs, so both have AUC $$0.75$$. AP is the mean of the precision at each positive: $$(1/1 + 2/6)/2 = 0.67$$ for A and $$(1/3 + 2/4)/2 = 0.42$$ for B. AUC counts every misordered pair the same, while AP usually punishes a mistake more the closer it is to the top of the list (McDermott et al., 2024). So rare positives alone are not a reason to prefer AP; the use of the scores is. If only the top of the list will be acted on, as in search, report AP. If the whole ranking matters, or the test sets have different prevalence, report AUC.
 
 ## Are the probabilities right? Calibration
 
 A model is **calibrated** if, among all cases where it predicts probability 0.8, about 80% are positive. Calibration matters whenever the probability itself is used: deciding whom to treat, combining models, or abstaining when unsure. AUC cannot see it, since it only uses the ranking.
 
-To check, bin the predictions by confidence (0 to 0.1, 0.1 to 0.2, ...), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a **reliability diagram**; a calibrated model lies on the diagonal. The **expected calibration error** summarizes it as the bin-size-weighted average gap,
+To check, bin the predictions by predicted probability (0 to 0.1, 0.1 to 0.2, ...), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a **reliability diagram**; a calibrated model lies on the diagonal. The **expected calibration error** summarizes it as the bin-size-weighted average gap,
 
 $$
 \mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,
 $$
 
-where bin $$b$$ holds $$n_b$$ of the $$N$$ predictions, $$\mathrm{conf}_b$$ is their mean predicted probability and $$\mathrm{acc}_b$$ their observed accuracy.
+where bin $$b$$ holds $$n_b$$ of the $$N$$ predictions, $$\mathrm{conf}_b$$ is their mean predicted probability and $$\mathrm{acc}_b$$ the fraction of them that are really positive. (With more than two classes, the usual version bins by the probability of the predicted class, and $$\mathrm{acc}_b$$ is then the accuracy in the bin: see [[Calibration and Uncertainty]].)
 
-Modern deep classifiers are often **overconfident**: training with cross-entropy keeps pushing the logits apart (see [[Softmax]]). A cheap fix is **temperature scaling**: divide all logits by a single scalar $$T > 1$$ fitted to minimize the log loss on the validation set. It changes confidences without changing any prediction or the AUC.
+Modern deep classifiers are often **overconfident**: training with cross-entropy keeps pushing the logits apart (see [[Softmax]]). A cheap fix is **temperature scaling**: divide all logits by a single scalar $$T > 1$$ fitted to minimize the log loss on the validation set. It changes the confidences but not which class is predicted, and in the binary case the AUC stays the same too.
 
 Two metrics reward both ranking and calibration, because they are minimized in expectation by the true probabilities (they are *proper scoring rules*): the **log loss** (the cross-entropy of [[Loss Functions]]) and the **Brier score**, the mean squared error between predicted probability and the 0/1 label.
 
@@ -166,7 +189,7 @@ Figure 2 puts the last three sections together on a real task: deciding whether 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Three panels. a: ROC curves of logistic regression (AUC 0.977) and a random forest (AUC 0.996) for detecting the digit 8 among 899 test digits, both hugging the top-left corner, with the threshold 0.5 of logistic regression marked at a true-positive rate of 0.71. b: precision-recall curves of logistic regression at the test prevalence of 9.7% (average precision 0.84) and recomputed for a prevalence of 1% (average precision 0.49); at threshold 0.5 the precision drops from 0.84 to 0.33. c: reliability diagram; logistic regression follows the diagonal (ECE 0.011), while the random forest lies above it, with every digit it gives a probability between about 0.5 and 0.9 actually an 8 (ECE 0.062)." loading="lazy">
-<figcaption>Figure 2. Three views of two classifiers that answer "is this digit an 8?", trained on half of the 1,797 scikit-learn digits and tested on the other 899, of which 87 are 8s. (a) ROC curves. The random forest ranks better than logistic regression (AUC 0.996 against 0.977). At t = 0.5 logistic regression flags 74 digits: TP = 62, FP = 12, FN = 25, TN = 800, so recall 0.71 at an FPR of 0.015. (b) Precision-recall curves for logistic regression. At the test prevalence of 9.7% its precision at t = 0.5 is 0.84 and its AP 0.84. The lighter curve takes the same TPR and FPR at every threshold and applies the prevalence formula above for a deployment where only 1% of digits are 8s. The ROC curve would not move, but precision at t = 0.5 falls to 0.33 and AP to 0.49. The dotted lines are the AP of a random scorer, which equals the prevalence. (c) Reliability diagrams. Logistic regression is close to calibrated (ECE 0.011). The forest is underconfident: of the digits it gives a probability between 0.5 and 0.9, every one is an 8 (ECE 0.062). The model with the better AUC has the worse probabilities, and the AUC cannot show it.
+<figcaption>Figure 2. Three views of two classifiers that answer "is this digit an 8?", trained on half of the 1,797 scikit-learn digits and tested on the other 899, of which 87 are 8s. (a) ROC curves. The random forest ranks better than logistic regression (AUC 0.996 against 0.977). At t = 0.5 logistic regression flags 74 digits: TP = 62, FP = 12, FN = 25, TN = 800, so recall 0.71 at an FPR of 0.015. (b) Precision-recall curves for logistic regression. At the test prevalence of 9.7% its precision at t = 0.5 is 0.84 and its AP 0.84. The lighter curve takes the same TPR and FPR at every threshold and applies the prevalence formula above for a deployment where only 1% of digits are 8s. The ROC curve would not move, but precision at t = 0.5 falls to 0.33 and AP to 0.49. The dotted lines are the AP of a random scorer, which equals the prevalence. (c) Reliability diagrams. Logistic regression is close to calibrated (ECE 0.011). The forest is underconfident: of the digits it gives a probability between 0.5 and 0.9, every one is an 8 (ECE 0.062). The model with the better AUC is the worse calibrated one, and the AUC cannot show it. The Brier score, which rewards ranking as well as calibration, still prefers the forest (0.026 against 0.031, lower is better).
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -185,7 +208,7 @@ For real-valued predictions with errors $$e_i = y_i - \hat y_i$$:
 
 - **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ and its square root **RMSE**, which has the units of $$y$$. Squaring makes large errors dominate.
 - **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, more robust to outliers. The constant that minimizes MSE is the mean of $$y$$; the one that minimizes MAE is the median.
-- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: the fraction of the variance explained, relative to always predicting the mean.
+- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: the fraction of the variance explained, relative to always predicting the mean. It is negative when the model does worse than that.
 
 Errors $$(1, -1, 2, -10)$$ give MSE $$= (1 + 1 + 4 + 100)/4 = 26.5$$, RMSE $$= 5.15$$ and MAE $$= 3.5$$: the single error of 10 contributes 100 of the 106 squared units.
 
@@ -199,7 +222,7 @@ A model that is uniform over a vocabulary of $$V$$ tokens has perplexity $$V$$, 
 
 ## Choosing a metric
 
-The metric should come from the decision the model supports, and it should be fixed before looking at test results. A few rules of thumb follow from the sections above. With balanced classes and equal error costs, accuracy is fine. With rare positives, report precision and recall at the operating threshold, plus the PR curve or AP; ROC AUC to compare rankings across settings. When probabilities feed decisions, report calibration and log loss as well. And whatever the metric, report its uncertainty: as [[Train, Validation and Test Sets]] shows, an accuracy measured on 1,000 examples carries a 95% interval of about $$\pm 2$$ points.
+The metric should come from the decision the model supports, and it should be fixed before looking at test results. A few rules of thumb follow from the sections above. With balanced classes and equal error costs, accuracy is fine. With rare positives, report precision and recall at the operating threshold and show the PR curve; add AP if only the top of the list is used, and ROC AUC if the whole ranking matters or the prevalence differs. When probabilities feed decisions, report calibration and log loss as well. And whatever the metric, report its uncertainty: as [[Train, Validation and Test Sets]] shows, an accuracy measured on 1,000 examples carries a 95% interval of about $$\pm 2$$ points, and rates measured on a rare class carry a much wider one ([Each rate has its own sample size](#each-rate-has-its-own-sample-size)). To compare two models, put the interval on the *difference*: in Figure 2, a paired bootstrap over the 899 digits puts the forest's AUC lead of 0.019 between 0.010 and 0.030, so its better ranking is not luck.
 
 ## Check yourself
 
@@ -220,7 +243,7 @@ The harmonic mean is dominated by the smaller of the two, so a model cannot scor
 <details class="nb-check" markdown="1">
 <summary markdown="span">A classifier has a test AUC of 0.99. Does that mean its predicted probabilities can be taken at face value?</summary>
 
-No. AUC only depends on how the scores rank positives against negatives; any monotone transformation of the scores leaves it unchanged. In Figure 2 the random forest has the better AUC but the worse calibration. Check a reliability diagram or the ECE (see [Calibration](#are-the-probabilities-right-calibration)).
+No. AUC only depends on how the scores rank positives against negatives; any strictly increasing transformation of the scores leaves it unchanged. In Figure 2 the random forest has the better AUC but the worse calibration. Check a reliability diagram or the ECE (see [Calibration](#are-the-probabilities-right-calibration)).
 
 </details>
 
@@ -249,3 +272,5 @@ Count positive-negative pairs in which the positive scores higher. There are $$2
 - [CS229 cheatsheets (Amidi)](https://stanford.edu/~shervine/teaching/cs-229/): the "Machine learning tips and tricks" sheet (confusion matrix, ROC, AUC, metrics).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/): ch. 4 (Classification), the discussion of error types, thresholds and the ROC curve.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, the decision theory chapter (ROC and precision–recall curves).
+- Davis and Goadrich (2006), [The Relationship Between Precision-Recall and ROC Curves](https://doi.org/10.1145/1143844.1143874): when the two curves agree and when their areas do not.
+- McDermott et al. (2024), [A Closer Look at AUROC and AUPRC under Class Imbalance](https://arxiv.org/abs/2401.06091): how the two areas weigh mistakes, and why AP is not automatically the better choice when positives are rare.

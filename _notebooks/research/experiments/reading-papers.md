@@ -1,7 +1,7 @@
 ---
 title: Reading Papers
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 5
 tags: [experiments, papers]
 aliases: [How to Read a Paper, Three-Pass Method, Literature Review]
@@ -71,7 +71,7 @@ S. Keshav's two-page note "How to Read a Paper" (2007) proposes reading a paper 
 <line class="ax" x1="20" y1="292" x2="630" y2="292"/>
 <text class="tb" x="20" y="310">you come out with</text>
 <text class="ts tc" x="330" y="310">the five Cs</text>
-<text class="ts tc" x="450" y="310">the argument + evidence</text>
+<text class="ts tc" x="450" y="310">argument + evidence</text>
 <text class="ts tc" x="570" y="310">every assumption tested</text>
 <circle class="f1" cx="330" cy="330" r="5"/>
 <text class="ts" x="340" y="334">read carefully</text>
@@ -101,7 +101,7 @@ After the second pass you should be able to summarise the paper's argument, with
 
 ### Third pass: rebuild it
 
-The third pass is for the papers you will build on, reimplement or review. Keshav describes it as virtually re-implementing the paper: start from the same assumptions, and rebuild the method and the main arguments yourself, then compare your version with theirs. Work through every equation (checking dimensions, see [Reading the math](#reading-the-math-one-symbol-at-a-time)), check each experimental choice, and ask what was not shown. Keshav estimates four to five hours for a beginner and about an hour for an experienced reader; for an ML paper with code, the third pass often continues into running that code.
+The third pass is for the papers you will build on, reimplement or review. Keshav describes it as virtually re-implementing the paper: start from the same assumptions, and rebuild the method and the main arguments yourself, then compare your version with theirs. Work through every equation (checking dimensions, see [Reading the math](#reading-the-math-one-symbol-at-a-time)), check each experimental choice, and ask what was not shown. Keshav's 2007 text estimates four to five hours for a beginner and about an hour for an experienced reader. His 2016 revision is less optimistic: many hours for a beginner, and more than an hour or two even for an experienced reader. For an ML paper with code, the third pass often continues into running that code.
 
 ## Reading figures and tables
 
@@ -245,7 +245,7 @@ Write the note right after the second pass, while the paper is fresh. The "Doubt
 <details class="nb-check" markdown="1">
 <summary markdown="span">You have 20 papers from a search and one afternoon. How do you spend it?</summary>
 
-A first pass on all 20 (five to ten minutes each, under three hours), answering the five Cs and noting which ones matter for your question. A second pass on the two or three most relevant. A third pass only later, for the one you will build on.
+A first pass on all 20 (five to ten minutes each, about two to three hours in all), answering the five Cs and noting which ones matter for your question. A second pass on the two or three most relevant. A third pass only later, for the one you will build on.
 
 </details>
 
@@ -279,7 +279,7 @@ Little. The difference, 0.2, is no larger than the seed spread, so the table can
 
 ## Learn more
 
-- [S. Keshav, How to Read a Paper](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf): the two-page original of the three-pass method and of the literature-survey procedure, ACM SIGCOMM Computer Communication Review, 2007.
+- [S. Keshav, How to Read a Paper](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf): the two-page original of the three-pass method and of the literature-survey procedure, ACM SIGCOMM Computer Communication Review, 2007. The author's [2016 revision](https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper-reading.pdf) gives longer time estimates and asks for highly cited papers in the survey step.
 - [Lipton and Steinhardt, Troubling Trends in Machine Learning Scholarship](https://arxiv.org/abs/1807.03341): four patterns to watch for when reading, from unexplained gains to "mathiness".
 - [Henderson et al., Deep Reinforcement Learning that Matters](https://arxiv.org/abs/1709.06560): how seeds, implementations and reporting choices change conclusions.
 - [Melis, Dyer and Blunsom, On the State of the Art of Evaluation in Neural Language Models](https://arxiv.org/abs/1707.05589): a tuned baseline against newer architectures, a model of fair comparison.

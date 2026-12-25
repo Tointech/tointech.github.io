@@ -1,7 +1,7 @@
 ---
 title: Support Vector Machines
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
@@ -66,21 +66,21 @@ This is a quadratic program: a convex quadratic objective with linear constraint
 <circle class="ax" cx="154.0" cy="212.0" r="10"/>
 <circle class="ax" cx="154.0" cy="136.0" r="10"/>
 <line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"/>
-<text class="ts" x="139" y="170">2/‖w‖ = 1.41</text>
-<text class="ts" x="232" y="240">wᵀx + b = 0</text>
-<text class="ts" x="46" y="41">circled: support vectors</text>
+<text class="ts" x="114" y="188" text-anchor="end">2/‖w‖ = 1.41</text>
+<text class="ts tc" x="198" y="213" transform="rotate(45 198 218)">wᵀx + b = 0</text>
+<text class="ts" x="76" y="41">circled: support vectors</text>
 <text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text>
 <line class="ax" x1="340" y1="250" x2="580" y2="250"/><line class="ax" x1="412" y1="250" x2="412" y2="52"/>
 <path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"/>
 <path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"/>
 <path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"/>
-<text class="ts tc" x="364" y="265">-1</text>
+<text class="ts tc" x="364" y="265">−1</text>
 <text class="ts tc" x="412" y="265">0</text>
 <text class="ts tc" x="460" y="265">1</text>
 <text class="ts tc" x="508" y="265">2</text>
 <text class="ts tc" x="556" y="265">3</text>
-<text class="ts" x="400" y="199">1</text>
-<text class="ts" x="400" y="144">2</text>
+<text class="ts" x="334" y="199" text-anchor="end">1</text>
+<text class="ts" x="334" y="144" text-anchor="end">2</text>
 <text class="ts tc" x="460" y="282">margin m = y·f(x)</text>
 <text class="ts" x="458" y="129">hinge max(0, 1 − m)</text>
 <text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text>
@@ -117,12 +117,12 @@ $$
 \min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
 $$
 
-So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]), and could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin $$m = y f(x)$$. Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss. The difference is on the right: the hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.
+So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]), and could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin $$m = y f(x)$$. Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss (the logistic loss when measured in bits, as drawn there). The difference is on the right: the hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.
 
 Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to [the kernel trick](#the-kernel-trick)) what the same machinery does with a Gaussian kernel.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f = 0 as a solid line, the margin lines f = ±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C = 0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C = 100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and 53 support vectors lie along it." loading="lazy">
+<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f = 0 as a solid line, the margin lines f = ±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C = 0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C = 100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and the 53 circled support vectors lie on the dashed margin lines or between them, a few at the outer edges of the other clusters, far from the solid boundary." loading="lazy">
 <figcaption>Figure 2. Soft-margin SVMs on Palmer penguins, features standardized before fitting. (a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled). (b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial. (c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
@@ -199,11 +199,11 @@ The trick is not specific to SVMs. Any algorithm that touches data only through 
 
 ## Strengths, costs and where SVMs stand
 
-The SVM optimization is convex, so there are no local minima and no initialization to worry about, and margin maximization works well with few examples and many features. Text classification with bag-of-words features was a long-time stronghold, and with a good kernel SVMs were the leading method on many benchmarks in the 2000s.
+The SVM optimization is convex, so there are no local minima and no initialization to worry about, and margin maximization works well with few examples and many features. The margin is a Euclidean distance, so a feature with a large numerical range dominates it, as in [[k-Nearest Neighbors]]: standardize the features first, as in Figure 2. Text classification with bag-of-words features was a long-time stronghold, and with a good kernel SVMs were the leading method on many benchmarks in the 2000s.
 
 The cost is the kernel matrix: $$n^2$$ entries to store and, for standard solvers, between roughly $$n^2$$ and $$n^3$$ operations to train. At $$n = 100{,}000$$ the Gram matrix alone has $$10^{10}$$ entries. And the kernel is fixed by hand before training, while [[Neural Networks]] learn their feature map $$\phi$$ from the data and train with SGD in time linear in $$n$$. On large datasets of images, audio and text, learned features won. A neural network's last layer is still a linear classifier on learned features, and some are even trained with a hinge loss; the margin idea survives inside metric learning and [[Contrastive Learning]], whose losses ask that matching pairs score higher than non-matching ones by some margin.
 
-For more than two classes, the usual approaches combine binary SVMs: **one-vs-rest** trains one classifier per class against all others and predicts the class with the largest $$f(x)$$.
+For more than two classes, the usual approaches combine binary SVMs. **One-vs-rest** trains one classifier per class against all others and predicts the class with the largest $$f(x)$$. **One-vs-one** trains a classifier for every pair of classes (45 for ten classes), each on a smaller dataset, and lets them vote; scikit-learn's `SVC` works this way.
 
 ## Check yourself
 
@@ -244,6 +244,6 @@ $$n^2 = 4 \times 10^{10}$$ entries of 8 bytes, about 320 GB. That is why kernel 
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapters on kernel methods and support vector machines.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapters on kernel methods and support vector machines.
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 12 "Classification with Support Vector Machines".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 9 "Support Vector Machines".

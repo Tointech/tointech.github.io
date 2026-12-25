@@ -2,7 +2,7 @@
 title: Stochastic Gradient Descent
 subtitle: "Gradient descent ngẫu nhiên"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -162,7 +162,7 @@ $$
 
 ## Batch size và learning rate đi cùng nhau {#batch-size-and-learning-rate-together}
 
-Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
+Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Với Adam, quy tắc kinh nghiệm thường dùng nhẹ tay hơn: chỉ nhân $$\eta$$ với $$\sqrt{k}$$ ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]). Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
 
 Batch lớn quan trọng vì phần cứng: [[Data Parallelism]] chia một mini-batch lớn ra nhiều GPU, mỗi GPU tính gradient trên phần của mình, rồi các gradient được lấy trung bình, đúng bằng ước lượng $$\hat g$$ ở trên. Ý tưởng ước lượng gradient bằng lấy mẫu này cũng là cốt lõi của reinforcement learning (học tăng cường), nơi [[Q-Learning]] và [[Policy Gradients]] ước lượng gradient từ kinh nghiệm được lấy mẫu.
 
@@ -204,7 +204,7 @@ Lúc khởi tạo, gradient và độ cong có thể lớn, mà một bước ch
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS229 lecture notes](https://cs229.stanford.edu/): so sánh batch gradient descent và stochastic gradient descent cho bình phương tối thiểu, trong chương linear regression.
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): so sánh batch gradient descent và stochastic gradient descent cho bình phương tối thiểu, trong chương linear regression.
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): các phần về batch, stochastic và mini-batch gradient descent, cùng những khó khăn của chúng.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 8 (Optimization for Training Deep Models), các phần về thuật toán mini-batch và SGD.
 - [Dive into Deep Learning](https://d2l.ai/): chương Optimization Algorithms, có code SGD và minibatch SGD chạy được.

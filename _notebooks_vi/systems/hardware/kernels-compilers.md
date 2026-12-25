@@ -2,7 +2,7 @@
 title: Kernels and Compilers
 subtitle: "Kernel và trình biên dịch"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [hardware, compilers]
 aliases: [Triton, torch.compile, Kernel Fusion, CUDA Kernels]
@@ -53,7 +53,7 @@ Các phép toán theo phần tử và phép rút gọn có cường độ số h
 <figcaption>Thử xem: LayerNorm làm khoảng 7 FLOP mỗi phần tử trong khi đọc và ghi mỗi chiều 2 byte, tức khoảng 1.75 FLOP mỗi byte, nằm bên trái điểm gãy tới hai bậc độ lớn. Tăng kích thước không bao giờ đẩy nó lên cao hơn trên đường dốc; chỉ có di chuyển ít byte hơn mới làm được, và đó chính là việc của gộp kernel.</figcaption>
 </figure>
 
-Hình 1 cho thấy cái giá đó trong một mô hình thật, một lớp encoder BERT viết bằng PyTorch: các phép chuẩn hóa (softmax, LayerNorm) và các phép toán theo phần tử (bias, dropout, hàm kích hoạt) chiếm chưa tới 0.2% số FLOP nhưng gần 40% thời gian chạy, và toàn bộ thời gian đó là để di chuyển byte.
+Hình 1 cho thấy cái giá đó trong một mô hình thật, một lớp encoder BERT viết bằng PyTorch: các phép chuẩn hóa (softmax, LayerNorm) và các phép toán theo phần tử (bias, dropout, hàm kích hoạt) chiếm khoảng 0.2% số FLOP nhưng gần 40% thời gian chạy, và toàn bộ thời gian đó là để di chuyển byte.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Bảng gồm các cột loại toán tử, phần trăm FLOP và phần trăm thời gian chạy. Phép co tensor (tensor contraction): 99.80 phần trăm FLOP, 61.0 phần trăm thời gian chạy. Chuẩn hóa thống kê: 0.17 và 25.5. Theo phần tử: 0.03 và 13.5." width="420" loading="lazy">
@@ -223,7 +223,7 @@ Khi huấn luyện, lượt backward cũng phải được biên dịch. **AOTAu
 ### Sinh code: TorchInductor {#code-generation-torchinductor}
 **TorchInductor** chuyển (lower) các đồ thị xuống thành kernel. Nó nhóm các phép pointwise và các phép rút gọn thành kernel gộp, rồi xuất chúng ra dưới dạng code Triton trên GPU (và C++ với OpenMP trên CPU). Phép nhân ma trận và tích chập thường được giao cho cuBLAS hoặc cuDNN, còn các phép pointwise đứng trước và sau chúng có thể được gộp vào các kernel lân cận. Trong thực tế có hai chế độ đáng chú ý:
 
-- `mode="max-autotune"` còn đo hiệu năng các khuôn mẫu (template) nhân ma trận của Triton so với kernel của thư viện, rồi chọn cái nhanh nhất cho từng kích thước; chế độ này biên dịch lâu hơn;
+- `mode="max-autotune"` còn đo hiệu năng các khuôn mẫu (template) nhân ma trận của Triton so với kernel của thư viện, rồi chọn cái nhanh nhất cho từng kích thước; chế độ này biên dịch lâu hơn, và trên GPU nó cũng bật CUDA graph, trừ khi bạn dùng `"max-autotune-no-cudagraphs"`;
 - `mode="reduce-overhead"` bọc code đã biên dịch trong **CUDA graph** (xem bên dưới) để cắt giảm chi phí khởi chạy.
 
 Kết quả điển hình là tăng tốc vừa phải với việc huấn luyện các mô hình lớn mà phép nhân ma trận chiếm ưu thế (vì các phép nhân ma trận vốn đã nhanh), và tăng tốc lớn hơn nhiều với các mô hình có nhiều phép toán nhỏ hoặc theo phần tử. JAX mặc định đi theo đúng hướng này: `jax.jit` trace cả một hàm thành biểu diễn trung gian của XLA, rồi trình biên dịch XLA gộp và lập lịch cho nó, trên cả TPU lẫn GPU.
@@ -381,6 +381,6 @@ CUDA graph phát lại đúng những gì đã ghi, kể cả tham số kernel, 
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): các chế độ compute-bound, memory-bound và overhead-bound, gộp toán tử, và vì sao chi phí phụ của Python lại quan trọng, kèm số đo trên PyTorch.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về GPU và kernel, cùng bài tập lớn trong đó bạn viết một kernel Triton cho FlashAttention.
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): mô hình lập trình (grid, block, shared memory) và mục về CUDA graph.
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): mô hình lập trình (grid, block, shared memory) và mục về CUDA graph.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): các bài giảng về kiến trúc GPU và CUDA, để hiểu mô hình ở mức thread mà Triton đã trừu tượng hóa đi.
 - Tillet, Kung and Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations" (MAPL 2019): bài báo gốc về Triton và mô hình lập trình ở mức block của nó.

@@ -1,7 +1,7 @@
 ---
 title: k-Means Clustering
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
@@ -30,7 +30,7 @@ Minimizing $$J$$ over assignments and centres jointly is hard: finding the globa
 
 1. **Initialize** $$k$$ centres (for example $$k$$ random data points).
 2. **Assignment step**: give each point to its nearest centre, $$c(i) = \arg\min_j \lVert x_i - \mu_j \rVert^2$$.
-3. **Update step**: move each centre to the mean of its points, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, where $$n_j$$ is the number of points assigned to $$j$$.
+3. **Update step**: move each centre to the mean of its points, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, where $$n_j$$ is the number of points assigned to $$j$$. If no point chose $$j$$, this mean does not exist; the usual fix, also in scikit-learn, is to move that centre onto the point farthest from its own centre.
 4. Repeat 2 and 3 until the assignments stop changing.
 
 <figure class="nb-fig">
@@ -109,12 +109,12 @@ Figure 2 runs k-means, the elbow plot, the silhouette and both initializations o
 
 Minimizing squared Euclidean distance to a single centre builds in assumptions:
 
-- **Round clusters of similar size.** Cells are split at the halfway hyperplane between centres, regardless of how spread out each cluster is. An elongated cluster gets cut in two, and a small dense cluster next to a big diffuse one loses points to it. Two interleaved crescents ("two moons") cannot be separated by any Voronoi partition.
+- **Round clusters of similar size.** Cells are split at the halfway hyperplane between centres, regardless of how spread out each cluster is. An elongated cluster gets cut in two, and a big diffuse cluster next to a small dense one loses points to it. Two interleaved crescents ("two moons") cannot be separated by any Voronoi partition into two cells.
 - **Scale.** Like [[k-Nearest Neighbors]], k-means is only as good as its distance. A feature measured in large units dominates; standardize first, or use a representation where Euclidean distance means something (for embeddings, normalizing to unit length first makes squared distance a function of [[Cosine Similarity]]).
 - **Outliers.** The mean is pulled by distant points, so a single outlier can capture a centre for itself.
 - **Hard assignments.** A point halfway between two centres is assigned fully to one, with no record of the doubt.
 
-[[Gaussian Mixture Models and EM|Gaussian mixtures]] relax the last three: each cluster gets its own covariance (elongated, different sizes) and each point a probability of belonging to each cluster. k-means turns out to be the limit of that model when all covariances are equal, spherical and shrink to zero.
+[[Gaussian Mixture Models and EM|Gaussian mixtures]] relax all of these except the one about outliers: each cluster gets its own covariance (elongated, different sizes, any units) and each point a probability of belonging to each cluster. k-means turns out to be the limit of that model when all covariances are equal, spherical and shrink to zero.
 
 ## Vector quantization: k-means as compression
 
@@ -167,6 +167,6 @@ Each vector becomes one index of $$\log_2 256 = 8$$ bits, against $$128 \times 3
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on clustering and the k-means algorithm.
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on clustering and the k-means algorithm.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on K-means clustering.
 - [CS229 unsupervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-unsupervised-learning): k-means and its objective in a few lines.

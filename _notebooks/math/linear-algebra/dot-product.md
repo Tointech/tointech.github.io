@@ -1,7 +1,7 @@
 ---
 title: Dot Product and Norms
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [linear-algebra]
 aliases: [Dot Product, Norm, Norms]
@@ -72,7 +72,7 @@ $$
 0 \le \lVert \mathbf{a} - t\,\mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2t\, (\mathbf{a} \cdot \mathbf{b}) + t^2 \lVert \mathbf{b} \rVert^2 .
 $$
 
-The right side is a parabola in $$t$$ that never dips below zero, so it has at most one real root, and its discriminant is $$\le 0$$: $$4(\mathbf{a} \cdot \mathbf{b})^2 - 4\lVert \mathbf{a} \rVert^2 \lVert \mathbf{b} \rVert^2 \le 0$$. That is the inequality. Equality needs $$\mathbf{a} = t\,\mathbf{b}$$ for some $$t$$: the dot product is largest exactly when the vectors are parallel. This one fact is why the gradient is the direction of steepest ascent ([[Partial Derivatives and Gradients]]) and why [[Cosine Similarity]] is bounded by 1.
+The right side is a parabola in $$t$$ that never dips below zero, so it has at most one real root, and its discriminant is $$\le 0$$: $$4(\mathbf{a} \cdot \mathbf{b})^2 - 4\lVert \mathbf{a} \rVert^2 \lVert \mathbf{b} \rVert^2 \le 0$$. That is the inequality. Equality needs $$\mathbf{a} = t\,\mathbf{b}$$ for some $$t$$. So for fixed lengths the dot product is largest when the two vectors point the same way ($$t > 0$$) and most negative when they point in opposite directions ($$t < 0$$). This one fact is why the gradient is the direction of steepest ascent ([[Partial Derivatives and Gradients]]) and why [[Cosine Similarity]] is bounded by 1.
 
 ## Projection
 How much of $$\mathbf{b}$$ points along $$\mathbf{a}$$? Drop a perpendicular from the tip of $$\mathbf{b}$$ onto the line through $$\mathbf{a}$$. The "shadow" has length $$\lVert \mathbf{b} \rVert \cos\theta$$ (adjacent side of a right triangle), and replacing $$\cos\theta$$ by the dot-product formula gives
@@ -135,11 +135,11 @@ The dot product is not a similarity by itself: a long vector has large dot produ
 ## Why attention divides by √d
 [[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Dot products grow with dimension. If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. Why: each product $$q_i k_i$$ has mean 0 and variance $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, and the variances of $$d$$ independent terms add up to $$d$$. Dividing by $$\sqrt{d}$$ brings the scores back to variance 1. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
 
-Figure 2c checks this by simulation, next to the two penalty paths from the previous section.
+Figure 2c checks this by simulation. Figure 2a–b shows the two penalty paths from [Why L1 gives sparse weights](#why-l1-gives-sparse-weights).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Three panels. a: the 12 weights of a linear regression on wine data against the strength of an L2 penalty on a log axis; all curves glide smoothly toward zero together and reach it only at the far right. b: the same weights against the strength of an L1 penalty; curves hit zero one by one and stay there, with counts of non-zero weights 11, 11, 6, 2 and 0 written along the bottom; colour intensity and proline survive longest. c: log–log plot of the standard deviation of the dot product of two random vectors against their dimension from 2 to 2048; the raw dot product lies on the √d line, the dot product divided by √d stays flat at 1." loading="lazy">
-<figcaption>Figure 2. Norms and dot products at work. (a) Predicting the alcohol content of 178 wines from 12 standardized measurements, with the penalty (λ/2)‖w‖₂² added to half the mean squared error. As λ grows every weight shrinks smoothly. Even at λ = 1000 none is exactly zero (the smallest is 6·10⁻⁵). The four coloured weights are the largest without a penalty: colour intensity 0.38, proline 0.32, malic acid 0.15 and alkalinity of ash −0.13 (% alcohol per standard deviation). (b) The same data with the penalty λ‖w‖₁. Weights reach exactly zero one after another, and from λ ≈ 0.2 only colour intensity and proline are left. (c) For q and k with d independent standard normal entries (simulated, 20,000 pairs per d), the spread of q·k grows exactly like √d, from 1.4 at d = 2 to 45 at d = 2048. Dividing by √d keeps it at 1.00 in every dimension, the scaling used in attention.
+<img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Three panels. a: the 12 weights of a linear regression on wine data against the strength of an L2 penalty on a log axis; the curves glide smoothly toward zero and come close to it only at the far right. b: the same weights against the strength of an L1 penalty; curves hit zero one by one and stay there, with counts of non-zero weights 11, 11, 6, 2 and 0 written along the bottom; colour intensity and proline survive longest. c: log–log plot of the standard deviation of the dot product of two random vectors against their dimension from 2 to 2048; the raw dot product lies on the √d line, the dot product divided by √d stays flat at 1." loading="lazy">
+<figcaption>Figure 2. Norms and dot products at work. (a) Predicting the alcohol content of 178 wines from 12 standardized measurements, with the penalty (λ/2)‖w‖₂² added to half the mean squared error. As λ grows the weights shrink smoothly toward zero. A few small ones first grow or change sign; what always falls is the length ‖w‖. Even at λ = 1000 none is exactly zero (the smallest is 6·10⁻⁵). The four coloured weights are the largest without a penalty: colour intensity 0.38, proline 0.32, malic acid 0.15 and alkalinity of ash −0.13 (% alcohol per standard deviation). (b) The same data with the penalty λ‖w‖₁. Weights reach exactly zero one after another, and from λ ≈ 0.1 only colour intensity and proline are left. (c) For q and k with d independent standard normal entries (simulated, 20,000 pairs per d), the spread of q·k grows exactly like √d, from 1.4 at d = 2 to 45 at d = 2048. Dividing by √d keeps it within 1% of 1 in every dimension, the scaling used in attention.
 <span class="nb-credit">Data (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook (c: simulation).</span></figcaption>
 </figure>
 

@@ -2,7 +2,7 @@
 title: Numerical Stability
 subtitle: "Ổn định số học"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
@@ -22,7 +22,7 @@ Một phép tính dấu phẩy động có thể sai theo ba cách:
 Cách chữa gần như không bao giờ là "dùng thêm bit". Cách chữa là **viết lại công thức để các giá trị trung gian luôn ở mức vừa phải**, dựa vào một đẳng thức đúng tuyệt đối khi tính trên số thực. Ví dụ tiêu biểu nhất: softmax không đổi khi ta trừ cùng một hằng số khỏi mọi logit, vậy hãy trừ đi logit lớn nhất.
 
 ## Softmax không tràn: dịch theo max {#softmax-without-overflow-the-max-shift}
-Bắt đầu bằng một trường hợp hỏng cụ thể. Các logit $$z = (1000, 1001, 1002)$$ không có gì bất thường với một mô hình chưa huấn luyện hoặc có thang giá trị (scale) không tốt, vậy mà công thức sách giáo khoa cho softmax của chúng lại trả về `NaN`:
+Bắt đầu bằng một trường hợp hỏng cụ thể. Những logit như $$z = (1000, 1001, 1002)$$ xuất hiện khi mô hình có thang giá trị (scale) không tốt hoặc đang phân kỳ, và công thức sách giáo khoa cho softmax của chúng trả về `NaN`:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="Softmax tính trực tiếp bị tràn thành NaN; trừ max trước thì cho xác suất đúng">
@@ -113,7 +113,7 @@ Kết quả đúng với mọi $$c$$, nên ta chọn $$c$$ có lợi nhất khi 
 Những số hạng thực sự tràn dưới về 0 là của các logit thấp hơn max khoảng 104 trở lên (trong fp32, tính cả số subnormal), mà xác suất thật của chúng vốn đã nhỏ hơn $$10^{-45}$$. Không mất gì đáng kể.
 
 ### Tràn bắt đầu từ đâu {#where-overflow-starts}
-Đối số lớn nhất mà $$e^x$$ nhận được trước khi tràn là $$\log(1.8 \times 10^{308}) \approx 709.8$$ trong fp64, 88.7 trong fp32 và chỉ 11.1 trong fp16. Vì vậy, với 16 bit, chỉ cần logit cỡ vừa phải là đã tràn nếu không dịch.
+Đối số lớn nhất mà $$e^x$$ nhận được trước khi tràn là $$\log(1.8 \times 10^{308}) \approx 709.8$$ trong fp64, 88.7 trong fp32 và bf16, và chỉ 11.1 trong fp16. Vì vậy, ở fp16, chỉ cần logit cỡ vừa phải là đã tràn nếu không dịch.
 
 Vấn đề ngược lại: với $$z = (-1000, -1001, -1002)$$, mọi $$e^{z_j}$$ đều tràn dưới về 0 và softmax tính trực tiếp thành $$0/0$$ = `NaN`; bản đã dịch vẫn cho đúng $$(0.6652, 0.2447, 0.0900)$$, chỉ theo thứ tự ngược lại.
 
@@ -224,7 +224,7 @@ $$
 
 Hệ số $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ là **số điều kiện (condition number)** của phép trừ. Khi $$a \approx b$$ nó rất lớn: phép trừ không tạo ra sai số, mà nó *làm lộ ra* sai số vốn đã nằm sẵn trong $$a$$ và $$b$$, giờ trở nên lớn so với kết quả nhỏ.
 
-**Ví dụ: phương sai trong fp32.** Lấy $$x = (9999.9,\ 10000,\ 10000.1)$$, phương sai khoảng 0.0066. Công thức một lượt $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ trừ hai số cỡ $$10^8$$. Quanh $$10^8$$, khoảng cách giữa hai số fp32 liền nhau là 8, nên mỗi số hạng chỉ đúng tới khoảng ±4, và $$\kappa \approx 2 \times 10^8 / 0.0066 \approx 3 \times 10^{10}$$. Trong fp32 cả hai số hạng đều làm tròn thành đúng $$100{,}000{,}000$$ và kết quả bằng 0. Công thức hai lượt, $$\mathbb{E}[(x - \bar x)^2]$$, trừ giá trị trung bình *trước khi* bình phương; các độ lệch $$(-0.1, 0, 0.1)$$ là những số nhỏ với đầy đủ độ chính xác tương đối, và nó trả về đúng 0.0066. Thuật toán Welford làm được điều tương tự chỉ trong một lượt duyệt, cập nhật dần từng giá trị (streaming).
+**Ví dụ: phương sai trong fp32.** Lấy $$x = (9999.9,\ 10000,\ 10000.1)$$, phương sai của nó là $$0.02/3 \approx 0.0067$$. Công thức một lượt $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ trừ hai số cỡ $$10^8$$. Quanh $$10^8$$, khoảng cách giữa hai số fp32 liền nhau là 8, nên mỗi số hạng chỉ đúng tới khoảng ±4, và $$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$. Trong fp32 cả hai số hạng đều làm tròn thành đúng $$100{,}000{,}000$$ và kết quả bằng 0. Công thức hai lượt, $$\mathbb{E}[(x - \bar x)^2]$$, trừ giá trị trung bình *trước khi* bình phương. Phép trừ này chính xác, nó chỉ làm lộ ra phần làm tròn đã có sẵn trong đầu vào: fp32 lưu 9999.9 thành 9999.9004, nên các độ lệch là $$(-0.0996, 0, 0.0996)$$ và kết quả là 0.0066, thấp hơn 0.8% thay vì sai 100%. Thuật toán Welford làm được điều tương tự chỉ trong một lượt duyệt, cập nhật dần từng giá trị (streaming).
 
 Bài học chung: **hãy trừ các đại lượng gần bằng nhau càng sớm càng tốt, khi chúng còn chính xác**, hoặc viết lại công thức để phép trừ biến mất. `log1p(x)` và `expm1(x)` là những cách viết lại như vậy cho $$\log(1+x)$$ và $$e^x - 1$$ khi $$x$$ nhỏ. Trong fp64, `log(1 + 1e-17)` đúng bằng 0 vì $$1 + 10^{-17}$$ bị làm tròn thành 1, trong khi `log1p(1e-17)` trả về $$10^{-17}$$.
 
@@ -232,7 +232,7 @@ Hình 3 so sánh các cách viết lại này với cách tính trực tiếp tr
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Ba khung. a: sai số tương đối của log(1 + x) theo x từ 1e-18 đến 1, trên trục log; công thức trực tiếp sai 100 phần trăm khi x dưới khoảng 6e-8 trong fp32 và 1e-16 trong fp64, phía trên đó sai số giảm theo u chia x, còn log1p luôn dưới đơn vị làm tròn của từng định dạng. b: sai số tương đối của phương sai khối lượng cơ thể chim cánh cụt theo một độ dịch cộng vào mọi khối lượng, từ 1 đến 10 triệu gam; công thức một lượt bám theo đường số điều kiện nét đứt, lên tới hơn 100 phần trăm sai số, Welford tăng tới khoảng 0.2 phần trăm, công thức hai lượt giữ quanh 1e-7. c: loss cross-entropy cho các logit (0, m) theo m từ 0 đến 120; dạng log-sum-exp bám theo loss thật, khoảng bằng m, suốt cả dải; softmax trực tiếp thành vô cùng ở 88.8 và softmax đã dịch theo max thành vô cùng ở 104; kẹp p với 1e-8 làm loss phẳng ở 18.4." loading="lazy">
-<figcaption>Hình 3. Công thức trực tiếp so với cách viết lại ổn định (tính toán). (a) log(1 + x) tính trực tiếp và bằng log1p. Dạng trực tiếp trả về đúng 0 khi x nhỏ hơn đơn vị làm tròn u (khoảng 6 × 10⁻⁸ trong fp32, 1.1 × 10⁻¹⁶ trong fp64), và phía trên đó sai số tương đối của nó khoảng u/x: đó là sự triệt tiêu trong 1 + x. log1p luôn dưới u (trường hợp xấu nhất là 5.6 × 10⁻⁸ trong fp32). (b) Phương sai khối lượng cơ thể của 342 con chim cánh cụt (trung bình 4,202 g, độ lệch chuẩn 801 g) tính bằng fp32 sau khi cộng cùng một độ dịch vào mọi khối lượng; việc này không làm đổi phương sai thật. Sai số của công thức một lượt bám theo u·(x̄² + s²)/s² (nét đứt): đó là sai số làm tròn của E[x²], bị khuếch đại vì kết quả nhỏ hơn rất nhiều. Nó vượt 10% ở độ dịch 7.5 × 10⁵ g và sai tới 12 lần ở những độ dịch lớn nhất. Công thức hai lượt giữ sai số trong khoảng 1.2 × 10⁻⁷ suốt cả dải; cách cập nhật dần (streaming) của Welford giữ trong khoảng 2.5 × 10⁻³. (c) Cross-entropy cho hai logit z = (0, m) với lớp đầu là lớp đúng, trong fp32; loss thật là log(1 + eᵐ) ≈ m. Softmax sách giáo khoa bị tràn ở m = 88.8 và loss thành inf; softmax đã dịch theo max rồi lấy log vẫn đúng cho tới khi p tràn dưới ở m = 104. Kẹp bằng log(p + 10⁻⁸) không bao giờ hỏng một cách lộ liễu, nhưng chặn loss ở 18.4, sai một cách lặng lẽ với mọi m lớn hơn khoảng 18. Chỉ có LSE(z) − z_y là đúng ở mọi nơi (sai số trong khoảng 5 × 10⁻⁷).
+<figcaption>Hình 3. Công thức trực tiếp so với cách viết lại ổn định (tính toán). (a) log(1 + x) tính trực tiếp và bằng log1p. Dạng trực tiếp trả về đúng 0 khi x nhỏ hơn đơn vị làm tròn u (khoảng 6 × 10⁻⁸ trong fp32, 1.1 × 10⁻¹⁶ trong fp64), và phía trên đó sai số tương đối của nó khoảng u/x: đó là sự triệt tiêu trong 1 + x. log1p luôn dưới u (trường hợp xấu nhất là 5.6 × 10⁻⁸ trong fp32). (b) Phương sai khối lượng cơ thể của 342 con chim cánh cụt (trung bình 4,202 g, độ lệch chuẩn 801 g) tính bằng fp32 sau khi cộng cùng một độ dịch vào mọi khối lượng; việc này không làm đổi phương sai thật. Sai số của công thức một lượt bám theo u·(x̄² + s²)/s² (nét đứt): đó là sai số làm tròn của E[x²], bị khuếch đại vì kết quả nhỏ hơn rất nhiều. Nó vượt 10% ở độ dịch 7.5 × 10⁵ g, và ở gần những độ dịch lớn nhất thì kết quả không còn ý nghĩa gì: âm ở 4.2 × 10⁶ g, gấp 13 lần phương sai thật ở 7.5 × 10⁶ g và bằng 0 ở 10⁷ g. Công thức hai lượt giữ sai số trong khoảng 1.2 × 10⁻⁷ suốt cả dải; cách cập nhật dần (streaming) của Welford giữ trong khoảng 2.5 × 10⁻³. (c) Cross-entropy cho hai logit z = (0, m) với lớp đầu là lớp đúng, trong fp32; loss thật là log(1 + eᵐ) ≈ m. Softmax sách giáo khoa bị tràn ở m = 88.8 và loss thành inf; softmax đã dịch theo max rồi lấy log vẫn đúng cho tới khi p tràn dưới ở m = 104. Kẹp bằng log(p + 10⁻⁸) không bao giờ hỏng một cách lộ liễu, nhưng chặn loss ở 18.4, sai một cách lặng lẽ với mọi m lớn hơn khoảng 18. Chỉ có LSE(z) − z_y là đúng ở mọi nơi (sai số trong khoảng 5 × 10⁻⁷).
 <span class="nb-credit">Dữ liệu (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 

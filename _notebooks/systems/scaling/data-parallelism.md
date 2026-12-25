@@ -1,7 +1,7 @@
 ---
 title: Data Parallelism
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [scaling, distributed]
 aliases: [DDP]
@@ -45,7 +45,7 @@ So $$p$$ GPUs each doing a small batch, followed by an average, perform **one SG
 
 Two details break this equality if you are careless:
 
-- **Unequal shard sizes.** In language modelling the loss is often a mean over *tokens*, and with padding or packing the shards may contain different numbers of real tokens $$n_k$$. The mean of per-GPU means is then not the global token mean. The fix is to all-reduce the sums and the counts separately (or weight each $$L_k$$ by $$n_k / \sum_j n_j$$).
+- **Unequal shard sizes.** In language modelling the loss is often a mean over *tokens*, and with padding or packing the shards may contain different numbers of real tokens $$n_k$$. The mean of per-GPU means is then not the global token mean. The fix is to all-reduce the sums and the counts separately, or to multiply each $$L_k$$ by $$p \, n_k / \sum_j n_j$$ before the backward pass. (The factor $$p$$ is needed because DDP still divides the summed gradients by $$p$$.)
 - **Per-batch statistics.** [[Initialization and Normalization|Batch Normalization]] computes statistics over each GPU's local batch, so DDP silently trains with smaller BN batches unless you synchronize them (`SyncBatchNorm`). Layer normalization, used by Transformers, has no such issue.
 
 ## One DDP training step
@@ -74,7 +74,7 @@ $$
 Over NVLink within one A100 server (about 300 GB/s in each direction per GPU) that is at least about 80 ms. Compare the compute: if each GPU processes 4 sequences of 4096 tokens, the step costs $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOPs per GPU, about 5.5 s at 40% of 312 TFLOP/s. Communication is about 1.5% of the step even if nothing overlaps. Between servers the link is roughly ten times slower, which is where the next trick matters.
 
 ### Overlapping communication with the backward pass
-The backward pass produces gradients layer by layer, from the last layer to the first. The gradient of the last layer is final long before the first layer's gradient exists. DDP exploits this: it groups parameters into **buckets** (25 MB by default in PyTorch) in reverse order and launches the all-reduce of a bucket as soon as all of its gradients are ready, while the backward pass keeps computing earlier layers. Bucketing balances two costs: one all-reduce per tensor would pay the fixed latency of a collective thousands of times, while one all-reduce for everything could only start after the backward pass ends.
+The backward pass produces gradients layer by layer, from the last layer to the first. The gradient of the last layer is final long before the first layer's gradient exists. DDP exploits this: it groups parameters into **buckets** (25 MB by default in PyTorch) in reverse order and launches the all-reduce of a bucket as soon as all of its gradients are ready, while the backward pass keeps computing earlier layers. Bucketing balances two costs: one all-reduce per tensor would pay the fixed latency of a collective hundreds of times, while one all-reduce for everything could only start after the backward pass ends.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Two timelines of one training step for a three-layer model. Top: GPU computation runs forward 0, 1, 2 and backward 2, 1, 0, while a communication row below shows many small all-reduce blocks, one per gradient tensor, starting during the backward pass and continuing after it. Bottom: the same computation, with only three larger all-reduce blocks, one per layer bucket, each starting as soon as that layer's backward finishes and the last ending shortly after the backward pass." width="640" loading="lazy">
@@ -250,7 +250,7 @@ The full-batch loss is the mean of the per-shard mean losses when the shards are
 <details class="nb-check" markdown="1">
 <summary markdown="span">GPU A has 1000 real tokens with mean loss 2.0 and GPU B has 3000 with mean loss 1.0. DDP averages the two per-GPU means. What does it report, and what is the true token mean?</summary>
 
-The mean of the means is $$(2.0 + 1.0)/2 = 1.5$$, but the token mean is $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; A's tokens count three times too much, in the loss and in the gradient. All-reduce the loss sums and the token counts separately, or weight each GPU's mean by $$n_k / \sum_j n_j$$.
+The mean of the means is $$(2.0 + 1.0)/2 = 1.5$$, but the token mean is $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; each token of A counts three times as much as a token of B, in the loss and in the gradient. All-reduce the loss sums and the token counts separately, or multiply each GPU's mean by $$p \, n_k / \sum_j n_j$$ before DDP averages. Here that is 0.5 for A and 1.5 for B, and $$(0.5 \cdot 2.0 + 1.5 \cdot 1.0)/2 = 1.25$$.
 
 </details>
 

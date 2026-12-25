@@ -167,6 +167,6 @@ Test MSE is $$\sigma^2(1 + d/n)$$, so you need $$d/n \le 0.1$$, that is $$n \ge 
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2, section 2.2 "Assessing Model Accuracy" (including the bias-variance trade-off).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on generalization (bias-variance tradeoff and double descent).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on generalization (bias-variance tradeoff and double descent).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5, section 5.2 "Capacity, Overfitting and Underfitting" and 5.4 on bias and variance.
 - [CS229 machine learning tips and tricks cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks): underfitting vs overfitting at a glance.

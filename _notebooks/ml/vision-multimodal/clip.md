@@ -1,10 +1,10 @@
 ---
 title: CLIP
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [multimodal, vision]
-aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
+aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]
 ---
 > **Why it matters.** A supervised classifier only knows the 1,000 classes it was trained on. CLIP learns from 400 million image–caption pairs scraped from the web, putting images and text into one shared embedding space. Afterwards you can classify into *any* set of classes by writing them as sentences, retrieve images with text queries, and reuse its image encoder as the eyes of [[Vision-Language Models]].
 
@@ -86,9 +86,9 @@ $$
 </figure>
 
 ## Training at web scale
-The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767 negative captions), and a 63M-parameter text Transformer with a BPE vocabulary of about 49k tokens and a maximum of 76 tokens per caption. The best image encoder was a ViT-L/14 at 336 pixels.
+The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767 negative captions), and a 63M-parameter text Transformer with a BPE vocabulary of about 49k tokens and a maximum of 76 tokens per caption (the released code has 77 positions, start and end tokens included). The best image encoder was a ViT-L/14 at 336 pixels.
 
-The batch size is part of the method, not just an efficiency choice. The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task (the numbers are in [[Contrastive Learning]]).
+The batch size is part of the method, not just an efficiency choice. The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task (the numbers are in [[Contrastive Learning]]). A different loss, [SigLIP](#one-sigmoid-per-pair-siglip) below, gets by with smaller batches.
 
 ## Zero-shot classification: text embeddings as classifier weights
 Once images and sentences share a space, a class name is just another sentence. To recognise a dog, embed "a photo of a dog", "a photo of a cat", ... and pick the caption closest to the image. No training images of those classes are needed: **zero-shot classification**.
@@ -117,6 +117,19 @@ $$
 
 A gap of only 0.05 in cosine becomes 99% confidence. At the initial $$\tau = 0.07$$ the same cosines give $$(0.615, 0.301, 0.083)$$: same ranking, very different calibration.
 
+## One sigmoid per pair: SigLIP
+The softmax ties every pair to the whole batch. Each denominator needs a full row or column of similarities, so every GPU must first gather the embeddings of all the others. **SigLIP** (2023) replaces it by $$N^2$$ separate yes/no questions, "do this image and this caption belong together?":
+
+$$
+\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \log \sigma\big( z_{ij}\, (t\, u_i^\top v_j + b) \big), \qquad z_{ij} = \begin{cases} +1 & i = j \\ -1 & i \ne j \end{cases}
+$$
+
+Here $$\sigma$$ is the [[Sigmoid|sigmoid]], $$t$$ a learned scale (the $$1/\tau$$ of CLIP) and $$b$$ a learned bias. Nearly all cells are negatives, so $$b$$ starts at $$-10$$: the model begins by answering "no" everywhere instead of spending its first steps learning to.
+
+**By hand.** Take the three-pair matrix $$S$$ above with $$t = 20$$ and $$b = -5$$, so that a pair counts as a match when its cosine is above $$5/20 = 0.25$$. The tiger image with its own caption scores $$20 \cdot 0.28 - 5 = 0.6$$: match probability $$\sigma(0.6) = 0.646$$, loss $$-\log 0.646 = 0.44$$. With the cat caption it scores $$20 \cdot 0.24 - 5 = -0.2$$: match probability $$0.450$$, loss $$-\log(1 - 0.450) = 0.60$$, the largest of the nine cells. It is the same hard pair as before, but now its loss does not depend on the other captions.
+
+Because the cells are independent, the matrix can be processed block by block with little memory, and smaller batches are enough: in the paper the sigmoid loss does best at a batch of 32k, while the softmax needs 98k and still does not beat it. The meaning of a score at test time changes too. A softmax over prompts always sums to 1, even when no prompt fits; the sigmoid scores each prompt on its own and can reject them all. SigLIP and SigLIP 2 (2025, which adds captioning and self-supervised losses) are the image encoders of many open [[Vision-Language Models]], among them PaliGemma, Gemma 3 and Qwen3-VL.
+
 ## Where CLIP falls short
 - **Weak compositionality.** CLIP embeddings behave partly like a bag of concepts: counting, spatial relations ("left of") and negation are unreliable.
 - **Domain shift.** Web captions rarely describe specialised images such as microscopy, X-rays or industrial inspection photos; generic CLIP zero-shot there is weak and prompts need the domain's vocabulary (or a domain-specific model).
@@ -132,9 +145,9 @@ The domain-shift weakness is about content that web captions do not cover. Shift
 For specialised domains the fix is to retrain. The same recipe has been applied to specialised data, for example medical images: CLIP-style models trained on radiographs paired with report text, or on microscopy images paired with captions from textbooks and papers. They give zero-shot classification and text-to-image search in domains where web CLIP knows little.
 
 ## CLIP as a building block
-- [[Vision-Language Models]] such as LLaVA use CLIP's ViT as the image encoder and feed its patch features to a language model.
+- [[Vision-Language Models]] such as LLaVA use CLIP's ViT as the image encoder and feed its patch features to a language model; many newer ones start from SigLIP instead.
 - [[Retrieval-Augmented Generation]] over images: embed a text query, find the nearest image embeddings by [[Cosine Similarity]], and give them to the model.
-- [[Diffusion Models]] for text-to-image generation condition on CLIP-style text embeddings, and CLIP similarity is used to filter web image–text datasets.
+- Text-to-image [[Diffusion Models]] need the prompt as vectors. The first Stable Diffusion versions took them from CLIP's text encoder, and Stable Diffusion 3 from two CLIP text encoders plus T5; newer models such as FLUX.2 and Qwen-Image use a vision–language model instead. CLIP similarity is also used to filter web image–text datasets.
 - [[Multiple Instance Learning]]: for images too large to embed at once, a domain CLIP model can score each tile against class prompts, and the tile scores are aggregated into an image-level prediction.
 
 ## Check yourself
@@ -176,5 +189,6 @@ Not reliably. CLIP embeddings behave partly like a bag of concepts, and both cap
 
 ## Learn more
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts "Contrastive Representation Learning" and "Generalized Visual Language Models" place CLIP among related methods.
+- Lilian Weng, Lil'Log: the posts [Contrastive Representation Learning](https://lilianweng.github.io/posts/2021-05-31-contrastive/) and [Generalized Visual Language Models](https://lilianweng.github.io/posts/2022-06-09-vlm/) place CLIP among related methods.
 - [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): the image-only contrastive recipe CLIP's loss generalises.
+- [Zhai et al., Sigmoid Loss for Language Image Pre-Training (SigLIP)](https://arxiv.org/abs/2303.15343): the pairwise loss in eleven lines of pseudocode, and a study of how the batch size matters.

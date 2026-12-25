@@ -2,7 +2,7 @@
 title: Neural Networks
 subtitle: "Mạng nơ-ron"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
@@ -91,7 +91,7 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 </figure>
 
 ## Rộng hay sâu {#width-versus-depth}
-*Định lý xấp xỉ vạn năng* (universal approximation theorem) nói rằng một lớp ẩn với đủ nhiều nơ-ron có thể xấp xỉ mọi hàm liên tục trên một miền bị chặn với độ chính xác tùy ý. Định lý không nói gì về việc cần bao nhiêu nơ-ron, hay SGD có tìm ra được các trọng số đó hay không.
+*Định lý xấp xỉ vạn năng* (universal approximation theorem) nói rằng một lớp ẩn với đủ nhiều nơ-ron có thể xấp xỉ mọi hàm liên tục trên một miền đóng và bị chặn với độ chính xác tùy ý. Định lý không nói gì về việc cần bao nhiêu nơ-ron, hay SGD có tìm ra được các trọng số đó hay không.
 
 Độ sâu quan trọng vì phép hợp hàm *nhân* số khúc lên, còn độ rộng chỉ *cộng* thêm. Với đầu vào vô hướng, một lớp ẩn gồm $$m$$ ReLU có nhiều nhất $$m$$ điểm gãy, tức nhiều nhất $$m + 1$$ khúc tuyến tính. Giờ hãy lấy hàm "lều" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, đi lên từ 0 đến 1 trên $$[0, \tfrac12]$$ rồi đi xuống trở lại trên $$[\tfrac12, 1]$$. Nó phủ $$[0, 1]$$ lên chính nó hai lần, nên đưa đầu ra của nó vào thêm một bản sao của $$g$$ sẽ làm số răng cưa tăng gấp đôi:
 
@@ -116,12 +116,12 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 
 Vậy $$k$$ lớp, mỗi lớp 2 nơ-ron, tạo ra $$2^k$$ khúc, trong khi một lớp ẩn duy nhất cần ít nhất $$2^k - 1$$ nơ-ron cho cùng hàm đó. Với $$k = 20$$, đó là 40 nơ-ron so với khoảng một triệu. Dữ liệu thật không phải hàm răng cưa, nhưng bài học vẫn đúng: mạng sâu hơn dựng nên các hàm phức tạp bằng cách dùng lại các đặc trưng trung gian (cạnh → kết cấu → bộ phận → vật thể trong một mô hình ảnh), và trong thực tế chúng đạt cùng độ chính xác với ít tham số hơn nhiều so với các mạng rộng mà nông.
 
-Lập luận đếm này mở rộng được cho các mạng tổng quát. Hình 4 vẽ số vùng tuyến tính lớn nhất có thể có theo số tham số, cho các mạng có độ sâu K = 1 đến 5: với cùng một ngân sách tham số, mỗi lớp thêm vào nâng giới hạn trên lên nhiều bậc độ lớn, và với 10 đầu vào thì khoảng cách lớn đến mức khó tưởng tượng.
+Lập luận đếm này mở rộng được cho các mạng tổng quát. Hình 4 vẽ số vùng tuyến tính mà một mạng có thể đạt tới theo số tham số của nó, cho các độ sâu K = 1 đến 5. Với một đầu vào, các đường này là giá trị lớn nhất chính xác: ở 1,000 tham số, nó tăng từ khoảng 330 vùng ở K = 1 lên khoảng một triệu ở K = 5. Với 10 đầu vào, chúng cho thấy con số mà một cách dựng đã biết đạt được; khi có hơn một lớp ẩn, giá trị lớn nhất thật có thể còn cao hơn ([Serra et al., 2018](https://arxiv.org/abs/1711.02114)). Ở 20,000 tham số, cách dựng này tăng từ khoảng $$10^{26}$$ lên khoảng $$10^{47}$$: lớp ẩn thứ hai của nó hầu như không thêm được gì, còn mỗi lớp sau đó thêm khoảng bảy bậc độ lớn.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Hai đồ thị thang log của số vùng tuyến tính lớn nhất theo số tham số, mỗi độ sâu K = 1 đến 5 một đường. Trái: số chiều đầu vào 1, tham số đến 1000, số vùng đến 10 mũ 6. Phải: số chiều đầu vào 10, tham số đến 20000, số vùng đến 10 mũ 200. Ở cả hai, mạng sâu hơn nằm cao hơn hẳn mạng nông hơn." width="640" loading="lazy">
-<figcaption>Hình 4. Số vùng tuyến tính lớn nhất của một mạng ReLU theo số tham số của nó, với độ sâu K = 1 (một lớp ẩn) đến K = 5, cho (a) đầu vào 1 chiều và (b) đầu vào 10 chiều. Lưu ý trục đứng theo thang logarit: với cùng số tham số, mạng sâu hơn có thể biểu diễn nhiều khúc hơn rất nhiều. Đây là giới hạn trên, không phải điều mà huấn luyện thực sự đạt được, nhưng nó là dạng tổng quát của lập luận hàm lều.
-<span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7. CC BY-NC-ND 4.0.</span></figcaption>
+<img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Hai đồ thị thang log của số vùng tuyến tính lớn nhất theo số tham số, mỗi độ sâu K = 1 đến 5 một đường. Trái: số chiều đầu vào 1, tham số đến 1000, số vùng đến 10 mũ 6. Phải: số chiều đầu vào 10, tham số đến 20000, số vùng đến 10 mũ 50. Ở cả hai, mạng sâu hơn nằm cao hơn hẳn mạng nông hơn, trừ K = 1 và K = 2 gần như trùng nhau ở hình bên phải." width="640" loading="lazy">
+<figcaption>Hình 4. Số vùng tuyến tính mà một mạng ReLU có thể đạt tới theo số tham số của nó, với độ sâu K = 1 (một lớp ẩn) đến K = 5, cho (a) đầu vào 1 chiều và (b) đầu vào 10 chiều. Lưu ý trục đứng theo thang logarit: với cùng số tham số, mạng sâu hơn có thể biểu diễn nhiều khúc hơn rất nhiều. Hai chấm lớn là các mạng K = 5 với 471 tham số (161,051 vùng) và 10,801 tham số (hơn 10⁴⁰ vùng). Đây là con số mà các trọng số được chọn khéo đạt tới, không phải điều mà huấn luyện thực sự đạt được, nhưng nó là dạng tổng quát của lập luận hàm lều.
+<span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7 (bản in đã sửa). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## Khởi tạo: vì sao thang đo của trọng số lại quan trọng {#initialisation-why-the-scale-of-the-weights-matters}
@@ -156,7 +156,7 @@ Sau $$L$$ lớp, hệ số này là $$(n\sigma^2/2)^L$$: một cấp số nhân,
 - $$\sigma = 1$$: hệ số 256 mỗi lớp; các giá trị tràn số float32.
 - $$\sigma^2 = 2/n$$: hệ số đúng bằng 1; bình phương trung bình giữ gần giá trị ban đầu ở mọi độ sâu.
 
-Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, mặc định cho các mạng ReLU. Áp dụng cùng lập luận đó theo chiều ngược (gradient đi qua $$W^\top$$, một tổng trên $$n_{\text{out}}$$ đầu ra) ta được điều kiện $$n_{\text{out}} \sigma^2 / 2 = 1$$ cho gradient. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cùng cách lập luận cho các hàm kích hoạt kiểu tanh (không có hệ số ½), dung hòa giữa điều kiện của forward pass và backward pass. Khởi tạo tốt chỉ lo được lúc bắt đầu huấn luyện; các [[Initialization and Normalization|lớp chuẩn hóa]] và [[Residual Connections|kết nối tắt]] giữ cho activation có thang đo hợp lý suốt quá trình, còn [[Backpropagation]] cho thấy cùng hiệu ứng cấp số nhân đó trên gradient.
+Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, cách làm tiêu chuẩn cho các mạng ReLU. Áp dụng cùng lập luận đó theo chiều ngược (gradient đi qua $$W^\top$$, một tổng trên $$n_{\text{out}}$$ đầu ra) ta được điều kiện $$n_{\text{out}} \sigma^2 / 2 = 1$$ cho gradient. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cùng cách lập luận cho các hàm kích hoạt kiểu tanh (không có hệ số ½), dung hòa giữa điều kiện của forward pass và backward pass. Khởi tạo tốt chỉ lo được lúc bắt đầu huấn luyện. Các [[Initialization and Normalization|lớp chuẩn hóa]] giữ cho activation có thang đo hợp lý suốt quá trình, [[Residual Connections|kết nối tắt]] cho gradient một đường đi thẳng về các lớp đầu, còn [[Backpropagation]] cho thấy cùng hiệu ứng cấp số nhân đó trên gradient.
 
 ## Huấn luyện, và mạng lớn đến đâu {#training-it-and-how-big-it-gets}
 Chọn một loss, rồi cực tiểu hóa nó trên mọi trọng số bằng [[SGD]]. Gradient theo từng trọng số ở từng lớp được tính bằng [[Backpropagation]]. Một cái bẫy: phần lớn các hàm loss cross-entropy trong các thư viện đều nhận điểm thô (logit) và tự áp dụng sigmoid hoặc softmax bên trong, nên đừng tự thêm một lần nữa.
@@ -167,7 +167,7 @@ Chọn một loss, rồi cực tiểu hóa nó trên mọi trọng số bằng [
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="neural-net" data-config='{"data":"circles","hidden":4,"activation":"tanh","lr":0.5}'></div>
-<figcaption>Thử xem: một mạng 2 → m → 1 được huấn luyện trực tiếp bằng gradient descent trên loss cross-entropy. Bấm nút **Huấn luyện** và xem các vùng quyết định uốn quanh dữ liệu. Sau đó đặt m = 2 với dữ liệu hình tròn (mạng không thể khoanh vùng được phần tâm), chuyển sang ReLU (ranh giới trở thành tuyến tính từng khúc), hoặc tăng learning rate cho đến khi huấn luyện mất ổn định.</figcaption>
+<figcaption>Thử xem: một mạng 2 → m → 1 được huấn luyện trực tiếp bằng gradient descent trên loss cross-entropy. Bấm nút Huấn luyện và xem các vùng quyết định uốn quanh dữ liệu. Sau đó đặt m = 2 với dữ liệu hình tròn (mạng không thể khoanh vùng được phần tâm), hoặc quay lại m = 4 và chuyển sang ReLU (ranh giới trở thành tuyến tính từng khúc). Với ReLU, kéo learning rate lên mức cao nhất rồi bấm Đặt lại và Huấn luyện: loss giảm, vọt lên sau khoảng 25 epoch rồi lại giảm xuống.</figcaption>
 </figure>
 
 Cùng một khối cơ bản này xuất hiện lại ở khắp nơi: [[CNN]] và [[RNN]] là các MLP có trọng số dùng chung theo không gian hoặc thời gian, và mỗi khối [[Transformer]] đều chứa một MLP áp dụng riêng cho từng token, chiếm khoảng hai phần ba số tham số của khối.
@@ -205,7 +205,7 @@ Phần lớn các hàm cross-entropy trong thư viện nhận logit thô và t�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mạng ReLU $$2 \to m \to 1$$ phải tách các điểm nằm trong một hình tròn khỏi vành khuyên bao quanh chúng. Vì sao $$m = 2$$ không làm được?</summary>
 
-Mỗi nơ-ron ReLU ẩn tạo ra một đường cắt thẳng, và ở vùng mà mọi nơ-ron đều tắt thì đầu ra là tuyến tính. Với hai đường cắt, vùng đó là một hình nêm kéo dài vô hạn mà trên đó đầu ra không đổi, nên không thể có một ranh giới khép kín quanh tâm. Ba nơ-ron đã có thể tạo một tam giác bao quanh tâm, và càng nhiều nơ-ron thì ranh giới càng tròn dần thành một đa giác.
+Dọc theo một đường thẳng bất kỳ, phần đóng góp của một nơ-ron ẩn vào đầu ra (ReLU của nó nhân với trọng số đầu ra) chỉ tăng hoặc chỉ giảm, không bao giờ đổi chiều. Vì vậy mỗi nơ-ron chặn được nhiều nhất một nửa số hướng đi ra từ tâm: nửa mà ở đó nó đẩy đầu ra về phía lớp (class) kia. Hai nơ-ron không thể chặn hết mọi hướng, nên luôn có một hướng để đi ra ngoài, xuyên qua vành khuyên, mà không đổi lớp, và vùng quanh tâm không bao giờ khép kín. Ba nơ-ron đã có thể tạo một tam giác bao quanh tâm, và càng nhiều nơ-ron thì ranh giới càng tròn dần thành một đa giác.
 
 </details>
 

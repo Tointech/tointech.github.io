@@ -2,7 +2,7 @@
 title: Span, Basis and Rank
 subtitle: "Không gian sinh, cơ sở và hạng"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]
@@ -170,7 +170,7 @@ $$
 $$X$$ có hạng 2, nên ma trận $$3 \times 3$$ $$X^\top X$$ có hạng 2 và định thức bằng 0. Giả sử mục tiêu là $$y = x_1 + x_2$$. Khi đó $$\mathbf{w} = (1, 1, 0)$$ khớp hoàn hảo, nhưng $$(0, 0, 1)$$ cũng vậy, và $$(1, 1, 0) + t(-1, -1, 1)$$ với mọi $$t$$ cũng vậy: có thể cộng thêm tùy ý hướng null $$(-1, -1, 1)$$ mà dự đoán không hề thay đổi. Dự đoán (đường khớp) là duy nhất, còn các trọng số thì không, nên đọc "độ quan trọng của đặc trưng" từ chúng là vô nghĩa. Có ba cách xử lý tiêu chuẩn:
 
 - **Bỏ đặc trưng thừa** (ví dụ bỏ một trong các cột one-hot khi đã có hệ số chặn).
-- **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này chia đều trọng số cho các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
+- **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này trải trọng số ra các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
 - **Ridge regression** (hồi quy ridge). Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Cộng $$\lambda I$$ là cộng $$\lambda$$ vào mọi trị riêng của $$X^\top X$$, vốn đều $$\ge 0$$, nên ma trận khả nghịch với mọi $$\lambda > 0$$.
 
 Hai tình huống liên quan: khi có nhiều đặc trưng hơn số mẫu ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ luôn suy biến. Và khi các đặc trưng **gần như** cộng tuyến, $$X^\top X$$ khả nghịch nhưng có một trị riêng rất nhỏ, nên các trọng số dao động dữ dội khi dữ liệu thay đổi một chút. Hạng chính xác chỉ là câu hỏi có hoặc không; đại số tuyến tính số (numerical linear algebra) hỏi một câu khác: ma trận gần với một ma trận hạng thấp hơn đến mức nào, và các giá trị kỳ dị (singular value) trả lời câu hỏi đó.

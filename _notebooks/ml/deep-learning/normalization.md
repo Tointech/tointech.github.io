@@ -1,7 +1,7 @@
 ---
 title: Initialization and Normalization
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
@@ -54,7 +54,7 @@ Build a ReLU network of width 512 and depth 10, fill the weights with zero-mean 
 <text class="ts" x="582" y="250" text-anchor="end">std 38</text>
 <text class="ts tc" x="347.0" y="324">each panel: pre-activation value from −4 to 4 (same axis everywhere)</text>
 </svg>
-<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ²/n_in (one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). Too small: the distribution collapses to a spike at 0 (clipped at the top). Too large: it spreads far beyond the axis. He initialization (σ² = 2/n) keeps the same shape at every depth.</figcaption>
+<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ², given at the left of each row (n = 512; one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). Too small: the distribution collapses to a spike at 0 (clipped at the top). Too large: it spreads far beyond the axis. He initialization (σ² = 2/n) keeps the same shape at every depth.</figcaption>
 </figure>
 
 With the small scale, every layer halves the variance: by layer 10 all values sit in a spike at 0 (standard deviation 0.03). With the large scale, every layer doubles it: by layer 10 the standard deviation is about 38 and almost every value is off the chart. Only the middle scale keeps the distribution the same at every depth.
@@ -65,7 +65,7 @@ Figure 2 shows both passes for a deeper, narrower network (50 layers of 100 ReLU
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-variance-forward-backward.png" alt="Two plots on a log vertical axis from 10 to the minus 100 to 10 to the 100, horizontal axis layer 0 to 50. Left, forward pass: variance of the hidden units as straight arrows from layer 0 to 50 for weight variances 1.0, 0.1, 0.02, 0.01 and 0.001; larger variances rise, smaller ones fall, 0.02 stays flat. Right, backward pass: gradient variance as arrows running from layer 50 back to layer 0, each continuing the trend of its forward line, with 0.02 again flat." width="620" loading="lazy">
-<figcaption>Figure 2. A 50-layer ReLU network with 100 units per layer and weights of variance σ² from 0.001 to 1.0 (log vertical axes). (a) Variance of the activations along the forward pass. (b) Variance of the gradients along the backward pass (solid arrows, from layer 50 back to layer 0; the dashed lines repeat the forward pass). Only σ² = 0.02 = 2/n, He initialization, keeps both flat.
+<figcaption>Figure 2. A 50-layer ReLU network with 100 units per layer and weights of variance σ² from 0.001 to 1.0 (log vertical axes). (a) Variance of the activations along the forward pass. (b) Variance of the gradients along the backward pass (solid arrows, from layer 50 back to layer 0; the dashed lines repeat the forward pass). Only σ² = 0.02 = 2/n, He initialization, keeps both flat. The axes say variance, but the values drawn are its square root, the standard deviation: with σ² = 1 each layer multiplies the variance by nσ²/2 = 50, which makes 50⁵⁰ ≈ 10⁸⁵ at layer 50, while the line ends near 10⁴².
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 7.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -102,17 +102,18 @@ $$
 \text{Xavier/Glorot (tanh):} \quad \sigma_w^2 = \frac{1}{n_{\text{in}}}, \qquad \text{He/Kaiming (ReLU):} \quad \sigma_w^2 = \frac{2}{n_{\text{in}}} .
 $$
 
-The **backward** pass gives a second condition. The gradient with respect to $$h$$ is $$W^\top g$$, where $$g = \partial L / \partial z$$; each of its entries is a sum over the $$n_{\text{out}}$$ outputs, so the same calculation gives a factor $$n_{\text{out}} \sigma_w^2$$ (times $$\tfrac12$$ for ReLU, whose slope is 0 half the time). Forward stability wants $$\sigma_w^2 \propto 1/n_{\text{in}}$$, backward stability wants $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot and Bengio compromised with the harmonic mean, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, which is what "Xavier initialization" means in most libraries. He et al. showed that for ReLU either condition alone suffices in practice, since in a typical network $$n_{\text{in}}$$ and $$n_{\text{out}}$$ are similar and the mismatch is a constant factor rather than a factor per layer.
+The **backward** pass gives a second condition. The gradient with respect to $$h$$ is $$W^\top g$$, where $$g = \partial L / \partial z$$; each of its entries is a sum over the $$n_{\text{out}}$$ outputs, so the same calculation gives a factor $$n_{\text{out}} \sigma_w^2$$ (times $$\tfrac12$$ for ReLU, whose slope is 0 half the time). Forward stability wants $$\sigma_w^2 \propto 1/n_{\text{in}}$$, backward stability wants $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot and Bengio compromised with the harmonic mean, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, which is what "Xavier initialization" means in most libraries. He et al. showed that for ReLU either condition alone is enough. With $$\sigma_w^2 = 2/n_{\text{in}}$$ each layer multiplies the gradient's variance by $$n_{\text{out}} / n_{\text{in}}$$, its output width over its input width. In the product over the network these ratios cancel, because one layer's output width is the next layer's input width. Only the last width over the first is left: one constant, not a factor per layer.
 
-Two practical points:
+Three practical points:
 
 - **Uniform or Gaussian does not matter**, only the variance. A uniform distribution on $$[-a, a]$$ has variance $$a^2/3$$, so He-uniform uses $$a = \sqrt{6 / n_{\text{in}}}$$.
 - **For a convolution**, the fan-in is $$k^2 C_{\text{in}}$$, the number of weights each output reads ([[CNN]]).
+- **Library defaults can differ.** PyTorch's `nn.Linear` draws its weights uniformly with $$a = 1/\sqrt{n_{\text{in}}}$$, so $$\sigma_w^2 = 1/(3 n_{\text{in}})$$ and each ReLU layer multiplies the variance by $$1/6$$ instead of 1. Normalization layers hide this; a deep network without them needs an explicit `nn.init.kaiming_normal_(layer.weight)`.
 
 **Biases** start at 0. **Zero weights** do not work: every unit in a layer would compute the same function and receive the same gradient, so they would stay identical forever. Random initialization is what breaks this symmetry, and the scale is what makes it trainable.
 
 ### Initialization in Transformers
-Large language models often use a small fixed standard deviation (GPT-2 uses 0.02) rather than a fan-in formula, and rely on normalization layers to fix the scale of what each sublayer reads. They add one depth-dependent trick. In a [[Residual Connections|residual]] network the stream is a sum of the outputs of all $$N$$ residual blocks, so at initialization its variance grows like $$N$$. GPT-2 therefore scales the weights of each block's output projection by $$1/\sqrt{N}$$, keeping the sum's variance independent of depth. A related trick for ResNets sets the last scale $$\gamma$$ of each residual branch to 0, so every block starts as the identity.
+Large language models often use a small fixed standard deviation (GPT-2 uses 0.02) rather than a fan-in formula, and rely on normalization layers to fix the scale of what each sublayer reads. They add one depth-dependent trick. In a [[Residual Connections|residual]] network the stream is a sum of the outputs of all $$N$$ residual branches (two per Transformer block: attention and MLP), so at initialization its variance grows like $$N$$. GPT-2 therefore scales the weights of each branch's output projection by $$1/\sqrt{N}$$, keeping the sum's variance independent of depth. A related trick for ResNets sets the last scale $$\gamma$$ of each residual branch to 0, so every block starts as the identity. How the initial scale and the learning rate should change with the *width* is the subject of μP ([[Hyperparameter Tuning]]).
 
 ## Batch normalization
 Initialization only controls step 0. As the weights change, the scale of every layer's input drifts, and each layer must keep adapting to a moving input distribution. **Batch normalization** (Ioffe and Szegedy, 2015) re-standardizes activations at every step.
@@ -186,7 +187,7 @@ Figure 3 draws the same choices on an activation tensor with a batch axis, a cha
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-batch-layer-group-norm.png" alt="Five cubes of grey cells with axes labelled position, channel and batch index, each with a different block shaded orange. BatchNorm: one channel across all batch members and positions. GhostNorm: one channel across part of the batch. LayerNorm: all channels and positions of one batch member. GroupNorm: a group of channels for one batch member. InstanceNorm: one channel of one batch member." width="640" loading="lazy">
-<figcaption>Figure 3. Which entries share statistics. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, over a sub-batch. (c) LayerNorm: one example, across all channels and positions. (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
+<figcaption>Figure 3. Which entries share statistics. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, over a sub-batch. (c) LayerNorm: one example, across all channels and positions (a Transformer normalizes each position on its own, so there only the channels of one position share statistics). (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.14 (adapted there from Wu and He, 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -200,7 +201,7 @@ $$
 Read it term by term. The factor $$1/\sigma$$ undoes the input's scale: a layer whose input is 10 times larger gets a 10 times smaller gradient, the backward counterpart of the scale invariance above. Subtracting $$\mathrm{mean}(g)$$ removes the component that would shift all coordinates together, and subtracting the $$\hat{x}$$ term removes the component that would rescale $$x$$; neither can change the output, so the gradient has no part along them. Frameworks implement exactly this formula, and it is what keeps the gradient's scale steady as it passes back through many normalized layers.
 
 ## Where the normalization goes
-In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer, the original design normalized *after* adding the residual (post-norm); almost all models since GPT-2 normalize only the input of each sublayer (pre-norm), which keeps the residual path free of normalization and makes deep stacks stable. The difference only makes sense together with [[Residual Connections]], and the [[Transformer]] note compares the two.
+In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer, the original design normalized *after* adding the residual (post-norm); most models since GPT-2 normalize the input of each sublayer instead (pre-norm), which keeps the residual path free of normalization and makes deep stacks stable. Some recent models also normalize each sublayer's output before it is added (Gemma 2 and 3), or normalize only that output (OLMo 2); the residual path stays free in these designs too. The difference only makes sense together with [[Residual Connections]], and the [[Transformer]] note compares the two.
 
 ## Check yourself
 
@@ -241,5 +242,5 @@ GroupNorm (or LayerNorm), which computes its statistics within each example. Wit
 
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2: Setting up the Data and the Loss", sections on weight initialization and batch normalization.
-- [Dive into Deep Learning](https://d2l.ai/): sections on numerical stability and initialization, and on batch normalization.
+- [Dive into Deep Learning](https://d2l.ai/): the sections "Numerical Stability and Initialization" and "Normalization Layers".
 - [Understanding Deep Learning](https://udlbook.github.io/udlbook/): ch. 7 (Gradients and initialization) and ch. 11 (Residual networks, including batch normalization).

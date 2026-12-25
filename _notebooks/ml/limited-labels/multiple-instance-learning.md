@@ -1,12 +1,12 @@
 ---
 title: Multiple Instance Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
 ---
-> **Why it matters.** Many labels describe a collection, not its parts: a molecule is active if one of its shapes binds, a photo is tagged "contains a bird" without saying where, a surveillance video is flagged for an event that fills a few seconds, a gigapixel medical scan carries one diagnosis. Multiple instance learning treats such an example as a *bag* of *instances* with one bag label, and learns which instances matter. It is the standard way to train on coarse labels when labelling every part is too expensive, and the only practical one when the input is too large to process whole.
+> **Why it matters.** Many labels describe a collection, not its parts: a molecule is active if one of its shapes binds, a photo is tagged "contains a bird" without saying where, a surveillance video is flagged for an event that fills a few seconds, a gigapixel medical scan carries one diagnosis. Multiple instance learning treats such an example as a *bag* of *instances* with one bag label, and learns which instances matter. It is the standard way to train on coarse labels when labelling every part is too expensive, and the usual one when the input is too large to process whole.
 
 **Builds on:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Weak Supervision]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Systems]] · [[Distribution Shift]] · [[Interpretability]]
 {: .nb-path}
@@ -34,7 +34,7 @@ $$
 A molecule is active if at least one conformation binds; a photo contains a bird if at least one patch shows a bird; a negative bag has only negative instances. This fits detection tasks. Many bag-level questions do not fit it: the scene category of a photo depends on the mix of its regions, the rating of a review on many sentences together, the grade of a tumour on the mixture of tissue patterns. Those need pooling that can weigh evidence from many instances, not just find one, which is one reason learned pooling replaced fixed rules.
 
 ## Pooling must ignore order
-Instances have no natural order: reading the patches of an image left to right or top to bottom should give the same prediction. So the bag-level function must be **permutation invariant**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ for every permutation $$\sigma$$. A classical result on functions of sets (used by Ilse et al. to frame MIL) says that such functions can be written, under mild conditions, as
+Instances have no natural order: reading the patches of an image left to right or top to bottom should give the same prediction. So the bag-level function must be **permutation invariant**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ for every permutation $$\sigma$$. A result on functions of sets (Zaheer et al., 2017, "Deep Sets"; Ilse et al. use it to frame MIL) says that such functions can be written, under mild conditions, as
 
 $$
 S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) ,
@@ -120,7 +120,7 @@ The image is also far too large for a network. Scanned at 40× magnification, ab
 The standard pipeline has four stages, and the expensive one runs only once.
 
 1. **Tissue detection and tiling.** Threshold a low-resolution thumbnail (for instance on saturation) to find tissue, then cut the tissue area into non-overlapping tiles, typically 224×224 or 256×256 pixels at 20× or 40×. The 25 mm × 25 mm example gives $$(100{,}000/256)^2 \approx 152{,}600$$ tiles at 40×; if 30% of it is tissue, about 46,000 tiles remain.
-2. **Feature extraction with a frozen encoder.** Each tile goes through a pretrained image encoder that outputs an embedding $$h_k \in \mathbb{R}^d$$. Early work used an ImageNet [[CNN|CNN]] such as a truncated ResNet-50; current practice uses domain foundation models, mostly [[Vision Transformer|ViTs]] trained with [[Self-Supervised Learning|self-supervised learning]] on millions of unlabelled tiles (UNI, Virchow and Prov-GigaPath are examples), or image–text models trained on pathology images with captions in the style of [[CLIP]] (CONCH is one).
+2. **Feature extraction with a frozen encoder.** Each tile goes through a pretrained image encoder that outputs an embedding $$h_k \in \mathbb{R}^d$$. Early work used an ImageNet [[CNN|CNN]] such as a truncated ResNet-50; current practice uses domain foundation models, mostly [[Vision Transformer|ViTs]] trained with [[Self-Supervised Learning|self-supervised learning]] on 100 million unlabelled tiles or more (UNI, Virchow and Prov-GigaPath are examples), or image–text models trained on pathology images with captions in the style of [[CLIP]] (CONCH is one).
 3. **Caching.** The features are computed once and stored. At $$d = 1024$$ in fp16, 46,000 tiles take $$46{,}000 \cdot 1024 \cdot 2 \approx 94$$ MB per slide instead of tens of gigabytes of pixels.
 4. **Aggregation and classification.** A small trainable MIL network (ABMIL, CLAM or a Transformer aggregator) pools the bag of embeddings into a slide vector $$z$$ and predicts the label.
 
@@ -225,4 +225,4 @@ Split by camera, the source of the bags, not by clip or segment. Clips from the 
 - Dietterich, Lathrop and Lozano-Pérez, "Solving the multiple instance problem with axis-parallel rectangles" (Artificial Intelligence, 1997): the original MIL formulation, on drug-activity prediction.
 - [Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning](https://arxiv.org/abs/1802.04712): the MIL formulation, permutation-invariant pooling, and the attention and gated-attention operators.
 - [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): the kind of self-supervised recipe used to pre-train instance encoders, such as tile encoders for whole-slide images, on unlabelled data.
-- [Dive into Deep Learning](https://d2l.ai/): the attention-pooling sections of the Attention Mechanisms and Transformers chapter, for attention as a learned weighted average.
+- [Dive into Deep Learning](https://d2l.ai/): section "Queries, Keys, and Values" of the Attention chapter, for attention as a learned weighted average.

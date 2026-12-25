@@ -1,7 +1,7 @@
 ---
 title: Logistic Regression
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
@@ -45,8 +45,8 @@ Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z
 <line class="cm dash" x1="40" y1="125" x2="270" y2="125"/>
 <circle class="f2" cx="145.4" cy="145.8" r="4"/>
 <text class="ts" x="139.4" y="149.8" text-anchor="end">σ(−0.5) = 0.38</text>
-<text class="ts" x="47.7" y="54">predict 0</text>
-<text class="ts" x="166.5" y="54">predict 1</text>
+<text class="ts tc" x="97.5" y="104">predict 0</text>
+<text class="ts tc" x="218" y="104">predict 1</text>
 <text class="t tc" x="155" y="242">z = θᵀx</text>
 <text class="tb tc" x="155" y="20">σ(z) = 1 / (1 + e⁻ᶻ)</text>
 <line class="ax" x1="345" y1="210" x2="573" y2="210"/>
@@ -81,7 +81,7 @@ Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z
 <rect class="f2" x="439.8" y="171.8" width="8" height="8"/>
 <circle class="fb" cx="383" cy="153" r="6"/>
 <circle class="c1 thick" cx="383" cy="153" r="5"/>
-<text class="ts" x="374" y="157" text-anchor="end">(1, 1.5)</text>
+<text class="ts tc" x="386" y="170">(1, 1.5)</text>
 <text class="ts" x="462" y="205.4">p = 0.5</text>
 <text class="ts" x="545.6" y="205.4">p = 0.9</text>
 <text class="ts" x="377.7" y="205.4">0.1</text>
@@ -91,6 +91,7 @@ Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z
 <text class="ts" x="538" y="242">class 1</text>
 <text class="tb tc" x="450" y="20">Boundary θᵀx = 0 in input space</text>
 <text class="t tc" x="450" y="242">x₁</text>
+<text class="t tc" x="335" y="40">x₂</text>
 </svg>
 <figcaption>Figure 1. Left: the sigmoid squashes the score z = θᵀx into a probability; predicting 1 when σ(z) ≥ 0.5 is the same as z ≥ 0 (shaded). Right: with θ = (−3, 1, 1) the boundary z = 0 is the line x₁ + x₂ = 3 (orange); dashed lines are where p = 0.1 and p = 0.9. The ringed point (1, 1.5) is worked by hand below.</figcaption>
 </figure>
@@ -143,7 +144,7 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-"Error times input", the same form as linear regression's gradient. A quicker check: substituting $$p = \sigma(z)$$ into the loss gives $$\ell = \log(1 + e^{z}) - yz$$, whose derivative in $$z$$ is $$\sigma(z) - y$$ directly. (This form never computes $$\log p$$, which would underflow for very negative $$z$$; it is what the fused "BCE with logits" functions in libraries use.) Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
+"Error times input", the same form as linear regression's gradient. A quicker check: substituting $$p = \sigma(z)$$ into the loss gives $$\ell = \log(1 + e^{z}) - yz$$, whose derivative in $$z$$ is $$\sigma(z) - y$$ directly. (This form never takes the log of a $$p$$ or $$1 - p$$ that has been rounded to 0. The fused "BCE with logits" functions in libraries compute it as $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, so that $$e^{z}$$ cannot overflow either; see [[Numerical Stability]].) Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
 
 **Why the cancellation matters.** The sigmoid is flat at both ends: $$p(1 - p)$$ is tiny when $$p$$ is near 0 or 1. Had we used squared error $$(p - y)^2$$ on the probability, the gradient in $$z$$ would be $$2(p - y)\,p(1 - p)$$ and keep that small factor. For a confidently wrong prediction, $$p = 0.01$$ with $$y = 1$$, that gives $$-0.0196$$, while cross-entropy gives $$p - y = -0.99$$, fifty times larger. The log in the cross-entropy exactly undoes the flatness of the sigmoid, so the model learns fastest from the mistakes it is most sure of ([[Loss Functions]]).
 
@@ -157,11 +158,11 @@ Let $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$, so the boundary is
 4. Gradient (with $$x_0 = 1$$): $$(p - y)\,x = -0.622 \times (1, 1, 1.5) = (-0.622, -0.622, -0.934)$$.
 5. One gradient step with learning rate $$\eta = 0.5$$: $$\theta \leftarrow \theta - \eta \nabla = (-2.689, 1.311, 1.467)$$.
 
-Now $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ and $$p = \sigma(0.823) = 0.695$$: the point is classified correctly and the loss dropped to $$0.364$$. The boundary moved toward the class-0 points, just enough to include this one.
+Now $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ and $$p = \sigma(0.823) = 0.695$$: the point is classified correctly and the loss dropped to $$0.364$$. The boundary moved toward the class-0 points, and this one is now on the class-1 side.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="logistic" data-config='{"dim":2,"w":[1,1],"b":-3}'></div>
-<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the step by hand above; the point (1, 1.5) is one of the ringed, misclassified points. Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
+<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the step by hand above; the point (1, 1.5) is one of the ringed, misclassified points (as in Figure 1, class 1 is the blue circles). Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
 </figure>
 
 ## Convex, so gradient descent finds the optimum
@@ -180,7 +181,7 @@ Figure 3 runs all of this on real data: the probabilities the model outputs, whe
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Three panels. a: 333 penguins plotted by body mass (x, kg) and bill depth (y, mm), females orange and males blue, in two clusters (Adelie and Chinstrap upper left, Gentoo lower right); a solid diagonal line with negative slope marks p = 0.5 and two parallel dashed lines mark p = 0.1 and p = 0.9, separating the sexes in both clusters. b: reliability diagram; held-out predicted probability on x against the fraction of penguins that are actually male on y, ten bins with error bars lying close to the diagonal, with 110 and 112 penguins in the two extreme bins and 7 to 23 in the middle ones. c: L2 norm of the weights against gradient-descent step on a log axis from 1 to 100000, for a separable problem; without a penalty (red) the norm keeps rising to about 23, with an L2 penalty (blue) it levels off near 3.2 after about 100 steps." loading="lazy">
-<figcaption>Figure 3. Logistic regression on 333 Palmer penguins, fitted by gradient descent on the mean log-loss with standardized features. (a) Predicting sex (male = 1) from body mass and bill depth across all three species: the boundary p = 0.5 is a straight line, and the band between p = 0.1 and p = 0.9 is where the model is unsure; 89% of the penguins are on the correct side. (b) Calibration of held-out probabilities from 10-fold cross-validation: among penguins given p ≈ 0.75, about 76% are male; the bins follow the diagonal, the small middle bins (7 to 23 penguins) scattering about as much as their size allows, and the average gap is 0.03; the model's probabilities can be read as frequencies, which is what the log-loss rewards. (c) Adelie vs Gentoo from bill length and depth, a perfectly separable pair (n = 274). Without a penalty, gradient descent never stops: after 100,000 steps the weight norm is 23.5 and still climbing while the loss is down to 0.0004. An L2 penalty λ = 0.01 gives a finite optimum with norm 3.2.
+<figcaption>Figure 3. Logistic regression on 333 Palmer penguins, fitted by gradient descent on the mean log-loss with standardized features. (a) Predicting sex (male = 1) from body mass and bill depth across all three species: the boundary p = 0.5 is a straight line, and the band between p = 0.1 and p = 0.9 is where the model is unsure; 89% of the penguins are on the correct side. (b) Calibration of held-out probabilities from 10-fold cross-validation (error bars: ±1 standard error): among penguins given p ≈ 0.75, about 76% are male; the bins follow the diagonal, the small middle bins (7 to 23 penguins) scattering about as much as their size allows, and the average gap is 0.03; the model's probabilities can be read as frequencies, which is what the log-loss rewards. (c) Adelie vs Gentoo from bill length and depth, a perfectly separable pair (n = 274). Without a penalty, gradient descent never stops: after 100,000 steps the weight norm is 23.5 and still climbing while the loss is down to 0.0004. An L2 penalty λ = 0.01 gives a finite optimum with norm 3.2.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -225,13 +226,13 @@ No. The Hessian is $$\frac1n X^\top S X$$ with non-negative weights $$p_i(1 - p_
 <details class="nb-check" markdown="1">
 <summary markdown="span">A logistic model flags fraudulent transactions; missing a fraud costs far more than checking an honest one. Should it flag when $$p \ge 0.5$$?</summary>
 
-Not necessarily. The 0.5 threshold only minimizes the error count when both mistakes cost the same. Here a lower threshold catches more fraud at the price of more checks; choose it on validation data according to the costs.
+Not necessarily. The 0.5 threshold minimizes the number of errors, which is the right goal only when both mistakes cost the same. Write $$c_{\text{FN}}$$ for the cost of a missed fraud and $$c_{\text{FP}}$$ for the cost of checking an honest transaction. Letting a transaction pass costs $$p\, c_{\text{FN}}$$ on average and flagging it costs $$(1 - p)\, c_{\text{FP}}$$, so flag when $$p > c_{\text{FP}}/(c_{\text{FP}} + c_{\text{FN}})$$. If a missed fraud costs 19 times as much as a needless check, the threshold is $$1/20 = 0.05$$ (see [[Data Quality#Threshold moving|threshold moving]]). This needs calibrated probabilities; without them, choose the threshold on validation data according to the costs.
 
 </details>
 
 ## Learn more
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): "Classification and logistic regression" (sigmoid, likelihood, gradient ascent, Newton's method).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): "Classification and logistic regression" (sigmoid, likelihood, gradient ascent, Newton's method).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 4 "Classification", section 4.3 "Logistic Regression".
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, book 1): the logistic regression chapter (binary case, MLE, regularization).
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): sigmoid and logistic regression in a few lines.

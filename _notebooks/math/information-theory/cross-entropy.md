@@ -1,7 +1,7 @@
 ---
 title: Cross-Entropy and KL Divergence
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
@@ -38,7 +38,15 @@ The last equality is one line: split the log of the ratio, $$\log \frac{p(x)}{q(
 **The widget's starting point, in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
 
 1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits.
-2. Cross-entropy: $$H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75$$ bits.
+2. Cross-entropy, in bits:
+
+   $$
+   \begin{aligned}
+   H(p, q) &= -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] \\
+   &= 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75.
+   \end{aligned}
+   $$
+
 3. KL: $$1.75 - 1.5 = 0.25$$ bits. Directly: $$0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25$$. ✓
 
 <figure class="nb-fig">
@@ -87,7 +95,7 @@ Figure 1 shows both effects for a real classifier, together with the forward/rev
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Three panels. a: histogram, on a log axis, of the cross-entropy loss of each of 1497 held-out handwritten digits; most correct digits have losses between 0.0001 and 0.1 nats, while the 83 misclassified digits, in red, sit at the right end between about 0.7 and 11 nats, a third of them beyond the dashed line at ln 10. b: against gradient-descent steps on a log axis, training cross-entropy falls to almost zero, test cross-entropy falls to a minimum near 0.19 (marked) and then rises slightly, and the test error rate flattens near 0.06. c: histogram of 150 iris petal lengths with two separate clumps near 1.5 cm and 4 to 6 cm; a wide blue Gaussian fitted by forward KL spans both clumps and the empty gap, while a narrow orange Gaussian fitted by reverse KL sits on the larger clump only." loading="lazy">
-<figcaption>Figure 1. Cross-entropy and KL computed on real data. (a) A linear softmax classifier for the 8×8 handwritten digits, trained on 300 of them by gradient descent and scored on the other 1497 (at the step where test cross-entropy is lowest, 0.187 nats). Correct answers cost little. The 83 mistakes (5.5% of digits) carry 73% of the total loss, and the worst one, with q(y) = 1.5·10⁻⁵, costs 11.1 nats on its own. (b) Without regularization the training loss keeps falling to 0.004 and training accuracy reaches 100%. The test error rate stays between 5.5% and 5.8% from step 3,000 on, while test cross-entropy creeps back up from 0.187 to 0.203 nats: the model grows more confident, which helps the loss on the right answers and hurts it on the wrong ones. (c) Petal lengths of 150 iris flowers have two clumps, setosa near 1.5 cm and the other two species at 3–7 cm. Taking p to be a smoothed histogram of the data, the Gaussian q that minimizes KL(p ‖ q) (blue) matches the data's mean and spread (3.75 cm, 1.79 cm) and covers both clumps. That puts 17% of its mass between 2 and 3 cm, where there is not a single flower. Minimizing KL(q ‖ p) (orange) gives mean 4.83 cm and spread 0.96 cm, which locks onto the larger clump and ignores the 50 setosas. Each fit is poor by the other measure: KL(p ‖ q) is 0.35 for blue and 1.58 nats for orange.
+<figcaption>Figure 1. Cross-entropy and KL computed on real data. (a) A linear softmax classifier for the 8×8 handwritten digits, trained on 300 of them by gradient descent and scored on the other 1497 (at the step where test cross-entropy is lowest, 0.187 nats). Correct answers cost little. The 83 mistakes (5.5% of digits) carry 73% of the total loss, and the worst one, with q(y) = 1.5·10⁻⁵, costs 11.1 nats on its own. (b) Without regularization the training loss keeps falling to 0.004 and training accuracy reaches 100%. The test error rate stays between 5.5% and 5.8% from step 3,000 on, while test cross-entropy creeps back up from 0.187 to 0.203 nats: the model grows more confident, which helps the loss on the right answers and hurts it on the wrong ones. (c) Petal lengths of 150 iris flowers have two clumps, setosa near 1.5 cm and the other two species at 3–7 cm. Taking p to be a smoothed histogram of the data, the Gaussian q that minimizes KL(p ‖ q) (blue) matches the data's mean and spread (3.75 cm, 1.79 cm) and covers both clumps. That puts 17% of its mass between 2 and 3 cm, where there is not a single flower. Minimizing KL(q ‖ p) (orange) gives mean 4.84 cm and spread 0.96 cm, which locks onto the larger clump and ignores the 50 setosas. Each fit is poor by the other measure: KL(p ‖ q) is 0.35 nats for blue and 1.62 for orange, while KL(q ‖ p) is 0.78 for blue and 0.39 for orange.
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits (Alpaydin and Kaynak) and Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -161,7 +169,7 @@ $$H(p) = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + 2 \cdot \tfrac18 \cdot 3 = 1.75$$
 <details class="nb-check" markdown="1">
 <summary markdown="span">A freshly initialized classifier over 1000 classes reports a cross-entropy of 45 nats on its first batch. What would you expect, and what does the gap suggest?</summary>
 
-A model that knows nothing should predict roughly uniformly, giving $$\ln 1000 \approx 6.91$$ nats. A loss of 45 means it is confidently wrong from the start, for instance because the initial logits are far too large, the wrong labels are fed in, or probabilities are passed where logits are expected.
+A model that knows nothing should predict roughly uniformly, giving $$\ln 1000 \approx 6.91$$ nats. A loss of 45 means it is confidently wrong from the start. The usual cause is initial logits that are far too large, because the weights were drawn with too large a variance or the inputs were never normalized. Two other common bugs do not fit. Wrong labels alone cannot do it, since a uniform guess costs 6.91 nats whatever the label is. Nor can passing probabilities where logits are expected: values between 0 and 1 give an almost uniform softmax, so the loss would stay between 5.91 and 6.91 nats.
 
 </details>
 
@@ -189,5 +197,5 @@ If that outcome turns up, its loss $$-\log 0$$ is infinite, and so is $$\mathrm{
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), sections on relative entropy (KL divergence).
-- [CS229](https://cs229.stanford.edu/): the main lecture notes on logistic regression and softmax regression (generalized linear models), where the cross-entropy loss is derived from maximum likelihood.
-- [Dive into Deep Learning](https://d2l.ai/): the chapter on linear neural networks for classification, the softmax regression section and its information-theory basics.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, chapter 2 (logistic regression and multi-class classification), where the cross-entropy loss is derived from maximum likelihood.
+- [Dive into Deep Learning](https://d2l.ai/): the "Softmax Regression" section of the Linear Classification chapter, and "Entropy, Cross-Entropy, and KL Divergence" in the mathematics part.

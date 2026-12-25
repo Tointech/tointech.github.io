@@ -53,8 +53,8 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "keys (attended to)": "key (được chú ý tới)",
   queries: "query",
   "” attends to:": "” chú ý tới:",
-  "Each row is a softmax over the scores qᵢ·kⱼ/√d, so it sums to 1. Hover a row to inspect it":
-    "Mỗi hàng là softmax của các điểm qᵢ·kⱼ/√d, nên có tổng bằng 1. Rê chuột lên một hàng để xem chi tiết",
+  "Each row is a softmax over the scores qᵢ·kⱼ/√dₖ, so it sums to 1. Hover a row to inspect it":
+    "Mỗi hàng là softmax của các điểm qᵢ·kⱼ/√dₖ, nên có tổng bằng 1. Rê chuột lên một hàng để xem chi tiết",
   "; masked cells (future tokens) get weight 0.": "; các ô bị che (token tương lai) có trọng số 0.",
 
   // tokenizer
@@ -142,7 +142,7 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "bytes / value": "byte / giá trị",
   " tokens": " token",
   "KV cache size versus GPU memory": "kích thước KV cache so với bộ nhớ GPU",
-  "% of a ": "% của một GPU ",
+  "% of an ": "% của một GPU ",
   " GB GPU)": " GB)",
   "does not fit: shorten the context, use fewer KV heads (GQA), quantise the cache, or shard it":
     "không vừa: rút ngắn context, dùng ít KV head hơn (GQA), lượng tử hóa cache, hoặc chia nhỏ nó ra nhiều GPU",

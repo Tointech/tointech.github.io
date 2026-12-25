@@ -1,7 +1,7 @@
 ---
 title: Q-Learning
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [reinforcement-learning]
 ---
@@ -218,7 +218,7 @@ $$
 Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma\, Q(s', a') - Q(s,a) \big], \qquad a' \sim \varepsilon\text{-greedy}(Q(s', \cdot)) .
 $$
 
-SARSA therefore learns the value of the ε-greedy policy itself, exploration mistakes included. The difference shows on a cliff: in Sutton and Barto's cliff-walking example, Q-learning learns the shortest path along the edge (optimal if you never slip) and keeps falling off during training because of its random actions, while SARSA learns a safer path one row away, which is better *given* that it explores. Neither is wrong; they answer different questions.
+SARSA therefore learns the value of the ε-greedy policy itself, exploration mistakes included. The difference shows on a cliff: in Sutton and Barto's cliff-walking example, Q-learning learns the shortest path along the edge (optimal if you never slip) and keeps falling off during training because of its random actions, while SARSA learns a longer but safer path through the upper part of the grid, which is better *given* that it explores. Neither is wrong; they answer different questions.
 
 Figure 2 reruns that experiment: both algorithms with the same step size and the same ε-greedy behaviour, many times over.
 
@@ -237,7 +237,7 @@ $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
 $$
 
-The gradient flows only through $$Q_\theta(s, a)$$; the target is treated as a constant label. With a table and plain gradient descent, this gradient step is exactly the tabular update above. DQN (Mnih et al., 2013 and 2015) learned to play many Atari games from raw pixels this way, with a convolutional network over a stack of the last four frames. Naive versions diverge; two stabilizers made it work:
+Here $$\mathcal{D}$$ is a buffer of stored transitions and $$\theta^-$$ an older copy of the weights; both are explained below. The gradient flows only through $$Q_\theta(s, a)$$; the target is treated as a constant label. With a table, one transition at a time and $$\theta^- = \theta$$, this gradient step is the tabular update above, with $$\alpha$$ equal to twice the gradient step size (the 2 comes from the square). DQN (Mnih et al., 2013 and 2015) learned to play many Atari games from raw pixels this way, with a convolutional network over a stack of the last four frames. Naive versions diverge; two stabilizers made it work:
 
 - **Experience replay.** Store transitions in a buffer $$\mathcal{D}$$ of the last million or so steps and train on random mini-batches from it. Consecutive frames are highly correlated, which breaks the i.i.d. assumption behind SGD; random sampling decorrelates them, and every transition is reused many times. Replay is only possible because Q-learning is off-policy: old transitions came from an older policy, and the max-target does not care.
 - **A target network.** The target uses a frozen copy $$\theta^-$$ of the weights, refreshed every few thousand steps (or slowly averaged toward $$\theta$$). Without it, every update moves the label it is chasing, since target and prediction share weights, and errors can feed back into themselves.

@@ -2,7 +2,7 @@
 title: Processes and Resources
 subtitle: "Tiến trình và tài nguyên"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
@@ -74,7 +74,7 @@ Mọi tiến trình, trừ tiến trình đầu tiên, đều có cha, nên chú
 <text class="ts" x="222" y="132">tới bash, bash gửi</text>
 <text class="ts" x="222" y="146">tiếp cho các job</text>
 <line class="c2 dash" x1="215" y1="141" x2="215" y2="196"/>
-<text class="ts" x="545" y="225">sống qua logout</text>
+<text class="ts tc" x="465" y="229">sống qua logout</text>
 </svg>
 <figcaption>Hình 1. Cây tiến trình sau khi đăng nhập. Một job khởi động từ shell đăng nhập (bên trái) thuộc về phiên SSH đó và nhận tín hiệu hang-up khi kết nối bị ngắt. Một job khởi động trong tmux (bên phải) thuộc về tmux server, vốn không gắn với phiên SSH, nên nó vẫn chạy tiếp.</figcaption>
 </figure>
@@ -99,7 +99,7 @@ pgrep -a -u alice python  # PID và dòng lệnh của các tiến trình python
 | Cột | Ý nghĩa |
 |---|---|
 | USER, PID | chủ sở hữu và mã tiến trình |
-| %CPU | mức dùng CPU; có thể vượt 100 với tiến trình đa luồng (400 nghĩa là bốn lõi đang bận) |
+| %CPU | mức dùng CPU, tính trung bình từ lúc tiến trình bắt đầu (`top` hiện giá trị hiện tại); có thể vượt 100 với tiến trình đa luồng (400 nghĩa là bốn lõi đang bận) |
 | %MEM, RSS | tỉ lệ và lượng (tính bằng KiB) RAM vật lý mà nó dùng |
 | VSZ | kích thước bộ nhớ ảo: không gian địa chỉ đã đặt trước, phần lớn không phải bộ nhớ thật |
 | TTY | terminal mà nó gắn vào; `?` nghĩa là không có (một daemon, hoặc một job trong một session đã tách ra) |
@@ -131,7 +131,7 @@ Hãy chuyển hướng output của các job hậu cảnh, nếu không những 
 
 | Tín hiệu | Số | Do ai gửi | Mặc định | Bắt được không? |
 |---|---|---|---|---|
-| SIGHUP | 1 | terminal biến mất (đăng xuất, SSH bị ngắt) | kết thúc | có |
+| SIGHUP | 1 | terminal biến mất (đóng cửa sổ, SSH bị ngắt) | kết thúc | có |
 | SIGINT | 2 | Ctrl-C trong terminal | kết thúc | có (Python ném ra `KeyboardInterrupt`) |
 | SIGKILL | 9 | `kill -9`, OOM killer | kết thúc ngay lập tức | **không** |
 | SIGTERM | 15 | `kill` không kèm tùy chọn, `scancel`, `docker stop`, tắt máy | kết thúc | có |
@@ -141,7 +141,7 @@ Hãy chuyển hướng output của các job hậu cảnh, nếu không những 
 
 ```bash
 kill 48213          # SIGTERM: "làm ơn thoát"; mặc định lịch sự
-kill -INT 48213     # giống như bấm Ctrl-C trong terminal của nó
+kill -INT 48213     # tín hiệu mà Ctrl-C gửi, nhưng chỉ tới tiến trình này (Ctrl-C tới cả job)
 kill -9 48213       # SIGKILL: không handler nào chạy, không dọn dẹp, chết ngay lập tức
 pkill -u alice -f 'train.py --exp a3'   # gửi tín hiệu tới mọi tiến trình của bạn có dòng lệnh khớp mẫu
 kill -0 48213 && echo alive             # tín hiệu 0 chỉ kiểm tra tiến trình còn tồn tại hay không
@@ -154,10 +154,11 @@ Trong Python, SIGINT trở thành exception `KeyboardInterrupt`, nên các khố
 ```python
 import signal
 stop = False
-def on_term(signum, frame):        # chạy khi SIGTERM (hoặc SIGUSR1) tới
+def on_term(signum, frame):        # chạy khi SIGTERM hoặc SIGUSR1 tới
     global stop
     stop = True                    # chỉ đặt một cờ; xử lý nó ở một thời điểm an toàn
 signal.signal(signal.SIGTERM, on_term)
+signal.signal(signal.SIGUSR1, on_term)   # lời báo trước mà scheduler có thể gửi
 
 for step in range(start_step, total_steps):
     train_step()
@@ -170,7 +171,7 @@ for step in range(start_step, total_steps):
 
 ### Vì sao job chết khi bạn đăng xuất {#why-your-job-dies-when-you-log-out}
 
-Khi kết nối SSH đóng lại, vì bất kỳ lý do gì (bạn gõ `exit`, Wi-Fi rớt, laptop chuyển sang chế độ ngủ), `sshd` đóng terminal giả (pseudo-terminal). Kernel khi đó gửi **SIGHUP** ("hang-up", tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng. Hành động mặc định của SIGHUP là kết thúc. Lần huấn luyện kéo dài ba ngày mà bạn khởi động bằng `python train.py &` chết theo kết nối.
+Khi kết nối SSH bị cắt (Wi-Fi rớt, laptop chuyển sang chế độ ngủ, bạn đóng cửa sổ terminal), `sshd` đóng terminal giả (pseudo-terminal). Kernel khi đó gửi **SIGHUP** ("hang-up", tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng. Hành động mặc định của SIGHUP là kết thúc. Lần huấn luyện kéo dài ba ngày mà bạn khởi động bằng `python train.py &` chết theo kết nối. (Nếu bạn thoát bằng `exit`, bash không gửi SIGHUP tới các job đang chạy, trừ khi tùy chọn `huponexit` của nó được bật. Nhưng vấn đề tiếp theo thì vẫn còn.)
 
 Ngay cả một job sống sót qua SIGHUP vẫn có thể chết sau đó: stdout và stderr của nó vẫn trỏ vào terminal đã đóng, và lệnh `print` tiếp theo sẽ thất bại với lỗi I/O. Các cách khắc phục, từ yếu nhất đến tốt nhất:
 
@@ -219,14 +220,14 @@ free -h
 ```text
                total        used        free      shared  buff/cache   available
 Mem:           503Gi        61Gi       180Gi        12Gi       262Gi       430Gi
-Swap:          8.0Gi       0.5Gi       7.5Gi
+Swap:          8.0Gi       512Mi       7.5Gi
 ```
 
 Hãy đọc cột **available**, đừng đọc "free". Linux dùng phần RAM đang rảnh làm **page cache** cho các file bạn vừa đọc (`buff/cache`): ở epoch thứ hai, một tập dữ liệu vừa đủ nằm trong RAM sẽ được đọc từ bộ nhớ chứ không phải từ đĩa. Bộ nhớ cache này được trả lại ngay khi các chương trình cần, nên trên bất kỳ server khỏe mạnh nào, "free" đều thấp, còn "available" mới là khoảng trống thật. **Swap** là dung lượng đĩa dùng làm bộ nhớ dự phòng khi RAM tràn; một máy đang swap liên tục sẽ trở nên rất chậm với tất cả mọi người.
 
 Với mỗi tiến trình, có hai con số được báo cáo:
 
-- **RSS** (resident set size) là lượng RAM vật lý tiến trình đang dùng ngay lúc này. Đây là con số quan trọng.
+- **RSS** (resident set size) là lượng RAM vật lý tiến trình đang dùng ngay lúc này. Đây là con số quan trọng. Nó tính trọn cả phần bộ nhớ dùng chung với tiến trình khác, nên đừng cộng RSS của các worker data loader lại với nhau.
 - **VSZ** hay VIRT là không gian địa chỉ ảo mà nó đã đặt trước. Con số này có thể cực lớn mà chẳng nói lên điều gì: một tiến trình PyTorch đã khởi tạo CUDA thường hiện hàng chục hoặc hàng trăm GB bộ nhớ ảo, vì driver CUDA đặt trước một dải địa chỉ lớn. Hãy bỏ qua nó.
 
 Khi RAM và swap cạn kiệt, **OOM killer** (bộ diệt tiến trình khi hết bộ nhớ) của kernel chọn một tiến trình (thường là tiến trình lớn nhất) và gửi cho nó SIGKILL. Không có traceback Python nào, vì Python không bao giờ được chạy thêm lần nào nữa. Bằng chứng duy nhất là trạng thái thoát 137 và một dòng trong log của kernel:
@@ -236,7 +237,13 @@ dmesg -T | grep -i -E 'out of memory|killed process'   # có thể cần sudo tr
 journalctl -k --since '1 hour ago' | grep -i oom       # cùng log kernel đó, xem qua systemd
 ```
 
-Các nguyên nhân thường gặp khi huấn luyện: quá nhiều worker của data loader, mỗi worker giữ một bản sao riêng của một list Python lớn chứa tên file hay annotation (việc đếm tham chiếu chạm vào các đối tượng, nên vùng nhớ mà fork chia sẻ dần dần bị sao chép ra cho từng worker); tập dữ liệu được cache trong RAM ở mỗi worker; một vòng lặp đánh giá giữ lại mọi tensor dự đoán trên CPU. Hãy theo dõi RSS tăng lên bằng `htop` hoặc `ps -o rss`, và trong PyTorch, hãy lưu metadata lớn dưới dạng mảng NumPy thay vì list các đối tượng Python. Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung `/dev/shm`, nơi các worker chuyển batch cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo "bus error" hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với `--shm-size` lớn hơn ([[CUDA, Drivers and Python Environments]]).
+Nếu nạn nhân là một worker của data loader, tiến trình chính vẫn sống và báo lỗi: đến hết Python 3.13 là `DataLoader worker (pid 12345) is killed by signal: Killed`, còn từ Python 3.14 chỉ là `DataLoader worker (pid(s) 12345) exited unexpectedly`. Trong một job Slurm hay một container, giới hạn là lượng bộ nhớ cấp cho job, nên chuyện này có thể xảy ra trong khi `free -h` vẫn báo còn rất nhiều ([[Job Schedulers and Slurm]]).
+
+Các nguyên nhân thường gặp khi huấn luyện: quá nhiều worker của data loader, mỗi worker giữ một bản sao riêng của một list Python lớn chứa tên file hay annotation; tập dữ liệu được cache trong RAM ở mỗi worker; một vòng lặp đánh giá giữ lại mọi tensor dự đoán trên CPU. Hãy theo dõi cột `available` của `free -h` giảm dần.
+
+List đó bị sao chép theo cách nào thì tùy phiên bản Python. Từ Python 3.14, một worker trên Linux mặc định nhận dataset qua pickle ([[PyTorch Essentials]]), nên nó có trọn một bản sao ngay từ đầu. Đến hết Python 3.13, worker khởi động bằng cách fork từ tiến trình chính và dùng chung list với nó, nhưng việc đếm tham chiếu ghi vào mọi đối tượng mà worker chạm tới, nên vùng nhớ dùng chung dần dần bị sao chép ra. RSS của các worker không cho thấy việc sao chép dần này, vì ngay từ đầu nó đã tính trọn các trang nhớ dùng chung. Dòng `Pss` trong `/proc/12345/smaps_rollup` thì có: nó chia mỗi trang dùng chung cho những tiến trình cùng dùng trang đó. Cách khắc phục cho cả hai trường hợp là lưu metadata lớn trong một vài tensor PyTorch lớn thay vì trong một list các đối tượng Python, vì các worker dùng chung vùng nhớ của tensor. Với tên file, đó là một tensor `uint8` chứa toàn bộ các byte và một tensor chứa vị trí bắt đầu của từng tên. Mảng NumPy chỉ được dùng chung đến hết Python 3.13.
+
+Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung `/dev/shm`, nơi PyTorch đặt các tensor mà nhiều tiến trình cùng dùng, chẳng hạn các batch mà worker chuyển cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo "bus error" hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với `--shm-size` lớn hơn ([[CUDA, Drivers and Python Environments]]).
 
 ## CPU: lõi, tải và cư xử nhã nhặn {#cpu-cores-load-and-being-nice}
 
@@ -249,8 +256,8 @@ uptime                    # ... load average: 23.10, 18.52, 12.07
 
 Có hai nguyên nhân gây quá tải CPU đặc thù của ML:
 
-- **Quá nhiều luồng (thread oversubscription).** PyTorch, NumPy và OpenCV mỗi thư viện đều khởi tạo một nhóm luồng (thread pool) với số luồng bằng toàn bộ số lõi. Tám worker của data loader, mỗi worker khởi động 64 luồng trên một máy 64 lõi, sẽ tranh nhau các lõi và chạy chậm hơn so với khi mỗi worker chỉ có một luồng. Hãy đặt `OMP_NUM_THREADS` (và `torch.set_num_threads`) thành một số nhỏ cho mỗi tiến trình; cũng vì lý do này mà `torchrun` đặt `OMP_NUM_THREADS=1` khi nó khởi động nhiều tiến trình và bạn chưa tự đặt biến này.
-- **Quá nhiều worker trên một máy dùng chung.** `num_workers=32` cho mỗi GPU trên một máy tám GPU được bốn người dùng chung sẽ là 1,024 tiến trình.
+- **Quá nhiều luồng (thread oversubscription).** PyTorch, NumPy và OpenCV mỗi thư viện đều khởi tạo một nhóm luồng (thread pool) với số luồng bằng toàn bộ số lõi. Tám worker của data loader, mỗi worker khởi động 64 luồng trên một máy 64 lõi, sẽ tranh nhau các lõi và chạy chậm hơn so với khi mỗi worker chỉ có một luồng. Hãy đặt `OMP_NUM_THREADS` (và `torch.set_num_threads`) thành một số nhỏ cho mỗi tiến trình; cũng vì lý do này mà `torchrun` đặt `OMP_NUM_THREADS=1` khi nó khởi động nhiều tiến trình và bạn chưa tự đặt biến này. Bên trong một worker của data loader, PyTorch đã tự giới hạn ở một luồng, nhưng OpenCV cài bằng pip có nhóm luồng riêng mà `OMP_NUM_THREADS` không điều khiển được: hãy gọi `cv2.setNumThreads(1)` trong worker.
+- **Quá nhiều worker trên một máy dùng chung.** `num_workers=32` cho mỗi GPU trên một máy tám GPU là 256 tiến trình worker, tức bốn tiến trình cho mỗi lõi của một server 64 lõi.
 
 Để cư xử chu đáo với các việc chạy nền như tiền xử lý, hãy hạ độ ưu tiên của chúng:
 
@@ -276,13 +283,13 @@ Cả hai hiệu ứng đều dễ đo bằng vài tiến trình ngắn được 
 df -h                     # dung lượng trống của từng hệ thống file
 df -i                     # số inode trống của từng hệ thống file
 du -sh ~/runs             # tổng kích thước một thư mục
-du -sh -- * | sort -h     # kích thước của mọi thứ ở đây, từ nhỏ đến lớn
+du -sh -- * | sort -h     # kích thước từng mục không ẩn ở đây, từ nhỏ đến lớn
 ncdu ~                    # không bắt buộc: trình duyệt tương tác xem dung lượng đĩa
 ```
 
-`du -sh -- *` liệt kê từng mục trong thư mục hiện tại; `sort -h` hiểu các hậu tố K, M và G. Ổ đĩa đầy sẽ khiến quá trình huấn luyện crash ở lần lưu checkpoint tiếp theo, thường kèm một thông báo lỗi khó hiểu, và trên ổ đĩa dùng chung thì nó làm hỏng job của tất cả mọi người. Có hai cách hết chỗ ít ai ngờ tới:
+`du -sh -- *` liệt kê từng mục trong thư mục hiện tại, trừ các mục ẩn, vì `*` bỏ qua những tên bắt đầu bằng dấu chấm; `sort -h` hiểu các hậu tố K, M và G. `du -ah -d 1 ~ | sort -h` tính cả các mục ẩn. Với thư mục home, điều này quan trọng: mục lớn nhất thường là `~/.cache`, nơi Hugging Face, PyTorch và pip mặc định lưu những gì đã tải về. Ổ đĩa đầy sẽ khiến quá trình huấn luyện crash ở lần lưu checkpoint tiếp theo, thường kèm một thông báo lỗi khó hiểu, và trên ổ đĩa dùng chung thì nó làm hỏng job của tất cả mọi người. Có hai cách hết chỗ ít ai ngờ tới:
 
-- **Inode.** Mỗi file dùng một inode, và mỗi hệ thống file có một số inode cố định. Giải nén hàng triệu ảnh crop nhỏ hoặc khung hình video thành các file PNG riêng lẻ có thể dùng cạn inode trong khi `df -h` vẫn báo còn chỗ trống; khi đó mọi thao tác ghi đều thất bại với "No space left on device". Gói chúng vào vài file lớn (HDF5, Zarr, các shard tar của WebDataset, LMDB) sẽ tránh được chuyện này, và đọc cũng nhanh hơn nhiều.
+- **Inode.** Mỗi file dùng một inode, và nhiều hệ thống file, trong đó có ext4, có số inode cố định, được định sẵn từ lúc tạo hệ thống file. Giải nén hàng triệu ảnh crop nhỏ hoặc khung hình video thành các file PNG riêng lẻ có thể dùng cạn inode trong khi `df -h` vẫn báo còn chỗ trống; khi đó mọi thao tác ghi đều thất bại với "No space left on device". Gói chúng vào vài file lớn (HDF5, các shard tar của WebDataset, LMDB, hoặc Zarr có bật sharding, vì Zarr thông thường ghi mỗi chunk thành một file) sẽ tránh được chuyện này, và đọc cũng nhanh hơn nhiều.
 - **Đã xóa nhưng vẫn đang mở.** Xóa một file log 200 GB mà một tiến trình đang chạy vẫn ghi vào sẽ không giải phóng dung lượng cho tới khi tiến trình đó đóng file. `lsof +L1` liệt kê những file như vậy.
 
 Hãy dọn dẹp `/tmp` và vùng scratch sau khi job chạy xong, và chỉ giữ checkpoint của những lần chạy thất bại khi bạn còn cần đến chúng.
@@ -296,14 +303,14 @@ Hãy dọn dẹp `/tmp` và vùng scratch sau khi job chạy xong, và chỉ gi�
 Tìm thứ đang giữ GPU và kill nó:
 
 ```bash
-nvidia-smi --query-compute-apps=pid,used_memory --format=csv   # các PID đang dùng từng GPU
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv   # các PID đang dùng GPU, và bộ nhớ GPU của mỗi PID
 ps -o pid,ppid,user,etime,cmd -p 48213                         # PID đó của ai và là gì
-fuser -v /dev/nvidia*                                          # mọi tiến trình đang mở một thiết bị GPU
+fuser -v /dev/nvidia*                                          # mọi tiến trình đang mở một thiết bị GPU (của người khác thì cần sudo)
 lsof /dev/nvidia0                                              # tương tự, cho GPU 0
 pkill -u alice -f train.py                                     # rồi gửi SIGTERM tới những tiến trình còn sót của bạn; chỉ dùng -9 khi cần
 ```
 
-`fuser` và `lsof` bắt được những tiến trình mà `nvidia-smi` không liệt kê, chẳng hạn các worker mồ côi đã mở thiết bị, và cả bên trong container, nơi `nvidia-smi` không ánh xạ được PID. Bạn chỉ có thể gửi tín hiệu tới tiến trình của chính mình; nếu một tiến trình mồ côi của người khác đang giữ GPU, hãy nhắn cho họ hoặc cho quản trị viên. Một tiến trình kẹt ở trạng thái `D` (chờ không thể ngắt, ví dụ khi một hệ thống file mạng bị treo) sẽ phớt lờ cả SIGKILL cho tới khi I/O trả về. [[Monitoring GPUs]] tiếp tục với phía GPU.
+`fuser` và `lsof` bắt được những tiến trình mà `nvidia-smi` không liệt kê, chẳng hạn các worker mồ côi đã mở thiết bị, và cả bên trong container, nơi `nvidia-smi` không ánh xạ được PID. Không có `sudo`, chúng chỉ liệt kê tiến trình của chính bạn. Bạn chỉ có thể gửi tín hiệu tới tiến trình của chính mình; nếu một tiến trình mồ côi của người khác đang giữ GPU, hãy nhắn cho họ hoặc cho quản trị viên. Một tiến trình kẹt ở trạng thái `D` (chờ không thể ngắt, ví dụ khi một hệ thống file mạng bị treo) sẽ phớt lờ cả SIGKILL cho tới khi I/O trả về. [[Monitoring GPUs]] tiếp tục với phía GPU.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Liệt kê mọi tiến trình trên máy, kèm chủ sở hữu và mức dùng tài nguyên.","hint":"ps aux","check":[{"type":"command_matches","regex":"^\\s*ps\\s+(aux|-ef|-e)"},{"type":"output_contains","text":"48213"}]},{"prompt":"Hiện các GPU. PID nào đang dùng GPU 1?","hint":"nvidia-smi, rồi đọc bảng Processes ở phía dưới","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi"},{"type":"output_contains","text":"48213"}]},{"prompt":"Tiến trình đó của ai? Lọc ps aux theo PID của nó.","hint":"ps aux | grep 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b.*\\|\\s*grep"},{"type":"output_contains","text":"bob "}]},{"prompt":"Còn bao nhiêu bộ nhớ khả dụng? Hiện bằng đơn vị dễ đọc.","hint":"free -h (xem cột available)","check":{"type":"command_matches","regex":"^\\s*free\\s+-h"}},{"prompt":"Hệ thống file nào sắp đầy nhất?","hint":"df -h (xem cột Use%)","check":{"type":"command_matches","regex":"^\\s*df\\s+-h"}}]}'></div>
@@ -330,9 +337,9 @@ Các lệnh trong bài, để tra cứu nhanh.
 | `nproc`, `uptime` | số lõi và load average |
 | `nice -n 19 cmd`, `ionice -c 3 cmd` | chạy nhã nhặn với độ ưu tiên thấp |
 | `df -h`, `df -i` | dung lượng đĩa và inode |
-| `du -sh -- *` pipe vào `sort -h` | cái gì đang chiếm chỗ ở đây |
+| `du -sh -- *` pipe vào `sort -h` | cái gì đang chiếm chỗ ở đây (không tính mục ẩn) |
 | `lsof +L1` | các file đã xóa nhưng vẫn đang bị giữ mở |
-| `fuser -v /dev/nvidia*` | mọi tiến trình đang mở một GPU |
+| `fuser -v /dev/nvidia*` | các tiến trình của bạn đang mở một GPU (của mọi người nếu có `sudo`) |
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -367,7 +374,7 @@ Khoảng 430 GiB: hãy đọc cột available. Phần chênh lệch chủ yếu 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sau khi bạn kill một lần huấn luyện bằng `kill -9`, `nvidia-smi` vẫn báo bộ nhớ GPU đang bị dùng. Nguyên nhân thường gặp là gì và bạn kiểm tra gì?</summary>
 
-Các tiến trình con mồ côi, như worker của data loader hay các tiến trình của một launcher đa GPU, sống lâu hơn tiến trình chính và vẫn giữ GPU. `fuser -v /dev/nvidia*` (hoặc `lsof /dev/nvidia0`) liệt kê mọi tiến trình đang mở một thiết bị GPU, kể cả những tiến trình `nvidia-smi` không hiện; kiểm tra chúng bằng `ps` rồi gửi SIGTERM.
+Các tiến trình con mồ côi, như worker của data loader hay các tiến trình của một launcher đa GPU, sống lâu hơn tiến trình chính và vẫn giữ GPU. `fuser -v /dev/nvidia*` (hoặc `lsof /dev/nvidia0`) liệt kê mọi tiến trình của bạn đang mở một thiết bị GPU, kể cả những tiến trình `nvidia-smi` không hiện; kiểm tra chúng bằng `ps` rồi gửi SIGTERM.
 
 </details>
 

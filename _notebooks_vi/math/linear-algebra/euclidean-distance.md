@@ -2,7 +2,7 @@
 title: Euclidean Distance
 subtitle: "Khoảng cách Euclid"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -83,8 +83,8 @@ $$
 <text class="ts tc" x="417" y="244">10</text>
 <text class="ts tc" x="498.5" y="244">100</text>
 <text class="ts tc" x="580" y="244">1000</text>
-<path class="c1 thick" d="M360,82.1 L374.4,116.8 L392.4,140.5 L417,160.8 L441.5,175.3 L473.9,190.4 L498.5,199.3 L523,208.2 L555.5,218.6 L580,226.3"/>
-<circle class="f1" cx="360" cy="82.1" r="3"/>
+<path class="c1 thick" d="M360,86.7 L374.4,116.8 L392.4,140.5 L417,160.8 L441.5,175.3 L473.9,190.4 L498.5,199.3 L523,208.2 L555.5,218.6 L580,226.3"/>
+<circle class="f1" cx="360" cy="86.7" r="3"/>
 <circle class="f1" cx="374.4" cy="116.8" r="3"/>
 <circle class="f1" cx="392.4" cy="140.5" r="3"/>
 <circle class="f1" cx="417" cy="160.8" r="3"/>
@@ -97,7 +97,7 @@ $$
 <text class="t tc" x="470" y="262">số chiều d (thang log)</text>
 <text class="tb tc" x="470" y="20">(xa nhất − gần nhất) / gần nhất</text>
 </svg>
-<figcaption>Hình 1. Trái: trong 2D, khoảng cách Euclid là cạnh huyền, √(3² + 4²) = 5; trong d chiều bạn chỉ cần cộng thêm bình phương của các cạnh khác. Phải: với 1000 điểm ngẫu nhiên phân bố đều trong hình lập phương đơn vị, khoảng chênh giữa điểm xa nhất và điểm gần nhất (so với điểm gần nhất) giảm từ khoảng 130 trong 2D xuống còn khoảng 0.12 trong 1000D, nên khái niệm "gần nhất" ngày càng ít ý nghĩa.</figcaption>
+<figcaption>Hình 1. Trái: trong 2D, khoảng cách Euclid là cạnh huyền, √(3² + 4²) = 5; trong d chiều bạn chỉ cần cộng thêm bình phương của các cạnh khác. Phải: với 1000 điểm ngẫu nhiên phân bố đều trong hình lập phương đơn vị, khoảng chênh giữa điểm xa nhất và điểm gần nhất (so với điểm gần nhất, lấy trung bình trên các điểm truy vấn ngẫu nhiên) giảm từ khoảng 100 trong 2D xuống còn khoảng 0.12 trong 1000D, nên khái niệm "gần nhất" ngày càng ít ý nghĩa.</figcaption>
 </figure>
 
 Ví dụ, $$x = (1, 2)$$ và $$y = (4, 6)$$ chênh nhau $$3$$ và $$4$$, nên $$d = \sqrt{9 + 16} = 5$$.
@@ -132,6 +132,8 @@ Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay �
 ## Điểm yếu 2: số chiều cao {#weak-spot-2-high-dimensions}
 
 Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
+
+Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của chúng phụ thuộc lẫn nhau. Với 1797 ảnh chữ số trong bài [[Vectors]], mỗi ảnh 64 điểm ảnh, khoảng chênh tương đối, định nghĩa như trong Hình 1, vào khoảng 3.1 (lần lượt lấy từng ảnh làm điểm truy vấn, rồi lấy trung vị); với 1797 điểm ngẫu nhiên phân bố đều trong 64 chiều, nó chỉ khoảng 0.6. Và với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải chúng có bao nhiêu tọa độ.
 
 Điểm ảnh thô còn cho thấy một vấn đề thứ hai: khoảng cách giữa hai đầu vào không nhất thiết phản ánh điều ta hiểu là "giống nhau". Hình 2 cho thấy một bức ảnh và ba bản chỉnh sửa của nó, cả ba đều cách ảnh gốc cùng một khoảng cách Euclid, khi coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh.
 
@@ -181,7 +183,7 @@ $$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y =
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao tìm láng giềng gần nhất trên pixel thô không phải cách tốt để tìm các ảnh giống nhau?</summary>
 
-Bài này nêu hai lý do. Ở số chiều cao, điểm gần nhất và điểm xa nhất có khoảng cách gần như bằng nhau, nên "gần nhất" không còn nói lên nhiều điều. Và khoảng cách pixel đo mức trùng khớp của pixel chứ không đo nội dung: một bản sao dịch đi vài pixel có thể xa ảnh gốc ngang với bản bị bôi đen mắt (Hình 2). Hãy so sánh trên các [[Embeddings|embedding]] đã học thay vì pixel.
+Chủ yếu vì khoảng cách pixel đo mức trùng khớp của pixel chứ không đo nội dung: một bản sao dịch đi vài pixel có thể xa ảnh gốc ngang với bản bị bôi đen mắt (Hình 2). Số chiều cao gây thêm vấn đề thứ hai: ảnh biến thiên theo càng nhiều hướng độc lập thì khoảng cách tới điểm gần nhất và tới điểm xa nhất càng sát nhau. Những ảnh nhỏ, căn giữa như các chữ số trong bài [[Vectors]] là trường hợp pixel thô vẫn dùng được. Nói chung, hãy so sánh trên các [[Embeddings|embedding]] đã học thay vì pixel.
 
 </details>
 

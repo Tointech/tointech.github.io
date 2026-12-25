@@ -2,7 +2,7 @@
 title: Git on the Command Line
 subtitle: "Dùng Git trên dòng lệnh"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]
@@ -17,7 +17,7 @@ aliases: [Git, Branches, Commits]
 Git dễ gây rối nếu bạn nghĩ nó là một danh sách các thay đổi. Thực ra nó đơn giản hơn thế. Một repository (kho chứa) Git là một cơ sở dữ liệu nhỏ nằm trong thư mục ẩn `.git` của dự án, và nó lưu ba loại đối tượng:
 
 - Một **commit** là ảnh chụp (snapshot) của mọi file được theo dõi trong dự án tại một thời điểm, kèm một ít thông tin mô tả: tác giả, thời gian, một lời nhắn, và ID của commit **cha** (parent), tức snapshot mà nó được tạo ra từ đó. Git chỉ lưu mỗi file không đổi đúng một lần, nên snapshot của một dự án lớn vẫn rẻ.
-- Mỗi commit được đặt tên bằng một **hash**: một ID hệ thập lục phân dài 40 ký tự, ví dụ `3f9a1c2…`, được tính từ nội dung của commit và hash của commit cha. Nếu bất cứ thứ gì trong lịch sử thay đổi, mọi hash phía sau cũng thay đổi theo. Vì thế hash là một dấu vân tay đáng tin cậy cho "đúng đoạn code này", và đó chính là tính chất ta sẽ dùng để làm cho thí nghiệm tái lập được. Thường thì 7 ký tự đầu là đủ để gọi tên một commit.
+- Mỗi commit được đặt tên bằng một **hash**: một ID hệ thập lục phân dài 40 ký tự, ví dụ `3f9a1c2…` (64 ký tự trong những repository dùng định dạng SHA-256 mới hơn, dự kiến là mặc định từ Git 3.0), được tính từ nội dung của commit và hash của commit cha. Nếu bất cứ thứ gì trong lịch sử thay đổi, mọi hash phía sau cũng thay đổi theo. Vì thế hash là một dấu vân tay đáng tin cậy cho "đúng đoạn code này", và đó chính là tính chất ta sẽ dùng để làm cho thí nghiệm tái lập được. Thường thì 7 ký tự đầu là đủ để gọi tên một commit.
 - Một **branch** chỉ là một cái tên trỏ tới một commit. `main` không phải là cái hộp chứa các commit; nó là một mẩu giấy nhớ dán lên commit mới nhất của nhánh công việc đó. Khi bạn commit trên một branch, commit mới nhận đầu nhánh cũ làm cha, và mẩu giấy nhớ được dời lên commit mới.
 
 Hình 1 so sánh hai cách mà một hệ thống quản lý phiên bản có thể lưu lịch sử.
@@ -139,7 +139,7 @@ git commit -m "Fix off-by-one in patch sampler"    # commit những gì đã sta
 git commit                     # không có -m: Git mở trình soạn thảo để bạn viết lời nhắn dài hơn
 ```
 
-Tránh dùng `git add .` và `git commit -a` cho tới khi file `.gitignore` của bạn đã ổn (xem bên dưới): hai lệnh đó stage mọi thứ, kể cả cái checkpoint 2 GB mà bạn quên là đang nằm trong thư mục.
+Tránh dùng `git add .` cho tới khi file `.gitignore` của bạn đã ổn (xem bên dưới): lệnh này stage mọi thứ trong thư mục, kể cả cái checkpoint 2 GB mà bạn quên là đang nằm ở đó. `git commit -a` thì có nhược điểm ngược lại: nó commit mọi thay đổi trên các file Git đã theo dõi, nhưng không bao giờ thêm file mới, nên module bạn vừa tạo sẽ nằm ngoài commit.
 
 Một lời nhắn commit tốt có dòng đầu ngắn (khoảng 50 ký tự) nói commit đó làm gì, viết ở thể mệnh lệnh ("Add focal loss", chứ không phải "added stuff"), sau đó là một dòng trống và, nếu cần, một đoạn giải thích *vì sao*. Chính phần "vì sao" là thứ bạn sẽ cần sau sáu tháng.
 
@@ -148,7 +148,7 @@ Một lời nhắn commit tốt có dòng đầu ngắn (khoảng 50 ký tự) n
 ```bash
 git log --oneline                     # mỗi commit một dòng: hash rút gọn và lời nhắn
 git log --oneline --graph --all       # đồ thị commit của mọi branch, vẽ bằng chữ (giống Hình 2)
-git log -p -- src/model.py            # mọi thay đổi từng có trên một file, kèm diff
+git log -p --follow -- src/model.py   # các thay đổi của một file kèm diff, kể cả trước khi đổi tên (có thể sót commit từ các branch đã merge)
 git show 3f9a1c2                      # một commit: lời nhắn và các thay đổi của nó
 git blame src/model.py                # ai sửa mỗi dòng gần nhất, và trong commit nào
 ```
@@ -188,6 +188,8 @@ cd ../my-project-exp && python train.py ...          # chạy ở đó; tiếp t
 git worktree remove ../my-project-exp                # khi thí nghiệm đã xong
 ```
 
+Có hai điều cần biết về thư mục thứ hai này. Lúc mới tạo, nó chỉ có các file được theo dõi, nên những thứ đã ignore như `data/` và `.env` không có ở đó: hãy truyền đường dẫn đầy đủ, hoặc tạo symlink tới chúng (khi đó hãy viết mẫu ignore là `/data`, không có dấu gạch chéo ở cuối, nếu không Git coi symlink là một file mới). Và `git worktree remove` xóa luôn cả thư mục. Lệnh này từ chối nếu còn file đã sửa hoặc chưa được theo dõi, nhưng không nói gì về những file bị ignore, nên một thư mục `checkpoints/` nằm trong `.gitignore` sẽ mất mà không có cảnh báo nào. Hãy ghi output ra một đường dẫn bên ngoài worktree, hoặc chép chúng ra trước.
+
 ## Merge và rebase {#merge-and-rebase}
 
 Khi một branch thí nghiệm chạy tốt, các commit của nó cần được đưa vào `main`. Có hai cách, và khác biệt chỉ nằm ở hình dạng của đồ thị.
@@ -215,7 +217,7 @@ Hình 4 đặt hai kết quả cạnh nhau cho một branch `experiment` tách r
 <figure class="nb-fig">
 <img src="/assets/img/notebook/git-cli-merge-vs-rebase.png" alt="Hai đồ thị commit với các commit C0, C1, C2 nằm trên một đường, rồi C3 trên nhánh master và C4 trên một branch tên experiment, cả hai đều là con của C2. Trên (a): một commit mới C5 có hai cha là C3 và C4, và master trỏ tới C5. Dưới (b): C4 bị tô xám; một commit mới C4-phẩy nằm sau C3 trên một đường thẳng, experiment trỏ tới C4-phẩy và master vẫn trỏ tới C3." width="600" loading="lazy">
 <figcaption>Hình 4. Cùng một lịch sử đã rẽ nhánh, được gộp lại theo hai cách. (a) Merge: một commit mới C5 có hai cha là C3 và C4; chỗ rẽ nhánh vẫn hiện rõ trên đồ thị. (b) Rebase: thay đổi của C4 được áp lại lên trên C3 thành một commit mới C4′ với hash mới, tạo thành một đường thẳng; C4 cũ (màu xám) bị bỏ lại, và một lần fast-forward <code>master</code> lên C4′ là xong việc.
-<span class="nb-credit">Nguồn: Scott Chacon và Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (bản 2), Mục 3.6, Hình 28 và 29 (xếp chồng). CC BY-NC-SA 3.0.</span></figcaption>
+<span class="nb-credit">Nguồn: Scott Chacon và Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (bản 2), Mục 3.6, Hình 36 và 37 (xếp chồng). CC BY-NC-SA 3.0.</span></figcaption>
 </figure>
 
 **Xung đột (conflict).** Nếu cả hai bên cùng sửa những dòng giống nhau, Git dừng lại và đánh dấu trong file:
@@ -228,7 +230,7 @@ lr = 1e-3
 >>>>>>> exp-lr
 ```
 
-Phần phía trên `=======` là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Hãy sửa file thành phiên bản bạn muốn, xóa ba dòng đánh dấu, rồi `git add` file đó và chạy `git commit` (nếu đang merge) hoặc `git rebase --continue` (nếu đang rebase). Nếu bị rối, `git merge --abort` hoặc `git rebase --abort` sẽ đưa mọi thứ về đúng như trước khi bạn bắt đầu.
+Khi merge, phần phía trên `=======` là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Khi rebase thì hai phía đổi chỗ cho nhau: `HEAD` là branch mà bạn đang rebase lên, còn phần phía dưới là commit của chính bạn, vì Git đang áp lại lần lượt từng commit của bạn lên trên branch đó. Hãy sửa file thành phiên bản bạn muốn, xóa ba dòng đánh dấu, rồi `git add` file đó và chạy `git commit` (nếu đang merge) hoặc `git rebase --continue` (nếu đang rebase). Nếu bị rối, `git merge --abort` hoặc `git rebase --abort` sẽ đưa bạn về commit gần nhất. Hãy commit hoặc stash những sửa đổi của mình trước khi bắt đầu: một sửa đổi hay một file mới mà bạn đã `git add` trong lúc xử lý xung đột sẽ bị lệnh abort xóa mất.
 
 ## Remote: fetch, pull, push {#remotes-fetch-pull-push}
 
@@ -246,7 +248,7 @@ git push -u origin exp-lr        # lần push đầu của một branch mới: -
 
 `git pull` gồm hai bước, fetch và merge, và tách riêng hai bước khi làm trên server là một thói quen tốt: `git fetch`, xem những gì vừa về, rồi mới merge. Các phiên bản Git gần đây yêu cầu bạn chọn `pull` sẽ làm gì khi hai lịch sử đã rẽ nhánh; `git config --global pull.ff only` là một lựa chọn an toàn, vì nó từ chối merge nếu không phải fast-forward và để bạn tự quyết định.
 
-Nếu `git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have", nghĩa là ai đó (có thể chính bạn, từ laptop) đã push trước. Hãy pull, rồi push lại. Đừng vội dùng `git push --force`: lệnh này thay branch trên remote bằng branch của bạn và xóa các commit khác ở đó. Nếu thật sự phải ghi đè (ví dụ sau khi rebase branch của riêng bạn), hãy dùng `git push --force-with-lease`, lệnh này sẽ từ chối nếu remote có commit bạn chưa thấy.
+Nếu `git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have", nghĩa là ai đó (có thể chính bạn, từ laptop) đã push trước. Lúc này hai lịch sử đã rẽ nhánh, nên một lệnh `git pull` không kèm gì sẽ dừng lại và báo lỗi, cả khi bạn đặt `pull.ff only` lẫn khi để Git ở cấu hình mặc định. Hãy nói rõ muốn gộp thế nào: `git pull --rebase` áp lại các commit chưa push của bạn lên trên các commit mới, còn `git pull --no-rebase` tạo một merge commit. Sau đó push lại. Đừng vội dùng `git push --force`: lệnh này thay branch trên remote bằng branch của bạn và xóa các commit khác ở đó. Nếu thật sự phải ghi đè (ví dụ sau khi rebase branch của riêng bạn), hãy dùng `git push --force-with-lease`, lệnh này sẽ từ chối nếu remote có commit bạn chưa fetch về.
 
 GitHub không còn chấp nhận mật khẩu tài khoản cho Git qua HTTPS. Hãy dùng SSH key ([[SSH and Remote Servers]]) với URL dạng `git@github.com:...`, hoặc một personal access token.
 
@@ -270,7 +272,7 @@ Git hoàn tác được gần như mọi thứ đã được commit. Nó không 
 - `--mixed` (mặc định) đặt lại cả staging area. Các file của bạn vẫn giữ thay đổi, ở trạng thái chưa stage.
 - `--hard` ghi đè luôn cả working tree. **Mọi thay đổi chưa commit trong bất kỳ file được theo dõi nào sẽ bị xóa mà không hỏi lại, và Git không khôi phục được.** Trước khi gõ lệnh này, hãy chạy `git status`, và nếu có gì đáng giữ thì `git stash` hoặc commit nó vào một branch tạm trước.
 
-`git clean -fd` xóa các file và thư mục chưa được theo dõi (những thứ Git chưa từng thấy, như các script mới mà bạn chưa add). Việc này cũng không khôi phục được. Hãy chạy `git clean -n` trước: lệnh này chỉ liệt kê những gì sẽ bị xóa.
+`git clean -fd` xóa các file và thư mục chưa được theo dõi (những thứ Git chưa từng thấy, như các script mới mà bạn chưa add). Việc này cũng không khôi phục được. Hãy chạy `git clean -nd` trước: lệnh này chỉ liệt kê những gì sẽ bị xóa. Đừng bỏ chữ `d`: nếu chỉ gõ `git clean -n`, danh sách sẽ thiếu các thư mục chưa được theo dõi mà `-fd` sẽ xóa.
 
 ### Reflog: tấm lưới an toàn {#the-reflog-the-safety-net}
 
@@ -304,9 +306,9 @@ File `.gitignore` ở thư mục gốc của repository liệt kê các mẫu (p
 ```bash
 # .gitignore
 # dữ liệu và output: để chúng bên ngoài Git, hoặc trên bộ lưu trữ dùng chung
-data/
-outputs/
-checkpoints/
+/data/
+/outputs/
+/checkpoints/
 *.pt
 *.pth
 *.ckpt
@@ -327,7 +329,9 @@ __pycache__/
 *.key
 ```
 
-`git check-ignore -v path/to/file` cho bạn biết dòng nào của file ignore nào đang khớp, rất tiện khi một file bị bỏ qua một cách khó hiểu. Việc ignore chỉ ảnh hưởng đến các file chưa được theo dõi: nếu một file đã được commit, hãy thêm nó vào `.gitignore` rồi chạy `git rm --cached file` để ngừng theo dõi nó (file trên đĩa vẫn còn).
+Dấu `/` ở đầu gắn một mẫu với đúng thư mục chứa file `.gitignore`. Nếu không có nó, `data/` khớp với thư mục tên đó ở mọi độ sâu, nên code trong `src/data/` cũng bị bỏ qua: `git status` không bao giờ hiện các file mới ở đó, và ai clone dự án về cũng thiếu chúng.
+
+`git check-ignore -v path/to/file` cho bạn biết dòng nào của file ignore nào đang khớp, rất tiện khi một file bị bỏ qua một cách khó hiểu. Việc ignore chỉ ảnh hưởng đến các file chưa được theo dõi: nếu một file đã được commit, hãy thêm nó vào `.gitignore` rồi chạy `git rm --cached file` để ngừng theo dõi nó. Bản trên đĩa của bạn tạm thời vẫn còn, nhưng nếu checkout một commit cũ còn theo dõi file này, bản đó bị ghi đè mà không có cảnh báo, và khi quay lại thì file bị xóa. Lần `git pull` tiếp theo cũng xóa nó ở mọi bản clone khác, kể cả bản trên server. Vì vậy trước hết hãy giữ một bản sao ở ngoài repository.
 
 Làm gì với những thứ bạn đã ignore:
 
@@ -347,7 +351,7 @@ Git sẽ trở thành cuốn sổ ghi chép thí nghiệm nếu bạn giữ vài
 ```bash
 git rev-parse HEAD                  # hash đầy đủ của commit đang được checkout
 git rev-parse --short HEAD          # bản rút gọn 7 ký tự
-git describe --always --dirty       # hash rút gọn, thêm đuôi "-dirty" nếu có thay đổi chưa commit
+git describe --always --long --dirty  # tag annotated gần nhất (nếu có), số commit từ đó, hash rút gọn; đuôi "-dirty" nếu file được theo dõi đã đổi
 git status --porcelain              # không in gì nếu working tree sạch (dễ kiểm tra trong script)
 ```
 
@@ -364,7 +368,7 @@ def git_state():
 print(git_state())   # ví dụ {'commit': '3f9a1c2e...', 'dirty': False}
 ```
 
-Một lần chạy "dirty" không thể tái lập chỉ từ hash, vì hash không bao gồm những chỉnh sửa chưa commit. Vậy nên hoặc commit trước khi chạy (một commit tạm cho phần việc dang dở cũng được), hoặc lưu thêm output của `git diff HEAD` vào thư mục của lần chạy. Các công cụ theo dõi thí nghiệm như Weights & Biases có thể tự ghi lại commit, nhưng tự log nó cũng chẳng tốn gì. Nhiều tháng sau, `git switch --detach 3f9a1c2` (hoặc một branch mới tại hash đó) sẽ đưa về đúng code của lần chạy ấy. Detached HEAD chỉ có nghĩa là HEAD trỏ thẳng vào một commit thay vì vào một branch; hãy tạo một branch nếu bạn muốn commit tiếp từ đó.
+Một lần chạy "dirty" không thể tái lập chỉ từ hash, vì hash không bao gồm những chỉnh sửa chưa commit. Vậy nên hoặc commit trước khi chạy (một commit tạm cho phần việc dang dở cũng được), hoặc lưu thêm output của `git diff HEAD` vào thư mục của lần chạy. Diff đó không có những file Git chưa từng thấy (các dòng `??` của `git status --porcelain`), nên hãy chạy `git add -N new_loss.py` cho từng file như vậy trước: lệnh này chỉ báo cho Git biết là có file, chứ chưa stage nội dung của nó. Các công cụ theo dõi thí nghiệm như Weights & Biases có thể tự ghi lại commit, nhưng tự log nó cũng chẳng tốn gì. Nhiều tháng sau, `git switch --detach 3f9a1c2` (hoặc một branch mới tại hash đó) sẽ đưa về đúng code của lần chạy ấy. Detached HEAD chỉ có nghĩa là HEAD trỏ thẳng vào một commit thay vì vào một branch; hãy tạo một branch nếu bạn muốn commit tiếp từ đó.
 
 **Gắn tag cho các commit đứng sau những kết quả đã báo cáo.** Khi một bảng số liệu được đưa vào bài báo, hãy gắn tag cho commit đó:
 
@@ -385,6 +389,7 @@ git bisect good paper-v1-table2  # commit này từng tốt
 # Git checkout một commit ở giữa; kiểm tra nó (một lần eval ngắn), rồi báo cho Git:
 git bisect good                  # hoặc: git bisect bad
 # ... lặp lại cho tới khi Git in ra "<hash> is the first bad commit"
+git bisect run ../quick_eval.sh  # hoặc để Git tự làm các bước: script thoát với mã 0 là tốt, 1 là hỏng
 git bisect reset                 # quay về chỗ bạn đã bắt đầu
 ```
 
@@ -438,7 +443,7 @@ Chạy `git reflog`, tìm dòng mà HEAD đứng ở commit mới nhất trong b
 <details class="nb-check" markdown="1">
 <summary markdown="span">`git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have". Bạn nên làm gì, và không nên làm gì?</summary>
 
-Có người đã push trước: hãy `git pull` (hoặc `git fetch`, xem qua, rồi merge hoặc rebase), giải quyết xung đột nếu có, rồi push lại. Đừng dùng `git push --force`, vì lệnh này thay branch trên remote bằng branch của bạn và xóa các commit bạn chưa thấy.
+Có người đã push trước, nên hai lịch sử đã rẽ nhánh: hãy `git pull --rebase` (hoặc `git fetch`, xem qua, rồi merge hoặc rebase), giải quyết xung đột nếu có, rồi push lại. Đừng dùng `git push --force`, vì lệnh này thay branch trên remote bằng branch của bạn và xóa các commit bạn chưa thấy.
 
 </details>
 
@@ -452,13 +457,13 @@ Khoảng 8, vì mỗi lần thử chia đôi khoảng tìm kiếm và $$2^7 = 12
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao chỉ ghi lại `git rev-parse HEAD` là chưa đủ để tái lập một lần chạy được khởi động khi còn chỉnh sửa chưa commit?</summary>
 
-Hash chỉ gọi tên snapshot đã commit; các chỉnh sửa chưa commit không nằm trong đó, nên sau này checkout lại hash ấy sẽ được code khác. Hãy ghi `git describe --always --dirty` hoặc `git status --porcelain` để biết lần chạy đó "dirty", và hoặc commit trước khi chạy, hoặc lưu `git diff HEAD` cùng lần chạy (xem [Một quy trình làm nghiên cứu](#a-research-workflow)).
+Hash chỉ gọi tên snapshot đã commit; các chỉnh sửa chưa commit không nằm trong đó, nên sau này checkout lại hash ấy sẽ được code khác. Hãy ghi `git status --porcelain` để biết lần chạy đó "dirty" (đuôi `-dirty` của `git describe` bỏ sót các file mới), và hoặc commit trước khi chạy, hoặc lưu `git diff HEAD` cùng lần chạy, sau khi đã `git add -N` các file mới (xem [Một quy trình làm nghiên cứu](#a-research-workflow)).
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 
 - [Pro Git](https://git-scm.com/book) của Scott Chacon và Ben Straub, đọc miễn phí trên mạng: chương 2 (cơ bản), chương 3 (branch, gồm cả rebase) và mục 7.7 ("Reset Demystified", phần giải thích rõ ràng nhất về ba chế độ của reset).
-- [The Missing Semester of Your CS Education, "Version Control (Git)"](https://missing.csail.mit.edu/2020/version-control/): mô hình dữ liệu của Git (blob, tree, commit, reference) trước, rồi mới tới các lệnh, giống như bài này.
+- [The Missing Semester of Your CS Education, "Version Control and Git"](https://missing.csail.mit.edu/2026/version-control/): mô hình dữ liệu của Git (blob, tree, commit, reference) trước, rồi mới tới các lệnh, giống như bài này.
 - [Git reference manual](https://git-scm.com/docs): tài liệu của mọi lệnh; cũng các trang đó có thể đọc offline bằng `git help <command>`, ví dụ `git help reset`.
 - [gitignore documentation](https://git-scm.com/docs/gitignore): các quy tắc viết mẫu (`/`, `*`, `**` và `!` nghĩa là gì), cùng bộ sưu tập mẫu `.gitignore` [github/gitignore](https://github.com/github/gitignore) (mẫu cho Python là một nền tốt để bắt đầu).

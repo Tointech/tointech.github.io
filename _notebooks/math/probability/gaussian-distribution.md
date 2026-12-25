@@ -1,7 +1,7 @@
 ---
 title: Gaussian Distribution
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
@@ -197,7 +197,7 @@ In these coordinates the Gaussian is a product of independent 1D Gaussians with 
 - **The normalizer measures volume:** $$\det \Sigma = \prod_i \lambda_i$$, so $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ is the product of the standard deviations along the axes, the multivariate version of dividing by $$\sigma$$.
 - **The exponent is a distance.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ is the **Mahalanobis distance**: Euclidean distance after rescaling each axis by its standard deviation. A step along a high-variance direction counts for less (Figure 2).
 
-**Sampling (the reparameterization).** To draw $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, factor $$\Sigma = L L^\top$$ (for example with a Cholesky decomposition), draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ and set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. It has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Writing a sample as a deterministic function of parameters plus fixed noise is what lets [[Autoencoders and VAEs|VAEs]] and [[Diffusion Models]] backpropagate through sampling.
+**Sampling (the reparameterization).** To draw $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, factor $$\Sigma = L L^\top$$ (for example with a Cholesky decomposition), draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ and set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. It has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Writing a sample as a deterministic function of parameters plus fixed noise is what lets [[Autoencoders and VAEs|VAEs]] backpropagate through sampling. [[Diffusion Models]] use the same form to make a noisy training example in one line and then predict its noise; with the usual fixed noise schedule the noising step has no parameters to learn, so no gradient needs to pass through it.
 
 **Marginals and conditionals stay Gaussian.** Any subset of the coordinates is Gaussian (just keep the matching entries of $$\boldsymbol\mu$$ and $$\Sigma$$), and so is any coordinate given the others. In two dimensions, knowing $$X_1 = a$$ gives
 
@@ -224,10 +224,12 @@ The mean moves along a straight line (slope $$\Sigma_{12}/\Sigma_{11}$$, the [[L
 <text class="t" x="269" y="114">A = (1, 1)</text>
 <circle class="f3" cx="260" cy="190" r="5"/>
 <text class="t" x="269" y="194">B = (1, −1)</text>
-<text class="ts" x="12" y="20">contours at Mahalanobis distance 1 and 2</text>
-<text class="ts" x="12" y="290">dashed green circle: Euclidean distance √2</text>
+<text class="ts" x="12" y="20">contours at Mahalanobis</text>
+<text class="ts" x="12" y="35">distance 1 and 2</text>
+<text class="ts" x="12" y="275">dashed green circle:</text>
+<text class="ts" x="12" y="290">Euclidean distance √2</text>
 </svg>
-<figcaption>Figure 2. A 2D Gaussian with mean 0 and Σ = [[2, 1], [1, 2]]. Its contours are ellipses along the eigenvectors of Σ: half-width √3 along (1, 1) (eigenvalue 3) and 1 along (1, −1) (eigenvalue 1). A and B are equally far from the centre in Euclidean distance (√2), but A lies along the long axis: its Mahalanobis distance is 0.82, against 1.41 for B, so A is about twice as probable.</figcaption>
+<figcaption>Figure 2. A 2D Gaussian with mean 0 and Σ = [[2, 1], [1, 2]]. Its contours are ellipses along the eigenvectors of Σ: half-width √3 along (1, 1) (eigenvalue 3) and 1 along (1, −1) (eigenvalue 1). A and B are equally far from the centre in Euclidean distance (√2), but A lies along the long axis: its Mahalanobis distance is 0.82, against 1.41 for B, so the density at A is about twice the density at B.</figcaption>
 </figure>
 
 ### A 2D Gaussian by hand
@@ -296,4 +298,4 @@ $$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the part on the normal distribution (and the central limit theorem).
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section 6.5 (Gaussian Distribution) — marginals, conditionals, sums and linear transformations.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.9.3 (Gaussian Distribution).
-- [CS229](https://cs229.stanford.edu/): the main lecture notes, the probabilistic interpretation of least squares (chapter 1) and Gaussian discriminant analysis.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, the probabilistic interpretation of least squares (chapter 1) and Gaussian discriminant analysis.

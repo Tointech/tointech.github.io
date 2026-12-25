@@ -2,7 +2,7 @@
 title: Monitoring GPUs
 subtitle: "Theo dõi GPU"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
@@ -57,23 +57,24 @@ Output dưới đây là ví dụ từ một server có hai card A100 80GB SXM, 
 ### Dòng tiêu đề {#the-header-line}
 
 - **Driver Version** là phiên bản driver kernel NVIDIA được cài trên máy. Chỉ quản trị viên mới thay đổi được nó.
-- **CUDA Version** *không phải* là bản CUDA bạn đang dùng. Đó là phiên bản CUDA mới nhất mà driver này chạy được. PyTorch của bạn có thể đi kèm một bản CUDA cũ hơn, và như thế không sao cả; bài [[CUDA, Drivers and Python Environments]] giải thích quy tắc này.
+- **CUDA Version** *không phải* là bản CUDA bạn đang dùng. Đó là phiên bản CUDA mới nhất mà driver này hỗ trợ đầy đủ. PyTorch của bạn có thể đi kèm một bản CUDA cũ hơn, và như thế không sao cả; bài [[CUDA, Drivers and Python Environments]] giải thích quy tắc này.
+- Từ nhánh driver 610 (năm 2026), hai mục này được ghi là **KMD Version** (kernel-mode driver) và **CUDA UMD Version** (user-mode driver). Ý nghĩa vẫn như cũ.
 
 ### Khối thông tin của từng GPU {#the-per-gpu-block}
 
 Mỗi GPU có ba dòng. Đi từ trái sang phải, từ trên xuống dưới:
 
-- **GPU** là chỉ số (0, 1, ...) theo thứ tự bus PCI. **Name** là tên model. **Bus-Id** là địa chỉ PCI của card; đây là định danh duy nhất không bao giờ thay đổi, rất có ích khi các chỉ số bị đánh số lại.
+- **GPU** là chỉ số (0, 1, ...) theo thứ tự bus PCI. **Name** là tên model. **Bus-Id** là địa chỉ PCI của card. Nó gắn với khe cắm, nên rất có ích khi các chỉ số bị đánh số lại. Bản thân card có một định danh cố định, là UUID mà `nvidia-smi -L` in ra.
 - **Persistence-M** (persistence mode, chế độ duy trì). Bình thường, khi không có chương trình nào dùng GPU, driver sẽ giải phóng trạng thái của nó, và chương trình kế tiếp phải chờ một giây hoặc hơn để driver thiết lập lại. Khi persistence mode **On**, driver giữ GPU luôn ở trạng thái đã khởi tạo. Server thường bật chế độ này lúc khởi động máy (qua daemon `nvidia-persistenced`); bạn không cần đụng tới.
-- **Disp.A** cho biết có màn hình nào được gắn vào không. Trên server thì là Off.
+- **Disp.A** (display active) cho biết trên GPU có khởi tạo màn hình hiển thị hay không. Trên server thì là Off.
 - **Volatile Uncorr. ECC** đếm số lỗi bộ nhớ *không sửa được* kể từ khi driver được nạp. Bộ nhớ ECC (error-correcting code, mã sửa lỗi) phát hiện và sửa được lỗi lật một bit; lỗi không sửa được nghĩa là dữ liệu đã bị hỏng. Card trung tâm dữ liệu (A100, H100) bật ECC; card workstation thường hiện Off hoặc N/A. Ở đây mà khác 0 là phần cứng có vấn đề: hãy báo quản trị viên và đừng tin các kết quả tính trên card đó.
 - **Fan** là N/A trên các card trung tâm dữ liệu làm mát thụ động (quạt của server làm mát cho chúng). **Temp** là nhiệt độ của chip GPU. Khi card quá nóng, nó tự hạ xung nhịp để bảo vệ mình, và job của bạn chạy chậm đi mà không có thông báo lỗi nào. `nvidia-smi -q -d TEMPERATURE` in ra các ngưỡng nhiệt mà card của bạn bắt đầu giảm tốc và tự tắt.
-- **Perf** là trạng thái hiệu năng, từ P0 (hiệu năng tối đa) đến P8 hoặc P12 (rảnh, xung nhịp thấp). GPU đang làm việc sẽ ở P0. GPU rảnh ở P8 là bình thường.
+- **Perf** là trạng thái hiệu năng, từ P0 (hiệu năng tối đa) đến P8 hoặc P12 (rảnh, xung nhịp thấp). Card trung tâm dữ liệu khi làm việc sẽ ở P0, còn card GeForce thường chạy chương trình CUDA ở P2. Cả hai đều bình thường, và GPU rảnh ở P8 cũng vậy.
 - **Pwr:Usage/Cap** là công suất điện đang tiêu thụ và giới hạn công suất. Đây là tín hiệu "có thật sự đang làm việc không" đáng tin hơn GPU-Util: các phép nhân ma trận dày đặc trên Tensor Core khiến card tiêu thụ gần sát giới hạn (A100 SXM là card 400 W), trong khi một GPU "dùng 100%" với các kernel nhỏ hoặc bị giới hạn bởi bộ nhớ thì tiêu thụ ít hơn nhiều.
 - **Memory-Usage** là lượng bộ nhớ thiết bị đang dùng trên tổng số, tính bằng MiB (1 MiB = 2²⁰ byte, nên 81920 MiB = 80 GiB). Con số này tính mọi thứ mà mọi tiến trình đã giữ chỗ, kể cả cache của PyTorch (xem bên dưới), nên nó chỉ là cận trên của lượng bộ nhớ mà các tensor của bạn thực sự cần.
 - **GPU-Util** được giải thích trong một phần riêng, vì đây là con số bị đọc sai nhiều nhất trên màn hình.
 - **Compute M.** (compute mode, chế độ tính toán). *Default* cho phép nhiều tiến trình dùng chung GPU. *Exclusive_Process* chỉ cho phép một tiến trình mỗi lúc; một số cluster đặt chế độ này để các job không giẫm chân nhau.
-- **MIG M.** là chế độ Multi-Instance GPU. A100 và H100 có thể được chia bằng phần cứng thành tối đa bảy GPU nhỏ hơn, tách biệt nhau, mỗi GPU có bộ nhớ và SM riêng. Nếu MIG là *Enabled*, `nvidia-smi -L` sẽ liệt kê các instance, mỗi cái có một ID bắt đầu bằng `MIG-`, và bạn chọn một instance bằng `CUDA_VISIBLE_DEVICES=MIG-...`. Card workstation (A5000, A6000) không hỗ trợ MIG.
+- **MIG M.** là chế độ Multi-Instance GPU. A100 và H100 có thể được chia bằng phần cứng thành tối đa bảy GPU nhỏ hơn, tách biệt nhau, mỗi GPU có bộ nhớ và SM riêng. Nếu MIG là *Enabled*, `nvidia-smi -L` sẽ liệt kê các instance, mỗi cái có một ID bắt đầu bằng `MIG-`, và bạn chọn một instance bằng `CUDA_VISIBLE_DEVICES=MIG-...`. Card workstation đời cũ (A5000, A6000) không hỗ trợ MIG; một số card mới hơn, như RTX PRO 6000 Blackwell, thì có.
 
 ### Bảng tiến trình {#the-process-table}
 
@@ -186,7 +187,7 @@ kill %1        # về sau: dừng tiến trình ghi log đang chạy nền (job 
 File trông như thế này:
 
 ```text
-timestamp, index, utilization.gpu [%], utilization.memory [%], memory.used [MiB], power.draw [W], temperature.gpu, clocks.sm [MHz]
+timestamp, index, utilization.gpu [%], utilization.memory [%], memory.used [MiB], power.draw [W], temperature.gpu, clocks.current.sm [MHz]
 2026/12/06 10:15:02.511, 0, 97 %, 41 %, 71234 MiB, 351.84 W, 61, 1410 MHz
 ```
 
@@ -284,7 +285,7 @@ torch.cuda.empty_cache()             # trả các khối trong cache không dùn
 
 `empty_cache()` chỉ giải phóng các khối không có tensor nào dùng. Nó không giải phóng các tensor bạn vẫn đang tham chiếu tới, và nó làm các lần cấp phát sau chậm hơn, nên đừng gọi nó trong vòng lặp huấn luyện. Công dụng thật của nó là trong Jupyter notebook: sau `del model` và `import gc; gc.collect()`, nó trả bộ nhớ lại để tiến trình khác dùng được. Một Jupyter kernel đã đụng tới CUDA sẽ giữ context và cache của nó cho đến khi bạn khởi động lại kernel. Đây là cách phổ biến nhất để "đánh mất" một GPU trên server dùng chung.
 
-Khi gặp lỗi `CUDA out of memory`, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu và bao nhiêu là *đã giữ chỗ nhưng chưa cấp phát*. Nếu phần đã giữ chỗ nhưng chưa cấp phát lớn, bộ nhớ đang bị phân mảnh thành các khối sai kích thước; đặt `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` trước khi chạy thường giúp được. Nếu không thì bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), [[Mixed-Precision Training]], [[Activation Checkpointing]], hoặc chia nhỏ (sharding) với [[ZeRO and FSDP]].
+Khi gặp lỗi `CUDA out of memory`, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu và bao nhiêu là *đã giữ chỗ nhưng chưa cấp phát*. Nếu phần đã giữ chỗ nhưng chưa cấp phát lớn, bộ nhớ đang bị phân mảnh thành các khối sai kích thước; đặt `PYTORCH_ALLOC_CONF=expandable_segments:True` trước khi chạy thường giúp được (trước PyTorch 2.10, biến này tên là `PYTORCH_CUDA_ALLOC_CONF`; tên cũ vẫn dùng được). Nếu không thì bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), [[Mixed-Precision Training]], [[Activation Checkpointing]], hoặc chia nhỏ (sharding) với [[ZeRO and FSDP]].
 
 ### Tiến trình còn sót lại {#leftover-processes}
 
@@ -348,7 +349,7 @@ loader = torch.utils.data.DataLoader(
 )
 ```
 
-- **Giới hạn bởi CPU**: tăng `num_workers` (tới số nhân bạn được phép dùng; `nproc` in ra con số này), dùng augmentation rẻ hơn, giải mã ở độ phân giải thấp hơn, chuyển augmentation lên GPU, hoặc tiền xử lý một lần rồi lưu kết quả (ví dụ ảnh đã đổi kích thước, đặc trưng (feature) đã trích sẵn, hoặc các tile của một ảnh whole-slide thay vì lần nào cũng đọc cả slide).
+- **Giới hạn bởi CPU**: tăng `num_workers` (tới số nhân bạn được phép dùng; `nproc` in ra con số này), dùng augmentation rẻ hơn, giải mã ở độ phân giải thấp hơn, chuyển augmentation lên GPU, hoặc tiền xử lý một lần rồi lưu kết quả (ví dụ ảnh đã đổi kích thước, đặc trưng (feature) đã trích sẵn, hoặc các tile cắt sẵn từ một ảnh rất lớn thay vì lần nào cũng đọc cả ảnh).
 - **Giới hạn bởi I/O**: nhiều file nhỏ trên hệ thống file mạng thì chậm; hãy gói chúng thành một vài file lớn (các shard tar của WebDataset, HDF5, LMDB), hoặc chép tập dữ liệu vào SSD cục bộ của node khi job bắt đầu.
 - **Chi phí sao chép**: `pin_memory=True` cùng với `.cuda(non_blocking=True)` cho phép việc chép từ host sang thiết bị chạy chồng lên việc tính toán (bài [[NVLink, PCIe and Interconnects]] giải thích vì sao pinned memory nhanh hơn).
 - **Kernel nhỏ** (GPU-Util cao nhưng vẫn chậm): batch lớn hơn, [[Mixed-Precision Training]], `torch.compile` và CUDA graphs ([[Kernels and Compilers]]).
@@ -362,7 +363,7 @@ from torch.profiler import profile, schedule, ProfilerActivity
 
 with profile(
     activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-    schedule=schedule(wait=1, warmup=1, active=3),         # bỏ qua 1 bước, khởi động 1 bước, ghi 3 bước
+    schedule=schedule(wait=1, warmup=1, active=3, repeat=1),   # bỏ qua 1 bước, khởi động 1 bước, ghi 3 bước rồi dừng
     on_trace_ready=lambda p: p.export_chrome_trace("trace.json"),
 ) as prof:
     for step, (x, y) in enumerate(loader):
@@ -374,17 +375,19 @@ with profile(
 print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=15))
 ```
 
+Hãy giữ `repeat=1`. Nếu thiếu nó, một chu kỳ thứ hai bắt đầu ngay sau đó, bước khởi động của chu kỳ này xóa các sự kiện đã ghi, và bảng in ra ở cuối sẽ rỗng.
+
 Bảng này liệt kê các toán tử tốn nhiều thời gian GPU nhất: trong một Transformer khỏe mạnh, các hàng đầu là phép nhân ma trận (`aten::mm`, `aten::addmm`, `aten::bmm`) và attention. File `trace.json` là một dòng thời gian (timeline): chép nó về laptop (`scp` hoặc `rsync`, [[SSH and Remote Servers]]) rồi mở ở ui.perfetto.dev hoặc `chrome://tracing`. Hãy tìm ba thứ:
 
 - **Khoảng trống trên hàng GPU**: GPU đang rảnh. Nếu trong khoảng trống đó hàng CPU hiện `enumerate(DataLoader)...__next__`, thủ phạm là data loader.
 - **Một dãy dài các kernel rất nhỏ**: bị giới hạn bởi chi phí phụ (overhead-bound); gộp kernel (fusion) và biên dịch sẽ giúp ích.
 - **Những lời gọi `cudaStreamSynchronize` hay memcpy bất ngờ**: có thứ gì đó buộc CPU chờ GPU, thường là một `.item()`, `.cpu()` hay `print(loss)` bên trong vòng lặp. Hãy ghi log loss sau mỗi *n* bước thay vì mỗi bước.
 
-Hình 2 là trace thật của một bước huấn luyện song song dữ liệu, có kèm chú thích.
+Hình 2 là trace thật của một bước huấn luyện trên nhiều GPU, có kèm chú thích.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="Một trace của PyTorch profiler mở trong trình xem dòng thời gian. Phía trên: hai luồng CPU, một luồng chạy lượt forward và một luồng chạy lượt backward, đang khởi chạy các kernel. Phía dưới: các hàng của GPU 0 gồm SM efficiency, utilization, một stream tính toán và hai stream truyền thông. Các mũi tên cho thấy CPU khởi chạy kernel đi trước GPU; phép all-reduce gradient chạy chồng lên phần tính backward, và ở cuối, stream tính toán ngồi không trong khi một kernel NCCL all-reduce cuối cùng đang chạy." width="680" loading="lazy">
-<figcaption>Hình 2. Một bước huấn luyện của một lần chạy song song dữ liệu trong trình xem trace. Các luồng CPU (phía trên) chạy trước và đưa kernel vào hàng đợi một cách bất đồng bộ; các hàng GPU (phía dưới) cho thấy lúc công việc thực sự được thực thi. Tính toán (stream 7) và all-reduce gradient (stream 32 và 40) chạy chồng lên nhau trong lượt backward, nhưng ở cuối, stream tính toán ngồi không gần một giây trong khi lần all-reduce cuối hoàn tất: một khoảng trống trên hàng GPU, gây ra bởi truyền thông chứ không phải bởi data loader.
+<img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="Một trace của PyTorch profiler mở trong trình xem dòng thời gian. Phía trên: hai luồng CPU, một luồng chạy lượt forward và một luồng chạy lượt backward, đang khởi chạy các kernel. Phía dưới: các hàng của GPU 0 gồm SM efficiency, utilization, một stream tính toán và hai stream truyền thông. Các mũi tên cho thấy CPU khởi chạy kernel đi trước GPU. Stream truyền thông thứ nhất bận cùng lúc với stream tính toán; sau lượt backward, stream tính toán ngồi không trong khi một kernel NCCL all-reduce dài chạy trên stream thứ hai. Trong khoảng trống đó, hàng utilization vẫn cao còn hàng SM efficiency tụt xuống gần bằng không." width="680" loading="lazy">
+<figcaption>Hình 2. Một bước huấn luyện của một lần chạy trên nhiều GPU, trong trình xem trace. Các luồng CPU (phía trên) chạy trước và đưa kernel vào hàng đợi một cách bất đồng bộ; các hàng GPU (phía dưới) cho thấy lúc công việc thực sự được thực thi. Phần truyền thông trên stream 32 chạy chồng lên phần tính toán trên stream 7. Phép all-reduce trên stream 40 thì không: nó chỉ bắt đầu khi lượt backward đã xong, và khi đó stream tính toán ngồi không gần một giây. Khoảng trống này trên hàng GPU là do truyền thông, không phải do data loader. Hàng utilization vẫn cao trong khoảng trống đó, vì all-reduce cũng là một kernel; chỉ có hàng SM efficiency (ước tính tỉ lệ SM đang được dùng) tụt xuống gần bằng không.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Profiling GPU compute and communication". Apache-2.0.</span></figcaption>
 </figure>
 
@@ -412,7 +415,7 @@ Hình 2 là trace thật của một bước huấn luyện song song dữ liệ
 | `export CUDA_DEVICE_ORDER=PCI_BUS_ID` | cho cách đánh số của CUDA khớp với nvidia-smi |
 | `torch.cuda.memory_summary()` | góc nhìn riêng của PyTorch: tensor đang tồn tại so với cache |
 | `torch.cuda.max_memory_allocated()` | bộ nhớ đỉnh của các tensor đang tồn tại (để chọn batch size) |
-| `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | giảm lỗi hết bộ nhớ do phân mảnh |
+| `PYTORCH_ALLOC_CONF=expandable_segments:True` | giảm lỗi hết bộ nhớ do phân mảnh |
 | `pgrep -u "$USER" -af train.py` | liệt kê các tiến trình khớp mẫu của bạn trước khi kill |
 
 ## Tự kiểm tra {#check-yourself}
@@ -455,7 +458,7 @@ Bộ cấp phát có cache của PyTorch giữ lại các khối đã giải ph�
 ## Tìm hiểu thêm {#learn-more}
 
 - [nvidia-smi documentation (NVIDIA)](https://docs.nvidia.com/deploy/nvidia-smi/index.html): mô tả chính thức của mọi trường, gồm cả định nghĩa chính xác của GPU-Util và các tùy chọn truy vấn.
-- [PyTorch CUDA semantics](https://pytorch.org/docs/stable/notes/cuda.html): các phần về thực thi bất đồng bộ, quản lý bộ nhớ và bộ cấp phát có cache, và `PYTORCH_CUDA_ALLOC_CONF`.
+- [PyTorch CUDA semantics](https://pytorch.org/docs/stable/notes/cuda.html): các phần về thực thi bất đồng bộ, quản lý bộ nhớ và bộ cấp phát có cache, và `PYTORCH_ALLOC_CONF`.
 - [PyTorch profiler recipe](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html): hướng dẫn ngắn về `torch.profiler`, bảng key averages và cách xuất trace.
 - [PyTorch data loading (torch.utils.data)](https://pytorch.org/docs/stable/data.html): `num_workers`, `pin_memory`, `persistent_workers` và `prefetch_factor` làm gì.
 - [nvtop on GitHub](https://github.com/Syllo/nvtop): cách cài đặt và ý nghĩa các biểu đồ của nó.

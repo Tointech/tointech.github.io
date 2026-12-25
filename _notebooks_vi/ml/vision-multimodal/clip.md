@@ -1,10 +1,10 @@
 ---
 title: CLIP
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [multimodal, vision]
-aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
+aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]
 ---
 > **Vì sao quan trọng?** Một bộ phân loại có giám sát chỉ biết đúng 1,000 lớp mà nó được huấn luyện. CLIP thì học từ 400 triệu cặp ảnh–chú thích thu thập trên web, đặt ảnh và văn bản vào chung một không gian embedding. Sau đó, bạn có thể phân loại ảnh vào *bất kỳ* tập lớp nào chỉ bằng cách viết các lớp đó thành câu, tìm kiếm ảnh bằng truy vấn văn bản, và tái sử dụng image encoder của nó làm "đôi mắt" cho các [[Vision-Language Models|vision-language model]].
 
@@ -86,9 +86,9 @@ $$
 </figure>
 
 ## Huấn luyện ở quy mô web {#training-at-web-scale}
-Mô hình gốc dùng 400 triệu cặp, batch 32,768 (nên mỗi ảnh gặp 32,767 chú thích âm), và một text Transformer 63 triệu tham số với bộ từ vựng BPE khoảng 49 nghìn token, tối đa 76 token cho mỗi chú thích. Image encoder tốt nhất là ViT-L/14 ở độ phân giải 336 pixel.
+Mô hình gốc dùng 400 triệu cặp, batch 32,768 (nên mỗi ảnh gặp 32,767 chú thích âm), và một text Transformer 63 triệu tham số với bộ từ vựng BPE khoảng 49 nghìn token, tối đa 76 token cho mỗi chú thích (code được công bố có 77 vị trí, tính cả token mở đầu và token kết thúc). Image encoder tốt nhất là ViT-L/14 ở độ phân giải 336 pixel.
 
-Kích thước batch là một phần của phương pháp, không chỉ là lựa chọn để chạy cho nhanh. Loss phụ thuộc vào các mẫu âm: huấn luyện với batch 256 thay vì 32 nghìn cho ra một nhiệm vụ dễ hơn nhiều và ít thông tin hơn (các con số cụ thể có trong bài [[Contrastive Learning]]).
+Kích thước batch là một phần của phương pháp, không chỉ là lựa chọn để chạy cho nhanh. Loss phụ thuộc vào các mẫu âm: huấn luyện với batch 256 thay vì 32 nghìn cho ra một nhiệm vụ dễ hơn nhiều và ít thông tin hơn (các con số cụ thể có trong bài [[Contrastive Learning]]). Một loss khác, [SigLIP](#one-sigmoid-per-pair-siglip) ở bên dưới, chỉ cần batch nhỏ hơn.
 
 ## Phân loại zero-shot: embedding văn bản làm trọng số bộ phân loại {#zero-shot-classification-text-embeddings-as-classifier-weights}
 Khi ảnh và câu văn đã chung một không gian, tên lớp chỉ là một câu văn khác. Để nhận ra một con chó, hãy embed "a photo of a dog", "a photo of a cat", ... rồi chọn chú thích gần bức ảnh nhất. Không cần bất kỳ ảnh huấn luyện nào của các lớp đó: đây là **phân loại zero-shot** (zero-shot classification).
@@ -117,6 +117,19 @@ $$
 
 Chênh lệch cosine chỉ 0.05 đã trở thành độ tự tin 99%. Với $$\tau = 0.07$$ lúc khởi tạo, cùng các cosine đó cho $$(0.615, 0.301, 0.083)$$: cùng thứ hạng, nhưng mức hiệu chuẩn (calibration) khác hẳn.
 
+## Mỗi cặp một sigmoid: SigLIP {#one-sigmoid-per-pair-siglip}
+Softmax buộc mỗi cặp vào cả batch. Mỗi mẫu số cần đủ một hàng hoặc một cột các độ tương đồng, nên trước hết mỗi GPU phải gom embedding từ tất cả các GPU khác. **SigLIP** (2023) thay nó bằng $$N^2$$ câu hỏi có/không riêng biệt, "ảnh này và chú thích này có đi với nhau không?":
+
+$$
+\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \log \sigma\big( z_{ij}\, (t\, u_i^\top v_j + b) \big), \qquad z_{ij} = \begin{cases} +1 & i = j \\ -1 & i \ne j \end{cases}
+$$
+
+Ở đây $$\sigma$$ là hàm [[Sigmoid|sigmoid]], $$t$$ là một thang đo được học (chính là $$1/\tau$$ của CLIP) và $$b$$ là một bias được học. Gần như mọi ô đều là mẫu âm, nên $$b$$ khởi đầu ở $$-10$$: mô hình bắt đầu bằng cách trả lời "không" ở mọi ô, thay vì tốn những bước đầu tiên chỉ để học điều đó.
+
+**Tính tay.** Lấy ma trận $$S$$ của ba cặp ở trên với $$t = 20$$ và $$b = -5$$, khi đó một cặp được coi là khớp nếu cosine của nó trên $$5/20 = 0.25$$. Ảnh con hổ với chú thích của chính nó đạt $$20 \cdot 0.28 - 5 = 0.6$$: xác suất khớp $$\sigma(0.6) = 0.646$$, loss $$-\log 0.646 = 0.44$$. Với chú thích về con mèo, nó đạt $$20 \cdot 0.24 - 5 = -0.2$$: xác suất khớp $$0.450$$, loss $$-\log(1 - 0.450) = 0.60$$, lớn nhất trong chín ô. Vẫn là cặp khó như trước, nhưng giờ loss của nó không phụ thuộc vào các chú thích khác.
+
+Vì các ô độc lập với nhau, ma trận có thể được xử lý từng khối mà không tốn nhiều bộ nhớ, và batch nhỏ hơn cũng đủ: trong bài báo, sigmoid loss đạt kết quả tốt nhất ở batch 32 nghìn, còn softmax cần tới 98 nghìn mà vẫn không vượt được nó. Ý nghĩa của điểm số lúc test cũng khác đi. Softmax trên các prompt luôn có tổng bằng 1, kể cả khi không prompt nào phù hợp; sigmoid thì chấm riêng từng prompt và có thể từ chối tất cả. SigLIP và SigLIP 2 (2025, thêm loss sinh chú thích và các loss self-supervised) là image encoder của nhiều [[Vision-Language Models|vision-language model]] mở, trong đó có PaliGemma, Gemma 3 và Qwen3-VL.
+
 ## Những chỗ CLIP còn yếu {#where-clip-falls-short}
 - **Khả năng kết hợp ngữ nghĩa (compositionality) kém.** Embedding của CLIP phần nào hoạt động như một "túi khái niệm": việc đếm số lượng, quan hệ không gian ("bên trái của") và phủ định đều không đáng tin cậy.
 - **Lệch miền (domain shift).** Chú thích trên web hiếm khi mô tả các loại ảnh chuyên ngành như ảnh hiển vi, ảnh X-quang hay ảnh kiểm tra trong công nghiệp; CLIP tổng quát hoạt động zero-shot kém ở những miền này, và prompt cần dùng từ vựng của chuyên ngành (hoặc cần một mô hình riêng cho miền đó).
@@ -132,9 +145,9 @@ Chênh lệch cosine chỉ 0.05 đã trở thành độ tự tin 99%. Với $$\t
 Với các miền chuyên ngành, cách khắc phục là huấn luyện lại. Cùng công thức này đã được áp dụng cho dữ liệu chuyên ngành, chẳng hạn ảnh y khoa: các mô hình kiểu CLIP được huấn luyện trên ảnh X-quang ghép cặp với văn bản báo cáo, hoặc trên ảnh hiển vi ghép cặp với chú thích lấy từ sách giáo khoa và bài báo khoa học. Chúng cho phép phân loại zero-shot và tìm kiếm ảnh bằng văn bản ở những miền mà CLIP huấn luyện trên web biết rất ít.
 
 ## CLIP như một thành phần nền tảng {#clip-as-a-building-block}
-- [[Vision-Language Models]] như LLaVA dùng ViT của CLIP làm image encoder và đưa các đặc trưng theo từng patch của nó vào một mô hình ngôn ngữ.
+- [[Vision-Language Models]] như LLaVA dùng ViT của CLIP làm image encoder và đưa các đặc trưng theo từng patch của nó vào một mô hình ngôn ngữ; nhiều mô hình mới hơn thì bắt đầu từ SigLIP.
 - [[Retrieval-Augmented Generation]] trên ảnh: embed một truy vấn văn bản, tìm các embedding ảnh gần nhất theo [[Cosine Similarity]], rồi đưa chúng cho mô hình.
-- [[Diffusion Models]] sinh ảnh từ văn bản nhận điều kiện là các embedding văn bản kiểu CLIP, và độ tương đồng CLIP được dùng để lọc các tập dữ liệu ảnh–văn bản thu thập từ web.
+- [[Diffusion Models]] sinh ảnh từ văn bản cần prompt ở dạng vector. Các phiên bản Stable Diffusion đầu tiên lấy chúng từ text encoder của CLIP, còn Stable Diffusion 3 lấy từ hai text encoder CLIP cộng với T5; các mô hình mới hơn như FLUX.2 và Qwen-Image thì dùng một vision–language model. Độ tương đồng CLIP cũng được dùng để lọc các tập dữ liệu ảnh–văn bản thu thập từ web.
 - [[Multiple Instance Learning]]: với những ảnh quá lớn để embed một lần, một mô hình CLIP chuyên ngành có thể chấm điểm từng ô ảnh (tile) theo các prompt của từng lớp, rồi gộp điểm của các ô thành một dự đoán cho cả bức ảnh.
 
 ## Tự kiểm tra {#check-yourself}
@@ -176,5 +189,6 @@ Không đáng tin. Embedding của CLIP phần nào giống một túi khái ni�
 
 ## Tìm hiểu thêm {#learn-more}
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): xem Hình 1 về phương pháp và bộ phân loại zero-shot, đoạn mã giả kiểu NumPy của hàm loss, và các phần về prompt engineering và độ bền vững (robustness).
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): các bài "Contrastive Representation Learning" và "Generalized Visual Language Models" đặt CLIP vào bối cảnh các phương pháp liên quan.
+- Lilian Weng, Lil'Log: các bài [Contrastive Representation Learning](https://lilianweng.github.io/posts/2021-05-31-contrastive/) và [Generalized Visual Language Models](https://lilianweng.github.io/posts/2022-06-09-vlm/) đặt CLIP vào bối cảnh các phương pháp liên quan.
 - [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): công thức contrastive learning chỉ dùng ảnh; loss của CLIP là một bản tổng quát hóa của nó.
+- [Zhai et al., Sigmoid Loss for Language Image Pre-Training (SigLIP)](https://arxiv.org/abs/2303.15343): loss theo từng cặp trong mười một dòng mã giả, và một khảo sát về ảnh hưởng của kích thước batch.

@@ -1,12 +1,12 @@
 ---
 title: Decoding and Sampling
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
 ---
-> **Why it matters.** A [[Language Model]] only gives you a probability distribution over the next token. How you turn that distribution into actual text, the decoding strategy, changes the output as much as the model does: the same weights can produce repetitive mush, sharp factual answers or creative prose. Temperature, top-k and top-p are the knobs on every LLM API.
+> **Why it matters.** A [[Language Model]] only gives you a probability distribution over the next token. How you turn that distribution into actual text, the decoding strategy, changes the output as much as the model does: the same weights can produce repetitive mush, sharp factual answers or creative prose. Temperature, top-k and top-p are the classic knobs: you set them whenever you run a model yourself, although many hosted reasoning models no longer let you change them.
 
 **Builds on:** [[Language Models]] · [[Softmax]] · [[Entropy]] · [[Random Variables and Distributions]] · [[Tokenization]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -72,7 +72,8 @@ At $$T = 1$$: $$e^{z} = (24.53, 13.46, 8.17, 6.69, 2.72, 2.23, 0.61, 0.37)$$ wit
 <rect class="f2" x="300" y="226" width="10" height="10"/><text class="ts" x="314" y="235">greedy: nice woman (0.20)</text>
 <rect class="f1" x="300" y="242" width="10" height="10"/><text class="ts" x="314" y="251">beam, width 2: dog has (0.36)</text>
 </svg>
-<figcaption>Figure 1. Greedy decoding takes "nice" (0.5) and ends with a sequence of probability 0.5 × 0.4 = 0.20. Beam search with two beams also keeps "dog" (0.4), whose continuation "has" is almost certain, and finds 0.4 × 0.9 = 0.36. Only some branches are drawn.</figcaption>
+<figcaption>Figure 1. Greedy decoding takes "nice" (0.5) and ends with a sequence of probability 0.5 × 0.4 = 0.20. Beam search with two beams also keeps "dog" (0.4), whose continuation "has" is almost certain, and finds 0.4 × 0.9 = 0.36. Only some branches are drawn.
+<span class="nb-credit">Source: example from von Platen (2020), <a href="https://huggingface.co/blog/how-to-generate">How to generate text</a>, Hugging Face blog. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## Why likelihood-maximizing decoding repeats itself
@@ -88,7 +89,7 @@ Repetition is not a bug in one model; it follows from what the model learned and
 <span class="nb-credit">Source: Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Sampling breaks the loop because even a 90% repetition is escaped 10% of the time per step. That is why chat models sample, and why search is kept for tasks where there is one right answer.
+Sampling breaks the loop because even a 90% repetition is escaped 10% of the time per step. That is why chat models sample, and why search is kept for short outputs with one right answer, such as a translation. A long chain of reasoning is sampled as well, even when the problem has a single answer: the authors of DeepSeek-R1, for example, recommend $$T = 0.6$$ to prevent endless repetition.
 
 **Repetition penalties.** A blunter fix for loops: before the softmax, lower the logits of tokens that already appear in the output (once, or more for each occurrence). APIs expose these as presence and frequency penalties. They fight loops directly but also punish legitimate repeats, such as a variable name in code.
 
@@ -109,7 +110,7 @@ A logit gap of 0.6 means odds of $$e^{0.6} = 1.82$$ at $$T = 1$$. At $$T = 0.5$$
 
 Back to the cat: $$T = 0.5$$ doubles the logits: "mat" rises to 0.663 and the entropy falls from 1.57 to 1.01 nats. $$T = 2$$ halves them: "piano" rises from 0.6% to 3.3%, entropy 1.90 nats.
 
-Note that $$T = 0$$ is not a real temperature (it would divide by zero). APIs treat it as greedy; even then outputs may not be bit-for-bit reproducible on GPUs, because floating-point reductions and batching are not deterministic.
+Note that $$T = 0$$ is not a real temperature (it would divide by zero). APIs that accept it treat it as greedy, and even then a server can return different texts for the same prompt. The main cause is batching. Floating-point sums depend slightly on the order of the additions ([[Reproducibility]]), that order depends on how many requests are processed together, and the number changes with the load. One flipped near-tie is enough, because every later token is conditioned on it. In one test, 1,000 greedy completions of a single prompt came out in 80 different versions; with GPU kernels whose result does not depend on the batch size, all 1,000 were identical (He and Thinking Machines Lab, 2025).
 
 ## Cutting the tail: top-k, top-p and min-p
 Why cut the tail at all? A vocabulary has tens of thousands of tokens, and most of them are individually unlikely but together hold real mass. If the junk tail holds just 1% per step, the chance of sampling at least one junk token in 300 steps is $$1 - 0.99^{300} = 0.95$$. One bad token is enough to derail the rest, because the model then conditions on it. Truncation sets the tail to zero and keeps randomness only among plausible tokens.
@@ -124,7 +125,7 @@ $$
 \sum_{v \in S_p} p_v \ge p, \qquad \tilde p_v = \frac{p_v}{\sum_{u \in S_p} p_u} \ \text{ for } v \in S_p, \qquad \tilde p_v = 0 \ \text{ otherwise}.
 $$
 
-The set adapts: one or two tokens when the model is sure, dozens when it is not (Figure 3). Common settings are $$T$$ between 0.7 and 1 with $$p$$ between 0.9 and 0.95. Libraries usually apply temperature first, then top-k, then top-p.
+The set adapts: one or two tokens when the model is sure, dozens when it is not (Figure 3). Common settings are $$T$$ between 0.6 and 1 with $$p$$ between 0.8 and 0.95. Open models usually come with recommended values in a `generation_config.json` file; start from those. Libraries usually apply temperature first, then top-k, then top-p, but not always: llama.cpp applies temperature last by default, so the same settings can behave differently in two tools.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decoding-flat-vs-peaked-distribution.png" alt="Two next-token distributions. Left, flat: after 'She said, I never' the candidates thought, knew, had, saw, did, said, wanted, told, liked and more all have probabilities below 0.08. Right, peaked: after 'I ate the pizza while it was still' the token hot has about 0.8 and cooling, warm, on, heating and others have tiny probabilities." width="680" loading="lazy">
@@ -140,14 +141,16 @@ $$
 S = \{\, v : p_v \ge p_{\min} \cdot \max_u p_u \,\} .
 $$
 
-The threshold scales with the model's confidence. If the top token has 0.9, then with $$p_{\min} = 0.1$$ anything under 0.09 is cut and few tokens survive; if the top token has only 0.2, the bar drops to 0.02 and many survive. Top-p also adapts, but it can still let in a long flat tail when the distribution is spread out; min-p judges each token against the best one, and its proponents report that it keeps text coherent at higher temperatures than top-p does.
+The threshold scales with the model's confidence. If the top token has 0.9, then with $$p_{\min} = 0.1$$ anything under 0.09 is cut and few tokens survive; if the top token has only 0.2, the bar drops to 0.02 and many survive. Top-p also adapts, but it can still let in a long flat tail when the distribution is spread out; min-p judges each token against the best one, and its proponents report that it keeps text coherent at higher temperatures than top-p does. A re-analysis of their experiments concluded that it does not beat the other samplers when each gets the same amount of tuning (Schaeffer et al., 2025).
 
 For the cat with $$p_{\min} = 0.1$$ the bar is $$0.1 \times 0.417 = 0.042$$. "roof" (0.046) just clears it, "table" (0.038) does not, so five tokens survive with mass 0.946. At $$T = 0.5$$ the top token has 0.663, the bar rises to 0.066 and only three tokens survive: the rule tightens automatically as the model grows confident.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="sampling" data-config='{"tokens":["mat","floor","couch","bed","roof","table","moon","piano"],"logits":[3.2,2.6,2.1,1.9,1.0,0.8,-0.5,-1.0],"temperature":1,"top_k":0,"top_p":1}'></div>
-<figcaption>Try it: the next-token distribution for "The cat sat on the". Reproduce the numbers above (T = 0.5, then k = 3, then p = 0.8), then press Sample a few times at T = 2 with and without top-p to see how often the tail gets picked.</figcaption>
+<figcaption>Try it: the next-token distribution for "The cat sat on the". Reproduce the numbers above (T = 0.5; then, back at T = 1, k = 3 and p = 0.8, one at a time), then press Sample a few times at T = 2 with and without top-p to see how often the tail gets picked.</figcaption>
 </figure>
+
+**Constrained decoding.** The same step, setting some logits to $$-\infty$$ and renormalizing, can also enforce a format. When the output must be valid JSON or follow a grammar, a small parser tracks which tokens may legally come next, and all others are masked before sampling (Willard and Louf, 2023). If the cat may only be on the "bed" or the "table", their probabilities 0.114 and 0.038 become $$0.114 / 0.152 = 0.75$$ and $$0.038 / 0.152 = 0.25$$, and "mat" is out however likely it was. This is how APIs offer structured outputs that follow a schema. It guarantees the form, not the content: a well-formed field can still hold a wrong value.
 
 ## Where the sampler matters downstream
 - [[Reasoning and Chain-of-Thought]]: sampling several reasoning paths at $$T > 0$$ and taking a majority vote (self-consistency) beats a single greedy answer.
@@ -181,7 +184,7 @@ The model learned that text already in the context is likely to appear again, so
 <details class="nb-check" markdown="1">
 <summary markdown="span">A colleague sets $$T = 0$$ and expects bit-for-bit identical outputs on every run. Is that right?</summary>
 
-Not quite. $$T = 0$$ is not a real temperature; APIs treat it as greedy decoding. Greedy is deterministic in exact arithmetic, but on GPUs floating-point reductions and batching are not, so a near-tie between two tokens can go either way and the outputs can differ.
+Not quite. $$T = 0$$ is not a real temperature; APIs treat it as greedy decoding. Greedy is deterministic in exact arithmetic, but on a server the last digits of the logits depend on how many requests are batched together, so a near-tie between two tokens can go either way and the outputs can differ.
 
 </details>
 
@@ -194,6 +197,8 @@ Translation has essentially one right answer, so search fits: beam search with l
 
 ## Learn more
 - [Holtzman et al., The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751): why likelihood-maximizing decoding degenerates, and nucleus (top-p) sampling.
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on natural language generation (decoding algorithms).
-- [Dive into Deep Learning](https://d2l.ai/): the beam search section of the modern recurrent networks chapter.
-- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): text generation with greedy, beam and sampling settings in code.
+- [CS224n NLP with Deep Learning, winter 2023](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/): the lecture on natural language generation (decoding algorithms).
+- [Dive into Deep Learning, Decoding and Generation](https://d2l.ai/chapter_recurrent-neural-networks/decoding.html): greedy decoding, beam search and sampling, with code.
+- [von Platen, How to generate text](https://huggingface.co/blog/how-to-generate): greedy, beam search, top-k and top-p with the Transformers library; the example in Figure 1 comes from here.
+- [Willard and Louf, Efficient Guided Generation for Large Language Models](https://arxiv.org/abs/2307.09702): constrained decoding with regular expressions and grammars.
+- [He and Thinking Machines Lab, Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/): why $$T = 0$$ is not reproducible on a busy server, and how to fix it.

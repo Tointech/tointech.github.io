@@ -2,7 +2,7 @@
 title: Distance Measures
 subtitle: "Các thước đo khoảng cách"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [foundations, geometry]
 ---
@@ -21,7 +21,7 @@ Hỏi "quán cà phê cách bao xa?", bạn sẽ nhận được những câu tr
 
 Một **khoảng cách** (metric) $$d(x, y)$$ phải thỏa mãn, với mọi $$x, y, z$$:
 
-1. $$d(x, y) \ge 0$$, và $$d(x, y) = 0$$ chỉ khi $$x = y$$;
+1. $$d(x, y) \ge 0$$, và $$d(x, y) = 0$$ khi và chỉ khi $$x = y$$;
 2. tính đối xứng, $$d(x, y) = d(y, x)$$;
 3. bất đẳng thức tam giác, $$d(x, z) \le d(x, y) + d(y, z)$$.
 
@@ -126,12 +126,12 @@ nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng lán
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>
-<figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì vùng láng giềng trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương chỉ cùng hướng, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật hiển thị vùng quyết định (decision region) để thấy mỗi thước đo chia mặt phẳng theo một cách khác.</figcaption>
+<figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì vùng láng giềng trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương có hướng gần nhất với hướng của điểm truy vấn, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật hiển thị vùng quyết định (decision region) để thấy mỗi thước đo chia mặt phẳng theo một cách khác.</figcaption>
 </figure>
 
 ## Hai lưu ý: thang đo và số chiều {#two-cautions-scale-and-dimension}
 
-Có hai lưu ý áp dụng cho mọi thước đo. Các đặc trưng phải có thang đo tương đương nhau thì chuẩn của hiệu mới có ý nghĩa (hãy chuẩn hóa trước; xem [[Euclidean Distance]]). Và trong không gian rất nhiều chiều, mọi khoảng cách giữa các cặp điểm đều trở nên na ná nhau, nên khái niệm "gần nhất" mang ít thông tin hơn.
+Có hai lưu ý áp dụng cho gần như mọi thước đo. Các đặc trưng phải có thang đo tương đương nhau thì chuẩn của hiệu mới có ý nghĩa (hãy chuẩn hóa trước; xem [[Euclidean Distance]]). Khoảng cách Mahalanobis là ngoại lệ: $$\Sigma^{-1}$$ trong công thức đã lo việc chỉnh thang đo. Và trong không gian rất nhiều chiều, mọi khoảng cách giữa các điểm ngẫu nhiên đều trở nên na ná nhau, nên khái niệm "gần nhất" mang ít thông tin hơn; dữ liệu thật ít bị ảnh hưởng hơn khi chúng thật sự chỉ biến thiên theo vài hướng.
 
 Hình 3 dùng hai tập dữ liệu thật cỡ nhỏ để đo cụ thể lưu ý thứ nhất và bảng danh mục ở trên.
 
@@ -175,7 +175,7 @@ Euclid: $$\sqrt{4 + 1} = \sqrt5 \approx 2.24$$. Mahalanobis: $$\sqrt{2^2/4 + 1^2
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một cuộc tấn công đối kháng (adversarial attack) lên ảnh được phép thay đổi mọi pixel, nhưng không pixel nào quá $$8/255$$. Khoảng cách nào mô tả giới hạn này, và vì sao?</summary>
 
-Chebyshev ($$L_\infty$$): nó chỉ giữ lại chênh lệch lớn nhất giữa các tọa độ, nên "không pixel nào thay đổi quá $$\epsilon$$" đúng là $$\lVert x' - x \rVert_\infty \le \epsilon$$. Với giới hạn này mọi pixel đều có thể thay đổi cùng lúc, điều mà $$L_2$$ hay $$L_1$$ với cùng $$\epsilon$$ không cho phép.
+Chebyshev ($$L_\infty$$): nó chỉ giữ lại chênh lệch lớn nhất giữa các tọa độ, nên "không pixel nào thay đổi quá $$\epsilon$$" đúng là $$\lVert x' - x \rVert_\infty \le \epsilon$$. Với giới hạn này mọi pixel đều có thể thay đổi trọn $$\epsilon$$ cùng lúc, điều mà giới hạn $$L_2$$ hay $$L_1$$ với cùng $$\epsilon$$ không cho phép.
 
 </details>
 

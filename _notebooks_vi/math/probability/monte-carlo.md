@@ -2,7 +2,7 @@
 title: Sampling and Monte Carlo
 subtitle: "Lấy mẫu và phương pháp Monte Carlo"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
@@ -164,11 +164,11 @@ Với cùng 10,000 mẫu, sai số chuẩn tương đối giảm xuống còn kh
 
 ### Khi nào nó hỏng {#when-it-goes-wrong}
 
-Phương sai của bộ ước lượng importance sampling được quyết định bởi $$\mathbb{E}_q[w^2 f^2]$$. Nếu $$q$$ nhỏ ở nơi $$p\,\lvert f \rvert$$ lớn, những mẫu hiếm hoi rơi vào đó sẽ mang trọng số khổng lồ, và phương sai có thể rất lớn hoặc thậm chí vô hạn. Khi đó, ước lượng trông ổn định trong một thời gian dài rồi bất ngờ nhảy vọt khi một mẫu có trọng số lớn xuất hiện. Một vài quy tắc kinh nghiệm: $$q$$ nên có đuôi nặng hơn $$p$$, không phải nhẹ hơn; $$q$$ lý tưởng tỉ lệ với $$p\,\lvert f \rvert$$; và **cỡ mẫu hiệu dụng** (effective sample size) $$(\sum_i w_i)^2 / \sum_i w_i^2$$ cho biết tập mẫu có trọng số của bạn thực sự đáng giá bao nhiêu mẫu.
+Phương sai của bộ ước lượng importance sampling được quyết định bởi $$\mathbb{E}_q[w^2 f^2]$$. Nếu $$q$$ nhỏ ở nơi $$p\,\lvert f \rvert$$ lớn, những mẫu hiếm hoi rơi vào đó sẽ mang trọng số khổng lồ, và phương sai có thể rất lớn hoặc thậm chí vô hạn. Khi đó, ước lượng trông ổn định trong một thời gian dài rồi bất ngờ nhảy vọt khi một mẫu có trọng số lớn xuất hiện. Một vài quy tắc kinh nghiệm: $$q$$ nên có đuôi nặng hơn $$p$$, không phải nhẹ hơn; $$q$$ lý tưởng tỉ lệ với $$p\,\lvert f \rvert$$; và **cỡ mẫu hiệu dụng** (effective sample size) $$(\sum_i w_i)^2 / \sum_i w_i^2$$ cho biết tập mẫu có trọng số của bạn đáng giá bằng bao nhiêu mẫu lấy từ $$p$$. Con số này không xét đến $$f$$: nó cho biết $$q$$ thay thế cho toàn bộ $$p$$ tốt đến đâu. Trong ví dụ sự kiện hiếm ở trên, nó chỉ khoảng 10 trên 10,000 mẫu, vậy mà ước lượng của $$P(X > 4)$$ chỉ sai khoảng 2%. Muốn đánh giá ước lượng cho một hàm $$f$$ cụ thể, hãy dùng $$w_i \lvert f(x_i) \rvert$$ thay cho $$w_i$$; ở ví dụ đó ta được khoảng 1,800.
 
-Nếu $$p$$ chỉ được biết sai khác một hằng số, $$p = \tilde p / Z$$, hãy dùng trọng số **tự chuẩn hóa** (self-normalized) $$w_i / \sum_j w_j$$ tính từ $$\tilde p$$; $$Z$$ sẽ bị triệt tiêu, với cái giá là một độ chệch nhỏ.
+Nếu $$p$$ chỉ được biết sai khác một hằng số, $$p = \tilde p / Z$$, hãy dùng trọng số **tự chuẩn hóa** (self-normalized) $$w_i / \sum_j w_j$$ tính từ $$\tilde p$$; $$Z$$ sẽ bị triệt tiêu, với cái giá là một độ chệch nhỏ. Khi đó $$q$$ phải phủ toàn bộ $$p$$, không chỉ phần mà $$f$$ quan tâm, vì trung bình của các trọng số phải ước lượng được $$Z$$.
 
-Importance weight có mặt khắp nơi trong RL: các phương pháp off-policy đánh lại trọng số cho dữ liệu thu thập bởi một policy cũ bằng tỉ số $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, và PPO cắt (clip) tỉ số đó chính vì trọng số lớn làm phương sai bùng nổ.
+Importance weight có mặt khắp nơi trong RL: các phương pháp off-policy đánh lại trọng số cho dữ liệu thu thập bởi một policy cũ bằng tỉ số $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, vốn chỉ đáng tin khi hai policy còn gần nhau. PPO cắt (clip) tỉ số đó: khi nó ra khỏi một khoảng nhỏ quanh 1, hàm mục tiêu không còn thưởng cho việc thay đổi thêm nữa.
 
 ## Markov chain Monte Carlo {#markov-chain-monte-carlo}
 
@@ -179,9 +179,9 @@ Thuật toán **Metropolis–Hastings**, xuất phát từ điểm hiện tại 
 1. Đề xuất $$x' \sim q(x' \mid x)$$, ví dụ $$x' = x + 0.5\,\varepsilon$$ với $$\varepsilon$$ có phân phối Gauss.
 2. Tính xác suất chấp nhận
 
-$$
-a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .
-$$
+   $$
+   a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .
+   $$
 
 3. Với xác suất $$a$$, di chuyển tới $$x'$$; nếu không thì ở lại $$x$$ (và ghi $$x$$ vào tập mẫu thêm một lần nữa).
 
@@ -223,7 +223,7 @@ Một mẫu lấy trực tiếp từ $$\mathcal{N}(\mu, \sigma^2)$$ đi ra từ 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bốn mẫu importance sampling có trọng số 1, 1, 1 và 7. Cỡ mẫu hiệu dụng của chúng là bao nhiêu, và con số đó cho biết điều gì?</summary>
 
-$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. Bốn mẫu chỉ đáng giá khoảng hai mẫu độc lập, vì một mẫu nặng chi phối cả ước lượng. Cỡ mẫu hiệu dụng nhỏ là dấu hiệu phân phối đề xuất $$q$$ bỏ sót vùng mà $$p\,\lvert f \rvert$$ lớn.
+$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. Bốn mẫu chỉ đáng giá khoảng hai mẫu độc lập, vì một mẫu nặng chi phối cả ước lượng. Cỡ mẫu hiệu dụng nhỏ là dấu hiệu phân phối đề xuất $$q$$ khác xa $$p$$: có những vùng mà $$p$$ lớn nhưng $$q$$ lại nhỏ.
 
 </details>
 

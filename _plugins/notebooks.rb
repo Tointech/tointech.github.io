@@ -381,14 +381,18 @@ module Notebooks
     end
   end
 
-  # Book-style contents at the top of every note, built from the note's own h2/h3 headings (kramdown gives
-  # them ids) and put where the layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the
-  # note's place in the book (note 9.4 -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the same numbers
-  # are added to the headings in the text.
+  # Contents of every note, built from the note's own h2/h3 headings (kramdown gives them ids) and put where the
+  # layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the note's place in the book (note 9.4
+  # -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the headings in the text show them in
+  # full; the list leaves out the "9.4.". On a wide window the list stands beside the text (class nb-with-toc); on a
+  # narrow one it is a <details> above the text, closed at the start. Behaviour: assets/js/notebook-note.js.
   module PageToc
     module_function
 
     MARK = "<!-- nb-page-toc -->"
+    NOTE = '<div class="post notebook-note">'
+    # Runs before the page is drawn, so a phone never shows the list open first. Same width as in main.scss.
+    FOLD = '<script>if(!matchMedia("(min-width: 992px)").matches)document.querySelector(".nb-page-toc").open=false;</script>'
     # End-matter headings: kept on the page, but unnumbered and left out of the Contents, as in a book.
     UNLISTED = ["learn more", "tìm hiểu thêm"].freeze
 
@@ -422,20 +426,48 @@ module Notebooks
         if level == "2"
           n2 += 1
           n3 = 0
-          num = "#{prefix}#{n2}"
+          num = n2.to_s
         else
           n3 += 1
-          num = "#{prefix}#{[n2, 1].max}.#{n3}"
+          num = "#{[n2, 1].max}.#{n3}"
         end
         label = inner.gsub(/<[^>]+>/, "").strip
-        rows << %(<li class="nb-toc-l#{level}"><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
-        rows << %(<a href="##{id}">#{label}</a><span class="nb-toc-dots"></span></div></li>)
-        %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{num}</span> #{inner}</h#{level}>)
+        rows << %(<li class="nb-toc-l#{level}"><a href="##{id}"><span class="nb-toc-num">#{num}</span><span class="nb-toc-text">#{label}</span></a></li>)
+        %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{prefix}#{num}</span> #{inner}</h#{level}>)
       end
-      lang = Notebooks.lang_of(item)
-      toc = %(<nav class="nb-toc nb-page-toc" aria-label="#{Notebooks.ui(item.site, lang, 'contents_note')}"><h2>#{Notebooks.ui(item.site, lang, 'contents')}</h2><ol class="nb-toc-list">#{rows}</ol></nav>)
-      item.output = out[0...a] + numbered + out[b..].to_s
-      item.output = item.output.sub(MARK, toc)
+      ui = ->(key) { Notebooks.ui(item.site, Notebooks.lang_of(item), key) }
+      toc = %(<details class="nb-page-toc" open><summary>#{ui['contents']} <span class="nb-toc-count">#{ui['sections_count'].sub('%n', n2.to_s)}</span></summary>) +
+            %(<nav aria-label="#{ui['contents_note']}"><ol>#{rows}</ol></nav></details>#{FOLD})
+      item.output = out[0...a].sub(NOTE) { NOTE.sub("notebook-note", "notebook-note nb-with-toc") } + numbered + out[b..].to_s
+      item.output = item.output.sub(MARK) { toc }
+    end
+  end
+
+  # Two repairs to the text of a note, for narrow columns. A table gets a box of its own, so a wide one scrolls sideways
+  # inside it and the text stays put. And a formula is kept on one line with the characters that touch it: browsers may
+  # break a line on either side of a formula, which leaves a lone full stop at the start of the next line.
+  module TextLayout
+    module_function
+
+    TAGS_OR_TEXT = %r{(<(script|style|svg|pre|code)\b.*?</\2>|<[^>]*>)|([^<]+)}m
+    FORMULA = /([(\["“‘]*)(\\\((?:(?!\\\)).)*\\\))([^\s<>&\\]{0,14})/m
+
+    def apply(doc)
+      out = doc.output
+      a = out&.index('<article class="post-content">')
+      b = a && out.index("</article>", a)
+      return unless b && doc.data["layout"] == "notebook"
+
+      body = out[a...b].gsub(TAGS_OR_TEXT) do
+        tag, text = Regexp.last_match.values_at(1, 3)
+        next tag.sub(/\A<table\b/, '<div class="nb-table"><table').sub(%r{\A</table>}, "</table></div>") if tag
+
+        text.gsub(FORMULA) do
+          before, formula, after = Regexp.last_match.captures
+          before.empty? && after.empty? ? formula : %(<span class="nb-glue">#{before}#{formula}#{after}</span>)
+        end
+      end
+      doc.output = out[0...a] + body + out[b..]
     end
   end
 
@@ -541,6 +573,7 @@ Jekyll::Hooks.register :documents, :post_render do |doc|
   Notebooks::PageToc.apply(doc)
   Notebooks::ShareTitles.apply(doc)
   Notebooks::SearchIndex.add(doc)
+  Notebooks::TextLayout.apply(doc)
 end
 
 Jekyll::Hooks.register :site, :post_write do |site|
@@ -549,4 +582,5 @@ end
 
 Jekyll::Hooks.register :pages, :post_render do |page|
   Notebooks::ShareTitles.apply(page)
+  Notebooks::TextLayout.apply(page)
 end

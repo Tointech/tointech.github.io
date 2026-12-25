@@ -1,7 +1,7 @@
 ---
 title: Backpropagation
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [deep-learning, optimization]
 ---
@@ -22,7 +22,7 @@ A few local rules cover most of what you will see:
 - **ReLU** $$z = \max(0, a)$$: passes the gradient through if $$a > 0$$, blocks it (sends 0) otherwise;
 - **fan-out**: if a value feeds several nodes, the gradients coming back from them are *added*.
 
-A weight used in several places (shared weights, a residual branch) therefore gets the *sum* of its gradients. In code, gradients are accumulated with `+=`, which is also why PyTorch needs `optimizer.zero_grad()` each step.
+A weight or value used in several places (shared weights, the input of a residual block) therefore gets the *sum* of its gradients. In code, gradients are accumulated with `+=`, which is also why PyTorch needs `optimizer.zero_grad()` each step.
 
 ## Backprop on a tiny network by hand
 Take the tiny network $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (the widget below shows the same graph) with input $$x = 2$$, target $$y = 2.5$$, weights $$w_1 = 1.5$$, $$w_2 = 0.5$$ and bias $$b_1 = 0$$.
@@ -43,7 +43,7 @@ Take the tiny network $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (the widget
 
 **Check numerically.** Nudge $$w_1$$ to $$1.501$$: then $$\hat y = 0.5 \cdot 3.002 = 1.501$$ and $$L = \tfrac12 (0.999)^2 = 0.4990005$$, a change of $$-0.0009995 \approx -1 \times 0.001$$. Matches. Whenever you write a backward pass by hand, run this check on a few weights, preferably with the centred difference $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (the widget reports it for $$w_1$$).
 
-**Use it.** One gradient-descent step with $$\eta = 0.1$$ gives $$w_1 = 1.5 + 0.1 = 1.6$$ and $$w_2 = 0.5 + 0.3 = 0.8$$. Now $$\hat y = 0.8 \cdot 3.2 = 2.56$$ and $$L = \tfrac12 (0.06)^2 = 0.0018$$, down from 0.5. Note the division of labour: backprop only computed the gradients; the update rule belongs to the optimizer ([[Gradient Descent]], [[Adam]]).
+**Use it.** One gradient-descent step with $$\eta = 0.1$$ gives $$w_1 = 1.5 + 0.1 = 1.6$$, $$b_1 = 0 + 0.05 = 0.05$$ and $$w_2 = 0.5 + 0.3 = 0.8$$. Now $$z = 1.6 \cdot 2 + 0.05 = 3.25$$, $$\hat y = 0.8 \cdot 3.25 = 2.6$$ and $$L = \tfrac12 (0.1)^2 = 0.005$$, down from 0.5. Note the division of labour: backprop only computed the gradients; the update rule belongs to the optimizer ([[Gradient Descent]], [[Adam]]).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div>
@@ -72,15 +72,15 @@ $$
 \frac{\partial L}{\partial x} = J^\top \frac{\partial L}{\partial y} .
 $$
 
-This is a **vector–Jacobian product** (VJP): the upstream gradient (a vector) times the node's Jacobian. A network of $$L$$ layers chains them,
+This is a **vector–Jacobian product** (VJP): the upstream gradient (a vector) times the node's Jacobian. A network of $$K$$ layers chains them,
 
 $$
-\frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_L^\top \, \frac{\partial L}{\partial y_L} ,
+\frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_K^\top \, \frac{\partial L}{\partial y_K} ,
 $$
 
 and backprop evaluates this product from the right. Every step is then a matrix times a *vector*; going from the left would multiply Jacobian *matrices* together, which is far more expensive.
 
-The key practical point: **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the intuition (add, multiply, ReLU) are VJPs of tiny nodes.
+The key practical point: **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, at most 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the [first section](#gradients-flow-backwards-through-a-graph) (add, multiply, ReLU) are VJPs of tiny nodes.
 
 ## A dense layer: shape bookkeeping
 For $$z = W h + b$$ with $$W \in \mathbb{R}^{m \times n}$$ and upstream gradient $$\delta = \partial L / \partial z \in \mathbb{R}^{m}$$, write one coordinate: $$z_i = \sum_j W_{ij} h_j + b_i$$. The weight $$W_{ij}$$ appears only in $$z_i$$, with slope $$h_j$$; the input $$h_j$$ appears in every $$z_i$$, with slope $$W_{ij}$$. Hence
@@ -99,10 +99,10 @@ A gradient always has the shape of the variable it belongs to, and that alone ne
 
 For an elementwise activation $$h = \phi(z)$$, the gradient is multiplied elementwise: $$\partial L / \partial z = \partial L / \partial h \odot \phi'(z)$$. At the top of a classifier, softmax and cross-entropy combine into the simplest VJP of all, $$\partial L / \partial \text{logits} = p - y$$ (predicted minus one-hot target, see [[Softmax]]); that vector is the first $$\delta$$ of the backward pass.
 
-**Mini-batches.** In code, a batch of $$B$$ inputs is stored as rows, $$H \in \mathbb{R}^{B \times n}$$, and the layer is $$Z = H W^\top + b$$. With $$\Delta = \partial L / \partial Z \in \mathbb{R}^{B \times m}$$ (one $$\delta$$ per row):
+**Mini-batches.** In code, a batch of $$B$$ inputs is stored as rows, $$H \in \mathbb{R}^{B \times n}$$, and the layer is $$Z = H W^\top + b$$. With $$\Delta = \partial L / \partial Z \in \mathbb{R}^{B \times m}$$ (row $$r$$ holds the $$\delta$$ of example $$r$$):
 
 $$
-\frac{\partial L}{\partial W} = \Delta^\top H = \sum_{b=1}^{B} \delta_b h_b^\top , \qquad \frac{\partial L}{\partial b} = \sum_{b=1}^{B} \delta_b , \qquad \frac{\partial L}{\partial H} = \Delta W .
+\frac{\partial L}{\partial W} = \Delta^\top H = \sum_{r=1}^{B} \delta_r h_r^\top , \qquad \frac{\partial L}{\partial b} = \sum_{r=1}^{B} \delta_r , \qquad \frac{\partial L}{\partial H} = \Delta W .
 $$
 
 The weight gradient sums the per-example outer products, because the same $$W$$ is used by every example (fan-out again). Check shapes: $$\Delta^\top H$$ is $$(m \times B)(B \times n) = m \times n$$, and $$\Delta W$$ is $$(B \times m)(m \times n) = B \times n$$.
@@ -121,7 +121,7 @@ The loss is one scalar and there are many parameters. Going backwards from the s
 Those stored activations, not the weights, usually dominate training memory; see [[FLOPs and Memory of a Transformer]]. Gradients can also be tiny, which is why [[Mixed-Precision Training]] scales the loss up so that fp16 gradients do not round to zero.
 
 ## Vanishing and exploding gradients
-For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$L$$ layers the scale is $$\rho^L$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
+For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$K$$ layers the scale is $$\rho^K$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
 
 The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialisation sets the weight scale so the per-layer factor is 1 on average (derived in [[Neural Networks]]); normalization rescales activations at every layer ([[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
 
@@ -132,6 +132,8 @@ $$
 so the upstream gradient always reaches $$x$$ unchanged through the identity term, however small $$J_f$$ is.
 
 Recurrent networks are trained by *backpropagation through time*: unroll the loop over the sequence and backprop through the unrolled graph. In an [[RNN]] the *same* matrix is therefore multiplied at every time step, so the gradient behaves like powers of that matrix and grows or shrinks with the magnitude of its largest [[Eigenvalues|eigenvalue]].
+
+The standard guard against the exploding side, in RNNs and Transformers alike, is **gradient clipping**: if the norm of the whole gradient exceeds a threshold, scale the gradient down to that norm before the update (the [[RNN]] note gives the formula, [[Debugging Training]] shows how to use it).
 
 ## Check yourself
 
@@ -178,5 +180,5 @@ The backward pass needs the forward values of every layer (for example $$h$$ in 
 - [colah, Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/): why reverse mode beats forward mode, with clear graph pictures.
 - [CS231n course notes](https://cs231n.github.io/): "Backpropagation, Intuitions" (the add/multiply/max gate rules and staged computation).
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): lecture 1 builds micrograd, a tiny autograd engine, from scratch; the "becoming a backprop ninja" lecture does it by hand for an MLP.
-- [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): the chapters "What is backpropagation really doing?" and "Backpropagation calculus".
+- [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): the chapters "Backpropagation, intuitively" and "Backpropagation calculus".
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 6, section 6.5 (Back-Propagation and Other Differentiation Algorithms).

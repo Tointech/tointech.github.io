@@ -1,7 +1,7 @@
 ---
 title: Mutual Information
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [information-theory]
 ---
@@ -14,11 +14,11 @@ tags: [information-theory]
 
 Let $$X$$ be $$-1$$, $$0$$ or $$1$$ with equal probability, and $$Y = X^2$$. Knowing $$X$$ tells you $$Y$$ exactly. Yet their correlation is zero: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, so $$\mathrm{Cov}(X, Y) = 0$$. Correlation measures only *linear* dependence, and this dependence is a parabola.
 
-Figure 1 shows the same failure on samples. In the bottom row the two variables are strongly dependent (a sine, a parabola, a circle, four clusters), yet Pearson's r is about zero; MIC, a dependence score built from mutual information, stays clearly above zero for most of them.
+Figure 1 shows the same failure on samples. In the first six panels of the bottom row (a W-shaped curve, two rotated squares, a parabola, an X and a circle) the two variables are dependent, yet Pearson's r is about zero. MIC, a dependence score built from mutual information, is at least 0.2 in all six, while pure noise (the round cloud in the top row) gets 0.1. The last panel is different. Its four clusters look structured, but whatever x is, y falls in the upper or the lower cluster with the same chances, so x and y are independent and both scores are right to stay low.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Twenty-one small scatter plots in three rows, each titled with its Pearson r and MIC. Top row: Gaussian clouds with r from 1 to −1, where MIC falls from 1.0 to 0.1 and back. Middle row: perfect straight lines of different slopes, MIC 1.0 for all except the horizontal line. Bottom row: nonlinear shapes such as a sine wave, rotated squares, a parabola, an X, a circle and four clusters, all with r between −0.0 and 0.1 but MIC up to 0.8." width="680" loading="lazy">
-<figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both measures track the strength of the linear trend. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the sine and 0.6 for the circle, because knowing x does narrow down y.
+<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Twenty-one small scatter plots in three rows, each titled with its Pearson r and MIC. Top row: Gaussian clouds with r from 1 to −1, where MIC falls from 1.0 to 0.1 and back. Middle row: perfect straight lines of different slopes, MIC 1.0 for all except the horizontal line. Bottom row: a W-shaped curve, two rotated squares, a parabola, an X, a circle and four clusters, all with r between −0.0 and 0.1; their MIC is 0.8, 0.2, 0.2, 0.4, 0.4, 0.6 and 0.1." width="680" loading="lazy">
+<figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both measures track the strength of the linear trend. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the W-shaped curve and 0.6 for the circle, because knowing x does narrow down y. For the four clusters it does not, and MIC is 0.1, as low as for the round cloud in the top row.
 <span class="nb-credit">Source: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. Figure file MIT licence (probml/pml-book).</span></figcaption>
 </figure>
 
@@ -143,7 +143,7 @@ They sum to $$0.348$$ bits. The two "agreeing" cells are more common than indepe
 
 - **Bounds.** $$0 \le I(X; Y) \le \min\big(H(X), H(Y)\big)$$ for discrete variables, since a conditional entropy cannot be negative. $$I(X; X) = H(X)$$: entropy is self-information.
 - **Invariance.** Relabeling the values of $$X$$ or $$Y$$ by any one-to-one map leaves $$I$$ unchanged. It measures dependence, not units or scale.
-- **Data processing inequality.** If $$Z$$ is computed from $$Y$$ alone (a Markov chain $$X \to Y \to Z$$), then $$I(X; Z) \le I(X; Y)$$. No processing of the data, by any network, can create information about $$X$$ that was not in $$Y$$. A representation can at best keep the information about a label that is in the input, and every layer can only lose some.
+- **Data processing inequality.** If $$Z$$ is computed from $$Y$$ alone (a Markov chain $$X \to Y \to Z$$), then $$I(X; Z) \le I(X; Y)$$. No processing of the data, by any network, can create information about $$X$$ that was not in $$Y$$. A representation can at best keep the information about a label that is in the input, and every layer can only keep it or lose some.
 - **Continuous variables.** Replace sums by integrals. Unlike differential entropy, mutual information stays nonnegative and invariant under invertible transformations. For jointly [[Gaussian]] $$X, Y$$ with correlation $$\rho$$,
 
 $$
@@ -182,7 +182,7 @@ $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, all ratios are 1 in expectation and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; later work proved the bound for any critic.)
+**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, every ratio is exactly 1, no candidate stands out, and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; later work proved the bound for any critic.)
 
 **What it implies.**
 
@@ -231,4 +231,4 @@ $$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss ca
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, ch. 6 (Information theory), the section on mutual information.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): ch. 2 (Probabilities), the information theory section on conditional entropy and mutual information.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post on contrastive representation learning, for InfoNCE and its mutual-information bound.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): the post "Contrastive Representation Learning", for InfoNCE and its link to mutual information. The bound itself is derived in section 2.3 of the [CPC paper](https://arxiv.org/abs/1807.03748).

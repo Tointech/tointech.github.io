@@ -1,7 +1,7 @@
 ---
 title: Maximum Likelihood and MAP Estimation
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
@@ -64,7 +64,7 @@ $$
 \text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
 $$
 
-With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 1. With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
+With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 0.9. (Two standard errors above 0.7 would reach 0.99, but with 10 flips the parabola is only a rough guide: a coin that lands heads 99% of the time would almost never show 3 tails.) With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
 
 ## A Gaussian: the mean, the variance and squared error
 Data $$\{2, 4, 6\}$$, model $$\mathcal{N}(\mu, \sigma^2)$$ with both parameters unknown. Write $$v = \sigma^2$$ to keep the algebra short. From the density in [[Gaussian Distribution]], one point has $$-\log p(x_i) = \frac{(x_i - \mu)^2}{2v} + \frac12 \log(2\pi v)$$, so the NLL of $$n$$ points is
@@ -81,7 +81,7 @@ $$
 \;\Rightarrow\; \hat\mu = \frac1n \sum_i x_i .
 $$
 
-Here $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Notice that $$v$$ dropped out: whatever the noise level, the best $$\mu$$ is the one that minimizes $$\sum_i (x_i - \mu)^2$$, the **squared error**. That is the whole reason squared error is "the" regression loss: it is the Gaussian NLL with the constant parts removed.
+Here $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Notice that $$v$$ dropped out: whatever the noise level, the best $$\mu$$ is the one that minimizes $$\sum_i (x_i - \mu)^2$$, the **squared error**. This is the probabilistic reason why squared error is the default regression loss: it is the Gaussian NLL with the constant parts removed.
 
 **The variance.** Differentiate with respect to $$v$$, set to zero, and multiply through by $$2v^2$$:
 
@@ -91,7 +91,7 @@ $$
 \;\Rightarrow\; \hat v = \frac1n \sum_i (x_i - \hat\mu)^2 .
 $$
 
-Here $$\hat\sigma^2 = (4 + 0 + 4)/3 \approx 2.67$$. The two terms pull in opposite directions: a larger $$v$$ shrinks the squared-error term but grows $$\log v$$, and the optimum is the average squared error. The MLE divides by $$n$$, not $$n - 1$$, so it is biased low by the factor $$(n-1)/n$$ (derived in [[Expectation and Variance]]); the unbiased estimate here is $$8/2 = 4$$. MLE is not guaranteed to be unbiased, only to become correct as $$n \to \infty$$.
+Here $$\hat\sigma^2 = (4 + 0 + 4)/3 \approx 2.67$$. The two terms pull in opposite directions: a larger $$v$$ shrinks the squared-error term but grows $$\log v$$, and the optimum is the average squared error. The MLE divides by $$n$$, not $$n - 1$$, so it is biased low by the factor $$(n-1)/n$$ (derived in [[Expectation and Variance]]); the unbiased estimate here is $$8/2 = 4$$. MLE is not guaranteed to be unbiased. Under mild conditions it does approach the true parameters as $$n \to \infty$$ if the true distribution belongs to the model family. If not, it approaches the member of the family closest to the truth in KL divergence; for a Gaussian, that is the one with the true mean and variance.
 
 ## Where loss functions come from
 In supervised learning we do not model the inputs $$\mathbf{x}$$, only the label given the input: a model $$p(y \mid \mathbf{x}, \theta)$$. By the product rule, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, and $$p(\mathbf{x})$$ does not depend on $$\theta$$, so maximizing the likelihood of the pairs means minimizing the **conditional NLL**
@@ -146,8 +146,8 @@ A prior is a modeling choice. With little data the MAP estimate is mostly the pr
 Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real measurements: the body masses of Gentoo penguins. For the MAP estimate of the mean with a prior $$\mathcal{N}(\mu_0, \tau^2)$$ on $$\mu$$ and $$\sigma$$ held fixed, the same algebra as above gives a precision-weighted average, $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: the prior counts like $$\sigma^2 / \tau^2$$ extra observations at $$\mu_0$$.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Three panels. a: contour lines of the Gaussian negative log-likelihood of 123 Gentoo body masses over the mean and the standard deviation, nested ovals around the minimum at mean 5.076 kg and standard deviation 0.502 kg. b: the likelihood of the mean, scaled to peak at 1, for the first 5, 20 and all 123 birds; the curves narrow as n grows, with standard errors 0.148, 0.099 and 0.045 kg. c: running estimates of the mean against the number of birds on a log axis; the sample mean (MLE) wanders inside a shrinking band, while the MAP estimate starts near the prior mean of 3.71 kg and joins the MLE by about 20 birds." loading="lazy">
-<figcaption>Figure 1. Maximum likelihood and MAP for a Gaussian, on the body masses of 123 Gentoo penguins. (a) The negative log-likelihood NLL(μ, σ) above its minimum. The minimum sits at the sample mean, 5.076 kg, and at σ̂ = 0.502 kg, the root of the average squared deviation (dividing by n − 1 would give 0.504). (b) The likelihood of μ after the first 5, 20 and all 123 birds of a random order. Its width is the standard error σ/√n, 0.148, 0.099 and 0.045 kg: about 25 times more data for about 3 times less uncertainty. (c) The estimate of μ as birds arrive. The MLE, the running mean, starts 0.22 kg off after one bird and stays inside the band of ±2 standard errors around the final value, which shrinks like 1/√n. The MAP estimate uses a prior N(3.71, 0.44²) fitted to the other two species, which are much lighter. After one bird it is 4.39 kg, after 5 birds 4.81, after 20 birds 5.03, and with all 123 it is 5.061 against the MLE's 5.076: the data swamp the prior.
+<img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Three panels. a: contour lines of the Gaussian negative log-likelihood of 123 Gentoo body masses over the mean and the standard deviation, nested ovals around the minimum at mean 5.076 kg and standard deviation 0.502 kg. b: the likelihood of the mean, scaled to peak at 1, for the first 5, 20 and all 123 birds; the curves narrow as n grows, with standard errors 0.225, 0.112 and 0.045 kg. c: running estimates of the mean against the number of birds on a log axis; the sample mean (MLE) wanders inside a shrinking band, while the MAP estimate starts at 4.39 kg, pulled toward the prior mean of 3.71 kg, and is within 0.1 kg of the MLE by 20 birds." loading="lazy">
+<figcaption>Figure 1. Maximum likelihood and MAP for a Gaussian, on the body masses of 123 Gentoo penguins. (a) The negative log-likelihood NLL(μ, σ) above its minimum. The minimum sits at the sample mean, 5.076 kg, and at σ̂ = 0.502 kg, the root of the average squared deviation (dividing by n − 1 would give 0.504). (b) The likelihood of μ after the first 5, 20 and all 123 birds of a random order, with σ held at 0.502 kg. Its width is the standard error σ/√n, 0.225, 0.112 and 0.045 kg: about 25 times more data for about 5 times less uncertainty. (c) The estimate of μ as birds arrive. The MLE, the running mean, starts 0.22 kg off after one bird and stays inside the band of ±2 standard errors around the final value, which shrinks like 1/√n. The MAP estimate uses a prior N(3.71, 0.44²) fitted to the other two species, which are much lighter. After one bird it is 4.39 kg, after 5 birds 4.81, after 20 birds 5.03, and with all 123 it is 5.061 against the MLE's 5.076: the data swamp the prior.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -204,6 +204,6 @@ A Laplace noise model, whose NLL is the absolute error $$\sum_i \lvert y_i - f(\
 
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on parameter estimation — maximum likelihood, then maximum a posteriori with Beta priors.
-- [CS229](https://cs229.stanford.edu/): the main lecture notes, the probabilistic interpretation of linear regression and the derivation of logistic regression by maximum likelihood.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, the probabilistic interpretation of linear regression and the derivation of logistic regression by maximum likelihood.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 8 (When Models Meet Data), section 8.3 on parameter estimation (MLE and MAP).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 5, sections 5.5 (Maximum Likelihood Estimation) and 5.6 (Bayesian Statistics, including MAP estimation).

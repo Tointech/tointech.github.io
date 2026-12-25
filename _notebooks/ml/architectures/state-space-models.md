@@ -1,7 +1,7 @@
 ---
 title: State-Space Models
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -56,7 +56,7 @@ with $$y_k = C h_k$$. (Implementations often simplify the input matrix to the fi
 
 ## Two views of one model
 ### The recurrent view
-For generation, run the recurrence: each new token costs one update of an $$N$$-dimensional state per channel, $$O(N)$$ work and memory, regardless of how long the sequence already is. This is the RNN's advantage, kept intact.
+For generation, run the recurrence: each new token costs one update of an $$N$$-dimensional state per channel, regardless of how long the sequence already is. This is the RNN's advantage, kept intact. The update takes $$O(N)$$ memory, and $$O(N)$$ work when $$\bar{A}$$ is diagonal, as in nearly all models used today (see S4 below); a full $$\bar{A}$$ would cost $$O(N^2)$$.
 
 ### The convolutional view
 For training, unroll the recurrence from $$h_0 = 0$$:
@@ -152,7 +152,7 @@ $$
 h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .
 $$
 
-This is exactly the update gate of a GRU ([[Recurrent Neural Networks]]): a convex combination of the old state and the new input, with a gate $$z_t \in (0, 1)$$ computed from the input. A large $$\Delta_t$$ gives $$z_t \approx 1$$: reset the state and focus on the current token. A small $$\Delta_t$$ gives $$z_t \approx 0$$: ignore this token and keep the memory. The input-dependent $$B_t$$ and $$C_t$$ add content-based control of what is written and what is read, a little like keys and queries. Figure 1 shows the three regimes of $$\Delta$$; selectivity lets the model move between them token by token.
+This has the form of a GRU's update gate ([[Recurrent Neural Networks]]): a convex combination of the old state and the new input, with a gate $$z_t \in (0, 1)$$ computed from the input. With $$\Delta_t = \mathrm{softplus}(u_t) = \ln(1 + e^{u_t})$$ it is even the same function: $$z_t = 1 - e^{-\Delta_t} = 1 - 1/(1 + e^{u_t}) = \sigma(u_t)$$, a sigmoid of a linear function of the token. The one difference is that a GRU's gate also reads $$h_{t-1}$$. Here it must not, because the recurrence would no longer be linear in the state and could not be trained in parallel. A large $$\Delta_t$$ gives $$z_t \approx 1$$: reset the state and focus on the current token. A small $$\Delta_t$$ gives $$z_t \approx 0$$: ignore this token and keep the memory. The input-dependent $$B_t$$ and $$C_t$$ add content-based control of what is written and what is read, a little like keys and queries. Figure 1 shows the three regimes of $$\Delta$$; selectivity lets the model move between them token by token.
 
 The price: the kernel now changes at every step, so the convolutional view is gone. Training needs another way to evaluate the recurrence in parallel.
 
@@ -210,7 +210,7 @@ Per layer, with sequence length $$L$$, width $$D$$ and state size $$N$$ per chan
 At a 32K-token context with $$D = 4096$$ in bf16, one attention layer's cache (without grouped-query sharing) takes $$2 \cdot 32{,}768 \cdot 4096 \cdot 2$$ bytes = 512 MiB per sequence; a Mamba layer with $$D = 8192$$ inner channels and $$N = 16$$ carries $$8192 \cdot 16 \cdot 4$$ bytes = 512 KiB in fp32, a thousand times less, and it does not grow with context. That is the appeal for [[Long Context]] and for high-throughput serving ([[Inference Serving]]).
 
 ### What a fixed state cannot do
-The same fact is the weakness. Everything the model knows about the past must fit into $$D N$$ numbers. Attention can retrieve any earlier token exactly from its cache; an SSM must have decided, when the token went by, what to keep. Tasks that need precise recall of arbitrary earlier content (look up one phone number from a long list given in context, copy a long passage, answer a question about a detail of a long document) favour attention, and pure SSM language models trail Transformers of similar size on such recall-heavy evaluations even when their perplexity matches.
+The same fact is the weakness. Everything the model knows about the past must fit into $$D N$$ numbers. Attention can retrieve any earlier token exactly from its cache; an SSM must have decided, when the token went by, what to keep. Tasks that need precise recall of arbitrary earlier content (look up one phone number from a long list given in context, copy a long passage, answer a question about a detail of a long document) favour attention, and pure SSM language models trail Transformers of similar size on such recall-heavy evaluations even when their perplexity matches. This is a limit in principle, not only in practice. A state of $$M$$ bits takes at most $$2^M$$ values, so it cannot tell apart, let alone copy, more than $$2^M$$ different passages, while a small two-layer Transformer can copy strings whose length is exponential in its size (Jelassi et al., 2024).
 
 ## Mamba-2 and the link to attention
 Restrict the state matrix to a scalar times the identity, $$\bar{A}_t = a_t I$$, as Mamba-2 (Dao and Gu, 2024) does. Unrolling $$h_t = a_t h_{t-1} + B_t x_t$$ from $$h_0 = 0$$ gives
@@ -229,8 +229,16 @@ Compare with causal [[Attention]], $$y_t = \sum_{j \le t} \alpha_{tj} v_j$$. Her
 
 This "duality" has two uses. Conceptually, it shows SSMs and attention as two ways to compute with the same kind of matrix: attention materializes the $$L \times L$$ matrix (quadratic, exact recall), the SSM keeps a running state (linear, compressed). Practically, Mamba-2 computes the layer in chunks: within a chunk of, say, 64 tokens it uses the quadratic matrix form, which runs on tensor cores as matrix multiplications, and between chunks it passes the state recurrently. This is several times faster than Mamba's scan and allows a much larger state $$N$$.
 
+**Overwriting instead of adding.** The attention view also shows a weakness of this update. Stack the states of all channels into one matrix: the layer computes $$S_t = a_t \, S_{t-1} + v_t k_t^\top$$ and reads $$S_t q_t$$, with key $$k_t$$, value $$v_t$$ and query $$q_t$$ in the roles of $$B_t$$, $$x_t$$ and $$C_t$$. Writing a second value under the same key adds it to the first, and the only way to forget is to let everything decay at once. The **delta rule** first removes what is stored under the key:
+
+$$
+S_t = a_t \, S_{t-1} \big( I - \beta_t \, k_t k_t^\top \big) + \beta_t \, v_t k_t^\top , \qquad \beta_t \in (0, 1) .
+$$
+
+With a unit-length key and $$a_t$$, $$\beta_t$$ close to 1, reading with the same key returns the new value, $$S_t k_t \approx v_t$$, and whatever is stored under orthogonal keys is left alone. Say the state holds 5 under $$k = (1, 0)$$ and 2 is then written under the same key: adding leaves about 7 there, the delta rule about 2. The update is still linear in $$S$$, so it can be trained in parallel, in chunks. This layer is **Gated DeltaNet** (Yang, Kautz and Hatamizadeh, 2024).
+
 ## Hybrids
-Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with [[Mixture of Experts|MoE]] MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer's. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. The right ratio and placement are still being explored; the consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose.
+Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with [[Mixture of Experts|MoE]] MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer's. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. In later models there are three to nine recurrent layers per attention layer, the recurrent ones being Mamba-2 or of the delta-rule kind. The consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose. In one controlled comparison, language-modeling quality hardly depended on the ratio, while recall improved with more attention; with a recurrent layer that can gate or overwrite its state, it reached Transformer level at three to six recurrent layers per attention layer (Wang et al., 2025). Whether hybrids will replace Transformers is still open: other large models of the same years keep attention in every layer and make it sparse instead ([[Long Context]]).
 
 ## Check yourself
 
@@ -272,5 +280,8 @@ Not necessarily, and in practice it is usually worse. Everything it knows about 
 ## Learn more
 - Gu, Goel and Ré, [Efficiently Modeling Long Sequences with Structured State Spaces](https://arxiv.org/abs/2111.00396) (S4): HiPPO initialization, the convolutional view and the structured kernel computation.
 - Gu and Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752): selectivity, the hardware-aware scan and the Mamba block.
-- Dao and Gu, "Transformers are SSMs" (2024, the Mamba-2 paper): the duality with linear attention and the chunked algorithm.
+- Dao and Gu, [Transformers are SSMs](https://arxiv.org/abs/2405.21060) (2024, the Mamba-2 paper): the duality with linear attention and the chunked algorithm.
+- Yang, Kautz and Hatamizadeh, [Gated Delta Networks](https://arxiv.org/abs/2412.06464): the delta rule combined with a decay gate, and how to train it in parallel.
+- Jelassi et al., [Repeat After Me](https://arxiv.org/abs/2402.01032): why a fixed-size state cannot copy long strings, in theory and in experiments.
+- Wang et al., [A Systematic Analysis of Hybrid Linear Attention](https://arxiv.org/abs/2507.06457): 72 models that vary the recurrent layer and the share of attention layers.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): data-parallel primitives, including the parallel prefix scan; Blelloch's "Prefix Sums and Their Applications" is the classic reference.

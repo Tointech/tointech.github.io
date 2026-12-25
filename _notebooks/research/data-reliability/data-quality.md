@@ -1,7 +1,7 @@
 ---
 title: Data Quality
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [data-reliability, data]
 aliases: [Data Cleaning, Label Noise, Deduplication, Class Imbalance]
@@ -106,7 +106,7 @@ With $$b = 20$$ and $$r = 5$$ (100 hashes), a pair at $$s = 0.8$$ is caught with
 <text class="ts" x="185.0" y="238.1">0.047</text>
 <text class="ts" x="378.0" y="46.0">0.9996</text>
 </svg>
-<figcaption>Figure 2. A single MinHash agrees with probability equal to the Jaccard similarity (dashed). Banding 100 hashes into 20 bands of 5 turns that line into a steep S-curve: pairs above about 0.55 are almost always compared, pairs below 0.3 almost never.</figcaption>
+<figcaption>Figure 2. A single MinHash agrees with probability equal to the Jaccard similarity (dashed). Banding 100 hashes into 20 bands of 5 turns that line into a steep S-curve: pairs above about 0.7 are almost always compared, pairs below 0.3 almost never.</figcaption>
 </figure>
 
 ### Images and embeddings
@@ -135,13 +135,13 @@ $$
 = \varepsilon + (1 - 2\varepsilon)\, p(x).
 $$
 
-For $$\varepsilon < 0.5$$ this is an increasing function of $$p$$, and $$\tilde p = 0.5$$ exactly when $$p = 0.5$$. So a model that learns the noisy posterior perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary. What it does is squeeze the probabilities into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]], and it adds variance: with a finite training set, a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
+For $$\varepsilon < 0.5$$ this is an increasing function of $$p$$, and $$\tilde p = 0.5$$ exactly when $$p = 0.5$$. So a model that learns the noisy posterior perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary. What it does is squeeze the probabilities into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]], and it adds variance: with a finite training set, a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017), but they learn the simple patterns that many examples share first (Arpit et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
 
 Figure 3 shows the memorization experiment.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-random-labels.png" alt="Three line plots for CIFAR-10. Left: average training loss against thousand steps for true labels, shuffled pixels, random pixels, Gaussian inputs and random labels; every curve reaches zero, true labels by about 5 thousand steps and random labels last, by about 15 thousand. Middle: time to overfit against label corruption from 0 to 1 for Inception, AlexNet and an MLP; it rises with corruption, for Inception from 1 to about 3.6. Right: test error against label corruption; it starts between 0.13 and 0.5 at zero corruption, depending on the model, and rises to 0.9, the chance level marked by a red dashed line." width="680" loading="lazy">
-<figcaption>Figure 3. Networks fit noise. (a) Training loss on CIFAR-10 reaches zero even with random labels or random pixels; it only takes longer. (b) The time to fit the training set grows with the fraction of corrupted labels, by up to about 3.5 times. (c) Test error grows steadily with the corruption, up to chance level (red dashed line) when every label is random. Wrong labels are memorized, not averaged out.
+<figcaption>Figure 3. Networks fit noise. (a) Training loss on CIFAR-10 reaches zero even with random labels or random pixels; it only takes longer. (b) The time to fit the training set grows with the fraction of corrupted labels, by up to about 3.6 times. (c) Test error grows steadily with the corruption, up to chance level (red dashed line) when every label is random. Wrong labels are memorized, not averaged out.
 <span class="nb-credit">Source: Zhang, Bengio, Hardt, Recht and Vinyals (2017), <a href="https://arxiv.org/abs/1611.03530">Understanding Deep Learning Requires Rethinking Generalization</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -153,7 +153,7 @@ $$
 a_{\text{measured}} = a (1 - \varepsilon) + (1 - a)\, \varepsilon.
 $$
 
-With $$\varepsilon = 0.05$$: a perfect model scores $$0.95$$; a model with true accuracy $$0.95$$ scores $$0.95 \cdot 0.95 + 0.05 \cdot 0.05 = 0.905$$; one with $$0.97$$ scores $$0.923$$. The true gap of 2 points shrinks to $$2(1 - 2\varepsilon) = 1.8$$ points, so a real improvement looks smaller and is harder to separate from seed noise ([[Experiments and Statistics]]). Instance-dependent noise can even reverse a ranking: a model that agrees with the annotator's systematic mistakes is rewarded for them. For a benchmark that matters, have the test set labelled by several experts and adjudicated, and report agreement between annotators as the ceiling.
+With $$\varepsilon = 0.05$$: a perfect model scores $$0.95$$; a model with true accuracy $$0.95$$ scores $$0.95 \cdot 0.95 + 0.05 \cdot 0.05 = 0.905$$; one with $$0.97$$ scores $$0.923$$. The true gap of 2 points shrinks to $$2(1 - 2\varepsilon) = 1.8$$ points, so a real improvement looks smaller and is harder to separate from seed noise ([[Experiments and Statistics]]). Instance-dependent noise can even reverse a ranking: a model that agrees with the annotator's systematic mistakes is rewarded for them. This happens in practice: Northcutt, Athalye and Mueller (2021) estimated that on average at least 3.3% of the test labels are wrong in ten popular benchmarks, and at least 6% in the ImageNet validation set. On just the images whose label they corrected, switching from the original to the corrected labels drops the best of 34 ImageNet models to 29th place and lifts the last one, ResNet-18, to first. Over the whole test set the ranking hardly changes, because such images are few. For a benchmark that matters, have the test set labelled by several experts and adjudicated, and report agreement between annotators as the ceiling.
 
 ### Finding and handling noisy labels
 
@@ -181,7 +181,7 @@ $$
 \mathbb{E}_{(x, y)}\big[w_y\, \ell(x, y)\big] = \sum_c \pi_c\, w_c\, \mathbb{E}\big[\ell(x, c) \mid y = c\big].
 $$
 
-The right-hand side is the loss under a training distribution whose class proportions are $$\pi_c w_c$$ (after normalizing). With $$w_c \propto 1/\pi_c$$, every class contributes equally. Oversampling repeats rare examples (risking overfitting them); undersampling drops common ones (wasting data); weighting keeps every example but makes gradients noisier. For large networks that fit the training set exactly, the effect of weighting fades as training continues, because once every example is classified correctly the weights no longer change the minimizer much (Byrd and Lipton, 2019); resampling and early stopping keep more of the effect.
+The right-hand side is the loss under a training distribution whose class proportions are $$\pi_c w_c$$ (after normalizing). With $$w_c \propto 1/\pi_c$$, every class contributes equally. Oversampling repeats rare examples (risking overfitting them); undersampling drops common ones (wasting data); weighting keeps every example but makes gradients noisier. For large networks that fit the training set exactly, the effect of weighting fades as training continues, because once every example is classified correctly the weights no longer change the minimizer much (Byrd and Lipton, 2019). Oversampling should fade in the same way, since repeating an example is the same as weighting its loss. Early stopping and weight decay keep part of the effect; undersampling the common class keeps it, because the network then sees different data.
 
 ### What rebalancing does to the probabilities
 
@@ -197,7 +197,7 @@ $$
 \frac{0.7 \cdot 0.1 / 0.5}{0.7 \cdot 0.1 / 0.5 + 0.3 \cdot 0.9 / 0.5} = \frac{0.14}{0.14 + 0.54} = 0.21.
 $$
 
-The same score means a 21% chance, not 70%.
+The same score means a 21% chance, not 70%, provided that the 0.7 was calibrated for the balanced data.
 
 ### Threshold moving
 
@@ -238,7 +238,7 @@ Every one of these problems is easier to catch when the dataset is documented. *
 <details class="nb-check" markdown="1">
 <summary markdown="span">Binary test labels are flipped at random with rate $$\varepsilon = 0.1$$. What accuracy will you measure for a model whose true accuracy is $$0.92$$?</summary>
 
-$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon = 0.92 \cdot 0.9 + 0.08 \cdot 0.1 = 0.828 + 0.008 = 0.836$$. Even a perfect model would score only $$0.9$$, and gaps between models shrink by the factor $$1 - 2\varepsilon = 0.8$$ ([Noisy test labels cap what you can measure](#noisy-test-labels-cap-what-you-can-measure)).
+$$a_{\text{measured}} = a(1 - \varepsilon) + (1 - a)\,\varepsilon$$ $$= 0.92 \cdot 0.9 + 0.08 \cdot 0.1$$ $$= 0.828 + 0.008 = 0.836$$. Even a perfect model would score only $$0.9$$, and gaps between models shrink by the factor $$1 - 2\varepsilon = 0.8$$ ([Noisy test labels cap what you can measure](#noisy-test-labels-cap-what-you-can-measure)).
 
 </details>
 
@@ -273,8 +273,8 @@ A network fits the clean, consistent examples first and memorizes the wrong labe
 ## Learn more
 
 - Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499): exact and MinHash deduplication at web scale and its effect on memorization.
-- Northcutt, Jiang and Chuang, [Confident Learning: Estimating Uncertainty in Dataset Labels](https://arxiv.org/abs/1911.00068): finding label errors from out-of-fold predictions.
-- Zhang et al., [Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): networks fit random labels.
+- Northcutt, Jiang and Chuang, [Confident Learning: Estimating Uncertainty in Dataset Labels](https://arxiv.org/abs/1911.00068): finding label errors from out-of-fold predictions. Northcutt, Athalye and Mueller, [Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks](https://arxiv.org/abs/2103.14749), apply it to ten popular test sets.
+- Zhang et al., [Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): networks fit random labels. Arpit et al., [A Closer Look at Memorization in Deep Networks](https://arxiv.org/abs/1706.05394): they learn simple patterns first.
 - Lin et al., [Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): the focal loss and the class-imbalance problem in detection.
 - Gebru et al., [Datasheets for Datasets](https://arxiv.org/abs/1803.09010) and Mitchell et al., [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993).
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the data lectures (filtering and deduplication of pretraining corpora).

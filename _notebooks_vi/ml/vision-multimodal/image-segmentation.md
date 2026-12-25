@@ -2,7 +2,7 @@
 title: Image Segmentation
 subtitle: "Phân vùng ảnh"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]
@@ -69,7 +69,7 @@ Các lớp sâu biết *cái gì* có trong một vùng nhưng đã mất vị t
 **U-Net** (2015) là dạng chuẩn; nó được thiết kế cho ảnh hiển vi y sinh, nơi tập huấn luyện rất nhỏ, và đã trở thành kiến trúc phân vùng mặc định trong mọi lĩnh vực. Skip của nó **nối** (concatenate) đặc trưng encoder với đặc trưng decoder đã phóng to theo trục kênh, sau đó là các phép tích chập học cách kết hợp chúng. Điều này khác với [[Residual Connections|kết nối tắt]] của ResNet, vốn *cộng* đầu vào của một lớp vào đầu ra của nó để dễ tối ưu; skip của U-Net tồn tại để mang chi tiết không gian trở lại.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/image-segmentation-unet.png" alt="U-shaped network diagram. Blue bars are feature maps labelled with channel counts (1, 64, 128, 256, 512, 1024) and spatial sizes (572 by 572 down to 28 by 28). The left side goes down with red max-pool arrows, the right side goes up with green up-convolution arrows, and long grey copy-and-crop arrows join each left level to the right level at the same height. Legend: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
+<img src="/assets/img/notebook/image-segmentation-unet.png" alt="Sơ đồ mạng hình chữ U. Các thanh màu xanh dương là feature map, ghi số kênh (1, 64, 128, 256, 512, 1024) và kích thước không gian (từ 572 nhân 572 xuống 28 nhân 28). Bên trái đi xuống theo các mũi tên đỏ max pool, bên phải đi lên theo các mũi tên xanh lá up-convolution, và các mũi tên xám dài copy and crop nối mỗi tầng bên trái với tầng bên phải ở cùng độ cao. Chú giải: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
 <figcaption>Hình 2. U-Net. Nhánh co (bên trái) áp hai phép tích chập 3×3 mỗi tầng và giảm một nửa độ phân giải bằng max pooling 2×2 trong khi gấp đôi số kênh; nhánh giãn (bên phải) phóng to bằng up-convolution 2×2 và nối với map encoder cùng độ phân giải (mũi tên xám). Các map bị cắt bớt vì bản gốc dùng tích chập không padding; ngày nay phần lớn các bản cài đặt có padding, nên đầu vào và đầu ra cùng kích thước. Một phép tích chập 1×1 cuối cùng cho ra điểm lớp tại mỗi pixel.
 <span class="nb-credit">Nguồn: Ronneberger, Fischer and Brox (2015), <a href="https://arxiv.org/abs/1505.04597">U-Net: Convolutional Networks for Biomedical Image Segmentation</a>, MICCAI 2015, Fig. 1.</span></figcaption>
 </figure>
@@ -126,7 +126,7 @@ $$
 <figcaption>Hình 3. Một transposed convolution với kernel (1, 2, 1) và stride 2, tính bằng tay. Mỗi giá trị đầu vào nhân với kernel và đặt nó xa hơn hai vị trí đầu ra so với lần trước; các con dấu chồng nhau thì cộng lại. Vì kích thước kernel (3) không phải bội của stride (2), vị trí 2 nhận hai lần đóng góp còn các vị trí bên cạnh chỉ một: sự chồng lấn không đều gây ra hiện tượng bàn cờ (checkerboard artifact).</figcaption>
 </figure>
 
-Khi $$k$$ không phải bội của $$s$$, như ở đây, một số vị trí đầu ra nhận nhiều con dấu hơn những vị trí khác. Trong không gian 2 chiều, sự chồng lấn không đều này tạo ra một họa tiết lưới đều đặn, gọi là **checkerboard artifact** (hiện tượng bàn cờ), thấy rõ trong nhiều ảnh sinh ra thời kỳ đầu. Chọn $$k$$ chia hết cho $$s$$ (như $$k = 4, s = 2$$, hoặc $$k = s = 2$$) hoặc dùng nội suy rồi tích chập sẽ tránh được nó.
+Khi $$k$$ không phải bội của $$s$$, như ở đây, một số vị trí đầu ra nhận nhiều con dấu hơn những vị trí khác. Trong không gian 2 chiều, sự chồng lấn không đều này tạo ra một họa tiết lưới đều đặn, gọi là **checkerboard artifact** (hiện tượng bàn cờ), thấy rõ trong nhiều ảnh sinh ra thời kỳ đầu. Chọn $$k$$ chia hết cho $$s$$ (như $$k = 4, s = 2$$, hoặc $$k = s = 2$$) sẽ loại bỏ sự chồng lấn không đều, dù kernel học được vẫn có thể tạo ra một họa tiết nhẹ hơn; nội suy rồi tích chập là lựa chọn an toàn hơn.
 
 ## Dilated convolution {#dilated-convolutions}
 Một cách khác để giữ độ phân giải là giảm kích thước ít hơn. Bỏ các tầng giảm kích thước cuối của backbone giữ map ở stride 8 thay vì 32, nhưng khi đó mỗi bộ lọc 3×3 chỉ thấy một phần nhỏ hơn của ảnh. Một phép tích chập **dilated** (atrous, tích chập giãn) lấy lại ngữ cảnh bằng cách đặt các điểm của kernel cách nhau $$d$$ pixel. Một kernel kích thước $$k$$ với độ giãn $$d$$ phủ
@@ -141,8 +141,8 @@ pixel mà chỉ có $$k$$ trọng số: kernel 3×3 với $$d = 2$$ phủ 5×5, 
 Semantic segmentation không tách được hai chiếc xe chạm nhau, vì pixel của cả hai đều nói "car". Instance segmentation thường bắt đầu từ một [[Object Detection|detector]], vốn đã tách các đối tượng thành từng khung, rồi phân vùng bên trong mỗi khung. **Mask R-CNN** (2017) làm đúng như vậy. Nó là Faster R-CNN có thêm head thứ ba: với mỗi vùng quan tâm, bên cạnh head lớp và head khung, một mạng tích chập hoàn toàn nhỏ dự đoán một mask $$28 \times 28$$, được co giãn theo khung rồi dán vào ảnh.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/image-segmentation-mask-rcnn.png" alt="Pipeline diagram. A photo of children playing football with a box around one player feeds a large feature-map block; a grid-shaped region inside it is extracted by RoIAlign into a smaller block, which branches to a class and box output and through two conv layers to a mask; on the right the same photo shows each player covered by a differently coloured mask." width="640" loading="lazy">
-<figcaption>Hình 4. Mask R-CNN. Mỗi vùng đề xuất được lấy mẫu từ feature map dùng chung bằng RoIAlign; một nhánh dự đoán lớp và tinh chỉnh khung, như trong Faster R-CNN, còn một nhánh tích chập nhỏ dự đoán mask của đối tượng. Kết quả: mỗi người được phát hiện có một mask.
+<img src="/assets/img/notebook/image-segmentation-mask-rcnn.png" alt="Sơ đồ pipeline. Một bức ảnh trẻ em chơi bóng đá, có khung quanh một cầu thủ, đi vào một khối feature map lớn; một vùng dạng lưới trong khối đó được RoIAlign trích ra thành một khối nhỏ hơn, rồi rẽ nhánh tới đầu ra lớp và khung, và qua hai lớp conv tới một mask; bên phải là chính bức ảnh đó, mỗi cầu thủ và quả bóng được phủ một mask màu khác nhau." width="640" loading="lazy">
+<figcaption>Hình 4. Mask R-CNN. Mỗi vùng đề xuất được lấy mẫu từ feature map dùng chung bằng RoIAlign; một nhánh dự đoán lớp và tinh chỉnh khung, như trong Faster R-CNN, còn một nhánh tích chập nhỏ dự đoán mask của đối tượng. Kết quả: mỗi đối tượng được phát hiện có một mask, kể cả quả bóng.
 <span class="nb-credit">Nguồn: He, Gkioxari, Dollár and Girshick (2017), <a href="https://arxiv.org/abs/1703.06870">Mask R-CNN</a>, ICCV 2017, Fig. 1.</span></figcaption>
 </figure>
 
@@ -193,12 +193,14 @@ trong đó $$TP_c$$ đếm các pixel được gán đúng lớp $$c$$, $$FP_c$$
 
 Pixel accuracy không phân biệt được hai mô hình; mIoU cho thấy B tìm được phần lớn cái cột còn A không tìm được gì. Kiểm tra lại liên hệ Dice: $$2 \cdot 0.429 / 1.429 = 0.60$$.
 
-Hai quy ước quan trọng khi so sánh các con số. Các benchmark như Cityscapes và PASCAL VOC cộng dồn $$TP$$, $$FP$$ và $$FN$$ của từng lớp trên *toàn bộ* tập test rồi tính IoU một lần; lấy trung bình IoU của từng ảnh sẽ cho một con số khác, và IoU theo ảnh không xác định với một lớp vắng mặt cả trong ảnh lẫn trong dự đoán. Với panoptic segmentation, **panoptic quality** (PQ) trước hết ghép các vùng dự đoán với vùng thật (IoU trên 0.5) rồi kết hợp chất lượng phân vùng với chất lượng phát hiện: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (|TP| + \tfrac{1}{2}|FP| + \tfrac{1}{2}|FN|)$$.
+Hai quy ước quan trọng khi so sánh các con số. Các benchmark như Cityscapes và PASCAL VOC cộng dồn $$TP$$, $$FP$$ và $$FN$$ của từng lớp trên *toàn bộ* tập test rồi tính IoU một lần; lấy trung bình IoU của từng ảnh sẽ cho một con số khác, và IoU theo ảnh không xác định với một lớp vắng mặt cả trong ảnh lẫn trong dự đoán. Với panoptic segmentation, **panoptic quality** (PQ) trước hết ghép các vùng dự đoán với vùng thật (IoU trên 0.5) rồi kết hợp chất lượng phân vùng với chất lượng phát hiện: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Ở đây $$TP$$, $$FP$$ và $$FN$$ là các vùng được ghép, vùng thừa và vùng bị bỏ sót, không phải pixel.
 
 ## Phân vùng theo prompt: Segment Anything {#promptable-segmentation-segment-anything}
 Mọi mô hình ở trên chỉ phân vùng một danh sách lớp cố định mà nó đã được huấn luyện. **Segment Anything** (SAM, 2023) thì phân vùng bất cứ thứ gì người dùng chỉ vào. Nó có ba phần: một image encoder [[Vision Transformer]] lớn, chạy một lần cho mỗi ảnh; một prompt encoder cho điểm, khung hoặc một mask thô; và một mask decoder nhẹ kết hợp hai thứ đó bằng [[Attention]] và cho ra mask trong chưa tới một giây, để người dùng có thể nhấp chuột tương tác. Một cú nhấp chuột là mơ hồ (cái bánh xe, chiếc xe, hay chiếc xe cùng rơ-moóc của nó?), nên SAM cho ra ba mask ứng viên kèm IoU dự đoán cho mỗi mask.
 
-SAM được huấn luyện trên SA-1B, 11 triệu ảnh với 1.1 tỉ mask, phần lớn do chính mô hình tạo ra trong một vòng lặp gán nhãn và huấn luyện lại. Nó phân vùng được những loại đối tượng chưa từng thấy có nhãn, trong ảnh đời thường, ảnh vệ tinh hay tranh vẽ, mà không cần fine-tune. Nó không phân biệt lớp: nó cho ra mask, không cho ra tên. Trong thực tế nó được ghép với một thứ cung cấp prompt và nhãn, chẳng hạn một detector có các khung dùng làm prompt, hoặc một mô hình open-vocabulary đặt tên cho các vùng. SAM 2 (2024) mở rộng cùng ý tưởng sang video, theo dõi một đối tượng được chỉ định qua các khung hình.
+SAM được huấn luyện trên SA-1B, 11 triệu ảnh với 1.1 tỉ mask, phần lớn do chính mô hình tạo ra trong một vòng lặp gán nhãn và huấn luyện lại. Nó phân vùng được những loại đối tượng chưa từng thấy có nhãn, trong ảnh đời thường, ảnh chụp từ drone hay tranh vẽ, mà không cần fine-tune. Nó không phân biệt lớp: nó cho ra mask, không cho ra tên, nên thường được ghép với một thứ cung cấp prompt và nhãn, chẳng hạn một [[Object Detection#Open-vocabulary detection|detector open-vocabulary]] có các khung dùng làm prompt. SAM 2 (2024) mở rộng cùng ý tưởng sang video, theo dõi một đối tượng được chỉ định qua các khung hình.
+
+SAM 3 (2025) bổ sung phần còn thiếu. Prompt của nó có thể là một khái niệm: một cụm danh từ ngắn như "yellow school bus", hoặc một khung ví dụ. Nó trả về mask cho mọi đối tượng khớp với khái niệm đó trong một ảnh hay một video ngắn, và giữ đúng danh tính của từng đối tượng qua các khung hình. Bên trong, một detector kiểu DETR nhận prompt làm điều kiện để tìm các đối tượng, còn một tracker có kiến trúc của SAM 2 theo dõi chúng, nên detector và bộ phân vùng giờ là một mô hình duy nhất. Cụm từ phải đơn giản; một mô tả cần suy luận vẫn phải đi qua một [[Vision-Language Models|vision-language model]] trước.
 
 ## Những lỗi thường gặp {#pitfalls}
 - **Đổi kích thước map nhãn.** Hãy đổi kích thước mask bằng nội suy nearest-neighbour. Nội suy bilinear giữa mã lớp 3 và 7 sinh ra 5, một lớp không hề có ở đó.
@@ -252,3 +254,4 @@ Mask chứa mã lớp, không phải cường độ sáng. Nội suy giữa các
 - [He et al., Mask R-CNN](https://arxiv.org/abs/1703.06870): instance segmentation xây trên Faster R-CNN, với RoIAlign.
 - [Odena, Dumoulin and Olah, Deconvolution and Checkerboard Artifacts](https://distill.pub/2016/deconv-checkerboard/): giải thích có minh họa về chồng lấn không đều trong transposed convolution.
 - [Kirillov et al., Segment Anything](https://arxiv.org/abs/2304.02643): phân vùng theo prompt và tập dữ liệu SA-1B.
+- [Carion et al., SAM 3: Segment Anything with Concepts](https://arxiv.org/abs/2511.16719): tìm, phân vùng và theo dõi mọi đối tượng khớp với một cụm từ hay một ví dụ.

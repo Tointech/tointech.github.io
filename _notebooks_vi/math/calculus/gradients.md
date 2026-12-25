@@ -2,7 +2,7 @@
 title: Partial Derivatives and Gradients
 subtitle: "Đạo hàm riêng và gradient"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
@@ -45,9 +45,9 @@ Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý t
 <line class="c2 thick" x1="350" y1="186" x2="368.7" y2="207.5"/>
 <polygon class="f2" points="374,213.5 366,209.9 371.5,205.1"/>
 <circle class="f2" cx="350" cy="186" r="3"/>
-<line class="c2 thick" x1="86" y1="78" x2="62.1" y2="47.2"/>
-<polygon class="f2" points="57.2,40.9 64.9,45 59.3,49.4"/>
-<circle class="f2" cx="86" cy="78" r="3"/>
+<line class="c2 thick" x1="86" y1="66.7" x2="61.6" y2="29.4"/>
+<polygon class="f2" points="57.2,22.7 64.6,27.4 58.6,31.4"/>
+<circle class="f2" cx="86" cy="66.7" r="3"/>
 <line class="c3 thick" x1="278" y1="92" x2="270.9" y2="113.2"/>
 <polygon class="f3" points="268.4,120.8 267.5,112.1 274.3,114.3"/>
 <circle class="f1" cx="230" cy="140" r="4"/>
@@ -113,7 +113,7 @@ Một bước gradient descent với learning rate $$\eta = 0.1$$ từ $$(1, 1)$
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div>
-<figcaption>Thử xem: vẫn là f(x, y) = x² + 3y², viết thành ½(2x² + 6y²). Từ (1, 1), mỗi bước là −η∇f, nên mọi đoạn đều rời đường đồng mức của nó theo góc vuông; đoạn đầu tiên đáp xuống (0.8, 0.4) như đã tính ở trên. Bấm vào chỗ xa hơn để bắt đầu từ nơi khác, và đẩy η vượt quá 1/3 để thấy hiện tượng vọt quá (overshooting) được mô tả bên dưới.</figcaption>
+<figcaption>Thử xem: vẫn là f(x, y) = x² + 3y², viết thành ½(2x² + 6y²). Từ (1, 1), mỗi bước là −η∇f, nên mọi đoạn đều rời đường đồng mức của nó theo góc vuông; đoạn đầu tiên đáp xuống (0.8, 0.4) như đã tính ở trên. Bấm vào chỗ xa hơn để bắt đầu từ nơi khác, và đẩy η lên 0.3, ngay dưới giới hạn 1/3 được tính ở đoạn văn tiếp theo: giờ y vọt quá (overshooting) và đổi dấu ở mỗi bước (mỗi bước nhân nó với 1 − 6η = −0.8). Vượt quá 1/3 thì phân kỳ.</figcaption>
 </figure>
 
 Gradient là một hướng cục bộ, không phải một đích đến. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu bảo ta "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$ — vọt quá. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp (iterate) lớn dần thay vì co lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thông thường đi zig-zag; trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] giải thích chính xác điều này.
@@ -144,8 +144,8 @@ Nói bằng lời: các phần dư được gửi ngược trở lại qua các 
 Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán cân nặng của một con chim cánh cụt từ hai số đo, cả hai đều tính bằng milimét, và chỉ như vậy đã đủ để gặp vấn đề thang đo ở mục trước.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/gradients-penguins.png" alt="Ba ô hình. a: các đường đồng mức của sai số bình phương trung bình theo hai trọng số, một trọng số cho mỗi milimét chiều dài vây và một cho mỗi milimét độ sâu mỏ, tạo thành một thung lũng rất hẹp, gần như thẳng đứng quanh điểm cực tiểu (dấu chữ thập đen); các mũi tên màu cam cho hướng gradient tại bốn điểm, mỗi mũi tên cắt các đường đồng mức theo góc vuông; một đường gradient descent màu xanh dương đi zig-zag sang trái sang phải qua thung lũng và bò chậm xuống dọc theo nó. b: độ dốc của loss theo một hướng đơn vị, vẽ theo góc giữa hướng đó và gradient; 24 phép đo sai phân hữu hạn màu cam nằm đúng trên đường cosin màu đen, cao nhất tại 0 độ, bằng 0 tại 90 và 270, thấp nhất tại 180. c: phần loss vượt trên giá trị cực tiểu, theo thang log, theo số bước gradient descent; lần chạy với đặc trưng đã chuẩn hóa giảm xuống dưới 10 mũ trừ 8 chỉ trong khoảng 15 bước, còn lần chạy với đơn vị gốc giảm theo một đường thẳng chậm và cần khoảng 250 bước để đạt 10 mũ trừ 6." loading="lazy">
-<figcaption>Hình 2. Gradient bình phương tối thiểu ∇L = (2/n) Xᵀ(Xw − y) trên 342 con chim cánh cụt Palmer, dự đoán cân nặng (kg) từ chiều dài vây và độ sâu mỏ (cả hai đã trừ trung bình, tính bằng mm). (a) Chiều dài vây biến thiên gấp bảy lần độ sâu mỏ (độ lệch chuẩn 14.0 mm và 2.0 mm), nên loss là một thung lũng hẹp với số điều kiện (condition number) 78. Gradient (màu cam, vẽ với độ dài cố định) vuông góc với các đường đồng mức và chỉ gần như thẳng ngang qua thung lũng, chứ không hướng về điểm cực tiểu. 40 bước gradient descent dội qua dội lại giữa hai vách. (b) Tại điểm cam trên cùng, độ dốc theo một hướng đơn vị u đo bằng sai phân hữu hạn bằng ‖∇L‖ cos θ = 16.5 cos θ với sai lệch không quá 2·10⁻¹⁰: dốc nhất theo hướng gradient, bằng 0 dọc đường đồng mức, âm nhất khi ngược chiều gradient. (c) Với learning rate cố định tốt nhất cho mỗi trường hợp, loss tiến đến cách cực tiểu không quá 10⁻⁶ kg² sau 256 bước khi dùng milimét gốc, nhưng chỉ sau 13 bước khi mỗi đặc trưng được chuẩn hóa (số điều kiện 3.8).
+<img src="/assets/img/notebook/gradients-penguins.png" alt="Ba ô hình. a: các đường đồng mức của sai số bình phương trung bình theo hai trọng số, một trọng số cho mỗi milimét chiều dài vây và một cho mỗi milimét độ dày mỏ, tạo thành một thung lũng rất hẹp, gần như thẳng đứng quanh điểm cực tiểu (dấu chữ thập đen); các mũi tên màu cam cho hướng gradient tại bốn điểm, mỗi mũi tên cắt các đường đồng mức theo góc vuông; một đường gradient descent màu xanh dương đi zig-zag sang trái sang phải qua thung lũng và bò chậm xuống dọc theo nó. b: độ dốc của loss theo một hướng đơn vị, vẽ theo góc giữa hướng đó và gradient; 24 phép đo sai phân hữu hạn màu cam nằm đúng trên đường cosin màu đen, cao nhất tại 0 độ, bằng 0 tại 90 và 270, thấp nhất tại 180. c: phần loss vượt trên giá trị cực tiểu, theo thang log, theo số bước gradient descent; lần chạy với đặc trưng đã chuẩn hóa giảm xuống dưới 10 mũ trừ 8 chỉ trong khoảng 15 bước, còn lần chạy với đơn vị gốc giảm theo một đường thẳng chậm và cần khoảng 250 bước để đạt 10 mũ trừ 6." loading="lazy">
+<figcaption>Hình 2. Gradient bình phương tối thiểu ∇L = (2/n) Xᵀ(Xw − y) trên 342 con chim cánh cụt Palmer, dự đoán cân nặng (kg) từ chiều dài vây và độ dày mỏ (cả hai đã trừ trung bình, tính bằng mm). (a) Chiều dài vây biến thiên gấp bảy lần độ dày mỏ (độ lệch chuẩn 14.0 mm và 2.0 mm), nên loss là một thung lũng hẹp với số điều kiện (condition number) 78. Gradient (màu cam, vẽ với độ dài cố định) vuông góc với các đường đồng mức và hướng gần như thẳng ngang qua thung lũng, chứ không về phía điểm cực tiểu. 40 bước gradient descent dội qua dội lại giữa hai vách. (b) Tại điểm cam trên cùng, độ dốc theo một hướng đơn vị u đo bằng sai phân hữu hạn bằng ‖∇L‖ cos θ = 16.5 cos θ với sai lệch không quá 2·10⁻¹⁰: dốc nhất theo hướng gradient, bằng 0 dọc đường đồng mức, âm nhất khi ngược chiều gradient. (c) Với learning rate cố định tốt nhất cho mỗi trường hợp, loss tiến đến cách cực tiểu không quá 10⁻⁶ kg² sau 256 bước khi dùng milimét gốc, nhưng chỉ sau 13 bước khi mỗi đặc trưng được chuẩn hóa (số điều kiện 3.8).
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -194,6 +194,6 @@ Loss trở thành một thung lũng dài và hẹp, nên gradient chủ yếu ch
 
 ## Tìm hiểu thêm {#learn-more}
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.2 (đạo hàm riêng và gradient) và 5.3 (gradient của hàm có giá trị vector).
-- [CS229](https://cs229.stanford.edu/): tài liệu bài giảng chính (lecture notes), chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): tài liệu bài giảng chính (lecture notes), chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", phần giải tích ma trận (gradient, Hessian).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4, mục 4.3 (Gradient-Based Optimization).

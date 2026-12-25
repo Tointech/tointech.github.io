@@ -2,7 +2,7 @@
 title: Recurrent Neural Networks
 subtitle: "Mạng nơ-ron hồi quy"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -112,13 +112,13 @@ $$
 \Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
 $$
 
-Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$. Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng: $$1.1^{30} \approx 17$$, và chỉ có các đơn vị tanh bị bão hòa mới hãm được nó. (Nếu bỏ tanh, $$W_{hh}^{T-t}$$ sẽ biến đổi đúng như lũy thừa của trị riêng lớn nhất.)
+Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$. Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng: $$1.1^{30} \approx 17$$, và chỉ có các đơn vị tanh bị bão hòa mới hãm được nó. (Nếu bỏ tanh, tích chỉ còn là $$W_{hh}^{T-t}$$, và khi $$T - t$$ lớn thì nó tăng hay giảm như lũy thừa cùng bậc của độ lớn trị riêng lớn nhất.)
 
-Hệ quả rất cụ thể. Gradient *biến mất* không làm việc huấn luyện dừng lại; nó khiến mạng "mù" trước các **phụ thuộc xa** (long-range dependency). Tín hiệu gradient báo rằng "động từ ở bước 40 phải hợp với chủ ngữ ở bước 2" yếu hơn các tín hiệu cục bộ $$0.9^{38}$$ lần, nên trong thực tế các RNN cơ bản chỉ học được những phụ thuộc trải dài khoảng 10 đến 20 bước, xa hơn thì gần như không.
+Hệ quả rất cụ thể. Gradient *biến mất* không làm việc huấn luyện dừng lại; nó khiến mạng "mù" trước các **phụ thuộc xa** (long-range dependency). Tín hiệu gradient báo rằng "động từ ở bước 40 phải hợp với chủ ngữ ở bước 2" khi về tới nơi chỉ còn khoảng $$0.9^{38} \approx 0.02$$ độ lớn ban đầu và bị các tín hiệu cục bộ lấn át, nên trong thực tế các RNN cơ bản chỉ học được những phụ thuộc trải dài khoảng 10 đến 20 bước, xa hơn thì gần như không.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="rnn-unroll" data-config='{"rho":0.9,"T":30,"tanh":true}'></div>
-<figcaption>Thử xem: backpropagation through time trong một RNN có 8 đơn vị ẩn và W = ρ·(ma trận trực giao), nên mọi giá trị kỳ dị của W đều bằng ρ. Chuẩn của gradient ở bước t không vượt quá ρ^(T−t) (nét đứt), đúng là cận đã chứng minh ở trên: với ρ = 0.9, nó giảm xuống dưới 0.05 sau 30 bước. Đẩy ρ lên quá 1 một chút thì nó lại tăng; tắt tanh để thấy tốc độ cấp số nhân thuần túy, vì độ dốc của tanh chỉ có thể làm nó nhỏ thêm.</figcaption>
+<figcaption>Thử xem: backpropagation through time trong một RNN có 8 đơn vị ẩn và W = ρ·(ma trận trực giao), nên mọi giá trị kỳ dị của W đều bằng ρ. Chuẩn của gradient ở bước t không vượt quá ρ^(T−t) (nét đứt), đúng là cận đã chứng minh ở trên. Với ρ = 0.9, cận này giảm xuống dưới 0.05 sau 30 bước; bản thân gradient còn giảm sâu hơn nhiều, xuống khoảng 10⁻⁶, vì độ dốc của tanh làm nó nhỏ thêm ở mỗi bước. Tắt tanh thì hai đường trùng nhau; khi đó đẩy ρ lên quá 1 một chút thì gradient lại tăng. Khi bật tanh, gradient ở đây vẫn biến mất ngay cả với ρ = 1.5.</figcaption>
 </figure>
 
 **Gradient clipping** (cắt gradient) xử lý phía bùng nổ. Nếu chuẩn của gradient vượt quá ngưỡng $$c$$, ta co nó lại:
@@ -164,7 +164,7 @@ $$
 
 Trên đường này không có ma trận trọng số nào và không có độ dốc của tanh, chỉ có cổng quên. Khi mạng muốn nhớ một điều gì đó, nó giữ $$f_t \approx 1$$ cho phần tử đó, và gradient chảy ngược qua nhiều bước mà gần như không bị suy giảm: chính cấu trúc "hàm đồng nhất cộng thêm một chút" là thứ giúp [[Residual Connections]] hiệu quả, chỉ khác là ở đây nó đi dọc theo thời gian thay vì theo chiều sâu. (Cổng quên được thêm vào vài năm sau LSTM gốc, vốn thực chất luôn có $$f_t = 1$$; một mẹo phổ biến là khởi tạo $$b_f$$ bằng 1 hoặc lớn hơn để các ô nhớ ban đầu ở trạng thái "nhớ".)
 
-**Chi phí.** Một LSTM có bốn ma trận trọng số kích thước $$d_h \times (d_h + d_x)$$ cộng với bốn bias, tức $$4 \big( d_h (d_h + d_x) + d_h \big)$$ tham số, gấp bốn lần RNN thường. Với $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$.
+**Chi phí.** Một LSTM có bốn ma trận trọng số kích thước $$d_h \times (d_h + d_x)$$ cộng với bốn bias, tức $$4 \big( d_h (d_h + d_x) + d_h \big)$$ tham số, gấp bốn lần RNN thường. Với $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$. (`nn.LSTM` của PyTorch báo 526,336 cho lớp này, vì ở mỗi chỗ trong bốn chỗ cần bias nó giữ tới hai vector bias, trong khi một là đủ.)
 
 **GRU** (gated recurrent unit, 2014) là một biến thể nhẹ hơn với hai cổng và không có ô nhớ riêng: cổng cập nhật $$z_t$$ nội suy giữa trạng thái cũ và một giá trị ứng viên, $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$, còn cổng reset kiểm soát xem giá trị ứng viên được thấy bao nhiêu phần của $$h_{t-1}$$. Trên nhiều bài toán, GRU cho kết quả xấp xỉ LSTM mà chỉ cần ba ma trận thay vì bốn.
 
@@ -176,7 +176,7 @@ Trong mô hình **encoder–decoder** (sequence-to-sequence) cho dịch máy nă
 - **Độ dài đường đi.** Trong RNN, thông tin từ bước 1 đến được bước $$T$$ sau $$T - 1$$ lần áp dụng phép hồi quy, và gradient cũng phải đi con đường dài như vậy. Trong self-attention, mọi token đến được mọi token khác chỉ trong một bước.
 - **Tính song song.** Không thể tính $$h_t$$ trước khi có $$h_{t-1}$$, nên huấn luyện RNN trên một chuỗi dài $$T$$ cần $$T$$ bước tuần tự, mỗi bước là một phép nhân ma trận–vector nhỏ, tận dụng GPU rất kém. Attention xử lý cùng lúc mọi vị trí của một chuỗi huấn luyện bằng các phép nhân ma trận lớn ([[How a GPU Works]]).
 
-Khi suy luận (inference) thì lợi thế lại đảo chiều. RNN mang một trạng thái kích thước cố định, nên sinh mỗi token mới đều tốn như nhau và bộ nhớ không tăng theo ngữ cảnh; còn Transformer phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các kiến trúc **hồi quy tuyến tính** gần đây (các state-space model như Mamba, và các mô hình giống RNN như RWKV) cố gắng có được cả hai: phép hồi quy của chúng tuyến tính theo trạng thái, cho phép huấn luyện song song trên cả chuỗi (dưới dạng một phép scan), trong khi lúc sinh văn bản vẫn chỉ giữ một trạng thái kích thước không đổi. Liệu chúng có thể theo kịp hoàn toàn attention trong những bài toán cần nhớ lại chính xác từ ngữ cảnh dài hay không vẫn là một câu hỏi nghiên cứu đang mở.
+Khi suy luận (inference) thì lợi thế lại đảo chiều. RNN mang một trạng thái kích thước cố định, nên sinh mỗi token mới đều tốn như nhau và bộ nhớ không tăng theo ngữ cảnh; còn Transformer phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các kiến trúc **hồi quy tuyến tính** gần đây (các state-space model như Mamba, và các mô hình giống RNN như RWKV) cố gắng có được cả hai: phép hồi quy của chúng tuyến tính theo trạng thái, cho phép huấn luyện song song trên cả chuỗi (dưới dạng một phép scan), trong khi lúc sinh văn bản vẫn chỉ giữ một trạng thái kích thước không đổi. Cái giá là một trạng thái kích thước cố định không thể lưu chính xác một ngữ cảnh dài tùy ý, nên các mô hình này thua attention trong những bài toán cần nhớ lại chính xác, và các mô hình lớn xây từ chúng thường vẫn giữ lại vài lớp attention ([[State-Space Models]]).
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -204,7 +204,7 @@ Không. Clipping chỉ giới hạn độ dài của những gradient quá lớn
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một lớp LSTM với kích thước ẩn $$d_h = 128$$ và kích thước đầu vào $$d_x = 64$$ có bao nhiêu tham số?</summary>
 
-Bốn cổng, mỗi cổng có một ma trận $$d_h \times (d_h + d_x)$$ và một bias:
+Ba cổng và giá trị ứng viên, mỗi thứ có một ma trận $$d_h \times (d_h + d_x)$$ và một bias:
 
 $$
 4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .

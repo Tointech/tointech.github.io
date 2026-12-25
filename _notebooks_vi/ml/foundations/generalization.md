@@ -168,6 +168,6 @@ MSE kiểm tra bằng $$\sigma^2(1 + d/n)$$, nên cần $$d/n \le 0.1$$, tức $
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2, mục 2.2 "Assessing Model Accuracy" (bao gồm cả đánh đổi độ chệch – phương sai).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về tổng quát hóa (đánh đổi độ chệch – phương sai và double descent).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về tổng quát hóa (đánh đổi độ chệch – phương sai và double descent).
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 5, mục 5.2 "Capacity, Overfitting and Underfitting" và mục 5.4 về độ chệch và phương sai.
 - [CS229 machine learning tips and tricks cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks): so sánh nhanh underfitting và overfitting.

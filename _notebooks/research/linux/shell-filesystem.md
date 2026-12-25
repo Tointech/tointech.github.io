@@ -1,7 +1,7 @@
 ---
 title: The Shell and the Filesystem
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
@@ -15,7 +15,7 @@ Open a terminal now and type along. Everything here works in bash on a typical U
 
 ## Terminal, shell and TTY
 
-Three different programs are involved when you type `ls` and see a list of files, and the words for them are often mixed up.
+Three different pieces are involved when you type `ls` and see a list of files, and the words for them are often mixed up.
 
 - The **terminal emulator** is the window: GNOME Terminal, iTerm2, Windows Terminal, the terminal panel in VS Code. It draws characters and turns your key presses into bytes. It knows nothing about files or commands.
 - The **TTY** (from "teletypewriter") is a device inside the kernel that connects the terminal to the programs. Today it is almost always a *pseudo-terminal*, a pair of virtual devices; the program side appears as a file such as `/dev/pts/3`. The TTY does a little work of its own: it echoes what you type, lets you erase with Backspace before you press Enter, and turns Ctrl-C into a signal that stops the running program (signals are the subject of [[Processes and Resources]]).
@@ -87,7 +87,10 @@ A command line has a fixed grammar:
 
 ```bash
 ls -l -h --sort=time /data/runs
-#  ^program  ^short options  ^long option  ^argument
+# ls            the program
+# -l -h         two short options
+# --sort=time   a long option with its value
+# /data/runs    the argument
 ```
 
 - The first word is the **program** (or a shell builtin, see below).
@@ -141,7 +144,7 @@ A disk joins the tree by being *mounted* on a directory. On a GPU server the tre
 
 ```bash
 df -h            # each mounted file system, its size, used and free space, and mount point
-findmnt          # the same as a tree, with the type (ext4, xfs, nfs, tmpfs ...)
+findmnt          # the mounts as a tree, with their type (ext4, xfs, nfs, tmpfs ...)
 lsblk            # the physical disks and their partitions
 df -h .          # which disk the current directory is on
 ```
@@ -152,8 +155,8 @@ Even on a local disk, the cost of a file is paid per file, not per byte. Figure 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Three panels. a: histogram of file sizes on a log scale for the 5,792 files of a CPython checkout, peaking just above 4 KiB, with a dashed line at the 4 KiB block size; median 4.7 KiB, 47% of files under 4 KiB. b: cumulative share of files and of bytes against file size; the curve for files rises far to the left of the curve for bytes, so the smallest half of the files hold 3.0% of the bytes; apparent size 130 MB, 144 MB when every file is rounded up to whole 4 KiB blocks. c: read and write throughput on a log scale for 64 MiB of data split into files of 1 KiB to 64 MiB; reading rises from 48 MiB/s for 65,536 files of 1 KiB to about 7,700 to 9,800 MiB/s for files of 1 MiB and more, writing from 14 MiB/s to about 1,050 MiB/s." loading="lazy">
-<figcaption>Figure 2. File sizes in a real source tree, and what small files cost. (a) Every file in a checkout of the CPython repository (5,792 files; the 35 empty ones are not drawn): the sizes span six orders of magnitude, with a median of 4.7 KiB. (b) The same files sorted by size: the smallest half hold only 3.0% of the bytes, and the largest 1% hold 26%. Because each file occupies whole 4 KiB blocks, the 130 MB that <code>ls -l</code> adds up take 144 MB of whole blocks; <code>du</code> counts blocks, so it reports more than the sizes add up to. (c) Writing and reading back 64 MiB as files of one size, measured on a server's local file system with the data in the page cache. As 65,536 files of 1 KiB, reading runs at 48 MiB/s; as files of 1 MiB or more, at 7,700 to 9,800 MiB/s, about 200 times faster for the same bytes. Opening, closing and looking up each file is the cost, and on a network file system every one of those steps is a round trip, which is why datasets of millions of small files are packed into a few large shards.
-<span class="nb-credit">Data: the CPython source tree (github.com/python/cpython, PSF licence), commit c76d734 of 5 December 2026. Figure drawn for this notebook (file sizes computed; panel c measured on a server CPU).</span></figcaption>
+<figcaption>Figure 2. File sizes in a real source tree, and what small files cost. (a) Every file in a checkout of the CPython repository (5,792 files; the 35 empty ones are not drawn): the sizes span six orders of magnitude, with a median of 4.7 KiB. (b) The same files sorted by size: the smallest half hold only 3.0% of the bytes, and the largest 1% hold 26%. Because each file occupies whole 4 KiB blocks, the 130 MB that <code>ls -l</code> adds up take 144 MB of whole blocks; <code>du</code> counts blocks, so it reports more than the sizes add up to. (c) Writing and reading back 64 MiB as files of one size, measured on a server's local file system with the data in the page cache. As 65,536 files of 1 KiB, reading runs at 48 MiB/s; as files of 1 MiB or more, at 7,700 to 9,800 MiB/s, 160 to 200 times faster for the same bytes. Opening, closing and looking up each file is the cost, and on a network file system every one of those steps is a round trip, which is why datasets of millions of small files are packed into a few large shards.
+<span class="nb-credit">Data: the CPython source tree (github.com/python/cpython, PSF licence), commit c76d734c1d of 5 December 2026. Figure drawn for this notebook (file sizes computed; panel c measured on a server CPU).</span></figcaption>
 </figure>
 
 ## Paths: where you are and how to name a file
@@ -179,13 +182,13 @@ ls -la ~/projects/mil
 
 ```text
 total 28
-drwxr-xr-x  5 alice alice 4096 Dec  6 10:12 .
+drwxr-xr-x  4 alice alice 4096 Dec  6 10:15 .
 drwxr-xr-x 12 alice alice 4096 Dec  1 09:03 ..
--rw-r--r--  1 alice alice  418 Dec  6 10:12 .gitignore
 drwxr-xr-x  8 alice alice 4096 Dec  6 10:15 .git
-lrwxrwxrwx  1 alice alice   26 Dec  6 10:15 data -> /mnt/shared/datasets/imagenet
--rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
+-rw-r--r--  1 alice alice  418 Dec  6 10:12 .gitignore
 drwxr-xr-x  2 alice alice 4096 Dec  5 18:40 configs
+lrwxrwxrwx  1 alice alice   29 Dec  6 10:15 data -> /mnt/shared/datasets/imagenet
+-rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
 ```
 
 `-l` gives the long format, `-a` includes hidden files (names starting with a dot). Each line reads, from left to right:
@@ -207,7 +210,7 @@ ln -s /mnt/shared/datasets/imagenet data   # create link "data" pointing to the 
 readlink -f data                       # where it really points
 ```
 
-Deleting the link (`rm data`, no trailing slash) removes only the link, not the dataset.
+Deleting the link (`rm data`, no trailing slash) removes only the link, not the dataset. With the slash, `rm -r data/` goes through the link and deletes the files of the dataset itself.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Print the directory you are in.","hint":"pwd (print working directory)","check":{"type":"command_matches","regex":"^\\s*pwd\\s*$"}},{"prompt":"List everything in your home directory, hidden files included, in long format.","hint":"ls -la","check":[{"type":"command_matches","regex":"^\\s*ls\\s+(-la|-al|-l\\s+-a|-a\\s+-l)\\b"},{"type":"output_contains","text":".bashrc"}]},{"prompt":"Go into the vit project, which is inside projects.","hint":"cd projects/vit (Tab completes names)","check":{"type":"cwd","path":"~/projects/vit"}},{"prompt":"Your home directory has a link called data. Find out where it points.","hint":"ls -l ~/data or readlink ~/data","check":{"type":"output_contains","text":"/mnt/shared/datasets/cifar10"}},{"prompt":"In the vit project, create runs/exp1 with one command (runs does not exist yet).","hint":"mkdir -p runs/exp1 (-p creates the missing parent too)","check":{"type":"exists","path":"~/projects/vit/runs/exp1","kind":"dir"}},{"prompt":"Find every .py file under your home directory.","hint":"find ~ -name \"*.py\" (quote the pattern so the shell does not expand it)","check":[{"type":"command_matches","regex":"^\\s*find\\b"},{"type":"output_contains","text":"train.py"}]}]}'></div>
@@ -225,7 +228,7 @@ rm notes.txt                     # delete a file
 rm -r old_run/                   # delete a directory and everything inside it
 ```
 
-**There is no trash can.** `rm` unlinks the file at once, and on a shared server nobody can bring it back unless there are backups (home directories on NFS sometimes have snapshots; scratch disks almost never do). `rm -rf` adds "force": no questions, no errors for missing files. The dangerous pattern is a variable or glob that expands to something you did not expect, such as `rm -rf "$OUTDIR"/` when `OUTDIR` happens to be empty, which becomes `rm -rf /`. Safe habits:
+**There is no trash can.** `rm` unlinks the file at once, and on a shared server nobody can bring it back unless there are backups (home directories on NFS sometimes have snapshots; scratch disks almost never do). `rm -rf` adds "force": no questions, no errors for missing files. The dangerous pattern is a variable or glob that expands to something you did not expect, such as `rm -rf "$OUTDIR"/*` when `OUTDIR` happens to be empty, which becomes `rm -rf /*`. (GNU `rm` refuses a bare `/`, but here the glob has already turned `/*` into `/bin`, `/home` and the rest.) Safe habits:
 
 - Run `ls` with the exact same arguments first, then press the up arrow and replace `ls` with `rm`.
 - Use `rm -i` (ask for each file) or `rm -I` (ask once if more than three files) when deleting by pattern.
@@ -249,7 +252,7 @@ The quotes around `'*.py'` matter: without them the shell would expand `*.py` to
 
 ## What the shell does to your line before running it
 
-When you press Enter, bash does not hand your text to the program as it is. It first rewrites it in several steps: it expands `~`, variables like `$HOME`, command substitutions like `$(date)`, brace patterns and globs, then splits the result into words, and removes quotes. Only then does it start the program with the final list of words as its arguments. Most shell surprises are this rewriting, and `echo` lets you preview it.
+When you press Enter, bash does not hand your text to the program as it is. It first rewrites it in several steps, in this order: it expands brace patterns; then `~`, variables like `$HOME` and command substitutions like `$(date)`; it splits the values of those variables and substitutions into words; it expands globs; and it removes quotes. Only then does it start the program with the final list of words as its arguments. Most shell surprises are this rewriting, and `echo` lets you preview it.
 
 ### Globbing
 
@@ -271,7 +274,7 @@ Brace expansion is different from globbing: it generates words even if no such f
 
 ### Quoting, and why spaces in names hurt
 
-After expansion, bash splits the line into words at spaces. A file named `my run.log` is therefore two arguments, `my` and `run.log`, unless you quote it.
+Bash splits your line into words at spaces, and splits the value of an unquoted variable the same way (zsh leaves the value whole). A file named `my run.log` is therefore two arguments, `my` and `run.log`, unless you quote it. Names that come from a glob are safe, because globs are expanded after the splitting: `rm *.log` passes `my run.log` as one argument.
 
 ```bash
 f="my run.log"
@@ -308,8 +311,8 @@ The current directory is not on `PATH` (on purpose: a malicious file named `ls` 
 
 Files whose names start with a dot (dotfiles) in your home directory configure your tools. Bash reads two kinds of startup files, and which one runs depends on the kind of shell:
 
-- A **login shell** (the first shell after SSH login, shown as `-bash`) reads `~/.bash_profile`, or if that does not exist `~/.bash_login`, or else `~/.profile`. Ubuntu creates `~/.profile`.
-- An **interactive non-login shell** (a new tmux window, a new terminal tab on a desktop, typing `bash`) reads `~/.bashrc`.
+- A **login shell** (the first shell after SSH login and, by default, the shell in every new tmux window, shown as `-bash`) reads `~/.bash_profile`, or if that does not exist `~/.bash_login`, or else `~/.profile`. Ubuntu creates `~/.profile`.
+- An **interactive non-login shell** (a new terminal tab on a desktop, typing `bash`) reads `~/.bashrc`.
 
 On Ubuntu, `~/.profile` sources `~/.bashrc`, so in practice you put everything in `~/.bashrc`. If you create a `~/.bash_profile` yourself, bash stops reading `~/.profile`, and your `~/.bashrc` silently stops loading at login; the fix is to add one line to `~/.bash_profile`:
 
@@ -330,6 +333,8 @@ export HF_HOME=/scratch/alice/hf_cache   # keep large caches off a small home qu
 
 Changes take effect in new shells; to apply them to the current one, run `source ~/.bashrc` (or `. ~/.bashrc`). `source` runs the file inside the current shell instead of in a child, which is the only way a file can change your current shell's variables.
 
+One trap: Ubuntu's `~/.bashrc` begins with a test that stops reading the file when the shell is not interactive. A command sent over SSH, such as `ssh gpu01 nvcc --version`, therefore never reaches the lines you add at the end. Put the exports such commands need above that test, or give the full path of the program.
+
 ## History, completion and keyboard shortcuts
 
 You will type the same long commands many times. The shell remembers them.
@@ -343,7 +348,7 @@ history | tail -20     # the last 20 commands, numbered
 
 **Ctrl-R** is the single most useful shortcut: press it, type any fragment (`torchrun`), and bash shows the latest matching command; press Ctrl-R again for older matches, Enter to run, or an arrow key to edit first. History is saved to `~/.bash_history` when the shell exits. Ubuntu's default `~/.bashrc` sets `HISTCONTROL=ignoreboth`, which also means a command that starts with a space is not saved, a simple way to keep a token you pasted out of the history file.
 
-**Tab** completes command names, file names and, for many programs, options and subcommands (`git che` then Tab gives `git checkout`). Press Tab twice to list all completions. Typing a few letters and Tab is faster than typing and avoids typos in long checkpoint names.
+**Tab** completes command names, file names and, for many programs, options and subcommands (`git chec` then Tab gives `git checkout`). Press Tab twice to list all completions. Typing a few letters and Tab is faster than typing and avoids typos in long checkpoint names.
 
 The line-editing shortcuts come from Emacs and work in bash, zsh, the Python prompt and many other programs. The most useful ones are listed here.
 
@@ -360,7 +365,7 @@ The line-editing shortcuts come from Emacs and work in bash, zsh, the Python pro
 | Ctrl-D | end of input; on an empty prompt, exit the shell |
 | Ctrl-S / Ctrl-Q | freeze / unfreeze terminal output (if the screen seems hung, try Ctrl-Q) |
 
-On macOS terminals the Alt shortcuts need "Use Option as Meta key" switched on in the terminal's settings.
+On macOS terminals the Alt shortcuts need "Use Option as Meta key" switched on in the terminal's settings. In zsh, Ctrl-U cuts the whole line.
 
 ## Cheat sheet
 
@@ -426,7 +431,7 @@ Both come from the same rule: a child process gets a copy of its parent's workin
 
 ## Learn more
 
-- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): lectures "Course overview + the shell" and "Shell Tools and Scripting", short and practical, with exercises.
+- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Course Overview + Introduction to the Shell" (2026) and, from the 2020 edition, ["Shell Tools and Scripting"](https://missing.csail.mit.edu/2020/shell-tools/); short and practical, with exercises.
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): a free book; Part 1 ("Learning the Shell") covers navigation, the file tree, expansion and quoting in depth.
 - `man bash`: long, but the sections EXPANSION and QUOTING are the definitive reference for everything in "What the shell does to your line".
 - `man hier`: the standard meaning of each top-level directory on your own system.

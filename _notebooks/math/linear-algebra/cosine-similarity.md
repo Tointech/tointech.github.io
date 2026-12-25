@@ -1,7 +1,7 @@
 ---
 title: Cosine Similarity
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -68,14 +68,14 @@ Word counts over the vocabulary (*learning*, *model*, *cat*):
 A vs B: $$A^\top B = 10 + 10 + 0 = 20$$, $$\lVert A \rVert = \sqrt{2} = 1.414$$, $$\lVert B \rVert = \sqrt{201} = 14.18$$, so
 
 $$
-\cos(A, B) = \frac{20}{1.414 \times 14.18} = 0.998.
+\cos(A, B) = \frac{20}{\sqrt{2}\,\sqrt{201}} = 0.998.
 $$
 
 A vs C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, so $$\cos(A, C) = 1/2 = 0.5$$.
 
 Euclidean distance says the opposite: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ but $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Cosine puts the long paper next to the note (right topic); Euclidean puts the cat note next to it (similar length).
 
-The same thing happens with real text (Figure 2). Cut the lines of nine Shakespeare characters, each from a different play, into excerpts of random length. Turn every excerpt into a word-count vector and ask which excerpt is nearest to which.
+The same thing happens with real text (Figure 2). Cut the lines of nine Shakespeare characters, from nine plays, into excerpts of random length. Turn every excerpt into a word-count vector and ask which excerpt is nearest to which.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Three panels. a: log–log scatter of each excerpt's length against the length of its nearest neighbour; orange Euclidean neighbours lie below the diagonal, many at the minimum length of 20 words, while blue cosine neighbours lie mostly at the top, 400 to 600 words, whatever the query's length. b: for one 174-word Romeo excerpt, the cosine similarity to every other excerpt against that excerpt's length; similarity rises with length; the Euclidean nearest (orange ring) is a 45-word excerpt by another character with cosine 0.41, the cosine nearest (blue ring) is a 481-word Romeo excerpt with cosine 0.56. c: bars of how often the nearest neighbour comes from the same character: 29% for Euclidean distance on raw counts, 43% for cosine, 43% for Euclidean distance on unit-length vectors, against a dashed chance line at 12%." loading="lazy">
@@ -133,7 +133,7 @@ $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, so the distance i
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two users rated the same three films $$(1, 1, 1)$$ and $$(5, 5, 5)$$ on a 1–5 scale. What does cosine similarity say about them, and is that right?</summary>
 
-Cosine is 1, "identical taste", yet one user disliked every film and the other loved them all. Here the magnitude is the information, and cosine throws it away. Center the ratings on each user's mean first, or use a measure that keeps magnitude, such as Euclidean distance.
+Cosine is 1, "identical taste", yet one user disliked every film and the other loved them all. Here the magnitude is the information, and cosine throws it away. Subtract the middle of the scale, 3, first: the vectors become $$(-2, -2, -2)$$ and $$(2, 2, 2)$$, and their cosine is $$-1$$. Or use a measure that keeps magnitude, such as Euclidean distance. (Subtracting each user's own mean, a common step in recommender systems, would not help here: both vectors become zero and the cosine is undefined.)
 
 </details>
 

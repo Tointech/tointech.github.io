@@ -1,5 +1,6 @@
 """Cross-Entropy and KL Divergence note: a softmax classifier's cross-entropy on digits, and forward vs reverse KL
 fits of one Gaussian to a two-mode real distribution (iris petal lengths)."""
+from scipy.optimize import minimize
 from sklearn.datasets import load_digits, load_iris
 
 from nbstyle import C, GREY, LIGHT, new_figure, np, panel, save
@@ -78,7 +79,7 @@ panel(b, "b", "Loss is not accuracy", "trained on 300 digits, no regularization"
 
 # ---------- forward vs reverse KL on iris petal lengths ----------
 f = load_iris().data[:, 2]  # petal length (cm), 150 flowers: setosa short, the other two species long
-grid = np.linspace(-1, 9, 2001)
+grid = np.linspace(-8, 16, 4801)  # wide enough for the tails of every fit
 dx = grid[1] - grid[0]
 bw = 0.5 * 1.06 * f.std() * len(f) ** -0.2  # Gaussian KDE (half Silverman's bandwidth) as the target density p
 p = np.exp(-0.5 * ((grid[:, None] - f[None]) / bw) ** 2).sum(1)
@@ -94,14 +95,14 @@ def kl(a_, b_):
     return np.sum(a_[m] * np.log(a_[m] / np.maximum(b_[m], 1e-300))) * dx
 
 
-ms = np.linspace(0.5, 7.5, 281)
-ss = np.linspace(0.05, 3, 237)
-fwd = np.array([[kl(p, gauss(m, s)) for s in ss] for m in ms])
-rev = np.array([[kl(gauss(m, s), p) for s in ss] for m in ms])
-i, j = np.unravel_index(np.argmin(fwd), fwd.shape)
-mf, sf = ms[i], ss[j]
-i, j = np.unravel_index(np.argmin(rev), rev.shape)
-mr, sr = ms[i], ss[j]
+def fit(loss):
+    """Mean and sd of the Gaussian with the smallest loss: a coarse grid, then a local search from its best point."""
+    start = min(((m, s) for m in np.linspace(0.5, 7.5, 71) for s in np.linspace(0.05, 3, 60)), key=lambda v: loss(*v))
+    return minimize(lambda v: loss(*v), start, method="Nelder-Mead", options={"xatol": 1e-5, "fatol": 1e-10}).x
+
+
+mf, sf = fit(lambda m, s: kl(p, gauss(m, s)))
+mr, sr = fit(lambda m, s: kl(gauss(m, s), p))
 
 c.hist(f, bins=np.arange(0.8, 7.2, 0.2), density=True, color=LIGHT, lw=0, label="data")
 c.plot(grid, gauss(mf, sf), color=C["blue"], lw=1.5, label="min KL(p ‖ q)")
@@ -114,7 +115,7 @@ panel(c, "c", "Forward vs reverse KL", f"one Gaussian q fitted to {len(f)} iris 
 
 print("acc best", hist[best], "share loss wrong", share_wrong, "n wrong", wrong.sum(), "max loss", loss_i.max(),
       "final", hist[-1], "init", hist[0], "argbest step", hist[best, 0])
-print("fwd", mf, sf, "mean/sd", f.mean(), f.std(), "KLf", fwd.min(), "rev", mr, sr, rev.min(), "bw", bw,
+print("fwd", mf, sf, "mean/sd", f.mean(), f.std(), "KLf", kl(p, gauss(mf, sf)), "rev", mr, sr, kl(gauss(mr, sr), p), "bw", bw,
       "mass of q_fwd in gap 2-3cm", (gauss(mf, sf) * ((grid > 2) & (grid < 3))).sum() * dx, "data in gap", ((f > 2) & (f < 3)).sum(),
       "fwd of rev fit", kl(p, gauss(mr, sr)), "rev of fwd fit", kl(gauss(mf, sf), p))
 save(fig, "cross-entropy-digits-iris")

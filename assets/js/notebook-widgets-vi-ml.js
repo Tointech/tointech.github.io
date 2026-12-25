@@ -99,9 +99,9 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
     " · bấm Bước: mỗi bước gán mọi điểm cho tâm gần nhất, rồi dời mỗi tâm về trung bình các điểm của nó",
   " · converged (assignments stopped changing)": " · đã hội tụ (phép gán không còn thay đổi)",
   " · worse than the best run so far (J = ": " · tệ hơn lần chạy tốt nhất tới giờ (J = ",
-  "): a local optimum from a bad start": "): một cực tiểu địa phương do khởi đầu tồi",
+  "): a local optimum from a bad start": "): một cực tiểu cục bộ do khởi đầu tồi",
   " · try New random init: some starts end in a worse local optimum":
-    " · thử Khởi tạo ngẫu nhiên mới: có những điểm khởi đầu dẫn tới cực tiểu địa phương tệ hơn",
+    " · thử Khởi tạo ngẫu nhiên mới: có những điểm khởi đầu dẫn tới cực tiểu cục bộ tệ hơn",
   " · J never increases from one step to the next": " · J không bao giờ tăng từ bước này sang bước sau",
 
   // pca

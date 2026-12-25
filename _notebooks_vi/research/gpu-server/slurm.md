@@ -2,7 +2,7 @@
 title: Job Schedulers and Slurm
 subtitle: "Bộ lập lịch job và Slurm"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
@@ -38,8 +38,8 @@ Cái giá phải trả là bạn phải nói trước mình cần gì, và phả
 <rect class="fm" x="200" y="40" width="160" height="150" rx="6"/><rect class="cm" x="200" y="40" width="160" height="150" rx="6"/>
 <text class="tb tc" x="280" y="62">controller (slurmctld)</text>
 <text class="ts tc" x="280" y="80">hàng đợi theo ưu tiên</text>
-<rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="103">101 alice gpu:2 PD</text>
-<rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="125">102 bob gpu:8 PD</text>
+<rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="103">101 bob 2×gpu:8 PD</text>
+<rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="125">102 alice gpu:2 PD</text>
 <rect class="f3" x="215" y="134" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="147">97 carol gpu:4 R</text>
 <rect class="f3" x="215" y="156" width="130" height="18" rx="3" fill-opacity="0.35"/><text class="ts" x="221" y="169">99 alice gpu:1 R</text>
 <line class="c1 thick" x1="150" y1="85" x2="198" y2="85" marker-end="url(#slurm-arrow)"/>
@@ -55,11 +55,11 @@ Cái giá phải trả là bạn phải nói trước mình cần gì, và phả
 <rect class="fb" x="420" y="178" width="90" height="34" rx="4"/><rect class="cm" x="420" y="178" width="90" height="34" rx="4"/><text class="ts tc" x="465" y="199">dbg01 2 GPU</text>
 <line class="c1 thick" x1="360" y1="100" x2="408" y2="80" marker-end="url(#slurm-arrow)"/>
 <line class="c1 thick" x1="360" y1="150" x2="408" y2="180" marker-end="url(#slurm-arrow)"/>
-<text class="ts tc" x="384" y="140">khởi chạy</text>
+<text class="ts tc" x="384" y="140">chạy</text>
 <text class="ts" x="20" y="240">PD = pending (đang chờ trong hàng đợi), R = running (đang chạy).</text>
 <text class="ts" x="20" y="256">Controller khởi chạy một job khi tài nguyên nó cần đã trống và không có job ưu tiên cao hơn nào đang chờ chúng.</text>
 </svg>
-<figcaption>Hình 1. Bạn làm việc trên login node và gửi job; controller giữ một hàng đợi theo độ ưu tiên và khởi chạy mỗi job trên các compute node của partition mà job đó yêu cầu, giữ chỗ đúng số GPU, nhân CPU và bộ nhớ đã xin.</figcaption>
+<figcaption>Hình 1. Bạn làm việc trên login node và gửi job; controller giữ một hàng đợi theo độ ưu tiên và khởi chạy mỗi job trên các compute node của partition mà job đó yêu cầu, giữ chỗ đúng số GPU, nhân CPU và bộ nhớ đã xin. Ở đây job 101 xin trọn hai node nên phải chờ dù <code>gpu04</code> đang trống. Job 102 chỉ cần hai GPU, nên backfill (ở dưới) có thể cho nó chạy trước, trên một node mà job 101 không chờ tới.</figcaption>
 </figure>
 
 Các thuật ngữ:
@@ -138,7 +138,7 @@ python -u train.py --config configs/vit_base.yaml --num-workers "$SLURM_CPUS_PER
 Gửi nó từ login node rồi theo dõi:
 
 ```bash
-mkdir -p logs                   # Slurm KHÔNG tự tạo thư mục log; nếu thiếu, job sẽ thất bại mà không có log nào
+mkdir -p logs                   # trước bản 23.02, Slurm không tự tạo thư mục này; nếu thiếu, job thất bại mà không có log nào
 sbatch train.sbatch             # in ra "Submitted batch job 4815162"
 squeue -u $USER                 # PD, rồi R
 tail -f logs/vit-base-4815162.out
@@ -214,7 +214,7 @@ python train.py --max-steps 50        # thử nghiệm
 exit                                  # trả lại allocation ngay lập tức
 ```
 
-`--pty` gắn một terminal vào để shell có thể tương tác. Allocation kéo dài đến khi bạn thoát hoặc hết thời gian, và nó bị tính vào phần fair share của bạn trong suốt thời gian đó, dù bạn có gõ phím hay không. Để một GPU tương tác ngồi không cả buổi chiều là cách lãng phí cluster phổ biến nhất. Hãy chạy `srun` bên trong tmux trên login node để rớt kết nối không làm mất phiên, và thoát ngay khi làm xong. (`salloc` là lệnh liên quan: nó cấp phát tài nguyên rồi cho bạn một shell trên login node, từ đó `srun` khởi chạy các step trên allocation.)
+`--pty` gắn một terminal vào để shell có thể tương tác. Allocation kéo dài đến khi bạn thoát hoặc hết thời gian, và nó bị tính vào phần fair share của bạn trong suốt thời gian đó, dù bạn có gõ phím hay không. Để một GPU tương tác ngồi không cả buổi chiều là cách lãng phí cluster phổ biến nhất. Hãy chạy `srun` bên trong tmux trên login node để rớt kết nối không làm mất phiên, và thoát ngay khi làm xong. (`salloc` là lệnh liên quan: nó cấp phát tài nguyên rồi cho bạn một shell, từ đó `srun` khởi chạy các step trên allocation. Mặc định shell này nằm trên login node; một số cluster cấu hình để nó mở ngay trên compute node.)
 
 Nhiều cluster còn cho phép SSH vào một compute node *khi bạn đang có job chạy trên đó*, rất tiện để chạy `nvidia-smi` hay `py-spy` bên cạnh một batch job. Quyền truy cập hết khi job kết thúc.
 
@@ -255,7 +255,7 @@ Từng phần làm gì:
 - `srun` chạy lệnh một lần cho mỗi task, nên với `--ntasks-per-node=1` thì mỗi node chạy một lần. Tùy phiên bản Slurm, `srun` có thể không kế thừa `--cpus-per-task` từ batch script; truyền nó một cách tường minh thì luôn an toàn.
 - Mỗi `torchrun` gặp các torchrun khác tại `HEAD:29500` (cổng trống nào cũng được), chúng thống nhất các rank, rồi mỗi torchrun khởi chạy 8 worker với `RANK`, `LOCAL_RANK` và `WORLD_SIZE` được đặt sẵn trong môi trường, để `torch.distributed.init_process_group()` đọc. Ở đây world size là 2 × 8 = 16.
 
-Cách thay thế là để Slurm khởi chạy mọi tiến trình: `--ntasks-per-node=8`, `--gpus-per-task=1` hoặc tương tự, `srun python train.py`, và trong Python đặt rank từ `SLURM_PROCID`, local rank từ `SLURM_LOCALID`, world size từ `SLURM_NTASKS`, cộng thêm `MASTER_ADDR` và `MASTER_PORT`. Các thư viện như PyTorch Lightning tự nhận ra những biến này. Cả hai cách đều ổn; chỉ đừng trộn chúng với nhau (`srun` với 8 task mỗi node, mà task nào cũng chạy `torchrun --nproc_per_node=8`, sẽ khởi chạy 64 tiến trình trên mỗi node).
+Cách thay thế là để Slurm khởi chạy mọi tiến trình: `--ntasks-per-node=8` cùng `--gres=gpu:8`, `srun python train.py`, và trong Python đặt rank từ `SLURM_PROCID`, local rank từ `SLURM_LOCALID`, world size từ `SLURM_NTASKS`, cộng thêm `MASTER_ADDR` và `MASTER_PORT`. (Đừng kết hợp cách này với `--gpus-per-task=1`: khi đó mỗi tiến trình chỉ thấy GPU của riêng nó, dưới tên `cuda:0`, và dùng local rank làm số thiết bị sẽ báo lỗi "invalid device ordinal".) Các thư viện như PyTorch Lightning tự nhận ra những biến này. Cả hai cách đều ổn; chỉ đừng trộn chúng với nhau (`srun` với 8 task mỗi node, mà task nào cũng chạy `torchrun --nproc_per_node=8`, sẽ khởi chạy 64 tiến trình trên mỗi node).
 
 Khi một job nhiều node bị treo lúc khởi động, nguyên nhân gần như luôn là mạng giữa các node chứ không phải mô hình của bạn: hãy đặt `NCCL_DEBUG=INFO` rồi đọc xem NCCL đã chọn card mạng nào (xem [[NVLink, PCIe and Interconnects]]), và kiểm tra xem các node khác có phân giải được tên của node đầu tiên không.
 
@@ -299,7 +299,9 @@ trap on_usr1 USR1
 wait "$PID"                            # trả về sớm khi tín hiệu tới, rồi trap chạy
 ```
 
-Có hai chi tiết giúp cách này hoạt động. Thứ nhất, bash chỉ chạy trap giữa hai lệnh; nếu Python chạy ở tiền cảnh, trap sẽ phải chờ đến khi Python chạy xong, lúc đó đã quá muộn. Chạy Python ở chế độ nền và chặn ở `wait` cho phép tín hiệu ngắt lệnh wait ngay lập tức. Thứ hai, `train.py` phải tự xử lý SIGUSR1, ví dụ trong một callback `signal.signal(signal.SIGUSR1, handler)` đặt một cờ mà vòng lặp huấn luyện kiểm tra sau mỗi bước, rồi lưu checkpoint và thoát gọn gàng. Năm phút là khoảng dư để ghi một checkpoint lớn; hãy tăng lên với các mô hình lớn trên hệ thống file chậm.
+Có hai chi tiết giúp cách này hoạt động. Thứ nhất, bash chỉ chạy trap giữa hai lệnh; nếu Python chạy ở tiền cảnh, trap sẽ phải chờ đến khi Python chạy xong, lúc đó đã quá muộn. Chạy Python ở chế độ nền và chặn ở `wait` cho phép tín hiệu ngắt lệnh wait ngay lập tức. Thứ hai, `train.py` phải tự xử lý SIGUSR1, ví dụ trong một callback `signal.signal(signal.SIGUSR1, handler)` đặt một cờ mà vòng lặp huấn luyện kiểm tra sau mỗi bước, rồi lưu checkpoint và thoát gọn gàng (bài [[Processes and Resources]] có sẵn đoạn code như vậy). Năm phút là khoảng dư để ghi một checkpoint lớn; hãy tăng lên với các mô hình lớn trên hệ thống file chậm.
+
+Nếu bạn khởi chạy huấn luyện bằng `torchrun` trên một node, `$PID` là tiến trình launcher, và SIGUSR1 sẽ giết nó trước khi worker nào kịp lưu. Thay vào đó, hãy gửi tín hiệu tới các tiến trình con của nó, tức các worker: `pkill -USR1 -P "$PID"`. Các worker cũng phải dừng ở cùng một bước, nên hãy để chúng thống nhất cờ dừng bằng một phép all-reduce; nếu không, một số worker sẽ bị treo trong một collective mà các worker khác đã rời đi.
 
 Nếu cluster của bạn không cho requeue, hãy nối chuỗi các job: `sbatch --dependency=afterany:<previous job ID> train.sbatch` gửi phần tiếp theo để nó bắt đầu khi phần trước kết thúc, và `--resume auto` sẽ nhặt checkpoint mới nhất.
 
@@ -363,7 +365,7 @@ Bạn đã chạm giới hạn số GPU cho mỗi người dùng, nên job đang
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn nộp một script mới, vài giây sau nó biến mất khỏi `squeue` và không hề có file log nào. Bạn kiểm tra gì trước tiên?</summary>
 
-Kiểm tra thư mục trong `--output` có tồn tại không. Slurm không tự tạo thư mục này, và một job thiếu thư mục log sẽ thất bại mà không ghi lại log nào. Hãy chạy `mkdir -p logs` trước `sbatch`, và dùng `sacct -j JOBID` để xem job đã kết thúc ở trạng thái nào.
+Kiểm tra thư mục trong `--output` có tồn tại và ghi được không. Trước bản 23.02, Slurm không tự tạo thư mục này, và một job không mở được file log sẽ thất bại mà không ghi lại gì. Hãy chạy `mkdir -p logs` trước `sbatch`, và dùng `sacct -j JOBID` để xem job đã kết thúc ở trạng thái nào.
 
 </details>
 
@@ -380,4 +382,4 @@ Nhờ backfill. Khi bộ lập lịch đang giữ trống các node cho một jo
 - [Slurm job arrays](https://slurm.schedmd.com/job_array.html): cú pháp array, giới hạn số task đồng thời, mẫu tên file và cách hủy từng task riêng.
 - [PyTorch: torchrun (Elastic Launch)](https://pytorch.org/docs/stable/elastic/run.html): các tùy chọn rendezvous và các biến môi trường mà mỗi worker nhận được.
 - Hướng dẫn sử dụng của chính cluster bạn dùng: tên partition, account, loại GPU, đường dẫn scratch và chính sách mỗi nơi một khác, và đó là nguồn chính thức duy nhất cho những thông tin này.
-- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng về viết shell script trình bày phần bash bạn cần cho batch script.
+- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng mở đầu về shell trình bày phần bash bạn cần cho batch script.

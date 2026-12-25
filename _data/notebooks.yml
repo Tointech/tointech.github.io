@@ -101,6 +101,7 @@ ui:
     notebook: notebook
     contents: Contents
     contents_note: Contents of this note
+    sections_count: "%n sections"
     section_number: Section number in the notebook
     mark_read: Mark as read
     updated: updated
@@ -149,6 +150,7 @@ ui:
     notebook: notebook
     contents: Mục lục
     contents_note: Mục lục của bài
+    sections_count: "%n mục"
     section_number: Số mục trong notebook
     mark_read: Đánh dấu đã đọc
     updated: cập nhật

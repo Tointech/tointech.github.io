@@ -2,7 +2,7 @@
 title: Transfer Learning
 subtitle: "Học chuyển giao"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [limited-labels, transfer]
 aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Domain Adaptation Basics, Pretrained Models]
@@ -13,7 +13,7 @@ aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Dom
 {: .nb-path}
 
 ## Dùng lại những gì một bài toán khác đã học {#reusing-what-another-task-learned}
-Giả sử bạn cần xếp 3000 ảnh sản phẩm đã gán nhãn vào 20 danh mục, hoặc phân loại tin nhắn khách hàng theo ý định từ 5000 ví dụ có nhãn. Một ViT-B/16 có khoảng 86 triệu tham số. Nếu huấn luyện từ đầu trên 3000 ảnh, nó sẽ học thuộc lòng chúng và tổng quát hóa kém ([[Overfitting and Generalization]]). Thế nhưng cùng mạng đó, nếu đã được pretrain trên hàng triệu ảnh thông thường, thì đã biết cách nhận ra cạnh, kết cấu bề mặt, các bộ phận của vật thể và đặc trưng của cả vật thể. Bài toán đích chỉ cần một cách *kết hợp* mới của các đặc trưng này, chứ không cần đặc trưng mới.
+Giả sử bạn cần xếp 3,000 ảnh sản phẩm đã gán nhãn vào 20 danh mục, hoặc phân loại tin nhắn khách hàng theo ý định từ 5,000 ví dụ có nhãn. Một ViT-B/16 có khoảng 86 triệu tham số. Nếu huấn luyện từ đầu trên 3,000 ảnh, nó sẽ học thuộc lòng chúng và tổng quát hóa kém ([[Overfitting and Generalization]]). Thế nhưng cùng mạng đó, nếu đã được pretrain trên hàng triệu ảnh thông thường, thì đã biết cách nhận ra cạnh, kết cấu bề mặt, các bộ phận của vật thể và đặc trưng của cả vật thể. Bài toán đích chỉ cần một cách *kết hợp* mới của các đặc trưng này, chứ không cần đặc trưng mới.
 
 **Transfer learning** (học chuyển giao) biến ý tưởng này thành một khung làm việc rõ ràng. Một bài toán *nguồn* (source) có nhiều dữ liệu (phân loại có giám sát trên một tập dữ liệu lớn, [[Self-Supervised Learning|self-supervised learning]] kiểu [[Contrastive Learning|contrastive]] hoặc dự đoán phần bị che, dự đoán token tiếp theo cho [[Language Models]]) cho ra bộ tham số $$\phi_0$$. Bài toán *đích* (target) có một tập nhỏ có nhãn $$\{(x_i, y_i)\}_{i=1}^{n}$$. Ta viết mô hình gồm một backbone $$g_\phi$$ biến đầu vào thành một vector đặc trưng $$z = g_\phi(x) \in \mathbb{R}^{d}$$, theo sau là một head $$h_W(z) = W z + b$$ cho ra các logit đưa vào [[Softmax]]. Head của bài toán nguồn không dùng được (các lớp của nó không khớp), nên bài toán đích cần một head mới. Câu hỏi là nên làm gì với $$\phi$$.
 
@@ -38,7 +38,7 @@ Bức tranh cần nhớ: các lớp đầu dùng lại được cho nhiều vi�
 </figure>
 
 ### Điều gì làm một backbone chuyển giao tốt {#what-makes-a-backbone-good-to-transfer}
-Đặc trưng chuyển giao tốt khi dữ liệu nguồn bao phủ được những biến thiên mà bài toán đích cần. Mô hình được pretrain trên dữ liệu nhiều hơn và đa dạng hơn thì chuyển giao tốt hơn, và mô hình lớn hơn thường cũng vậy. Kornblith, Shlens và Le (2019) thấy rằng accuracy trên ImageNet dự đoán rất sát accuracy khi chuyển giao sang nhiều tập dữ liệu đích, nhất là khi có fine-tune. Pretrain self-supervised và pretrain trên cặp ảnh–văn bản ([[CLIP]]) không ràng buộc đặc trưng vào một tập nhãn cố định, nên thường là điểm xuất phát tốt hơn khi các lớp đích khác xa các lớp nguồn.
+Đặc trưng chuyển giao tốt khi dữ liệu nguồn bao phủ được những biến thiên mà bài toán đích cần. Mô hình được pretrain trên dữ liệu nhiều hơn và đa dạng hơn thì chuyển giao tốt hơn, và mô hình lớn hơn thường cũng vậy. Kornblith, Shlens và Le (2019) so sánh 16 bộ phân loại ImageNet trên 12 tập dữ liệu đích và thấy rằng accuracy trên ImageNet dự đoán rất sát accuracy khi chuyển giao, cả với đặc trưng đóng băng (tương quan 0.99) lẫn sau khi fine-tune (0.96). Tuy vậy, với đặc trưng đóng băng, mối liên hệ này phụ thuộc vào cách huấn luyện: nhiều kỹ thuật chính quy hóa phổ biến làm accuracy trên ImageNet tăng nhẹ nhưng khiến đặc trưng chuyển giao kém hơn hẳn. Pretrain self-supervised và pretrain trên cặp ảnh–văn bản ([[CLIP]]) không ràng buộc đặc trưng vào một tập nhãn cố định, nên thường là điểm xuất phát tốt hơn khi các lớp đích khác xa các lớp nguồn.
 
 ## Các lựa chọn: đóng băng phần nào, huấn luyện phần nào {#the-options-what-to-freeze-what-to-train}
 Hình 2 cho thấy các lựa chọn phổ biến cho một mạng gồm một lớp embedding, một chồng các block và một head.
@@ -140,7 +140,7 @@ Mỗi số hạng là một tích ngoài với một đầu vào huấn luyện 
 2. Head và các đặc trưng bên trong $$S$$ cùng thích nghi với nhau để khớp dữ liệu huấn luyện.
 3. Một đầu vào test có thành phần nằm ngoài $$S$$ (một đầu vào từ phân phối đã dịch chuyển) sẽ đi qua những đặc trưng chưa từng được cập nhật cho nó, rồi qua một head đã được khớp với những đặc trưng *đã thay đổi*. Đặc trưng trong và ngoài $$S$$ giờ không còn nhất quán: đặc trưng đã pretrain bị **méo (distorted)**.
 
-Nếu ngược lại head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, thì phần dư ngay từ đầu đã nhỏ, $$B$$ thay đổi ít hơn, và độ lệch giữa hai phần cũng nhỏ hơn. Đó là **LP-FT**: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong thí nghiệm của họ, LP-FT giữ được phần lớn accuracy trong phân phối của fine-tune, đồng thời lấy lại được nhiều độ bền vững trước dịch chuyển của linear probing. Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.
+Nếu ngược lại head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, thì phần dư ngay từ đầu đã nhỏ, $$B$$ thay đổi ít hơn, và độ lệch giữa hai phần cũng nhỏ hơn. Đó là **LP-FT**: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong thí nghiệm của họ, tính trung bình, LP-FT tốt hơn cả hai cách kia, cả trong lẫn ngoài phân phối (Hình 3). Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Phía trên: các sơ đồ mạng nhỏ cho bước pretrain, (a) fine-tune với head khởi tạo ngẫu nhiên và backpropagation qua mọi lớp, (b) linear probing với đặc trưng đóng băng và backpropagation dừng ở head, và (c) LP-FT, trong đó head của probe được dùng để khởi tạo một lần fine-tune toàn bộ. Phía dưới: bảng accuracy trung bình trên 10 dịch chuyển phân phối. Trong phân phối: fine-tune 85.1%, linear probing 82.9%, LP-FT 85.7%. Ngoài phân phối: fine-tune 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy">
@@ -166,7 +166,7 @@ tổng cộng khoảng 35 GFLOP cho một lượt forward.
 
 **Fine-tune toàn bộ trong 20 epoch.** Một bước huấn luyện tốn khoảng 3 lượt forward (lượt backward tốn khoảng gấp đôi forward). Tổng cộng: $$10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}$$ FLOP, gấp 60 lần linear probe. Trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16), giả sử hiệu suất sử dụng 40%, việc này mất chừng 3 phút, so với vài giây để trích xuất đặc trưng. Khác biệt lớn hơn nằm ở bộ nhớ: với [[Mixed-Precision Training]] và [[Adam]], mỗi tham số tốn khoảng 16 byte, nên 86M tham số cần khoảng 1.4 GB cho trọng số, gradient và trạng thái optimizer, chưa kể activation của mọi lớp cho mọi ảnh trong batch.
 
-**Số tham số trên mỗi ví dụ.** Fine-tune toàn bộ cập nhật 8600 tham số cho mỗi ví dụ huấn luyện; probe thì chưa tới một. Đó là lý do probe hiếm khi overfitting, và cũng là lý do fine-tune trên dữ liệu nhỏ cần sự cẩn thận được mô tả ở phần sau. (Có một điểm trừ: lưu sẵn đặc trưng thì không dùng được data augmentation, trong khi fine-tune thì dùng được.)
+**Số tham số trên mỗi ví dụ.** Fine-tune toàn bộ cập nhật 8,600 tham số cho mỗi ví dụ huấn luyện; probe thì chưa tới một. Đó là lý do probe hiếm khi overfitting, và cũng là lý do fine-tune trên dữ liệu nhỏ cần sự cẩn thận được mô tả ở phần sau. (Có một điểm trừ: lưu sẵn đặc trưng thì không dùng được tăng cường dữ liệu (data augmentation), trong khi fine-tune thì dùng được.)
 
 Ở quy mô này cả hai cách đều rẻ. Phép so sánh trở nên quan trọng khi backbone có từ 1B tham số trở lên, khi có nhiều bài toán, hoặc khi bạn phải thử nhiều backbone ứng viên.
 
@@ -220,7 +220,7 @@ Hãy vẽ accuracy trên bài toán đích theo số ví dụ có nhãn cho ba c
 
 - Với vài chục đến vài trăm ví dụ mỗi lớp, **linear probe** rất khó bị đánh bại. Fine-tune có quá nhiều tham số tự do so với lượng tín hiệu, còn huấn luyện từ đầu thì thất bại.
 - Với vài nghìn ví dụ, **fine-tune toàn bộ hoặc một phần** thường vượt qua probe, và vượt càng nhiều khi miền đích càng xa miền nguồn.
-- Với tập dữ liệu đích rất lớn, khoảng cách giữa fine-tune và **huấn luyện từ đầu** thu hẹp lại. He, Girshick và Dollár (2019) đã huấn luyện các bộ phát hiện vật thể trên COCO (khoảng 118 nghìn ảnh) từ đầu và, khi có đủ số vòng lặp huấn luyện cùng một cách chuẩn hóa chạy được với batch nhỏ, đã bắt kịp các mô hình pretrain trên ImageNet; pretrain chủ yếu giúp hội tụ nhanh hơn. Khi họ cắt tập huấn luyện xuống một phần nhỏ, các mô hình huấn luyện từ đầu bị overfitting và tụt lại phía sau.
+- Với tập dữ liệu đích rất lớn, khoảng cách giữa fine-tune và **huấn luyện từ đầu** thu hẹp lại. He, Girshick và Dollár (2019) đã huấn luyện các bộ phát hiện vật thể trên COCO (khoảng 118 nghìn ảnh) từ đầu và, khi có đủ số vòng lặp huấn luyện cùng một cách chuẩn hóa chạy được với batch nhỏ, đã bắt kịp các mô hình pretrain trên ImageNet; pretrain chủ yếu giúp hội tụ nhanh hơn. Kết quả ngang nhau này vẫn giữ được khi chỉ còn 10,000 ảnh huấn luyện, nhưng không còn đúng ở mức 3,500 ảnh: huấn luyện từ đầu chỉ đạt 9.3 AP, so với 16.0 AP khi có pretrain.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="AP bounding-box trên COCO, từ 0 đến 45, theo số vòng lặp huấn luyện, từ 0 đến 5.4 nhân 10 mũ 5, cho Mask R-CNN với backbone ResNet-50 FPN và GroupNorm, khởi tạo ngẫu nhiên (tím) và pretrain trên ImageNet (xám), với nhiều lịch learning rate khác nhau. Mỗi lịch có một bước nhảy AP tại chỗ learning rate giảm. Một đường dọc gần 1.8 nhân 10 mũ 5 đánh dấu lịch fine-tune thông thường, tại đó mô hình pretrain đạt khoảng 40 AP còn khởi tạo ngẫu nhiên khoảng 37. Với lịch dài hơn, khởi tạo ngẫu nhiên đạt khoảng 41 AP, bằng mô hình pretrain." width="480" loading="lazy">

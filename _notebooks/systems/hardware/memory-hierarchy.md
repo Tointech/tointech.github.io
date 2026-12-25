@@ -1,7 +1,7 @@
 ---
 title: Memory Hierarchy and Bandwidth
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [hardware, memory]
 aliases: [HBM, SRAM, Memory Bandwidth]
@@ -106,8 +106,8 @@ Once enough requests are in flight, latency is hidden and bandwidth is the limit
 Both limits are easy to measure on any computer. Figure 2 does it on one core of a server CPU, whose caches (L1, L2, L3) play the part of the GPU's SRAM and L2, and whose DRAM plays the part of HBM.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/memory-hierarchy-cpu-cliffs.png" alt="Three panels measured on one CPU core, with dashed lines at the L1, L2 and L3 cache sizes. a: time per load of a random pointer chase on a log scale against working-set size from 4 KB to 1 GB, a staircase of plateaus at 1.1 ns, 3.3 ns, 14 ns and 109 ns. b: read bandwidth of a sequential sum against working-set size, 80 GB/s in L1, about 52 to 56 GB/s in L2 and L3, 22 GB/s from DRAM. c: useful bandwidth against the stride between the 8-byte words read from a 256 MB array, falling from 20 GB/s at stride 8 to 3.7 GB/s at 64 bytes and about 2 GB/s beyond, close to a dashed line for 22 GB/s times the used share of each 64-byte cache line." loading="lazy">
-<figcaption>Figure 2. Latency and bandwidth measured on one core of a server CPU (32 KB L1 and 512 KB L2 per core, 32 MB L3 shared by 8 cores). (a) Latency: each load's address comes from the previous load, in random order, so nothing can overlap. The time per load steps up at every cache size, from 1.1 ns in L1 to 109 ns from DRAM, a factor of 100. (b) Bandwidth: a sequential sum issues independent loads that the core and its prefetchers keep in flight. It falls only from 80 GB/s in L1 to 22 GB/s from DRAM, a factor of 3.6. By Little's law, 22 GB/s × 109 ns ≈ 2.4 KB, about 38 cache lines, must be in flight to get there. (c) The CPU version of coalescing (below): memory moves whole 64-byte lines, so reading one 8-byte word per stride wastes the rest of each line. Useful bandwidth drops from 20 GB/s for contiguous words to 3.7 GB/s at a 64-byte stride, close to the dashed line (DRAM rate × share of each line used), and to about 2 GB/s for larger strides.
+<img src="/assets/img/notebook/memory-hierarchy-cpu-cliffs.png" alt="Three panels measured on one CPU core, with dashed lines at the L1, L2 and L3 cache sizes. a: time per load of a random pointer chase on a log scale against working-set size from 4 KB to 1 GB, a staircase of plateaus at 1.1 ns, 3.3 ns, 14 ns and 109 ns. b: read bandwidth of a sequential sum against working-set size, 80 GB/s in L1, about 52 to 56 GB/s in L2 and L3, 22 GB/s from DRAM. c: useful bandwidth against the stride between the 8-byte words read from a 256 MB array, falling from 20 GB/s at stride 8 to 3.7 GB/s at 64 bytes, about 2 GB/s beyond and 1.1 GB/s at 4,096 bytes, close to a dashed line for 22 GB/s times the used share of each 64-byte cache line." loading="lazy">
+<figcaption>Figure 2. Latency and bandwidth measured on one core of a server CPU (32 KB L1 and 512 KB L2 per core, 32 MB L3 shared by 8 cores). (a) Latency: each load's address comes from the previous load, in random order, so nothing can overlap. The time per load steps up at every cache size, from 1.1 ns in L1 to 109 ns from DRAM, a factor of 100. (b) Bandwidth: a sequential sum issues independent loads that the core and its prefetchers keep in flight. It falls only from 80 GB/s in L1 to 22 GB/s from DRAM, a factor of 3.6. By Little's law, 22 GB/s × 109 ns ≈ 2.4 KB, about 38 cache lines, must be in flight to get there. (c) The CPU version of coalescing (below): memory moves whole 64-byte lines, so reading one 8-byte word per stride wastes the rest of each line. Useful bandwidth drops from 20 GB/s for contiguous words to 3.7 GB/s at a 64-byte stride, close to the dashed line (DRAM rate × share of each line used), and to about 2 GB/s for larger strides (1.1 GB/s at 4,096 bytes).
 <span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -206,5 +206,5 @@ By Little's law, $$3.35 \times 10^{12} \times 425 \times 10^{-9} \approx 1.4$$ M
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): the "memory bandwidth" section and why operator fusion helps.
 - [FlashAttention paper](https://arxiv.org/abs/2205.14135): Figure 1 (left) and Section 2.1 summarize the GPU memory hierarchy and how IO-awareness exploits it.
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): the memory hierarchy section of the programming model, and the performance guidelines on memory access (coalescing, shared memory bank conflicts).
+- [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): the "GPU Memory" section of the programming model, and the "Memory Performance" section on access patterns (coalescing, shared memory bank conflicts).
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on GPU architecture, latency hiding and bandwidth-bound programs.

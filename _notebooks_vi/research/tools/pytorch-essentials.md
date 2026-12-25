@@ -2,7 +2,7 @@
 title: PyTorch Essentials
 subtitle: "Những kiến thức PyTorch cốt lõi"
 status: leaf
-updated: 2026-12-08
+updated: 2026-12-25
 order: 3
 tags: [tools, pytorch, training]
 aliases: [PyTorch, Autograd, Training Loop, DataLoader]
@@ -208,7 +208,7 @@ Mỗi dòng đều có lý do:
 - **Forward và loss** dựng đồ thị. Loss phải là một số vô hướng thì mới gọi `.backward()` được; mặc định loss được lấy trung bình trên batch (`reduction="mean"`).
 - **`optimizer.zero_grad()`** xóa gradient cũ. Từ PyTorch 2.0, nó đặt gradient thành `None` thay vì thành tensor toàn số 0, tiết kiệm bộ nhớ và một lần gọi kernel.
 - **`loss.backward()`** tính $$\partial L / \partial p$$ cho mọi tham số và lưu vào `p.grad`.
-- **`optimizer.step()`** đọc `p.grad` và cập nhật `p` tại chỗ. SGD thuần làm $$p \leftarrow p - \eta\, \partial L / \partial p$$; AdamW còn giữ hai trung bình chạy cho mỗi tham số ([[Momentum and Adam]]), là một phần trạng thái của optimizer.
+- **`optimizer.step()`** đọc `p.grad` và cập nhật `p` tại chỗ. SGD thuần làm $$p \leftarrow p - \eta\, \partial L / \partial p$$; AdamW còn giữ hai trung bình trượt cho mỗi tham số ([[Momentum and Adam]]), là một phần trạng thái của optimizer.
 
 Optimizer giữ tham chiếu tới các tensor tham số mà nó được đưa vào. Hãy chuyển mô hình sang device của nó *trước khi* tạo optimizer, để optimizer trỏ tới đúng những tensor thực sự được huấn luyện. Nếu có bộ lập lịch learning rate (scheduler), hãy gọi nó sau `optimizer.step()`, mỗi bước hoặc mỗi epoch tùy tài liệu của nó. Validation là một vòng lặp riêng, với mô hình ở chế độ eval và gradient bị tắt, như các mục tiếp theo trình bày.
 
@@ -218,6 +218,7 @@ Một **`Dataset`** trả lời hai câu hỏi: có bao nhiêu mẫu (`__len__`)
 
 ```python
 from torch.utils.data import Dataset, DataLoader
+from torchcodec.decoders import decode_image         # before TorchCodec 0.16: from torchvision.io import decode_image
 
 class ImageFolderDataset(Dataset):
     def __init__(self, paths, labels, transform):
@@ -227,7 +228,7 @@ class ImageFolderDataset(Dataset):
         return len(self.paths)
 
     def __getitem__(self, i):
-        image = decode_image(self.paths[i])          # e.g. torchvision.io.decode_image: uint8 tensor (3, H, W)
+        image = decode_image(self.paths[i], mode="RGB")   # uint8 tensor, shape (3, H, W); torchvision needs the mode
         return self.transform(image), self.labels[i]
 
 train_loader = DataLoader(train_set, batch_size=128, shuffle=True, num_workers=8,
@@ -239,16 +240,18 @@ Các tham số quan trọng:
 
 - **`batch_size`**: số mẫu mỗi bước. Hàm **collate** mặc định xếp chồng các tensor trả về thành một tensor batch, nên mọi mẫu phải có cùng shape (văn bản có độ dài thay đổi cần padding hoặc một `collate_fn` riêng).
 - **`shuffle=True`** rút một thứ tự ngẫu nhiên mới ở mỗi epoch. Dùng nó cho huấn luyện và không bao giờ dùng cho đánh giá. Tính ngẫu nhiên của nó lấy từ bộ sinh số ngẫu nhiên toàn cục của PyTorch, hoặc từ `generator=` mà bạn truyền vào, điều này quan trọng cho [[Experiment Tracking and Reproducibility|khả năng tái lập]].
-- **`num_workers`**: số *tiến trình* worker gọi `__getitem__` song song trong khi tiến trình chính huấn luyện. Với giá trị mặc định 0, việc nạp dữ liệu diễn ra ngay trong tiến trình chính và GPU phải chờ. Mỗi worker giữ một bản sao của đối tượng dataset, nên đừng nhét mảng lớn vào đó, hoặc hãy dùng file ánh xạ bộ nhớ (memory-mapped).
+- **`num_workers`**: số *tiến trình* worker gọi `__getitem__` song song trong khi tiến trình chính huấn luyện. Với giá trị mặc định 0, việc nạp dữ liệu diễn ra ngay trong tiến trình chính và GPU phải chờ. Mỗi worker giữ một bản sao của đối tượng dataset, nên đừng nhét mảng lớn vào đó, hoặc hãy dùng file ánh xạ bộ nhớ (memory-mapped) do chính worker mở khi dùng lần đầu (một ánh xạ mở sẵn trong `__init__` sẽ bị chép trọn sang từng worker nhận dataset qua pickle, xem bên dưới).
 - **`pin_memory=True`** trả batch về trong vùng bộ nhớ CPU bị khóa trang (page-locked), từ đó việc chép sang GPU nhanh hơn và có thể chạy chồng lên tính toán (`.to(device, non_blocking=True)`).
 - **`drop_last=True`** bỏ batch cuối cùng nếu không đủ cỡ, tránh một bước có kích thước lạ (và lỗi batch norm khi batch chỉ có một mẫu).
 - **`persistent_workers=True`** giữ các worker sống giữa các epoch thay vì khởi động lại chúng.
 
-Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp việc huấn luyện. Hình 3a đo một pipeline ảnh điển hình (giải mã JPEG, cắt ngẫu nhiên, lật, chuẩn hóa) trên CPU của máy chủ. Một mình tiến trình chính nạp được khoảng 740 ảnh mỗi giây. Một worker thì chậm hơn chút (630), vì giờ mỗi batch phải được chuyển giao từ một tiến trình khác, nhưng từ đó trở đi thông lượng (throughput) tăng gần như tuyến tính: 1,280 ảnh mỗi giây với 2 worker, 2,620 với 4, 5,270 với 8 và 7,830 với 16. Khi mỗi batch còn cần một bước huấn luyện 50 ms, loader chỉ cần đi trước bước đó: từ 2 worker trở lên vòng lặp chạy khoảng 1,060 ảnh mỗi giây, do chính bước huấn luyện quyết định (cộng thêm vài mili giây tiến trình chính bỏ ra để nhận mỗi batch 38.5 MB từ worker), và thêm worker cũng không được gì. Với `num_workers=0`, hai khoản chi phí cộng dồn thay vì chạy chồng lên nhau, và cùng vòng lặp đó chỉ đạt 460 ảnh mỗi giây. Cách kiểm tra nhanh trên một job thật: nếu mức sử dụng GPU ([[Monitoring GPUs]]) tụt xuống theo chu kỳ và tăng lên khi bạn thêm worker, thì việc nạp dữ liệu chính là nút thắt cổ chai.
+**Worker import lại script của bạn.** Trên macOS và Windows, và trên Linux từ Python 3.14, một worker không khởi động như một bản sao của tiến trình chính: nó import lại script huấn luyện của bạn và nhận dataset qua pickle. Từ đó có hai quy tắc. Hãy đặt phần code dựng mô hình và bắt đầu huấn luyện bên dưới `if __name__ == "__main__":`. Nếu thiếu dòng đó, worker nào cũng sẽ cố khởi động một lần huấn luyện của riêng nó, và Python dừng lại với lỗi `RuntimeError`. Và hãy giữ cho dataset pickle được: định nghĩa lớp của nó ở cấp ngoài cùng của một file, và đừng truyền một `lambda` làm transform.
+
+Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp việc huấn luyện. Hình 3a đo một pipeline ảnh điển hình (giải mã JPEG, cắt ngẫu nhiên, lật, chuẩn hóa) trên CPU của máy chủ. Một mình tiến trình chính nạp được khoảng 740 ảnh mỗi giây. Một worker thì chậm hơn chút (630), vì giờ mỗi batch phải được chuyển giao từ một tiến trình khác, nhưng từ đó trở đi thông lượng (throughput) tăng gần như tuyến tính: 1,280 ảnh mỗi giây với 2 worker, 2,620 với 4, 5,270 với 8 và 7,830 với 16. Khi mỗi batch còn cần một bước huấn luyện 50 ms, loader chỉ cần đi trước bước đó: từ 2 worker trở lên vòng lặp chạy khoảng 1,060 ảnh mỗi giây, do chính bước huấn luyện quyết định (cộng thêm khoảng 10 mili giây tiến trình chính bỏ ra để nhận mỗi batch 38.5 MB từ worker), và thêm worker cũng không được gì. Với `num_workers=0`, hai khoản chi phí cộng dồn thay vì chạy chồng lên nhau, và cùng vòng lặp đó chỉ đạt 460 ảnh mỗi giây. Cách kiểm tra nhanh trên một job thật: nếu mức sử dụng GPU ([[Monitoring GPUs]]) tụt xuống theo chu kỳ và tăng lên khi bạn thêm worker, thì việc nạp dữ liệu chính là nút thắt cổ chai.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Hai panel. a: số ảnh mỗi giây theo num_workers (0, 1, 2, 4, 8, 16), thang log. Chỉ riêng loader: 739, 632, 1,279, 2,616, 5,267 và 7,825, sát đường nét đứt của mức tăng tuyến tính tính từ 1 worker. Với một bước huấn luyện 50 ms cho mỗi batch: 465 với 0 worker, 618 với 1, rồi đi ngang ở khoảng 1,050 đến 1,090 từ 2 worker trở lên, dưới trần chấm chấm 1,280 ảnh mỗi giây. b: bộ nhớ tăng thêm của tiến trình qua 60 batch validation. Với total += loss nó tăng theo đường thẳng tới 1,921 MiB; với total += loss.item() và với torch.no_grad() nó đi ngang ở khoảng 72 MiB." width="680" loading="lazy">
-<figcaption>Hình 3. Hai phép đo trên CPU của máy chủ. (a) Số ảnh mỗi giây mà một <code>DataLoader</code> cung cấp cho một dataset gồm 2,000 ảnh JPEG (256 × 256), trong đó <code>__getitem__</code> giải mã một ảnh, cắt ngẫu nhiên một vùng 224 × 224, lật ngẫu nhiên và chuẩn hóa; batch 64 ảnh, trung vị của ba lần chạy, thang log. Xanh: vòng lặp không làm gì với các batch. Cam: vòng lặp chờ 50 ms mỗi batch, thay cho một bước huấn luyện trên GPU, nên bị chặn trên ở 64 / 0.05 = 1,280 ảnh mỗi giây. Nét đứt: mức tăng tuyến tính lý tưởng tính từ một worker. (b) Bộ nhớ tăng thêm của một vòng lặp validation qua 60 batch, mỗi batch 512 mẫu, chạy qua một MLP ba lớp (1024-4096-4096-10) ở chế độ eval, không có <code>torch.no_grad()</code> trừ khi ghi rõ. Cộng tensor loss của mỗi batch vào một biến tổng sẽ giữ sống đồ thị của mọi batch, cùng các activation đã lưu: khoảng 32 MiB mỗi batch, 1,921 MiB sau 60 batch. Cộng <code>loss.item()</code> thay vào đó cho phép mỗi đồ thị được giải phóng ngay khi batch tiếp theo thế chỗ; <code>torch.no_grad()</code> thì không bao giờ dựng đồ thị. Cả hai đều ở mức khoảng 72 MiB.
+<img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Hai panel. a: số ảnh mỗi giây theo num_workers (0, 1, 2, 4, 8, 16), thang log. Chỉ riêng loader: 739, 632, 1,279, 2,616, 5,267 và 7,825, sát đường nét đứt của mức tăng tuyến tính tính từ 1 worker. Với một bước huấn luyện 50 ms cho mỗi batch: 465 với 0 worker, 618 với 1, rồi đi ngang ở khoảng 1,050 đến 1,090 từ 2 worker trở lên, dưới trần chấm chấm 1,280 ảnh mỗi giây. b: bộ nhớ tăng thêm của tiến trình qua 60 batch validation. Với total += loss nó tăng theo đường thẳng tới 1,921 MiB; với total += loss.item() nó dao động trong khoảng 73 đến 113 MiB, còn với torch.no_grad() nó đi ngang ở khoảng 72 MiB." width="680" loading="lazy">
+<figcaption>Hình 3. Hai phép đo trên CPU của máy chủ. (a) Số ảnh mỗi giây mà một <code>DataLoader</code> cung cấp cho một dataset gồm 2,000 ảnh JPEG (256 × 256), trong đó <code>__getitem__</code> giải mã một ảnh, cắt ngẫu nhiên một vùng 224 × 224, lật ngẫu nhiên và chuẩn hóa; batch 64 ảnh, trung vị của ba lần chạy, thang log. Xanh: vòng lặp không làm gì với các batch. Cam: vòng lặp chờ 50 ms mỗi batch, thay cho một bước huấn luyện trên GPU, nên bị chặn trên ở 64 / 0.05 = 1,280 ảnh mỗi giây. Nét đứt: mức tăng tuyến tính lý tưởng tính từ một worker. (b) Bộ nhớ tăng thêm của một vòng lặp validation qua 60 batch, mỗi batch 512 mẫu, chạy qua một MLP ba lớp (1024-4096-4096-10) ở chế độ eval, không có <code>torch.no_grad()</code> trừ khi ghi rõ. Cộng tensor loss của mỗi batch vào một biến tổng sẽ giữ sống đồ thị của mọi batch, cùng các activation đã lưu: tiến trình phình thêm khoảng 32 MiB mỗi batch, tới 1,921 MiB sau 60 batch. Cộng <code>loss.item()</code> thay vào đó cho phép mỗi đồ thị được giải phóng ngay khi batch tiếp theo thế chỗ, nên sau vài batch đầu bộ nhớ chỉ dao động trong khoảng 73 đến 113 MiB. <code>torch.no_grad()</code> thì không bao giờ dựng đồ thị và giữ ở mức khoảng 72 MiB.
 <span class="nb-credit">Dữ liệu: ảnh và đầu vào tổng hợp, đo thời gian trên CPU của máy chủ (PyTorch 2.14, máy chủ 128 lõi, chỉ dùng CPU). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -257,7 +260,7 @@ Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp vi�
 Hai lớp thông dụng hoạt động khác nhau khi huấn luyện và khi đánh giá, và `model.train()` / `model.eval()` chuyển đổi chúng (đệ quy, cho mọi module con):
 
 - **Dropout** ở chế độ huấn luyện đặt mỗi activation về 0 với xác suất $$p$$ và nhân các giá trị còn lại với $$1/(1-p)$$, để kỳ vọng không đổi. Ở chế độ eval nó không làm gì. Nếu đánh giá ở chế độ huấn luyện, dự đoán sẽ bị nhiễu và kém đi một chút, và hai lần đánh giá cùng một mô hình sẽ cho kết quả khác nhau.
-- **Batch normalization** ở chế độ huấn luyện chuẩn hóa bằng trung bình và phương sai của batch hiện tại, đồng thời cập nhật trung bình chạy của chúng (mặc định với momentum 0.1). Ở chế độ eval nó dùng các trung bình chạy, nên dự đoán không phụ thuộc vào các mẫu khác trong batch. Quên `eval()` thì kết quả validation phụ thuộc vào kích thước và thành phần của batch, và mỗi lượt validation còn làm thay đổi các thống kê chạy.
+- **Batch normalization** ở chế độ huấn luyện chuẩn hóa bằng trung bình và phương sai của batch hiện tại, đồng thời cập nhật trung bình trượt của chúng (mặc định với momentum 0.1). Ở chế độ eval nó dùng các trung bình trượt, nên dự đoán không phụ thuộc vào các mẫu khác trong batch. Quên `eval()` thì kết quả validation phụ thuộc vào kích thước và thành phần của batch, và mỗi lượt validation còn làm thay đổi các thống kê chạy.
 
 `model.eval()` **không** tắt việc theo dõi gradient, và `torch.no_grad()` **không** chuyển các lớp sang chế độ eval. Một vòng lặp validation cần cả hai:
 
@@ -277,7 +280,7 @@ model.train()                                    # back to training mode before 
 
 ## Lưu và nạp checkpoint {#saving-and-loading-checkpoints}
 
-Hãy lưu state dict, đừng lưu nguyên đối tượng mô hình. State dict chỉ là các tensor có tên, nên nó vẫn dùng được khi bạn tái cấu trúc code, còn pickle nguyên cả mô hình thì buộc file vào đúng lớp và đường dẫn module lúc lưu. Để tiếp tục huấn luyện, bạn cần nhiều hơn trọng số: trạng thái của optimizer (các trung bình chạy của Adam), scheduler, bộ đếm epoch hoặc bước, và tốt nhất là cả trạng thái của các bộ sinh số ngẫu nhiên.
+Hãy lưu state dict, đừng lưu nguyên đối tượng mô hình. State dict chỉ là các tensor có tên, nên nó vẫn dùng được khi bạn tái cấu trúc code, còn pickle nguyên cả mô hình thì buộc file vào đúng lớp và đường dẫn module lúc lưu. Để tiếp tục huấn luyện, bạn cần nhiều hơn trọng số: trạng thái của optimizer (các trung bình trượt của Adam), scheduler, bộ đếm epoch hoặc bước, và tốt nhất là cả trạng thái của các bộ sinh số ngẫu nhiên.
 
 ```python
 checkpoint = {
@@ -289,7 +292,7 @@ checkpoint = {
 }
 torch.save(checkpoint, "runs/exp42/last.pt")
 
-# later, possibly on another machine
+# later, possibly on another machine: first build the model, optimizer and scheduler as before, then
 checkpoint = torch.load("runs/exp42/last.pt", map_location="cpu")
 model.load_state_dict(checkpoint["model"])
 optimizer.load_state_dict(checkpoint["optimizer"])
@@ -297,9 +300,9 @@ scheduler.load_state_dict(checkpoint["scheduler"])
 start_epoch = checkpoint["epoch"] + 1
 ```
 
-`map_location="cpu"` nạp tensor lên CPU ngay cả khi chúng được lưu từ GPU, tránh lỗi trên máy không có GPU đó; sau đó `model.to(device)` sẽ chuyển chúng đi. Từ PyTorch 2.6, `torch.load` mặc định dùng `weights_only=True`, chỉ unpickle tensor và các kiểu Python cơ bản, để một checkpoint độc hại không thể chạy code. Checkpoint chứa đối tượng khác cần `weights_only=False`, và chỉ dùng với file bạn tin tưởng. Hãy ghi ra một tên tạm rồi đổi tên, để một job bị dừng giữa lúc ghi không để lại một `last.pt` hỏng ([[tmux and Long-Running Jobs]] và [[Job Schedulers and Slurm]] nói về các job bị dừng giữa chừng).
+`map_location="cpu"` nạp tensor lên CPU ngay cả khi chúng được lưu từ GPU, tránh lỗi trên máy không có GPU đó. Sau đó `load_state_dict` chép các giá trị sang device mà các tham số đang nằm. Vì vậy hãy chuyển mô hình sang device của nó và tạo optimizer trước, như trong vòng lặp huấn luyện, rồi mới nạp. Nếu bạn gọi `model.to(device)` sau `optimizer.load_state_dict`, các trung bình trượt của Adam vẫn nằm lại trên CPU và lần `optimizer.step()` tiếp theo sẽ báo lỗi. Từ PyTorch 2.6, `torch.load` mặc định dùng `weights_only=True`, chỉ unpickle tensor và các kiểu Python cơ bản. Nhờ vậy một checkpoint độc hại khó chạy được code hơn nhiều, nhưng không phải là không thể (một lỗ hổng chỉ được vá từ PyTorch 2.10), nên hãy giữ PyTorch ở bản mới và cẩn thận với file từ người lạ. Checkpoint chứa đối tượng khác cần `weights_only=False`, và chỉ dùng với file bạn tin tưởng. Hãy ghi ra một tên tạm rồi đổi tên, để một job bị dừng giữa lúc ghi không để lại một `last.pt` hỏng ([[tmux and Long-Running Jobs]] và [[Job Schedulers and Slurm]] nói về các job bị dừng giữa chừng).
 
-`load_state_dict` mặc định là nghiêm ngặt: thiếu key hoặc thừa key đều báo lỗi. Đó là một tính năng. Nếu bạn nạp một checkpoint được lưu từ mô hình bọc trong `DataParallel` hoặc `DistributedDataParallel`, các key sẽ bắt đầu bằng `module.`; hãy bỏ tiền tố đó đi thay vì truyền `strict=False`, vì cách đó sẽ âm thầm bỏ qua mọi lớp không khớp.
+`load_state_dict` mặc định là nghiêm ngặt: thiếu key hoặc thừa key đều báo lỗi. Đó là một tính năng. Nếu bạn nạp một checkpoint được lưu từ mô hình bọc trong `DataParallel` hoặc `DistributedDataParallel`, các key sẽ bắt đầu bằng `module.` (bằng `_orig_mod.` với mô hình bọc bởi `torch.compile`); hãy bỏ tiền tố đó đi thay vì truyền `strict=False`, vì cách đó sẽ âm thầm bỏ qua mọi lớp không khớp.
 
 ## Chuyển sang GPU {#moving-to-the-gpu}
 
@@ -309,13 +312,13 @@ Quy tắc về device rất đơn giản: một phép toán chạy ở nơi đ�
 - chuyển từng batch bên trong vòng lặp;
 - tạo tensor mới trực tiếp trên đúng device: `torch.zeros(n, device=device)`, hoặc `torch.zeros_like(x)` để lấy theo device và dtype của `x`.
 
-Các lời gọi GPU là **bất đồng bộ**: Python xếp kernel vào hàng đợi rồi chạy tiếp. Chương trình chỉ chờ khi cần một kết quả trên CPU: `.item()`, `.cpu()`, `print(tensor)`, hoặc `torch.cuda.synchronize()`. Có hai hệ quả. Gọi `.item()` ở mỗi bước buộc chương trình chờ ở mỗi bước, nên hãy ghi log sau mỗi vài chục bước. Và đo thời gian mà không đồng bộ thì chỉ đo được tốc độ Python xếp việc vào hàng đợi. Mọi chuyện về cài đặt CUDA (driver, phiên bản, nên cài wheel nào) có trong [[CUDA, Drivers and Python Environments]]; chạy ở độ chính xác 16 bit là [[Mixed-Precision Training]].
+Các lời gọi GPU là **bất đồng bộ**: Python xếp kernel vào hàng đợi rồi chạy tiếp. Chương trình chỉ chờ khi cần một kết quả trên CPU: `.item()`, `.cpu()`, `print(tensor)`, hoặc `torch.cuda.synchronize()`. Có hai hệ quả. Gọi `.item()` ở mỗi bước buộc chương trình chờ ở mỗi bước, nên hãy ghi log sau mỗi vài chục bước. Và đo thời gian mà không đồng bộ thì chỉ đo được tốc độ Python xếp việc vào hàng đợi. Mọi chuyện về cài đặt CUDA (driver, phiên bản, nên cài wheel nào) có trong [[CUDA, Drivers and Python Environments]]; chạy ở độ chính xác 16 bit là [[Mixed-Precision Training]]; còn `model = torch.compile(model)`, thường giúp chính vòng lặp đó chạy nhanh hơn nhờ gộp các phép toán nhỏ thành kernel lớn hơn, được giải thích trong [[Kernels and Compilers]].
 
 ## Các bug thường gặp {#common-bugs}
 
-Mỗi bug dưới đây đều huấn luyện mà không có thông báo lỗi nào, và cho ra một mô hình sai hoặc kém hơn.
+Với phần lớn các bug dưới đây, việc huấn luyện vẫn chạy mà không có thông báo lỗi nào, và cho ra một mô hình sai hoặc kém hơn. Riêng các bug về dtype và device thường làm chương trình dừng lại vì lỗi, còn rò rỉ đồ thị thì làm chương trình dừng khi hết bộ nhớ.
 
-**Quên `zero_grad()`.** Gradient của mọi bước trước dồn lại trong `.grad`, nên mỗi bước đi theo tổng của tất cả gradient cũ: thực chất là một learning rate khổng lồ, ngày càng lớn, theo một hướng đã lỗi thời. Loss dao động thất thường hoặc phân kỳ.
+**Quên `zero_grad()`.** Gradient của mọi bước trước dồn lại trong `.grad`, nên mỗi bước đi theo tổng của tất cả gradient cũ. Với SGD, đó thực chất là một learning rate khổng lồ, ngày càng lớn, theo một hướng đã lỗi thời. Adam tự co giãn các bước nên chúng vẫn nhỏ, nhưng vẫn đi theo các gradient cũ. Loss dao động thất thường hoặc phân kỳ.
 
 **Quên `model.eval()`** khi validation: dropout vẫn bật và batch norm dùng thống kê của batch, nên điểm validation bị nhiễu và thấp hơn đáng lẽ. Quên gọi lại **`model.train()`** sau đó là bug ngược lại: huấn luyện tiếp tục với dropout bị tắt.
 
@@ -331,7 +334,7 @@ loss = ((pred.squeeze(1) - target) ** 2).mean()
 
 **Dữ liệu nằm trên các device khác nhau.** Lỗi "Expected all tensors to be on the same device" nghĩa là có một tensor còn nằm trên CPU: thường là một tensor tạo bên trong `forward` bằng `torch.tensor(...)` mà không có `device=`, hoặc một hằng số như trọng số lớp cho hàm loss. Hãy đăng ký những hằng số như vậy làm buffer (`self.register_buffer("w", w)`), để `model.to(device)` chuyển cả chúng đi.
 
-**Rò rỉ đồ thị khi cộng dồn loss dưới dạng tensor.** `total += loss` giữ một tham chiếu tới `loss`, và qua đó tới đồ thị của nó. Trong vòng lặp huấn luyện, `backward()` đã giải phóng các activation đã lưu của mỗi bước, nhưng các nút của đồ thị vẫn bị móc nối vào `total`, nên bộ nhớ tăng dần qua từng bước; trong vòng lặp validation không có `torch.no_grad()`, nó giữ lại activation của mọi batch, và bộ nhớ tăng theo từng batch cho tới khi tiến trình cạn bộ nhớ (Hình 3b: thêm khoảng 32 MiB mỗi batch với một MLP cỡ vừa). Hãy cộng dồn số Python bằng `loss.item()` hoặc `loss.detach()`, và chạy đánh giá dưới `torch.no_grad()`.
+**Rò rỉ đồ thị khi cộng dồn loss dưới dạng tensor.** `total += loss` giữ một tham chiếu tới `loss`, và qua đó tới đồ thị của nó. Trong vòng lặp huấn luyện, `backward()` đã giải phóng các activation đã lưu của mỗi bước, nhưng các nút của đồ thị vẫn bị móc nối vào `total`, nên bộ nhớ tăng dần qua từng bước; trong vòng lặp validation không có `torch.no_grad()`, nó giữ lại activation của mọi batch, và bộ nhớ tăng theo từng batch cho tới khi tiến trình cạn bộ nhớ (Hình 3b: thêm khoảng 32 MiB mỗi batch với một MLP cỡ vừa). Hãy cộng dồn `loss.item()` (một số Python) hoặc `loss.detach()` (một tensor đã cắt khỏi đồ thị), và chạy đánh giá dưới `torch.no_grad()`.
 
 **Áp dụng softmax hai lần.** Đặt `softmax` trong mô hình rồi dùng `nn.CrossEntropyLoss` (vốn đã tự áp dụng log-softmax) vẫn huấn luyện được, nhưng gradient bị nén lại và việc học chậm đi. Hãy trả về logit.
 
@@ -349,14 +352,14 @@ loss = ((pred.squeeze(1) - target) ** 2).mean()
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong ví dụ của Hình 1, bạn tính `L` rồi gọi `L.backward()` hai lần liên tiếp, mỗi lần dựng lại đồ thị, mà không xóa gradient. `w.grad` bằng bao nhiêu?</summary>
 
-16. Mỗi lượt backward cộng gradient của nó (8) vào `w.grad`; không có gì đặt lại nó. Đó là lý do vòng lặp huấn luyện gọi `optimizer.zero_grad()` một lần mỗi bước.
+**16.** Mỗi lượt backward cộng gradient của nó (8) vào `w.grad`; không có gì đặt lại nó. Đó là lý do vòng lặp huấn luyện gọi `optimizer.zero_grad()` một lần mỗi bước.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một đồng nghiệp bọc vòng lặp validation trong `torch.no_grad()` nhưng không bao giờ gọi `model.eval()`. Mô hình của họ có dropout và batch norm. Điều gì sai?</summary>
 
-Không có đồ thị nào được dựng, nên bộ nhớ ổn, nhưng dropout vẫn bỏ bớt activation và batch norm vẫn chuẩn hóa bằng thống kê của batch và cập nhật trung bình chạy. Điểm validation bị nhiễu, thường thấp hơn thực tế, phụ thuộc vào kích thước batch, và mỗi lượt validation làm thay đổi trạng thái batch norm của mô hình. `no_grad` và `eval` làm hai việc khác nhau; bạn cần cả hai.
+Không có đồ thị nào được dựng, nên bộ nhớ ổn, nhưng dropout vẫn bỏ bớt activation và batch norm vẫn chuẩn hóa bằng thống kê của batch và cập nhật trung bình trượt. Điểm validation bị nhiễu, thường thấp hơn thực tế, phụ thuộc vào kích thước batch, và mỗi lượt validation làm thay đổi trạng thái batch norm của mô hình. `no_grad` và `eval` làm hai việc khác nhau; bạn cần cả hai.
 
 </details>
 
@@ -370,7 +373,7 @@ Nhiều khả năng việc nạp dữ liệu là nút thắt: với 0 worker, ti
 <details class="nb-check" markdown="1">
 <summary markdown="span">Checkpoint của bạn chỉ có `state_dict` của mô hình. Sau khi tiếp tục huấn luyện, loss nhảy vọt lên trong vài trăm bước rồi mới ổn định. Thiếu gì?</summary>
 
-Nhiều khả năng là trạng thái của optimizer, và có thể cả scheduler. Adam khởi động lại với các trung bình chạy bằng 0, nên những bước đầu bị co giãn sai, còn một scheduler bắt đầu lại từ bước 0 có thể chạy lại warm-up hoặc nhảy tới sai learning rate. Hãy lưu và nạp `optimizer.state_dict()`, state dict của scheduler và bộ đếm bước cùng với mô hình.
+Nhiều khả năng là trạng thái của optimizer, và có thể cả scheduler. Adam khởi động lại với các trung bình trượt bằng 0, nên những bước đầu bị co giãn sai, còn một scheduler bắt đầu lại từ bước 0 có thể chạy lại warm-up hoặc nhảy tới sai learning rate. Hãy lưu và nạp `optimizer.state_dict()`, state dict của scheduler và bộ đếm bước cùng với mô hình.
 
 </details>
 

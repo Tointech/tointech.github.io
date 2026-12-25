@@ -1,7 +1,7 @@
 ---
 title: Policy Gradients
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -22,7 +22,7 @@ $$
 J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \big[ R(\tau) \big] = \sum_\tau p_\theta(\tau)\, R(\tau) .
 $$
 
-In the notation of [[Markov Decision Processes]], $$J(\theta)$$ is the value $$V^{\pi_\theta}(s_0)$$ of the start state. The trajectory distribution combines the policy with the environment's dynamics:
+In the notation of [[Markov Decision Processes]], $$J(\theta)$$ is the value $$V^{\pi_\theta}(s_0)$$ of the start state, averaged over start states if they vary. The trajectory distribution combines the policy with the environment's dynamics:
 
 $$
 p_\theta(\tau) = p(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) .
@@ -98,7 +98,7 @@ $$
 \nabla_\theta J = \sum_a \pi(a)\, r_a\, (e_a - \pi) = \pi \odot (r - \bar r), \qquad \bar r = \sum_a \pi(a)\, r_a ,
 $$
 
-where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$ and the gradient is $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. An action gains probability exactly when its reward beats the current average. Figure 1 follows this exact gradient for 30 steps.
+where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$ and the gradient is $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. An action's logit rises exactly when its reward beats the current average. Figure 1 follows this exact gradient for 30 steps.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 270" width="560" role="img" aria-label="Line chart of three action probabilities over 30 policy-gradient updates; the reward-4 action rises from 0.33 to 0.98">
@@ -122,7 +122,7 @@ where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$
 <text class="ts tc" x="401.7" y="236">25</text>
 <text class="ts tc" x="470" y="236">30</text>
 <text class="ts tc" x="265" y="254">policy-gradient update</text>
-<text class="ts" x="14" y="125">π(a)</text>
+<text class="ts" x="2" y="129">π(a)</text>
 <path class="c2 thick" d="M60,156.7 L73.7,170.4 L87.3,182.5 L101,192.4 L114.7,199.7 L128.3,204.6 L142,208 L155.7,210.2 L169.3,211.8 L183,213 L196.7,213.9 L210.3,214.6 L224,215.2 L237.7,215.7 L251.3,216 L265,216.4 L278.7,216.6 L292.3,216.9 L306,217.1 L319.7,217.3 L333.3,217.4 L347,217.6 L360.7,217.7 L374.3,217.8 L388,217.9 L401.7,218 L415.3,218.1 L429,218.2 L442.7,218.3 L456.3,218.3 L470,218.4"/>
 <circle class="f2" cx="60" cy="156.7" r="3"/>
 <circle class="f2" cx="87.3" cy="182.5" r="3"/>
@@ -186,7 +186,7 @@ $$
 \hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
 $$
 
-which needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong; the full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. **Generalized advantage estimation** (GAE) interpolates between the two with an exponentially weighted sum of TD errors, controlled by a parameter $$\lambda \in [0, 1]$$. This bias–variance dial is the same trade-off as Monte Carlo versus TD in [[Q-Learning]].
+which needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong; the full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. **Generalized advantage estimation** (GAE) interpolates between the two with an exponentially weighted sum of TD errors, $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l}$$, controlled by a parameter $$\lambda \in [0, 1]$$: $$\lambda = 0$$ gives $$\delta_t$$, and $$\lambda = 1$$ gives $$G_t - V_\phi(s_t)$$. This bias–variance dial is the same trade-off as Monte Carlo versus TD in [[Q-Learning]].
 
 ## Why big steps break the policy
 Supervised learning tolerates an occasional bad step: the data stay the same, and the next gradient repairs it. In RL the policy *generates* its own data. Take the bandit, a single sample of $$a_1$$ (reward 1, no baseline) and a large step size $$\eta = 10$$. The logits become $$(6.67, -3.33, -3.33)$$ and $$\pi(a_1) = 0.9999$$. From now on the agent almost never tries $$a_3$$, so it almost never gets the evidence that would undo the step. One unlucky step has collapsed the policy.
@@ -239,6 +239,26 @@ which is the group-average baseline from above, plus a rescaling. With a PPO-sty
 <span class="nb-credit">Source: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
 </figure>
 
+### The full GRPO objective
+Written out for one prompt, GRPO maximizes
+
+$$
+L^{\text{GRPO}}(\theta) = \frac{1}{G} \sum_{i=1}^{G} \frac{1}{\lvert y_i \rvert} \sum_{t=1}^{\lvert y_i \rvert} \Big[ \min\big( \rho_{i,t}\, \hat A_i,\ \operatorname{clip}(\rho_{i,t},\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_i \big) - \beta\, \mathrm{KL}(\pi_\theta \,\Vert\, \pi_{\text{ref}}) \Big] ,
+$$
+
+where $$\rho_{i,t}$$ is PPO's ratio $$\pi_\theta / \pi_{\text{old}}$$ at token $$t$$ of response $$y_i$$, which has $$\lvert y_i \rvert$$ tokens. The KL is estimated at each sampled token by $$u - \log u - 1$$ with $$u = \pi_{\text{ref}} / \pi_\theta$$. This is never negative, and for tokens drawn from $$\pi_\theta$$ it averages to the KL.
+
+Subtracting the mean and dividing by the standard deviation do different jobs. The mean is the baseline, with one subtlety: it contains $$r_i$$ itself, so it depends on the action, which the proof for baselines above does not allow. This costs only a constant factor. The share $$r_i / G$$ scales the expected gradient by $$1 - 1/G$$, and the other $$G - 1$$ rewards are independent of response $$i$$, so they drop out as before. (RLOO averages only the other $$G - 1$$ rewards and avoids the factor; [Ahmadian et al., 2024](https://arxiv.org/abs/2402.14740), use it for language models.) The division is not a baseline: it changes how much each prompt counts. With the population standard deviation, if 4 of 8 responses are correct, each correct one gets $$+1$$; if only one is correct, it gets $$+2.65$$. So prompts that the model almost always fails, or almost always solves, weigh more than their rewards alone would give them. PPO code also standardizes advantages, but usually over a batch of many prompts, which scales them all alike.
+
+**What has changed since.** Later papers found weak spots in this objective, and the common training libraries no longer use it unchanged (their defaults below are those of December 2026):
+
+- **Length.** Dividing by $$\lvert y_i \rvert$$ makes a token of a 1000-token wrong answer count only a fifth as much as a token of a 200-token one, which favours long wrong answers. DAPO ([Yu et al., 2025](https://arxiv.org/abs/2503.14476)) averages over all tokens at once, and Dr. GRPO ([Liu et al., 2025](https://arxiv.org/abs/2503.20783)) divides by a constant. Averaging over tokens is now the default in the TRL and verl libraries.
+- **KL.** The leash keeps the policy where a *learned* reward model can be trusted. When a checker gives the reward, the term is often dropped (in DAPO, in Dr. GRPO, and by default in TRL) or kept tiny ($$\beta = 0.001$$ in DeepSeek-R1).
+- **Standard deviation.** Dr. GRPO also drops the division, because of the reweighting above. TRL and verl keep it by default.
+- **Ratio.** GSPO ([Zheng et al., 2025](https://arxiv.org/abs/2507.18071)), used to train Qwen3 models, clips one ratio per response (the geometric mean of its token ratios) instead of one per token.
+
+**Agents.** When the model calls tools, a "response" is a whole trajectory in which the model's own tokens alternate with tool output. Tool output is part of the state, not an action, so its tokens are masked out of the loss and the KL (Search-R1, [Jin et al., 2025](https://arxiv.org/abs/2503.09516), does this for retrieved text; more in [[LLM Agents and Tool Use]]). The advantage is still one number per trajectory, shared by every token the model wrote: a good tool call in a failed trajectory is pushed down with the rest. Some methods therefore give credit per step. GiGPO ([Feng et al., 2025](https://arxiv.org/abs/2505.10978)), for example, compares actions taken from the same state in different trajectories.
+
 ## Check yourself
 
 <details class="nb-check" markdown="1">
@@ -280,3 +300,4 @@ The mean is 0.25 and the standard deviation is $$\sqrt{0.25 \cdot 0.75} \approx 
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 13 (Policy Gradient Methods): REINFORCE, baselines, actor–critic.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the policy gradient lectures (REINFORCE, baselines, PPO).
 - [Lilian Weng, "Policy Gradient Algorithms"](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/): derivation of the theorem and a survey from REINFORCE to PPO and SAC.
+- [Nathan Lambert, RLHF Book, "Reinforcement Learning"](https://rlhfbook.com/c/06-policy-gradients): the same algorithms for language models, from REINFORCE and RLOO to PPO, GRPO and GSPO, with code for the losses.

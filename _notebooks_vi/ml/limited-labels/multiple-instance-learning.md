@@ -2,12 +2,12 @@
 title: Multiple Instance Learning
 subtitle: "Học đa thể hiện"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
 ---
-> **Vì sao quan trọng?** Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một phân tử có hoạt tính nếu một trong các hình dạng của nó gắn được vào đích, một bức ảnh được gắn thẻ "có chim" mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Multiple instance learning (MIL, học đa thể hiện) xem mỗi mẫu như vậy là một *túi (bag)* gồm nhiều *thể hiện (instance)* với một nhãn chung cho cả túi, và học xem thể hiện nào thực sự quan trọng. Đây là cách chuẩn để huấn luyện với nhãn thô khi gán nhãn cho từng phần quá tốn kém, và là cách khả thi duy nhất khi đầu vào quá lớn để xử lý trọn vẹn một lần.
+> **Vì sao quan trọng?** Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một phân tử có hoạt tính nếu một trong các hình dạng của nó gắn được vào đích, một bức ảnh được gắn thẻ "có chim" mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Multiple instance learning (MIL, học đa thể hiện) xem mỗi mẫu như vậy là một *túi (bag)* gồm nhiều *thể hiện (instance)* với một nhãn chung cho cả túi, và học xem thể hiện nào thực sự quan trọng. Đây là cách chuẩn để huấn luyện với nhãn thô khi gán nhãn cho từng phần quá tốn kém, và cũng là cách thường dùng khi đầu vào quá lớn để xử lý trọn vẹn một lần.
 
 **Cần biết trước:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Weak Supervision]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Đọc tiếp:** [[Systems]] · [[Distribution Shift]] · [[Interpretability]]
 {: .nb-path}
@@ -35,7 +35,7 @@ $$
 Một phân tử có hoạt tính nếu ít nhất một cấu dạng gắn được; một bức ảnh có chim nếu ít nhất một mảnh có hình con chim; một túi âm tính chỉ chứa các thể hiện âm tính. Giả định này hợp với các bài toán phát hiện. Nhưng nhiều câu hỏi ở mức túi không hợp với nó: loại cảnh của một bức ảnh phụ thuộc vào sự pha trộn các vùng của nó, điểm đánh giá phụ thuộc vào nhiều câu cùng lúc, cấp độ của một khối u phụ thuộc vào sự pha trộn các kiểu mô. Những trường hợp đó cần cách gộp (pooling) có thể cân nhắc bằng chứng từ nhiều thể hiện, chứ không chỉ tìm ra một thể hiện, và đó là một lý do khiến pooling được học đã thay thế các quy tắc cố định.
 
 ## Pooling không được phụ thuộc thứ tự {#pooling-must-ignore-order}
-Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Vì vậy hàm ở mức túi phải **bất biến với hoán vị (permutation invariant)**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ với mọi hoán vị $$\sigma$$. Một kết quả kinh điển về hàm trên tập hợp (được Ilse và cộng sự dùng để đặt nền cho MIL) nói rằng, với những điều kiện khá nhẹ, các hàm như vậy có thể viết thành
+Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Vì vậy hàm ở mức túi phải **bất biến với hoán vị (permutation invariant)**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ với mọi hoán vị $$\sigma$$. Một kết quả về hàm trên tập hợp (Zaheer và cộng sự, 2017, "Deep Sets"; Ilse và cộng sự dùng nó để đặt nền cho MIL) nói rằng, với những điều kiện khá nhẹ, các hàm như vậy có thể viết thành
 
 $$
 S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) ,
@@ -121,7 +121,7 @@ Một phiếu kết quả giải phẫu bệnh ghi "ung thư biểu mô xâm l�
 Pipeline chuẩn có bốn giai đoạn, và giai đoạn tốn kém nhất chỉ chạy một lần.
 
 1. **Phát hiện mô và cắt tile.** Đặt ngưỡng trên một ảnh thu nhỏ độ phân giải thấp (chẳng hạn theo độ bão hòa màu) để tìm vùng có mô, rồi cắt vùng mô thành các tile không chồng lên nhau, thường là 224×224 hoặc 256×256 điểm ảnh ở 20× hoặc 40×. Ví dụ 25 mm × 25 mm ở trên cho $$(100{,}000/256)^2 \approx 152{,}600$$ tile ở 40×; nếu 30% diện tích là mô thì còn khoảng 46,000 tile.
-2. **Trích xuất đặc trưng bằng một encoder đóng băng.** Mỗi tile đi qua một encoder ảnh đã pretraining, cho ra một embedding $$h_k \in \mathbb{R}^d$$. Các nghiên cứu ban đầu dùng một [[CNN|CNN]] huấn luyện trên ImageNet như ResNet-50 đã cắt bớt; ngày nay người ta dùng các foundation model (mô hình nền tảng) chuyên ngành, phần lớn là các [[Vision Transformer|ViT]] được huấn luyện bằng [[Self-Supervised Learning|self-supervised learning]] trên hàng triệu tile chưa gán nhãn (UNI, Virchow và Prov-GigaPath là vài ví dụ), hoặc các mô hình ảnh–văn bản được huấn luyện trên ảnh giải phẫu bệnh kèm chú thích theo kiểu [[CLIP]] (CONCH là một ví dụ).
+2. **Trích xuất đặc trưng bằng một encoder đóng băng.** Mỗi tile đi qua một encoder ảnh đã pretraining, cho ra một embedding $$h_k \in \mathbb{R}^d$$. Các nghiên cứu ban đầu dùng một [[CNN|CNN]] huấn luyện trên ImageNet như ResNet-50 đã cắt bớt; ngày nay người ta dùng các foundation model (mô hình nền tảng) chuyên ngành, phần lớn là các [[Vision Transformer|ViT]] được huấn luyện bằng [[Self-Supervised Learning|self-supervised learning]] trên ít nhất 100 triệu tile chưa gán nhãn (UNI, Virchow và Prov-GigaPath là vài ví dụ), hoặc các mô hình ảnh–văn bản được huấn luyện trên ảnh giải phẫu bệnh kèm chú thích theo kiểu [[CLIP]] (CONCH là một ví dụ).
 3. **Lưu cache.** Đặc trưng được tính một lần rồi lưu lại. Với $$d = 1024$$ ở fp16, 46,000 tile chiếm $$46{,}000 \cdot 1024 \cdot 2 \approx 94$$ MB mỗi slide thay vì hàng chục gigabyte điểm ảnh.
 4. **Tổng hợp và phân loại.** Một mạng MIL nhỏ huấn luyện được (ABMIL, CLAM hoặc một bộ tổng hợp dạng Transformer) gộp túi embedding thành một vector slide $$z$$ và dự đoán nhãn.
 
@@ -226,4 +226,4 @@ Chia theo camera, tức theo nguồn gốc của túi, chứ không chia theo đ
 - Dietterich, Lathrop and Lozano-Pérez, "Solving the multiple instance problem with axis-parallel rectangles" (Artificial Intelligence, 1997): cách phát biểu MIL ban đầu, cho bài toán dự đoán hoạt tính thuốc.
 - [Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning](https://arxiv.org/abs/1802.04712): cách phát biểu MIL, pooling bất biến với hoán vị, và các toán tử attention và gated attention.
 - [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): loại công thức self-supervised được dùng để pretraining encoder cho thể hiện, chẳng hạn encoder tile cho ảnh tiêu bản toàn phần, trên dữ liệu chưa gán nhãn.
-- [Dive into Deep Learning](https://d2l.ai/): các mục về attention pooling trong chương Attention Mechanisms and Transformers, giải thích attention như một trung bình có trọng số được học.
+- [Dive into Deep Learning](https://d2l.ai/): mục "Queries, Keys, and Values" trong chương Attention, giải thích attention như một trung bình có trọng số được học.

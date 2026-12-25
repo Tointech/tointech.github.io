@@ -2,7 +2,7 @@
 title: In-Context Learning and Prompting
 subtitle: "Học trong ngữ cảnh và viết prompt"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 9
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -104,7 +104,7 @@ Pretraining không hề yêu cầu ICL một cách tường minh, nhưng mục t
 **Quy mô rất quan trọng.** Trong các thí nghiệm của GPT-3, khoảng cách giữa hiệu năng zero-shot và few-shot tăng theo kích thước mô hình: mô hình nhỏ hầu như không tận dụng được ví dụ mẫu, còn mô hình lớn nhất tận dụng chúng rất tốt. Đây là một lý do khiến ICL chỉ trở nên quan trọng với các mô hình lớn đã được [[Pretraining and Scaling Laws|pretrain]]. Hình 2 cho thấy hiệu ứng này trên một tác vụ.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy tính theo phần trăm theo số ví dụ trong ngữ cảnh K, trên trục log từ 0 đến khoảng 100, cho các mô hình GPT-3 có 1.3B, 13B và 175B tham số, mỗi mô hình có prompt bằng ngôn ngữ tự nhiên (nét liền) và không có prompt (nét đứt). Mô hình 175B tăng từ dưới 10% ở zero-shot lên khoảng 45% ở one-shot và khoảng 67% khi có nhiều ví dụ; mô hình 13B tăng chậm lên khoảng 25%; mô hình 1.3B luôn dưới 5%." width="640" loading="lazy">
+<img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy tính theo phần trăm theo số ví dụ trong ngữ cảnh K, trên trục log từ 0 đến khoảng 50, cho các mô hình GPT-3 có 1.3B, 13B và 175B tham số, mỗi mô hình có prompt bằng ngôn ngữ tự nhiên (nét liền) và không có prompt (nét đứt). Mô hình 175B tăng từ dưới 10% ở zero-shot lên khoảng 45% ở one-shot và khoảng 67% khi có nhiều ví dụ; mô hình 13B tăng chậm lên khoảng 25%; mô hình 1.3B luôn dưới 5%." width="640" loading="lazy">
 <figcaption>Hình 2. Đường cong in-context learning của GPT-3 trên một tác vụ yêu cầu mô hình xóa các ký hiệu ngẫu nhiên bị chèn vào một từ. Trọng số không bao giờ thay đổi; chỉ có số ví dụ mẫu K trong prompt thay đổi. Mô hình 175B tiến bộ rõ rệt với mỗi ví dụ thêm vào, còn mô hình 1.3B gần như không tiến bộ. Phần mô tả tác vụ (nét liền) giúp ích nhiều nhất khi có ít hoặc không có ví dụ, và gần như không còn tác dụng khi đã có nhiều ví dụ.
 <span class="nb-credit">Nguồn: Brown và cộng sự (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Hình 1.2.</span></figcaption>
 </figure>
@@ -126,12 +126,12 @@ Các mô hình chat được huấn luyện trên những cuộc hội thoại �
 In-context learning không miễn phí: nó chuyển chi phí từ lúc huấn luyện sang mỗi lần gọi inference.
 
 - **Mỗi lần gọi đều đọc lại các ví dụ mẫu.** Bốn ví dụ mẫu, mỗi ví dụ 50 token, thêm 200 token vào mỗi yêu cầu. Chi phí prefill của một forward pass là khoảng $$2N$$ FLOP cho mỗi token với một mô hình $$N$$ tham số ([[FLOPs and Memory of a Transformer]]). Như vậy với một mô hình 7B, mỗi lần gọi tốn thêm khoảng $$2 \cdot 7 \times 10^9 \cdot 200 = 2.8 \times 10^{12}$$ FLOP, cộng thêm bộ nhớ [[KV Cache]] để giữ các token đó trong lúc giải mã. **Prefix caching** trong các hệ thống phục vụ mô hình dùng lại KV cache của phần đầu prompt chung giữa các yêu cầu, giúp các prompt dài cố định rẻ hơn nhiều ([[Inference Serving]]).
-- **Độ dài ngữ cảnh** giới hạn $$k$$, và prompt quá dài có thể làm loãng attention dành cho những phần thực sự quan trọng.
+- **Độ dài ngữ cảnh** giới hạn $$k$$. Các mô hình có ngữ cảnh dài nhận được hàng trăm, thậm chí hàng nghìn ví dụ mẫu, và accuracy thường vẫn tăng tiếp (prompting *many-shot*, Agarwal và cộng sự, 2024), nhưng chi phí mỗi lần gọi tăng theo từng ví dụ thêm vào, và prompt quá dài có thể làm loãng attention dành cho những phần thực sự quan trọng.
 - **Không học được lâu dài.** Mô hình quên tác vụ khi prompt không còn, và nó không thể tiếp nhận nhiều ví dụ hơn số lượng vừa với context window.
 - **Dễ gãy.** Accuracy có thể dao động theo cách diễn đạt, thứ tự và template; hãy đánh giá prompt trên một tập dữ liệu giữ riêng (held-out), giống như khi đánh giá một mô hình.
 
 ## Prompting hay fine-tuning? {#prompting-or-fine-tuning}
-Hãy bắt đầu bằng prompting: đó là cách nhanh nhất để biết mô hình có làm được tác vụ hay không. Chuyển sang [[Fine-Tuning and LoRA|fine-tuning]] khi (a) bạn có từ vài trăm ví dụ có nhãn trở lên, nhiều hơn mức một prompt chứa được; (b) bạn cần định dạng hoặc hành vi ổn định, đáng tin cậy, trong khi prompting chỉ làm đúng phần lớn thời gian; (c) chi phí hoặc độ trễ mỗi lần gọi của prompt dài trở nên đáng kể ở quy mô của bạn; hoặc (d) tác vụ cần kiến thức hay kỹ năng mà mô hình không có, thứ mà vài ví dụ không dạy được. Nếu cái thiếu là *dữ kiện* chứ không phải *kỹ năng*, [[Retrieval-Augmented Generation|truy xuất]] thường là công cụ phù hợp hơn. Trong thực tế, các cách này được kết hợp với nhau: fine-tune cho định dạng và kỹ năng, truy xuất cho dữ kiện, và prompt cho yêu cầu cụ thể.
+Hãy bắt đầu bằng prompting: đó là cách nhanh nhất để biết mô hình có làm được tác vụ hay không. Chuyển sang [[Fine-Tuning and LoRA|fine-tuning]] khi (a) bạn có từ vài trăm ví dụ có nhãn trở lên: huấn luyện chỉ trả chi phí cho chúng một lần, còn prompt dài thì lần gọi nào cũng phải trả; (b) bạn cần định dạng hoặc hành vi ổn định, đáng tin cậy, trong khi prompting chỉ làm đúng phần lớn thời gian; (c) chi phí hoặc độ trễ mỗi lần gọi của prompt dài trở nên đáng kể ở quy mô của bạn; hoặc (d) tác vụ cần kiến thức hay kỹ năng mà mô hình không có, thứ mà vài ví dụ không dạy được. Nếu cái thiếu là *dữ kiện* chứ không phải *kỹ năng*, [[Retrieval-Augmented Generation|truy xuất]] thường là công cụ phù hợp hơn. Trong thực tế, các cách này được kết hợp với nhau: fine-tune cho định dạng và kỹ năng, truy xuất cho dữ kiện, và prompt cho yêu cầu cụ thể.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -150,7 +150,7 @@ Văn bản trên web đầy những cấu trúc lặp lại: danh sách câu h�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Hóa ra một nửa nhãn trong các ví dụ minh họa bị sai. Có nên chờ đợi độ chính xác few-shot sụp đổ không?</summary>
+<summary markdown="span">Hóa ra một nửa nhãn trong các ví dụ minh họa bị sai. Có nên nghĩ rằng accuracy few-shot sẽ sụp đổ không?</summary>
 
 Thường là không giảm nhiều. Các thí nghiệm với nhãn sai ngẫu nhiên cho thấy phần lớn lợi ích của ví dụ minh họa đến từ việc cho thấy định dạng, các từ nhãn và kiểu đầu vào, chứ không phải đúng ánh xạ từ đầu vào sang nhãn. Dù vậy, mô hình lớn hơn bám theo ánh xạ đó nhiều hơn, nên cứ sửa nhãn cho đúng (xem [Điều gì quan trọng trong một prompt](#what-matters-in-a-prompt)).
 
@@ -166,11 +166,11 @@ Khoảng $$2N$$ FLOP cho mỗi token: $$2 \cdot 7 \times 10^9 \cdot 400 = 5.6 \t
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn có 5,000 phiếu hỗ trợ đã gán nhãn, cần đầu ra đúng một định dạng cố định mọi lúc, và dự kiến hàng triệu lượt gọi mỗi ngày. Nên dùng prompting hay fine-tuning?</summary>
 
-Fine-tuning. Bạn có nhiều ví dụ hơn hẳn mức một prompt chứa được, bạn cần một hành vi mà prompting chỉ làm đúng phần lớn thời gian, và với khối lượng đó thì prompt dài tốn tiền và độ trễ thật sự. Prompting vẫn là phép thử nhanh đầu tiên để biết mô hình có làm được tác vụ hay không (xem [Prompting hay fine-tuning?](#prompting-or-fine-tuning)).
+Fine-tuning. Ngay cả khi một ngữ cảnh rất dài chứa nổi cả 5,000 ví dụ, lượt gọi nào trong hàng triệu lượt đó cũng phải trả chi phí đọc lại chúng, cả về tiền lẫn độ trễ, trong khi huấn luyện chỉ trả một lần. Bạn còn cần một hành vi mà prompting chỉ làm đúng phần lớn thời gian. Prompting vẫn là phép thử nhanh đầu tiên để biết mô hình có làm được tác vụ hay không (xem [Prompting hay fine-tuning?](#prompting-or-fine-tuning)).
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): cách đánh giá zero-shot, one-shot và few-shot, và cách khả năng in-context learning tăng theo kích thước mô hình.
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về prompting, instruction fine-tuning và RLHF.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết về prompt engineering.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng về prompting và về post-training (instruction fine-tuning và RLHF).
+- [Lilian Weng, Prompt Engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/): tổng quan các phương pháp prompting, kể cả cách chọn và sắp thứ tự ví dụ mẫu.

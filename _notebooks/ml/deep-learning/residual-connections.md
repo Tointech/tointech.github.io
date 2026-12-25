@@ -1,7 +1,7 @@
 ---
 title: Residual Connections
 status: leaf
-updated: 2026-12-07
+updated: 2026-12-25
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -75,7 +75,7 @@ Here $$x$$ is the block's input, $$F$$ is a small stack of layers (in the origin
 
 Now "do nothing" means $$F(x) = 0$$, which is what a block with small weights already computes. The extra 36 layers of the thought experiment are free: if they are not useful they stay near zero, and the network behaves like the shallower one. If they are useful, each block learns a *correction* to what came before. Empirically, the learned residuals in trained ResNets are indeed small, so the reformulation matches what the network wants to do.
 
-With residual blocks, the 56-layer network trains to *lower* error than the 20-layer one, as it should, and the same paper trained a 152-layer network on ImageNet that won the 2015 ImageNet classification challenge. A follow-up trained a 1,001-layer ResNet on CIFAR-10.
+With residual blocks, the 56-layer network trains to *lower* error than the 20-layer one, as it should. The same paper trained networks of up to 152 layers on ImageNet, and an ensemble of them won the 2015 ImageNet classification challenge. A follow-up trained a 1,001-layer ResNet on CIFAR-10.
 
 ## Why gradients survive
 The backward pass explains the effect more precisely. Differentiate the block:
@@ -115,7 +115,7 @@ $$
 0.9^{20} \approx 0.12 .
 $$
 
-The branches are as "weak" as before, yet 12% of the gradient survives instead of a millionth. With $$F' = 0$$ it would be exactly 1. The general lesson: in a plain network the per-layer factor is whatever the layer happens to be, and it gets raised to the power $$L$$; in a residual network the per-layer factor is $$1$$ plus a small number, and $$(1 + \delta)^L$$ stays moderate when $$\lvert \delta \rvert$$ is around $$1/L$$ or smaller.
+The branches are even weaker than the plain layers (slope 0.1 against 0.5 in size), yet 12% of the gradient survives instead of a millionth. With $$F' = 0$$ it would be exactly 1. The general lesson: in a plain network the per-layer factor is whatever the layer happens to be, and it gets raised to the power $$L$$; in a residual network the per-layer factor is $$1$$ plus a small number, and $$(1 + \delta)^L$$ stays moderate when $$\lvert \delta \rvert$$ is around $$1/L$$ or smaller.
 
 ### Many paths of different lengths
 Unroll three blocks, $$x_3 = x_2 + F_3(x_2)$$ and so on, and multiply out the Jacobians:
@@ -168,9 +168,9 @@ $$
 y = x + F\big(\mathrm{ReLU}(\mathrm{BN}(x))\big) ,
 $$
 
-so that nothing at all sits on the skip path. Then $$x_L = x_\ell + \sum_{k > \ell} F_k(\cdot)$$ exactly, and the gradient from the loss reaches every block through a pure identity. This is what made the 1,001-layer network train.
+so that nothing at all sits on the skip path. Then $$x_L = x_\ell + \sum_{k > \ell} F_k(\cdot)$$ exactly, and the gradient from the loss reaches every block through a pure identity. This makes very deep networks easier to optimize: on CIFAR-10 the test error of a 1,001-layer ResNet fell from 7.61% to 4.92%.
 
-The same choice reappears in Transformers as **post-norm** (LayerNorm after the addition, the original design) versus **pre-norm** (LayerNorm at the start of each branch, GPT-2 and nearly every model since); pre-norm is easier to train for the same reason. The [[Transformer]] note compares the two.
+The same choice reappears in Transformers as **post-norm** (LayerNorm after the addition, the original design) versus **pre-norm** (LayerNorm at the start of each branch, GPT-2 and most models since); pre-norm is easier to train for the same reason. The [[Transformer]] note compares the two.
 
 ### The stream grows with depth
 There is a price for the clean path. If the branch outputs are roughly independent of the stream, their variances add:
@@ -179,7 +179,9 @@ $$
 \mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,
 $$
 
-so the stream's variance grows linearly with the number of blocks. Two remedies are standard. One is to start each branch near zero, by setting the last BatchNorm scale $$\gamma$$ of every residual branch to 0 (each block then starts as the exact identity). The other, used in GPT-2, scales the initial weights of each branch's output layer by $$1/\sqrt{N}$$ for $$N$$ residual blocks, so the sum has variance independent of depth ([[Initialization and Normalization]]).
+so the stream's variance grows linearly with the number of blocks. This needs a normalization layer somewhere in each branch, which makes the variance a branch writes independent of the variance it reads. Without one, a He-initialized branch that starts with a ReLU, like the pre-activation block above, writes about as much variance as it reads, so every block *doubles* the stream's variance: after 24 blocks it has grown by a factor of $$2^{24} \approx 1.7 \times 10^7$$. (A branch that starts with a weight layer writes twice what it reads, so the growth is faster still.)
+
+Two remedies for the linear growth are standard. One is to start each branch near zero, by setting the last BatchNorm scale $$\gamma$$ of every residual branch to 0 (each block then starts as the exact identity). The other, used in GPT-2, scales the initial weights of each branch's output layer by $$1/\sqrt{N}$$ for $$N$$ residual branches (two per Transformer block), so the sum has variance independent of depth ([[Initialization and Normalization]]).
 
 ## The residual stream in Transformers
 A Transformer applies the same idea to two kinds of sublayer, attention and MLP, each added to a running vector:

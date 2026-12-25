@@ -87,7 +87,10 @@ encoder, decoder, batch, mini-batch, epoch, learning rate, optimizer, momentum, 
 checkpoint, dropout, softmax, logit, ReLU, LayerNorm, benchmark, prompt, context window, KV cache, overfitting,
 underfitting, accuracy, precision (metric), recall, F1, baseline, pipeline, kernel, GPU, CPU, cache, warp, Tensor Core,
 interconnect, roofline, mixed precision, activation checkpointing, LoRA, RLHF, agent, terminal, shell, script, SSH,
-tmux, Git, commit, branch, file, server, job, log, framework, API, debug, bug. (library is "thư viện".)
+tmux, Git, commit, branch, file, server, job, log, framework, API, debug, bug, ablation, seed, warmup,
+cross-validation, contrastive learning, self-supervised learning, distillation, teacher, student, few-shot, zero-shot,
+chain-of-thought, policy, advantage, rollout, reward model, verifier, contamination, scaffold, hallucination,
+grounding, codebook, visual token. (library is "thư viện".)
 
 **Use Vietnamese** (English in brackets on first use where helpful):
 
@@ -135,6 +138,29 @@ tmux, Git, commit, branch, file, server, job, log, framework, API, debug, bug. (
 | calibration                 | hiệu chuẩn (calibration)                                   |
 | singular value              | giá trị kỳ dị                                              |
 | reasoning                   | suy luận (in the Reasoning note "inference" stays English) |
+| condition number            | số điều kiện (condition number)                            |
+| saddle point                | điểm yên ngựa                                              |
+| Lagrange multiplier         | nhân tử Lagrange                                           |
+| prior / posterior           | tiên nghiệm (prior) / hậu nghiệm (posterior)               |
+| margin                      | lề (margin)                                                |
+| convolution                 | tích chập (convolution)                                    |
+| data augmentation           | tăng cường dữ liệu (data augmentation)                     |
+| standard error              | sai số chuẩn                                               |
+| confidence interval         | khoảng tin cậy                                             |
+| statistical power           | lực kiểm định                                              |
+| uncertainty                 | độ bất định (uncertainty)                                  |
+| data leakage                | rò rỉ dữ liệu (data leakage)                               |
+| distribution shift          | dịch chuyển phân phối (distribution shift)                 |
+| state / action              | trạng thái / hành động                                     |
+| environment / trajectory    | môi trường (environment) / quỹ đạo (trajectory)            |
+| reward                      | phần thưởng (reward)                                       |
+| discount factor             | hệ số chiết khấu                                           |
+| exploration                 | khám phá (exploration)                                     |
+| retrieval                   | truy xuất (retrieval)                                      |
+| LLM judge                   | giám khảo (LLM judge)                                      |
+| rubric                      | rubric (bảng tiêu chí)                                     |
+| Cohen's kappa               | hệ số kappa của Cohen                                      |
+| simulated user              | người dùng mô phỏng                                        |
 
 ### Numbers
 

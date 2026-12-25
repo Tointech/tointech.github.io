@@ -1,7 +1,7 @@
 ---
 title: Sampling and Monte Carlo
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
@@ -163,11 +163,11 @@ With the same 10,000 samples, the relative standard error drops to about 2%. Tha
 
 ### When it goes wrong
 
-The variance of the importance-sampling estimator is governed by $$\mathbb{E}_q[w^2 f^2]$$. If $$q$$ is small where $$p\,\lvert f \rvert$$ is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: $$q$$ should have heavier tails than $$p$$, not lighter; the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$; and the **effective sample size** $$(\sum_i w_i)^2 / \sum_i w_i^2$$ tells you how many samples your weighted set is really worth.
+The variance of the importance-sampling estimator is governed by $$\mathbb{E}_q[w^2 f^2]$$. If $$q$$ is small where $$p\,\lvert f \rvert$$ is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: $$q$$ should have heavier tails than $$p$$, not lighter; the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$; and the **effective sample size** $$(\sum_i w_i)^2 / \sum_i w_i^2$$ tells you how many samples from $$p$$ your weighted set is worth. This number ignores $$f$$: it says how well $$q$$ stands in for $$p$$ as a whole. In the rare-event example it is only about 10 out of 10,000, yet the estimate of $$P(X > 4)$$ is good to 2%. To judge the estimate of one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
 
-If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias.
+If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias. Now $$q$$ has to cover all of $$p$$, not only the part where $$f$$ matters, because the average weight must estimate $$Z$$.
 
-Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, and PPO clips that ratio precisely because large weights blow up the variance.
+Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, which can be trusted only while the two policies stay close. PPO clips that ratio: once it leaves a small range around 1, the objective stops rewarding any further change.
 
 ## Markov chain Monte Carlo
 
@@ -178,9 +178,9 @@ The **Metropolis–Hastings** algorithm, from the current point $$x$$:
 1. Propose $$x' \sim q(x' \mid x)$$, e.g. $$x' = x + 0.5\,\varepsilon$$ with Gaussian $$\varepsilon$$.
 2. Compute the acceptance probability
 
-$$
-a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .
-$$
+   $$
+   a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .
+   $$
 
 3. With probability $$a$$ move to $$x'$$; otherwise stay at $$x$$ (and count $$x$$ again).
 
@@ -222,7 +222,7 @@ A sample drawn directly from $$\mathcal{N}(\mu, \sigma^2)$$ comes out of a rando
 <details class="nb-check" markdown="1">
 <summary markdown="span">Four importance-sampling samples have weights 1, 1, 1 and 7. What is their effective sample size, and what does it tell you?</summary>
 
-$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. The four samples are worth about two independent ones, because one heavy sample dominates the estimate. A small effective sample size warns that the proposal $$q$$ misses where $$p\,\lvert f \rvert$$ is large.
+$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. The four samples are worth about two independent ones, because one heavy sample dominates the estimate. A small effective sample size warns that the proposal $$q$$ is far from $$p$$: in some places $$p$$ is large and $$q$$ is small.
 
 </details>
 

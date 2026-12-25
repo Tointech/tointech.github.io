@@ -1,7 +1,7 @@
 ---
 title: FLOPs and Memory of a Transformer
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
@@ -75,8 +75,8 @@ $$
 C_{\text{train}} \approx (2N + 4N)\, D = 6 N D .
 $$
 
-Elementwise work (activations, norms, softmax, the optimizer update) adds only $$O(d)$$ FLOPs per token per layer, negligible next to the $$O(d^2)$$ matmuls.
-**6ND is a floor.** Activation recomputation (checkpointing) adds another forward pass (about $$8ND$$), and long contexts add the attention term.
+Elementwise work (activations, norms) adds only $$O(d)$$ FLOPs per token per layer, negligible next to the $$O(d^2)$$ matmuls. The optimizer update costs a dozen or so FLOPs per parameter, but only once per step, so spread over the thousands of tokens in a batch it is negligible too.
+**6ND is a floor.** Activation recomputation (checkpointing) adds another forward pass (about $$8ND$$), and long contexts add the attention term. For a [[Mixture of Experts]] model, $$N$$ in these formulas is only the parameters a token passes through, while the memory counts below need all of them.
 
 ### Attention FLOPs
 Attention also does two matmuls that involve no parameters at all. Follow one token at position $$t$$ attending to $$n_{\text{ctx}}$$ earlier tokens, in one head of size $$d_{\text{head}}$$:
@@ -84,7 +84,7 @@ Attention also does two matmuls that involve no parameters at all. Follow one to
 - **Scores** $$q \cdot k_j$$ for every key: $$n_{\text{ctx}}$$ dot products of length $$d_{\text{head}}$$, so $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
 - **Weighted sum** $$\sum_j a_j v_j$$: $$n_{\text{ctx}}$$ vectors of size $$d_{\text{head}}$$ scaled and added, again $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
 
-With $$h$$ heads and $$h\, d_{\text{head}} = d$$, that is $$4 n_{\text{ctx}} d$$ FLOPs per token per layer, or $$4 L\, n_{\text{ctx}}\, d$$ for the forward pass ($$12 L\, n_{\text{ctx}}\, d$$ with the backward). Relative to the parameter FLOPs:
+With $$h$$ heads and $$h\, d_{\text{head}} = d$$, that is $$4 n_{\text{ctx}} d$$ FLOPs per token per layer (the softmax adds only a few per score, against $$4 d_{\text{head}}$$ for the two matmuls), or $$4 L\, n_{\text{ctx}}\, d$$ for the forward pass ($$12 L\, n_{\text{ctx}}\, d$$ with the backward). Relative to the parameter FLOPs:
 
 $$
 \frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
@@ -150,7 +150,7 @@ Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) 
 <figcaption>Figure 2. A 7B-parameter model. Serving it in bf16 needs 14 GB of weights plus the KV cache; training it with mixed-precision Adam needs 16 bytes per parameter = 112 GB before any activations — more than one 80 GB GPU holds.</figcaption>
 </figure>
 
-**GB vs GiB.** $$10^9$$ vs $$2^{30}$$ bytes differ by 7%; GPU memory is usually quoted in GB, tools often print GiB.
+**GB vs GiB.** $$10^9$$ vs $$2^{30}$$ bytes differ by 7%, and tools often print GiB or MiB. The "80 GB" in a GPU's name is really close to 80 GiB: `nvidia-smi` shows 81,559 MiB on an H100 80GB, about 85.5 GB.
 
 ### Activation memory
 The backward formulas above need $$X$$ for $$\partial L / \partial W = X^\top G$$. So every layer input, and every intermediate that an elementwise backward needs, must be kept from the forward pass until the backward pass reaches it. Unlike the 16 bytes per parameter, this grows with batch size $$b$$ and sequence length $$s$$.
@@ -190,7 +190,7 @@ The terms do not all exist at the same time. Figure 3 is a memory profile of rea
 Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\text{head}} = 128$$, and a vocabulary of $$V = 32{,}000$$.
 
 1. **Parameters.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B in the layers, plus $$32{,}000 \cdot 4096 \approx 0.13$$B for the input embedding (another 0.13B if the output layer is separate): about 6.6–6.7B. Below we round to $$N = 7 \times 10^9$$.
-2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[Data Parallelism|ZeRO]]) or the model split ([[Tensor and Pipeline Parallelism|Model Parallelism]]).
+2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[ZeRO and FSDP|ZeRO]]) or the model split ([[Tensor and Pipeline Parallelism|Model Parallelism]]).
 3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days — roughly 7.6 days on 1,024 A100s.
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
 5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores. That second number is why [[FlashAttention]] never materializes the score matrix.

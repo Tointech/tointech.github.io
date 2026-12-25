@@ -1,12 +1,12 @@
 ---
 title: Mixture of Experts
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
 ---
-> **Why it matters.** In a dense [[Transformer]] every parameter works on every token, so a model with twice the parameters costs twice the compute per token. A mixture-of-experts (MoE) layer replaces the single MLP of a block with many expert MLPs and a small router that sends each token to only a few of them. The model gets many more parameters (more knowledge) for the compute of a much smaller one. Mixtral, DeepSeek-V3 and many other large open models are MoE models, and the idea shapes how they are trained and served.
+> **Why it matters.** In a dense [[Transformer]] every parameter works on every token, so a model with twice the parameters costs twice the compute per token. A mixture-of-experts (MoE) layer replaces the single MLP of a block with many expert MLPs and a small router that sends each token to only a few of them. The model gets many more parameters (more knowledge) for the compute of a much smaller one. Mixtral, DeepSeek-V3 and most of the largest open models since then are MoE models, and the idea shapes how they are trained and served.
 
 **Builds on:** [[Transformer]] · [[Softmax]] · [[Neural Networks]] · [[Gaussian Mixture Models and EM]]<br>**Leads to:** [[Pretraining and Scaling Laws]] · [[Tensor and Pipeline Parallelism]] · [[Collective Communication]] · [[Inference Serving]]
 {: .nb-path}
@@ -19,7 +19,7 @@ Is that necessary? A token in a Python file and a token in a French poem probabl
 The idea is old. Jacobs, Jordan, Nowlan and Hinton (1991) trained several "local experts" and a gating network that weighted their outputs, a learned version of the mixture models in [[Gaussian Mixture Models and EM]]. Their gate was soft: every expert ran on every input, so nothing was saved. The modern version makes the gate **sparse**. Shazeer and colleagues (2017) put a layer with thousands of experts, of which only a few run per token, between LSTM layers; GShard (2020) and the Switch Transformer (2021) brought it into Transformers, where it replaces the MLP sublayer.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Two log-scale line plots of test perplexity. Left, against model parameters from 10 million to 10 billion at fixed compute: a baseline marker near 45, flat MoE models falling from 45 to about 36, hierarchical MoE models continuing down to about 34. Right, against computational budget from about 2 million to 100 million operations per timestep: LSTM models fall from about 54 to 35, MoE models lie well below them, from about 34 to 28." width="680" loading="lazy">
+<img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Two log-scale line plots of test perplexity. Left, against model parameters from 10 million to 10 billion at fixed compute: a baseline marker near 45, flat MoE models falling from 45 to about 36, hierarchical MoE models continuing down to about 34. Right, against computational budget from about 2 million to 150 million operations per timestep: LSTM models fall from about 54 to 35, MoE models lie well below them, from about 34 to 28." width="680" loading="lazy">
 <figcaption>Figure 1. The first large sparse MoE, on a 1-billion-word language-modelling benchmark (lower perplexity is better). Left: at a fixed cost of about 8 million operations per token, going from 4 to 4,096 experts multiplies the parameter count by several hundred and lowers test perplexity from about 45 to 34. Right: at every compute budget, 4-billion-parameter MoE models (green) beat dense LSTMs (blue) of the same cost.
 <span class="nb-credit">Source: Shazeer et al. (2017), <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>, Fig. 2.</span></figcaption>
 </figure>
@@ -29,14 +29,14 @@ An MoE layer holds $$E$$ expert networks $$\mathrm{FFN}_1, \dots, \mathrm{FFN}_E
 
 1. router logits $$s = W_r x \in \mathbb{R}^E$$, one score per expert;
 2. router probabilities $$p = \mathrm{softmax}(s)$$ ([[Softmax]]);
-3. the set $$\mathcal{T}$$ of the $$k$$ experts with the largest $$p_i$$ (top-$$k$$, typically $$k = 1$$ or $$2$$, up to 8 in fine-grained designs);
+3. the set $$\mathcal{T}$$ of the $$k$$ experts with the largest $$p_i$$ (top-$$k$$: $$k = 1$$ or $$2$$ when the experts are few and large, typically 4 to 10 when there are 100 or more small ones);
 4. output
 
 $$
 y = \sum_{i \in \mathcal{T}} g_i \, \mathrm{FFN}_i(x), \qquad g_i = \frac{p_i}{\sum_{j \in \mathcal{T}} p_j} .
 $$
 
-Only the $$k$$ chosen experts are evaluated; the other $$E - k$$ cost nothing for this token. The gate weights $$g_i$$ are the router probabilities renormalized over the chosen experts, so they sum to 1. (Renormalizing after the top-$$k$$ is the same as taking a softmax over only the $$k$$ selected logits, which is how Mixtral writes it.) The layer sits where the MLP was, inside the residual branch, so the block computes $$h + y$$. Some models use an MoE layer in every block (Mixtral), others in every other block (GShard, Switch).
+Only the $$k$$ chosen experts are evaluated; the other $$E - k$$ cost nothing for this token. The gate weights $$g_i$$ are the router probabilities renormalized over the chosen experts, so they sum to 1. (Renormalizing after the top-$$k$$ is the same as taking a softmax over only the $$k$$ selected logits, which is how Mixtral writes it.) The layer sits where the MLP was, inside the residual branch, so the block computes $$h + y$$. Some models use an MoE layer in every block (Mixtral), others in every other block (GShard, Switch) or in all but the first few (DeepSeek-V3).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 330" width="580" role="img" aria-label="A mixture-of-experts layer: a router scores eight expert MLPs for one token, the top two are run and their outputs are added with weights 0.62 and 0.38">
@@ -51,7 +51,7 @@ Only the $$k$$ chosen experts are evaluated; the other $$E - k$$ cost nothing fo
 <text class="ts" x="223.4" y="129">0.42</text>
 <text class="ts" x="113" y="152">E3</text>
 <rect class="fm" x="135" y="142" width="7.0" height="14"/>
-<text class="ts" x="146.0" y="153">0.04</text>
+<text class="ts" x="146.0" y="153">0.03</text>
 <text class="ts" x="113" y="176">E4</text>
 <rect class="fm" x="135" y="166" width="12.6" height="14"/>
 <text class="ts" x="151.6" y="177">0.06</text>
@@ -163,7 +163,7 @@ $$
 ### Other balancing schemes
 - **Router z-loss** (ST-MoE): a penalty on the squared log-sum-exp of the router logits, which keeps logits small. Large logits make the router softmax brittle in low precision ([[Numerical Stability]]); for the same reason the Switch Transformer computes the router in fp32 even when the rest runs in bf16 ([[Mixed-Precision Training]]).
 - **Expert-choice routing**: invert the selection, so each expert picks its top tokens from the batch. Load is balanced by construction, but a token may get zero or many experts, and the choice depends on other tokens in the batch, which is awkward for autoregressive decoding.
-- **Bias-based balancing** (DeepSeek-V3): add a per-expert bias to the scores used *only for choosing* the top $$k$$, nudged up for underloaded experts and down for overloaded ones after each step. The gate values still come from the unbiased scores, so balancing does not fight the language-modeling loss through a gradient.
+- **Bias-based balancing** (DeepSeek-V3): add a per-expert bias to the scores used *only for choosing* the top $$k$$, nudged up for underloaded experts and down for overloaded ones after each step. The gate values still come from the unbiased scores, so balancing does not fight the language-modeling loss through a gradient. DeepSeek-V3 also scores each expert with its own sigmoid instead of one softmax over all experts, so one expert's score does not depend on the others; the chosen scores are then renormalized as above. Most models that adopted the scheme do the same, but DeepSeek-V4 uses the square root of a softplus and ERNIE 4.5 a softmax.
 
 ## Capacity factor and dropped tokens
 Accelerators want static shapes: each expert processes a fixed-size buffer of tokens. With $$T$$ tokens, top-$$k$$ and $$E$$ experts, the average load is $$kT/E$$ routing slots per expert, and the buffer size is set to
@@ -207,13 +207,13 @@ $$
 \text{active} \approx 32 \, (2 \cdot 176.2\text{M} + 41.9\text{M}) + 0.26\text{B} \approx 12.9\text{B} .
 $$
 
-The name "8x7B" suggests 56B, but attention and embeddings are shared, so the total is 46.7B. Each token costs roughly what a 13B dense model costs, while the weights take the memory of a 47B one (about 93 GB in bf16). DeepSeek-V3 pushes the ratio further: 671B total parameters, 37B active per token.
+The name "8x7B" suggests 56B, but attention and embeddings are shared, so the total is 46.7B. Each token costs roughly what a 13B dense model costs, while the weights take the memory of a 47B one (about 93 GB in bf16). DeepSeek-V3 pushes the ratio further: 671B total parameters, 37B active per token (5.5%, against 28% for Mixtral). Most large open models since then activate roughly 3 to 10% of their parameters per token.
 
 ### Fine-grained and shared experts
-How should a fixed budget of expert parameters be cut? DeepSeekMoE argued for **many small experts**. Split each of 16 experts into 4 quarter-width experts and route each token to 8 of the 64 instead of 2 of the 16: parameters and FLOPs are unchanged, but the number of possible expert combinations grows from $$\binom{16}{2} = 120$$ to $$\binom{64}{8} \approx 4.4 \times 10^9$$, so the experts can specialize more finely. A **shared expert** that every token always uses can hold the common knowledge (syntax, frequent words) that every routed expert would otherwise duplicate.
+How should a fixed budget of expert parameters be cut? DeepSeekMoE argued for **many small experts**. Split each of 16 experts into 4 quarter-width experts and route each token to 8 of the 64 instead of 2 of the 16: parameters and FLOPs are unchanged, but the number of possible expert combinations grows from $$\binom{16}{2} = 120$$ to $$\binom{64}{8} \approx 4.4 \times 10^9$$, so the experts can specialize more finely. A **shared expert** that every token always uses can hold the common knowledge (syntax, frequent words) that every routed expert would otherwise duplicate. This is now the usual layout: a hundred or more small experts per layer, a few of them chosen per token, often with one shared expert added.
 
 ### What experts learn
-"Expert" suggests topics, but the specialization found in practice is mostly shallow: routing correlates with token type, syntax and position more than with subject areas, and in Mixtral's own analysis the expert assignments looked broadly similar across domains such as arXiv papers, biology and philosophy texts. The experts are a way to add capacity cheaply, not interpretable specialists.
+"Expert" suggests topics. In Mixtral the specialization is mostly shallow: routing correlates with token type, syntax and position more than with subject areas, and in the paper's own analysis the expert assignments looked broadly similar across domains such as arXiv papers, biology and philosophy texts. Models with many small experts specialize more. In OLMoE (64 experts per layer, trained from scratch) some experts are used far above or below chance on arXiv papers or GitHub code, and DeepSeek-V3 reports clearer domain patterns when the load is balanced with a bias instead of an auxiliary loss. Even so, the experts are a way to add capacity cheaply, not interpretable specialists.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixture-of-experts-mixtral-routing.png" alt="Three text samples, Python code for an MoE layer, maths questions with answers, and an English multiple-choice physics question, with each token's background coloured by the expert it was routed to in layer 31. In the code, the indentation at the start of each line is almost all the same yellow." width="400" loading="lazy">
@@ -287,5 +287,7 @@ Renormalizing over a single expert always gives $$g = 1$$, a constant, so the ro
 - Fedus, Zoph and Shazeer, [Switch Transformers](https://arxiv.org/abs/2101.03961): top-1 routing, the $$f_i P_i$$ balancing loss, capacity factor and selective fp32 router.
 - Lepikhin et al., [GShard](https://arxiv.org/abs/2006.16668): top-2 MoE Transformers trained with expert parallelism.
 - Jiang et al., [Mixtral of Experts](https://arxiv.org/abs/2401.04088): the architecture computed above and the routing analysis.
+- Dai et al., [DeepSeekMoE](https://arxiv.org/abs/2401.06066): fine-grained and shared experts. The sigmoid scores and the bias-based balancing are in the [DeepSeek-V3 report](https://arxiv.org/abs/2412.19437).
+- Muennighoff et al., [OLMoE](https://arxiv.org/abs/2409.02060): a fully open MoE, with ablations of these design choices and an analysis of what its experts specialize in.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the expert-parallelism section, with how it combines with the other parallelism dimensions.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lecture on mixtures of experts.

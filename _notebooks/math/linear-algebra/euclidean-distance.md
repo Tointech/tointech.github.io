@@ -1,7 +1,7 @@
 ---
 title: Euclidean Distance
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -82,8 +82,8 @@ It is a true metric (non-negative, symmetric, triangle inequality) and it is the
 <text class="ts tc" x="417" y="244">10</text>
 <text class="ts tc" x="498.5" y="244">100</text>
 <text class="ts tc" x="580" y="244">1000</text>
-<path class="c1 thick" d="M360,82.1 L374.4,116.8 L392.4,140.5 L417,160.8 L441.5,175.3 L473.9,190.4 L498.5,199.3 L523,208.2 L555.5,218.6 L580,226.3"/>
-<circle class="f1" cx="360" cy="82.1" r="3"/>
+<path class="c1 thick" d="M360,86.7 L374.4,116.8 L392.4,140.5 L417,160.8 L441.5,175.3 L473.9,190.4 L498.5,199.3 L523,208.2 L555.5,218.6 L580,226.3"/>
+<circle class="f1" cx="360" cy="86.7" r="3"/>
 <circle class="f1" cx="374.4" cy="116.8" r="3"/>
 <circle class="f1" cx="392.4" cy="140.5" r="3"/>
 <circle class="f1" cx="417" cy="160.8" r="3"/>
@@ -96,7 +96,7 @@ It is a true metric (non-negative, symmetric, triangle inequality) and it is the
 <text class="t tc" x="470" y="262">dimension d (log scale)</text>
 <text class="tb tc" x="470" y="20">(farthest − nearest) / nearest</text>
 </svg>
-<figcaption>Figure 1. Left: in 2D the Euclidean distance is the hypotenuse, √(3² + 4²) = 5; in d dimensions you just add more squared legs. Right: for 1000 uniform random points in the unit cube, the gap between the farthest and the nearest point (relative to the nearest) falls from about 130 in 2D to about 0.12 in 1000D, so "nearest" means less and less.</figcaption>
+<figcaption>Figure 1. Left: in 2D the Euclidean distance is the hypotenuse, √(3² + 4²) = 5; in d dimensions you just add more squared legs. Right: for 1000 uniform random points in the unit cube, the gap between the farthest and the nearest point (relative to the nearest, averaged over random query points) falls from about 100 in 2D to about 0.12 in 1000D, so "nearest" means less and less.</figcaption>
 </figure>
 
 For example, $$x = (1, 2)$$ and $$y = (4, 6)$$ have differences $$3$$ and $$4$$, so $$d = \sqrt{9 + 16} = 5$$.
@@ -131,6 +131,8 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 ## Weak spot 2: high dimensions
 
 For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
+
+Real data are usually less extreme, because their coordinates depend on each other. For the 1797 digit images of [[Vectors]], 64 pixels each, the relative gap, defined as in Figure 1, is about 3.1 (each image in turn as the query, median); for 1797 uniform random points in 64 dimensions it is about 0.6. And for 98.8% of the images the nearest other image is the same digit. What counts is how many directions the data really vary in, not how many coordinates they have.
 
 Raw pixels show a second problem: the distance between two inputs need not track what we mean by similar. Figure 2 shows an image and three edits of it that are all at the same Euclidean distance from the original, treating each image as one long vector of pixel values.
 
@@ -180,7 +182,7 @@ $$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y =
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why is nearest-neighbour search on raw pixels a poor way to find similar images?</summary>
 
-Two reasons from this note. In high dimensions the nearest and farthest points end up at almost the same distance, so "nearest" carries little information. And pixel distance measures pixel overlap, not content: a shifted copy of an image can be as far away as one with the eyes blacked out (Figure 2). Compare learned [[Embeddings]] instead.
+Mainly because pixel distance measures pixel overlap, not content: a shifted copy of an image can be as far away as one with the eyes blacked out (Figure 2). High dimension adds a second problem: the more independent directions the images vary in, the closer together the nearest and farthest distances get. Small, centred images such as the digits in [[Vectors]] are a case where raw pixels still work. In general, compare learned [[Embeddings]] instead.
 
 </details>
 

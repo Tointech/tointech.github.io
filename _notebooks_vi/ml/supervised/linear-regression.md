@@ -2,7 +2,7 @@
 title: Linear Regression
 subtitle: "Hồi quy tuyến tính"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [supervised, regression]
 ---
@@ -80,19 +80,20 @@ $$
 
 - Khi có hệ số chặn, ma trận thiết kế có một cột toàn số 1, nên $$\mathbf{1}^\top r = 0$$: tổng các phần dư bằng 0.
 - Ánh xạ $$y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py$$ là một phép chiếu: $$P^2 = P$$ (chiếu hai lần cũng không thay đổi gì) và $$P^\top = P$$.
-- Định lý Pythagoras tách dữ liệu thành hai phần: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, là con số quen thuộc để đo độ khớp.
+- Khi có hệ số chặn, $$\bar y \mathbf{1}$$ cũng nằm trong không gian cột, nên định lý Pythagoras tách dữ liệu thành hai phần: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, là con số quen thuộc để đo độ khớp.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 250" width="560" role="img" aria-label="Vector mục tiêu y được chiếu vuông góc lên mặt phẳng sinh bởi các cột của X; phần dư vuông góc với mặt phẳng">
 <path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
 <path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
-<text class="ts" x="400" y="222">không gian cột của X: mọi dự đoán Xθ</text>
+<text class="ts" x="436" y="212">không gian cột của X:</text>
+<text class="ts" x="436" y="226">mọi dự đoán Xθ</text>
 <line class="c3 thick" x1="150" y1="215" x2="234" y2="215"/>
 <polygon class="f3" points="243,215 234,219 234,211"/>
-<text class="ts" x="214" y="232">x⁽⁰⁾</text>
+<text class="ts" x="214" y="226">x⁽⁰⁾</text>
 <line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"/>
 <polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"/>
-<text class="ts" x="186" y="176">x⁽¹⁾</text>
+<text class="ts" x="220" y="185">x⁽¹⁾</text>
 <line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"/>
 <polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"/>
 <text class="tb" x="382" y="44">y (mục tiêu)</text>
@@ -157,7 +158,7 @@ Hình 3 áp dụng toàn bộ quy trình này lên số liệu đo thực tế.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy">
-<figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; cứ nặng thêm một kilogam thì vây dài thêm khoảng 20 mm. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng dạng nhiễu mà với nó, loss bình phương chính là lựa chọn theo ước lượng hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu mà nghiệm dạng đóng cho ra; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
+<figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được: vây dài thêm 20 mm thì khối lượng cơ thể tăng khoảng 1 kg. Chỉ nên đọc hệ số góc theo chiều này: nếu hồi quy ngược lại, dự đoán chiều dài vây từ khối lượng, ta được 15 mm cho mỗi kilogam chứ không phải 20. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng dạng nhiễu mà với nó, loss bình phương chính là lựa chọn theo ước lượng hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu mà nghiệm dạng đóng cho ra; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -165,7 +166,7 @@ Hình 3 áp dụng toàn bộ quy trình này lên số liệu đo thực tế.
 
 Tính ma trận $$X^\top X$$ tốn khoảng $$n d^2$$ phép tính, và giải hệ $$d \times d$$ tốn khoảng $$d^3$$. Với $$d$$ cỡ vài trăm thì việc này gần như tức thì, nhưng với một triệu đặc trưng thì không, hoặc khi dữ liệu không vừa bộ nhớ. Một bước [[Gradient Descent]] chỉ tốn khoảng $$nd$$ (hai phép nhân ma trận với vector), còn một bước trên [[Stochastic Gradient Descent|mini-batch]] thì rẻ hơn nhiều; vì $$J$$ lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ "thuôn dài" của cái bát, vốn do các trị riêng của $$X^\top X$$ quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.
 
-Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. [[Regularization|Ridge]] regression cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào loss, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
+Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Việc lập $$X^\top X$$ còn làm tình hình tệ hơn, vì nó bình phương số điều kiện (condition number) của $$X$$ ([[Singular Value Decomposition]]). Khi viết code, hãy dùng một bộ giải bình phương tối thiểu làm việc trực tiếp trên $$X$$ qua phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. [[Regularization|Ridge]] regression cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào tổng bình phương $$\lVert X\theta - y \rVert^2$$, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
 
 ## Viên gạch cho những mô hình lớn hơn {#a-building-block-for-bigger-models}
 
@@ -210,7 +211,7 @@ Nghiệm dạng đóng cần $$X^\top X$$, tốn khoảng $$n d^2 = 10^{19}$$ ph
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): Phần I, linear regression (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): Phần I, linear regression (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 3 "Linear Regression".
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 9 "Linear Regression" (MLE, MAP và góc nhìn Bayes, kèm hình ảnh phép chiếu).
-- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Regression", để xem cách cài đặt bằng SGD theo mini-batch.
+- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Regression", để xem cách cài đặt bằng SGD theo mini-batch.

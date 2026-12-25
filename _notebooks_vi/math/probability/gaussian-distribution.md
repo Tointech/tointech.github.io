@@ -2,7 +2,7 @@
 title: Gaussian Distribution
 subtitle: "Phân phối Gauss"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
@@ -198,7 +198,7 @@ Trong hệ tọa độ này, phân phối Gauss là tích của các phân phố
 - **Hằng số chuẩn hóa đo thể tích:** $$\det \Sigma = \prod_i \lambda_i$$, nên $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho $$\sigma$$.
 - **Số mũ là một khoảng cách.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ là **khoảng cách Mahalanobis**: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).
 
-**Lấy mẫu (reparameterization trick).** Để lấy mẫu $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết mẫu thành một hàm tất định của các tham số và một nhiễu không phụ thuộc tham số: nhờ vậy [[Autoencoders and VAEs|VAE]] và [[Diffusion Models]] có thể backpropagate xuyên qua bước lấy mẫu.
+**Lấy mẫu (reparameterization trick).** Để lấy mẫu $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết mẫu thành một hàm tất định của các tham số và một nhiễu không phụ thuộc tham số: nhờ vậy [[Autoencoders and VAEs|VAE]] có thể backpropagate xuyên qua bước lấy mẫu. [[Diffusion Models]] dùng cùng dạng này để tạo một mẫu huấn luyện có nhiễu chỉ bằng một dòng, rồi dự đoán phần nhiễu đó; với lịch nhiễu cố định như thường dùng, bước thêm nhiễu không có tham số nào cần học, nên không cần gradient đi qua nó.
 
 **Phân phối biên và phân phối có điều kiện vẫn là Gauss.** Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của $$\boldsymbol\mu$$ và $$\Sigma$$), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết $$X_1 = a$$ cho ta
 
@@ -225,8 +225,10 @@ Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc $
 <text class="t" x="269" y="114">A = (1, 1)</text>
 <circle class="f3" cx="260" cy="190" r="5"/>
 <text class="t" x="269" y="194">B = (1, −1)</text>
-<text class="ts" x="12" y="20">đường đồng mức ở khoảng cách Mahalanobis 1 và 2</text>
-<text class="ts" x="12" y="290">đường tròn xanh nét đứt: khoảng cách Euclid √2</text>
+<text class="ts" x="12" y="20">đường đồng mức ở khoảng cách</text>
+<text class="ts" x="12" y="35">Mahalanobis 1 và 2</text>
+<text class="ts" x="12" y="275">đường tròn xanh lá nét đứt:</text>
+<text class="ts" x="12" y="290">khoảng cách Euclid √2</text>
 </svg>
 <figcaption>Hình 2. Một phân phối Gauss 2 chiều với trung bình 0 và Σ = [[2, 1], [1, 2]]. Các đường đồng mức của nó là những elip nằm dọc theo các vector riêng của Σ: nửa bề rộng là √3 theo hướng (1, 1) (trị riêng 3) và 1 theo hướng (1, −1) (trị riêng 1). A và B cách tâm bằng nhau theo khoảng cách Euclid (√2), nhưng A nằm dọc trục dài: khoảng cách Mahalanobis của A là 0.82, so với 1.41 của B, nên A có mật độ xác suất cao gấp khoảng hai lần.</figcaption>
 </figure>
@@ -297,4 +299,4 @@ $$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): phần về phân phối chuẩn (và định lý giới hạn trung tâm).
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục 6.5 (Gaussian Distribution) — phân phối biên, phân phối có điều kiện, tổng và các phép biến đổi tuyến tính.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.9.3 (Gaussian Distribution).
-- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (least squares, chương 1) và Gaussian discriminant analysis.
+- [CS229](https://cs229.stanford.edu/main_notes.pdf): bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (least squares, chương 1) và Gaussian discriminant analysis.

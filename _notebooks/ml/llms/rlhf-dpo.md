@@ -1,7 +1,7 @@
 ---
 title: RLHF and DPO
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -83,6 +83,14 @@ $$
 
 For example, if for one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$, the predicted preference is $$\sigma(0.8) = 0.690$$ and the loss $$-\log 0.690 = 0.371$$. With equal scores it would be $$\log 2 = 0.693$$, a coin flip.
 
+### Check the reward model before you use it
+RL will search for the reward model's mistakes, so look for them first, on prompts it has not seen:
+
+- **Held-out pairs.** Guessing agrees with people 50% of the time, and 100% is out of reach because people disagree. In InstructGPT, two labellers agreed 73 to 77% of the time; the reward model agreed 70% of the time with labellers it had never seen.
+- **A trivial rival.** Does it clearly beat the rule "the longer answer wins"?
+- **Planted errors.** Change one number in a good answer: the score must drop.
+- **Pressure.** Sample $$n$$ answers and let people judge the one with the highest score. If the score rises with $$n$$ but their verdict does not, RL will probably find the same hole.
+
 ## Step 3: RL with a KL leash
 Maximize reward while staying close to the reference:
 
@@ -90,9 +98,9 @@ $$
 \max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
 $$
 
-Why the KL term: the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Without the leash the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers. $$\beta$$ sets the exchange rate: how many nats of divergence one unit of reward is worth.
+Why the KL term: the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Without the leash the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers. $$\beta$$ sets the exchange rate: one nat of divergence costs $$\beta$$ units of reward.
 
-Gao et al. (2022) measured this drift directly (Figure 3). They used a large "gold" reward model in place of human labellers, trained smaller proxy reward models on its labels, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher.
+Gao et al. (2022) measured this drift directly (Figure 3). They used a large "gold" reward model in place of human labellers, trained smaller proxy reward models on its labels, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher. These runs had no KL penalty. Switching it on only stopped the policy earlier on the same curve: here the leash limits the damage, and a better reward model raises the peak.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-reward-overoptimization.png" alt="Reward model score against KL distance between the RL-tuned policy and the initial policy, from 0 to 100 on a square-root-scaled axis, for proxy reward models from 3M to 3B parameters. Faint dashed proxy-score curves rise steadily past 1.4. Solid gold-score curves rise, peak and fall: the 3M curve peaks near 0.6 at a KL of about 15 and falls to 0 near 95; the 3B curve rises to about 1.1 and is still flat at a KL of 85. Thin lines show fitted functional forms." width="600" loading="lazy">
@@ -180,11 +188,11 @@ If the policy reaches the minimum, its implicit reward fits the preferences as w
 - $$\hat r(y_w) - \hat r(y_l)$$ is the margin; $$-\log \sigma(\cdot)$$ is the logistic loss, so DPO is binary classification of "which answer is preferred" with the policy's log-ratios as the logit.
 - The gradient is $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: push up the winner, push down the loser, weighted by how wrong the current implicit rewards are.
 
-Since DPO and RLHF optimize the same KL-regularized objective, they can be compared on it directly. Figure 4 does this on a task where the true reward is known, so results are measured with it rather than with a learned proxy: each point is one training run, placed by the reward it reached and how far it moved from the reference.
+Since DPO and RLHF optimize the same KL-regularized objective, they can be compared on it directly. Figure 4 does this on a task where the true reward is known, so results are measured with it rather than with a learned proxy: each point is a policy at one moment of a training run, placed by the reward it gets and how far it has moved from the reference.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/rlhf-dpo-reward-kl-frontier.svg" alt="Scatter plot titled IMDb Sentiment Generation: reward from 0.4 to 1.0 against KL divergence between policy and reference from 0 to 20. Each point is a run. DPO points (yellow) rise to about 0.98 by KL 3 and stay near 1.0. PPO and PPO with ground-truth reward (pink, orange) rise roughly linearly from 0.5 to about 0.9 by KL 12. PPO-GT from the TRL library (purple) rises more slowly to about 0.78. Unlikelihood (teal) is scattered between 0.6 and 0.95; preferred fine-tuning (green) stays near 0.6." width="520" loading="lazy">
-<figcaption>Figure 4. Reward against KL from the reference for many runs of each method (different β, learning rates and seeds), on a task where a sentiment classifier provides the true reward: write movie reviews with positive sentiment. A better method reaches more reward for the same KL, so sits higher and further left. DPO (yellow) reaches near-maximal reward at a KL of about 3; PPO needs a KL of about 10 to reach 0.9, even when given the true reward instead of a learned one (PPO-GT).
+<img src="/assets/img/notebook/rlhf-dpo-reward-kl-frontier.svg" alt="Scatter plot titled IMDb Sentiment Generation: reward from 0.4 to 1.0 against KL divergence between policy and reference from 0 to 20. Each point is one evaluation of a policy during training. DPO points (yellow) rise to about 0.95 by KL 3 and then stay near 1.0. PPO and PPO with ground-truth reward (pink, orange) rise roughly linearly from 0.5 to about 0.9 by KL 12. PPO-GT from the TRL library (purple) rises more slowly to about 0.78. Unlikelihood (teal) is scattered between 0.6 and 0.95; preferred fine-tuning (green) stays near 0.6." width="520" loading="lazy">
+<figcaption>Figure 4. Reward against KL from the reference, measured every 100 training steps in several runs of each method (different β, KL target or seed), on a task where a sentiment classifier provides the true reward: write movie reviews with positive sentiment. A better method reaches more reward for the same KL, so sits higher and further left. DPO (yellow) reaches near-maximal reward at a KL of about 3; PPO needs a KL of about 10 to reach 0.9, even when given the true reward instead of a learned one (PPO-GT).
 <span class="nb-credit">Source: Rafailov et al. (2023), <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a>, Fig. 2 (left). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -205,13 +213,155 @@ Note that DPO only cares about the *relative* change: both responses may become 
 
 ## What the DPO loss does not tell you
 - **The loss is not a quality metric.** A low loss means the policy separates the training pairs, not that its sampled answers are better; evaluate generations.
-- **Its data is off-policy.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small.
+- **Its data is off-policy.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small (see the next section).
+- **Lost probability goes somewhere.** When both answers become less likely, others gain, and the loss does not say which. Training a model to prefer "No" over "Never" often made "Yes" much more likely (Razin et al., 2024). Adding the SFT loss on $$y_w$$ is a common guard.
+
+## Offline and online training
+DPO as described is **offline**: the pairs are collected once, before training. RL is **online**: at every step the policy writes new answers, and these are scored. With the same loss and the same KL from the reference, Tang et al. (2024) got better policies from online training. Missing data is only part of the reason: offline training on all the answers saved from the online runs still did worse on most of their tasks.
+
+So bring the data closer to the policy, from cheap to expensive:
+
+1. **Fine-tune first** on the preferred answers, if another model wrote them, and use the result as the reference.
+2. **Work in rounds**, as Llama 3 did: sample new pairs from the latest policy, have them compared, run DPO again.
+3. **Refresh at every step**: sample two answers, let a judge model pick the better one, take one DPO step. In one study, people preferred the online version in 59 to 64% of the comparisons and the offline one in 4 to 20%; the rest were ties (Guo et al., 2024).
+
+Neither family always wins: the Llama 3 authors found DPO cheaper and better than PPO, while Xu et al. (2024) found well-tuned PPO better on dialogue and code.
+
+## What the DPO variants change
+Write $$m$$ for the margin, so that the loss is $$-\log \sigma(m)$$. Each main variant changes one or a few choices.
+
+- **Where to stop.** If a fraction $$p$$ of people prefer $$y_w$$, the loss is smallest at $$m = \log \frac{p}{1 - p}$$: 1.1 for $$p = 0.75$$, infinity for $$p = 1$$. Most pairs are labelled once, so the data says $$p = 1$$: the margin should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
+- **What counts as reward.** In the data of Park et al. (2024) preferred answers were only 5 to 8% longer than rejected ones, yet DPO models wrote answers twice as long as either. One fix adds a multiple of the length difference, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, to the margin, so a pair won by the longer answer teaches less. **SimPO** (Meng et al., 2024) averages the log-probability over the tokens instead of summing it, drops the reference model, and asks the winner to lead by a fixed amount.
+- **What an answer is compared with.** Users often rate a single answer, not a pair. **KTO** (Ethayarajh et al., 2024) compares each answer's log-ratio with the policy's average: good answers should lie above it, bad ones below.
+
+## When a model gives the feedback
+Human comparisons are slow and expensive, so the judge is often a model. **Constitutional AI** (Bai et al., 2022) writes the goals down as principles, such as "Which of these assistant responses is less harmful?" A model rewrites its own answers to fit them (SFT data), then a model picks the better of two answers (preference pairs). The rest is RLHF, now called **RLAIF** (RL from AI feedback); on summarization and dialogue, raters liked it about as much as RLHF (Lee et al., 2023). To change the behaviour you edit a sentence instead of relabelling thousands of pairs, but the judge's biases become the policy's ([[Evaluating LLMs]]).
+
+### Rubric rewards
+One overall grade hides what the judge looked at. A **rubric** replaces it with yes/no criteria written for the prompt, each with a weight $$w_k$$. The judge sets $$c_k = 1$$ if criterion $$k$$ is met and 0 if not, and the reward is the share of the weight earned (Gunjal et al., 2025):
+
+$$
+r(x, y) = \frac{\sum_k w_k\, c_k(x, y)}{\sum_k w_k} .
+$$
+
+This score drives RL, for example GRPO ([[Policy Gradients]]). With one criterion, checked by a program, it is the verifiable reward of [[Reasoning and Chain-of-Thought]]; with several, judged by a model, it reaches tasks that no program can grade.
+
+**A rubric reward by hand.** The prompt is "Explain to a child why the sky is blue."
+
+- A: "Air bounces blue light around much more than red, so blue reaches your eyes from every part of the sky."
+- B: "Because of scattering, and because the sky reflects the sea, like a swimming pool!"
+
+| Criterion | Weight | A | B, careless judge | B, careful judge |
+|---|---|---|---|---|
+| Says that air scatters blue light more than red | 5 | 1 | 1 | 0 |
+| Makes an everyday comparison | 3 | 0 | 1 | 1 |
+| Has at most 40 words | 2 | 1 | 1 | 1 |
+| **Reward** | | **0.7** | **1.0** | **0.5** |
+
+### How a rubric is gamed
+Answer B shows the two ways to score without being better:
+
+1. **Fool the judge.** B names scattering but never says what it does to blue light. A careless judge ticks the box anyway, and B beats A.
+2. **Use what the rubric leaves out.** The claim about the sea is false, but no criterion asks, so even the careful judge takes nothing off. Add "makes no false claim" with weight 5, and that judge gives A $$12/15 = 0.8$$ and B $$5/15 = 0.33$$.
+
+RL finds both. Figure 5 shows the first.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 270" width="640" role="img" aria-label="Two line charts of rubric score, from 0 to 1, against training step, from 0 to 500. Left, weak judge: the score given by the judge used as the reward climbs from 0.52 to 0.85 while the score of a stronger panel only moves from 0.30 to 0.35. Right, stronger judge: the judge's score rises from 0.36 to 0.45 and the panel's from 0.30 to 0.38, close together">
+<text class="tb tc" x="168" y="16">weak judge as reward</text>
+<text class="ts tc" x="168" y="32">matches the panel on 76% of criteria</text>
+<line class="grid" x1="48" y1="190" x2="288" y2="190"/>
+<line class="grid" x1="48" y1="154" x2="288" y2="154"/>
+<line class="grid" x1="48" y1="118" x2="288" y2="118"/>
+<line class="grid" x1="48" y1="82" x2="288" y2="82"/>
+<line class="grid" x1="48" y1="46" x2="288" y2="46"/>
+<text class="ts" text-anchor="end" x="42" y="230">0.0</text>
+<text class="ts" text-anchor="end" x="42" y="194">0.2</text>
+<text class="ts" text-anchor="end" x="42" y="158">0.4</text>
+<text class="ts" text-anchor="end" x="42" y="122">0.6</text>
+<text class="ts" text-anchor="end" x="42" y="86">0.8</text>
+<text class="ts" text-anchor="end" x="42" y="50">1.0</text>
+<line class="ax" x1="48" y1="226" x2="288" y2="226"/>
+<line class="ax" x1="48" y1="226" x2="48" y2="46"/>
+<text class="ts tc" x="48" y="242">0</text>
+<text class="ts tc" x="96" y="242">100</text>
+<text class="ts tc" x="144" y="242">200</text>
+<text class="ts tc" x="192" y="242">300</text>
+<text class="ts tc" x="240" y="242">400</text>
+<text class="ts tc" x="288" y="242">500</text>
+<text class="ts tc" x="168" y="260">training step</text>
+<path class="c2 thick" d="M48,133.1 L60,132 L72,126.3 L84,120.8 L96,113 L108,112.1 L120,102.2 L132,102 L144,101.1 L156,94.5 L168,92.3 L180,93.4 L192,93.8 L204,85.7 L216,84.2 L228,78.7 L240,79.4 L252,76.7 L264,79.2 L276,76.9 L288,73.6"/>
+<path class="c1 thick" d="M48,171.6 L60,172.6 L72,170.9 L84,168.7 L96,166.7 L108,165.9 L120,164.8 L132,164.5 L144,162.4 L156,162.4 L168,161.7 L180,162.6 L192,164.3 L204,163.4 L216,162.1 L228,162.8 L240,163.6 L252,165.4 L264,162.4 L276,164.7 L288,163.2"/>
+<text class="ts" x="6" y="32">rubric score</text>
+<circle class="f2" cx="48" cy="133.1" r="3"/>
+<circle class="f2" cx="288" cy="73.6" r="3"/>
+<circle class="f1" cx="48" cy="171.6" r="3"/>
+<circle class="f1" cx="288" cy="163.2" r="3"/>
+<text class="ts" x="55" y="148.1">0.52</text>
+<text class="ts" x="55" y="185.6">0.30</text>
+<text class="ts" x="294" y="77.6">0.85</text>
+<text class="ts" x="294" y="167.2">0.35</text>
+<text class="ts" text-anchor="end" x="280" y="112">score from this judge</text>
+<text class="ts" text-anchor="end" x="280" y="186">score from the panel</text>
+<text class="tb tc" x="472" y="16">stronger judge as reward</text>
+<text class="ts tc" x="472" y="32">matches the panel on 92% of criteria</text>
+<line class="grid" x1="352" y1="190" x2="592" y2="190"/>
+<line class="grid" x1="352" y1="154" x2="592" y2="154"/>
+<line class="grid" x1="352" y1="118" x2="592" y2="118"/>
+<line class="grid" x1="352" y1="82" x2="592" y2="82"/>
+<line class="grid" x1="352" y1="46" x2="592" y2="46"/>
+<text class="ts" text-anchor="end" x="346" y="230">0.0</text>
+<text class="ts" text-anchor="end" x="346" y="194">0.2</text>
+<text class="ts" text-anchor="end" x="346" y="158">0.4</text>
+<text class="ts" text-anchor="end" x="346" y="122">0.6</text>
+<text class="ts" text-anchor="end" x="346" y="86">0.8</text>
+<text class="ts" text-anchor="end" x="346" y="50">1.0</text>
+<line class="ax" x1="352" y1="226" x2="592" y2="226"/>
+<line class="ax" x1="352" y1="226" x2="352" y2="46"/>
+<text class="ts tc" x="352" y="242">0</text>
+<text class="ts tc" x="400" y="242">100</text>
+<text class="ts tc" x="448" y="242">200</text>
+<text class="ts tc" x="496" y="242">300</text>
+<text class="ts tc" x="544" y="242">400</text>
+<text class="ts tc" x="592" y="242">500</text>
+<text class="ts tc" x="472" y="260">training step</text>
+<path class="c2 thick" d="M352,161.8 L364,162.4 L376,160.3 L388,157.9 L400,154.4 L412,154.7 L424,154.6 L436,152.3 L448,151.4 L460,152 L472,150.8 L484,150.5 L496,149.6 L508,149.5 L520,147.6 L532,148.4 L544,149.1 L556,147.7 L568,148.5 L580,145.3 L592,145.8"/>
+<path class="c1 thick" d="M352,171.9 L364,171.6 L376,170.1 L388,168.3 L400,165.9 L412,166 L424,165.3 L436,165.6 L448,163.6 L460,162.8 L472,162.7 L484,161.7 L496,161.3 L508,162.4 L520,160.6 L532,160.8 L544,160.5 L556,158.4 L568,161 L580,157.5 L592,157.3"/>
+<circle class="f2" cx="352" cy="161.8" r="3"/>
+<circle class="f2" cx="592" cy="145.8" r="3"/>
+<circle class="f1" cx="352" cy="171.9" r="3"/>
+<circle class="f1" cx="592" cy="157.3" r="3"/>
+<text class="ts" x="359" y="149.8">0.36</text>
+<text class="ts" x="359" y="185.9">0.30</text>
+<text class="ts" x="598" y="146.8">0.45</text>
+<text class="ts" x="598" y="164.3">0.38</text>
+<text class="ts" text-anchor="end" x="584" y="136">score from this judge</text>
+<text class="ts" text-anchor="end" x="584" y="186">score from the panel</text>
+</svg>
+<figcaption>Figure 5. Two RL runs with rubric rewards on science questions, identical except for the judge. Orange: the score from the judge used as the reward. Blue: the score from a panel of three stronger judges that plays no part in training and counts a criterion only if all three accept it. With the weak judge the reward climbs by 0.33 but the panel's score by only 0.05. With the stronger judge both rise together, and the policy ends up better although its reward is much lower. The percentages were measured before training.
+<span class="nb-credit">Data: Mahmoud et al. (2026), <a href="https://arxiv.org/abs/2605.12474">Reward Hacking in Rubric-Based Reinforcement Learning</a>, Table 1 and Fig. 1 (bottom row, values read off the plot), CC BY 4.0. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
+A stronger judge does not cure the second. Compared *without* the rubric, the policy on the right won only 38% of the time against its own starting point: its answers were more complete, but wordier and less correct. One possible reason: in the rubrics that the authors analysed (medical ones, judging by their examples), 90% of the weight rewarded something being present, and only 9% guarded against errors or unwanted content.
+
+What should help, though the evidence is still thin: one fact per criterion, criteria for what must not appear, a program wherever one can decide, and people who compare samples without the rubric and say when to stop.
 
 ## Beyond chat: reasoning and agents
 The same machinery trains more than chat behaviour.
 
 - [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
 - [[LLM Agents and Tool Use]]: preference and RL fine-tuning teach models when to call tools and how to format calls.
+
+## Which method when
+
+| Method | Use it when you have | Watch out for |
+|---|---|---|
+| SFT | good example answers; always the first step | copied mistakes |
+| DPO | compared pairs, little compute | pairs unlike the policy's own answers; growing length |
+| RL with a learned reward (reward model, judge, rubric) | an open-ended task, compute for online training | reward hacking |
+| RL with a verifiable reward | a task that a program can check: maths, code, tool use | checks that pass without solving the task |
+
+They combine: Tülu 3 (Lambert et al., 2024) runs SFT, then DPO, then RL with verifiable rewards. If a program can check the answer, let it; keep the judge for the rest.
 
 ## Check yourself
 
@@ -239,19 +389,22 @@ Writing the reward in terms of the policy gives $$r(x, y) = \beta \log \frac{\pi
 <details class="nb-check" markdown="1">
 <summary markdown="span">During DPO training, the log-probability of the preferred answers falls. Is training broken?</summary>
 
-Not necessarily. DPO only looks at the implicit rewards relative to each other, so the loss can fall while both responses become less likely, as long as the rejected one drops faster. Judge the model by evaluating its generations, not by the loss or by the probability of the preferred answers (see [What the DPO loss does not tell you](#what-the-dpo-loss-does-not-tell-you)).
+Not necessarily. DPO only looks at the implicit rewards relative to each other, so the loss can fall while both responses become less likely, as long as the rejected one drops faster. But the lost probability has gone to other answers, so judge the model by evaluating its generations, not by the loss or by the probability of the preferred answers (see [What the DPO loss does not tell you](#what-the-dpo-loss-does-not-tell-you)).
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">After RLHF, a model's answers have become twice as long and full of praise for the question, but raters do not like them more. What has happened, and what can you do?</summary>
+<summary markdown="span">You train a policy with RL on a rubric reward. Its score climbs from 0.5 to 0.85, but users see no improvement. Name two possible causes. How do you tell them apart?</summary>
 
-Reward hacking: the policy found traits, length and flattery, that the reward model overrates. Usual defences are a stronger KL penalty, length controls, and checking the policy with a held-out reward model or with people, then fixing the reward model's data.
+Either the judge is fooled or the rubric is incomplete. Re-score some answers with the *same* rubric and a stronger judge, or people: if the score drops, the training judge was fooled. If it holds, compare old and new answers *without* the rubric: if the old ones win, the policy got better only at what the rubric lists (see [How a rubric is gamed](#how-a-rubric-is-gamed)).
 
 </details>
 
 ## Learn more
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): the three-step SFT, reward model, PPO pipeline and its human evaluations.
 - [Rafailov et al., Direct Preference Optimization](https://arxiv.org/abs/2305.18290): the derivation of the DPO loss from the KL-regularized objective, and its gradient.
+- [Bai et al., Constitutional AI](https://arxiv.org/abs/2212.08073): feedback from a model that follows written principles.
+- [Gunjal et al., Rubrics as Rewards](https://arxiv.org/abs/2507.17746): a checklist for each prompt as the reward for RL.
+- [Nathan Lambert, Reinforcement Learning from Human Feedback](https://rlhfbook.com/): a free online book on every step after pretraining.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the lectures on policy gradients, actor-critic methods and PPO.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): posts on policy-gradient algorithms and on reward hacking in RL.
+- Lilian Weng, Lil'Log: the posts [Policy Gradient Algorithms](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/) and [Reward Hacking in Reinforcement Learning](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/).

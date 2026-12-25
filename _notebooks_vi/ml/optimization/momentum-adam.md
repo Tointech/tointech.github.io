@@ -1,7 +1,7 @@
 ---
 title: Momentum and Adam
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -58,7 +58,7 @@ $$
 \eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 ,
 $$
 
-sai số co lại theo hệ số $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ mỗi bước theo mọi hướng, so với $$(\kappa - 1)/(\kappa + 1)$$ của gradient descent thông thường tốt nhất. Với $$\kappa = 100$$: $$0.818$$ so với $$0.980$$, nên để giảm sai số đi $$10^6$$ lần chỉ cần khoảng 69 bước thay vì 691. Momentum thay $$\kappa$$ bằng $$\sqrt\kappa$$. ($$\beta$$ tối ưu ở đây là $$0.67$$; với gradient mini-batch có nhiễu, lý thuyết không còn gọn gàng như vậy, và $$0.9$$ là giá trị mặc định tiêu chuẩn.)
+về lâu dài, sai số co lại theo hệ số $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ mỗi bước theo mọi hướng, so với $$(\kappa - 1)/(\kappa + 1)$$ của gradient descent thông thường tốt nhất. Với $$\kappa = 100$$: $$0.818$$ so với $$0.980$$. Chỉ tính theo hai hệ số này, để giảm sai số đi $$10^6$$ lần cần khoảng 69 bước thay vì 691; chạy thật từ trạng thái đứng yên thì cần khoảng 90 bước, vì những bước đầu chậm hơn tốc độ về lâu dài. Momentum thay $$\kappa$$ bằng $$\sqrt\kappa$$. ($$\beta$$ tối ưu ở đây là $$0.67$$; với gradient mini-batch có nhiễu, lý thuyết không còn gọn gàng như vậy, và $$0.9$$ là giá trị mặc định tiêu chuẩn.)
 
 ### Nesterov momentum {#nesterov-momentum}
 
@@ -116,7 +116,7 @@ $$
 m_t = (1 - \beta_1)\big(g + \beta_1 g + \dots + \beta_1^{t-1} g\big) = (1 - \beta_1^t)\, g .
 $$
 
-Điều tương tự cũng đúng theo kỳ vọng với gradient ngẫu nhiên có phân phối không đổi theo thời gian. Chia cho $$1 - \beta_1^t$$ loại bỏ đúng phần bị co này. Nó quan trọng nhất với $$v$$: với $$\beta_2 = 0.999$$, sau 10 bước thì $$1 - \beta_2^{10} \approx 0.01$$, nên $$v_t$$ chưa hiệu chỉnh nhỏ đi 100 lần và bước $$m/\sqrt{v}$$ lớn gấp khoảng 10 lần. Khi $$t$$ tăng, các hệ số hiệu chỉnh tiến về 1 và biến mất.
+Điều tương tự cũng đúng theo kỳ vọng với gradient ngẫu nhiên có phân phối không đổi theo thời gian. Chia cho $$1 - \beta_1^t$$ loại bỏ đúng phần bị co này. Nó quan trọng nhất với $$v$$: với $$\beta_2 = 0.999$$, sau 10 bước thì $$1 - \beta_2^{10} \approx 0.01$$, nên $$v_t$$ chưa hiệu chỉnh nhỏ đi 100 lần và bước $$\hat m/\sqrt{v}$$ lớn gấp khoảng 10 lần. Khi $$t$$ tăng, các hệ số hiệu chỉnh tiến về 1 và biến mất.
 
 ### Ý nghĩa của phép cập nhật {#what-the-update-means}
 
@@ -132,7 +132,7 @@ Vì $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, tỷ số này c�
 - phép cập nhật **bất biến khi co giãn loss**: nhân $$L$$ với 100 thì $$m$$ tăng 100 lần, $$\sqrt v$$ cũng vậy, và bước đi không đổi;
 - các tọa độ nhiễu tự động bị giảm chấn, như có sẵn một tỷ số tín hiệu trên nhiễu bên trong bước đi.
 
-Hình 1 cho thấy hệ quả trên cái bát. Vì mọi tọa độ đều dịch chuyển khoảng $$\eta$$, những bước đầu của Adam đi chéo, với cùng tốc độ theo $$x$$ và $$y$$, thay vì lao thẳng xuống sườn dốc. Nó tới vùng đáy rất nhanh, nhưng sau đó, với $$\eta$$ cố định, nó vẫn tiếp tục bước những bước cỡ $$\eta$$ và đi vòng quanh điểm cực tiểu. Đó là lý do Adam luôn được dùng cùng một lịch giảm dần $$\eta$$ (learning rate schedule) ([[Stochastic Gradient Descent]]).
+Hình 1 cho thấy hệ quả trên cái bát. Vì mọi tọa độ đều dịch chuyển khoảng $$\eta$$, những bước đầu của Adam đi chéo, với cùng tốc độ theo $$x$$ và $$y$$, thay vì lao thẳng xuống sườn dốc. Nó tới vùng đáy rất nhanh, nhưng sau đó, với $$\eta$$ cố định, nó vẫn tiếp tục bước những bước cỡ $$\eta$$ và đi vòng quanh điểm cực tiểu. Đó là lý do Adam thường được dùng kèm một lịch giảm dần $$\eta$$ (learning rate schedule) ([[Stochastic Gradient Descent]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Đường đi của gradient descent, momentum và Adam trên cái bát thuôn dài một nửa x bình phương cộng 10 y bình phương, mỗi phương pháp 40 bước">
@@ -199,7 +199,33 @@ $$
 \theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
 $$
 
-với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây mọi trọng số đều co lại theo cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trên thực nghiệm, cách này tổng quát hóa tốt hơn và giúp tinh chỉnh learning rate và weight decay riêng rẽ dễ hơn; nó là optimizer tiêu chuẩn cho Transformer và cho phần lớn các lần huấn luyện quy mô lớn.
+với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây mọi trọng số đều co lại theo cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trên thực nghiệm, cách này tổng quát hóa tốt hơn và giúp tinh chỉnh learning rate và weight decay riêng rẽ dễ hơn; nó là optimizer tiêu chuẩn cho Transformer và cho phần lớn các lần huấn luyện quy mô lớn, dù một số mô hình ngôn ngữ lớn nhất gần đây dùng [Muon](#muon-rescaling-a-whole-matrix) cho các ma trận trọng số.
+
+## Muon: co giãn cả ma trận {#muon-rescaling-a-whole-matrix}
+
+Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop-a-step-size-per-coordinate)). Các optimizer tiền điều kiện bằng ma trận (matrix-preconditioned optimizer) co giãn cả ma trận cùng một lúc. Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) chỉ giữ momentum, dưới dạng một ma trận $$M$$. Nó lấy SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, bỏ $$\Sigma$$ đi, rồi bước
+
+$$
+W_t = W_{t-1} - \eta\, U V^\top .
+$$
+
+Các hướng trong $$U$$ và $$V$$ được giữ nguyên, còn việc bỏ $$\Sigma$$ đưa mọi giá trị kỳ dị (singular value) về 1.
+
+**Tính tay.** Hãy xoay nghiêng cái bát. Với mỗi cột $$w$$ của một ma trận cỡ $$2 \times 2$$, ký hiệu $$W$$, đặt loss bằng $$\tfrac12 w^\top A w$$, trong đó
+
+$$
+A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
+$$
+
+Độ cong là 3 theo $$(1, 1)/\sqrt2$$ và 1 theo $$(1, -1)/\sqrt2$$, cả hai đều là hướng chéo. Gradient là $$AW$$ và điểm cực tiểu là $$W = 0$$. Xuất phát từ $$W_0 = I$$, nơi gradient chính là $$A$$.
+
+- Gradient descent bước theo $$A$$: bước theo hướng dốc dài gấp ba lần bước theo hướng thoải.
+- Bước đầu tiên của Adam bằng $$\eta$$ nhân với dấu của từng phần tử, ở đây là ma trận toàn số 1. Các giá trị kỳ dị của nó là 2 và 0, nên hướng thoải hoàn toàn không nhúc nhích.
+- Bước đầu tiên của Muon có $$UV^\top = I$$, nên $$W_1 = (1 - \eta)\, I$$: từ điểm xuất phát này, nó đi thẳng về phía điểm cực tiểu.
+
+Tính SVD ở mỗi bước sẽ chậm trên GPU, nên Muon xấp xỉ $$UV^\top$$ chỉ bằng các phép nhân ma trận, với **phép lặp Newton–Schulz** (Newton–Schulz iteration). Co giãn $$M$$ để các giá trị kỳ dị của nó không vượt quá 1, rồi lặp lại $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Mỗi lượt giữ nguyên $$U$$ và $$V$$ và biến mỗi giá trị kỳ dị $$s$$ thành $$\tfrac32 s - \tfrac12 s^3$$, đẩy nó về phía 1: 0.5 thành 0.688, rồi 0.869, 0.975 và 0.999. Muon dùng một phiên bản bậc năm đã được tinh chỉnh và dừng sau khoảng năm lượt, khi các giá trị kỳ dị mới chỉ xấp xỉ 1. Nó lưu thêm một ma trận cho mỗi ma trận trọng số, trong khi Adam lưu thêm hai.
+
+Muon dành cho ma trận trọng số của các lớp ẩn. Embedding, lớp đầu ra, bias và các hệ số gain của lớp chuẩn hóa thường vẫn dùng AdamW, nên một lần huấn luyện dùng cả hai. Tính đến cuối năm 2026, một số mô hình ngôn ngữ mở thuộc hàng lớn nhất đã được pretrain bằng Muon hoặc một biến thể gần giống: Kimi K2 và GLM-4.5 năm 2025, GLM-5 và DeepSeek-V4 năm 2026. Những mô hình khác vẫn dùng AdamW, chẳng hạn Nemotron 3 Super (2026). Muon tiết kiệm được bao nhiêu thì chưa ngã ngũ. Nghiên cứu đưa Muon lên quy mô lớn, bằng cách thêm weight decay kiểu AdamW và co giãn lại từng bước cập nhật ([Liu và cộng sự, 2025](https://arxiv.org/abs/2502.16982)), báo cáo hiệu quả tính toán gấp khoảng hai lần AdamW. Một so sánh có tinh chỉnh mọi optimizer ([Wen và cộng sự, 2025](https://arxiv.org/abs/2509.02046)) thì thấy mức tăng tốc là 1.4 lần ở 0.1 tỷ tham số và chỉ còn 1.1 lần ở 1.2 tỷ.
 
 ## Adam trong thực tế {#adam-in-practice}
 
@@ -208,7 +234,7 @@ với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây
 - **Những gì không nên áp weight decay.** Weight decay thường không áp dụng cho bias và các hệ số gain của lớp chuẩn hóa, vì chẳng có lý do gì để kéo chúng về 0.
 - **ε quan trọng khi dùng độ chính xác thấp.** $$\epsilon$$ đặt ra một mức sàn cho mẫu số. Nếu gradient rất nhỏ, như có thể xảy ra với [[Mixed-Precision Training|mixed precision]], $$\epsilon = 10^{-8}$$ có thể lấn át $$\sqrt{\hat v}$$ và âm thầm biến Adam thành SGD với các tham số đó; một số codebase có tinh chỉnh giá trị này.
 - **Bộ nhớ.** Adam lưu thêm hai số cho mỗi tham số. Với huấn luyện mixed precision, cách tính thông thường là 16 byte mỗi tham số: 2 cho trọng số bf16, 2 cho gradient bf16, và 12 cho bản trọng số chính fp32, $$m$$ và $$v$$. Với một mô hình 7 tỷ tham số, con số đó là 112 GB, chưa tính activation, và đó là lý do trạng thái của optimizer là thứ đầu tiên được chia nhỏ (shard) ra nhiều GPU ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
-- **SGD vẫn có chỗ đứng.** Với nhiều mô hình thị giác huấn luyện từ đầu, SGD với momentum được tinh chỉnh kỹ cho accuracy trên tập test ngang bằng hoặc hơn Adam. Ưu thế của Adam là ít kén thiết lập (robust): nó chạy tốt trên những lớp rất khác nhau (embedding, attention, chuẩn hóa) chỉ với một learning rate, và đó là lý do nó thống trị với Transformer.
+- **SGD vẫn có chỗ đứng.** Với các mạng tích chập như ResNet, SGD với momentum được tinh chỉnh kỹ thường cho accuracy trên tập test ngang bằng hoặc hơn Adam. Vision Transformer thì khác: trong thí nghiệm ablation của bài báo DeiT ([Touvron và cộng sự, 2020](https://arxiv.org/abs/2012.12877)), một mô hình huấn luyện từ đầu trên ImageNet đạt top-1 accuracy 81.8% với AdamW và 74.5% với SGD. Ưu thế của Adam là ít kén thiết lập (robust): nó chạy tốt trên những lớp rất khác nhau (embedding, attention, chuẩn hóa) chỉ với một learning rate, và đó là lý do nó thống trị với Transformer.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -251,4 +277,5 @@ $$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa tính activation: nhiều 
 
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): toàn bộ bài viết; phân tích tương tác về momentum trên hàm bậc hai.
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): các mục về Momentum, Nesterov, Adagrad, RMSprop và Adam.
-- [Dive into Deep Learning](https://d2l.ai/): chương Optimization Algorithms (các mục Momentum, RMSProp, Adam, kèm code).
+- [Dive into Deep Learning](https://d2l.ai/): chương Optimization Algorithms (các mục Momentum, Adam and AdamW, và Muon, kèm code).
+- [Keller Jordan, Muon: An optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/): bài viết gốc; phép cập nhật, phép lặp Newton–Schulz và mối liên hệ với Shampoo.

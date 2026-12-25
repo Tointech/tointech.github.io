@@ -1,7 +1,7 @@
 ---
 title: Taylor Series
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
@@ -181,10 +181,11 @@ This is a parabola in $$\eta$$. The linear part pulls the loss down, the quadrat
 
 - The best step along $$-g$$ minimizes the parabola: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$.
 - The loss goes *up* once $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, twice the best step.
-- Figure 2c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from η = 0 to past 2η*.
 - Because $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$ (the largest [[Eigenvalues|eigenvalue]] of $$H$$ bounds the curvature in every direction), any $$\eta < 2/\lambda_{\max}$$ is safe in every direction.
 
-On a quadratic loss the expansion is exact, and this is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so steps up to $$\eta = 1$$ converge and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The gap between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.
+Figure 2c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from $$\eta = 0$$ to past $$2\eta^\ast$$.
+
+On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.
 
 ## Newton's method: jump to the bottom of the parabola
 
@@ -222,7 +223,7 @@ On an exactly quadratic loss Newton lands on the minimum in one step, whatever t
 - **Non-convexity.** Newton jumps to the stationary point of the quadratic model, which is a maximum or saddle when $$H$$ has negative eigenvalues. In a neural network it would happily walk to saddle points.
 - **Noise.** With [[Stochastic Gradient Descent|mini-batches]], both $$\nabla f$$ and $$H$$ are noisy estimates, and $$H^{-1}$$ amplifies the noise in low-curvature directions.
 
-What survives are cheap stand-ins: quasi-Newton methods such as L-BFGS build a low-rank curvature estimate from recent gradients, and Adam divides each coordinate by a running scale of its gradients, a diagonal and very rough relative of $$H^{-1}$$.
+What survives are cheap stand-ins: quasi-Newton methods such as L-BFGS build a low-rank curvature estimate from recent gradients, and Adam divides each coordinate by a running scale of its gradients, a diagonal and very rough relative of $$H^{-1}$$. In between sit K-FAC ([Martens and Grosse, 2015](https://arxiv.org/abs/1503.05671)) and Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)): for each $$m \times n$$ weight matrix they rescale the gradient with two small matrices, one $$m \times m$$ and one $$n \times n$$, instead of one $$mn \times mn$$ matrix.
 
 ## Other places the expansion appears
 

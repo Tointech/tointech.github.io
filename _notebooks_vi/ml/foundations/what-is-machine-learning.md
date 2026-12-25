@@ -2,7 +2,7 @@
 title: What Is Machine Learning
 subtitle: "Học máy là gì?"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -135,7 +135,7 @@ Phần lớn các quyết định trong thực tế là đánh đổi số hạn
 
 ## Khi không chỉ có nhãn {#beyond-labels}
 
-Trong **unsupervised learning** (học không giám sát) không có nhãn: ta tìm cấu trúc chỉ dựa trên $$x$$, chẳng hạn các cụm ([[k-Means Clustering]]) hay các hướng biến thiên ([[Principal Component Analysis]]). Trong **reinforcement learning** (học tăng cường), một agent hành động và chỉ nhận về một tín hiệu phần thưởng ([[Markov Decision Processes]]).
+Trong **unsupervised learning** (học không giám sát) không có nhãn: ta tìm cấu trúc chỉ dựa trên $$x$$, chẳng hạn các cụm ([[k-Means Clustering]]) hay các hướng biến thiên ([[Principal Component Analysis]]). Trong **self-supervised learning** (học tự giám sát), nhãn lấy từ chính đầu vào, chẳng hạn token tiếp theo của một đoạn văn bản hay một mảnh ảnh bị che; phần lớn các mô hình lớn được pretrain theo cách này ([[Self-Supervised Learning]]). Trong **reinforcement learning** (học tăng cường), một agent hành động và chỉ nhận về một tín hiệu phần thưởng ([[Markov Decision Processes]]).
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -176,7 +176,7 @@ Sai số xấp xỉ. Sai số ước lượng nhỏ (huấn luyện và validati
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): phần mở đầu của Part I (thiết lập bài toán supervised learning, giả thuyết, ví dụ về giá nhà).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần mở đầu của Part I (thiết lập bài toán supervised learning, giả thuyết, ví dụ về giá nhà).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 8 "When Models Meet Data": dữ liệu, mô hình, cực tiểu hóa rủi ro thực nghiệm.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 5 "Machine Learning Basics", mục 5.1 (thuật toán học: nhiệm vụ, thước đo hiệu năng, kinh nghiệm).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2 "Statistical Learning": dự đoán và suy diễn, supervised và unsupervised learning.

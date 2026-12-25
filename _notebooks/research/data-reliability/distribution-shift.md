@@ -1,7 +1,7 @@
 ---
 title: Distribution Shift
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 2
 tags: [data-reliability, robustness]
 aliases: [Domain Shift, Covariate Shift, Domain Generalization]
@@ -118,7 +118,7 @@ The classifier must be calibrated for this to work ([[Calibration and Uncertaint
 
 ## Correcting label shift
 
-Under label shift, $$p(x \mid y)$$ is fixed and only the class proportions move from $$\pi_p(y)$$ to $$\pi_q(y)$$. If the new proportions are known, the correction is the prior adjustment derived in [[Data Quality]]: multiply each predicted probability by $$\pi_q(y) / \pi_p(y)$$ and renormalize. No retraining is needed.
+Under label shift, $$p(x \mid y)$$ is fixed and only the class proportions move from $$\pi_p(y)$$ to $$\pi_q(y)$$. If the new proportions are known, the correction is the prior adjustment derived in [[Data Quality]]: multiply each predicted probability by $$\pi_q(y) / \pi_p(y)$$ and renormalize. No retraining is needed, but the probabilities must be calibrated on the source.
 
 If they are unknown, they can be estimated from unlabelled deployment data with the model's own confusion matrix (**black-box shift estimation**, Lipton et al., 2018). Because $$p(x \mid y)$$ is fixed, so is the distribution of predictions given the true class, $$C(\hat y \mid y)$$, which you measure on labelled source validation data. The distribution of predictions on the target is then
 
@@ -137,6 +137,8 @@ $$
 $$
 
 The naive estimate, "24% flagged so 24% positive", is off because false positives and misses do not cancel. With the source at 50% prevalence, the target weights are $$0.2 / 0.5 = 0.4$$ for positives and $$0.8 / 0.5 = 1.6$$ for negatives.
+
+The estimate of $$\pi$$ does not need calibrated probabilities, but it has two conditions. Every class that occurs at the target must also occur in the source, and the confusion matrix must be invertible: a model that flags both classes equally often says nothing about $$\pi$$. The division also amplifies noise. The 24% from 1,000 photos has a standard error of 1.35 points, which becomes $$1.35 / 0.7 = 1.9$$ points for $$\pi$$, before counting the noise in the confusion matrix itself.
 
 ## Detecting shift
 
@@ -199,7 +201,7 @@ The honest question is how the model will do at a site it has not seen. The eval
 - **Check for site-label confounding.** If the label rate differs strongly between sites, the model can learn the site; compare per-site AUCs and test whether the site can be predicted from the model's features ([[Data Quality]] on shortcuts).
 - **Re-check calibration and thresholds per site.** Under shift, accuracy often degrades gracefully while calibration degrades badly, and a threshold tuned at one site gives a different sensitivity at another ([[Calibration and Uncertainty]]).
 
-The **WILDS** benchmark collects real shifts of this kind, with domains such as camera-trap locations, hospitals, satellite-image regions and years; on most of its datasets the out-of-distribution performance of standard training is well below the in-distribution performance.
+The **WILDS** benchmark collects real shifts of this kind, with domains such as camera-trap locations, hospitals, satellite-image regions and years; on each of its ten datasets the out-of-distribution performance of standard training is well below the in-distribution performance.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distribution-shift-iwildcam-locations.jpg" alt="Grid of camera-trap photos with species labels. Train section: photos from location 1 (a black-and-white scene with vulturine guineafowl, a close-up of a cow), location 2 (elephants and cows at a waterhole in daylight) and location 245 (dark forest frames, one labelled unknown, one with a pig-tailed macaque). Test (ID) section: new photos from the same three locations (giraffe, impala, sun bear). Test (OOD) section: photos from location 246, not seen in training, of a wild horse and a great curassow on a forest floor." width="600" loading="lazy">

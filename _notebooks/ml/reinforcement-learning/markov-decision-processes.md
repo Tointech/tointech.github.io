@@ -1,7 +1,7 @@
 ---
 title: Markov Decision Processes
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
@@ -157,10 +157,10 @@ $$
 From the second, $$V_A = (0.19\, V_B - 2)/0.09$$. Substitute into the first and multiply by 0.09: $$0.1558\, V_B - 1.64 - 0.0648\, V_B = -0.09$$, so $$0.091\, V_B = 1.55$$ and
 
 $$
-V_B = 17.03, \qquad V_A = \frac{0.19 \cdot 17.03 - 2}{0.09} = 13.74 .
+V_B = 17.033, \qquad V_A = \frac{0.19 \cdot 17.033 - 2}{0.09} = 13.736 .
 $$
 
-Sanity check: in B the agent earns 2 per step for about 10 effective steps, so a value near 20 is expected; occasional slips back to A, where it must pay to return, pull it down to 17. The lazy policy "stay everywhere" gives $$V_A = 0$$ and $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: it never pays to leave A, and in B it eventually slips into A and stays there.
+Sanity check: in B the agent earns 2 per step for about 10 effective steps, so a value near 20 is expected; occasional slips back to A, where it must pay to return, pull it down to 17. The lazy policy "stay everywhere" gives $$V_A = 0$$ and $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: it never pays the cost of leaving A, and in B it eventually slips into A and stays there.
 
 ## Optimal values and the Bellman optimality equation
 A policy $$\pi$$ is at least as good as $$\pi'$$ if $$V^\pi(s) \ge V^{\pi'}(s)$$ in *every* state. A finite MDP always has an optimal policy $$\pi^*$$ that is best in every state at once, and it can be taken deterministic. Its values are written $$V^*$$ and $$Q^*$$.
@@ -256,7 +256,7 @@ On the two-state MDP, start from the lazy policy "stay, stay" with $$V = (0, 10.
 - In A: $$Q(A, \text{go}) = -1 + 0.9\,(0.2 \cdot 0 + 0.8 \cdot 10.53) = 6.58 > Q(A, \text{stay}) = 0$$, so switch to *go*.
 - In B: $$Q(B, \text{stay}) = 2 + 0.9\,(0.9 \cdot 10.53) = 10.53 > Q(B, \text{go}) = 0$$, so keep *stay*.
 
-Evaluating "go, stay" gives $$V = (13.74, 17.03)$$, as computed above. Improving again: $$Q(A, \text{stay}) = 0.9 \cdot 13.74 = 12.36 < 13.74$$ and $$Q(B, \text{go}) = 12.36 < 17.03$$, so nothing changes and "go in A, stay in B" is optimal after two rounds. Value iteration from zeros, by contrast, gives $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ after three sweeps, still far from $$(13.74, 17.03)$$, because with $$\gamma = 0.9$$ the error shrinks by only 10% per sweep.
+Evaluating "go, stay" gives $$V = (13.74, 17.03)$$, as computed above. Improving again: $$Q(A, \text{stay}) = 0.9 \cdot 13.736 = 12.36 < 13.74$$ and $$Q(B, \text{go}) = 12.36 < 17.03$$, so nothing changes and "go in A, stay in B" is optimal after two rounds. Value iteration from zeros, by contrast, gives $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ after three sweeps, still far from $$(13.74, 17.03)$$, because with $$\gamma = 0.9$$ the error shrinks by only 10% per sweep.
 
 ## When the model is unknown
 Value and policy iteration are **planning**: they need $$P$$ and $$R$$ written down, and they sweep over every state. Both assumptions fail in most interesting problems. Nobody hands you the transition probabilities of Atari or of a human conversation, and Go has more states than could ever be enumerated.
@@ -306,4 +306,4 @@ To act greedily from $$V^*$$ you must look one step ahead, $$\max_a [R(s,a) + \g
 ## Learn more
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the opening lectures on MDPs, policy evaluation and planning.
-- [CS229 lecture notes](https://cs229.stanford.edu/): the reinforcement learning and control notes (MDPs, value and policy iteration).
+- [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the reinforcement learning and control notes (MDPs, value and policy iteration).

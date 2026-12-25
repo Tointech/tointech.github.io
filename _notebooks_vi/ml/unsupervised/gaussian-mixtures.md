@@ -2,7 +2,7 @@
 title: Gaussian Mixture Models and EM
 subtitle: "Mô hình hỗn hợp Gauss và thuật toán EM"
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-25
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
@@ -177,7 +177,7 @@ Cách làm này áp dụng được rất rộng: với bất kỳ mô hình nà
 
 ## k-means là trường hợp giới hạn của EM {#k-means-as-a-limit-of-em}
 
-Cố định mọi ma trận hiệp phương sai thành $$\Sigma_k = \varepsilon I$$ và các trọng số thành $$\pi_k = 1/K$$. Các trách nhiệm trở thành
+Cố định mọi ma trận hiệp phương sai thành $$\Sigma_k = \varepsilon I$$ và các trọng số thành $$\pi_k = 1/K$$. Các responsibility trở thành
 
 $$
 r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
@@ -234,6 +234,6 @@ Trọng số bằng nhau và ma trận hiệp phương sai $$\varepsilon I$$ v�
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): các chương về thuật toán EM (hỗn hợp Gauss, EM tổng quát và ELBO).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): các chương về thuật toán EM (hỗn hợp Gauss, EM tổng quát và ELBO).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 11 "Density Estimation with Gaussian Mixture Models".
 - [CS228 notes](https://ermongroup.github.io/cs228-notes/): phần ghi chú về học với biến ẩn (learning with latent variables), trình bày EM.
