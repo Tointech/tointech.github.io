@@ -5,6 +5,16 @@ date: 2026-12-05
 category: how-to
 tags: [pathology, medical-imaging, preprocessing]
 related_posts: false
+description: "A reusable recipe for turning whole-slide images into tile embeddings: slide table, tissue mask, tiles, features and checks, with code and common traps."
+og_image: /assets/img/blog/preview-wsi-guide.jpg
+last_modified_at: 2026-12-25
+_styles: |
+  /* an enlarged figure covers the menu bar; on a phone, dense figures keep a readable size and slide sideways */
+  .medium-zoom-overlay, .medium-zoom-image--opened { z-index: 1040; }
+  @media (max-width: 768px) {
+    .fig-scroll { overflow-x: auto; }
+    .fig-scroll > * { min-width: 50rem; }
+  }
 redirect_from: /journal/2026-12-05-wsi-data-processing/ # its address before the journal became the blog
 ---
 
@@ -12,18 +22,27 @@ A practical, reusable recipe for turning a pathology dataset into tile embedding
 
 For why the field works this way (tiles, frozen encoders, attention MIL), see [Where computational pathology stands](/blog/2026-12-06-computational-pathology-state/).
 
+<details markdown="1">
+<summary>Contents</summary>
+
+<!-- prettier-ignore -->
+- TOC
+{:toc}
+
+</details>
+
 ## TL;DR
 
 - **Think in microns per pixel, not "magnification".** Fix a target (usually 0.5 µm/px, "20×") and compute tile sizes from each slide's own resolution. Never assume level 0 is 40×.
 - **Coordinates are level-0 pixels.** Store them that way, with the tile size at level 0, in the same file as the features.
-- **Store features, not tiles.** One `.h5` per slide with `features (N, D)` and `coords (N, 2)`. A dataset's tiles cost hundreds of gigabytes or more; one slide's features cost a few megabytes.
+- **Store features, not tiles.** One `.h5` per slide with `features (N, D)` and `coords (N, 2)`. A dataset's tiles cost hundreds of gigabytes or more; one slide's features cost roughly 10 to 80 MB at half precision.
 - **The source decides the first steps.** Portals give pyramidal files and labels you must assemble; competitions give a `train.csv` but sometimes non-pyramidal images, masks with their own encoding, or mixed resolutions.
 - **Write every file atomically, make every step resumable, and check the output on the slide.** Most preprocessing bugs are silent.
 
 ## The pipeline at a glance
 
-<figure>
-<img src="/assets/img/blog/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" style="width:100%;height:auto">
+<figure class="nb-fig">
+<div class="fig-scroll"><img src="/assets/img/blog/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" width="3000" height="2085" loading="lazy" data-zoomable></div>
 <figcaption>The six steps on one real slide; read the top row left to right, then the bottom row right to left. (a) A slide file stores the image at several resolutions. (b) Tissue is found on a low-resolution level. (c) A grid of tiles is laid over the tissue, in level-0 pixels. (d) Tiles are read at the target resolution. (e) A frozen encoder turns each tile into a vector; features and coordinates go into one file. (f) A check: the features, painted back on the slide, should follow the tissue structure. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0); features from Phikon.</figcaption>
 </figure>
 
@@ -51,8 +70,8 @@ Some datasets ship **flat images** instead (PNG or JPEG, one level). They have n
 
 "20×" and "40×" refer to the microscope objective and are only a convention. What a model actually sees is the physical size of a pixel:
 
-<figure>
-<img src="/assets/img/blog/cpath-prep-mpp.jpg" alt="The same tissue region as a 512 by 512 tile at 0.24, 0.49, 0.97 and 1.94 microns per pixel; coloured boxes show the area each finer tile covers" style="width:100%;height:auto">
+<figure class="nb-fig">
+<div class="fig-scroll"><img src="/assets/img/blog/cpath-prep-mpp.jpg" alt="The same tissue region as a 512 by 512 tile at 0.24, 0.49, 0.97 and 1.94 microns per pixel; coloured boxes show the area each finer tile covers" width="3000" height="1035" loading="lazy" data-zoomable></div>
 <figcaption>The same 512 × 512 tile read at four pyramid levels of one slide. At 0.24 µm/px (≈ 40×) individual nuclei fill the tile; at 1.94 µm/px (≈ 5×) the tile shows tissue architecture. Encoders are trained at one resolution, almost always ≈ 0.5 µm/px (b), and work worse at others. Slide: CAMELYON16 <code>tumor_009</code> (CC0).</figcaption>
 </figure>
 
@@ -111,7 +130,7 @@ Both are hundreds of gigabytes; check the disk first, and read the competition's
 
 - `train_images/<image_id>.tiff`: pyramidal, three levels with downsamples 1, 4 and 16. **Level 0 is about 0.5 µm/px (20×)**, not 40×; the files carry no objective tag, so it is easy to get wrong. A 512-px tile at level 0 is already the usual 20× tile; reading 1,024 px and halving it gives about 1 µm/px (10×).
 - `train_label_masks/<image_id>_mask.tiff`: per-pixel labels, useful as a ready-made tissue mask. The labels are stored in the **red channel**, and their meaning **depends on the centre** (`data_provider` in `train.csv`): Radboud uses 0 background, 1 stroma, 2 benign epithelium, 3–5 Gleason patterns 3–5; Karolinska uses 0 background, 1 benign tissue, 2 cancer. A few slides have no mask, so keep a threshold-based fallback.
-- Trap: converting a mask to greyscale (`Image.convert("L")`) scales the red channel by 0.299, which turns label 1 into 0 and silently drops all stroma or benign tissue. Read the red channel directly.
+- Trap: converting a mask to greyscale (`Image.convert("L")`) scales the red channel by 0.299, so labels 0 to 5 become 0, 0, 1, 1, 1, 1. Label 1 (stroma or benign tissue) silently disappears, and labels 2 to 5 merge into one. Read the red channel directly.
 
 **UBC-OCEAN** (ovarian carcinoma subtypes CC, EC, HGSC, LGSC, MC).
 
@@ -174,9 +193,9 @@ Lay a grid over the slide in level-0 pixels, with the cell size computed from th
 import numpy as np, openslide
 from skimage.filters import threshold_otsu
 
-def tissue_coords(path, target_mpp=0.5, tile=256, min_tissue=0.5, thumb_ds=32):
+def tissue_coords(path, target_mpp=0.5, tile=256, min_tissue=0.5, thumb_ds=32, mpp=None):
     s = openslide.OpenSlide(path)
-    mpp0 = float(s.properties[openslide.PROPERTY_NAME_MPP_X])
+    mpp0 = float(mpp or s.properties[openslide.PROPERTY_NAME_MPP_X])   # pass mpp if missing
     step0 = int(round(tile * target_mpp / mpp0))                  # tile size at level 0
     W, H = s.dimensions
     th = np.asarray(s.get_thumbnail((W // thumb_ds, H // thumb_ds)).convert("RGB"), float) / 255
@@ -187,8 +206,10 @@ def tissue_coords(path, target_mpp=0.5, tile=256, min_tissue=0.5, thumb_ds=32):
               for y in range(0, H - step0 + 1, step0)
               for x in range(0, W - step0 + 1, step0)
               if mask[int(y * fy):int((y + step0) * fy) + 1, int(x * fx):int((x + step0) * fx) + 1].mean() >= min_tissue]
-    return np.array(coords, np.int32), step0
+    return np.array(coords, np.int32).reshape(-1, 2), step0
 ```
+
+A file without a resolution tag raises an error here instead of guessing. Pass the `mpp` from the slide table for those.
 
 Choices to make once and write down: the target resolution, the tile size the encoder expects, overlap (usually none), and the keep rule (tile centre inside the mask, or at least *p* % tissue). Avoid padding tiles past the slide edge: the missing part is read as black or white and becomes a strange tile.
 
@@ -206,7 +227,7 @@ def read_tile(s, x, y, step0, tile):
     return im if size == tile else im.resize((tile, tile), Image.BICUBIC)
 ```
 
-**Do not save the tiles** unless you need them for something other than encoding. A few hundred slides at 20× are hundreds of gigabytes to terabytes of tiles (more with 512-px tiles or PNG storage), while their features are a few gigabytes. Read and encode in one pass, with a thread pool doing the reading (OpenSlide and PIL release the GIL) while the GPU encodes the previous batch.
+**Do not save the tiles** unless you need them for something other than encoding. A few hundred slides at 20× are hundreds of gigabytes to terabytes of tiles (more with 512-px tiles or PNG storage), while their features are roughly 5 to 25 GB. Read and encode in one pass, with a thread pool doing the reading (OpenSlide and PIL release the GIL) while the GPU encodes the previous batch.
 
 ## Step 5: tile features
 
@@ -219,7 +240,7 @@ Use the encoder exactly as its model card says: input size, resolution, normalis
 | [Virchow](https://huggingface.co/paige-ai/Virchow) / Virchow2 | 224 px, 20× | CLS **concatenated with the mean of patch tokens** | 2560 | the model card's recommended feature; PRISM expects it |
 | [Prov-GigaPath](https://huggingface.co/prov-gigapath/prov-gigapath) | 224 px, 20× | CLS token | 1536 | its slide encoder needs these features plus coordinates |
 | [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) | 224 px, 20× | CLS token | 1536 | uses its own normalisation constants |
-| [Phikon](https://huggingface.co/owkin/phikon) / Phikon-v2 | 224 px, 20× | CLS token | 768 / 1024 | open weights |
+| [Phikon](https://huggingface.co/owkin/phikon) / Phikon-v2 | 224 px, 20× | CLS token | 768 / 1024 | open weights, non-commercial licence |
 
 Write one file per slide, through a temporary file so a crash never leaves a half-written file that looks complete:
 
@@ -234,6 +255,40 @@ def write_features(out_path, features, coords, **attrs):
         f.attrs.update(attrs)    # encoder, encoder_version, target_mpp, tile, tile_size_level0, slide_mpp
     os.replace(tmp, out_path)                                # atomic: the file is complete or absent
 ```
+
+Put together, one slide is one function call. This version uses Phikon because its weights are open:
+
+```python
+import torch
+from concurrent.futures import ThreadPoolExecutor
+from transformers import AutoImageProcessor, AutoModel
+
+name = "owkin/phikon"                                  # open weights; swap in your encoder
+device = "cuda" if torch.cuda.is_available() else "cpu"
+processor = AutoImageProcessor.from_pretrained(name)   # its own resize and normalisation
+model = AutoModel.from_pretrained(name).to(device).eval()
+
+@torch.inference_mode()
+def encode_slide(path, out_path, target_mpp=0.5, tile=224, batch=128, mpp=None):
+    if os.path.exists(out_path):                       # already done: safe to re-run
+        return
+    coords, step0 = tissue_coords(path, target_mpp, tile, mpp=mpp)
+    if len(coords) == 0:
+        raise ValueError(f"no tissue found in {path}")
+    s = openslide.OpenSlide(path)
+    read = lambda c: read_tile(s, int(c[0]), int(c[1]), step0, tile)
+    features = []
+    with ThreadPoolExecutor(8) as pool:
+        for i in range(0, len(coords), batch):
+            tiles = list(pool.map(read, coords[i:i + batch]))
+            inputs = processor(tiles, return_tensors="pt").to(device)
+            cls = model(**inputs).last_hidden_state[:, 0]    # CLS token, as the model card says
+            features.append(cls.half().cpu().numpy())
+    write_features(out_path, np.concatenate(features), coords,
+                   encoder=name, target_mpp=target_mpp, tile=tile, tile_size_level0=step0)
+```
+
+Loop over the slide table and pass each row's `mpp`. The function reads a batch and then encodes it, to stay short; for a large dataset, read the next batch while the GPU works on the current one.
 
 Store the metadata in the file itself. Six months later, "which model, which output, which resolution" is the first question, and the answer should not depend on someone's memory.
 
@@ -273,9 +328,25 @@ Silent errors are the norm in this pipeline, so check before training anything:
 
 1. **Tiles per slide.** Plot the distribution. Zero or a handful of tiles means a failed mask; far too many means the background was kept.
 2. **Look at tiles.** A random grid of 50 tiles from a few slides catches pen marks, black padding, blur and the wrong resolution in a minute.
-3. **Features on the slide.** Project each slide's features to three principal components and paint them as RGB at their coordinates (panel f above). Tissue types should form coherent regions. Noise or stripes mean the coordinates and features are out of order.
+3. **Features on the slide.** Project each slide's features to three principal components and paint them as RGB at their coordinates (panel f above). Tissue types should form coherent regions. Noise or stripes mean the coordinates and features are out of order. The function below draws this picture.
 4. **Feature statistics.** Norms and means should be similar across slides and centres. A projected, normalised embedding has norm 1 everywhere; a sudden change in norm usually means a different model output or preprocessing.
 5. **Reproduce one slide.** Re-run the pipeline on one slide from scratch and compare coordinates and features with the stored ones. Matching exactly (cosine 1.0) is achievable and is the best guarantee that the code and the files agree.
+
+```python
+def paint_features(h5_path, png_path, scale=4):
+    with h5py.File(h5_path) as f:
+        x, coords = f["features"][:].astype("f4"), f["coords"][:]
+        step0 = f.attrs["tile_size_level0"]
+    x -= x.mean(0)
+    pcs = x @ np.linalg.svd(x, full_matrices=False)[2][:3].T    # first three principal components
+    lo, hi = np.percentile(pcs, [2, 98], axis=0)
+    rgb = 0.85 * np.clip((pcs - lo) / (hi - lo), 0, 1)          # never white, so every tile shows
+    col, row = (coords // step0).T
+    canvas = np.ones((row.max() + 1, col.max() + 1, 3))         # white where there is no tile
+    canvas[row, col] = rgb
+    im = Image.fromarray((canvas * 255).astype("uint8"))
+    im.resize((im.width * scale, im.height * scale), Image.NEAREST).save(png_path)
+```
 
 ## Common traps
 
@@ -283,7 +354,7 @@ Silent errors are the norm in this pipeline, so check before training anything:
 |---|---|---|
 | assuming level 0 is 40× | tiles at the wrong scale, worse features | read the µm/px of every slide; fall back to the dataset description |
 | mixed resolutions in one dataset | some slides encoded at a different scale | resize per slide from its own µm/px (UBC-OCEAN TMAs, TCGA 20× and 40× scans) |
-| greyscale conversion of a label mask | label 1 rounds to 0 and disappears | read the channel that holds the labels |
+| greyscale conversion of a label mask | label 1 becomes 0, labels 2 to 5 all become 1 | read the channel that holds the labels |
 | mask meaning differs by centre | wrong tissue classes | map labels per `data_provider` |
 | splitting by slide | the same patient in train and test | split by patient or case ID |
 | frozen and FFPE sections mixed | two kinds of image under one label | filter by slide type (`DX` in TCGA) |
@@ -296,7 +367,7 @@ Silent errors are the norm in this pipeline, so check before training anything:
 
 ## Tools worth knowing
 
-- **Reading slides:** [OpenSlide](https://openslide.org/) (most formats), [tiffslide](https://github.com/Bayer-Group/tiffslide) (pure Python, can read over HTTP), [libvips / pyvips](https://www.libvips.org/) (fast conversion and resizing), cuCIM (GPU reading).
+- **Reading slides:** [OpenSlide](https://openslide.org/) (most formats), [tiffslide](https://github.com/ap--/tiffslide) (pure Python, can read over HTTP), [libvips / pyvips](https://www.libvips.org/) (fast conversion and resizing), cuCIM (GPU reading).
 - **End-to-end pipelines:** [CLAM](https://github.com/mahmoodlab/CLAM) (segmentation, tiling, features; the format most MIL code expects) and its successor [TRIDENT](https://github.com/mahmoodlab/TRIDENT), which supports many encoders and slide encoders out of the box. Reading one of them is the fastest way to see a complete, tested implementation of every step above.
 - **Quality control:** [HistoQC](https://github.com/choosehappy/HistoQC), [GrandQC](https://github.com/cpath-ukk/grandqc).
 - **Download clients:** [GDC Data Transfer Tool](https://gdc.cancer.gov/access-data/gdc-data-transfer-tool), the [Kaggle API](https://github.com/Kaggle/kaggle-api), the AWS CLI.

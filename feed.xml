@@ -1,0 +1,29 @@
+---
+layout: null
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+{%- comment -%}
+  The feed of the blog. Without this file jekyll-feed writes one for _posts, which this site does not use,
+  and calls it "blank" (site.title).
+{%- endcomment -%}
+{%- assign author = site.first_name | append: ' ' | append: site.last_name -%}
+{%- assign posts = site.blog | sort: 'date' | reverse %}
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ site.lang }}">
+  <title>{{ author | xml_escape }}: blog</title>
+  <id>{{ '/feed.xml' | absolute_url }}</id>
+  <link rel="self" type="application/atom+xml" href="{{ '/feed.xml' | absolute_url }}"/>
+  <link rel="alternate" type="text/html" href="{{ '/blog/' | absolute_url }}"/>
+  <updated>{{ site.time | date_to_xmlschema }}</updated>
+  <author><name>{{ author | xml_escape }}</name></author>
+  {%- for post in posts %}
+  <entry>
+    <title>{{ post.title | xml_escape }}</title>
+    <id>{{ post.url | absolute_url }}</id>
+    <link rel="alternate" type="text/html" href="{{ post.url | absolute_url }}"/>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</updated>
+    <summary>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | xml_escape }}</summary>
+  </entry>
+  {%- endfor %}
+</feed>
