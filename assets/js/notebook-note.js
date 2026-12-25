@@ -1,5 +1,4 @@
-// Note pages of the notebook (_layouts/notebook.liquid): the contents list (marks the section being read, folds on
-// narrow windows), a link icon on every section heading, and figures that open enlarged.
+// Note pages of the notebook (_layouts/notebook.liquid): formulas that fit the text, and figures that open enlarged.
 (function () {
   var VI = document.documentElement.lang === "vi";
   function L(en, vi) {
@@ -8,80 +7,76 @@
   var article = document.querySelector(".notebook-note article");
   if (!article) return;
 
-  // Contents. Beside the text from 992px on (as in main.scss and _plugins/notebooks.rb), folded above it below that.
-  var toc = document.querySelector(".nb-page-toc");
-  if (toc) {
-    var wide = window.matchMedia("(min-width: 992px)");
-    var entries = [];
-    var current = null;
-    var queued = false;
-    toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
-      var head = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
-      if (head) entries.push({ link: a, head: head });
+  // A displayed formula wider than the text gets smaller if three quarters of its size is enough to fit; otherwise it keeps
+  // its size and scrolls.
+  function fitFormulas() {
+    var all = [].slice.call(article.querySelectorAll('mjx-container[display="true"]'));
+    all.forEach(function (m) {
+      m.style.fontSize = "";
     });
-
-    // The section being read: the last heading above the upper part of the window; at the end of the page, the last one.
-    var mark = function () {
-      queued = false;
-      var now = null;
-      entries.forEach(function (e) {
-        if (e.head.getBoundingClientRect().top < 140) now = e;
-      });
-      if (now && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) now = entries[entries.length - 1];
-      if (now === current) return;
-      if (current) current.link.removeAttribute("aria-current");
-      current = now;
-      if (!now) return;
-      now.link.setAttribute("aria-current", "location");
-      // A list longer than the window scrolls by itself to keep the marked entry in view; the page does not move.
-      if (toc.scrollHeight > toc.clientHeight) {
-        var box = toc.getBoundingClientRect();
-        var row = now.link.getBoundingClientRect();
-        if (row.top < box.top + 40) toc.scrollTop -= box.top + 40 - row.top;
-        else if (row.bottom > box.bottom - 40) toc.scrollTop += row.bottom - box.bottom + 40;
-      }
-    };
-    var queue = function () {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(mark);
-    };
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    mark();
-
-    wide.addEventListener("change", function () {
-      toc.open = wide.matches;
+    var fits = all.map(function (m) {
+      return m.clientWidth && m.scrollWidth > m.clientWidth + 1 ? (m.clientWidth - 2) / m.scrollWidth : 1;
     });
-    toc.addEventListener("click", function (e) {
-      if (!wide.matches && e.target.closest("a")) toc.open = false;
+    all.forEach(function (m, i) {
+      if (fits[i] < 1 && fits[i] >= 0.75) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize) * fits[i] * 100) / 100 + "px";
     });
+    wrapFormulas();
   }
 
-  // Link to a section: the icon after a heading puts the section in the address bar and copies the link.
-  article.querySelectorAll("h2[id], h3[id]").forEach(function (h) {
-    var a = document.createElement("a");
-    var label = L("Copy a link to this section", "Chép liên kết tới mục này");
-    a.className = "nb-anchor";
-    a.href = "#" + h.id;
-    a.title = label;
-    a.setAttribute("aria-label", label);
-    a.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i>';
-    a.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !navigator.clipboard) return;
-      navigator.clipboard.writeText(a.href).then(
-        function () {
-          a.setAttribute("data-copied", L("Link copied", "Đã chép liên kết"));
-          a.setAttribute("aria-label", L("Link copied", "Đã chép liên kết"));
-          setTimeout(function () {
-            a.removeAttribute("data-copied");
-            a.setAttribute("aria-label", label);
-          }, 1600);
-        },
-        function () {} // no permission: the address bar still has the link
-      );
+  // A formula inside a sentence that is wider than the text continues on the next line: it may break before a relation or an
+  // operator (MathJax gives those a "space") and after a comma. One without such a place, or with a piece that is still too
+  // wide, scrolls.
+  function wrapFormulas() {
+    article.querySelectorAll("mjx-container.nb-wrap").forEach(unwrap);
+    var wide = [].slice.call(article.querySelectorAll('mjx-container:not([display="true"])')).filter(function (m) {
+      return m.clientWidth && m.scrollWidth > m.clientWidth + 1 && !m.closest("table");
     });
-    h.appendChild(a);
+    wide.forEach(function (m) {
+      var math = m.querySelector("mjx-math");
+      [].slice.call(math ? math.children : []).forEach(function (part, i, parts) {
+        var sign = part.tagName === "MJX-MO" && /^[34]$/.test(part.getAttribute("space"));
+        var comma = i && parts[i - 1].querySelector(":scope > .mjx-c2C");
+        if (!i || !(sign || comma)) return;
+        var gap = document.createElement("span");
+        gap.className = "nb-break";
+        gap.textContent = "\u200b";
+        math.insertBefore(gap, part);
+      });
+      if (m.querySelector(".nb-break")) m.classList.add("nb-wrap");
+    });
+    wide
+      .filter(function (m) {
+        if (!m.classList.contains("nb-wrap")) return false;
+        var block = m.parentElement;
+        while (getComputedStyle(block).display === "inline") block = block.parentElement;
+        var edge = block.getBoundingClientRect().right + 1;
+        return [].some.call(m.querySelector("mjx-math").children, function (part) {
+          return part.getBoundingClientRect().right > edge;
+        });
+      })
+      .forEach(unwrap);
+  }
+  function unwrap(m) {
+    m.classList.remove("nb-wrap");
+    m.querySelectorAll(".nb-break").forEach(function (gap) {
+      gap.remove();
+    });
+  }
+  window.addEventListener("load", function () {
+    if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) return;
+    var width = window.innerWidth;
+    var later;
+    MathJax.startup.promise.then(fitFormulas);
+    window.addEventListener("resize", function () {
+      if (window.innerWidth === width) return; // a phone's address bar only changes the height
+      width = window.innerWidth;
+      clearTimeout(later);
+      later = setTimeout(fitFormulas, 150);
+    });
+    // Formulas in a closed answer have no width until it opens.
+    article.querySelectorAll("details").forEach(function (d) {
+      d.addEventListener("toggle", fitFormulas);
+    });
   });
 
   // Figures: a click on the picture or on the icon in its caption opens it enlarged. It fits the window, but never gets

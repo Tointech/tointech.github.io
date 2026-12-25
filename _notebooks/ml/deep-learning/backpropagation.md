@@ -29,17 +29,17 @@ Take the tiny network $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (the widget
 
 **Forward pass** (store every value):
 
-- $$z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3$$
-- $$h = \mathrm{ReLU}(z) = 3$$
-- $$\hat y = w_2 h = 0.5 \cdot 3 = 1.5$$
-- $$L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5$$
+- $$z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3$$.
+- $$h = \mathrm{ReLU}(z) = 3$$.
+- $$\hat y = w_2 h = 0.5 \cdot 3 = 1.5$$.
+- $$L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5$$.
 
 **Backward pass** (each line = upstream gradient × local derivative):
 
-- $$\partial L / \partial \hat y = \hat y - y = -1$$
+- $$\partial L / \partial \hat y = \hat y - y = -1$$.
 - $$\partial L / \partial w_2 = (-1) \cdot h = -3$$ and $$\partial L / \partial h = (-1) \cdot w_2 = -0.5$$ (multiply node swaps its inputs)
 - $$\partial L / \partial z = (-0.5) \cdot 1 = -0.5$$ (ReLU is active because $$z = 3 > 0$$), and $$\partial L / \partial b_1 = \partial L / \partial z = -0.5$$ (the add node passes it on unchanged)
-- $$\partial L / \partial w_1 = (-0.5) \cdot x = -1$$ and $$\partial L / \partial x = (-0.5) \cdot w_1 = -0.75$$
+- $$\partial L / \partial w_1 = (-0.5) \cdot x = -1$$ and $$\partial L / \partial x = (-0.5) \cdot w_1 = -0.75$$.
 
 **Check numerically.** Nudge $$w_1$$ to $$1.501$$: then $$\hat y = 0.5 \cdot 3.002 = 1.501$$ and $$L = \tfrac12 (0.999)^2 = 0.4990005$$, a change of $$-0.0009995 \approx -1 \times 0.001$$. Matches. Whenever you write a backward pass by hand, run this check on a few weights, preferably with the centred difference $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (the widget reports it for $$w_1$$).
 

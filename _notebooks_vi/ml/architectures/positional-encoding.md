@@ -20,7 +20,11 @@ Thay vào đó, cách mã hóa hình sin dùng nhiều **kim đồng hồ quay v
 Với vị trí $$pos = 0, 1, 2, \dots$$ và độ rộng mô hình $$d$$ (chẵn), các tọa độ đi theo từng cặp sin–cos $$i = 0, 1, \dots, d/2 - 1$$:
 
 $$
-PE(pos, 2i) = \sin(\omega_i \, pos), \qquad PE(pos, 2i+1) = \cos(\omega_i \, pos), \qquad \omega_i = \frac{1}{10000^{2i/d}} .
+\begin{aligned}
+PE(pos, 2i) &= \sin(\omega_i \, pos), \\
+PE(pos, 2i+1) &= \cos(\omega_i \, pos),
+\end{aligned}
+\qquad \omega_i = \frac{1}{10000^{2i/d}} .
 $$
 
 - $$\omega_0 = 1$$ là tần số nhanh nhất (bước sóng $$2\pi \approx 6.3$$ vị trí); tần số chậm nhất có bước sóng $$2\pi \cdot 10000^{(d-2)/d}$$, gần bằng $$2\pi \cdot 10000 \approx 63{,}000$$ vị trí khi $$d$$ lớn. Các bước sóng ở giữa tạo thành một cấp số nhân.
@@ -51,8 +55,8 @@ Lấy $$d = 4$$, khi đó có hai tần số: $$\omega_0 = 1$$ và $$\omega_1 = 
 
 **Chỉ phụ thuộc khoảng cách.** Các vị trí liền kề có cùng tích vô hướng dù chúng nằm ở đâu:
 
-- $$PE(0)^\top PE(1) = 0 + 0.5403 + 0 + 1.0000 = 1.5403$$
-- $$PE(1)^\top PE(2) = 0.8415 \cdot 0.9093 + 0.5403 \cdot (-0.4161) + 0.0100 \cdot 0.0200 + 1.0000 \cdot 0.9998 = 0.7652 - 0.2248 + 0.0002 + 0.9998 = 1.5403$$
+- $$PE(0)^\top PE(1) = 0 + 0.5403 + 0 + 1.0000 = 1.5403$$.
+- $$PE(1)^\top PE(2)$$ $$= 0.8415 \cdot 0.9093 + 0.5403 \cdot (-0.4161)$$ $$+\, 0.0100 \cdot 0.0200 + 1.0000 \cdot 0.9998$$ $$= 0.7652 - 0.2248 + 0.0002 + 0.9998$$ $$= 1.5403$$.
 
 Cả hai đều bằng $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, đúng như công thức ở trên dự đoán.
 
@@ -77,7 +81,11 @@ Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của 
 **Phép cộng tác động thế nào lên điểm.** Với bất kỳ cách mã hóa cộng $$p_m$$ nào, điểm attention giữa vị trí $$m$$ và $$n$$ là
 
 $$
-(x_m + p_m)^\top M (x_n + p_n) = x_m^\top M x_n + x_m^\top M p_n + p_m^\top M x_n + p_m^\top M p_n , \qquad M = W_Q W_K^\top .
+\begin{aligned}
+(x_m + p_m)^\top M (x_n + p_n) &= x_m^\top M x_n + x_m^\top M p_n \\
+&\quad + p_m^\top M x_n + p_m^\top M p_n , \\
+M &= W_Q W_K^\top .
+\end{aligned}
 $$
 
 Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở lớp dưới cùng, phải được giữ lại qua mọi lớp của luồng residual.

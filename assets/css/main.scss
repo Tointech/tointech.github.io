@@ -792,7 +792,16 @@ html[data-theme="dark"] .nb-review.nb-is-reviewed {
   line-height: 1.7;
   color: var(--global-text-color-light);
 }
-// An inline formula never wraps. On a phone, one wider than the screen scrolls by itself instead of making the whole
+// Formulas: without the extra thickness macOS adds, which looks bold next to the light text. The hidden copy for screen
+// readers must not stick out and make the page scroll sideways.
+.notebook-note mjx-container {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  mjx-assistive-mml {
+    width: 1px !important;
+  }
+}
+// An inline formula does not wrap by itself. On a phone, one wider than the screen scrolls by itself instead of making the whole
 // page scroll sideways. inline-flex keeps the formula on the text baseline (inline-block with overflow would not).
 @media (max-width: 768px) {
   .notebook-note mjx-container[jax="CHTML"]:not([display="true"]) {
@@ -803,6 +812,18 @@ html[data-theme="dark"] .nb-review.nb-is-reviewed {
   }
   .notebook-note .nb-glue > mjx-container[jax="CHTML"]:not([display="true"]) {
     max-width: calc(100% - 0.8em); // room for the punctuation
+  }
+  // Too wide for the line: it continues on the next one (notebook-note.js puts the places to break in).
+  .notebook-note mjx-container[jax="CHTML"].nb-wrap:not([display="true"]) {
+    display: inline;
+    max-width: none;
+    overflow: visible;
+    mjx-math {
+      display: inline;
+    }
+    .nb-break {
+      white-space: normal;
+    }
   }
 }
 @media (max-width: 576px) {
@@ -1027,56 +1048,24 @@ html[data-theme="dark"] .nb-review.nb-is-reviewed {
   }
 }
 
-// Contents of a note (built in _plugins/notebooks.rb, run by assets/js/notebook-note.js): beside the text in a wide
-// window (see "Reading layout" below), one line to open above the text in a narrow one.
+// Book-style contents at the top of each note (built in _plugins/notebooks.rb)
 .nb-page-toc {
-  margin: 0.2rem 0 1.6rem;
-  padding: 0.5rem 0.9rem;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  border: 1px solid var(--global-divider-color);
-  border-radius: 0.5rem;
-  summary {
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
+  margin: 0.2rem 0 1.8rem;
+  .nb-toc-list {
+    padding-left: 0;
   }
-  .nb-toc-count {
-    margin-left: 0.3rem;
-    font-size: 0.85rem;
-    font-weight: 400;
-    color: var(--global-text-color-light);
-  }
-  ol {
-    list-style: none;
-    margin: 0.5rem 0 0.2rem;
-    padding: 0;
-  }
-  a {
-    display: flex;
-    gap: 0.6rem;
-    padding: 0.28rem 0;
-    color: var(--global-text-color);
-    text-decoration: none;
-  }
-  .nb-toc-l3 a {
-    padding-left: 1rem;
-  }
-  a span {
-    color: inherit;
+  .nb-toc-l3 .nb-toc-row {
+    padding-left: 1.6rem;
+    font-size: 0.9rem;
   }
   .nb-toc-num {
-    flex: none;
-    min-width: 1.25em;
-    font-size: inherit;
-    opacity: 0.75;
+    min-width: 3.4rem;
   }
-  .nb-toc-l3 .nb-toc-num {
-    min-width: 2em;
+  a {
+    color: var(--global-text-color) !important;
   }
   a:hover {
-    color: var(--global-theme-color);
-    text-decoration: none;
+    color: var(--global-theme-color) !important;
   }
 }
 .nb-sec-num {
@@ -1593,11 +1582,17 @@ details.nb-check > :last-child {
 
 
 // ---- Reading layout of the notebook ----
-// Regular weight (the theme's 300 is thin for long reading), greys dark enough for small text (at least 6:1 on the page),
+// The text looks the same as on the rest of the site (Roboto 300, 16px, the theme's colour); greys dark enough for small text (at least 6:1 on the page),
 // and a solid top bar, so the text does not shine through it.
 body.notebook-book {
   --global-text-color-light: #5c6066;
-  font-weight: 400;
+  // Links stand out by colour alone, emphasis by a medium weight.
+  .wikilink {
+    font-weight: inherit;
+  }
+  .notebook-note :is(strong, b) {
+    font-weight: 500;
+  }
 }
 html[data-theme="dark"] body.notebook-book {
   --global-text-color-light: #a6a9ad;
@@ -1608,37 +1603,31 @@ html[data-theme="dark"] body.notebook-book {
 .notebook-book .navbar .nav-item.active > .nav-link {
   font-weight: 500 !important;
 }
-// The bar and the note pages share one width; the front page and the glossary keep the site's.
-.notebook-book .navbar > .container,
-.container.nb-page-wide {
-  max-width: 1180px;
-}
-// A note: lines of about 80 characters. Code, tables and formulas may grow to the full column when they need it.
+// A note: the text runs to the right end of the bar (the light/dark button). Tables, formulas and code stay as wide as the
+// text (assets/js/notebook-note.js shrinks a formula that is a little too wide, others scroll).
 .notebook-note {
-  --nb-text: 41.25rem;
+  --nb-text: 100%;
   max-width: var(--nb-text);
   margin-inline: auto;
   .post-content {
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.65;
     h2 {
       margin: 2.4rem 0 0.8rem;
       font-size: 1.6rem;
-      font-weight: 500;
+      font-weight: 300;
       line-height: 1.3;
     }
     h3 {
       margin: 1.9rem 0 0.6rem;
       font-size: 1.25rem;
-      font-weight: 500;
+      font-weight: 300;
       line-height: 1.35;
     }
     > * {
       max-width: var(--nb-text);
     }
-    > .nb-table,
-    > .highlighter-rouge,
-    > mjx-container[display="true"] {
+    > .highlighter-rouge {
       width: fit-content;
       min-width: min(100%, var(--nb-text));
       max-width: 100%;
@@ -1668,94 +1657,6 @@ html[data-theme="dark"] body.notebook-book {
     }
   }
 }
-// Wide window: the contents list stands in the left margin and stays there while the text scrolls.
-@media (min-width: 992px) {
-  .notebook-note.nb-with-toc {
-    display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
-    column-gap: 3rem;
-    max-width: none;
-    > * {
-      grid-column: 2;
-      min-width: 0;
-      max-width: var(--nb-text);
-    }
-    > .post-content {
-      max-width: none;
-    }
-    .post-content > .nb-fig {
-      margin-inline: 0;
-    }
-    > .nb-page-toc {
-      grid-column: 1;
-      grid-row: 1 / span 12;
-      position: sticky;
-      top: calc(57px + 1.5rem);
-      align-self: start;
-      max-height: calc(100vh - 57px - 3rem);
-      margin: 0;
-      padding: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      font-size: 0.875rem;
-      border: 0;
-      border-radius: 0;
-      .nb-toc-count {
-        display: none;
-      }
-      ol {
-        border-left: 1px solid var(--global-divider-color);
-      }
-      a {
-        gap: 0.5rem;
-        margin-left: -1px;
-        padding: 0.28rem 0.4rem 0.28rem 0.8rem;
-        border-left: 2px solid transparent;
-        color: var(--global-text-color-light);
-      }
-      .nb-toc-l3 a {
-        padding-left: 1.7rem;
-      }
-      a:hover {
-        color: var(--global-theme-color);
-      }
-      a[aria-current] {
-        border-left-color: var(--global-theme-color);
-        color: var(--global-theme-color);
-      }
-    }
-  }
-}
-
-// Link to a section: an icon after the heading, on hover or keyboard focus (always there on a touch screen)
-.nb-anchor {
-  margin-left: 0.45rem;
-  font-size: 0.7em;
-  color: var(--global-text-color-light);
-  text-decoration: none !important;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-:is(h2, h3):hover > .nb-anchor,
-.nb-anchor:focus-visible,
-.nb-anchor[data-copied] {
-  opacity: 1;
-}
-.nb-anchor:hover {
-  color: var(--global-theme-color);
-}
-.nb-anchor[data-copied]::after {
-  content: attr(data-copied);
-  margin-left: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 400;
-}
-@media (hover: none) {
-  .nb-anchor {
-    opacity: 0.55;
-  }
-}
-
 // Figures open enlarged: a click on the picture, or the icon at the end of the caption's first line
 .nb-zoomable {
   cursor: zoom-in;
@@ -1834,7 +1735,6 @@ html:has(.nb-zoom[open]) {
   }
 }
 @media print {
-  .nb-anchor,
   .nb-zoom-btn,
   .nb-end,
   .notebook-book #back-to-top {
@@ -1858,6 +1758,20 @@ html:has(.nb-zoom[open]) {
 }
 .nb-gloss-note {
   color: var(--global-text-color-light);
+}
+@media (max-width: 576px) {
+  .nb-gloss {
+    font-size: 0.82rem;
+  }
+  .nb-gloss th,
+  .nb-gloss td {
+    padding: 0.35rem 0.3rem;
+    font-size: inherit;
+  }
+  .nb-gloss td:last-child {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
 }
 
 // Links to the notation and glossary pages, beside the search box on the front page

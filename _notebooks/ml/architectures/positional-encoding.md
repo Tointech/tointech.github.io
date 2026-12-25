@@ -19,7 +19,11 @@ The sinusoidal encoding uses many **clock hands turning at different speeds** in
 For position $$pos = 0, 1, 2, \dots$$ and model width $$d$$ (even), coordinates come in sine–cosine pairs $$i = 0, 1, \dots, d/2 - 1$$:
 
 $$
-PE(pos, 2i) = \sin(\omega_i \, pos), \qquad PE(pos, 2i+1) = \cos(\omega_i \, pos), \qquad \omega_i = \frac{1}{10000^{2i/d}} .
+\begin{aligned}
+PE(pos, 2i) &= \sin(\omega_i \, pos), \\
+PE(pos, 2i+1) &= \cos(\omega_i \, pos),
+\end{aligned}
+\qquad \omega_i = \frac{1}{10000^{2i/d}} .
 $$
 
 - $$\omega_0 = 1$$ is the fastest frequency (wavelength $$2\pi \approx 6.3$$ positions); the slowest has wavelength $$2\pi \cdot 10000^{(d-2)/d}$$, approaching $$2\pi \cdot 10000 \approx 63{,}000$$ positions for large $$d$$. The wavelengths form a geometric sequence in between.
@@ -50,8 +54,8 @@ Take $$d = 4$$, so there are two frequencies: $$\omega_0 = 1$$ and $$\omega_1 = 
 
 **Distance only.** Neighbouring positions have the same dot product wherever they are:
 
-- $$PE(0)^\top PE(1) = 0 + 0.5403 + 0 + 1.0000 = 1.5403$$
-- $$PE(1)^\top PE(2) = 0.8415 \cdot 0.9093 + 0.5403 \cdot (-0.4161) + 0.0100 \cdot 0.0200 + 1.0000 \cdot 0.9998 = 0.7652 - 0.2248 + 0.0002 + 0.9998 = 1.5403$$
+- $$PE(0)^\top PE(1) = 0 + 0.5403 + 0 + 1.0000 = 1.5403$$.
+- $$PE(1)^\top PE(2)$$ $$= 0.8415 \cdot 0.9093 + 0.5403 \cdot (-0.4161)$$ $$+\, 0.0100 \cdot 0.0200 + 1.0000 \cdot 0.9998$$ $$= 0.7652 - 0.2248 + 0.0002 + 0.9998$$ $$= 1.5403$$.
 
 Both equal $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, as the formula above predicts.
 
@@ -76,7 +80,11 @@ What does such a table learn? Figure 1 opens the one in the original GPT-2 (smal
 **What adding does to the score.** With any additive encoding $$p_m$$, the attention score between positions $$m$$ and $$n$$ is
 
 $$
-(x_m + p_m)^\top M (x_n + p_n) = x_m^\top M x_n + x_m^\top M p_n + p_m^\top M x_n + p_m^\top M p_n , \qquad M = W_Q W_K^\top .
+\begin{aligned}
+(x_m + p_m)^\top M (x_n + p_n) &= x_m^\top M x_n + x_m^\top M p_n \\
+&\quad + p_m^\top M x_n + p_m^\top M p_n , \\
+M &= W_Q W_K^\top .
+\end{aligned}
 $$
 
 Content and absolute position are mixed in four terms, and even the last one depends on the distance $$n - m$$ alone only for special $$M$$. The network can learn to extract relative order, but nothing forces it to, and the position signal, added once at the bottom, must survive through every layer of the residual stream.

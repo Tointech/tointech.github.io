@@ -30,17 +30,17 @@ Lấy mạng nhỏ $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (widget bên d
 
 **Lượt xuôi** (lưu mọi giá trị):
 
-- $$z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3$$
-- $$h = \mathrm{ReLU}(z) = 3$$
-- $$\hat y = w_2 h = 0.5 \cdot 3 = 1.5$$
-- $$L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5$$
+- $$z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3$$.
+- $$h = \mathrm{ReLU}(z) = 3$$.
+- $$\hat y = w_2 h = 0.5 \cdot 3 = 1.5$$.
+- $$L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5$$.
 
 **Lượt ngược** (mỗi dòng = gradient thượng nguồn × đạo hàm cục bộ):
 
-- $$\partial L / \partial \hat y = \hat y - y = -1$$
+- $$\partial L / \partial \hat y = \hat y - y = -1$$.
 - $$\partial L / \partial w_2 = (-1) \cdot h = -3$$ và $$\partial L / \partial h = (-1) \cdot w_2 = -0.5$$ (nút nhân hoán đổi hai đầu vào)
 - $$\partial L / \partial z = (-0.5) \cdot 1 = -0.5$$ (ReLU đang hoạt động vì $$z = 3 > 0$$), và $$\partial L / \partial b_1 = \partial L / \partial z = -0.5$$ (nút cộng chuyển nguyên gradient đi)
-- $$\partial L / \partial w_1 = (-0.5) \cdot x = -1$$ và $$\partial L / \partial x = (-0.5) \cdot w_1 = -0.75$$
+- $$\partial L / \partial w_1 = (-0.5) \cdot x = -1$$ và $$\partial L / \partial x = (-0.5) \cdot w_1 = -0.75$$.
 
 **Kiểm tra bằng số.** Nhích $$w_1$$ lên $$1.501$$: khi đó $$\hat y = 0.5 \cdot 3.002 = 1.501$$ và $$L = \tfrac12 (0.999)^2 = 0.4990005$$, tức thay đổi $$-0.0009995 \approx -1 \times 0.001$$. Khớp. Mỗi khi tự cài đặt một lượt ngược, hãy chạy phép kiểm tra này trên vài trọng số, tốt nhất là với sai phân trung tâm $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (widget có hiển thị giá trị này cho $$w_1$$).
 

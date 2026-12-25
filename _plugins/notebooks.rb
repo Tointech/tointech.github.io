@@ -381,18 +381,14 @@ module Notebooks
     end
   end
 
-  # Contents of every note, built from the note's own h2/h3 headings (kramdown gives them ids) and put where the
-  # layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the note's place in the book (note 9.4
-  # -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the headings in the text show them in
-  # full; the list leaves out the "9.4.". On a wide window the list stands beside the text (class nb-with-toc); on a
-  # narrow one it is a <details> above the text, closed at the start. Behaviour: assets/js/notebook-note.js.
+  # Book-style contents at the top of every note, built from the note's own h2/h3 headings (kramdown gives
+  # them ids) and put where the layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the
+  # note's place in the book (note 9.4 -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the same numbers
+  # are added to the headings in the text.
   module PageToc
     module_function
 
     MARK = "<!-- nb-page-toc -->"
-    NOTE = '<div class="post notebook-note">'
-    # Runs before the page is drawn, so a phone never shows the list open first. Same width as in main.scss.
-    FOLD = '<script>if(!matchMedia("(min-width: 992px)").matches)document.querySelector(".nb-page-toc").open=false;</script>'
     # End-matter headings: kept on the page, but unnumbered and left out of the Contents, as in a book.
     UNLISTED = ["learn more", "tìm hiểu thêm"].freeze
 
@@ -426,20 +422,20 @@ module Notebooks
         if level == "2"
           n2 += 1
           n3 = 0
-          num = n2.to_s
+          num = "#{prefix}#{n2}"
         else
           n3 += 1
-          num = "#{[n2, 1].max}.#{n3}"
+          num = "#{prefix}#{[n2, 1].max}.#{n3}"
         end
         label = inner.gsub(/<[^>]+>/, "").strip
-        rows << %(<li class="nb-toc-l#{level}"><a href="##{id}"><span class="nb-toc-num">#{num}</span><span class="nb-toc-text">#{label}</span></a></li>)
-        %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{prefix}#{num}</span> #{inner}</h#{level}>)
+        rows << %(<li class="nb-toc-l#{level}"><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
+        rows << %(<a href="##{id}">#{label}</a><span class="nb-toc-dots"></span></div></li>)
+        %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{num}</span> #{inner}</h#{level}>)
       end
-      ui = ->(key) { Notebooks.ui(item.site, Notebooks.lang_of(item), key) }
-      toc = %(<details class="nb-page-toc" open><summary>#{ui['contents']} <span class="nb-toc-count">#{ui['sections_count'].sub('%n', n2.to_s)}</span></summary>) +
-            %(<nav aria-label="#{ui['contents_note']}"><ol>#{rows}</ol></nav></details>#{FOLD})
-      item.output = out[0...a].sub(NOTE) { NOTE.sub("notebook-note", "notebook-note nb-with-toc") } + numbered + out[b..].to_s
-      item.output = item.output.sub(MARK) { toc }
+      lang = Notebooks.lang_of(item)
+      toc = %(<nav class="nb-toc nb-page-toc" aria-label="#{Notebooks.ui(item.site, lang, 'contents_note')}"><h2>#{Notebooks.ui(item.site, lang, 'contents')}</h2><ol class="nb-toc-list">#{rows}</ol></nav>)
+      item.output = out[0...a] + numbered + out[b..].to_s
+      item.output = item.output.sub(MARK, toc)
     end
   end
 
