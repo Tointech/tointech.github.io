@@ -1,7 +1,7 @@
 ---
 title: Random Variables and Distributions
 subtitle: "Biến ngẫu nhiên và phân phối"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [probability]

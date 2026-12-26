@@ -1,7 +1,7 @@
 ---
 title: FLOPs and Memory of a Transformer
 subtitle: "Số FLOPs và bộ nhớ của một Transformer"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [scaling, transformer]

@@ -1,7 +1,7 @@
 ---
 title: Multiple Instance Learning
 subtitle: "Học đa thể hiện"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 6
 tags: [weak-supervision, vision]

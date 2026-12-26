@@ -1,7 +1,7 @@
 ---
 title: Semi-Supervised Learning
 subtitle: "Học bán giám sát"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [limited-labels, semi-supervised]

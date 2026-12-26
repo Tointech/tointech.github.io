@@ -1,7 +1,7 @@
 ---
 title: Kernels and Compilers
 subtitle: "Kernel và trình biên dịch"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [hardware, compilers]

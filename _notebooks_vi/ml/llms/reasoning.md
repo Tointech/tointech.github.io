@@ -1,7 +1,7 @@
 ---
 title: Reasoning and Chain-of-Thought
 subtitle: "Suy luận và chuỗi suy nghĩ"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 11
 tags: [llms, reasoning]

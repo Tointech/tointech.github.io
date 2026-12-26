@@ -370,7 +370,7 @@ module Notebooks
         doc = s["doc"]
         st = doc.data["status"].to_s
         info = statuses[st] || {}
-        review = st == "seed" ? "" : %( data-review-url="#{doc.url}")
+        review = %( data-review-url="#{doc.url}")
         html << %(<li><div class="nb-toc-row#{st == 'seed' ? ' nb-seed' : ''}"#{review}><span class="nb-toc-num">#{s['num']}</span>)
         html << %(<a href="#{@base}#{doc.url}">#{CGI.escapeHTML(doc.data['title'].to_s)}</a>)
         html << %(<span class="nb-toc-dots"></span><span class="nb-toc-status" title="#{CGI.escapeHTML(info['label'].to_s)}">#{info['icon']}</span></div>)

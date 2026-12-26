@@ -1,7 +1,7 @@
 ---
 title: Linear Regression
 subtitle: "Hồi quy tuyến tính"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [supervised, regression]

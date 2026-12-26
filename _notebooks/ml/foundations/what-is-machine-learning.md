@@ -1,6 +1,6 @@
 ---
 title: What Is Machine Learning
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [foundations]

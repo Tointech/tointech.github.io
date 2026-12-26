@@ -1,7 +1,7 @@
 ---
 title: Transfer Learning
 subtitle: "Học chuyển giao"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [limited-labels, transfer]

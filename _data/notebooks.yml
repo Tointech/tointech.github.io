@@ -58,19 +58,21 @@ categories:
       tools: Editors and tools
 
 # `status:` in a note's header, set by you:
-#   seed  a planned note, not written yet (outline only); shown muted in the book
-#   leaf  a written note
+#   seed  a draft you have not reviewed yet (or only an outline); the note shows a banner saying so
+#   leaf  a note you have reviewed
+# When signed in at /admin/, each note page has a button that switches between the two, in both languages
+# (assets/js/notebook-admin.js).
 # "tree" (read) is not a status you set: each reader ticks "Mark as read" on a note,
 # and the tick is saved only in their own browser (localStorage).
 statuses:
   seed:
     icon: 🌱
     short: seed
-    label: "seed: not written yet"
+    label: "seed: draft, not reviewed yet"
   leaf:
     icon: 🍃
     short: leaf
-    label: "leaf: written"
+    label: "leaf: reviewed"
 read:
   icon: 🌳
   short: tree
@@ -83,11 +85,11 @@ vi:
     seed:
       icon: 🌱
       short: mầm
-      label: "mầm: chưa viết"
+      label: "mầm: bản nháp, chưa kiểm tra lại"
     leaf:
       icon: 🍃
       short: lá
-      label: "lá: đã viết"
+      label: "lá: đã kiểm tra lại"
   read:
     icon: 🌳
     short: cây
@@ -106,7 +108,7 @@ ui:
     updated: updated
     date_format: "%b %d, %Y"
     index_tag: "This note is part of the %t index"
-    seed_banner: "<strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book."
+    seed_banner: "<strong>Draft, not reviewed yet.</strong> The author has not checked this note yet, so it may contain mistakes."
     in_index: In this index
     linked_from: Linked from
     prev: ← previous
@@ -127,7 +129,7 @@ ui:
     labels_all: all
     labels_hubs: hubs only
     labels_none: none
-    show_seeds: seeds (not written yet)
+    show_seeds: seeds (not reviewed yet)
     show_ghosts: links to missing notes
     show_hub_links: faint lines to hubs
     reset: Reset
@@ -154,7 +156,7 @@ ui:
     updated: cập nhật
     date_format: "%d/%m/%Y"
     index_tag: "Bài này thuộc mục %t"
-    seed_banner: "<strong>Chưa viết.</strong> Bài này mới là dàn ý những gì sẽ trình bày; các liên kết cho thấy vị trí của nó trong notebook."
+    seed_banner: "<strong>Bản nháp, chưa kiểm tra lại.</strong> Tác giả chưa kiểm tra lại bài này nên có thể còn sai sót."
     in_index: Trong mục này
     linked_from: Được nhắc đến trong
     prev: ← bài trước
@@ -175,7 +177,7 @@ ui:
     labels_all: tất cả
     labels_hubs: chỉ trang tổng quan
     labels_none: không hiện
-    show_seeds: mầm (chưa viết)
+    show_seeds: mầm (chưa kiểm tra lại)
     show_ghosts: liên kết tới bài chưa có
     show_hub_links: đường mờ tới trang tổng quan
     reset: Đặt lại

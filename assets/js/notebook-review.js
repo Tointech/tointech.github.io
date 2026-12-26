@@ -1,4 +1,5 @@
-// Notebooks: "Mark as read" ticks. A written note (🍃 leaf) that a reader has read shows as 🌳 tree.
+// Notebooks: "Mark as read" ticks. A reviewed note (🍃 leaf) that a reader has read shows as 🌳 tree;
+// a read draft (🌱 seed) keeps its 🌱 and gets a ✓, so it stays clear that it is not reviewed yet.
 // Ticks live only in this reader's browser (localStorage), keyed by the note's URL; nothing is sent anywhere.
 // The English and Vietnamese editions share ticks: a URL is stored without its /vi prefix (/vi/notebooks/x/ -> /notebooks/x/).
 (function () {
@@ -32,6 +33,7 @@
   function paint() {
     document.querySelectorAll("[data-review-url]").forEach(function (el) {
       var on = !!reviewed[norm(el.getAttribute("data-review-url"))];
+      var seed = el.classList.contains("nb-seed");
       el.classList.toggle("nb-is-reviewed", on);
       var icon = el.querySelector(".nb-toc-status");
       if (icon) {
@@ -39,13 +41,15 @@
           icon.setAttribute("data-icon", icon.textContent);
           icon.setAttribute("data-title", icon.getAttribute("title") || "");
         }
-        icon.textContent = on ? TREE : icon.getAttribute("data-icon");
-        icon.setAttribute("title", on ? L("tree: read by you (saved in this browser)", "cây: bạn đã đọc (lưu trong trình duyệt này)") : icon.getAttribute("data-title"));
+        icon.textContent = !on ? icon.getAttribute("data-icon") : seed ? icon.getAttribute("data-icon") + "✓" : TREE;
+        var title = icon.getAttribute("data-title");
+        if (on) title = seed ? title + L("; read by you", "; bạn đã đọc") : L("tree: read by you (saved in this browser)", "cây: bạn đã đọc (lưu trong trình duyệt này)");
+        icon.setAttribute("title", title);
       }
       var name = el.querySelector(".nb-status-name");
       if (name) {
         if (!name.hasAttribute("data-name")) name.setAttribute("data-name", name.textContent);
-        name.textContent = on ? L("tree", "cây") : name.getAttribute("data-name");
+        name.textContent = on && !seed ? L("tree", "cây") : name.getAttribute("data-name");
       }
     });
 
@@ -54,7 +58,7 @@
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.classList.toggle("nb-is-reviewed", on);
       var label = btn.querySelector(".nb-review-label");
-      if (label) label.textContent = on ? L("Read ", "Đã đọc ") + TREE : L("Mark as read", "Đánh dấu đã đọc");
+      if (label) label.textContent = on ? L("Read ", "Đã đọc ") + (btn.classList.contains("nb-seed") ? "✓" : TREE) : L("Mark as read", "Đánh dấu đã đọc");
     });
 
     renderProgress();
@@ -90,7 +94,7 @@
     return el.innerHTML;
   }
 
-  // Every written note in the list, with its part (name + colour), number and title.
+  // Every note in the list, with its part (name + colour), number and title.
   function collectNotes() {
     var parts = [],
       notes = {};

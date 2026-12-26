@@ -1,7 +1,7 @@
 ---
 title: Train, Validation and Test Sets
 subtitle: "Tập huấn luyện, tập validation và tập test"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [foundations, evaluation]

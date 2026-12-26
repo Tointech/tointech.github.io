@@ -1,7 +1,7 @@
 ---
 title: The Shell and the Filesystem
 subtitle: "Shell và hệ thống thư mục"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [linux, shell]

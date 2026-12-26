@@ -1,7 +1,7 @@
 ---
 title: Gaussian Mixture Models and EM
 subtitle: "Mô hình hỗn hợp Gauss và thuật toán EM"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [unsupervised, clustering, probabilistic]

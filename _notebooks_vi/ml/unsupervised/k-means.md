@@ -1,7 +1,7 @@
 ---
 title: k-Means Clustering
 subtitle: "Phân cụm k-means"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [unsupervised, clustering]

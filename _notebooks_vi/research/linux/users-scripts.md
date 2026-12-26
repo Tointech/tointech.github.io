@@ -1,7 +1,7 @@
 ---
 title: Users, Permissions and Scripts
 subtitle: "Người dùng, quyền truy cập và script"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [linux, scripting]

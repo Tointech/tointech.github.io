@@ -1,6 +1,6 @@
 ---
 title: LLM Agents and Tool Use
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 12
 tags: [llms, agents]

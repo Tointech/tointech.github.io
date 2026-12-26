@@ -1,6 +1,6 @@
 ---
 title: Evaluating LLMs
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 13
 tags: [llms, evaluation]

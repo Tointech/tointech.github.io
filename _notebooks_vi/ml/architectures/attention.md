@@ -1,6 +1,6 @@
 ---
 title: Attention
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [deep-learning, nlp]

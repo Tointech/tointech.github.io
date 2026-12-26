@@ -1,7 +1,7 @@
 ---
 title: Decision Trees and Ensembles
 subtitle: "Cây quyết định và mô hình tổ hợp"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 6
 tags: [supervised]

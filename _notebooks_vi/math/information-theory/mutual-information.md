@@ -1,7 +1,7 @@
 ---
 title: Mutual Information
 subtitle: "Thông tin tương hỗ"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [information-theory]

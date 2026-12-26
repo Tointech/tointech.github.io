@@ -1,6 +1,6 @@
 ---
 title: Overfitting and Generalization
-status: leaf
+status: seed
 updated: 2026-12-06
 order: 3
 tags: [foundations]

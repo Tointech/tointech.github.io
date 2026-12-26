@@ -1,6 +1,6 @@
 ---
 title: Dot Product and Norms
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [linear-algebra]

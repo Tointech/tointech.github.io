@@ -1,7 +1,7 @@
 ---
 title: SSH and Remote Servers
 subtitle: "SSH và máy chủ từ xa"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [gpu-server, ssh]

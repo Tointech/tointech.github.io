@@ -1,7 +1,7 @@
 ---
 title: Language Models
 subtitle: "Mô hình ngôn ngữ"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [llms, nlp]

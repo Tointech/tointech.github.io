@@ -1,7 +1,7 @@
 ---
 title: Memory Hierarchy and Bandwidth
 subtitle: "Phân cấp bộ nhớ và băng thông"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [hardware, memory]

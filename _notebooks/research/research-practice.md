@@ -1,6 +1,6 @@
 ---
 title: Practice
-status: leaf
+status: seed
 updated: 2026-12-25
 hub: true
 aliases: [Research Practice, Research, Hands-On, Command Line]

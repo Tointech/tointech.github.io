@@ -1,7 +1,7 @@
 ---
 title: k-Nearest Neighbors
 subtitle: "k láng giềng gần nhất"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [supervised, geometry]

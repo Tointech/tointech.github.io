@@ -1,7 +1,7 @@
 ---
 title: Vision-Language Models
 subtitle: "Mô hình thị giác–ngôn ngữ"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [multimodal, llm]

@@ -1,6 +1,6 @@
 ---
 title: Positional Encoding
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [deep-learning, nlp]

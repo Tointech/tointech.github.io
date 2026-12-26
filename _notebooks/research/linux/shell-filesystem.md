@@ -1,6 +1,6 @@
 ---
 title: The Shell and the Filesystem
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [linux, shell]

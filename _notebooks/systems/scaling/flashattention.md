@@ -1,6 +1,6 @@
 ---
 title: FlashAttention
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 7
 tags: [scaling, attention]

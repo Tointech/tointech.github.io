@@ -1,7 +1,7 @@
 ---
 title: Markov Decision Processes
 subtitle: "Quá trình quyết định Markov"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [reinforcement-learning]

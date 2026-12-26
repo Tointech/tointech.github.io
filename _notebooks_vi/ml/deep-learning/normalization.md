@@ -1,7 +1,7 @@
 ---
 title: Initialization and Normalization
 subtitle: "Khởi tạo và chuẩn hóa"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [deep-learning]

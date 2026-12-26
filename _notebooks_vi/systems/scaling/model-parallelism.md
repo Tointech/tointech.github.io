@@ -1,7 +1,7 @@
 ---
 title: Tensor and Pipeline Parallelism
 subtitle: "Song song tensor và pipeline"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [scaling, distributed]

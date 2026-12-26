@@ -1,6 +1,6 @@
 ---
 title: Logistic Regression
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [supervised, classification]

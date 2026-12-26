@@ -1,7 +1,7 @@
 ---
 title: Calibration and Uncertainty
 subtitle: "Hiệu chuẩn và độ bất định"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [data-reliability, uncertainty]

@@ -427,12 +427,6 @@ html[data-theme="dark"] .nb-dot {
   color: var(--global-text-color-light);
   font-variant-numeric: tabular-nums;
 }
-// Seeds are planned notes not written yet: muted, italic
-.nb-seed > a,
-.nb-entries .nb-seed a {
-  color: var(--global-text-color-light) !important;
-  font-style: italic;
-}
 .nb-seed-banner {
   padding: 0.6rem 0.9rem;
   margin-bottom: 1.2rem;
@@ -756,6 +750,23 @@ html[data-theme="dark"] .nb-widget {
   border-color: currentColor;
   border-radius: 2rem;
   color: var(--global-theme-color);
+}
+// Seed/leaf switch, only for the signed-in site owner (assets/js/notebook-admin.js)
+.nb-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+}
+.nb-admin[hidden] {
+  display: none;
+}
+.nb-admin button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .nb-review-box {
   width: 0.85rem;

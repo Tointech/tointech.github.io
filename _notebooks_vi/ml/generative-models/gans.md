@@ -1,7 +1,7 @@
 ---
 title: Generative Adversarial Networks
 subtitle: "Mạng đối nghịch tạo sinh"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [generative-models, deep-learning]

@@ -112,7 +112,7 @@
           <ul class="nb-entries">
             {% for e in ch.entries %}
               {% assign st = statuses[e.status] %}
-              <li data-key="{{ ch.filter }}" data-url="{{ e.url }}" data-text="{{ e.text | escape }}"{% unless e.status == 'seed' %} data-review-url="{{ e.url }}"{% endunless %} class="nb-toc-row nb-depth-{{ e.depth }}{% if e.status == 'seed' %} nb-seed{% endif %}">
+              <li data-key="{{ ch.filter }}" data-url="{{ e.url }}" data-text="{{ e.text | escape }}" data-review-url="{{ e.url }}" class="nb-toc-row nb-depth-{{ e.depth }}{% if e.status == 'seed' %} nb-seed{% endif %}">
                 <span class="nb-toc-num">{{ e.num }}</span>
                 <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
                 {% if e.subtitle %}<span class="nb-toc-sub">{{ e.subtitle }}</span>{% endif %}

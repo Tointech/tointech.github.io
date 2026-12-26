@@ -1,7 +1,7 @@
 ---
 title: Gaussian Distribution
 subtitle: "Phân phối Gauss"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 4
 tags: [probability]

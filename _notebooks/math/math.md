@@ -1,6 +1,6 @@
 ---
 title: Mathematics
-status: leaf
+status: seed
 updated: 2026-12-05
 hub: true
 ---

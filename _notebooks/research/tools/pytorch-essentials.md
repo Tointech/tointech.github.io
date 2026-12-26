@@ -1,6 +1,6 @@
 ---
 title: PyTorch Essentials
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [tools, pytorch, training]

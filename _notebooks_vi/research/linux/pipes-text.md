@@ -1,7 +1,7 @@
 ---
 title: Pipes and Text Processing
 subtitle: "Pipe và xử lý văn bản"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [linux, shell]

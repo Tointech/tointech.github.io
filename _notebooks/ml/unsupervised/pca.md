@@ -1,6 +1,6 @@
 ---
 title: Principal Component Analysis
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [unsupervised, dimensionality-reduction]

@@ -33,15 +33,15 @@ layout: notebook-book
         <h1 class="post-title">{{ page.title }}</h1>
         {% if page.subtitle %}<p class="nb-subtitle">{{ page.subtitle }}</p>{% endif %}
       </div>
-      {% unless page.status == 'seed' or page.hub %}
-        <button type="button" class="nb-review" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
+      {% unless page.hub %}
+        <button type="button" class="nb-review{% if page.status == 'seed' %} nb-seed{% endif %}" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
           <span class="nb-review-box" aria-hidden="true"></span>
           <span class="nb-review-label">{{ t.mark_read }}</span>
         </button>
       {% endunless %}
     </div>
     <p class="nb-meta">
-      {% if status %}<span title="{{ status.label }}"{% unless page.status == 'seed' or page.hub %} data-review-url="{{ page.url }}"{% endunless %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
+      {% if status %}<span title="{{ status.label }}"{% unless page.hub %} data-review-url="{{ page.url }}"{% endunless %}{% if page.status == 'seed' %} class="nb-seed"{% endif %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
       {{ t.updated }} {{ page.updated | default: page.date | date: t.date_format }}
       {% if page.read_min %}&middot; {{ t.min_read | replace: '%n', page.read_min }}{% endif %}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
@@ -59,6 +59,9 @@ layout: notebook-book
     <p class="nb-seed-banner">{{ status.icon }} {{ t.seed_banner }}</p>
   {% endif %}
 
+  {% comment %} Seed/leaf switch, filled in only for the signed-in site owner (assets/js/notebook-admin.js). {% endcomment %}
+  <div class="nb-admin" id="nb-admin" data-path="{{ page.path }}" data-status="{{ page.status }}" data-signin="{{ '/admin/' | relative_url }}" hidden></div>
+
   <!-- nb-page-toc -->
 
   <article class="post-content">
@@ -74,7 +77,7 @@ layout: notebook-book
       <h2>{{ t.in_index }}</h2>
       <ul>
         {% for c in page.children %}
-          <li{% unless c.status == 'seed' %} data-review-url="{{ c.url }}"{% endunless %}>
+          <li data-review-url="{{ c.url }}"{% if c.status == 'seed' %} class="nb-seed"{% endif %}>
             <a href="{{ c.url | relative_url }}">{{ c.title }}</a>
             {% assign st = statuses[c.status] %}
             {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
@@ -86,8 +89,8 @@ layout: notebook-book
 
   {% comment %} End of the note: tick it, go on to the next one; below that, the notes that link here. {% endcomment %}
   <div class="nb-end">
-    {% unless page.status == 'seed' or page.hub %}
-      <button type="button" class="nb-review nb-review-end" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
+    {% unless page.hub %}
+      <button type="button" class="nb-review nb-review-end{% if page.status == 'seed' %} nb-seed{% endif %}" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
         <span class="nb-review-box" aria-hidden="true"></span>
         <span class="nb-review-label">{{ t.mark_read }}</span>
       </button>
@@ -113,6 +116,7 @@ layout: notebook-book
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/notebook-note.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/notebook-admin.js' | relative_url }}"></script>
 <script>
   // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
   document.addEventListener("keydown", function (e) {

@@ -1,7 +1,7 @@
 ---
 title: Positional Encoding
 subtitle: "Mã hóa vị trí"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [deep-learning, nlp]

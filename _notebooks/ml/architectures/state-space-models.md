@@ -1,6 +1,6 @@
 ---
 title: State-Space Models
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 8
 tags: [architectures, sequences]

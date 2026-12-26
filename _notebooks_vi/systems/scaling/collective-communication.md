@@ -1,7 +1,7 @@
 ---
 title: Collective Communication
 subtitle: "Giao tiếp tập thể giữa các GPU"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [scaling, distributed]

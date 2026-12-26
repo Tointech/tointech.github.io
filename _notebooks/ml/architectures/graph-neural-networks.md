@@ -1,6 +1,6 @@
 ---
 title: Graph Neural Networks
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 9
 tags: [architectures, graphs]

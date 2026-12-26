@@ -1,6 +1,6 @@
 ---
 title: Generative Adversarial Networks
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [generative-models, deep-learning]

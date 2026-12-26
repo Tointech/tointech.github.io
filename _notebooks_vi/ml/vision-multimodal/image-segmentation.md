@@ -1,7 +1,7 @@
 ---
 title: Image Segmentation
 subtitle: "Phân vùng ảnh"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 6
 tags: [vision, segmentation]

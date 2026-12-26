@@ -1,7 +1,7 @@
 ---
 title: Evaluation Metrics
 subtitle: "Các thước đo đánh giá"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 6
 tags: [foundations, evaluation]

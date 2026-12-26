@@ -1,7 +1,7 @@
 ---
 title: tmux and Long-Running Jobs
 subtitle: "tmux và các job chạy lâu"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 2
 tags: [gpu-server, tmux]

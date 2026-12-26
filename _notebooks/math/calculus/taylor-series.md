@@ -1,6 +1,6 @@
 ---
 title: Taylor Series
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [calculus]

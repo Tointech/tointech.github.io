@@ -1,7 +1,7 @@
 ---
 title: Eigenvalues and Eigenvectors
 subtitle: "Trị riêng và vector riêng"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 6
 tags: [linear-algebra]

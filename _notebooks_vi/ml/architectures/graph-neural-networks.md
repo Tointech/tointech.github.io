@@ -1,7 +1,7 @@
 ---
 title: Graph Neural Networks
 subtitle: "Mạng nơ-ron đồ thị"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 9
 tags: [architectures, graphs]

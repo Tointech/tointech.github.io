@@ -1,7 +1,7 @@
 ---
 title: Convolutional Neural Networks
 subtitle: "Mạng nơ-ron tích chập"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 1
 tags: [deep-learning, vision]

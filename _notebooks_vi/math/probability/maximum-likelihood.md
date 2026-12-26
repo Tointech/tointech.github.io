@@ -1,7 +1,7 @@
 ---
 title: Maximum Likelihood and MAP Estimation
 subtitle: "Ước lượng hợp lý cực đại và ước lượng MAP"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [probability, statistics]

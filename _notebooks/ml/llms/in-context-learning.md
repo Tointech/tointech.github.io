@@ -1,6 +1,6 @@
 ---
 title: In-Context Learning and Prompting
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 9
 tags: [llms, prompting]

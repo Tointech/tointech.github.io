@@ -1,7 +1,7 @@
 ---
 title: Retrieval-Augmented Generation
 subtitle: "Sinh văn bản có truy xuất tài liệu"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 10
 tags: [llms, retrieval]

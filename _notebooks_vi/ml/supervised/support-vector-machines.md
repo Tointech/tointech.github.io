@@ -1,7 +1,7 @@
 ---
 title: Support Vector Machines
 subtitle: "Máy vector hỗ trợ"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [supervised, classification]

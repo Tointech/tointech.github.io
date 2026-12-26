@@ -1,7 +1,7 @@
 ---
 title: Reading Papers
 subtitle: "Cách đọc bài báo khoa học"
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 5
 tags: [experiments, papers]

@@ -410,7 +410,7 @@
           return d.hub ? 700 : 400;
         })
         .attr("font-style", function (d) {
-          return d.missing || d.status === "seed" ? "italic" : null;
+          return d.missing ? "italic" : null;
         })
         .style("pointer-events", "none");
       sizeMarks();
@@ -506,7 +506,7 @@
         var chapter = d.subcategory && (lc && lc.chapter_titles && lc.chapter_titles[d.subcategory]);
         sub = (lc ? lc.label : c ? c.label : d.category) + (d.subcategory ? " › " + (chapter || d.subcategory.replace(/-/g, " ")) : "");
         sub += " · " + d.degree + L(d.degree === 1 ? " link" : " links", " liên kết");
-        if (d.status === "seed") sub += L(" · 🌱 not written yet", " · 🌱 chưa viết");
+        if (d.status === "seed") sub += L(" · 🌱 not reviewed yet", " · 🌱 chưa kiểm tra lại");
       }
       tip.innerHTML = "";
       var t = document.createElement("strong");
@@ -554,9 +554,6 @@
           if (d.missing) return bg;
           return color(d.category);
         })
-        .attr("fill-opacity", function (d) {
-          return d.status === "seed" && !d.hub ? 0.45 : 1;
-        })
         .attr("stroke", function (d) {
           return d.missing ? faint : bg;
         })
@@ -571,7 +568,7 @@
       });
       label
         .attr("fill", function (d) {
-          return d.missing || d.status === "seed" ? faint : text;
+          return d.missing ? faint : text;
         })
         .style("opacity", function (n) {
           if (!lit(n)) return 0;

@@ -1,6 +1,6 @@
 ---
 title: Calibration and Uncertainty
-status: leaf
+status: seed
 updated: 2026-12-25
 order: 3
 tags: [data-reliability, uncertainty]
