@@ -1,0 +1,1730 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Figures and Tables · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Figures and Tables · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/craft/figures-and-tables/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Figures and Tables · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/vi/notebooks/research/craft/figures-and-tables/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Figures and Tables",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1-3df69798"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/craft/figures-and-tables/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/craft/figures-and-tables/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/craft/figures-and-tables/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <a class="nb-lang nb-lang-vi" href="/notebooks/research/craft/figures-and-tables/" hreflang="en" title="Read in English" aria-label="Read in English" data-lang-switch> <span class="nb-lang-coin" aria-hidden="true"> <span class="nb-lang-face"><svg viewbox="5 0 20 20" class="nb-flag"><rect width="30" height="20" fill="#da251d"></rect><polygon fill="#ffcd00" points="15.00,4.00 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15.00,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15"></polygon></svg></span> <span class="nb-lang-face nb-lang-back"><svg viewbox="15 0 30 30" class="nb-flag"><clippath id="nb-flag-uk"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"></path></clippath><rect width="60" height="30" fill="#012169"></rect><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"></path><path d="M0,0L60,30M60,0L0,30" clip-path="url(#nb-flag-uk)" stroke="#c8102e" stroke-width="4"></path><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"></path><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"></path></svg></span> </span> <span class="nb-lang-track" aria-hidden="true"> <span class="nb-lang-thumb"></span> <span class="nb-lang-opt nb-lang-opt-en">EN</span> <span class="nb-lang-opt nb-lang-opt-vi">VI</span> </span> </a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/craft">Doing research</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.1.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <div class="nb-title-text"> <h1 class="post-title">Figures and Tables</h1> <p class="nb-subtitle">Vẽ hình và lập bảng cho bài báo khoa học</p> </div> <button type="button" class="nb-review nb-seed" data-review-toggle="/vi/notebooks/research/craft/figures-and-tables/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="mầm: bản nháp, chưa kiểm tra lại" data-review-url="/vi/notebooks/research/craft/figures-and-tables/" class="nb-seed"><span class="nb-toc-status">🌱</span> <span class="nb-status-name">mầm</span></span> · cập nhật 26/12/2026 · 16 phút đọc <span class="nb-tag">#research-craft</span><span class="nb-tag">#visualization</span><span class="nb-tag">#writing</span> </p> </header> <div class="nb-status-bar" id="nb-status-bar" data-path="_notebooks_vi/research/craft/figures-and-tables.md" data-status="seed" data-signin="/admin/"> <span class="nb-status-icon" aria-hidden="true">🌱</span> <p class="nb-status-text"><strong>Bản nháp, chưa kiểm tra lại.</strong> Tác giả chưa kiểm tra lại bài này nên có thể còn sai sót.</p> </div> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.1</span><a href="#start-from-the-question">Bắt đầu từ câu hỏi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.2</span><a href="#put-the-comparison-on-a-shared-axis">Đặt phép so sánh lên một trục chung</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.3</span><a href="#choose-an-axis-that-does-not-exaggerate">Chọn trục không phóng đại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.4</span><a href="#show-the-noise">Cho thấy nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.5.4.1</span><a href="#say-what-the-error-bar-is">Nói rõ thanh sai số là gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.5.4.2</span><a href="#do-not-judge-by-overlap">Đừng kết luận từ chỗ chồng lấn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.5</span><a href="#learning-curves-do-not-smooth-the-story-away">Đường cong huấn luyện: đừng làm mượt mất câu chuyện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.6</span><a href="#colour-labels-and-captions">Màu sắc, nhãn và chú thích</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.5.6.1</span><a href="#colour">Màu sắc</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.5.6.2</span><a href="#labels">Nhãn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.5.6.3</span><a href="#captions-and-diagrams">Chú thích và sơ đồ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.7</span><a href="#tables">Bảng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.8</span><a href="#make-it-at-the-right-size-from-code">Vẽ đúng kích thước, bằng code</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.5.9</span><a href="#check-yourself">Tự kiểm tra</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhiều người đọc xem hình từ rất sớm, và người đang vội có khi chẳng xem gì khác. Một hình tốt giúp họ kiểm tra luận điểm của bạn trong vài giây. Một hình cẩu thả thì che mất hiệu ứng có thật, hoặc cho thấy một hiệu ứng không hề có. Số quy tắc cần nhớ không nhiều, phần lớn có bằng chứng đi kèm, và không quy tắc nào đòi hỏi năng khiếu mỹ thuật.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/craft/writing-a-paper/">Writing a Paper</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/reading-papers/">Reading Papers</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/reproducibility/">Experiment Tracking and Reproducibility</a></p> <h2 id="start-from-the-question"><span class="nb-sec-num">1.5.1</span> Bắt đầu từ câu hỏi</h2> <p>Trước khi mở thư viện vẽ hình, hãy viết ra một câu: <em>xem xong hình này, người đọc phải tin rằng …</em>. “Kết quả trên benchmark” chỉ là một chủ đề. “Phương pháp của chúng tôi chỉ cần một phần tư số nhãn để đạt cùng accuracy” mới là một luận điểm, và nó đã cho bạn biết phải vẽ gì: accuracy theo số nhãn, hai đường cong, và khoảng cách theo chiều ngang giữa chúng.</p> <p>Câu đó cũng cho biết phép so sánh nào phải thật dễ thấy, và phép so sánh quyết định loại biểu đồ:</p> <div class="nb-table"><table> <thead> <tr> <th>Người đọc cần so sánh</th> <th>Nên vẽ</th> <th>Nên tránh</th> </tr> </thead> <tbody> <tr> <td>vài phương pháp theo một con số</td> <td>chấm kèm khoảng tin cậy, xếp theo giá trị</td> <td>cột trên trục bị cắt, biểu đồ tròn</td> </tr> <tr> <td>xu hướng theo số bước, lượng dữ liệu hay kích thước</td> <td>đường, ít thôi, ghi tên ở cuối đường</td> <td>mười hai đường và một ô chú giải</td> </tr> <tr> <td>hai phương pháp trên cùng các tác vụ hoặc seed</td> <td>hiệu số theo từng cặp</td> <td>hai đám điểm tách rời</td> </tr> <tr> <td>hai đại lượng số</td> <td>biểu đồ phân tán (scatter plot)</td> <td>hai trục y trên một hình</td> </tr> <tr> <td>giá trị trên một lưới</td> <td>heatmap với bảng màu có thứ tự</td> <td>mặt 3D</td> </tr> <tr> <td>giá trị chính xác để người khác trích dẫn</td> <td>bảng</td> <td>biểu đồ ghi số trên từng cột</td> </tr> </tbody> </table></div> <p>Nếu không viết nổi câu đó, có lẽ hình này nên nằm trong phụ lục, hoặc trong ghi chép riêng của bạn.</p> <h2 id="put-the-comparison-on-a-shared-axis"><span class="nb-sec-num">1.5.2</span> Đặt phép so sánh lên một trục chung</h2> <p>Vì sao nên dùng chấm và cột, thay vì hình tròn và bong bóng? Vì mắt người đọc một số cách mã hóa chính xác hơn hẳn các cách khác. Năm 1984, Cleveland và McGill cho người tham gia xem những biểu đồ đơn giản có hai giá trị được đánh dấu, rồi hỏi giá trị nhỏ bằng bao nhiêu phần trăm giá trị lớn. Heer và Bostock (2010) làm lại thí nghiệm này trên mạng và thêm nhiều loại biểu đồ. Hình 1 là kết quả của họ.</p> <figure class="nb-fig"> <svg viewbox="0 0 620 322" width="620" role="img" aria-label="Biểu đồ chấm về sai số log trung bình kèm khoảng 95% cho chín cách vẽ hai con số. Đọc theo vị trí chính xác nhất, rồi đến độ dài và góc, sau cùng là diện tích"> <line class="grid" x1="270.0" y1="30.0" x2="270.0" y2="276.0"></line> <text class="ts tc" x="270.0" y="291.0">1</text> <line class="grid" x1="335.0" y1="30.0" x2="335.0" y2="276.0"></line> <text class="ts tc" x="335.0" y="291.0">1.5</text> <line class="grid" x1="400.0" y1="30.0" x2="400.0" y2="276.0"></line> <text class="ts tc" x="400.0" y="291.0">2</text> <line class="grid" x1="465.0" y1="30.0" x2="465.0" y2="276.0"></line> <text class="ts tc" x="465.0" y="291.0">2.5</text> <line class="grid" x1="530.0" y1="30.0" x2="530.0" y2="276.0"></line> <text class="ts tc" x="530.0" y="291.0">3</text> <line class="ax" x1="270.0" y1="276.0" x2="530.0" y2="276.0"></line> <text class="t tc" x="400.0" y="310.0">sai số log trung bình (càng trái càng tốt)</text> <text class="ts" x="618.0" y="22.0" text-anchor="end">thường lệch</text> <text class="tb" x="4.0" y="48.0">vị trí</text> <text class="t" x="248.0" y="48.0" text-anchor="end">hai cột cạnh nhau</text> <line class="c1" x1="269.2" y1="44.0" x2="335.0" y2="44.0"></line> <circle class="f1" cx="302.0" cy="44.0" r="4.5"></circle> <text class="t" x="618.0" y="48.0" text-anchor="end">2.2 điểm</text> <text class="t" x="248.0" y="75.0" text-anchor="end">cột chồng, đoạn dưới cùng</text> <line class="c1" x1="299.1" y1="71.0" x2="344.2" y2="71.0"></line> <circle class="f1" cx="321.6" cy="71.0" r="4.5"></circle> <text class="t" x="618.0" y="75.0" text-anchor="end">2.5 điểm</text> <text class="t" x="248.0" y="102.0" text-anchor="end">hai cột cách xa nhau</text> <line class="c1" x1="310.5" y1="98.0" x2="376.3" y2="98.0"></line> <circle class="f1" cx="343.2" cy="98.0" r="4.5"></circle> <text class="t" x="618.0" y="102.0" text-anchor="end">2.8 điểm</text> <text class="tb" x="4.0" y="129.0">độ dài</text> <text class="t" x="248.0" y="129.0" text-anchor="end">đoạn ở hai cột chồng</text> <line class="c2" x1="368.7" y1="125.0" x2="426.3" y2="125.0"></line> <circle class="f2" cx="397.6" cy="125.0" r="4.5"></circle> <text class="t" x="618.0" y="129.0" text-anchor="end">3.8 điểm</text> <text class="t" x="248.0" y="156.0" text-anchor="end">đoạn trong một cột</text> <line class="c2" x1="401.5" y1="152.0" x2="463.0" y2="152.0"></line> <circle class="f2" cx="432.0" cy="152.0" r="4.5"></circle> <text class="t" x="618.0" y="156.0" text-anchor="end">4.6 điểm</text> <text class="tb" x="4.0" y="183.0">góc</text> <text class="t" x="248.0" y="183.0" text-anchor="end">miếng bánh tròn</text> <line class="c3" x1="406.1" y1="179.0" x2="442.6" y2="179.0"></line> <circle class="f3" cx="424.5" cy="179.0" r="4.5"></circle> <text class="t" x="618.0" y="183.0" text-anchor="end">4.4 điểm</text> <text class="tb" x="4.0" y="210.0">diện tích</text> <text class="t" x="248.0" y="210.0" text-anchor="end">bong bóng</text> <line class="c3" x1="452.8" y1="206.0" x2="512.9" y2="206.0"></line> <circle class="f3" cx="482.7" cy="206.0" r="4.5"></circle> <text class="t" x="618.0" y="210.0" text-anchor="end">6.1 điểm</text> <text class="t" x="248.0" y="237.0" text-anchor="end">hình chữ nhật</text> <line class="c3" x1="441.3" y1="233.0" x2="486.6" y2="233.0"></line> <circle class="f3" cx="463.8" cy="233.0" r="4.5"></circle> <text class="t" x="618.0" y="237.0" text-anchor="end">5.5 điểm</text> <text class="t" x="248.0" y="264.0" text-anchor="end">ô treemap</text> <line class="c3" x1="457.4" y1="260.0" x2="497.8" y2="260.0"></line> <circle class="f3" cx="477.5" cy="260.0" r="4.5"></circle> <text class="t" x="618.0" y="264.0" text-anchor="end">5.9 điểm</text> </svg> <figcaption>Hình 1. Người xem ước lượng tỷ lệ giữa hai giá trị chính xác đến đâu, theo loại biểu đồ, kèm khoảng 95%. Sai số được đo bằng log<sub>2</sub>(|ước lượng − giá trị thật| + 1/8), tính theo điểm phần trăm; cột bên phải đổi trung bình đó ngược về điểm. Chiều cao trên cùng một đường gốc (xanh dương) được đọc tốt nhất, độ dài không chung đường gốc (cam) và góc kém hơn, còn diện tích kém nhất. <span class="nb-credit">Dữ liệu: Heer và Bostock (2010), <a href="https://homes.cs.washington.edu/~jheer/files/2010-MTurk-CHI.pdf" rel="external nofollow noopener" target="_blank">Crowdsourcing Graphical Perception</a>, Hình 4, đọc từ hình vector. Hình vẽ riêng cho notebook này.</span></figcaption> </figure> <p>Mức lệch thường gặp tăng từ khoảng 2 điểm với hai cột cạnh nhau lên khoảng 6 điểm với bong bóng. Quy tắc thực hành rất ngắn: <strong>hãy để phép so sánh quan trọng nhất nằm ở vị trí trên một trục chung, và đặt những thứ cần so sánh cạnh nhau.</strong> Màu sắc, kích thước và hình dạng dành cho thông tin kém quan trọng hơn. Thứ hạng này cũng giải thích vì sao cột chồng là lựa chọn yếu. Chỉ đoạn dưới cùng có chung đường gốc; mọi đoạn còn lại phải ước lượng bằng độ dài.</p> <p>Đây là thứ hạng tính trung bình, không đúng cho mọi người đọc: trong một nghiên cứu sau này, 20 đến 25% số người luôn đọc tốt hơn với một loại biểu đồ khác biểu đồ cột (Davis và cộng sự, 2022).</p> <h2 id="choose-an-axis-that-does-not-exaggerate"><span class="nb-sec-num">1.5.3</span> Chọn trục không phóng đại</h2> <p>Một cái cột nói “chừng này” bằng độ dài của nó, nên độ dài phải bắt đầu từ 0. Cắt trục đi thì bức hình nói sai, dù mọi nhãn trên trục đều đúng. Qua năm thí nghiệm của Yang và cộng sự (2021), 83.5% người tham gia thấy chênh lệch lớn hơn khi cột bắt đầu từ một số lớn hơn 0. Cảnh báo họ ngay trước đó làm hiệu ứng yếu đi nhưng không mất.</p> <p>Tuy vậy, không phải biểu đồ nào cũng phải bắt đầu từ 0. Tăng accuracy từ 84.4% lên 85.2% có thể đáng kể, mà trên trục từ 0 đến 100 thì không ai nhìn ra. Lối thoát là đổi ký hiệu. Chấm và đường thể hiện vị trí chứ không phải độ dài, nên trục của chúng có thể bắt đầu gần dữ liệu. Ngay cả khi đó, một trục hẹp vẫn làm chênh lệch nhỏ trông to (Correll và cộng sự, 2020), nên hãy cho người đọc một thước đo để biết thế nào là “to”: vẽ luôn độ dao động giữa các lần chạy vào cùng hình. Hình 2 làm như vậy.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 300" width="640" role="img" aria-label="Trái: ba cột trên trục bắt đầu từ 84, cột của phương pháp mới trông cao gấp ba cột baseline. Phải: cùng kết quả đó, mỗi phương pháp năm chấm kèm trung bình và khoảng tin cậy, và hiệu theo từng seed so với baseline với khoảng tin cậy không chứa số 0"> <text class="tb" x="4.0" y="16.0">trước</text> <text class="tb" x="290.0" y="16.0">sau</text> <line class="grid" x1="44.0" y1="262.0" x2="230.0" y2="262.0"></line> <text class="ts" x="38.0" y="266.0" text-anchor="end">84</text> <line class="grid" x1="44.0" y1="193.0" x2="230.0" y2="193.0"></line> <text class="ts" x="38.0" y="197.0" text-anchor="end">84.5</text> <line class="grid" x1="44.0" y1="124.0" x2="230.0" y2="124.0"></line> <text class="ts" x="38.0" y="128.0" text-anchor="end">85</text> <line class="grid" x1="44.0" y1="55.0" x2="230.0" y2="55.0"></line> <text class="ts" x="38.0" y="59.0" text-anchor="end">85.5</text> <rect class="f1" x="58.0" y="206.8" width="42.0" height="55.2" fill-opacity="0.75"></rect> <text class="ts tc" x="79.0" y="278.0">baseline A</text> <rect class="f1" x="116.0" y="151.6" width="42.0" height="110.4" fill-opacity="0.75"></rect> <text class="ts tc" x="137.0" y="278.0">baseline B</text> <rect class="f2" x="174.0" y="96.4" width="42.0" height="165.6" fill-opacity="0.75"></rect> <text class="ts tc" x="195.0" y="278.0">ours</text> <line class="ax" x1="44.0" y1="262.0" x2="230.0" y2="262.0"></line> <text class="ts" x="4.0" y="36.0">accuracy (%)</text> <line class="grid" x1="380.0" y1="30.0" x2="380.0" y2="142.0"></line> <text class="ts tc" x="380.0" y="157.0">83.5</text> <line class="grid" x1="426.0" y1="30.0" x2="426.0" y2="142.0"></line> <text class="ts tc" x="426.0" y="157.0">84</text> <line class="grid" x1="472.0" y1="30.0" x2="472.0" y2="142.0"></line> <text class="ts tc" x="472.0" y="157.0">84.5</text> <line class="grid" x1="518.0" y1="30.0" x2="518.0" y2="142.0"></line> <text class="ts tc" x="518.0" y="157.0">85</text> <line class="grid" x1="564.0" y1="30.0" x2="564.0" y2="142.0"></line> <text class="ts tc" x="564.0" y="157.0">85.5</text> <line class="grid" x1="610.0" y1="30.0" x2="610.0" y2="142.0"></line> <text class="ts tc" x="610.0" y="157.0">86</text> <line class="ax" x1="380.0" y1="142.0" x2="610.0" y2="142.0"></line> <text class="ts tc" x="495.0" y="173.0">accuracy (%)</text> <text class="t" x="366.0" y="54.0" text-anchor="end">baseline A</text> <circle class="f1" cx="435.2" cy="41.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="481.2" cy="41.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="416.8" cy="41.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="518.0" cy="41.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="462.8" cy="41.0" r="3.2" fill-opacity="0.55"></circle> <line class="c1" x1="413.7" y1="55.0" x2="511.9" y2="55.0"></line> <circle class="f1" cx="462.8" cy="55.0" r="4.5"></circle> <text class="t" x="366.0" y="90.0" text-anchor="end">baseline B</text> <circle class="f1" cx="481.2" cy="77.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="545.6" cy="77.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="444.4" cy="77.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="527.2" cy="77.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f1" cx="499.6" cy="77.0" r="3.2" fill-opacity="0.55"></circle> <line class="c1" x1="450.5" y1="91.0" x2="548.7" y2="91.0"></line> <circle class="f1" cx="499.6" cy="91.0" r="4.5"></circle> <text class="t" x="366.0" y="126.0" text-anchor="end">ours</text> <circle class="f2" cx="518.0" cy="113.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="600.8" cy="113.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="453.6" cy="113.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="564.0" cy="113.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="545.6" cy="113.0" r="3.2" fill-opacity="0.55"></circle> <line class="c2" x1="467.9" y1="127.0" x2="604.9" y2="127.0"></line> <circle class="f2" cx="536.4" cy="127.0" r="4.5"></circle> <text class="t" x="366.0" y="226.0" text-anchor="end">ours − A</text> <text class="ts" x="366.0" y="241.0" text-anchor="end">cùng seed</text> <line class="grid" x1="380.0" y1="204.0" x2="380.0" y2="258.0"></line> <text class="ts tc" x="380.0" y="273.0">−0.5</text> <line class="cm dash" x1="437.5" y1="204.0" x2="437.5" y2="258.0"></line> <text class="ts tc" x="437.5" y="273.0">0</text> <line class="grid" x1="495.0" y1="204.0" x2="495.0" y2="258.0"></line> <text class="ts tc" x="495.0" y="273.0">0.5</text> <line class="grid" x1="552.5" y1="204.0" x2="552.5" y2="258.0"></line> <text class="ts tc" x="552.5" y="273.0">1</text> <line class="grid" x1="610.0" y1="204.0" x2="610.0" y2="258.0"></line> <text class="ts tc" x="610.0" y="273.0">1.5</text> <line class="ax" x1="380.0" y1="258.0" x2="610.0" y2="258.0"></line> <text class="ts tc" x="495.0" y="290.0">chênh lệch (điểm)</text> <circle class="f2" cx="483.5" cy="220.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="495.0" cy="220.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="541.0" cy="220.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="541.0" cy="212.0" r="3.2" fill-opacity="0.55"></circle> <circle class="f2" cx="587.0" cy="220.0" r="3.2" fill-opacity="0.55"></circle> <line class="c2" x1="478.0" y1="236.0" x2="581.0" y2="236.0"></line> <circle class="f2" cx="529.5" cy="236.0" r="4.5"></circle> </svg> <figcaption>Hình 2. Cùng một bộ kết quả giả định, vẽ hai lần, mỗi phương pháp chạy năm seed. Trước: cột bắt đầu từ 84, nên "ours" trông tốt gấp ba baseline A, và không có gì cho thấy nhiễu. Sau: mỗi seed một chấm nhỏ, kèm trung bình và khoảng tin cậy 95%. Phần dưới lấy hiệu của hai phương pháp theo từng seed, đúng phép so sánh mà luận điểm nói tới (tính toán).</figcaption> </figure> <p><strong>Thang log</strong> dành cho tỷ lệ. Trên trục log, các bước bằng nhau nghĩa là nhân với cùng một số: từ 1 đến 10 xa bằng từ 10 đến 100. Hãy dùng nó khi các giá trị trải qua nhiều lũy thừa của 10, hoặc khi “gấp mười lần dữ liệu” là đơn vị tự nhiên. Nếu cả hai trục đều là log, một luật lũy thừa \(y = a x^{-b}\) trở thành đường thẳng,</p> \[\log y = \log a - b \log x ,\] <p>và độ dốc chính là số mũ. Hãy ghi “thang log” trên trục, và đừng bao giờ vẽ cột trên trục log: trục log không có số 0, nên điểm bắt đầu của cột là tùy tiện.</p> <h2 id="show-the-noise"><span class="nb-sec-num">1.5.4</span> Cho thấy nhiễu</h2> <p>Một trung bình không kèm độ dao động chỉ là nửa kết quả. Với 3 đến 10 lần chạy, cách trình bày tốt nhất cũng là cách đơn giản nhất: <strong>vẽ mỗi lần chạy thành một chấm</strong>, rồi thêm trung bình và một khoảng. Cách này để lộ những gì con số tóm tắt che đi. Weissgerber và cộng sự (2015) đưa ra bốn bộ dữ liệu, một bộ đối xứng, một bộ có điểm ngoại lai, một bộ chia thành hai cụm và một bộ có cỡ nhóm lệch nhau, mà cả bốn cho ra gần như cùng một biểu đồ cột.</p> <h3 id="say-what-the-error-bar-is"><span class="nb-sec-num">1.5.4.1</span> Nói rõ thanh sai số là gì</h3> <p>Thanh sai số (error bar) có thể mang ít nhất ba nghĩa, với độ dài khác nhau. Lấy năm giá trị accuracy của baseline A trong Hình 2: 84.1, 84.6, 83.9, 85.0 và 84.4, trung bình 84.4.</p> <ul> <li> <strong>Độ lệch chuẩn</strong>, 0.43: các lần chạy riêng lẻ khác nhau bao nhiêu. Nó không co lại khi chạy thêm.</li> <li> <strong>Sai số chuẩn</strong>, <span class="nb-glue">\(0.43 / \sqrt 5 = 0.19\):</span> giá trị trung bình bất định đến mức nào.</li> <li> <strong>Khoảng tin cậy 95%</strong>, <span class="nb-glue">\(\pm\, 2.78 \times 0.19 = \pm\, 0.53\):</span> một khoảng cho trung bình thật. Hệ số 2.78 đến từ phân phối t với năm lần chạy; với ba lần chạy, nó là 4.30.</li> </ul> <p>Sai số chuẩn luôn cho thanh ngắn nhất. Vì thế nó được ưa chuộng, và cũng vì thế một thanh sai số không ghi chú chẳng cho người đọc biết điều gì. Hãy ghi vào chú thích hình: thanh đó là gì, tính trên bao nhiêu lần chạy, và giữa các lần chạy cái gì thay đổi (seed, cách chia dữ liệu, hay cả hai). Bảng kiểm (checklist) của NeurIPS cũng yêu cầu đúng những thông tin này.</p> <h3 id="do-not-judge-by-overlap"><span class="nb-sec-num">1.5.4.2</span> Đừng kết luận từ chỗ chồng lấn</h3> <p>Ta rất dễ nói “hai thanh chồng lên nhau, vậy là không khác gì”. Điều đó sai. Với hai trung bình độc lập có cùng sai số chuẩn <span class="nb-glue">\(s\),</span> hiệu của chúng có sai số chuẩn <span class="nb-glue">\(\sqrt 2\, s\).</span> Nếu hai khoảng 95% vừa chạm nhau, hai trung bình cách nhau <span class="nb-glue">\(2 \times 1.96\, s = 3.92\, s\),</span> tức \(3.92 / \sqrt 2 = 2.77\) lần sai số chuẩn của hiệu: \(p \approx 0.006\) khi có nhiều lần chạy, thấp hơn 0.05 rất nhiều. Vậy hai khoảng có thể chồng lên nhau một chút mà khác biệt vẫn rõ ràng.</p> <p>Cách tốt hơn là vẽ thẳng hiệu số. Trong Hình 2, khoảng của A và của “ours” chồng lên nhau. Nhưng hai phương pháp dùng chung năm seed, và các hiệu là 0.9, 1.3, 0.4, 0.5 và 0.9, trung bình 0.8, khoảng tin cậy 95% từ 0.35 đến 1.25. Khoảng này không chứa số 0. <a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> giải thích vì sao ghép cặp có ích, và nên làm gì khi có nhiều tác vụ hoặc ít lần chạy.</p> <h2 id="learning-curves-do-not-smooth-the-story-away"><span class="nb-sec-num">1.5.5</span> Đường cong huấn luyện: đừng làm mượt mất câu chuyện</h2> <p>Đường cong huấn luyện thô rất nhiễu, nên các công cụ thường vẽ <strong>trung bình trượt hàm mũ</strong> (exponential moving average, EMA). Chẳng hạn, TensorBoard giữ một giá trị chạy</p> \[s_t = \beta\, s_{t-1} + (1 - \beta)\, y_t\] <p>rồi chia cho \(1 - \beta^t\) để sửa đoạn đầu. Thanh trượt trên giao diện chính là <span class="nb-glue">\(\beta\).</span> Hai điều sau cho biết cái giá phải trả. Nếu nhiễu ở các bước độc lập với nhau, độ lệch chuẩn của nó được nhân với <span class="nb-glue">\(\sqrt{(1-\beta)/(1+\beta)}\).</span> Và đường đã làm mượt chạy sau một xu hướng đều \(\beta / (1 - \beta)\) bước:</p> <div class="nb-table"><table> <thead> <tr> <th>\(\beta\)</th> <th>nhiễu còn lại</th> <th>độ trễ</th> </tr> </thead> <tbody> <tr> <td>0.6</td> <td>50%</td> <td>1.5 bước</td> </tr> <tr> <td>0.9</td> <td>23%</td> <td>9 bước</td> </tr> <tr> <td>0.99</td> <td>7%</td> <td>99 bước</td> </tr> </tbody> </table></div> <p>Vậy làm mượt mạnh không chỉ làm sạch đường cong. Nó đẩy các sự kiện về muộn hơn và san phẳng những sự kiện ngắn, như Hình 3 cho thấy.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 262" width="640" role="img" aria-label="Loss huấn luyện qua 1000 bước, vẽ hai lần. Trái: chỉ có đường được làm mượt mạnh, cú vọt của loss ở bước 600 chỉ còn là gợn nhỏ đến muộn. Phải: giá trị thô ở nền cùng một đường mượt nhẹ, cú vọt hiện rõ"> <text class="tb" x="4.0" y="16.0">trước: chỉ có đường đã làm mượt</text> <line class="grid" x1="44.0" y1="214.0" x2="304.0" y2="214.0"></line> <text class="ts" x="38.0" y="218.0" text-anchor="end">0</text> <line class="grid" x1="44.0" y1="148.0" x2="304.0" y2="148.0"></line> <text class="ts" x="38.0" y="152.0" text-anchor="end">1</text> <line class="grid" x1="44.0" y1="82.0" x2="304.0" y2="82.0"></line> <text class="ts" x="38.0" y="86.0" text-anchor="end">2</text> <text class="ts tc" x="44.0" y="229.0">0</text> <text class="ts tc" x="96.0" y="229.0">200</text> <text class="ts tc" x="148.0" y="229.0">400</text> <text class="ts tc" x="200.0" y="229.0">600</text> <text class="ts tc" x="252.0" y="229.0">800</text> <text class="ts tc" x="304.0" y="229.0">1000</text> <line class="ax" x1="44.0" y1="214.0" x2="304.0" y2="214.0"></line> <text class="ts tc" x="174.0" y="246.0">bước huấn luyện</text> <text class="ts" x="4.0" y="36.0">loss</text> <path class="c1 thick" d="M44.3,25.9 L46.3,60.4 L48.4,60.9 L50.5,63.3 L52.6,66.3 L54.7,71.3 L56.7,74.8 L58.8,78.5 L60.9,83.4 L63.0,87.0 L65.1,90.6 L67.1,93.6 L69.2,97.7 L71.3,100.5 L73.4,103.0 L75.5,106.5 L77.5,108.9 L79.6,111.7 L81.7,114.5 L83.8,117.3 L85.9,120.5 L87.9,122.9 L90.0,125.0 L92.1,126.8 L94.2,129.1 L96.3,131.3 L98.3,133.8 L100.4,136.0 L102.5,138.3 L104.6,140.8 L106.7,142.8 L108.7,144.4 L110.8,145.8 L112.9,147.4 L115.0,148.6 L117.1,149.9 L119.1,151.3 L121.2,152.6 L123.3,154.5 L125.4,155.9 L127.5,157.2 L129.5,158.8 L131.6,159.6 L133.7,160.9 L135.8,161.8 L137.9,162.6 L139.9,163.8 L142.0,164.7 L144.1,165.3 L146.2,166.0 L148.3,166.9 L150.3,167.2 L152.4,167.7 L154.5,168.2 L156.6,168.8 L158.7,169.8 L160.7,170.6 L162.8,171.1 L164.9,171.4 L167.0,171.8 L169.1,172.5 L171.1,173.2 L173.2,173.1 L175.3,173.3 L177.4,173.6 L179.5,174.0 L181.5,174.3 L183.6,174.8 L185.7,175.0 L187.8,175.3 L189.9,175.5 L191.9,176.2 L194.0,176.5 L196.1,176.5 L198.2,176.7 L200.3,174.5 L202.3,169.1 L204.4,166.8 L206.5,166.2 L208.6,166.4 L210.7,166.9 L212.7,167.8 L214.8,169.0 L216.9,169.9 L219.0,170.5 L221.1,170.7 L223.1,171.4 L225.2,172.1 L227.3,172.7 L229.4,173.6 L231.5,174.2 L233.5,174.9 L235.6,175.4 L237.7,175.9 L239.8,176.5 L241.9,176.8 L243.9,177.1 L246.0,177.5 L248.1,177.9 L250.2,178.1 L252.3,178.8 L254.3,178.8 L256.4,179.1 L258.5,178.7 L260.6,179.2 L262.7,179.7 L264.7,179.5 L266.8,179.8 L268.9,180.0 L271.0,180.1 L273.1,180.2 L275.1,180.6 L277.2,180.4 L279.3,180.2 L281.4,180.4 L283.5,180.2 L285.5,180.6 L287.6,180.7 L289.7,180.3 L291.8,180.2 L293.9,180.3 L295.9,180.0 L298.0,179.9 L300.1,179.9 L302.2,180.1"></path> <text class="t" x="164.0" y="120.0">EMA, β = 0.99</text> <text class="tb" x="324.0" y="16.0">sau: giá trị thô và làm mượt nhẹ</text> <line class="grid" x1="364.0" y1="214.0" x2="624.0" y2="214.0"></line> <text class="ts" x="358.0" y="218.0" text-anchor="end">0</text> <line class="grid" x1="364.0" y1="148.0" x2="624.0" y2="148.0"></line> <text class="ts" x="358.0" y="152.0" text-anchor="end">1</text> <line class="grid" x1="364.0" y1="82.0" x2="624.0" y2="82.0"></line> <text class="ts" x="358.0" y="86.0" text-anchor="end">2</text> <text class="ts tc" x="364.0" y="229.0">0</text> <text class="ts tc" x="416.0" y="229.0">200</text> <text class="ts tc" x="468.0" y="229.0">400</text> <text class="ts tc" x="520.0" y="229.0">600</text> <text class="ts tc" x="572.0" y="229.0">800</text> <text class="ts tc" x="624.0" y="229.0">1000</text> <line class="ax" x1="364.0" y1="214.0" x2="624.0" y2="214.0"></line> <text class="ts tc" x="494.0" y="246.0">bước huấn luyện</text> <text class="ts" x="324.0" y="36.0">loss</text> <path class="c1 thin" d="M364.5,81.4 L365.0,60.0 L365.6,58.0 L366.1,60.2 L366.6,20.7 L367.1,65.7 L367.6,71.3 L368.2,70.0 L368.7,70.1 L369.2,71.6 L369.7,53.4 L370.2,78.7 L370.8,68.6 L371.3,79.5 L371.8,66.8 L372.3,83.2 L372.8,75.0 L373.4,75.7 L373.9,73.4 L374.4,105.0 L374.9,80.2 L375.4,101.5 L376.0,91.6 L376.5,84.3 L377.0,81.7 L377.5,105.6 L378.0,90.5 L378.6,106.8 L379.1,126.7 L379.6,95.6 L380.1,101.6 L380.6,95.4 L381.2,114.7 L381.7,93.7 L382.2,112.7 L382.7,115.1 L383.2,122.4 L383.8,122.1 L384.3,112.3 L384.8,131.4 L385.3,106.4 L385.8,103.5 L386.4,123.2 L386.9,126.0 L387.4,133.9 L387.9,123.0 L388.4,114.7 L389.0,139.6 L389.5,110.1 L390.0,121.4 L390.5,121.6 L391.0,117.1 L391.6,125.1 L392.1,121.8 L392.6,102.2 L393.1,113.9 L393.6,133.4 L394.2,125.4 L394.7,119.7 L395.2,145.6 L395.7,141.3 L396.2,127.6 L396.8,136.8 L397.3,134.0 L397.8,128.9 L398.3,147.8 L398.8,145.9 L399.4,132.0 L399.9,143.7 L400.4,146.8 L400.9,135.8 L401.4,143.7 L402.0,153.4 L402.5,137.4 L403.0,143.1 L403.5,142.7 L404.0,159.3 L404.6,143.9 L405.1,150.2 L405.6,149.4 L406.1,150.7 L406.6,139.5 L407.2,131.5 L407.7,140.2 L408.2,147.7 L408.7,139.1 L409.2,148.6 L409.8,153.3 L410.3,143.4 L410.8,131.0 L411.3,131.3 L411.8,156.2 L412.4,146.0 L412.9,149.9 L413.4,138.6 L413.9,144.5 L414.4,163.8 L415.0,166.4 L415.5,146.0 L416.0,150.2 L416.5,154.0 L417.0,159.5 L417.6,150.2 L418.1,151.6 L418.6,147.6 L419.1,166.1 L419.6,164.0 L420.2,158.8 L420.7,161.3 L421.2,161.6 L421.7,161.7 L422.2,150.3 L422.8,178.9 L423.3,162.4 L423.8,156.7 L424.3,178.1 L424.8,163.6 L425.4,173.8 L425.9,156.1 L426.4,169.1 L426.9,168.6 L427.4,161.8 L428.0,171.2 L428.5,143.5 L429.0,163.4 L429.5,165.2 L430.0,169.9 L430.6,163.9 L431.1,176.2 L431.6,167.0 L432.1,174.5 L432.6,161.3 L433.2,159.9 L433.7,160.5 L434.2,159.6 L434.7,168.2 L435.2,156.1 L435.8,170.9 L436.3,151.1 L436.8,169.0 L437.3,157.5 L437.8,165.4 L438.4,176.0 L438.9,164.3 L439.4,167.4 L439.9,174.4 L440.4,177.5 L441.0,170.5 L441.5,169.6 L442.0,175.2 L442.5,180.5 L443.0,167.3 L443.6,185.6 L444.1,163.3 L444.6,162.8 L445.1,170.9 L445.6,182.7 L446.2,163.8 L446.7,166.9 L447.2,169.2 L447.7,174.8 L448.2,185.8 L448.8,181.9 L449.3,166.6 L449.8,147.3 L450.3,178.2 L450.8,169.7 L451.4,163.4 L451.9,199.6 L452.4,178.6 L452.9,179.0 L453.4,160.1 L454.0,171.9 L454.5,172.8 L455.0,173.0 L455.5,180.9 L456.0,169.1 L456.6,177.1 L457.1,168.0 L457.6,171.9 L458.1,164.5 L458.6,175.4 L459.2,182.4 L459.7,180.7 L460.2,185.4 L460.7,173.5 L461.2,169.5 L461.8,168.8 L462.3,160.5 L462.8,176.4 L463.3,177.6 L463.8,177.9 L464.4,170.8 L464.9,168.9 L465.4,192.1 L465.9,169.3 L466.4,171.3 L467.0,179.4 L467.5,164.7 L468.0,180.5 L468.5,177.7 L469.0,172.5 L469.6,164.5 L470.1,168.3 L470.6,166.9 L471.1,170.2 L471.6,164.2 L472.2,159.8 L472.7,171.0 L473.2,179.9 L473.7,170.8 L474.2,181.7 L474.8,168.7 L475.3,176.4 L475.8,175.7 L476.3,186.2 L476.8,176.4 L477.4,182.4 L477.9,173.5 L478.4,170.9 L478.9,173.1 L479.4,188.4 L480.0,181.2 L480.5,181.6 L481.0,178.3 L481.5,169.2 L482.0,181.9 L482.6,168.3 L483.1,167.4 L483.6,179.4 L484.1,181.5 L484.6,172.2 L485.2,179.0 L485.7,163.9 L486.2,179.2 L486.7,197.3 L487.2,178.5 L487.8,172.0 L488.3,180.3 L488.8,188.9 L489.3,169.9 L489.8,190.3 L490.4,179.0 L490.9,181.2 L491.4,180.0 L491.9,175.6 L492.4,167.5 L493.0,170.0 L493.5,173.1 L494.0,171.9 L494.5,165.6 L495.0,174.7 L495.6,165.2 L496.1,181.3 L496.6,182.7 L497.1,179.2 L497.6,163.4 L498.2,178.9 L498.7,173.7 L499.2,185.0 L499.7,174.8 L500.2,183.4 L500.8,175.2 L501.3,176.7 L501.8,175.8 L502.3,182.0 L502.8,177.0 L503.4,189.4 L503.9,165.7 L504.4,176.3 L504.9,173.1 L505.4,166.4 L506.0,169.3 L506.5,182.8 L507.0,172.3 L507.5,182.7 L508.0,193.7 L508.6,175.0 L509.1,170.2 L509.6,180.4 L510.1,171.8 L510.6,207.0 L511.2,171.2 L511.7,181.6 L512.2,187.1 L512.7,173.4 L513.2,176.7 L513.8,175.7 L514.3,169.3 L514.8,186.0 L515.3,183.4 L515.8,171.4 L516.4,186.4 L516.9,169.7 L517.4,171.2 L517.9,173.8 L518.4,173.8 L519.0,188.1 L519.5,180.0 L520.0,51.3 L520.5,85.3 L521.0,97.5 L521.6,114.7 L522.1,116.8 L522.6,139.3 L523.1,130.9 L523.6,133.6 L524.2,146.2 L524.7,134.2 L525.2,165.1 L525.7,162.5 L526.2,183.3 L526.8,171.8 L527.3,169.9 L527.8,172.9 L528.3,167.8 L528.8,175.9 L529.4,172.3 L529.9,163.0 L530.4,167.9 L530.9,173.1 L531.4,184.1 L532.0,176.3 L532.5,181.8 L533.0,189.9 L533.5,180.1 L534.0,184.8 L534.6,180.4 L535.1,166.1 L535.6,169.7 L536.1,183.9 L536.6,182.7 L537.2,184.7 L537.7,167.0 L538.2,187.1 L538.7,186.6 L539.2,181.2 L539.8,159.6 L540.3,161.6 L540.8,183.0 L541.3,166.5 L541.8,179.8 L542.4,182.1 L542.9,181.2 L543.4,191.8 L543.9,174.1 L544.4,178.5 L545.0,166.4 L545.5,181.7 L546.0,198.0 L546.5,181.7 L547.0,169.8 L547.6,195.3 L548.1,179.0 L548.6,190.9 L549.1,176.2 L549.6,180.8 L550.2,166.4 L550.7,183.6 L551.2,181.9 L551.7,190.1 L552.2,191.1 L552.8,179.6 L553.3,173.6 L553.8,186.2 L554.3,184.0 L554.8,173.3 L555.4,185.1 L555.9,183.6 L556.4,182.5 L556.9,181.5 L557.4,173.8 L558.0,180.7 L558.5,189.5 L559.0,193.4 L559.5,192.7 L560.0,185.1 L560.6,168.1 L561.1,175.5 L561.6,182.7 L562.1,195.2 L562.6,167.7 L563.2,185.1 L563.7,184.2 L564.2,190.5 L564.7,182.8 L565.2,182.4 L565.8,185.6 L566.3,194.5 L566.8,175.2 L567.3,176.0 L567.8,194.4 L568.4,172.1 L568.9,179.2 L569.4,176.5 L569.9,184.8 L570.4,179.6 L571.0,195.6 L571.5,187.1 L572.0,178.8 L572.5,178.7 L573.0,180.3 L573.6,186.7 L574.1,175.2 L574.6,169.2 L575.1,173.3 L575.6,187.0 L576.2,177.3 L576.7,180.4 L577.2,172.3 L577.7,179.1 L578.2,176.4 L578.8,180.1 L579.3,169.0 L579.8,189.1 L580.3,193.9 L580.8,189.4 L581.4,175.6 L581.9,192.9 L582.4,196.2 L582.9,181.2 L583.4,185.2 L584.0,169.5 L584.5,180.6 L585.0,186.8 L585.5,188.5 L586.0,190.8 L586.6,181.0 L587.1,192.4 L587.6,179.8 L588.1,187.6 L588.6,183.0 L589.2,176.5 L589.7,198.5 L590.2,171.5 L590.7,173.9 L591.2,191.8 L591.8,180.1 L592.3,191.9 L592.8,185.9 L593.3,185.5 L593.8,185.6 L594.4,180.7 L594.9,189.1 L595.4,169.3 L595.9,187.7 L596.4,171.5 L597.0,174.7 L597.5,173.1 L598.0,167.7 L598.5,168.6 L599.0,173.3 L599.6,192.7 L600.1,187.3 L600.6,189.2 L601.1,180.6 L601.6,179.2 L602.2,186.7 L602.7,164.3 L603.2,180.6 L603.7,175.9 L604.2,204.7 L604.8,189.1 L605.3,179.4 L605.8,189.7 L606.3,187.1 L606.8,181.2 L607.4,179.7 L607.9,170.1 L608.4,193.6 L608.9,179.4 L609.4,186.3 L610.0,178.7 L610.5,173.6 L611.0,188.4 L611.5,174.6 L612.0,183.0 L612.6,181.6 L613.1,190.6 L613.6,183.5 L614.1,186.3 L614.6,166.4 L615.2,176.3 L615.7,166.3 L616.2,187.0 L616.7,177.5 L617.2,177.5 L617.8,184.7 L618.3,180.8 L618.8,164.2 L619.3,184.8 L619.8,174.9 L620.4,178.5 L620.9,192.3 L621.4,184.2 L621.9,176.6 L622.4,155.6 L623.0,177.7 L623.5,173.7 L624.0,203.6" stroke-opacity="0.35"></path> <path class="c1 thick" d="M364.3,25.9 L365.0,54.5 L365.8,60.8 L366.6,55.7 L367.4,58.5 L368.2,63.2 L368.9,63.0 L369.7,63.4 L370.5,66.4 L371.3,66.8 L372.1,70.2 L372.8,71.9 L373.6,77.5 L374.4,81.7 L375.2,82.9 L376.0,86.0 L376.7,85.5 L377.5,88.3 L378.3,89.8 L379.1,95.4 L379.9,97.6 L380.6,99.1 L381.4,102.6 L382.2,105.3 L383.0,104.8 L383.8,108.1 L384.5,108.4 L385.3,109.0 L386.1,108.6 L386.9,113.1 L387.7,115.4 L388.4,116.2 L389.2,120.4 L390.0,119.2 L390.8,120.9 L391.6,122.2 L392.3,123.0 L393.1,119.5 L393.9,125.0 L394.7,127.1 L395.5,129.9 L396.2,130.9 L397.0,129.7 L397.8,128.9 L398.6,131.2 L399.4,131.7 L400.1,133.9 L400.9,136.6 L401.7,136.6 L402.5,139.8 L403.3,139.7 L404.0,142.2 L404.8,144.0 L405.6,145.9 L406.4,146.0 L407.2,143.6 L407.9,146.3 L408.7,145.2 L409.5,144.0 L410.3,145.5 L411.1,144.7 L411.8,145.5 L412.6,147.3 L413.4,147.2 L414.2,149.4 L415.0,153.4 L415.7,152.9 L416.5,151.7 L417.3,154.7 L418.1,155.7 L418.9,155.5 L419.6,157.2 L420.4,158.0 L421.2,159.4 L422.0,162.5 L422.8,161.9 L423.5,162.7 L424.3,164.1 L425.1,163.8 L425.9,163.2 L426.7,164.7 L427.4,163.2 L428.2,164.8 L429.0,163.1 L429.8,161.1 L430.6,161.9 L431.3,161.8 L432.1,163.9 L432.9,163.7 L433.7,162.4 L434.5,162.4 L435.2,162.1 L436.0,163.1 L436.8,163.4 L437.6,165.5 L438.4,165.9 L439.1,165.7 L439.9,168.3 L440.7,166.4 L441.5,166.6 L442.3,169.4 L443.0,171.3 L443.8,173.5 L444.6,171.8 L445.4,171.5 L446.2,171.7 L446.9,171.4 L447.7,172.0 L448.5,174.6 L449.3,174.9 L450.1,171.3 L450.8,171.2 L451.6,172.0 L452.4,174.4 L453.2,174.6 L454.0,173.9 L454.7,172.8 L455.5,173.1 L456.3,170.5 L457.1,171.8 L457.9,172.5 L458.6,172.8 L459.4,174.5 L460.2,176.6 L461.0,176.7 L461.8,175.0 L462.5,173.8 L463.3,175.0 L464.1,173.8 L464.9,172.2 L465.7,174.5 L466.4,173.8 L467.2,175.8 L468.0,175.3 L468.8,175.4 L469.6,174.7 L470.3,172.8 L471.1,172.0 L471.9,172.5 L472.7,173.3 L473.5,173.5 L474.2,174.0 L475.0,173.1 L475.8,174.0 L476.6,176.1 L477.4,177.7 L478.1,178.1 L478.9,178.4 L479.7,179.7 L480.5,180.4 L481.3,179.5 L482.0,179.3 L482.8,177.6 L483.6,177.0 L484.4,176.4 L485.2,177.0 L485.9,174.0 L486.7,177.1 L487.5,178.2 L488.3,179.1 L489.1,179.1 L489.8,180.5 L490.6,180.6 L491.4,180.5 L492.2,177.7 L493.0,175.7 L493.7,176.2 L494.5,175.0 L495.3,175.4 L496.1,175.3 L496.9,176.3 L497.6,175.3 L498.4,176.8 L499.2,178.5 L500.0,178.3 L500.8,179.2 L501.5,177.9 L502.3,178.9 L503.1,179.1 L503.9,177.8 L504.7,177.9 L505.4,177.6 L506.2,177.5 L507.0,177.7 L507.8,179.5 L508.6,179.2 L509.3,179.3 L510.1,177.4 L510.9,182.8 L511.7,181.8 L512.5,181.4 L513.2,179.8 L514.0,180.2 L514.8,178.0 L515.6,180.0 L516.4,179.1 L517.1,179.8 L517.9,178.7 L518.7,177.4 L519.5,178.5 L520.3,156.5 L521.0,139.1 L521.8,130.0 L522.6,129.5 L523.4,132.2 L524.2,133.7 L524.9,136.1 L525.7,143.2 L526.5,150.1 L527.3,155.3 L528.1,159.8 L528.8,162.2 L529.6,164.8 L530.4,166.6 L531.2,170.3 L532.0,171.9 L532.7,173.6 L533.5,176.8 L534.3,178.6 L535.1,177.7 L535.9,176.7 L536.6,179.2 L537.4,180.6 L538.2,179.4 L539.0,179.2 L539.8,176.9 L540.5,175.4 L541.3,174.6 L542.1,177.7 L542.9,178.0 L543.7,179.8 L544.4,178.8 L545.2,178.9 L546.0,180.6 L546.8,180.5 L547.6,180.8 L548.3,180.7 L549.1,182.3 L549.9,183.0 L550.7,183.6 L551.5,181.4 L552.2,182.0 L553.0,182.2 L553.8,182.8 L554.6,182.2 L555.4,181.8 L556.1,181.5 L556.9,181.2 L557.7,181.8 L558.5,181.3 L559.3,182.8 L560.0,183.9 L560.8,181.6 L561.6,181.2 L562.4,182.8 L563.2,181.3 L563.9,180.9 L564.7,182.5 L565.5,181.7 L566.3,183.4 L567.1,181.9 L567.8,183.5 L568.6,182.4 L569.4,181.4 L570.2,181.3 L571.0,182.6 L571.7,185.9 L572.5,183.6 L573.3,182.1 L574.1,181.0 L574.9,180.3 L575.6,181.2 L576.4,182.2 L577.2,181.8 L578.0,178.9 L578.8,177.4 L579.5,178.4 L580.3,181.5 L581.1,181.0 L581.9,182.9 L582.7,184.2 L583.4,184.3 L584.2,180.9 L585.0,180.8 L585.8,180.7 L586.6,182.2 L587.3,183.0 L588.1,182.8 L588.9,181.3 L589.7,183.6 L590.5,181.8 L591.2,182.4 L592.0,180.9 L592.8,182.2 L593.6,182.2 L594.4,181.3 L595.1,183.3 L595.9,183.7 L596.7,181.8 L597.5,179.7 L598.3,178.7 L599.0,178.3 L599.8,180.4 L600.6,181.6 L601.4,181.2 L602.2,180.9 L602.9,178.3 L603.7,178.9 L604.5,183.0 L605.3,181.7 L606.1,182.4 L606.8,182.9 L607.6,182.0 L608.4,180.8 L609.2,178.0 L610.0,178.7 L610.7,178.0 L611.5,178.8 L612.3,179.2 L613.1,181.4 L613.9,180.3 L614.6,178.5 L615.4,179.4 L616.2,178.5 L617.0,177.6 L617.8,179.0 L618.5,179.8 L619.3,179.2 L620.1,178.7 L620.9,179.6 L621.7,180.4 L622.4,179.1 L623.2,179.1 L624.0,181.1"></path> <text class="t" x="430.0" y="120.0">EMA, β = 0.9</text> <text class="t" x="525.7" y="66.0">vọt lên ở bước 600</text> </svg> <figcaption>Hình 3. Một lần huấn luyện có loss vọt lên ở bước 600 (mô phỏng). Trước: với β = 0.99, cú vọt lên đến 2.5 chỉ còn là một gợn cao 0.7 và đạt đỉnh muộn 23 bước. Sau: làm mượt nhẹ, vẽ đè lên giá trị thô, thì cú vọt vẫn thấy rõ.</figcaption> </figure> <p>Trong thực tế:</p> <ul> <li>Giữ giá trị thô phía sau đường mượt, dùng cùng một mức làm mượt cho mọi phương pháp, và ghi mức đó trong chú thích.</li> <li>Làm mượt khử nhiễu <em>bên trong</em> một lần chạy. Nó không nói gì về khác biệt <em>giữa</em> các lần chạy. Muốn biết điều đó, hãy huấn luyện nhiều seed rồi vẽ mỗi seed một nét mảnh, hoặc vẽ một dải có ghi rõ ý nghĩa.</li> <li>Đừng bao giờ chọn ra các lần chạy tốt nhất. Patterson và cộng sự (2024) tái tạo một đường cong nổi tiếng sát hơn hẳn khi chỉ vẽ 5 seed tốt nhất trong 30, và họ gọi đó là cách làm tồi.</li> </ul> <p>Sự trung thực ấy cũng áp dụng cho <strong>các ví dụ đầu ra</strong>: ảnh sinh ra, bản dịch, kết quả phân đoạn. Giả sử mô hình thành công với 20% số prompt. Lấy mười mẫu rồi cho xem mẫu đẹp nhất, xác suất có được một ví dụ đẹp là <span class="nb-glue">\(1 - 0.8^{10} = 89\%\).</span> Vì vậy hãy nói rõ quy tắc chọn: “tám mẫu test đầu tiên”, hoặc “ngẫu nhiên, seed 0”. Cho baseline cùng đầu vào và cùng số lần thử, và đưa cả những trường hợp thất bại vào.</p> <h2 id="colour-labels-and-captions"><span class="nb-sec-num">1.5.6</span> Màu sắc, nhãn và chú thích</h2> <h3 id="colour"><span class="nb-sec-num">1.5.6.1</span> Màu sắc</h3> <p>Màu phải có ý nghĩa. Ba kiểu dữ liệu cần ba kiểu bảng màu:</p> <ul> <li> <strong>Phân loại</strong> (phương pháp, tập dữ liệu): các màu khác hẳn nhau, nhiều nhất năm hoặc sáu màu. Trong cả bài báo, mỗi phương pháp giữ một màu.</li> <li> <strong>Giá trị có thứ tự</strong> (trọng số attention, mật độ): bảng màu <strong>tuần tự</strong> (sequential), đi đều từ tối đến sáng, như viridis.</li> <li> <strong>Giá trị quanh một điểm giữa có ý nghĩa</strong> (tương quan, mức thay đổi so với baseline): bảng màu <strong>phân kỳ</strong> (diverging), với màu trung tính đặt đúng ở điểm giữa.</li> </ul> <p>Hãy tránh các bảng màu cầu vồng như jet. Độ sáng của chúng lên xuống thất thường, nên chúng tạo ra những đường ranh không có trong dữ liệu và che mất một số đường ranh có thật (Crameri và cộng sự, 2020).</p> <p>Khiếm khuyết thị giác màu ảnh hưởng tới 8% nam giới và 0.5% nữ giới. Trong một mẫu gồm 4,964 hình từ các bài báo sinh học, 12.8% sẽ khó đọc với người mắc dạng phổ biến nhất (Stevens và cộng sự, 2024). Một bảng màu an toàn cho người mù màu, như tám màu của Okabe và Ito, giải quyết được một nửa vấn đề. Nửa còn lại là độ sáng. Trong bảng màu đó, màu cam và màu xanh da trời có độ sáng gần như bằng nhau (khoảng 70 trên thang 100), nên in đen trắng chúng thành cùng một màu xám, và cả hai đều quá nhạt cho nét mảnh trên nền trắng. Vì vậy đừng để màu gánh một mình: hãy thêm nhãn ghi trực tiếp, ký hiệu điểm hoặc kiểu nét. Một phép thử nhanh là in trang đó ra màu xám.</p> <h3 id="labels"><span class="nb-sec-num">1.5.6.2</span> Nhãn</h3> <p>Ghi tên mỗi đường ngay cạnh điểm cuối của nó thay vì để trong ô chú giải, để người đọc không phải nhìn qua nhìn lại. Khi có nhiều đường, hãy tô màu đường của bạn và baseline mạnh nhất, còn lại vẽ màu xám. Bỏ hiệu ứng 3D, lưới đậm và khung viền. Lời khuyên của Tufte, xóa mọi nét mực không phải là dữ liệu, là một thói quen tốt chứ không phải định luật đã được chứng minh: trong một thí nghiệm với 20 người, biểu đồ có trang trí được đọc chính xác ngang biểu đồ trơn và được nhớ lâu hơn sau vài tuần (Bateman và cộng sự, 2010).</p> <h3 id="captions-and-diagrams"><span class="nb-sec-num">1.5.6.3</span> Chú thích và sơ đồ</h3> <p>Chú thích phải giúp người đọc hiểu hình mà không cần phần chữ trong bài: hình vẽ cái gì, thanh hay dải có nghĩa gì, bao nhiêu lần chạy, và nên rút ra điều gì. Mẫu bài báo NeurIPS 2026 yêu cầu mỗi chú thích có một thông điệp chính.</p> <p>Với <strong>sơ đồ phương pháp</strong>, vấn đề thường gặp là thiếu thông tin chứ không phải vẽ xấu. Một bộ hướng dẫn cho sơ đồ mạng nơ-ron, rút ra từ phỏng vấn 12 nhà nghiên cứu (Marshall và cộng sự, 2025), có những điểm sau: vẽ cả đầu vào và đầu ra của toàn hệ thống, chỉ dùng một loại mũi tên cho luồng dữ liệu, theo một ví dụ cụ thể từ đầu đến cuối, gọi tên cho chính xác (“BERT”, không phải “embedding”), và không tô màu để trang trí. Nếu sơ đồ do công cụ sinh ảnh vẽ, hãy đối chiếu từng ô và từng mũi tên với phương pháp, vì một sơ đồ sai vẫn có thể trông hoàn hảo.</p> <h2 id="tables"><span class="nb-sec-num">1.5.7</span> Bảng</h2> <p>Dùng bảng khi người đọc cần con số chính xác, dùng biểu đồ khi họ cần thấy một quy luật (Hình 4). Bảng rất lớn thường nên nằm trong phụ lục, còn trong bài thì vẽ phép so sánh chính.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 190" width="640" role="img" aria-label="Cùng một bảng kết quả, vẽ hai lần. Trái: ô kẻ khung, số căn giữa với bốn chữ số thập phân, không đơn vị. Phải: ba đường kẻ ngang, số thẳng hàng với một chữ số thập phân kèm khoảng tin cậy, đơn vị ở dòng tiêu đề"> <text class="tb" x="4.0" y="16.0">trước</text> <text class="tb" x="300.0" y="16.0">sau</text> <line class="ax" x1="4.0" y1="30.0" x2="4.0" y2="142.0"></line> <line class="ax" x1="84.0" y1="30.0" x2="84.0" y2="142.0"></line> <line class="ax" x1="148.0" y1="30.0" x2="148.0" y2="142.0"></line> <line class="ax" x1="204.0" y1="30.0" x2="204.0" y2="142.0"></line> <line class="ax" x1="262.0" y1="30.0" x2="262.0" y2="142.0"></line> <line class="ax" x1="4.0" y1="30.0" x2="262.0" y2="30.0"></line> <line class="ax" x1="4.0" y1="58.0" x2="262.0" y2="58.0"></line> <line class="ax" x1="4.0" y1="86.0" x2="262.0" y2="86.0"></line> <line class="ax" x1="4.0" y1="114.0" x2="262.0" y2="114.0"></line> <line class="ax" x1="4.0" y1="142.0" x2="262.0" y2="142.0"></line> <text class="tb tc" x="44.0" y="48.0" style="font-size:11.5px">Phương pháp</text> <text class="tb tc" x="116.0" y="48.0" style="font-size:11.5px">Acc.</text> <text class="tb tc" x="176.0" y="48.0" style="font-size:11.5px">Tham số</text> <text class="tb tc" x="233.0" y="48.0" style="font-size:11.5px">T.gian</text> <text class="t tc" x="44.0" y="76.0" style="font-size:11.5px">baseline A</text> <text class="t tc" x="116.0" y="76.0" style="font-size:11.5px">84.4000</text> <text class="t tc" x="176.0" y="76.0" style="font-size:11.5px">25557032</text> <text class="t tc" x="233.0" y="76.0" style="font-size:11.5px">4.1</text> <text class="t tc" x="44.0" y="104.0" style="font-size:11.5px">baseline B</text> <text class="t tc" x="116.0" y="104.0" style="font-size:11.5px">84.8</text> <text class="t tc" x="176.0" y="104.0" style="font-size:11.5px">28.6M</text> <text class="t tc" x="233.0" y="104.0" style="font-size:11.5px">.0052</text> <text class="tb tc" x="44.0" y="132.0" style="font-size:11.5px">ours</text> <text class="tb tc" x="116.0" y="132.0" style="font-size:11.5px">85.2000</text> <text class="tb tc" x="176.0" y="132.0" style="font-size:11.5px">31.2M</text> <text class="tb tc" x="233.0" y="132.0" style="font-size:11.5px">9.35</text> <line class="cm thick" x1="300.0" y1="30.0" x2="636.0" y2="30.0"></line> <line class="cm thin" x1="300.0" y1="74.0" x2="636.0" y2="74.0"></line> <line class="cm thick" x1="300.0" y1="158.0" x2="636.0" y2="158.0"></line> <text class="t" x="306.0" y="50.0">Phương pháp</text> <text class="t" x="468.0" y="48.0" text-anchor="end">Accuracy ↑</text> <text class="ts" x="468.0" y="64.0" text-anchor="end">(%)</text> <text class="t" x="546.0" y="48.0" text-anchor="end">Tham số</text> <text class="ts" x="546.0" y="64.0" text-anchor="end">(M)</text> <text class="t" x="630.0" y="48.0" text-anchor="end">Độ trễ ↓</text> <text class="ts" x="630.0" y="64.0" text-anchor="end">(ms)</text> <text class="t" x="306.0" y="95.0">baseline A</text> <text class="t" x="430.0" y="95.0" text-anchor="end">84.4</text> <text class="ts" x="468.0" y="95.0" text-anchor="end">± 0.5</text> <text class="tb" x="546.0" y="95.0" text-anchor="end">25.6</text> <text class="tb" x="630.0" y="95.0" text-anchor="end">4.1</text> <text class="t" x="306.0" y="120.0">baseline B</text> <text class="t" x="430.0" y="120.0" text-anchor="end">84.8</text> <text class="ts" x="468.0" y="120.0" text-anchor="end">± 0.5</text> <text class="t" x="546.0" y="120.0" text-anchor="end">28.6</text> <text class="t" x="630.0" y="120.0" text-anchor="end">5.2</text> <text class="t" x="306.0" y="145.0">ours</text> <text class="tb" x="430.0" y="145.0" text-anchor="end">85.2</text> <text class="ts" x="468.0" y="145.0" text-anchor="end">± 0.7</text> <text class="t" x="546.0" y="145.0" text-anchor="end">31.2</text> <text class="t" x="630.0" y="145.0" text-anchor="end">9.4</text> <text class="ts" x="306.0" y="177.0">trung bình ± nửa khoảng 95%, 5 seed; đậm: trung bình tốt nhất</text> </svg> <figcaption>Hình 4. Cùng một bộ kết quả giả định, trong một bảng cẩu thả và một bảng cẩn thận. Sau: không có đường kẻ dọc, mỗi cột một đơn vị, các chữ số thẳng hàng với nhau, không nhiều chữ số thập phân hơn mức nhiễu cho phép, và in đậm theo một quy tắc đã nói rõ, kể cả khi nó có lợi cho baseline (sơ đồ minh họa).</figcaption> </figure> <ul> <li> <strong>Đường kẻ.</strong> Dùng ba đường ngang: trên cùng, dưới tiêu đề, dưới cùng. Tài liệu của gói LaTeX <code class="language-plaintext highlighter-rouge">booktabs</code>, gói mà các mẫu bài hội nghị khuyên dùng, nói thẳng: đừng bao giờ dùng đường kẻ dọc, đừng bao giờ dùng đường kẻ đôi.</li> <li> <strong>Chữ số.</strong> Với khoảng ± 0.5, chữ số thập phân thứ hai chỉ là nhiễu. Hãy để mọi số trong một cột có cùng số chữ số thập phân và thẳng hàng ở dấu thập phân.</li> <li> <strong>Đơn vị và chiều.</strong> Đặt đơn vị ở tiêu đề, kèm mũi tên cho biết cao hơn hay thấp hơn là tốt.</li> <li> <strong>In đậm.</strong> Nói rõ in đậm nghĩa là gì. In đậm trung bình cao nhất gợi ra một người thắng cuộc, kể cả khi khoảng cách chỉ là nhiễu. Quy tắc trung thực hơn là in đậm mọi phương pháp không phân biệt được với phương pháp tốt nhất.</li> </ul> <h2 id="make-it-at-the-right-size-from-code"><span class="nb-sec-num">1.5.8</span> Vẽ đúng kích thước, bằng code</h2> <p>Lỗi kỹ thuật phổ biến nhất là chữ quá nhỏ, và nguyên nhân rất đơn giản: hình được vẽ to rồi thu nhỏ. Hình mặc định của matplotlib rộng 6.4 inch với chữ cỡ 10 point. Đặt nó vào một cột rộng 3.25 inch thì mọi thứ co lại theo hệ số <span class="nb-glue">\(3.25 / 6.4 = 0.51\),</span> chữ chỉ còn cỡ 5 point, trong khi phần chữ xung quanh là 10. Hướng dẫn về khả năng tiếp cận của ICML yêu cầu chữ trong hình không nhỏ hơn chữ của chú thích.</p> <p>Cách sửa là <strong>vẽ đúng kích thước cuối cùng</strong> rồi chèn file mà không co giãn. Hãy đặt các thiết lập vào một file style và dùng nó cho mọi hình trong bài:</p> <div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># paper.mplstyle: figures drawn at their printed size
+</span><span class="na">figure.figsize:</span><span class="w"> </span><span class="na">3.25,</span><span class="w"> </span><span class="na">2.1</span><span class="w">          </span><span class="c"># one column of a two-column ICML page
+</span><span class="na">figure.constrained_layout.use:</span><span class="w"> </span><span class="na">True</span><span class="w">
+</span><span class="na">savefig.bbox:</span><span class="w"> </span><span class="na">standard</span><span class="w">             </span><span class="c"># not "tight": tight changes the width
+</span><span class="na">savefig.dpi:</span><span class="w"> </span><span class="na">300</span><span class="w">                   </span><span class="c"># only for PNG and rasterised parts
+</span><span class="w">
+</span><span class="na">font.family:</span><span class="w"> </span><span class="na">serif</span><span class="w">
+</span><span class="na">font.serif:</span><span class="w"> </span><span class="na">Times</span><span class="w"> </span><span class="na">New</span><span class="w"> </span><span class="na">Roman,</span><span class="w"> </span><span class="na">STIXGeneral</span><span class="w">
+</span><span class="na">mathtext.fontset:</span><span class="w"> </span><span class="na">stix</span><span class="w">
+</span><span class="na">font.size:</span><span class="w"> </span><span class="na">9</span><span class="w">
+</span><span class="na">legend.fontsize:</span><span class="w"> </span><span class="na">8</span><span class="w">
+</span><span class="na">xtick.labelsize:</span><span class="w"> </span><span class="na">8</span><span class="w">
+</span><span class="na">ytick.labelsize:</span><span class="w"> </span><span class="na">8</span><span class="w">
+
+</span><span class="na">lines.linewidth:</span><span class="w"> </span><span class="na">1.2</span><span class="w">
+</span><span class="na">axes.spines.top:</span><span class="w"> </span><span class="na">False</span><span class="w">
+</span><span class="na">axes.spines.right:</span><span class="w"> </span><span class="na">False</span><span class="w">
+</span><span class="na">legend.frameon:</span><span class="w"> </span><span class="na">False</span><span class="w">
+</span><span class="na">image.cmap:</span><span class="w"> </span><span class="na">viridis</span><span class="w">
+
+</span><span class="c"># blue, vermilion, green, purple, black: Okabe-Ito without the pale colours
+</span><span class="na">axes.prop_cycle:</span><span class="w"> </span><span class="na">cycler(</span><span class="py">color</span><span class="p">=</span><span class="s">["0072B2", "D55E00", "009E73", "CC79A7", "000000"])</span>
+<span class="w">
+</span><span class="na">pdf.fonttype:</span><span class="w"> </span><span class="na">42</span><span class="w">                   </span><span class="c"># embed TrueType fonts, not Type 3
+</span><span class="na">svg.fonttype:</span><span class="w"> </span><span class="na">none</span><span class="w">                 </span><span class="c"># keep text as text
+</span></code></pre></div></div> <p>Nạp nó bằng <code class="language-plaintext highlighter-rouge">plt.style.use("paper.mplstyle")</code>. Với trang một cột như NeurIPS, nơi phần chữ rộng 5.5 inch, hãy đặt chiều rộng là 5.5.</p> <p>Ba thói quen giúp bạn đỡ mất thời gian về sau:</p> <ul> <li> <strong>Lưu biểu đồ và sơ đồ dạng PDF</strong>, phóng to bao nhiêu cũng nét. Dùng PNG cho ảnh chụp màn hình và ảnh chụp, hoặc JPEG nếu file quá lớn. Một biểu đồ phân tán có một triệu điểm sẽ tạo ra file PDF khổng lồ; hãy truyền <code class="language-plaintext highlighter-rouge">rasterized=True</code> cho riêng các điểm, còn chữ vẫn nét.</li> <li> <strong>Mỗi hình một script</strong>, đọc kết quả đã lưu rồi ghi ra file. Đừng sửa số hay nhãn bằng tay trong phần mềm vẽ. Khi phản biện đòi thêm một baseline, bạn chỉ cần chạy lại một lệnh (<a class="wikilink" href="/vi/notebooks/research/experiments/reproducibility/">Experiment Tracking and Reproducibility</a>).</li> <li> <strong>Vẽ lại cho bài nói</strong>: ít đường hơn, nét dày hơn, chữ to hơn. Khán giả chỉ có vài giây và không phóng to được.</li> </ul> <p>Cuối cùng, viết một đoạn <strong>alt text</strong> ngắn cho người đọc dùng phần mềm đọc màn hình. Trong LaTeX: <code class="language-plaintext highlighter-rouge">\includegraphics[alt={Accuracy against number of labels; our method reaches 85% with a quarter of the labels}]{curve.pdf}</code>. Hãy nói hình cho thấy điều gì, đừng chỉ nói nó thuộc loại nào.</p> <p>Rồi thử nghiệm: cho một người chưa đọc bài báo xem hình trong mười giây, và hỏi hình nói gì. Nếu câu trả lời không phải là câu bạn đã viết lúc đầu, hãy sửa hình.</p> <h2 id="check-yourself"><span class="nb-sec-num">1.5.9</span> Tự kiểm tra</h2> <details class="nb-check"> <summary>Một biểu đồ cột vẽ ba giá trị accuracy từ 84% đến 86%, với trục bắt đầu từ 84%. Sai ở đâu, và nên vẽ gì thay thế?</summary> <p>Độ dài cột đại diện cho giá trị, nên trục bị cắt nhân chênh lệch nhìn thấy lên nhiều lần. Hãy vẽ chấm, thứ được đọc theo vị trí, trên một trục gần dữ liệu, và thêm từng seed cùng một khoảng tin cậy để người đọc thấy chênh lệch có lớn hơn nhiễu hay không (<a href="#choose-an-axis-that-does-not-exaggerate">Chọn trục không phóng đại</a>).</p> </details> <details class="nb-check"> <summary>Hai khoảng tin cậy 95% chồng lên nhau một chút. Một đồng nghiệp kết luận hai phương pháp không khác nhau. Có đúng không?</summary> <p>Không. Khi có nhiều lần chạy, hai khoảng vừa chạm nhau đã ứng với <span class="nb-glue">\(p \approx 0.006\),</span> nên chồng lấn một chút vẫn có thể đi cùng khác biệt rõ ràng. Hãy tính khoảng tin cậy của hiệu, ghép cặp theo seed hoặc tác vụ khi có thể (<a href="#do-not-judge-by-overlap">Đừng kết luận từ chỗ chồng lấn</a>).</p> </details> <details class="nb-check"> <summary>Bạn làm mượt một đường loss với <span class="nb-glue">\(\beta = 0.99\).</span> Nó chạy sau một xu hướng đều bao xa, và vì sao đường cong mượt không chứng minh phương pháp ổn định?</summary> <p>\(0.99 / 0.01 = 99\) bước. Làm mượt khử nhiễu bên trong một lần chạy, nên lần chạy nào trông cũng êm. Ổn định nghĩa là các seed khác nhau cho đường cong giống nhau, và chỉ chạy thêm mới cho thấy điều đó (<a href="#learning-curves-do-not-smooth-the-story-away">Đường cong huấn luyện</a>).</p> </details> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li>Wilke, <a href="https://clauswilke.com/dataviz/" rel="external nofollow noopener" target="_blank">Fundamentals of Data Visualization</a>: sách miễn phí, đặt bản tốt và bản xấu của cùng một biểu đồ cạnh nhau. Nơi tốt nhất để bắt đầu.</li> <li>Rougier và cộng sự, <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003833" rel="external nofollow noopener" target="_blank">Ten Simple Rules for Better Figures</a>: một bài đọc ngắn. Cuốn <a href="https://github.com/rougier/scientific-visualization-book" rel="external nofollow noopener" target="_blank">Scientific Visualization</a> của Rougier đi sâu vào matplotlib.</li> <li>Stanford <a href="https://magrawala.github.io/cs448b-fa25/" rel="external nofollow noopener" target="_blank">CS448B</a> (mùa thu 2025) và UW <a href="https://courses.cs.washington.edu/courses/cse512/26sp/" rel="external nofollow noopener" target="_blank">CSE512</a> (mùa xuân 2026): slide và bài đọc.</li> <li>Người xem đọc biểu đồ ra sao: <a href="https://homes.cs.washington.edu/~jheer/files/2010-MTurk-CHI.pdf" rel="external nofollow noopener" target="_blank">Heer và Bostock</a>, <a href="https://arxiv.org/abs/2212.10533" rel="external nofollow noopener" target="_blank">Davis và cộng sự</a>; về trục bị cắt có <a href="https://arxiv.org/abs/1907.02035" rel="external nofollow noopener" target="_blank">Correll và cộng sự</a> và <a href="https://doi.org/10.1016/j.jarmac.2020.10.002" rel="external nofollow noopener" target="_blank">Yang và cộng sự</a>. Về biểu đồ có trang trí: <a href="https://vis.csail.mit.edu/classes/6.859/readings/pdfs/Bateman-UsefulJunk.pdf" rel="external nofollow noopener" target="_blank">Bateman và cộng sự</a> </li> <li>Trình bày độ dao động: <a href="https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.1002128" rel="external nofollow noopener" target="_blank">Weissgerber và cộng sự</a> về mẫu nhỏ, <a href="https://arxiv.org/abs/2108.13264" rel="external nofollow noopener" target="_blank">Agarwal và cộng sự</a> về ít lần chạy trên nhiều tác vụ (kèm thư viện <code class="language-plaintext highlighter-rouge">rliable</code>), <a href="https://arxiv.org/abs/2304.01315" rel="external nofollow noopener" target="_blank">Patterson và cộng sự</a> về đường cong huấn luyện.</li> <li>Màu sắc: <a href="https://www.nature.com/articles/s41467-020-19160-7" rel="external nofollow noopener" target="_blank">Crameri và cộng sự</a>, <a href="https://jfly.uni-koeln.de/color/" rel="external nofollow noopener" target="_blank">Okabe và Ito</a>, <a href="https://elifesciences.org/articles/95524" rel="external nofollow noopener" target="_blank">Stevens và cộng sự</a> </li> <li> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12366753/" rel="external nofollow noopener" target="_blank">Marshall và cộng sự</a> về sơ đồ mạng nơ-ron, và <a href="https://mirrors.ctan.org/macros/latex/contrib/booktabs/booktabs.pdf" rel="external nofollow noopener" target="_blank">tài liệu của booktabs</a> về bảng.</li> </ul> </article> <div class="nb-end"> <button type="button" class="nb-review nb-review-end nb-seed" data-review-toggle="/vi/notebooks/research/craft/figures-and-tables/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/craft/reimplementing-a-paper/" title="Phím tắt: j bài sau, k bài trước"><span>← bài trước</span>Reimplementing a Paper</a> <a class="nb-next" href="/vi/notebooks/research/craft/writing-a-paper/" title="Phím tắt: j bài sau, k bài trước"><span>bài sau →</span>Writing a Paper</a> </nav> </div> </div> <script defer src="/assets/js/notebook-review.js?v=81c8fed93ba546edc93df8dedd2e513c"></script> <script defer src="/assets/js/notebook-note.js?v=bc602526a6eea0c69e5bba9bb46a1ba5"></script> <script defer src="/assets/js/notebook-admin.js?v=885fb1e19e007164ce369e1bef7382dc"></script> <script>
+  // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var el = document.activeElement;
+    if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+    var a = e.key === "j" ? document.querySelector(".nb-pager .nb-next") : e.key === "k" ? document.querySelector(".nb-pager .nb-prev") : null;
+    if (a) location.href = a.href;
+  });
+</script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "Paper notes, field overviews and practical guides.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "blog-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "A reusable recipe for turning whole-slide images into tile embeddings: slide table, tissue mask, tiles, features and checks, with code and common traps.",
+          section: "Blog",handler: () => {
+              window.location.href = "/blog/2026-12-05-wsi-data-processing/";
+            },},{id: "blog-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "How today&#39;s computational pathology systems are built, from tile encoders to slide models and language, what each layer does well, and where the field is still weak.",
+          section: "Blog",handler: () => {
+              window.location.href = "/blog/2026-12-06-computational-pathology-state/";
+            },},{id: "blog-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "Reading notes on ResidencyRL (Google, 2026): an AI doctor trained with reinforcement learning on 57,000 simulated patients. How it works and how far to trust it.",
+          section: "Blog",handler: () => {
+              window.location.href = "/blog/2026-12-06-reading-residencyrl/";
+            },},{id: "blog-where-simulated-patients-for-training-ai-doctors-stand-end-of-2026",
+          title: 'Where simulated patients for training AI doctors stand (end of 2026)',
+          description: "How simulated patients came to train AI doctors with reinforcement learning, what the evidence says about them, and where the field is still weak.",
+          section: "Blog",handler: () => {
+              window.location.href = "/blog/2026-12-21-simulated-patients-state/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-causal-inference",
+          title: 'Causal Inference',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/causal-inference/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-graph-neural-networks",
+          title: 'Graph Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/graph-neural-networks/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-hallucination-and-grounding",
+          title: 'Hallucination and Grounding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/hallucination-grounding/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-reinforcement-learning-for-reasoning",
+          title: 'Reinforcement Learning for Reasoning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/rl-for-reasoning/";
+            },},{id: "notebooks-world-models",
+          title: 'World Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/world-models/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-gaussian-processes",
+          title: 'Gaussian Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/gaussian-processes/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-image-segmentation",
+          title: 'Image Segmentation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/image-segmentation/";
+            },},{id: "notebooks-object-detection",
+          title: 'Object Detection',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/object-detection/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-figures-and-tables",
+          title: 'Figures and Tables',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/craft/figures-and-tables/";
+            },},{id: "notebooks-reimplementing-a-paper",
+          title: 'Reimplementing a Paper',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/craft/reimplementing-a-paper/";
+            },},{id: "notebooks-reviewing-a-paper",
+          title: 'Reviewing a Paper',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/craft/reviewing-a-paper/";
+            },},{id: "notebooks-writing-a-paper",
+          title: 'Writing a Paper',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/craft/writing-a-paper/";
+            },},{id: "notebooks-annotation-and-human-evaluation",
+          title: 'Annotation and Human Evaluation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/annotation-human-evaluation/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-evaluating-prediction-models-in-practice",
+          title: 'Evaluating Prediction Models in Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/evaluating-in-practice/";
+            },},{id: "notebooks-fairness-in-machine-learning",
+          title: 'Fairness in Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/fairness/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-privacy-in-machine-learning",
+          title: 'Privacy in Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/privacy/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-organizing-a-research-project",
+          title: 'Organizing a Research Project',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/organizing-projects/";
+            },},{id: "notebooks-reading-papers",
+          title: 'Reading Papers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/reading-papers/";
+            },},{id: "notebooks-experiment-tracking-and-reproducibility",
+          title: 'Experiment Tracking and Reproducibility',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/reproducibility/";
+            },},{id: "notebooks-containers-and-docker",
+          title: 'Containers and Docker',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/containers/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-pytorch-essentials",
+          title: 'PyTorch Essentials',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/pytorch-essentials/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-loading-and-storage",
+          title: 'Data Loading and Storage',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-loading/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-profiling-and-speeding-up-training",
+          title: 'Profiling and Speeding Up Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/profiling/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks_vi-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/math/";
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks_vi-causal-inference",
+          title: 'Causal Inference',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/causal-inference/";
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks_vi-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks_vi-graph-neural-networks",
+          title: 'Graph Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/graph-neural-networks/";
+            },},{id: "notebooks_vi-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks_vi-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks_vi-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/agents/";
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks_vi-hallucination-and-grounding",
+          title: 'Hallucination and Grounding',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/hallucination-grounding/";
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rag/";
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks_vi-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/machine-learning/";
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks_vi-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks_vi-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks_vi-reinforcement-learning-for-reasoning",
+          title: 'Reinforcement Learning for Reasoning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/rl-for-reasoning/";
+            },},{id: "notebooks_vi-world-models",
+          title: 'World Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/reinforcement-learning/world-models/";
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks_vi-gaussian-processes",
+          title: 'Gaussian Processes',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/gaussian-processes/";
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks_vi-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks_vi-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks_vi-image-segmentation",
+          title: 'Image Segmentation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/image-segmentation/";
+            },},{id: "notebooks_vi-object-detection",
+          title: 'Object Detection',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/object-detection/";
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks_vi-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks_vi-figures-and-tables",
+          title: 'Figures and Tables',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/craft/figures-and-tables/";
+            },},{id: "notebooks_vi-reimplementing-a-paper",
+          title: 'Reimplementing a Paper',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/craft/reimplementing-a-paper/";
+            },},{id: "notebooks_vi-reviewing-a-paper",
+          title: 'Reviewing a Paper',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/craft/reviewing-a-paper/";
+            },},{id: "notebooks_vi-writing-a-paper",
+          title: 'Writing a Paper',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/craft/writing-a-paper/";
+            },},{id: "notebooks_vi-annotation-and-human-evaluation",
+          title: 'Annotation and Human Evaluation',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/annotation-human-evaluation/";
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks_vi-evaluating-prediction-models-in-practice",
+          title: 'Evaluating Prediction Models in Practice',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/evaluating-in-practice/";
+            },},{id: "notebooks_vi-fairness-in-machine-learning",
+          title: 'Fairness in Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/fairness/";
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks_vi-privacy-in-machine-learning",
+          title: 'Privacy in Machine Learning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/data-reliability/privacy/";
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks_vi-organizing-a-research-project",
+          title: 'Organizing a Research Project',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/organizing-projects/";
+            },},{id: "notebooks_vi-reading-papers",
+          title: 'Reading Papers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/reading-papers/";
+            },},{id: "notebooks_vi-experiment-tracking-and-reproducibility",
+          title: 'Experiment Tracking and Reproducibility',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/experiments/reproducibility/";
+            },},{id: "notebooks_vi-containers-and-docker",
+          title: 'Containers and Docker',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/containers/";
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/processes/";
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/research-practice/";
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks_vi-pytorch-essentials",
+          title: 'PyTorch Essentials',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/pytorch-essentials/";
+            },},{id: "notebooks_vi-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/research/tools/vim/";
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/ai-systems/";
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks_vi-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks_vi-data-loading-and-storage",
+          title: 'Data Loading and Storage',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-loading/";
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks_vi-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks_vi-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks_vi-profiling-and-speeding-up-training",
+          title: 'Profiling and Speeding Up Training',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/profiling/";
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks_vi",handler: () => {
+              window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script>
+      // EN/VI switch: keep the current section (#hash), play the switch (thumb slides, flag coin flips), then go.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-lang-switch]");
+        if (!a) return;
+        if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        a.classList.add("nb-lang-going");
+        setTimeout(function () {
+          location.href = a.href;
+        }, 300);
+      });
+      // On a phone the back-to-top button would lie on the text, so it shows only while the reader scrolls up.
+      (function () {
+        var last = window.scrollY;
+        window.addEventListener(
+          "scroll",
+          function () {
+            var y = window.scrollY;
+            if (Math.abs(y - last) < 8) return;
+            document.body.classList.toggle("nb-scrolls-up", y < last);
+            last = y;
+          },
+          { passive: true }
+        );
+      })();
+      // Coming back with the browser's Back button may restore the page mid-slide: undo it.
+      window.addEventListener("pageshow", function () {
+        document.querySelectorAll(".nb-lang-going").forEach(function (a) {
+          a.classList.remove("nb-lang-going");
+        });
+      });
+    </script> </body> </html>
