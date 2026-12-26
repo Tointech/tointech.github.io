@@ -55,12 +55,11 @@ layout: notebook-book
     {% endif %}
   </header>
 
-  {% if page.status == 'seed' %}
-    <p class="nb-seed-banner">{{ status.icon }} {{ t.seed_banner }}</p>
-  {% endif %}
-
-  {% comment %} Seed/leaf switch, filled in only for the signed-in site owner (assets/js/notebook-admin.js). {% endcomment %}
-  <div class="nb-admin" id="nb-admin" data-path="{{ page.path }}" data-status="{{ page.status }}" data-signin="{{ '/admin/' | relative_url }}" hidden></div>
+  {% comment %} Review status. Visitors see it on seeds; the signed-in site owner also gets a seed/leaf button (assets/js/notebook-admin.js). {% endcomment %}
+  <div class="nb-status-bar" id="nb-status-bar" data-path="{{ page.path }}" data-status="{{ page.status }}" data-signin="{{ '/admin/' | relative_url }}"{% unless page.status == 'seed' %} hidden{% endunless %}>
+    <span class="nb-status-icon" aria-hidden="true">{{ statuses.seed.icon }}</span>
+    <p class="nb-status-text">{{ t.seed_banner }}</p>
+  </div>
 
   <!-- nb-page-toc -->
 
@@ -114,9 +113,9 @@ layout: notebook-book
     </section>
   {% endif %}
 </div>
-<script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/notebook-note.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/notebook-admin.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/notebook-review.js' | relative_url | bust_file_cache }}"></script>
+<script defer src="{{ '/assets/js/notebook-note.js' | relative_url | bust_file_cache }}"></script>
+<script defer src="{{ '/assets/js/notebook-admin.js' | relative_url | bust_file_cache }}"></script>
 <script>
   // Keyboard: j = next note, k = previous note (as in the pager), unless the reader is typing somewhere.
   document.addEventListener("keydown", function (e) {
@@ -130,13 +129,13 @@ layout: notebook-book
 {% if content contains 'nb-widget' %}
   {% if lang == 'vi' %}
     {% comment %} Vietnamese strings for the widgets: one dictionary per widget file, loaded before the widgets. {% endcomment %}
-    <script defer src="{{ '/assets/js/notebook-widgets-vi-core.js' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/notebook-widgets-vi-core.js' | relative_url | bust_file_cache }}"></script>
     {% for part in site.data.notebooks.widget_files %}
-      <script defer src="{{ '/assets/js/notebook-widgets-vi-' | append: part | append: '.js' | relative_url }}"></script>
+      <script defer src="{{ '/assets/js/notebook-widgets-vi-' | append: part | append: '.js' | relative_url | bust_file_cache }}"></script>
     {% endfor %}
   {% endif %}
-  <script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url | bust_file_cache }}"></script>
   {% for part in site.data.notebooks.widget_files %}
-    <script defer src="{{ '/assets/js/notebook-widgets-' | append: part | append: '.js' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/notebook-widgets-' | append: part | append: '.js' | relative_url | bust_file_cache }}"></script>
   {% endfor %}
 {% endif %}

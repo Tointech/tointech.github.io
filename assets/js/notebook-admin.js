@@ -6,7 +6,7 @@
   var OWNER = "Tointech",
     REPO = "tointech.github.io",
     BRANCH = "main"; // same as in admin/config.yml
-  var box = document.getElementById("nb-admin");
+  var box = document.getElementById("nb-status-bar");
   if (!box) return;
 
   function token() {
@@ -90,17 +90,28 @@
     });
   }
 
+  var icon = box.querySelector(".nb-status-icon"),
+    text = box.querySelector(".nb-status-text"),
+    draft = text.innerHTML; // the seed message, in the page's language
+  text.setAttribute("role", "status");
+
   function show(message, busy) {
-    box.innerHTML = "";
+    var old = box.querySelector(".nb-status-btn");
+    if (old) old.remove();
+    var leaf = status === "leaf";
     if (status) {
+      icon.textContent = leaf ? "🍃" : "🌱";
+      text.innerHTML = leaf ? "<strong>Reviewed.</strong>" : draft;
+      if (!message && status !== box.getAttribute("data-status")) message = "Saved. Visitors see it in a few minutes.";
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "nb-review";
+      btn.className = "nb-status-btn" + (leaf ? " nb-status-undo" : "");
+      btn.title = "Only you see this button";
       btn.disabled = !!busy;
-      btn.textContent = status === "leaf" ? "Back to seed 🌱" : "Mark as reviewed 🍃";
+      btn.textContent = busy ? "Saving…" : leaf ? "Back to seed" : "Mark as reviewed";
       btn.addEventListener("click", function () {
-        var to = status === "leaf" ? "seed" : "leaf";
-        show("Saving…", true);
+        var to = leaf ? "seed" : "leaf";
+        show("", true);
         commit(to).then(function () {
           status = to;
           show();
@@ -108,12 +119,7 @@
       });
       box.appendChild(btn);
     }
-    var text = document.createElement("span");
-    text.setAttribute("role", "status");
-    text.textContent =
-      message ||
-      (status !== box.getAttribute("data-status") ? "Saved as " + status + ". The site shows it in a few minutes." : "Only you see this button.");
-    box.appendChild(text);
+    if (message) text.appendChild(document.createTextNode(" " + message));
     box.hidden = false;
   }
 
@@ -124,7 +130,7 @@
     var a = document.createElement("a");
     a.href = box.getAttribute("data-signin");
     a.textContent = "Sign in again";
-    box.appendChild(a);
+    text.appendChild(a);
   }
 
   read().then(
