@@ -1,8 +1,6 @@
 ---
 title: Annotation and Human Evaluation
-author: Claude (AI)
 subtitle: "Gán nhãn dữ liệu và đánh giá bằng con người"
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [data-reliability, data, evaluation]

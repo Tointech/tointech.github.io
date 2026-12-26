@@ -1,7 +1,5 @@
 ---
 title: Tokenization
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [llms, nlp]

@@ -1,8 +1,6 @@
 ---
 title: Debugging Training
-author: Claude (AI)
 subtitle: "Tìm lỗi khi huấn luyện"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [experiments, debugging]

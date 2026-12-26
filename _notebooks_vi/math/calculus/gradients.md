@@ -1,8 +1,6 @@
 ---
 title: Partial Derivatives and Gradients
-author: Claude (AI)
 subtitle: "Đạo hàm riêng và gradient"
-status: seed
 updated: 2026-12-25
 order: 2
 tags: [calculus]

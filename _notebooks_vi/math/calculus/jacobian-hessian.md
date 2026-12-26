@@ -1,8 +1,6 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
-author: Claude (AI)
 subtitle: "Jacobian, Hessian và giải tích ma trận"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [calculus, linear-algebra]

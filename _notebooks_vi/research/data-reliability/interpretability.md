@@ -1,8 +1,6 @@
 ---
 title: Interpretability
-author: Claude (AI)
 subtitle: "Khả năng diễn giải mô hình"
-status: seed
 updated: 2026-12-25
 subcategory: trust
 order: 1

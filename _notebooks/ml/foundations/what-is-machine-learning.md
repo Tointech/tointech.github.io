@@ -1,7 +1,5 @@
 ---
 title: What Is Machine Learning
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 1
 tags: [foundations]

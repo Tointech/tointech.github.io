@@ -62,6 +62,11 @@ module Notebooks
       coll = site.collections["notebooks"]
       return unless coll
 
+      # Hidden notes are seeds, published ones are leaves (_plugins/publishing.rb).
+      [coll, site.collections["notebooks_vi"]].compact.flat_map(&:docs).each do |d|
+        d.data["status"] = d.data["published"] == true ? "leaf" : "seed"
+      end
+
       @site = site
       @base = site.config["baseurl"].to_s
       en_docs = coll.docs
@@ -343,7 +348,6 @@ module Notebooks
         [{
           "title" => d.data["title"], "subtitle" => d.data["subtitle"], "url" => d.url, "num" => s["num"], "depth" => depth,
           "status" => d.data["status"], "updated" => d.data["updated"], "text" => text,
-          "published" => d.data["published"] == true,
         }] + flatten(s["sections"], depth + 1)
       end
     end

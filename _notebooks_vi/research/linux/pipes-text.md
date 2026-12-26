@@ -1,8 +1,6 @@
 ---
 title: Pipes and Text Processing
-author: Claude (AI)
 subtitle: "Pipe và xử lý văn bản"
-status: seed
 updated: 2026-12-25
 order: 2
 tags: [linux, shell]

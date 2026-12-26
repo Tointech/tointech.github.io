@@ -1,8 +1,6 @@
 ---
 title: Loss Functions
-author: Claude (AI)
 subtitle: "Hàm mất mát"
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [foundations]

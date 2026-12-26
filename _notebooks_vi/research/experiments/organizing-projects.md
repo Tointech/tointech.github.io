@@ -1,8 +1,6 @@
 ---
 title: Organizing a Research Project
-author: Claude (AI)
 subtitle: "Tổ chức code và thí nghiệm cho một dự án nghiên cứu"
-status: seed
 updated: 2026-12-26
 subcategory: craft
 order: 3

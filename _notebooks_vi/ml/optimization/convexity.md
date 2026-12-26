@@ -1,8 +1,6 @@
 ---
 title: Convexity
-author: Claude (AI)
 subtitle: "Tính lồi"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [optimization]

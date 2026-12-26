@@ -1,8 +1,6 @@
 ---
 title: Containers and Docker
-author: Claude (AI)
 subtitle: "Container và Docker"
-status: seed
 updated: 2026-12-25
 order: 6
 tags: [gpu-server, containers]

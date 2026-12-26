@@ -1,7 +1,5 @@
 ---
 title: Pretraining and Scaling Laws
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [llms, scaling]

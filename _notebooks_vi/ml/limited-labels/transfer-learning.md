@@ -1,8 +1,6 @@
 ---
 title: Transfer Learning
-author: Claude (AI)
 subtitle: "Học chuyển giao"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [limited-labels, transfer]

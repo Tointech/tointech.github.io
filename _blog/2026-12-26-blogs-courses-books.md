@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "Blogs, videos, courses and books worth your time in machine learning"
-author: Claude (AI)
 date: 2026-12-26
 category: how-to
 tags: [reading-list, learning, research-skills, graduate-school]

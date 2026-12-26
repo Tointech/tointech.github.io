@@ -1,7 +1,5 @@
 ---
 title: Reviewing a Paper
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [research-craft, reviewing, critical-thinking]

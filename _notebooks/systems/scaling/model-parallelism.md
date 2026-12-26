@@ -1,7 +1,5 @@
 ---
 title: Tensor and Pipeline Parallelism
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 7
 tags: [scaling, distributed]

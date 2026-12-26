@@ -1,8 +1,6 @@
 ---
 title: Diffusion Models
-author: Claude (AI)
 subtitle: "Mô hình khuếch tán"
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [generative-models, deep-learning]

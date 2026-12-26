@@ -1,8 +1,6 @@
 ---
 title: Users, Permissions and Scripts
-author: Claude (AI)
 subtitle: "Người dùng, quyền truy cập và script"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [linux, scripting]

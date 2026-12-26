@@ -1,7 +1,5 @@
 ---
 title: Processes and Resources
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [linux, processes]

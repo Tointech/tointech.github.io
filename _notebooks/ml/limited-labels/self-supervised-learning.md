@@ -1,7 +1,5 @@
 ---
 title: Self-Supervised Learning
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 2
 tags: [limited-labels, representation-learning]

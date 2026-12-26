@@ -1,8 +1,6 @@
 ---
 title: Initialization and Normalization
-author: Claude (AI)
 subtitle: "Khởi tạo và chuẩn hóa"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [deep-learning]

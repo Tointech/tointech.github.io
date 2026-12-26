@@ -1,8 +1,6 @@
 ---
 title: Distance Measures
-author: Claude (AI)
 subtitle: "Các thước đo khoảng cách"
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [foundations, geometry]

@@ -1,8 +1,6 @@
 ---
 title: Taylor Series
-author: Claude (AI)
 subtitle: "Chuỗi Taylor"
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [calculus]

@@ -1,8 +1,6 @@
 ---
 title: State-Space Models
-author: Claude (AI)
 subtitle: "Mô hình không gian trạng thái"
-status: seed
 updated: 2026-12-25
 order: 8
 tags: [architectures, sequences]

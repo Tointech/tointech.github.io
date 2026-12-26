@@ -1,8 +1,6 @@
 ---
 title: k-Means Clustering
-author: Claude (AI)
 subtitle: "Phân cụm k-means"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [unsupervised, clustering]

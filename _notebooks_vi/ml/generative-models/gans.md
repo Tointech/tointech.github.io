@@ -1,8 +1,6 @@
 ---
 title: Generative Adversarial Networks
-author: Claude (AI)
 subtitle: "Mạng đối nghịch tạo sinh"
-status: seed
 updated: 2026-12-25
 order: 2
 tags: [generative-models, deep-learning]

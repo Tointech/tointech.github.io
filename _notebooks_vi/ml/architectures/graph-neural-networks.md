@@ -1,8 +1,6 @@
 ---
 title: Graph Neural Networks
-author: Claude (AI)
 subtitle: "Mạng nơ-ron đồ thị"
-status: seed
 updated: 2026-12-25
 order: 9
 tags: [architectures, graphs]

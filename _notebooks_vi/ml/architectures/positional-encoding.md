@@ -1,8 +1,6 @@
 ---
 title: Positional Encoding
-author: Claude (AI)
 subtitle: "Mã hóa vị trí"
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [deep-learning, nlp]

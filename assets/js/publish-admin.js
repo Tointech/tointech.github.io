@@ -111,7 +111,7 @@
         input: {
           branch: { repositoryNameWithOwner: REPO, branchName: BRANCH },
           expectedHeadOid: now.head, // GitHub refuses if someone pushed in between
-          message: { headline: (to ? "Publish " : "Unpublish ") + paths[0].replace(/^.*\//, "").replace(/\.md$/, "") },
+          message: { headline: (to ? "Publish " : "Hide ") + paths[0].replace(/^.*\//, "").replace(/\.md$/, "") },
           fileChanges: { additions: additions },
         },
       });
@@ -121,8 +121,8 @@
   function show(message, busy) {
     var old = box.querySelector(".nb-status-btn");
     if (old) old.remove();
-    icon.textContent = live ? "🌐" : "🔒";
-    text.innerHTML = live ? "<strong>Published.</strong> Everyone can read this." : "<strong>Not published.</strong> It is not on the public site.";
+    icon.textContent = live ? "🍃" : "🌱";
+    text.innerHTML = live ? "<strong>Published.</strong> Everyone can read this." : "<strong>Seed.</strong> Hidden: only you can see this.";
     if (!message && String(live) !== box.getAttribute("data-published")) message = "Saved. The public site changes in a few minutes.";
     box.classList.toggle("nb-is-live", live);
     var btn = document.createElement("button");
@@ -130,7 +130,7 @@
     btn.className = "nb-status-btn" + (live ? " nb-status-undo" : "");
     btn.title = "Only you see this button";
     btn.disabled = !!busy;
-    btn.textContent = busy ? "Saving…" : live ? "Unpublish" : "Publish";
+    btn.textContent = busy ? "Saving…" : live ? "Back to seed" : "Publish";
     btn.addEventListener("click", function () {
       var to = !live;
       show("", true);

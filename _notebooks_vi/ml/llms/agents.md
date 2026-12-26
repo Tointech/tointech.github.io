@@ -1,8 +1,6 @@
 ---
 title: LLM Agents and Tool Use
-author: Claude (AI)
 subtitle: "Agent LLM và cách dùng công cụ"
-status: seed
 updated: 2026-12-25
 order: 13
 tags: [llms, agents]

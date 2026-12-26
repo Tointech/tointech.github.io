@@ -1,8 +1,6 @@
 ---
 title: Writing a Paper
-author: Claude (AI)
 subtitle: "Viết bài báo khoa học"
-status: seed
 updated: 2026-12-26
 order: 6
 tags: [research-craft, writing, papers]

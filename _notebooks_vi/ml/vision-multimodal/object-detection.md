@@ -1,8 +1,6 @@
 ---
 title: Object Detection
-author: Claude (AI)
 subtitle: "Phát hiện đối tượng"
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [vision, detection]

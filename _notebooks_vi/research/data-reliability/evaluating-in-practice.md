@@ -1,8 +1,6 @@
 ---
 title: Evaluating Prediction Models in Practice
-author: Claude (AI)
 subtitle: "Đánh giá mô hình dự đoán trong thực tế"
-status: seed
 updated: 2026-12-26
 order: 5
 tags: [evaluation, data-reliability]

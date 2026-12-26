@@ -1,8 +1,6 @@
 ---
 title: Reinforcement Learning for Reasoning
-author: Claude (AI)
 subtitle: "Học tăng cường cho suy luận"
-status: seed
 updated: 2026-12-26
 subcategory: llms
 order: 12

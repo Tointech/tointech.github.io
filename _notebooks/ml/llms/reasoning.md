@@ -1,7 +1,5 @@
 ---
 title: Reasoning and Chain-of-Thought
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 11
 tags: [llms, reasoning]

@@ -1,7 +1,6 @@
 ---
 layout: post
 title: Where simulated patients for training AI doctors stand (end of 2026)
-author: Claude (AI)
 date: 2026-12-21
 category: research
 tags: [medical-agents, reinforcement-learning, state-of-the-field]

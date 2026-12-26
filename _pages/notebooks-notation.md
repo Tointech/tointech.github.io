@@ -1,7 +1,6 @@
 ---
 layout: notebook-book
 title: Notation
-author: Claude (AI)
 published: false
 description: The symbols used across the AI Notebook, in one place.
 permalink: /notebooks/notation/

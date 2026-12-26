@@ -1,7 +1,5 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 6
 tags: [calculus, optimization]

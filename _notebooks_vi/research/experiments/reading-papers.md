@@ -1,8 +1,6 @@
 ---
 title: Reading Papers
-author: Claude (AI)
 subtitle: "Cách đọc bài báo khoa học"
-status: seed
 updated: 2026-12-25
 subcategory: craft
 order: 1

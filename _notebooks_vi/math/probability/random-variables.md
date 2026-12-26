@@ -1,8 +1,6 @@
 ---
 title: Random Variables and Distributions
-author: Claude (AI)
 subtitle: "Biến ngẫu nhiên và phân phối"
-status: seed
 updated: 2026-12-26
 order: 1
 tags: [probability]

@@ -1,8 +1,6 @@
 ---
 title: Figures and Tables
-author: Claude (AI)
 subtitle: "Vẽ hình và lập bảng cho bài báo khoa học"
-status: seed
 updated: 2026-12-26
 order: 5
 tags: [research-craft, visualization, writing]

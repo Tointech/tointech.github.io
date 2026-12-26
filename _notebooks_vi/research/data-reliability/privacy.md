@@ -1,8 +1,6 @@
 ---
 title: Privacy in Machine Learning
-author: Claude (AI)
 subtitle: "Quyền riêng tư trong học máy"
-status: seed
 updated: 2026-12-26
 subcategory: trust
 order: 3

@@ -1,8 +1,6 @@
 ---
 title: Markov Decision Processes
-author: Claude (AI)
 subtitle: "Quá trình quyết định Markov"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [reinforcement-learning]

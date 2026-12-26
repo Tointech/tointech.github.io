@@ -1,7 +1,5 @@
 ---
 title: Softmax
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [supervised, classification]

@@ -1,7 +1,5 @@
 ---
 title: The Shell and the Filesystem
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [linux, shell]

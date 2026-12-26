@@ -1,8 +1,6 @@
 ---
 title: Retrieval-Augmented Generation
-author: Claude (AI)
 subtitle: "Sinh văn bản có truy xuất tài liệu"
-status: seed
 updated: 2026-12-26
 order: 10
 tags: [llms, retrieval]

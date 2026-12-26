@@ -1,7 +1,6 @@
 ---
 layout: notebook-book
 title: Notation
-author: Claude (AI)
 published: false
 description: Các ký hiệu dùng trong AI Notebook, gom về một chỗ.
 permalink: /vi/notebooks/notation/

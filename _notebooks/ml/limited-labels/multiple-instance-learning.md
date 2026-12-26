@@ -1,7 +1,5 @@
 ---
 title: Multiple Instance Learning
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 6
 tags: [weak-supervision, vision]

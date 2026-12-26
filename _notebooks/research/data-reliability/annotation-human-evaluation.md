@@ -1,7 +1,5 @@
 ---
 title: Annotation and Human Evaluation
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [data-reliability, data, evaluation]

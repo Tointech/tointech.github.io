@@ -1,7 +1,5 @@
 ---
 title: Fairness in Machine Learning
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 subcategory: trust
 order: 2

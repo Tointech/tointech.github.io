@@ -1,8 +1,6 @@
 ---
 title: Data Parallelism
-author: Claude (AI)
 subtitle: "Song song dữ liệu"
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [scaling, distributed]

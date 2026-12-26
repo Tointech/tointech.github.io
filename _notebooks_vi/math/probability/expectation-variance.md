@@ -1,8 +1,6 @@
 ---
 title: Expectation and Variance
-author: Claude (AI)
 subtitle: "Kỳ vọng và phương sai"
-status: seed
 updated: 2026-12-26
 order: 2
 tags: [probability]

@@ -1,7 +1,5 @@
 ---
 title: World Models
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 4
 tags: [reinforcement-learning, generative-models, planning]

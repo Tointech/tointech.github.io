@@ -1,8 +1,6 @@
 ---
 title: How a GPU Works
-author: Claude (AI)
 subtitle: "GPU hoạt động như thế nào?"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [hardware, gpu]

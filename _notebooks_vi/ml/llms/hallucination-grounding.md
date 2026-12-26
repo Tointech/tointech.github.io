@@ -1,8 +1,6 @@
 ---
 title: Hallucination and Grounding
-author: Claude (AI)
 subtitle: "Mô hình bịa thông tin và cách bám vào nguồn"
-status: seed
 updated: 2026-12-26
 order: 15
 tags: [llms, evaluation, multimodal]

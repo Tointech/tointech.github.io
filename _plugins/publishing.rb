@@ -72,8 +72,8 @@ module Publishing
     live = item.data["published"] == true
     path = CGI.escapeHTML(item.respond_to?(:collection) ? item.relative_path : item.path)
     html = %(<div class="nb-status-bar nb-publish-bar#{live ? ' nb-is-live' : ''}" id="publish-bar" data-path="#{path}" data-published="#{live}" data-signin="#{base}/admin/"#{site.unpublished ? '' : ' hidden'}>) +
-           %(<span class="nb-status-icon" aria-hidden="true">#{live ? '🌐' : '🔒'}</span>) +
-           %(<p class="nb-status-text">#{live ? '<strong>Published.</strong> Everyone can read this.' : '<strong>Not published.</strong> It is not on the public site.'}</p></div>) +
+           %(<span class="nb-status-icon" aria-hidden="true">#{live ? '🍃' : '🌱'}</span>) +
+           %(<p class="nb-status-text">#{live ? '<strong>Published.</strong> Everyone can read this.' : '<strong>Seed.</strong> Hidden: only you can see this.'}</p></div>) +
            %(<script defer src="#{base}/assets/js/publish-admin.js?v=#{version(site)}"></script>)
     at = item.output.index('<header class="post-header')
     finish = at && item.output.index("</header>", at)

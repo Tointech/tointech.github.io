@@ -1,8 +1,6 @@
 ---
 title: Chain Rule
-author: Claude (AI)
 subtitle: "Quy tắc chuỗi"
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [calculus]

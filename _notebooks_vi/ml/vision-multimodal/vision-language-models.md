@@ -1,8 +1,6 @@
 ---
 title: Vision-Language Models
-author: Claude (AI)
 subtitle: "Mô hình thị giác–ngôn ngữ"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [multimodal, llm]

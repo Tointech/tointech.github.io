@@ -64,7 +64,7 @@
           <option value="none">{{ t.labels_none }}</option>
         </select>
       </label>
-      <label class="nb-check"><input type="checkbox" name="seeds"> 🌱 {{ t.show_seeds }}</label>
+      <label class="nb-check"{% unless site.data.preview %} hidden{% endunless %}><input type="checkbox" name="seeds"> 🌱 {{ t.show_seeds }}</label>
       <label class="nb-check"><input type="checkbox" name="ghosts"> {{ t.show_ghosts }}</label>
       <label class="nb-check"><input type="checkbox" name="hubLinks"> {{ t.show_hub_links }}</label>
       <button type="button" class="nb-reset" id="nb-reset">{{ t.reset }}</button>
@@ -86,7 +86,7 @@
     {% if glossary_page %}<a href="{{ glossary_url | relative_url }}"><i class="fa-solid fa-language fa-xs"></i> {{ t.glossary }}</a>{% endif %}
   </span>
   <span class="nb-legend">
-    {% for s in statuses %}<span title="{{ s[1].label }}">{{ s[1].icon }} {{ s[1].short | default: s[0] }}</span>{% endfor %}
+    {% for s in statuses %}{% if s[0] == "seed" and site.data.preview != true %}{% continue %}{% endif %}<span title="{{ s[1].label }}">{{ s[1].icon }} {{ s[1].short | default: s[0] }}</span>{% endfor %}
     <span title="{{ rv.label }}">{{ rv.icon }} {{ rv.short }}</span>
   </span>
 </div>
@@ -121,7 +121,6 @@
                 <span class="nb-toc-num">{{ e.num }}</span>
                 <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
                 {% if e.subtitle %}<span class="nb-toc-sub">{{ e.subtitle }}</span>{% endif %}
-                {% if site.data.preview and e.published %}<span class="nb-toc-sub" title="Published">🌐</span>{% endif %}
                 <span class="nb-toc-dots"></span>
                 {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
                 <span class="nb-date">{{ e.updated | date: t.date_format }}</span>

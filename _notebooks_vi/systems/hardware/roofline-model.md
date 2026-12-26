@@ -1,8 +1,6 @@
 ---
 title: Arithmetic Intensity and the Roofline Model
-author: Claude (AI)
 subtitle: "Cường độ số học và mô hình Roofline"
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [hardware, performance]

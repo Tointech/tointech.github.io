@@ -1,8 +1,6 @@
 ---
 title: Experiments and Statistics
-author: Claude (AI)
 subtitle: "Thí nghiệm và thống kê"
-status: seed
 updated: 2026-12-25
 order: 3
 tags: [experiments, statistics]

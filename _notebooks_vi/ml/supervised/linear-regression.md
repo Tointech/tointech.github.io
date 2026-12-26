@@ -1,8 +1,6 @@
 ---
 title: Linear Regression
-author: Claude (AI)
 subtitle: "Hồi quy tuyến tính"
-status: seed
 updated: 2026-12-25
 order: 1
 tags: [supervised, regression]

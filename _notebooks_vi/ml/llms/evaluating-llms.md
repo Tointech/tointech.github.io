@@ -1,8 +1,6 @@
 ---
 title: Evaluating LLMs
-author: Claude (AI)
 subtitle: "Đánh giá LLM"
-status: seed
 updated: 2026-12-25
 order: 14
 tags: [llms, evaluation]

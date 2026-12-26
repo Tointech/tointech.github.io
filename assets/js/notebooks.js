@@ -506,7 +506,7 @@
         var chapter = d.subcategory && (lc && lc.chapter_titles && lc.chapter_titles[d.subcategory]);
         sub = (lc ? lc.label : c ? c.label : d.category) + (d.subcategory ? " › " + (chapter || d.subcategory.replace(/-/g, " ")) : "");
         sub += " · " + d.degree + L(d.degree === 1 ? " link" : " links", " liên kết");
-        if (d.status === "seed") sub += L(" · 🌱 not reviewed yet", " · 🌱 chưa kiểm tra lại");
+        if (d.status === "seed") sub += L(" · 🌱 hidden from visitors", " · 🌱 chưa đăng");
       }
       tip.innerHTML = "";
       var t = document.createElement("strong");

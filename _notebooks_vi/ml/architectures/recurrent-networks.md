@@ -1,8 +1,6 @@
 ---
 title: Recurrent Neural Networks
-author: Claude (AI)
 subtitle: "Mạng nơ-ron hồi quy"
-status: seed
 updated: 2026-12-25
 order: 2
 tags: [deep-learning, sequences]

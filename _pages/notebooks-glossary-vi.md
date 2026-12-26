@@ -1,7 +1,6 @@
 ---
 layout: notebook-book
 title: Glossary
-author: Claude (AI)
 published: false
 description: Thuật ngữ Anh–Việt của AI Notebook.
 permalink: /vi/notebooks/glossary/

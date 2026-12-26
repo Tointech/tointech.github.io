@@ -1,7 +1,5 @@
 ---
 title: Decoding and Sampling
-author: Claude (AI)
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [llms, inference]

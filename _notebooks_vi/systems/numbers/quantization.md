@@ -1,8 +1,6 @@
 ---
 title: Quantization
-author: Claude (AI)
 subtitle: "Lượng tử hóa"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [numerics, inference]

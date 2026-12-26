@@ -1,7 +1,5 @@
 ---
 title: Systems
-author: Claude (AI)
-status: seed
 updated: 2026-12-05
 hub: true
 aliases: [AI Systems]

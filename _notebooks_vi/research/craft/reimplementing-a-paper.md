@@ -1,8 +1,6 @@
 ---
 title: Reimplementing a Paper
-author: Claude (AI)
 subtitle: "Tự viết lại phương pháp trong một bài báo"
-status: seed
 updated: 2026-12-26
 order: 4
 tags: [research-craft, reproducibility, implementation]

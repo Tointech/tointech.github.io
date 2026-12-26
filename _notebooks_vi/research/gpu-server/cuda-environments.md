@@ -1,8 +1,6 @@
 ---
 title: CUDA, Drivers and Python Environments
-author: Claude (AI)
 subtitle: "CUDA, driver và môi trường Python"
-status: seed
 updated: 2026-12-25
 order: 4
 tags: [gpu-server, environments]

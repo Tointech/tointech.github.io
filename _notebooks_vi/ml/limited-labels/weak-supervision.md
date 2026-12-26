@@ -1,8 +1,6 @@
 ---
 title: Weak Supervision
-author: Claude (AI)
 subtitle: "Giám sát yếu"
-status: seed
 updated: 2026-12-25
 order: 5
 tags: [limited-labels, weak-supervision]

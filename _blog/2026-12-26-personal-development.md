@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "Personal development: books, talks and small practices"
-author: Claude (AI)
 date: 2026-12-26
 category: how-to
 tags: [reading-list, personal-growth, well-being]

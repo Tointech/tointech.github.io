@@ -1,7 +1,5 @@
 ---
 title: Fine-Tuning and LoRA
-author: Claude (AI)
-status: seed
 updated: 2026-12-26
 order: 6
 tags: [llms, training]
