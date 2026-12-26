@@ -21,14 +21,7 @@ redirect_from: /journal/2026-12-06-computational-pathology-state/ # its address 
 
 Computational pathology is the use of machine learning on digitised tissue slides: the glass slides a pathologist looks at under a microscope, scanned into images. In five years it went from task-specific convolutional networks trained on a few hundred slides to **foundation models** trained on millions of slides and reused for almost everything. This note explains how today's systems are built, layer by layer, what each layer is good at, where the field is still weak, and ends with the common pipeline that nearly every current system follows.
 
-<details markdown="1">
-<summary>Contents</summary>
-
-<!-- prettier-ignore -->
-- TOC
-{:toc}
-
-</details>
+<!-- nb-page-toc -->
 
 ## TL;DR
 

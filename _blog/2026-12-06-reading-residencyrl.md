@@ -21,14 +21,7 @@ redirect_from: /journal/2026-12-06-reading-residencyrl/ # its address before the
 
 **Paper:** _ResidencyRL: Reinforcement Learning in Simulated Clinical Environments_. Liévin, Schmidgall, Strother, Bijamov et al., Google DeepMind and Google Research, 2026. [arXiv 2608.07418](https://arxiv.org/abs/2608.07418) (numbers below are from v2, October 2026).
 
-<details markdown="1">
-<summary>Contents</summary>
-
-<!-- prettier-ignore -->
-- TOC
-{:toc}
-
-</details>
+<!-- nb-page-toc -->
 
 ## TL;DR
 

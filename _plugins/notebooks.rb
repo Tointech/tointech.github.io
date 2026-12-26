@@ -380,7 +380,8 @@ module Notebooks
   # Book-style contents at the top of every note, built from the note's own h2/h3 headings (kramdown gives
   # them ids) and put where the layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the
   # note's place in the book (note 9.4 -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the same numbers
-  # are added to the headings in the text.
+  # are added to the headings in the text. Blog posts put the same marker in their text and get the same
+  # Contents without the numbers: a post is read on its own, not as part of a book.
   module PageToc
     module_function
 
@@ -407,6 +408,7 @@ module Notebooks
 
       base = item.data["book_num"].to_s.split(".", 2)[1]
       prefix = base ? "#{base}." : ""
+      plain = item.respond_to?(:collection) && item.collection&.label == "blog"
       n2 = 0
       n3 = 0
       rows = +""
@@ -424,8 +426,11 @@ module Notebooks
           num = "#{prefix}#{[n2, 1].max}.#{n3}"
         end
         label = inner.gsub(/<[^>]+>/, "").strip
-        rows << %(<li class="nb-toc-l#{level}"><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
+        rows << %(<li class="nb-toc-l#{level}"><div class="nb-toc-row">)
+        rows << %(<span class="nb-toc-num">#{num}</span>) unless plain
         rows << %(<a href="##{id}">#{label}</a><span class="nb-toc-dots"></span></div></li>)
+        next %(<h#{level} id="#{id}"#{attrs}>#{inner}</h#{level}>) if plain
+
         %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{num}</span> #{inner}</h#{level}>)
       end
       lang = Notebooks.lang_of(item)

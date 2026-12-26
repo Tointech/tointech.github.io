@@ -22,14 +22,7 @@ A practical, reusable recipe for turning a pathology dataset into tile embedding
 
 For why the field works this way (tiles, frozen encoders, attention MIL), see [Where computational pathology stands](/blog/2026-12-06-computational-pathology-state/).
 
-<details markdown="1">
-<summary>Contents</summary>
-
-<!-- prettier-ignore -->
-- TOC
-{:toc}
-
-</details>
+<!-- nb-page-toc -->
 
 ## TL;DR
 

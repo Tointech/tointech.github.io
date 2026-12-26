@@ -21,14 +21,7 @@ redirect_from: /journal/2026-12-21-simulated-patients-state/ # its address befor
 
 To learn how to take a history, a medical student practises on actors who play patients. AI doctors now learn in a similar way, except that the patient is another language model. In about two years this **simulated patient** went from a way to test chatbots to the environment in which they are trained with reinforcement learning. This note explains how these patients are built, what the evidence says about them, and where the field is still weak. It ends with the common pipeline of current systems.
 
-<details markdown="1">
-<summary>Contents</summary>
-
-<!-- prettier-ignore -->
-- TOC
-{:toc}
-
-</details>
+<!-- nb-page-toc -->
 
 ## TL;DR
 
@@ -100,7 +93,7 @@ Most designs combine the same four parts.
 
 ## Three lines of work
 
-### 1. Doctors trained against a simulated patient
+### Doctors trained against a simulated patient
 
 [AMIE](https://arxiv.org/abs/2401.05654) (Google, 2024) set the pattern: one model played patient, doctor and critic, and the improved conversations became training data. It was not RL, but in a blinded text-based exam with human actors it was rated above primary care physicians on 28 of 32 axes scored by specialists. Since 2025 most work uses RL.
 
@@ -122,7 +115,7 @@ There is also a practical reason to keep the patient simple: Baichuan-M3 went ba
 
 For a closer look at one system, see the [ResidencyRL note](/blog/2026-12-06-reading-residencyrl/).
 
-### 2. Patients built to test doctors
+### Patients built to test doctors
 
 A second group builds much richer patients for evaluation.
 
@@ -138,7 +131,7 @@ A second group builds much richer patients for evaluation.
 
 The shared lesson is that a doctor's score depends heavily on who plays the patient. A single accuracy number without a description of the patient says little.
 
-### 3. Simulated users outside medicine
+### Simulated users outside medicine
 
 The most direct evidence that the training partner matters comes from general assistants.
 
