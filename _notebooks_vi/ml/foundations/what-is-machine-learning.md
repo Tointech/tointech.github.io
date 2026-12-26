@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 subtitle: "Học máy là gì?"
-status: seed
+status: leaf
 updated: 2026-12-25
 order: 1
 tags: [foundations]
