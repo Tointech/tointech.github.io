@@ -55,7 +55,6 @@ collections:
           - { label: How-to, value: how-to }
       - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics, e.g. pathology, llm" }
       - { name: related_posts, widget: hidden, default: false }
-      - { name: author, label: Written by, widget: string, required: false, hint: "Leave empty for your own posts." }
       - { name: published, label: Published, widget: boolean, default: false, hint: "Off: only you can see it. On: everyone can read it on the site." }
       - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
 
@@ -92,15 +91,6 @@ collections:
     public_folder: /assets/img/notebooks
     fields:
       - { name: title, label: Title, widget: string }
-      - name: status
-        label: Status
-        widget: select
-        default: seed
-        hint: "To mark a note as reviewed, use the button on the note's own page: it changes the English and the Vietnamese note together. A change here reaches the English note only."
-        options:
-          - { label: "🌱 seed: draft, not reviewed yet", value: seed }
-          - { label: "🍃 leaf: reviewed", value: leaf }
-      - { name: author, label: Written by, widget: string, required: false, hint: "Leave empty for your own notes." }
       - name: published
         label: Published
         widget: boolean
