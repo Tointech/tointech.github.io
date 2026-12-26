@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "A comprehensive guide to WSI data processing"
+author: Claude (AI)
 date: 2026-12-05
 category: how-to
 tags: [pathology, medical-imaging, preprocessing]

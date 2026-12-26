@@ -1,5 +1,6 @@
 ---
 title: Monitoring GPUs
+author: Claude (AI)
 subtitle: "Theo dõi GPU"
 status: seed
 updated: 2026-12-25

@@ -1,5 +1,6 @@
 ---
 title: Multiple Instance Learning
+author: Claude (AI)
 subtitle: "Học đa thể hiện"
 status: seed
 updated: 2026-12-25

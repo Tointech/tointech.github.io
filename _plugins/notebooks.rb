@@ -145,6 +145,8 @@ module Notebooks
             targets << target unless target == doc
             hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..].delete("'’"))}" : ""
             %(<a class="wikilink" href="#{@base}#{target.url}#{hash}">#{text}</a>)
+          elsif !@site.unpublished
+            text # public site: say nothing of a note that is hidden or not written
           else
             (missing[name] ||= []) << doc.url
             %(<span class="wikilink-missing" title="No note yet">#{text}</span>)
@@ -154,7 +156,7 @@ module Notebooks
         names = Array(doc.data["parents"]) + Array(doc.data["parent"])
         @parents[doc] = names.map do |name|
           parent = lookup(name.to_s)
-          (missing[name.to_s.strip] ||= []) << doc.url unless parent
+          (missing[name.to_s.strip] ||= []) << doc.url if parent.nil? && @site.unpublished
           parent
         end.compact.uniq - [doc]
         @parents[doc].each { |parent| @children[parent] << doc }
@@ -341,6 +343,7 @@ module Notebooks
         [{
           "title" => d.data["title"], "subtitle" => d.data["subtitle"], "url" => d.url, "num" => s["num"], "depth" => depth,
           "status" => d.data["status"], "updated" => d.data["updated"], "text" => text,
+          "published" => d.data["published"] == true,
         }] + flatten(s["sections"], depth + 1)
       end
     end

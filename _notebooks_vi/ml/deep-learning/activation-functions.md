@@ -1,5 +1,6 @@
 ---
 title: Activation Functions
+author: Claude (AI)
 subtitle: "Hàm kích hoạt"
 status: seed
 updated: 2026-12-26

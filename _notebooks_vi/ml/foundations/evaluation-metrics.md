@@ -1,5 +1,6 @@
 ---
 title: Evaluation Metrics
+author: Claude (AI)
 subtitle: "Các thước đo đánh giá"
 status: seed
 updated: 2026-12-25

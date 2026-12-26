@@ -1,5 +1,6 @@
 ---
 title: Knowledge Distillation
+author: Claude (AI)
 subtitle: "Chưng cất tri thức"
 status: seed
 updated: 2026-12-25

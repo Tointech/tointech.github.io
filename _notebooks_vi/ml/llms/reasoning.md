@@ -1,5 +1,6 @@
 ---
 title: Reasoning and Chain-of-Thought
+author: Claude (AI)
 subtitle: "Suy luận và chuỗi suy nghĩ"
 status: seed
 updated: 2026-12-25

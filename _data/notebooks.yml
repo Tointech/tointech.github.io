@@ -110,7 +110,9 @@ ui:
     updated: updated
     date_format: "%b %d, %Y"
     index_tag: "This note is part of the %t index"
-    seed_banner: "<strong>Draft, not reviewed yet.</strong> The author has not checked this note yet, so it may contain mistakes."
+    seed_banner: "<strong>Draft, not reviewed yet.</strong> No person has checked this note yet, so it may contain mistakes."
+    written_by: written by
+    nothing_published: Nothing is published here yet.
     in_index: In this index
     prev: ← previous
     next: next →
@@ -157,7 +159,9 @@ ui:
     updated: cập nhật
     date_format: "%d/%m/%Y"
     index_tag: "Bài này thuộc mục %t"
-    seed_banner: "<strong>Bản nháp, chưa kiểm tra lại.</strong> Tác giả chưa kiểm tra lại bài này nên có thể còn sai sót."
+    seed_banner: "<strong>Bản nháp, chưa kiểm tra lại.</strong> Chưa có người kiểm tra lại bài này nên có thể còn sai sót."
+    written_by: người viết
+    nothing_published: Chưa có bài nào được đăng.
     in_index: Trong mục này
     prev: ← bài trước
     next: bài sau →

@@ -1,5 +1,6 @@
 ---
 title: Decision Trees and Ensembles
+author: Claude (AI)
 subtitle: "Cây quyết định và mô hình tổ hợp"
 status: seed
 updated: 2026-12-25

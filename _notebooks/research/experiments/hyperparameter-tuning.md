@@ -1,5 +1,6 @@
 ---
 title: Hyperparameter Tuning
+author: Claude (AI)
 status: seed
 updated: 2026-12-25
 order: 2

@@ -1,5 +1,6 @@
 ---
 title: Logistic Regression
+author: Claude (AI)
 subtitle: "Hồi quy logistic"
 status: seed
 updated: 2026-12-25

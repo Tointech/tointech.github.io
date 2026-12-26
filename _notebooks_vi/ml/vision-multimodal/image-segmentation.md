@@ -1,5 +1,6 @@
 ---
 title: Image Segmentation
+author: Claude (AI)
 subtitle: "Phân vùng ảnh"
 status: seed
 updated: 2026-12-25

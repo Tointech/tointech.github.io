@@ -1,5 +1,6 @@
 ---
 title: NVLink, PCIe and Interconnects
+author: Claude (AI)
 subtitle: "Các kết nối giữa GPU"
 status: seed
 updated: 2026-12-25

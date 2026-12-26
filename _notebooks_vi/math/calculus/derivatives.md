@@ -1,5 +1,6 @@
 ---
 title: Derivatives
+author: Claude (AI)
 subtitle: "Đạo hàm"
 status: seed
 updated: 2026-12-25

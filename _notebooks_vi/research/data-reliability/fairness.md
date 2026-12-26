@@ -1,5 +1,6 @@
 ---
 title: Fairness in Machine Learning
+author: Claude (AI)
 subtitle: "Công bằng trong học máy"
 status: seed
 updated: 2026-12-26

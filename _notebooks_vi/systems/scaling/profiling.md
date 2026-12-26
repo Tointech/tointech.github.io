@@ -1,5 +1,6 @@
 ---
 title: Profiling and Speeding Up Training
+author: Claude (AI)
 subtitle: "Tìm chỗ chậm và tăng tốc huấn luyện"
 status: seed
 updated: 2026-12-26

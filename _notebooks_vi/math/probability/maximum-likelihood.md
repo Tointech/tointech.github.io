@@ -1,5 +1,6 @@
 ---
 title: Maximum Likelihood and MAP Estimation
+author: Claude (AI)
 subtitle: "Ước lượng hợp lý cực đại và ước lượng MAP"
 status: seed
 updated: 2026-12-25

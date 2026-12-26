@@ -25,6 +25,9 @@
   <h1 class="post-title">{{ book_title }}</h1>
 </header>
 
+{% if total == 0 %}
+  <p>{{ t.nothing_published }}</p>
+{% else %}
 <div class="nb-top">
   <aside class="nb-cats">
     <a href="#" class="nb-cat active" data-filter="">{{ t.all_notes }} <span class="nb-count">{{ total }}</span></a>
@@ -77,8 +80,10 @@
 <div class="nb-list-head">
   <input type="search" id="nb-search" class="nb-search" placeholder="{{ t.search }}" aria-label="{{ t.search }}" data-index="{{ front | append: 'search.json' | relative_url }}" data-base="{{ site.baseurl }}">
   <span class="nb-extra">
-    <a href="{{ front | append: 'notation/' | relative_url }}"><i class="fa-solid fa-square-root-variable fa-xs"></i> {{ t.notation }}</a>
-    <a href="{{ front | append: 'glossary/' | relative_url }}"><i class="fa-solid fa-language fa-xs"></i> {{ t.glossary }}</a>
+    {% assign notation_url = front | append: 'notation/' %}{% assign glossary_url = front | append: 'glossary/' %}
+    {% assign notation_page = site.pages | where: 'url', notation_url | first %}{% assign glossary_page = site.pages | where: 'url', glossary_url | first %}
+    {% if notation_page %}<a href="{{ notation_url | relative_url }}"><i class="fa-solid fa-square-root-variable fa-xs"></i> {{ t.notation }}</a>{% endif %}
+    {% if glossary_page %}<a href="{{ glossary_url | relative_url }}"><i class="fa-solid fa-language fa-xs"></i> {{ t.glossary }}</a>{% endif %}
   </span>
   <span class="nb-legend">
     {% for s in statuses %}<span title="{{ s[1].label }}">{{ s[1].icon }} {{ s[1].short | default: s[0] }}</span>{% endfor %}
@@ -116,6 +121,7 @@
                 <span class="nb-toc-num">{{ e.num }}</span>
                 <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
                 {% if e.subtitle %}<span class="nb-toc-sub">{{ e.subtitle }}</span>{% endif %}
+                {% if site.data.preview and e.published %}<span class="nb-toc-sub" title="Published">🌐</span>{% endif %}
                 <span class="nb-toc-dots"></span>
                 {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
                 <span class="nb-date">{{ e.updated | date: t.date_format }}</span>
@@ -136,3 +142,4 @@
 <script defer src="{{ d3_url }}" integrity="{{ d3.integrity.js }}" crossorigin="anonymous"></script>
 <script defer src="{{ '/assets/js/notebooks.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}

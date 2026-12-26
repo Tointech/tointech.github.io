@@ -43,6 +43,7 @@ layout: notebook-book
     <p class="nb-meta">
       {% if status %}<span title="{{ status.label }}"{% unless page.hub %} data-review-url="{{ page.url }}"{% endunless %}{% if page.status == 'seed' %} class="nb-seed"{% endif %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
       {{ t.updated }} {{ page.updated | default: page.date | date: t.date_format }}
+      {% if page.author %}&middot; {{ t.written_by }} {{ page.author }}{% endif %}
       {% if page.read_min %}&middot; {{ t.min_read | replace: '%n', page.read_min }}{% endif %}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
     </p>

@@ -1,5 +1,6 @@
 ---
 title: k-Nearest Neighbors
+author: Claude (AI)
 subtitle: "k láng giềng gần nhất"
 status: seed
 updated: 2026-12-25

@@ -1,5 +1,6 @@
 ---
 title: Principal Component Analysis
+author: Claude (AI)
 subtitle: "Phân tích thành phần chính"
 status: seed
 updated: 2026-12-25

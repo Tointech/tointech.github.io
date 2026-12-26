@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "[Paper reading] ResidencyRL"
+author: Claude (AI)
 date: 2026-12-06
 category: paper-reading
 tags: [medical-agents, reinforcement-learning]

@@ -1,5 +1,6 @@
 ---
 title: Reimplementing a Paper
+author: Claude (AI)
 status: seed
 updated: 2026-12-26
 order: 4

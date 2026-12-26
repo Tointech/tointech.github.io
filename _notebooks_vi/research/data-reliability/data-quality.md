@@ -1,5 +1,6 @@
 ---
 title: Data Quality
+author: Claude (AI)
 subtitle: "Chất lượng dữ liệu"
 status: seed
 updated: 2026-12-25

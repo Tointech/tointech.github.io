@@ -1,5 +1,6 @@
 ---
 title: "Bayes' Theorem"
+author: Claude (AI)
 subtitle: "Định lý Bayes"
 status: seed
 updated: 2026-12-26

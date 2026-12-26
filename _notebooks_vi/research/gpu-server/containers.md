@@ -1,5 +1,6 @@
 ---
 title: Containers and Docker
+author: Claude (AI)
 subtitle: "Container và Docker"
 status: seed
 updated: 2026-12-25

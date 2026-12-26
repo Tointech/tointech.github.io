@@ -1,5 +1,6 @@
 ---
 title: Evaluating Prediction Models in Practice
+author: Claude (AI)
 status: seed
 updated: 2026-12-26
 order: 5

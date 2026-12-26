@@ -1,5 +1,6 @@
 ---
 title: Decoding and Sampling
+author: Claude (AI)
 subtitle: "Giải mã và lấy mẫu"
 status: seed
 updated: 2026-12-25

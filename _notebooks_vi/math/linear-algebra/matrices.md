@@ -1,5 +1,6 @@
 ---
 title: Matrices
+author: Claude (AI)
 subtitle: "Ma trận"
 status: seed
 updated: 2026-12-25

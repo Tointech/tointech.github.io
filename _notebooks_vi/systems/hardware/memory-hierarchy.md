@@ -1,5 +1,6 @@
 ---
 title: Memory Hierarchy and Bandwidth
+author: Claude (AI)
 subtitle: "Phân cấp bộ nhớ và băng thông"
 status: seed
 updated: 2026-12-25

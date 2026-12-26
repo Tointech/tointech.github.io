@@ -1,5 +1,6 @@
 ---
 title: Residual Connections
+author: Claude (AI)
 subtitle: "Kết nối tắt"
 status: seed
 updated: 2026-12-25

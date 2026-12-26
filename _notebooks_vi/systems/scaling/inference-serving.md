@@ -1,5 +1,6 @@
 ---
 title: Inference Serving
+author: Claude (AI)
 subtitle: "Phục vụ mô hình khi suy luận"
 status: seed
 updated: 2026-12-25

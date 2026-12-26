@@ -1,5 +1,6 @@
 ---
 title: Euclidean Distance
+author: Claude (AI)
 subtitle: "Khoảng cách Euclid"
 status: seed
 updated: 2026-12-25

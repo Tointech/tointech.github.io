@@ -1,5 +1,6 @@
 ---
 title: The Shell and the Filesystem
+author: Claude (AI)
 subtitle: "Shell và hệ thống thư mục"
 status: seed
 updated: 2026-12-25

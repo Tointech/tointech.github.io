@@ -1,5 +1,6 @@
 ---
 title: Mixed-Precision Training
+author: Claude (AI)
 subtitle: "Huấn luyện với độ chính xác hỗn hợp"
 status: seed
 updated: 2026-12-25

@@ -1,5 +1,6 @@
 ---
 title: Dot Product and Norms
+author: Claude (AI)
 subtitle: "Tích vô hướng và chuẩn"
 status: seed
 updated: 2026-12-25

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Where computational pathology stands (end of 2026)
+author: Claude (AI)
 date: 2026-12-06
 category: research
 tags: [pathology, medical-imaging, state-of-the-field]

@@ -1,5 +1,6 @@
 ---
 title: Causal Inference
+author: Claude (AI)
 subtitle: "Suy luận nhân quả"
 status: seed
 updated: 2026-12-26

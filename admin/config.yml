@@ -55,7 +55,8 @@ collections:
           - { label: How-to, value: how-to }
       - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated topics, e.g. pathology, llm" }
       - { name: related_posts, widget: hidden, default: false }
-      - { name: published, label: Published, widget: boolean, default: true, hint: "Turn off to keep this entry as a hidden draft." }
+      - { name: author, label: Written by, widget: string, required: false, hint: "Leave empty for your own posts." }
+      - { name: published, label: Published, widget: boolean, default: false, hint: "Off: only you can see it. On: everyone can read it on the site." }
       - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
 
   # Written journal entries only; trips (_journal/travel/) are edited as files, since each needs its photo folder.
@@ -99,6 +100,12 @@ collections:
         options:
           - { label: "🌱 seed: draft, not reviewed yet", value: seed }
           - { label: "🍃 leaf: reviewed", value: leaf }
+      - { name: author, label: Written by, widget: string, required: false, hint: "Leave empty for your own notes." }
+      - name: published
+        label: Published
+        widget: boolean
+        default: false
+        hint: "Better: use the Publish button on the note's own page, which changes the English and the Vietnamese note together. A change here reaches the English note only."
       - { name: updated, label: Last updated, widget: datetime, type: date, format: YYYY-MM-DD, auto_now: true }
       - { name: order, label: Order in chapter, widget: number, value_type: int, required: false }
       - { name: tags, label: Tags, widget: list, required: false }

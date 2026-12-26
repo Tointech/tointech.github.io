@@ -1,5 +1,6 @@
 ---
 title: Reviewing a Paper
+author: Claude (AI)
 subtitle: "Phản biện bài báo khoa học"
 status: seed
 updated: 2026-12-26

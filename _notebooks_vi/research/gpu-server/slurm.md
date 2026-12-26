@@ -1,5 +1,6 @@
 ---
 title: Job Schedulers and Slurm
+author: Claude (AI)
 subtitle: "Bộ lập lịch job và Slurm"
 status: seed
 updated: 2026-12-25

@@ -1,5 +1,6 @@
 ---
 title: Hyperparameter Tuning
+author: Claude (AI)
 subtitle: "Tinh chỉnh siêu tham số"
 status: seed
 updated: 2026-12-25

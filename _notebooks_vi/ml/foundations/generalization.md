@@ -1,5 +1,6 @@
 ---
 title: Overfitting and Generalization
+author: Claude (AI)
 subtitle: "Quá khớp và khả năng tổng quát hóa"
 status: seed
 updated: 2026-12-26

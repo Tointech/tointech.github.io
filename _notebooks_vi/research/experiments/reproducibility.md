@@ -1,5 +1,6 @@
 ---
 title: Experiment Tracking and Reproducibility
+author: Claude (AI)
 subtitle: "Theo dõi thí nghiệm và khả năng tái lập"
 status: seed
 updated: 2026-12-25

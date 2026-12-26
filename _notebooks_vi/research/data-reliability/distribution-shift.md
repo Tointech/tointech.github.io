@@ -1,5 +1,6 @@
 ---
 title: Distribution Shift
+author: Claude (AI)
 subtitle: "Dịch chuyển phân phối"
 status: seed
 updated: 2026-12-25

@@ -1,5 +1,6 @@
 ---
 title: Random Variables and Distributions
+author: Claude (AI)
 status: seed
 updated: 2026-12-26
 order: 1

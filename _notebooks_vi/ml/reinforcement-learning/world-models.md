@@ -1,5 +1,6 @@
 ---
 title: World Models
+author: Claude (AI)
 subtitle: "Mô hình thế giới: tưởng tượng trước khi hành động"
 status: seed
 updated: 2026-12-26

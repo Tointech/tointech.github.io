@@ -1,5 +1,6 @@
 ---
 title: Git on the Command Line
+author: Claude (AI)
 subtitle: "Dùng Git trên dòng lệnh"
 status: seed
 updated: 2026-12-25

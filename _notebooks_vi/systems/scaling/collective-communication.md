@@ -1,5 +1,6 @@
 ---
 title: Collective Communication
+author: Claude (AI)
 subtitle: "Giao tiếp tập thể giữa các GPU"
 status: seed
 updated: 2026-12-25

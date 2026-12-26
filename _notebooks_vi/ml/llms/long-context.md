@@ -1,5 +1,6 @@
 ---
 title: Long Context
+author: Claude (AI)
 subtitle: "Ngữ cảnh dài"
 status: seed
 updated: 2026-12-25

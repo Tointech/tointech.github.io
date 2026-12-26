@@ -1,17 +1,36 @@
 ---
 layout: post
 title: "Blogs, videos, courses and books worth your time in machine learning"
+author: Claude (AI)
 date: 2026-12-26
 category: how-to
-tags: [reading-list, learning, research-skills]
+tags: [reading-list, learning, research-skills, graduate-school]
 related_posts: false
-description: "A short, selective list for learning machine learning and research: blogs and YouTube channels by people who show their work, courses with open material, and books to keep, with what each is good for."
+description: "A short, selective list for learning machine learning and research: blogs and YouTube channels by people who show their work, courses with open material, books to keep, and honest advice on graduate school, research and writing."
 last_modified_at: 2026-12-26
 ---
 
-There is far more good material on machine learning than anyone can read, and even more that only repeats it. This list is short on purpose. Each entry says what it is good for and, for most blogs and channels, where to start.
+There is far more good material on machine learning than anyone can read, and even more that only repeats it. This list is short on purpose, and it has two halves. The first is for **learning the field**: blogs, YouTube channels, courses and books. The second is for **becoming a researcher**: graduate school, choosing and doing research, writing and speaking. Each entry says what it is good for.
 
 <!-- nb-page-toc -->
+
+## Where to start
+
+| You want to... | Start with |
+| --- | --- |
+| **Learn the field** | |
+| Get a first picture of neural networks | 3Blue1Brown, [Neural networks](https://www.3blue1brown.com/topics/neural-networks) |
+| Learn deep learning from zero, by coding | Karpathy, [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) |
+| Have one main textbook | Prince, [Understanding Deep Learning](https://udlbook.github.io/udlbook/) |
+| Repair your mathematics | [Mathematics for Machine Learning](https://mml-book.github.io/) |
+| Understand language models deeply | Stanford [CS336](https://cs336.stanford.edu/) |
+| Get an overview of a new topic | [Lil'Log](https://lilianweng.github.io/) |
+| **Become a researcher** | |
+| Decide on a PhD and apply | Harchol-Balter, [Applying to Ph.D. Programs](https://www.cs.cmu.edu/~harchol/gradschooltalk.pdf) |
+| Choose between offers | Dettmers, [How to Choose Your Grad School](https://timdettmers.com/2022/03/13/how-to-choose-your-grad-school/) |
+| Choose a research problem | Schulman, [An Opinionated Guide to ML Research](http://joschu.net/blog/opinionated-guide-ml-research.html) |
+| Feel less lost when nothing works | Schwartz, [The importance of stupidity in scientific research](https://web.stanford.edu/~fukamit/schwartz-2008.pdf) |
+| Write your first paper | Peyton Jones, [How to Write a Great Research Paper](https://www.youtube.com/watch?v=VK51E3gHENc) |
 
 ## How this list was chosen
 
@@ -21,18 +40,6 @@ There is far more good material on machine learning than anyone can read, and ev
 - **They are open.** Almost everything here can be read or watched for free. The exceptions are marked.
 
 Fame was not a reason to include anyone, and a missing name means nothing. All links were opened in December 2026.
-
-## If you only pick a few
-
-| You want to... | Start with |
-| --- | --- |
-| Learn deep learning from zero, by coding | Karpathy, [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) |
-| Have one main textbook | Prince, [Understanding Deep Learning](https://udlbook.github.io/udlbook/) |
-| Repair your mathematics | [Mathematics for Machine Learning](https://mml-book.github.io/), with [3Blue1Brown](https://www.3blue1brown.com/) for the pictures |
-| Understand language models deeply | Stanford [CS336](https://cs336.stanford.edu/) |
-| Watch one series before anything else | 3Blue1Brown, [Neural networks](https://www.3blue1brown.com/topics/neural-networks) |
-| Get an overview of a new topic | [Lil'Log](https://lilianweng.github.io/) |
-| Become a better researcher | Hamming, [You and Your Research](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html), then Schulman's [guide](http://joschu.net/blog/opinionated-guide-ml-research.html) |
 
 ## Blogs
 
@@ -49,7 +56,7 @@ Fame was not a reason to include anyone, and a missing name means nothing. All l
 - **[Andrej Karpathy](https://karpathy.github.io/)**. Practical wisdom in plain words, with small programs that contain the whole idea. His shorter notes are on a [second blog](https://karpathy.bearblog.dev/). _Start with:_ [A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/).
 - **[Sebastian Raschka](https://sebastianraschka.com/blog/)**. Language models explained through code, and comparisons of new architectures that go into the details. Also see his newsletter, [Ahead of AI](https://magazine.sebastianraschka.com/), part of which is for paying readers.
 - **[Horace He](https://horace.io/brrr_intro.html)**. This one article explains why a model runs slowly: computing, moving data or overhead. Many people never look at a GPU the same way again.
-- **[Tim Dettmers](https://timdettmers.com/)**. Hardware and efficient training, together with unusually frank advice on life in research. _Start with:_ [How to Choose Your Grad School](https://timdettmers.com/2022/03/13/how-to-choose-your-grad-school/).
+- **[Tim Dettmers](https://timdettmers.com/)**. Hardware and efficient training explained with real calculations. His advice on graduate school is [further down](#graduate-school).
 - **[Connectionism](https://thinkingmachines.ai/blog/)**, Thinking Machines Lab. Careful experiments on training and running language models. A company blog, so keep that in mind, but the posts carry real detail.
 - **[Interconnects](https://www.interconnects.ai/)**, Nathan Lambert. What is happening in open models and post-training, from someone who trains them. Good for context; opinions are clearly opinions. Some posts are for paying readers.
 
@@ -59,12 +66,6 @@ Fame was not a reason to include anyone, and a missing name means nothing. All l
 - **[arg min](https://www.argmin.net/)**, Ben Recht. Questions what the field takes for granted about statistics, evaluation and decisions. You will not agree with everything, which is the point.
 - **[inFERENCe](https://www.inference.vc/)**, Ferenc Huszár. Thinks aloud about why methods work, and returns to old opinions to see how they held up. _Start with:_ [ML beyond Curve Fitting](https://www.inference.vc/untitled/), an introduction to causal inference.
 - **[Transformer Circuits](https://transformer-circuits.pub/)**, Anthropic's interpretability team. Long studies of what happens inside language models, with interactive figures. _Start with:_ [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html).
-
-### The craft of research
-
-- **[Bounded Regret](https://bounded-regret.ghost.io/)**, Jacob Steinhardt. Treats research as a skill that can be trained, and makes forecasts that can turn out wrong. _Start with:_ [Film Study for Research](https://bounded-regret.ghost.io/film-study/).
-- **[Terence Tao, career advice](https://terrytao.wordpress.com/career-advice/)**. Written for mathematicians, useful to everyone: work hard, be patient, ask yourself simple questions.
-- **[Neel Nanda](https://www.neelnanda.io/blog)**. Concrete advice on getting into research, choosing projects and learning fast.
 
 ## YouTube channels
 
@@ -88,13 +89,6 @@ Videos are good for a first picture of an idea, and for watching someone work. T
 
 - **[Yannic Kilcher](https://www.youtube.com/@YannicKilcher)**. Reads papers aloud and says where he is not convinced. Watch it to learn how to question a paper. Uploads are now irregular, but the archive is large. _Start with:_ [Attention Is All You Need](https://www.youtube.com/watch?v=iDulhoQ2pro).
 - **[Machine Learning Street Talk](https://www.youtube.com/@MachineLearningStreetTalk)**. Long interviews with researchers who disagree with each other. Good for hearing the open questions; treat strong claims as opinions.
-
-### Writing
-
-Two single talks rather than channels:
-
-- **[How to Write a Great Research Paper](https://www.youtube.com/watch?v=VK51E3gHENc)**, Simon Peyton Jones. Start writing before the research is finished, and let the paper carry one clear idea.
-- **[The Craft of Writing Effectively](https://www.youtube.com/watch?v=vtIzMaLkCaM)**, Larry McEnerney (University of Chicago). Readers do not care what you know; they care whether it is valuable to them. Uncomfortable and useful.
 
 ## Courses
 
@@ -123,11 +117,6 @@ Most of these publish slides and assignments, and many publish videos. **Do the 
 - **[MIT 6.5940: Efficient Deep Learning](https://hanlab.mit.edu/courses/2024-fall-65940)**, Song Han. Pruning, quantization and distillation: how to make models small and fast.
 - **[Deep Learning Systems](https://dlsyscourse.org/)**, Carnegie Mellon. You write a small deep learning library, and then understand what PyTorch does for you.
 
-### Doing and writing research
-
-- **[Stanford CS197: Computer Science Research](https://web.stanford.edu/class/cs197/)**. How to find a question, argue for it, evaluate it and write it up. Few courses teach this openly.
-- **[Writing in the Sciences](https://www.coursera.org/learn/sciwrite)**, Kristin Sainani (Stanford). Learn to cut useless words and write sentences that people can follow. On Coursera; check what is currently free.
-
 ## Books
 
 ### Mathematics
@@ -153,17 +142,74 @@ Most of these publish slides and assignments, and many publish videos. **Do the 
 - **[Fairness and Machine Learning](https://fairmlbook.org/)**, Barocas, Hardt and Narayanan. Starts where it should: when should a decision be automated at all? _Free PDF._
 - **[Calling Bullshit](https://www.callingbullshit.org/)**, Bergstrom and West. How to notice misleading numbers and charts, including your own. The course material is free; _the book is not._
 
-### Thinking, writing and showing
+## Graduate school
 
-- **[The Craft of Research](https://press.uchicago.edu/ucp/books/book/chicago/C/bo215874008.html)**, Booth, Colomb, Williams and later editors. How to turn an interest into a question, and a question into an argument. _Not free; most university libraries have it._
+Much of this advice comes from people who did well at well-known American universities. It is honest, but it is one kind of experience. Deadlines, funding and the way you are admitted differ between countries, so check those locally, and talk to students who are in the program now.
+
+### Deciding and applying
+
+- **[The illustrated guide to a Ph.D.](https://matt.might.net/articles/phd-school-in-pictures/)**, Matt Might. A dozen drawings that show what a PhD is: a small dent in the edge of what people know. Two minutes, and good to return to.
+- **[Applying to Ph.D. Programs in Computer Science](https://www.cs.cmu.edu/~harchol/gradschooltalk.pdf)**, Mor Harchol-Balter. What a PhD involves, whether you want one, and how applications are read. An older text, so trust the reasoning more than the details.
+- **[Machine Learning PhD Applications](https://timdettmers.com/2018/11/26/phd-applications/)**, Tim Dettmers. Letters, statement, publications and choosing where to apply, piece by piece. Written in 2018 for people who already have some research, and aimed at top programs. Do not take it as the minimum for everyone.
+- **[How to write a cold email](https://github.com/jbhuang0604/awesome-tips/blob/main/cold-emails.md)**, Jia-Bin Huang. Short advice for writing to a professor you have never met.
+
+### Choosing an advisor and a place
+
+The advisor will shape your days more than the name of the university. Talk to current students alone, and to someone who left.
+
+- **[How to Choose Your Grad School](https://timdettmers.com/2022/03/13/how-to-choose-your-grad-school/)**, Tim Dettmers. Goes beyond prestige to advising style, peers, well-being and the kind of person you want to become.
+- **[How to Pick a Graduate Advisor](https://www.ibiology.org/professional-development/pick-graduate-advisor/)**, Ben Barres. A talk by a neuroscientist who cared deeply about students. A good scientist is not enough; you also need a good mentor, and there are ways to find out.
+
+### Living through it
+
+- **[A Survival Guide to a PhD](https://karpathy.github.io/2016/09/07/phd/)**, Andrej Karpathy. The whole journey in one post: whether to start, the adviser, topics, papers, code, talks and conferences.
+- **[10 Tips for Research and a PhD](https://www.ruder.io/10-tips-for-research-and-a-phd/)**, Sebastian Ruder. Read broadly, collaborate, keep a source of positive energy, play the long game.
+- **[Working with your mentors](https://github.com/jbhuang0604/awesome-tips/blob/main/working-with-mentor.md)**, Jia-Bin Huang. Help them help you: send updates before the meeting, a summary and a plan after it.
+- **[Advice for Research Students](https://www.cs.jhu.edu/~jason/advice/)**, Jason Eisner. A collection to search when a question comes up, from reading a paper to dealing with an advisor who does not answer.
+
+## Doing research
+
+### Choosing a problem
+
+- **[An Opinionated Guide to ML Research](http://joschu.net/blog/opinionated-guide-ml-research.html)**, John Schulman (2020). How to choose problems, keep a notebook and make steady progress. The best single text here for machine learning.
+- **[How To Choose a Good Scientific Problem](https://doi.org/10.1016/j.molcel.2009.09.013)**, Uri Alon (2009). Three pages, one picture: how feasible is it, and how interesting is it _to you_? His advice to new students is to take about three months before committing. _The journal may ask for access._
+- **[Research Taste Exercises](https://colah.github.io/notes/taste/)**, Christopher Olah. Concrete exercises for the skill everyone says cannot be taught.
+- **[You and Your Research](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html)**, Richard Hamming (1986). What are the important problems in your field, and why are you not working on them?
+
+### Working day to day
+
+- **[Research as a Stochastic Decision Process](https://cs.stanford.edu/~jsteinhardt/ResearchasaStochasticDecisionProcess.html)**, Jacob Steinhardt. In which order should you try the uncertain parts of a project? Start with what tells you the most for the least time, not with what is easiest.
+- **[Bounded Regret](https://bounded-regret.ghost.io/)**, Jacob Steinhardt. Treats research as a skill that can be trained, and makes forecasts that can turn out wrong. _Start with:_ [Film Study for Research](https://bounded-regret.ghost.io/film-study/).
+- **[How to make steady progress](https://github.com/jbhuang0604/awesome-tips/blob/main/steady-progress.md)**, Jia-Bin Huang. What to do when it just does not work: work backwards, try a toy example, change one thing at a time.
+- **[Stanford CS197: Computer Science Research](https://web.stanford.edu/class/cs197/)**. How to find a question, argue for it, evaluate it and write it up. Few courses teach this openly.
+- **[Neel Nanda](https://www.neelnanda.io/blog)**. Concrete advice on getting into research, choosing projects and learning fast.
+
+### Honesty and doubt
+
+- **[The importance of stupidity in scientific research](https://web.stanford.edu/~fukamit/schwartz-2008.pdf)**, Martin Schwartz (2008). A single page. Feeling stupid means you have reached something nobody knows yet, which is where research begins.
+- **[Cargo Cult Science](https://calteches.library.caltech.edu/51/2/CargoCult.htm)**, Richard Feynman (1974). "The first principle is that you must not fool yourself—and you are the easiest person to fool."
+- **[Troubling Trends in Machine Learning Scholarship](https://arxiv.org/abs/1807.03341)**, Lipton and Steinhardt (2018). Speculation dressed as explanation, gains with unclear causes, mathematics for show. Use it as a checklist for your own drafts.
+- **[Terence Tao, career advice](https://terrytao.wordpress.com/career-advice/)**. Written for mathematicians, useful to everyone: work hard, be patient, ask yourself simple questions.
 - **[The Art of Doing Science and Engineering](https://press.stripe.com/the-art-of-doing-science-and-engineering)**, Richard Hamming. Stories about how good work gets done, and how good people miss it. _Not free._
-- **[Fundamentals of Data Visualization](https://clauswilke.com/dataviz/)**, Claus Wilke. Shows bad, ugly and good versions of the same figure. Read it before your next paper. _Free online._
 
-## Three short reads to come back to
+## Reading, writing and speaking
 
-- Richard Hamming, [You and Your Research](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html) (1986). What are the important problems in your field, and why are you not working on them?
-- Richard Feynman, [Cargo Cult Science](https://calteches.library.caltech.edu/51/2/CargoCult.htm) (1974). "The first principle is that you must not fool yourself—and you are the easiest person to fool."
-- John Schulman, [An Opinionated Guide to ML Research](http://joschu.net/blog/opinionated-guide-ml-research.html) (2020). How to choose problems, keep a notebook and make steady progress.
+### Reading papers
+
+- **[How to Read a Paper](https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf)**, S. Keshav. Read in three passes, and stop after the first if the paper is not for you. Two pages.
+
+### Writing
+
+- **[How to Write a Great Research Paper](https://www.youtube.com/watch?v=VK51E3gHENc)**, Simon Peyton Jones. Start writing before the research is finished, and let the paper carry one clear idea.
+- **[The Craft of Writing Effectively](https://www.youtube.com/watch?v=vtIzMaLkCaM)**, Larry McEnerney (University of Chicago). Readers do not care what you know; they care whether it is valuable to them. Uncomfortable and useful.
+- **[Tips for Writing Technical Papers](https://cs.stanford.edu/people/widom/paper-writing.html)**, Jennifer Widom. Section by section, with the five questions an introduction must answer.
+- **[Writing in the Sciences](https://www.coursera.org/learn/sciwrite)**, Kristin Sainani (Stanford). Learn to cut useless words and write sentences that people can follow. On Coursera; check what is currently free.
+- **[The Craft of Research](https://press.uchicago.edu/ucp/books/book/chicago/C/bo215874008.html)**, Booth, Colomb, Williams and later editors. How to turn an interest into a question, and a question into an argument. _Not free; most university libraries have it._
+- **[Fundamentals of Data Visualization](https://clauswilke.com/dataviz/)**, Claus Wilke. Shows bad, ugly and good versions of the same figure. Read it before you make the figures for your next paper. _Free online._
+
+### Speaking
+
+- **[How to Speak](https://www.youtube.com/watch?v=Unzc731iCUY)**, Patrick Winston (MIT). An hour on how to begin, how to end and why not to read your slides aloud. It practises what it teaches.
 
 ## How to use a list like this
 

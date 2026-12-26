@@ -1,5 +1,6 @@
 ---
 title: Processes and Resources
+author: Claude (AI)
 subtitle: "Tiến trình và tài nguyên"
 status: seed
 updated: 2026-12-25

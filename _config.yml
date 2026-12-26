@@ -303,16 +303,24 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  # Blog posts and notes stay hidden until their own header says `published: true` (see _plugins/publishing.rb).
+  - scope:
+      path: ""
+      type: blog
+    values:
+      published: false
   - scope:
       path: ""
       type: notebooks
     values:
+      published: false
       layout: notebook
       render_with_liquid: false
   - scope:
       path: ""
       type: notebooks_vi
     values:
+      published: false
       layout: notebook
       render_with_liquid: false
       lang: vi

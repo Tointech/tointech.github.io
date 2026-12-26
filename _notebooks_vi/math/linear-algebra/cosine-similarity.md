@@ -1,5 +1,6 @@
 ---
 title: Cosine Similarity
+author: Claude (AI)
 subtitle: "Độ tương đồng cosine"
 status: seed
 updated: 2026-12-25

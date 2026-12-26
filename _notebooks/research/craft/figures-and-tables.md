@@ -1,5 +1,6 @@
 ---
 title: Figures and Tables
+author: Claude (AI)
 status: seed
 updated: 2026-12-26
 order: 5

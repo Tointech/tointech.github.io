@@ -1,5 +1,6 @@
 ---
 title: Numerical Stability
+author: Claude (AI)
 subtitle: "Ổn định số học"
 status: seed
 updated: 2026-12-25

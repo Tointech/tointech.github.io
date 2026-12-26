@@ -1,5 +1,6 @@
 ---
 title: Mutual Information
+author: Claude (AI)
 subtitle: "Thông tin tương hỗ"
 status: seed
 updated: 2026-12-26

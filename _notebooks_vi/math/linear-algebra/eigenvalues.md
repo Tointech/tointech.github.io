@@ -1,5 +1,6 @@
 ---
 title: Eigenvalues and Eigenvectors
+author: Claude (AI)
 subtitle: "Trị riêng và vector riêng"
 status: seed
 updated: 2026-12-25

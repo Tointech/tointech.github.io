@@ -1,5 +1,6 @@
 ---
 title: Gaussian Distribution
+author: Claude (AI)
 subtitle: "Phân phối Gauss"
 status: seed
 updated: 2026-12-25

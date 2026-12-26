@@ -1,5 +1,6 @@
 ---
 title: Span, Basis and Rank
+author: Claude (AI)
 subtitle: "Không gian sinh, cơ sở và hạng"
 status: seed
 updated: 2026-12-25

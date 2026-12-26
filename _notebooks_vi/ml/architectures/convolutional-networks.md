@@ -1,5 +1,6 @@
 ---
 title: Convolutional Neural Networks
+author: Claude (AI)
 subtitle: "Mạng nơ-ron tích chập"
 status: seed
 updated: 2026-12-25

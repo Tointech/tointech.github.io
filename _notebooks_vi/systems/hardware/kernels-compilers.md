@@ -1,5 +1,6 @@
 ---
 title: Kernels and Compilers
+author: Claude (AI)
 subtitle: "Kernel và trình biên dịch"
 status: seed
 updated: 2026-12-25

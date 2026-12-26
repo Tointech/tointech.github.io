@@ -1,5 +1,6 @@
 ---
 title: PyTorch Essentials
+author: Claude (AI)
 subtitle: "Những kiến thức PyTorch cốt lõi"
 status: seed
 updated: 2026-12-25

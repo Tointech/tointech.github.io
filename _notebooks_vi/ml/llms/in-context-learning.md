@@ -1,5 +1,6 @@
 ---
 title: In-Context Learning and Prompting
+author: Claude (AI)
 subtitle: "Học trong ngữ cảnh và viết prompt"
 status: seed
 updated: 2026-12-26

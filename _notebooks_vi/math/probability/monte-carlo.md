@@ -1,5 +1,6 @@
 ---
 title: Sampling and Monte Carlo
+author: Claude (AI)
 subtitle: "Lấy mẫu và phương pháp Monte Carlo"
 status: seed
 updated: 2026-12-25

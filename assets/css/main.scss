@@ -1989,3 +1989,12 @@ ol.trip-stops {
     grid-template-columns: 1fr;
   }
 }
+
+// The owner's publish switch on posts and notes (_plugins/publishing.rb); visitors never see it.
+.nb-publish-bar {
+  margin: 0.4rem 0 1rem;
+  background: rgba(128, 128, 128, 0.13);
+}
+.nb-publish-bar.nb-is-live {
+  background: rgba(0, 184, 148, 0.09);
+}

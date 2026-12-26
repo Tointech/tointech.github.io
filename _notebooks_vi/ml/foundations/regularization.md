@@ -1,5 +1,6 @@
 ---
 title: Regularization
+author: Claude (AI)
 subtitle: "Chính quy hóa"
 status: seed
 updated: 2026-12-25

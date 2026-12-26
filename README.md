@@ -27,4 +27,10 @@ Sign in with a GitHub token (one-time per browser):
 
 Notes start as 🌱 seed (not reviewed yet). After signing in at `/admin/`, open any note in the same browser: a **Mark as reviewed** button appears under its title. It sets the note to 🍃 leaf in both languages with one commit; the same button turns it back into a seed. Visitors do not see the button, and GitHub refuses the change without a token that can write to this repository.
 
+### Publishing
+
+Blog posts and notebook notes are hidden until their header says `published: true`; without that line they are not built, listed, searched or linked on the public site (`_config.yml`, `_plugins/publishing.rb`). To read everything, run `bin/preview` and open http://localhost:4000/. Each post and note there has a **Publish** button once you are signed in at `/admin/` in the same browser; a note is published in both languages. Published pages show you **Unpublish** in the same place. Entries with `author: Claude (AI)` were written by AI.
+
+This hides pages from the website only. The repository is public, so the source files can still be read on GitHub.
+
 To add a collection or a field (for example `_news/`), edit `admin/config.yml`.

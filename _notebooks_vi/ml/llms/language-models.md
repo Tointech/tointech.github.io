@@ -1,5 +1,6 @@
 ---
 title: Language Models
+author: Claude (AI)
 subtitle: "Mô hình ngôn ngữ"
 status: seed
 updated: 2026-12-25

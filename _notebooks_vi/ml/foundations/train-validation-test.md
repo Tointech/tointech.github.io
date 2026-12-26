@@ -1,5 +1,6 @@
 ---
 title: Train, Validation and Test Sets
+author: Claude (AI)
 subtitle: "Tập huấn luyện, tập validation và tập test"
 status: seed
 updated: 2026-12-25

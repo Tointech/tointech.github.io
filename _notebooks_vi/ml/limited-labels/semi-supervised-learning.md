@@ -1,5 +1,6 @@
 ---
 title: Semi-Supervised Learning
+author: Claude (AI)
 subtitle: "Học bán giám sát"
 status: seed
 updated: 2026-12-25

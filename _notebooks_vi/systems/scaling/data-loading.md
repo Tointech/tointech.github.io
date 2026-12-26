@@ -1,5 +1,6 @@
 ---
 title: Data Loading and Storage
+author: Claude (AI)
 subtitle: "Nạp và lưu trữ dữ liệu huấn luyện"
 status: seed
 updated: 2026-12-26

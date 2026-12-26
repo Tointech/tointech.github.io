@@ -1,5 +1,6 @@
 ---
 title: Backpropagation
+author: Claude (AI)
 subtitle: "Lan truyền ngược"
 status: seed
 updated: 2026-12-25

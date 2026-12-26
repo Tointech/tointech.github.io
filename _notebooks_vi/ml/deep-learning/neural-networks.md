@@ -1,5 +1,6 @@
 ---
 title: Neural Networks
+author: Claude (AI)
 subtitle: "Mạng nơ-ron"
 status: seed
 updated: 2026-12-25

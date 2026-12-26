@@ -1,5 +1,6 @@
 ---
 title: Writing a Paper
+author: Claude (AI)
 subtitle: "Viết bài báo khoa học"
 status: seed
 updated: 2026-12-26

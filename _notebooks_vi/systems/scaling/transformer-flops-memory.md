@@ -1,5 +1,6 @@
 ---
 title: FLOPs and Memory of a Transformer
+author: Claude (AI)
 subtitle: "Số FLOPs và bộ nhớ của một Transformer"
 status: seed
 updated: 2026-12-25

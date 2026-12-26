@@ -1,5 +1,6 @@
 ---
 title: Self-Supervised Learning
+author: Claude (AI)
 subtitle: "Học tự giám sát"
 status: seed
 updated: 2026-12-25
