@@ -544,30 +544,6 @@ html[data-theme="dark"] {
   border-bottom: 1px dashed var(--global-text-color-light);
   cursor: help;
 }
-.nb-backlinks {
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
-  line-height: 1.7;
-}
-.nb-backlinks h2 {
-  display: inline;
-  margin-right: 0.35rem;
-  font-size: inherit;
-  font-weight: 700;
-}
-.nb-backlinks h2::after {
-  content: ":";
-}
-.nb-backlinks ul,
-.nb-backlinks li {
-  display: inline;
-  margin: 0;
-  padding: 0;
-}
-.nb-backlinks li + li::before {
-  content: "· ";
-  color: var(--global-text-color-light);
-}
 
 // Index tags on a note ("part of Distance Measures") and the member list on an index note
 .nb-index-tags {

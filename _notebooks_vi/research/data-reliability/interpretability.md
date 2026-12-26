@@ -3,7 +3,8 @@ title: Interpretability
 subtitle: "Khả năng diễn giải mô hình"
 status: seed
 updated: 2026-12-25
-order: 4
+subcategory: trust
+order: 1
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
 ---

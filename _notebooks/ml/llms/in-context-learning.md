@@ -1,7 +1,7 @@
 ---
 title: In-Context Learning and Prompting
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 9
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -94,11 +94,7 @@ $$
 Figure 1 shows why demonstrations help in two distinct ways. With the illustrative numbers there, zero-shot puts only $$0.30 + 0.10 = 0.40$$ of the probability on the two label words; the rest goes to other continuations ("The", a newline, "mixed"...). After four demonstrations, 0.96 of the mass is on the labels. Within the labels, $$\tilde p(\text{negative})$$ goes from $$0.30 / 0.40 = 0.75$$ to $$0.86 / 0.96 = 0.90$$. The first effect, learning the *format and label space*, is usually the larger one; the second, learning the *input–label mapping*, is real but smaller.
 
 ## Why it works
-Nothing in pretraining asks for ICL explicitly, yet the next-token objective rewards it. The web is full of documents that contain repeated structure: lists of question–answer pairs, tables, glossaries, code with test cases, translated sentence pairs. To predict the next entry well, a model gains from inferring what the earlier entries have in common and continuing the pattern. A few complementary views of what happens:
-
-- **Implicit task inference.** One can read ICL as Bayesian inference over a latent "task" or "document type": the demonstrations are evidence that sharpens the model's belief about which kind of text this is, and the continuation is predicted under that belief. Each extra demonstration rules out more alternatives, which is why accuracy rises with $$k$$ and then flattens.
-- **Induction heads.** Mechanistic studies of small [[Transformer|Transformers]] found pairs of [[Attention|attention]] heads that implement "find the earlier occurrence of the current token, and copy what followed it": a pattern $$[A][B] \dots [A] \to [B]$$. They appear during training at the same point where in-context learning ability jumps, and soft versions of this copying extend to matching by meaning rather than exact tokens.
-- **Learning algorithms in the forward pass.** On synthetic tasks such as linear regression, Transformers trained on many prompts of $$(x_i, y_i)$$ pairs learn to predict the next $$y$$ about as well as least squares fitted to the in-context pairs, and constructions show how attention layers can emulate steps of gradient descent on such pairs. This is a proof of capability on toy problems, not a full account of what large models do.
+Nothing in pretraining asks for ICL explicitly, yet the next-token objective rewards it. The web is full of documents that contain repeated structure: lists of question–answer pairs, tables, glossaries, code with test cases, translated sentence pairs. To predict the next entry well, a model gains from inferring what the earlier entries have in common and continuing the pattern. The three subsections below describe what happens inside, at three levels: what is being inferred, which parts of the network do it, and what kind of computation it could be.
 
 **Scale matters.** In GPT-3's experiments the gap between zero-shot and few-shot performance grew with model size: small models barely used the demonstrations, the largest used them well. This is one reason ICL became important only with large [[Pretraining and Scaling Laws|pretrained]] models. Figure 2 shows the effect on one task.
 
@@ -108,11 +104,67 @@ Nothing in pretraining asks for ICL explicitly, yet the next-token objective rew
 <span class="nb-credit">Source: Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Fig. 1.2.</span></figcaption>
 </figure>
 
+### Locating a task: a Bayesian view
+Think of pretraining as having taught the model many tasks $$t$$, each with a prior $$p(t)$$ (how common it is). The demonstrations $$S$$ are evidence about which one this document contains, and the prediction averages over what remains plausible, exactly as in [[Bayes' Theorem]]:
+
+$$
+p(y \mid x, S) = \sum_t p(y \mid x, t)\, p(t \mid S), \qquad p(t \mid S) \propto p(t) \prod_{i=1}^{k} p(y_i \mid x_i, t) .
+$$
+
+**By hand (invented numbers).** The model considers three rules: *square* (prior 0.5), *triple* (0.3) and *add six* (0.2). An example matches the true rule with probability 0.9; any one particular wrong answer has probability 0.01.
+
+- First demonstration: "3 → 9". All three rules give 9, so the posterior is still $$(0.5,\ 0.3,\ 0.2)$$. The example is correct and teaches nothing.
+- Second demonstration: "2 → 8". Only *add six* fits. The weights become $$0.5 \cdot 0.01 = 0.005$$, $$0.3 \cdot 0.01 = 0.003$$ and $$0.2 \cdot 0.9 = 0.18$$, so *add six* now has $$0.18 / 0.188 \approx 0.96$$ of the belief, and "10 →" is completed with 16.
+
+Nothing was learned from scratch; a known rule was *located*. This explains why a couple of well-chosen examples can be enough, why extra ones soon add little, and why an example that separates the candidate tasks is worth more than several that do not. Xie et al. (2022) prove that a model trained on documents with such a hidden topic does in-context learning, in a simplified synthetic setting. The view is weaker for tasks that no document contained, where the model does have to pick up the mapping from the examples.
+
+### Induction heads: the circuit
+Which part of a [[Transformer]] could do this? The best understood piece is the **induction head**, a pair of [[Attention|attention]] heads in two different layers that completes the pattern $$[A][B] \dots [A] \to [B]$$ (Figure 3). A head in an early layer copies into each position a note about the token just before it. A head in a later layer then uses the current token as its query, finds the position whose note matches, and copies the token standing there.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 214" width="640" role="img" aria-label="Six tokens in a row: Ada, Kern, plays, violin, full stop, Ada. A green arrow from the first Ada to Kern shows the previous-token head; a blue arc from the last Ada back to Kern shows the induction head, which outputs Kern as the next token">
+<path class="c1 thick" d="M564 92 C 564 28, 164 28, 164 86"/>
+<polygon class="f1" points="164,94 159.5,84 168.5,84"/>
+<text class="ts tc" x="364" y="24">step 2, induction head: “where was Ada the token before?” → attend to Kern, copy it</text>
+<rect class="fb" x="20" y="96" width="88" height="30" rx="5"/><rect class="c3" x="20" y="96" width="88" height="30" rx="5"/><text class="t tc" x="64" y="116">Ada</text>
+<rect class="fb" x="120" y="96" width="88" height="30" rx="5"/><rect class="c1 thick" x="120" y="96" width="88" height="30" rx="5"/><text class="t tc" x="164" y="116">Kern</text>
+<rect class="fb" x="220" y="96" width="88" height="30" rx="5"/><rect class="cm" x="220" y="96" width="88" height="30" rx="5"/><text class="t tc" x="264" y="116">plays</text>
+<rect class="fb" x="320" y="96" width="88" height="30" rx="5"/><rect class="cm" x="320" y="96" width="88" height="30" rx="5"/><text class="t tc" x="364" y="116">violin</text>
+<rect class="fb" x="420" y="96" width="88" height="30" rx="5"/><rect class="cm" x="420" y="96" width="88" height="30" rx="5"/><text class="t tc" x="464" y="116">.</text>
+<rect class="fb" x="520" y="96" width="88" height="30" rx="5"/><rect class="c3" x="520" y="96" width="88" height="30" rx="5"/><text class="t tc" x="564" y="116">Ada</text>
+<path class="c3" d="M64 130 C 64 156, 164 156, 164 138"/>
+<polygon class="f3" points="164,129 159.5,139 168.5,139"/>
+<text class="ts" x="20" y="174">step 1, previous-token head (earlier layer):</text>
+<text class="ts" x="20" y="190">Kern now also carries the note “before me: Ada”</text>
+<line class="ax" x1="564" y1="130" x2="564" y2="158"/>
+<polygon class="f1" points="564,166 559.5,156 568.5,156"/>
+<text class="tb tc" x="564" y="182">Kern</text>
+<text class="ts tc" x="564" y="199">predicted next token</text>
+</svg>
+<figcaption>Figure 3. An induction head completing a repeated name. The model never needs to have seen “Ada Kern” in training: the rule “find the last time, copy what came next” works for any token, which is what makes it a form of learning from the context (schematic, after Olsson et al., 2022).</figcaption>
+</figure>
+
+Olsson et al. (2022) found that these heads form in a narrow window early in training, about 2.5 to 5 billion tokens in, at the same moment that models start to benefit from a long context. One-layer models, which cannot build the two-step circuit, never show the jump. Some of the same heads also match by meaning rather than by exact token, for example across translations.
+
+Copying is not the whole story for few-shot prompts. In larger models, a small set of heads summarises the demonstrations into a vector that says which task this is: a **task vector** or **function vector**. Hendel et al. (2023) took such a vector from a few-shot prompt and inserted it into a prompt with *no* demonstrations. The model kept about 80–90% of its few-shot accuracy, against 10–20% without the vector. Across 12 models, disabling these heads hurt few-shot accuracy much more than disabling induction heads (Yin and Steinhardt, 2025). So the demonstrations work much like evidence compressed into "the task is X", as the Bayesian view suggests.
+
+### Is it gradient descent in disguise?
+Attention can also *run* a learning algorithm. Take a linear model $$\hat y = W x$$, start at $$W = 0$$, and make one [[Gradient Descent|gradient step]] of size $$\eta$$ on the squared error $$\frac{1}{2N}\sum_i \lVert W x_i - y_i \rVert^2$$ of the demonstrations. The new weights are $$W_1 = \frac{\eta}{N}\sum_i y_i x_i^\top$$, so the prediction for the query is
+
+$$
+\hat y = W_1 x = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, (x_i^\top x) .
+$$
+
+This is an attention layer without the softmax: the query is $$x$$, the keys are $$x_i$$, the values are $$y_i$$. For the demonstrations $$(1, 2)$$ and $$(2, 4)$$, the query $$x = 3$$ and $$\eta = 0.4$$, it gives $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, the right answer for $$y = 2x$$, with no weight changed. Transformers trained on such regression problems do end up close to this solution (von Oswald et al., 2022).
+
+That shows what attention *can* do, not what a model pretrained on text *does*. Shen et al. (2023) point out that a full gradient step sums over the examples, so their order cannot matter, whereas in-context learning is very sensitive to order. In LLaMA-7B the two also changed the outputs differently. They call the equivalence an open hypothesis, and that is a fair summary today.
+
 ## What matters in a prompt
 ICL is sensitive to details that would not matter to a person. The effects below are well documented across studies, and worth knowing before trusting any single prompt's accuracy.
 
-- **Format and label space.** Keeping the exact same template for every demonstration and the query ("Review: … Sentiment: …") matters a lot. Experiments with randomly *wrong* labels in the demonstrations (Min et al., 2022) found that accuracy often dropped surprisingly little: much of the benefit comes from showing the input distribution, the label words and the format. Larger models do follow the mapping more, and can even be steered by flipped labels.
-- **Order and recency.** Permuting the same demonstrations can change accuracy substantially. Models tend to favour the label of the last demonstrations (recency bias) and the label that appears most often (majority bias).
+- **Format and label space.** Keeping the exact same template for every demonstration and the query ("Review: … Sentiment: …") matters a lot. Min et al. (2022) replaced the labels in the demonstrations with random ones and accuracy fell by only 0–5 points in nearly all of 12 models. Replacing the inputs by unrelated sentences, or the label words by random words, cost up to 16 points. So much of the benefit comes from showing the kind of input, the label words and the format. Even harmless-looking formatting counts: across ten equivalent formats (separators, spacing, capitals) the best and worst differed by a median of 7.5 points (Sclar et al., 2023).
+- **Wrong labels and model size.** Larger models do follow the mapping. With every label flipped, small models kept answering by the usual meaning of the words, while a large one (text-davinci-002) followed the flip and fell from 90.3% to 22.5% accuracy against the true labels (Wei et al., 2023). Do not read "random labels barely hurt" as "labels do not matter".
+- **Order and recency.** Reordering the same four demonstrations moved a small GPT-3 model between 54.3% and 93.4% on sentiment classification (Zhao et al., 2021). Models favour the label that appears most often (majority bias) and the label of the last demonstrations (recency bias), and the second can outweigh the first: after three positive examples and one final negative one, that model answered negative nearly 90% of the time. These numbers are from 2021 models; with a new one, measure it by shuffling your examples.
 - **Common-token bias and calibration.** Models also prefer label words that are frequent in pretraining. **Contextual calibration** (Zhao et al., 2021) measures the bias with a content-free query such as "N/A" and divides it out. Suppose the prompt with "N/A" as the query gives $$p(\text{positive}) = 0.7$$, $$p(\text{negative}) = 0.3$$, and a real query gives $$(0.6, 0.4)$$. Divide elementwise by the bias and renormalize: $$(0.6/0.7,\ 0.4/0.3) = (0.857,\ 1.333)$$, i.e. $$(0.39,\ 0.61)$$. The raw prediction said positive; the calibrated one says negative, because 0.6 is *less* positive than this prompt's default.
 - **Choice of demonstrations.** Examples similar to the query usually help more than random ones; retrieving them by [[Embeddings|embedding]] similarity is a simple form of [[Retrieval-Augmented Generation|retrieval augmentation]].
 
@@ -121,11 +173,29 @@ Base models respond best to prompts that look like documents, which is why few-s
 
 Chat models are trained on conversations serialized with special tokens that mark roles (system, user, assistant) and turn boundaries: the **chat template**. The **system prompt** is a message in the system role that sets persistent behaviour (persona, rules, output format). Using the exact template the model was trained with matters: a prompt that omits or alters the role tokens is out of distribution and can degrade answers in ways that look like model weakness. Libraries apply the template from the model's tokenizer configuration for this reason.
 
+## Prompting today
+### Reasoning models need less scaffolding
+A model trained to reason ([[Reasoning and Chain-of-Thought]]) already writes its own intermediate steps, so two classic tricks lose value. OpenAI's guide for its reasoning models says that "think step by step" is unnecessary and can sometimes hurt, and advises trying without examples first. On medical exam questions, few-shot prompting was neutral or harmful for o1-preview (Nori et al., 2024). What still helps is what a new colleague would need: the goal, the constraints, the relevant material, and what a good answer looks like.
+
+Examples remain a good way to show a *format* or *style*. Here the vendors differ: Anthropic recommends 3–5 varied examples, and Google advises always including some. Treat that as a reason to test on your own task.
+
+### Let a program search for the prompt
+If you have a metric and a set of labelled inputs, choosing a prompt is an optimization problem, and a program can do it. Tools such as DSPy and optimizers such as **GEPA** (Agrawal et al., 2025) run a loop:
+
+1. Run the current prompt on a small batch and score the outputs.
+2. Show a language model the failures, with feedback in words ("the date was in the wrong format"), and ask it to rewrite the instruction.
+3. Keep the new prompt if it scores better on validation examples; repeat.
+
+The feedback in words is the point: it says *what* went wrong, where a reward is only a number. On six tasks GEPA beat [[Reinforcement Learning for Reasoning|reinforcement learning]] by 6% on average, with up to 35 times fewer runs. It is not a sure win. In a 2026 test on two newer reasoning models, GEPA raised one model from 0.828 to 0.904 on math problems but improved neither on multi-step question answering, and one gain made on validation data (with another optimizer) turned into a loss on held-out data (Giummarra, 2026). An optimized prompt is a fitted model: it can overfit, so keep a test set it never saw ([[Train, Validation and Test Sets]]).
+
+### From prompts to context engineering
+In an application, the text you type is a small part of what the model reads. The rest is retrieved documents, tool descriptions and results, conversation history and notes. **Context engineering** is deciding, at every call, which tokens go in. Anthropic's guide states the goal as the smallest set of high-signal tokens that gives the desired result, because irrelevant tokens compete for attention ([[Long Context]]). In practice: retrieve only what the step needs, drop old tool outputs, summarise a long history, and put the fixed part first so that it can be cached.
+
 ## What a prompt costs
 In-context learning is not free; it moves the cost from training time to every inference call.
 
 - **Every call re-reads the demonstrations.** Four demonstrations of 50 tokens add 200 tokens to each request. The prefill cost of a forward pass is about $$2N$$ FLOPs per token for an $$N$$-parameter model ([[FLOPs and Memory of a Transformer]]), so for a 7B model that is about $$2 \cdot 7 \times 10^9 \cdot 200 = 2.8 \times 10^{12}$$ extra FLOPs per call, plus the [[KV Cache]] memory to hold those tokens during decoding. **Prefix caching** in serving systems reuses the KV cache of a shared prompt prefix across requests, which makes long fixed prompts much cheaper ([[Inference Serving]]).
-- **Context length** caps $$k$$. Long-context models can take hundreds or thousands of demonstrations, and accuracy often keeps rising (*many-shot* prompting, Agarwal et al., 2024), but the cost of a call grows with every one of them, and very long prompts can dilute attention to the parts that matter.
+- **Context length** caps $$k$$. Long-context models can take hundreds or thousands of demonstrations, and accuracy often keeps rising (*many-shot* prompting). With 997 translation pairs in the prompt, Gemini 1.5 Pro translated into Bemba, a language with little web text, 15.3% better than with one pair; hundreds of examples could also overcome flipped labels that a few could not (Agarwal et al., 2024). But the cost of a call grows with every one of them, and very long prompts can dilute attention to the parts that matter.
 - **No lasting learning.** The model forgets the task when the prompt is gone, and it cannot absorb more examples than fit in the window.
 - **Brittleness.** Accuracy can swing with wording, order and template; evaluate prompts on a held-out set, as you would a model.
 
@@ -171,5 +241,10 @@ Fine-tuning. Even if a very long context could hold all 5,000 examples, every on
 
 ## Learn more
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): the zero-, one- and few-shot evaluation setup and how in-context learning grows with model size.
+- [Xie and Min, How does in-context learning work?](https://ai.stanford.edu/blog/understanding-incontext/) (Stanford AI Lab blog): the Bayesian view and the random-label experiments, explained by their authors.
+- [Olsson et al., In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html): the evidence for induction heads, with interactive figures.
+- [Shen et al., Do pretrained Transformers Learn In-Context by Gradient Descent?](https://arxiv.org/abs/2310.08540): a clear critique of the gradient-descent view.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on prompting and on post-training (instruction fine-tuning and RLHF).
 - [Lilian Weng, Prompt Engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/): a survey of prompting methods, including how to choose and order demonstrations.
+- [Agrawal et al., GEPA](https://arxiv.org/abs/2507.19457): automatic prompt optimization by reflecting on failures.
+- [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): what to put in the context, and what to leave out.

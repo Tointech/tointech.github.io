@@ -2,7 +2,7 @@
 title: FlashAttention
 status: seed
 updated: 2026-12-25
-order: 7
+order: 9
 tags: [scaling, attention]
 ---
 > **Vì sao quan trọng?** Attention tiêu chuẩn ghi toàn bộ ma trận điểm $$n \times n$$ ra bộ nhớ GPU chậm rồi đọc lại, nên với chuỗi dài nó bị giới hạn bởi lưu lượng bộ nhớ chứ không phải bởi phép tính, và activation của nó tăng theo bình phương. FlashAttention tính ra đúng cùng một kết quả, nhưng theo từng ô (tile) nằm gọn trong SRAM nhanh trên chip, nhờ đó giảm bộ nhớ phụ từ $$O(n^2)$$ xuống $$O(n)$$ và giảm lưu lượng HBM đi một bậc độ lớn. Nó là kernel attention mặc định trong huấn luyện và suy luận hiện đại, và là lý do context dài trở nên khả thi.

@@ -2,7 +2,7 @@
 title: FlashAttention
 status: seed
 updated: 2026-12-25
-order: 7
+order: 9
 tags: [scaling, attention]
 ---
 > **Why it matters.** Standard attention writes the full $$n \times n$$ score matrix to slow GPU memory and reads it back, so for long sequences it is limited by memory traffic, not arithmetic, and its activations grow quadratically. FlashAttention computes exactly the same result in tiles that stay in fast on-chip SRAM, cutting extra memory from $$O(n^2)$$ to $$O(n)$$ and HBM traffic by an order of magnitude. It is the default attention kernel in modern training and inference, and the reason long contexts are practical.

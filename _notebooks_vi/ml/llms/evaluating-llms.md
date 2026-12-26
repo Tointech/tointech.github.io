@@ -3,7 +3,7 @@ title: Evaluating LLMs
 subtitle: "Đánh giá LLM"
 status: seed
 updated: 2026-12-25
-order: 13
+order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
 ---

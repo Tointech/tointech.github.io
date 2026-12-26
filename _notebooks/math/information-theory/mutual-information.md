@@ -1,7 +1,7 @@
 ---
 title: Mutual Information
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 3
 tags: [information-theory]
 ---
@@ -152,6 +152,18 @@ $$
 
 which is $$0$$ at $$\rho = 0$$ and grows without bound as $$\lvert\rho\rvert \to 1$$. At $$\rho = 0.9$$ it is $$1.20$$ bits. For Gaussians, correlation and mutual information carry the same information; in general they do not.
 
+### Conditional mutual information and the chain rule
+
+How much does $$Y$$ add once you already know $$Z$$? That is the **conditional mutual information**, $$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z)$$. Information then adds up in steps, whichever variable you look at first:
+
+$$
+I(X; Y, Z) = I(X; Z) + I(X; Y \mid Z) = I(X; Y) + I(X; Z \mid Y) .
+$$
+
+Conditioning can lower the information or raise it. If two people carry umbrellas only because of the rain, each umbrella is informative about the other, but not once you know the weather. In the other direction, let $$X$$ and $$Y$$ be fair coin flips and $$Z$$ say whether they differ. Then $$I(X; Y) = 0$$ but $$I(X; Y \mid Z) = 1$$ bit. So scoring features one at a time can miss a pair that is decisive together.
+
+The chain rule also proves the data processing inequality. If $$Z$$ is computed from $$Y$$ alone, then $$I(X; Z \mid Y) = 0$$, and the two expansions above give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+
 ## Information gain in decision trees
 
 A [[Decision Trees and Ensembles|decision tree]] grows by choosing, at each node, the split that tells it most about the label. "Most" is measured by **information gain**, the drop in label entropy:
@@ -182,13 +194,68 @@ $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, every ratio is exactly 1, no candidate stands out, and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; later work proved the bound for any critic.)
+**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, every ratio is exactly 1, no candidate stands out, and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; Poole et al. (2019) showed it is not needed. The proof below holds for any critic.)
+
+**Proof.** Call the true partner $$y_1$$ and the others $$y_2, \dots, y_N$$. Given $$x$$, the candidates really have density $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Use the critic to define a rival density:
+
+$$
+q(y_1, \dots, y_N \mid x) = \prod_{j=1}^{N} p(y_j) \cdot \frac{N f(x, y_1)}{\sum_{j=1}^{N} f(x, y_j)} .
+$$
+
+It integrates to 1: when all $$y_j$$ are drawn from $$p(y)$$, the $$N$$ fractions $$f(x, y_i)/\sum_j f(x, y_j)$$ have the same average and sum to 1, so each averages $$1/N$$. The KL divergence from the true density to $$q$$ is nonnegative, and the factors $$p(y_j)$$ with $$j \ge 2$$ cancel:
+
+$$
+0 \le \mathbb{E}\left[\log \frac{p(y_1 \mid x)}{p(y_1)}\right] - \mathbb{E}\left[\log \frac{N f(x, y_1)}{\sum_j f(x, y_j)}\right] = I(X; Y) - \big(\log N - \mathcal{L}_{\text{InfoNCE}}\big) .
+$$
 
 **What it implies.**
 
 - **More negatives help.** The loss is never below 0, so the bound can never certify more than $$\log N$$ nats. With $$N = 256$$ candidates the cap is $$\ln 256 = 5.55$$ nats; SimCLR's batch of 8192 images gives $$N = 16{,}383$$ candidates per anchor and a cap of $$9.70$$ nats. This is one reason contrastive methods like large batches or queues of negatives.
 - **It is a loose estimator.** For truly high mutual information the $$\log N$$ cap bites, so InfoNCE is a poor tool for *measuring* MI. Its value is as a training signal.
 - **Maximizing MI is not the whole story.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
+
+### Measuring it is harder than raising it
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 335" width="560" role="img" aria-label="Estimated against true mutual information from 0 to 12 nats: curves for N = 16, 256 and 4096 leave the diagonal and flatten below horizontal dashed lines at log N">
+<line class="ax" x1="60" y1="290" x2="454" y2="290"/>
+<line class="ax" x1="60" y1="290" x2="60" y2="20"/>
+<text class="ts tc" x="60" y="306">0</text>
+<text class="ts" text-anchor="end" x="52" y="294">0</text>
+<text class="ts tc" x="124" y="306">2</text>
+<text class="ts" text-anchor="end" x="52" y="250">2</text>
+<text class="ts tc" x="188" y="306">4</text>
+<text class="ts" text-anchor="end" x="52" y="206">4</text>
+<text class="ts tc" x="252" y="306">6</text>
+<text class="ts" text-anchor="end" x="52" y="162">6</text>
+<text class="ts tc" x="316" y="306">8</text>
+<text class="ts" text-anchor="end" x="52" y="118">8</text>
+<text class="ts tc" x="380" y="306">10</text>
+<text class="ts" text-anchor="end" x="52" y="74">10</text>
+<text class="ts tc" x="444" y="306">12</text>
+<text class="ts" text-anchor="end" x="52" y="30">12</text>
+<line class="cm dash" x1="60" y1="290" x2="444" y2="26"/>
+<text class="ts" text-anchor="end" x="386" y="50">estimate = truth</text>
+<line class="c1 thin dash" x1="60" y1="229.0" x2="444" y2="229.0"/>
+<path class="c1 thick" d="M60.0,290.0 L92.0,271.3 L124.0,256.5 L156.0,246.0 L188.0,239.4 L220.0,234.9 L252.0,232.3 L284.0,230.7 L316.0,229.9 L348.0,229.4 L380.0,229.2 L412.0,229.1 L444.0,229.1"/>
+<text class="f1" font-size="12" x="452" y="233">N = 16</text>
+<line class="c2 thin dash" x1="60" y1="168.0" x2="444" y2="168.0"/>
+<path class="c2 thick" d="M60.0,290.0 L92.0,268.3 L124.0,247.4 L156.0,228.5 L188.0,211.8 L220.0,198.3 L252.0,188.6 L284.0,181.0 L316.0,175.7 L348.0,172.7 L380.0,170.5 L412.0,169.3 L444.0,168.6"/>
+<text class="f2" font-size="12" x="452" y="172">N = 256</text>
+<line class="c3 thin dash" x1="60" y1="107.0" x2="444" y2="107.0"/>
+<path class="c3 thick" d="M60.0,290.0 L92.0,267.9 L124.0,245.8 L156.0,224.9 L188.0,204.4 L220.0,184.2 L252.0,166.3 L284.0,150.8 L316.0,138.3 L348.0,129.0 L380.0,121.1 L412.0,115.9 L444.0,112.1"/>
+<text class="f3" font-size="12" x="452" y="111">N = 4096</text>
+<text class="t tc" x="250" y="328">true mutual information (nats)</text>
+<text class="tb" x="70" y="22">InfoNCE estimate (nats)</text>
+</svg>
+<figcaption>Figure 3. The ceiling in action (simulation): pairs of correlated 20-dimensional Gaussians whose true mutual information is known, scored with the exact optimal critic. The estimates (solid) follow the truth while it is small, then flatten under log N (dashed): 2.8, 5.5 and 8.3 nats. The shortfall comes from N alone, since the critic is perfect.</figcaption>
+</figure>
+
+Figure 3 shows how the ceiling distorts a measurement. Other bounds, such as the Donsker–Varadhan formula behind MINE (Belghazi et al., 2018), have no $$\log N$$ in them. They pay in noise instead: they average exponentials, which rare, huge values dominate, and even with a perfect critic the variance of that average grows at least like $$e^{I}/n$$ (Song and Ermon, 2020).
+
+McAllester and Stratos (2020) proved that no cleverer method escapes. Take any procedure that gives a 99%-confidence lower bound on mutual information *whatever the distribution*. From $$N \ge 50$$ samples it will, with probability at least 0.96, report no more than $$2 \ln N + 5$$ nats. A million samples cannot certify more than about 33 nats. The reason: a distribution can hide a rare event of probability around $$1/N$$ that would make the true value small, and the sample would probably not show it.
+
+So read a neural estimate as a lower bound, not a measurement, and test the estimator on synthetic data where the answer is known. Large values need assumptions about the distribution.
 
 ## Check yourself
 
@@ -232,3 +299,5 @@ $$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss ca
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, ch. 6 (Information theory), the section on mutual information.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): ch. 2 (Probabilities), the information theory section on conditional entropy and mutual information.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): the post "Contrastive Representation Learning", for InfoNCE and its link to mutual information. The bound itself is derived in section 2.3 of the [CPC paper](https://arxiv.org/abs/1807.03748).
+- Poole et al. (2019), [On Variational Bounds of Mutual Information](https://arxiv.org/abs/1905.06922): the bounds on one map, and the trade between bias and variance.
+- McAllester and Stratos (2020), [Formal Limitations on the Measurement of Mutual Information](https://arxiv.org/abs/1811.04251): why large values cannot be certified; see also Belghazi et al., [MINE](https://arxiv.org/abs/1801.04062), and Song and Ermon, [Understanding the Limitations of Variational Mutual Information Estimators](https://arxiv.org/abs/1910.06222).

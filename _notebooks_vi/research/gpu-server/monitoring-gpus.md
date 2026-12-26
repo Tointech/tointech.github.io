@@ -154,7 +154,7 @@ $$
 \text{MFU} = 93.6 / 312 = 30\%
 $$
 
-Với lần chạy này, nvidia-smi sẽ hiện gần 100%. Một lần huấn luyện mô hình lớn được tối ưu tốt thường đạt khoảng 40–60% MFU; bài [[Comparing GPUs]] có số liệu đỉnh của các card khác. Nằm giữa GPU-Util và MFU là hai tín hiệu dễ xem: **công suất điện** gần giới hạn, và **xung nhịp SM** ở mức boost bình thường (không bị hạ vì nhiệt hay vì giới hạn công suất).
+Với lần chạy này, nvidia-smi sẽ hiện gần 100%. Một lần huấn luyện mô hình lớn được tối ưu tốt thường đạt khoảng 30–50% MFU; bài [[Comparing GPUs]] có số liệu đỉnh của các card khác. Nằm giữa GPU-Util và MFU là hai tín hiệu dễ xem: **công suất điện** gần giới hạn, và **xung nhịp SM** ở mức boost bình thường (không bị hạ vì nhiệt hay vì giới hạn công suất).
 
 Nếu cluster của bạn chạy NVIDIA **DCGM** (Data Center GPU Manager), nó cung cấp các bộ đếm chi tiết hơn, chẳng hạn tỉ lệ SM đang hoạt động và tỉ lệ chu kỳ mà Tensor Core bận. Hãy hỏi quản trị viên xem có dashboard không; nó trả lời thẳng câu hỏi "job của mình có dùng Tensor Core không?".
 

@@ -294,7 +294,7 @@ Phần lớn là không: một mạng hàng triệu tham số phải học thu�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Để kiểm tra rò rỉ, bạn gán cho mỗi người dùng trong một tập ảnh một nhãn ngẫu nhiên, giống nhau cho mọi ảnh của người đó, rồi huấn luyện. Accuracy trên validation lại cao hơn hẳn mức đoán mò. Điều đó nói lên gì?</summary>
 
-Có những người dùng nằm ở cả tập huấn luyện lẫn tập validation. Nhãn ngẫu nhiên không nói gì về một bức ảnh ngoài việc nó là của ai, nên khi có nhiều người dùng trong tập validation, chỉ một mô hình nhận ra được những người dùng đã gặp lúc huấn luyện mới vượt được mức đoán mò. (Với mười người dùng, chỉ riêng may mắn đã cho từ 60% trở lên trong khoảng một phần năm số lần chạy.) Hãy chia theo người dùng rồi thử lại. Nếu bạn xáo nhãn theo từng ảnh thì hai ảnh của cùng một người sẽ mang hai nhãn không liên quan gì đến nhau, và phép thử sẽ bỏ sót rò rỉ này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
+Có những người dùng nằm ở cả tập huấn luyện lẫn tập validation. Nhãn ngẫu nhiên không nói gì về một bức ảnh ngoài việc nó là của ai, nên khi có nhiều người dùng trong tập validation, chỉ một mô hình nhận ra được những người dùng đã gặp lúc huấn luyện mới vượt được mức đoán mò. (Với mười người dùng, chỉ riêng may mắn đã có thể cho từ 70% trở lên trong khoảng một phần sáu số lần chạy.) Hãy chia theo người dùng rồi thử lại. Nếu bạn xáo nhãn theo từng ảnh thì hai ảnh của cùng một người sẽ mang hai nhãn không liên quan gì đến nhau, và phép thử sẽ bỏ sót rò rỉ này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Tokenization
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -93,6 +93,13 @@ Trên corpus này, các phép gộp tình cờ tìm ra một gốc từ, "low", 
 <figcaption>Thử xem: BPE được huấn luyện trên đoạn văn bản trong ô. Kéo thanh trượt để tăng số lần gộp và xem những mảnh thông dụng như "low" và "est" trở thành một token duy nhất trong khi tổng số token giảm xuống. Sửa đoạn văn bản để huấn luyện trên văn bản của riêng bạn.</figcaption>
 </figure>
 
+### Hai họ hàng: WordPiece và Unigram {#two-relatives-wordpiece-and-unigram}
+BPE là phương pháp từ con phổ biến nhất, nhưng không phải duy nhất.
+
+**WordPiece** (BERT) cũng gộp các cặp, nhưng chấm điểm một cặp bằng số lần xuất hiện của nó chia cho số lần xuất hiện của hai thành phần. Trên corpus đồ chơi, (e, s) được $$9 / (17 \cdot 9) \approx 0.06$$ điểm, vì e có mặt khắp nơi, còn (i, d) được $$3 / (3 \cdot 3) \approx 0.33$$: hiếm hơn, nhưng hai thành phần không bao giờ tách rời nhau. WordPiece hỏi "hai mảnh này có thuộc về nhau không?", còn BPE hỏi "cặp này có thường gặp không?". Khi mã hóa một từ, nó lấy mảnh dài nhất có trong từ vựng khớp với phần đầu, rồi tiếp tục từ đó.
+
+**Unigram** (T5, qua thư viện SentencePiece) đi theo hướng ngược lại. Nó bắt đầu với quá nhiều mảnh ứng viên, gán cho mỗi mảnh một xác suất, rồi lặp lại việc xóa những mảnh mà khi mất đi thì likelihood của corpus giảm ít nhất. Khi mã hóa, nó chọn cách tách từ có xác suất cao nhất, tức là cân nhắc cả cách tách thay vì chạy lại các phép gộp tham lam. Trong một so sánh huấn luyện các mô hình giống hệt nhau ở mọi điểm khác, Unigram ngang hoặc hơn BPE, và các mảnh của nó bám sát cấu tạo từ hơn (Bostrom và Durrett, 2020).
+
 ## Byte, không phải ký tự {#bytes-not-characters}
 Unicode có hơn 170,000 ký tự, quá nhiều để làm bộ từ vựng gốc. BPE mức byte (từ GPT-2 trở đi) chạy BPE trên các byte UTF-8 của văn bản, nên bộ từ vựng gốc có đúng 256 ký hiệu và không bao giờ có gì nằm ngoài từ vựng. Mỗi chữ cái ASCII là một byte; "é" là 2 byte, "ệ" và "猫" là 3, một emoji như 🙂 là 4. Bộ từ vựng của GPT-2 gồm $$256 + 50{,}000 \text{ merges} + 1$$ token đặc biệt đánh dấu hết văn bản $$= 50{,}257$$. Những tokenizer khác (SentencePiece, được Llama 2 dùng) làm việc trên ký tự và chỉ lùi về byte với những ký tự hiếm.
 
@@ -127,14 +134,14 @@ Vì vậy, đừng bao giờ coi một token là một từ khi ước lượng 
 
 ## Tokenization giải thích những hành vi kỳ lạ của LLM {#why-tokenization-explains-odd-llm-behaviour}
 - **Đánh vần và đếm chữ cái.** Mô hình thấy " strawberry" là một hoặc vài mã khó hiểu, chứ không phải mười chữ cái. Muốn đếm số chữ r, nó phải biết cách đánh vần của từng token, điều mà mô hình chỉ học được một cách gián tiếp.
-- **Số học.** Nếu "1234" là một token còn "1235" bị tách thành "12" + "35", các chữ số không thẳng hàng theo hàng đơn vị, hàng chục..., và việc nhớ sang hàng bên trái rất khó học. Tách số thành từng chữ số (hoặc các cụm cố định) sẽ giúp ích.
+- **Số học.** Nếu "1234" là một token còn "1235" bị tách thành "12" + "35", các chữ số không thẳng hàng theo hàng đơn vị, hàng chục..., và việc nhớ sang hàng bên trái rất khó học. Tách số thành từng chữ số (hoặc các cụm cố định) sẽ giúp ích. Hiệu ứng này rất lớn: GPT-3.5 cắt một số dài thành các cụm ba chữ số từ bên trái, nên 8302080 thành 830|208|0. Viết thành 8,302,080 buộc các vết cắt thẳng hàng từ bên phải, và accuracy khi cộng các số có 7–9 chữ số tăng từ 75.6% lên 97.8% (Singh và Strouse, 2024).
 - **Khoảng trắng và chữ hoa.** " Hello", "Hello" và "HELLO" có thể là những mã chẳng liên quan gì đến nhau; một khoảng trắng thừa ở cuối prompt làm thay đổi token nào dễ xuất hiện tiếp theo.
-- **Chi phí không đều giữa các ngôn ngữ.** Một ngôn ngữ cần nhiều token hơn cho mỗi từ sẽ phải trả nhiều hơn cho mỗi yêu cầu, nhét được ít văn bản hơn vào ngữ cảnh, và được thấy ít từ hơn trên mỗi token huấn luyện.
-- **Glitch token.** Một chuỗi xuất hiện nhiều trong dữ liệu huấn luyện tokenizer nhưng lại hiếm trong dữ liệu huấn luyện mô hình sẽ có mã riêng với embedding gần như chưa được huấn luyện, và mô hình hành xử thất thường khi gặp nó.
+- **Chi phí không đều giữa các ngôn ngữ.** Một ngôn ngữ cần nhiều token hơn cho mỗi từ sẽ phải trả nhiều hơn cho mỗi yêu cầu, nhét được ít văn bản hơn vào ngữ cảnh, và được thấy ít từ hơn trên mỗi token huấn luyện. Với cùng một văn bản, tokenizer của ChatGPT và GPT-4 (2023) cần số token gấp khoảng 1.6 lần tiếng Anh khi viết bằng tiếng Ý, gấp 3 lần với tiếng Ả Rập, và gấp 15 lần với tiếng Shan, một ngôn ngữ ở Myanmar (Petrov và cộng sự, 2023).
+- **Glitch token.** Một chuỗi xuất hiện nhiều trong dữ liệu huấn luyện tokenizer nhưng lại hiếm trong dữ liệu huấn luyện mô hình sẽ có mã riêng với embedding gần như chưa được huấn luyện, và mô hình hành xử thất thường khi gặp nó. Ví dụ nổi tiếng là " SolidGoldMagikarp". Một đợt quét nhiều mô hình mở tìm thấy những token huấn luyện chưa đủ như vậy ở mọi mô hình, thường chiếm 0.1–1% bộ từ vựng (Land và Bartolo, 2024).
 
 Có vài mẹo để vượt qua các hiệu ứng này: tách số thành từng chữ số, và viết ra các chữ số trung gian trong suy luận [[Reasoning and Chain-of-Thought|chain-of-thought]], giúp né những token số khó xử.
 
-**Bỏ hẳn tokenizer được không?** Đưa thẳng byte thô vào mô hình sẽ xóa được phần lớn các hiệu ứng này, nhưng khi đó văn bản tiếng Anh dài ra khoảng bốn lần, và [[Attention]] phải trả giá cho độ dài ấy. Vì vậy các mô hình mức byte gom byte lại ngay bên trong mạng. Byte Latent Transformer chạy Transformer lớn của nó trên các mảnh (patch) gồm nhiều byte, và mở một mảnh mới ở chỗ khó đoán được byte kế tiếp; trong các thử nghiệm với tối đa 8 tỷ tham số, nó ngang với các mô hình dùng token (Pagnoni và cộng sự, 2024). Dù vậy, tokenizer theo từ con vẫn là lựa chọn mặc định.
+**Bỏ hẳn tokenizer được không?** Đưa thẳng byte thô vào mô hình sẽ xóa được phần lớn các hiệu ứng này, nhưng khi đó văn bản tiếng Anh dài ra khoảng bốn lần, và [[Attention]] phải trả giá cho độ dài ấy. Vì vậy các mô hình mức byte gom byte lại ngay bên trong mạng. Byte Latent Transformer chạy Transformer lớn của nó trên các mảnh (patch) gồm nhiều byte, và mở một mảnh mới ở chỗ khó đoán được byte kế tiếp; trong các thử nghiệm với tối đa 8 tỷ tham số, nó ngang với các mô hình dùng token (Pagnoni và cộng sự, 2024). H-Net đi thêm một bước: nó học luôn chỗ cắt cùng với phần còn lại của mạng; với cùng lượng tính toán và dữ liệu, nó vượt một Transformer dùng token BPE (Hwang và cộng sự, 2025). Dù vậy, tokenizer theo từ con vẫn là lựa chọn mặc định.
 
 ## Tự kiểm tra {#check-yourself}
 

@@ -1,7 +1,7 @@
 ---
 title: Loss Functions
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
@@ -147,13 +147,51 @@ Figure 2 shows both behaviours on real data: how a few bad targets pull each reg
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (entry errors simulated); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+## Predicting a range, not just a point
+
+The losses above return one number per input. Two common losses also say how far off that number may be.
+
+**Quantile loss** (also called pinball loss) makes the two directions of error cost different amounts. For a chosen level $$q$$ between 0 and 1,
+
+$$
+\ell_q(\hat y, y) = \begin{cases} q\,(y - \hat y) & y \ge \hat y \\ (1 - q)\,(\hat y - y) & y < \hat y \end{cases}
+$$
+
+At $$q = 0.5$$ it is half the absolute loss, so it gives the median. For other values, repeat the slope argument above: the total slope is $$(1 - q)$$ times the number of targets below $$\hat y$$ minus $$q$$ times the number above, and it balances when a fraction $$q$$ of the targets lies below. The minimizer is the **$$q$$-quantile**.
+
+*Example.* A bakery loses 3 € for each loaf it could have sold and 1 € for each loaf left over. That is the quantile loss with $$q = 3/(3 + 1) = 0.75$$, times 4. On five past days it could have sold $$8, 10, 12, 14, 30$$ loaves. Baking the median, 12, would have cost $$4 + 2 + 0 + 6 + 54 = 66$$ € in total; baking the 0.75-quantile, 14, costs $$6 + 4 + 2 + 0 + 48 = 60$$ €, the lowest of all. The costs choose $$q$$, not a tuning run. Training one output at $$q = 0.05$$ and another at $$q = 0.95$$ gives a nominal 90% interval with no assumption about the shape of the noise; check its real coverage on held-out data, or correct it with conformal prediction ([[Calibration and Uncertainty]]).
+
+**Gaussian likelihood with a learned variance.** The derivation of squared loss above assumed one fixed $$\sigma$$. If the noise changes with the input (**heteroscedastic** noise: a 5-minute trip is easier to time than a 5-hour one), let the network output both $$\mu(x)$$ and $$\sigma(x)^2$$, and keep the terms we dropped:
+
+$$
+-\log p(y \mid x) = \frac{(y - \mu(x))^2}{2\sigma(x)^2} + \tfrac12 \log \sigma(x)^2 + \text{const}.
+$$
+
+The first term lets the model excuse a large error by claiming a large $$\sigma$$; the second charges for that claim. For an error of 2, the loss without the constant is $$2.0$$ at $$\sigma = 1$$, $$1.19$$ at $$\sigma = 2$$ and $$1.51$$ at $$\sigma = 4$$: the best $$\sigma$$ matches the real size of the error. In practice the network predicts $$\log \sigma^2$$, which can take any value and avoids a division by zero (Kendall and Gal, 2017).
+
+There is a trap. The gradient with respect to $$\mu$$ is $$(\mu - y)/\sigma^2$$, so regions that the model fits badly get a large $$\sigma$$, then small gradients, and may never be fitted (Seitzer et al., 2022). If the predicted mean is worse than that of a plain squared-loss model, suspect this. Also, $$\sigma(x)$$ describes the noise in the data, not the model's ignorance about inputs it has never seen.
+
 ## Other losses, and the metric you report
 
 - [[Support Vector Machines]] use the hinge loss $$\max(0, 1 - y s)$$ on a score $$s$$ and a label $$y \in \{-1, +1\}$$.
 - [[Regularization]] adds a penalty on the weights to the loss.
 - [[Language Models]] minimise next-token cross-entropy; its exponential is the perplexity.
+- **Focal loss** (Lin et al., 2017), $$-(1 - p)^\gamma \log p$$ with $$p$$ the probability of the true class, turns down easy examples so that thousands of them do not drown out a few hard ones. With $$\gamma = 2$$, an example at $$p = 0.9$$ counts 100 times less than under cross-entropy. In the paper's detector, where almost every candidate box is background, it raised the average precision from 31.1 to 34.0. The price: it is no longer minimized by the true probabilities. If the true probability is 0.9, the best output for $$\gamma = 2$$ is about 0.69 (computed). See [[Object Detection]] and [[Data Quality]].
+- **Ranking and contrastive losses** score *comparisons*, for when no correct value exists for a single item. The pairwise loss $$-\log \sigma(s_{+} - s_{-})$$ asks only that the preferred item score higher; it trains the reward model in [[RLHF and DPO]]. InfoNCE is cross-entropy where the classes are candidate partners: pick the true match among many ([[Contrastive Learning]]).
 
 The loss you train on need not be the metric you report (accuracy, F1, BLEU); it is a smooth stand-in for it.
+
+**How to choose.** Start from what the prediction is for:
+
+| You need | Start with |
+|---|---|
+| The average (totals, energy use) | Squared loss |
+| The typical value, with some bad or extreme targets | Absolute or Huber loss |
+| A safe level or an interval; errors cost more on one side | Quantile loss |
+| A number and its noise level, with roughly Gaussian noise | Gaussian likelihood with learned variance |
+| Class probabilities | Cross-entropy |
+| The same, with a flood of easy examples | Cross-entropy first, then try focal loss |
+| An order or a match between items | Pairwise or contrastive loss |
 
 ## Check yourself
 
@@ -198,3 +236,6 @@ Gaussian noise, $$y = \hat y + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): the compact table of common loss functions.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 6, section 6.2 "Gradient-Based Learning": cost functions derived from maximum likelihood, and output units.
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, book 1): the robust linear regression section (Laplace and Huber losses).
+- [Kendall and Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?](https://arxiv.org/abs/1703.04977): learned noise levels, and how they differ from model uncertainty.
+- [Seitzer et al., On the Pitfalls of Heteroscedastic Uncertainty Estimation](https://arxiv.org/abs/2203.09168): why the learned-variance loss can get stuck, and a simple reweighting that helps.
+- [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): the source of the focal loss numbers above.

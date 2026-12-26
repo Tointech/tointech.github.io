@@ -1,7 +1,7 @@
 ---
 title: Fine-Tuning and LoRA
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -12,11 +12,15 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 {: .nb-path}
 
 ## Supervised fine-tuning
-**Supervised fine-tuning (SFT) / instruction tuning.** Collect good (prompt, response) pairs, written by people or by a stronger model and then checked ([[Knowledge Distillation]]), format them with a chat template, and keep training with the next-token loss of [[Language Models]], but only on the response tokens (prompt tokens are masked out of the loss). A few thousand to a few hundred thousand good examples go a long way; quality beats quantity.
+**Supervised fine-tuning (SFT) / instruction tuning.** Collect good (prompt, response) pairs, written by people or by a stronger model and then checked ([[Knowledge Distillation]]), format them with a chat template, and keep training with the next-token loss of [[Language Models]], but only on the response tokens (prompt tokens are masked out of the loss). A few thousand to a few hundred thousand good examples go a long way.
 
-The masking matters: without it the model also learns to imitate user prompts.
+Three details decide how well this works:
 
-The main risk is **catastrophic forgetting**: fine-tuning on a narrow dataset, especially with a high learning rate or many epochs, erodes general abilities; LoRA's constraint reduces but does not remove this.
+- **Variety and quality before quantity.** LIMA (Zhou et al., 2023) fine-tuned a 65B model on only 1,000 carefully chosen examples and got a good assistant. In its tests on a 7B model, 16 times more data of the same kind did not improve the answers, while filtering out poor responses raised their score, given by ChatGPT, by 0.5 on a 6-point scale. The likely reason is that the knowledge is already there from pretraining, and the examples only show which style of answer is wanted. Teaching a new skill, such as harder programming, still needs many more examples.
+- **Mask the prompt.** Without the mask the model also learns to imitate user prompts. With 1.6 million examples, masking raised the average score of a 2B model on a set of standard benchmarks from 47.1 to 53.8 (Yu et al., 2024).
+- **Use the same chat template in training and in use.** The template is the fixed text and special tokens that mark who is speaking. In one experiment Llama 2-Chat 7B, fine-tuned on school maths, solved 34% of the test problems with the template it was trained with and 6% with another one, below the 15% it reached there before any fine-tuning (Lyu et al., 2024). A model that seems broken after fine-tuning often just has the wrong template.
+
+The main risk is **catastrophic forgetting**: fine-tuning on a narrow dataset, especially with a high learning rate or many epochs, erodes general abilities; LoRA's constraint reduces but does not remove this ([measured below](#what-lora-trades-away)).
 
 The same step adapts models to new inputs: [[Vision-Language Models]] like LLaVA fine-tune the LLM (fully or with LoRA) on image–instruction data after training a projector.
 
@@ -125,6 +129,19 @@ Memory: the frozen bf16 base takes about 13.5 GB and the adapters with their Ada
 <figcaption>Try it: the full d × d update next to the two LoRA factors, drawn to scale. Raise r and watch the share of the full parameter count: with d = 4096 it is 0.39% at r = 8, 3.1% at r = 64 and still only 12.5% at r = 256.</figcaption>
 </figure>
 
+## What LoRA trades away
+**It learns less and forgets less.** A small adapter can move the model only a little, which limits both what it can learn and what it can damage. Figure 3 shows the second half: after 16 passes over the coding examples, full fine-tuning has dropped from 0.67 to about 0.41 on general questions, LoRA with $$r = 256$$ to about 0.52, and with $$r = 16$$ only to about 0.61. So rank is a dial between the two. Raise it when the adapter cannot fit your data, and always run a general benchmark next to your own task, because the loss on your task will not show the damage.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/fine-tuning-lora-forgetting.png" alt="Two line plots of the average accuracy on HellaSwag, ARC-Challenge and WinoGrande for Llama-2-7B, with the base model as a dashed line at 0.67. Left, continued pretraining on Python code from 0.25 to 20 billion tokens: LoRA with ranks 16, 64 and 256 ends between 0.635 and 0.617, full fine-tuning falls to 0.545. Right, instruction fine-tuning on code for 1 to 16 epochs: LoRA rank 16 ends at 0.61, ranks 64 and 256 near 0.51, full fine-tuning at 0.41." width="680" loading="lazy">
+<figcaption>Figure 3. Forgetting while learning to code. The vertical axis is the average accuracy on three general benchmarks that have nothing to do with code; the dashed line is the model before fine-tuning. Left: training on 0.25 to 20 billion tokens of Python. Right: 1 to 16 epochs on about 110,000 coding instructions. Full fine-tuning (black) forgets most, and among the LoRA runs the lowest rank (pink) forgets least.
+<span class="nb-credit">Source: Biderman et al. (2024), <a href="https://arxiv.org/abs/2405.09673">LoRA Learns Less and Forgets Less</a>, Fig. 2, panels A and B (cropped). CC BY 4.0.</span></figcaption>
+</figure>
+
+**Variants matter less than the learning rate.** Many papers modify LoRA: DoRA trains the length of each weight vector separately from its direction, PiSSA starts $$A$$ and $$B$$ from the largest singular directions of $$W_0$$ instead of from noise, rsLoRA uses the $$\alpha / \sqrt{r}$$ scale mentioned above. Most report clear gains over plain LoRA, but often at one shared learning rate, which can suit the new method and not the old one. When Lee et al. (2026) searched the learning rate for each of nine variants and for plain LoRA, the best results of all of them were within 1–2% of each other. An independent comparison of variants (He et al., 2026) also found plain LoRA level with or ahead of most of them once it was well tuned.
+
+**A sensible starting point**, following Schulman et al. (2025): adapters on every linear layer including the MLPs, $$\alpha = 32$$, and a learning rate about 10 times the one you would use for full fine-tuning. Then try a few learning rates around it before you change anything else. Keep the batch small, since LoRA loses more than full fine-tuning at large batch sizes.
+
 ## Merging and swapping adapters
 After training, compute $$W = W_0 + \frac{\alpha}{r} BA$$ once and store it as one ordinary matrix. Because matrix multiplication distributes over addition, $$W x = W_0 x + \frac{\alpha}{r} B A x$$ exactly: the merged model gives the same outputs with **no extra inference cost**. Merging is reversible too: subtract $$\frac{\alpha}{r} BA$$ again (up to rounding).
 
@@ -141,7 +158,7 @@ In each forward and backward pass a 4-bit block is dequantized to bf16 on the fl
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fine-tuning-lora-qlora-memory.png" alt="Three columns of boxes and arrows: Full Finetuning, LoRA and QLoRA, each with rows for optimizer state (32 bit), adapters (16 bit) and base model. Full fine-tuning has one large optimizer-state box updating a 16-bit transformer directly. LoRA has small optimizer boxes updating small adapters on a 16-bit transformer, with gradients flowing up from the base model to the adapters. QLoRA has the same adapters on a much smaller 4-bit transformer box, and a pink paging arrow moves optimizer state to and from a dotted CPU box." width="600" loading="lazy">
-<figcaption>Figure 3. Where the memory goes in three ways of fine-tuning. Full fine-tuning keeps 32-bit optimizer state for every weight; LoRA keeps it only for the small 16-bit adapters (blue arrows: parameter updates; green: gradient flow); QLoRA also shrinks the frozen base to 4 bits and pages optimizer state to CPU memory when the GPU runs short (pink).
+<figcaption>Figure 4. Where the memory goes in three ways of fine-tuning. Full fine-tuning keeps 32-bit optimizer state for every weight; LoRA keeps it only for the small 16-bit adapters (blue arrows: parameter updates; green: gradient flow); QLoRA also shrinks the frozen base to 4 bits and pages optimizer state to CPU memory when the GPU runs short (pink).
 <span class="nb-credit">Source: Dettmers et al. (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -187,5 +204,8 @@ The missing part is $$1^2 + 0.5^2 = 1.25$$ out of $$100 + 25 + 1 + 0.25 = 126.25
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): step 1 of the pipeline, supervised fine-tuning on human demonstrations.
 - [Biderman et al., LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673): LoRA against full fine-tuning on code and maths, by rank and by adapted layers.
 - [Schulman et al., LoRA Without Regret](https://thinkingmachines.ai/blog/lora/): when LoRA matches full fine-tuning, and how to choose layers, rank and learning rate.
+- [Zhou et al., LIMA](https://arxiv.org/abs/2305.11206): what 1,000 good examples can do, with tests of variety, quality and quantity.
+- [Yu et al., LIONs](https://arxiv.org/abs/2407.06542) and [Lyu et al., Keeping LLMs Aligned After Fine-tuning](https://arxiv.org/abs/2402.18540): measurements of prompt masking and of chat templates. The second also shows that harmless fine-tuning data can weaken a model's safety training.
+- [Lee et al., Learning Rate Matters](https://arxiv.org/abs/2602.04998) and [He et al., A Unified Study of LoRA Variants](https://arxiv.org/abs/2601.22708): fair comparisons of the many versions of LoRA.
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): fine-tuning a pretrained model with the Trainer API.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lectures on post-training (SFT and alignment).

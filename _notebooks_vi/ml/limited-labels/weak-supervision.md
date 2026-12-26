@@ -128,7 +128,7 @@ $$
 P(\text{spam} \mid \lambda) = \frac{1}{1 + e^{-2.134}} = 0.894 .
 $$
 
-Tính trực tiếp từ các likelihood cũng ra đúng con số đó: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất đã hiệu chuẩn chứ không phải một phiếu cứng; nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.
+Tính trực tiếp từ các likelihood cũng ra đúng con số đó: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất chứ không phải một phiếu cứng (chỉ được hiệu chuẩn nếu các độ chính xác ước lượng và giả định độc lập đều đúng; các LF tương quan với nhau sẽ làm nó quá tự tin); nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.
 
 ### Học độ chính xác mà không cần nhãn {#learning-the-accuracies-without-labels}
 Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng; không có nhãn thật. Ta có thể ước lượng chúng từ tần suất các LF **đồng ý với nhau**. Viết mỗi phiếu thành $$\lambda_j = y\, s_j$$, trong đó $$s_j = +1$$ nếu LF đúng ($$P = a_j$$) và $$-1$$ nếu sai. Chỉ xét các ví dụ mà cả hai LF $$i$$ và $$j$$ đều bỏ phiếu, và để cho rõ ràng, giả sử ở đó không có lần bỏ qua nào. Khi đó, dùng $$y^2 = 1$$ và tính độc lập có điều kiện,

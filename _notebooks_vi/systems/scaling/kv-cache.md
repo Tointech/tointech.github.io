@@ -2,7 +2,7 @@
 title: KV Cache
 status: seed
 updated: 2026-12-25
-order: 8
+order: 10
 tags: [scaling, inference]
 ---
 > **Vì sao quan trọng?** Khi mô hình ngôn ngữ sinh văn bản từng token một, key và value của mọi token phía trước không bao giờ thay đổi, nên tính lại chúng ở mỗi bước là hoàn toàn lãng phí. Lưu chúng vào cache khiến mỗi bước decode rẻ về FLOPs, nhưng chính cache lại trở thành thứ ngốn nhiều bộ nhớ và băng thông GPU nhất khi phục vụ LLM. Kích thước cache quyết định một GPU phục vụ được bao nhiêu người dùng. Đó là lý do grouped-query attention, cache fp8 và paged memory (bộ nhớ phân trang) ra đời.

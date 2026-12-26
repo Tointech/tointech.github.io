@@ -49,10 +49,12 @@ categories:
     label: Practice
     color: "#c2449f"
     color_dark: "#c2449f"
-    chapters: [experiments, data-reliability, linux, gpu-server, tools]
+    chapters: [craft, experiments, data-reliability, trust, linux, gpu-server, tools]
     chapter_titles:
+      craft: Doing research
       experiments: Running experiments
-      data-reliability: Data and reliability
+      data-reliability: Data and evaluation
+      trust: Trust and responsibility
       linux: Linux and the command line
       gpu-server: Working on a GPU server
       tools: Editors and tools
@@ -110,7 +112,6 @@ ui:
     index_tag: "This note is part of the %t index"
     seed_banner: "<strong>Draft, not reviewed yet.</strong> The author has not checked this note yet, so it may contain mistakes."
     in_index: In this index
-    linked_from: Linked from
     prev: ← previous
     next: next →
     pager: Previous and next note
@@ -158,7 +159,6 @@ ui:
     index_tag: "Bài này thuộc mục %t"
     seed_banner: "<strong>Bản nháp, chưa kiểm tra lại.</strong> Tác giả chưa kiểm tra lại bài này nên có thể còn sai sót."
     in_index: Trong mục này
-    linked_from: Được nhắc đến trong
     prev: ← bài trước
     next: bài sau →
     pager: Bài trước và bài sau

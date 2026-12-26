@@ -2,7 +2,7 @@
 title: Tensor and Pipeline Parallelism
 status: seed
 updated: 2026-12-25
-order: 5
+order: 7
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
 ---

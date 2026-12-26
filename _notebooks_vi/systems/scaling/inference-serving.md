@@ -3,7 +3,7 @@ title: Inference Serving
 subtitle: "Phục vụ mô hình khi suy luận"
 status: seed
 updated: 2026-12-25
-order: 9
+order: 11
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---

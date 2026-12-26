@@ -127,7 +127,7 @@ $$
 P(\text{spam} \mid \lambda) = \frac{1}{1 + e^{-2.134}} = 0.894 .
 $$
 
-The same number directly from the likelihoods: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. One reliable LF outweighs two weak ones, and the label is a calibrated probability rather than a hard vote; if all three had voted spam, it would be 0.977.
+The same number directly from the likelihoods: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. One reliable LF outweighs two weak ones, and the label is a probability rather than a hard vote (calibrated only if the estimated accuracies and the independence assumption hold; correlated LFs make it overconfident); if all three had voted spam, it would be 0.977.
 
 ### Learning the accuracies without labels
 The accuracies were given above, but in practice nobody knows them; there is no ground truth. They can be estimated from how often LFs **agree with each other**. Write each vote as $$\lambda_j = y\, s_j$$, where $$s_j = +1$$ if the LF is right ($$P = a_j$$) and $$-1$$ if wrong. Restrict to examples where both LFs $$i$$ and $$j$$ vote and assume no abstentions there for clarity. Then, using $$y^2 = 1$$ and conditional independence,

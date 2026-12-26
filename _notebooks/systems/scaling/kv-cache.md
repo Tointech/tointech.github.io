@@ -2,7 +2,7 @@
 title: KV Cache
 status: seed
 updated: 2026-12-25
-order: 8
+order: 10
 tags: [scaling, inference]
 ---
 > **Why it matters.** When a language model generates text one token at a time, the keys and values of all earlier tokens never change, so recomputing them at every step would be pure waste. Caching them makes each decoding step cheap in FLOPs, but the cache becomes the main consumer of GPU memory and bandwidth in LLM serving. Its size decides how many users one GPU can serve, which is why grouped-query attention, fp8 caches and paged memory exist.

@@ -3,7 +3,7 @@ title: Calibration and Uncertainty
 subtitle: "Hiệu chuẩn và độ bất định"
 status: seed
 updated: 2026-12-25
-order: 3
+order: 4
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---

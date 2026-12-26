@@ -2,7 +2,7 @@
 title: Expectation and Variance
 subtitle: "Kỳ vọng và phương sai"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -179,6 +179,32 @@ Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra đư
 
 Với nhiều biến, khai triển tương tự cho $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ phương sai nằm trên đường chéo và $$n(n - 1)$$ hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.
 
+## Kỳ vọng có điều kiện: lấy trung bình hai bước {#conditional-expectation-averaging-in-two-stages}
+$$\mathbb{E}[X \mid Y = y]$$ chỉ là trung bình thông thường của $$X$$ trong nhóm có $$Y = y$$. Khi chưa biết nhóm, bản thân nó cũng ngẫu nhiên vì phụ thuộc vào $$Y$$; viết là $$\mathbb{E}[X \mid Y]$$, nó là dự đoán tốt nhất về $$X$$ dựa trên $$Y$$ theo sai số bình phương, nên cũng là thứ mà một mô hình hồi quy cố học.
+
+Lấy trung bình các trung bình nhóm, với trọng số là kích thước nhóm, ta được trung bình chung. Đó là **công thức kỳ vọng toàn phần** (law of total expectation):
+
+$$
+\mathbb{E}\big[\mathbb{E}[X \mid Y]\big] = \sum_y p(y) \sum_x x\, p(x \mid y) = \sum_x x \sum_y p(x, y) = \mathbb{E}[X] .
+$$
+
+Phương sai tách thành hai phần, theo **công thức phương sai toàn phần** (law of total variance), gồm phần trong nhóm (within groups) và phần giữa các nhóm (between groups):
+
+$$
+\operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
+$$
+
+Vì sao? Đặt $$m(Y) = \mathbb{E}[X \mid Y]$$. Trong một nhóm, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Lấy trung bình trên các nhóm rồi trừ đi $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: phần còn lại là phương sai trung bình trong nhóm cộng với phương sai của $$m(Y)$$.
+
+**Tính tay.** 40% đơn hàng được giao bằng xe đạp, trung bình 20 phút, độ lệch chuẩn 5; 60% được giao bằng ô tô, trung bình 35 phút, độ lệch chuẩn 10.
+
+1. Trung bình: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ phút.
+2. Trong nhóm: $$0.4 \cdot 25 + 0.6 \cdot 100 = 70$$.
+3. Giữa các nhóm: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
+4. Tổng: $$70 + 54 = 124$$, nên $$\sigma \approx 11.1$$ phút.
+
+Biết loại xe sẽ bớt được 54 trong 124; 70 còn lại là nhiễu mà loại xe không giải thích được.
+
 ## Lấy trung bình làm giảm nhiễu {#averaging-shrinks-noise}
 Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của $$X$$ (trung bình $$\mu$$, phương sai $$\sigma^2$$) và $$\bar X = \frac1n \sum_i X_i$$. Theo tính tuyến tính, $$\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu$$. Theo quy tắc nhân với hằng số rồi đến tính cộng được của phương sai,
 
@@ -210,6 +236,27 @@ $$
 Do được tính từ chính dữ liệu, $$\bar X$$ luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn khoảng cách tới trung bình thật. Chia cho $$n - 1$$ thay vì $$n$$ sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong [[Maximum Likelihood and MAP Estimation]] chia cho $$n$$, nên tính trung bình thì nó chỉ bằng đúng $$(n-1)/n$$ lần phương sai thật.
 
 Trong code: `np.var` của NumPy mặc định chia cho $$n$$, còn `torch.var` của PyTorch chia cho $$n - 1$$.
+
+### Luật số lớn, và sai số có thể lớn đến đâu {#the-law-of-large-numbers-and-how-far-off-you-can-be}
+Trung bình mẫu ổn định dần quanh $$\mu$$ khi $$n$$ tăng: đó là **luật số lớn** (law of large numbers). Hai bất đẳng thức ngắn đủ để chứng minh nó.
+
+**Markov.** Nếu $$X \ge 0$$ thì $$P(X \ge a) \le \mathbb{E}[X]/a$$: nếu hơn một phần mười số người có thu nhập trên 10 lần mức trung bình thì chỉ riêng thu nhập của họ đã vượt tổng thu nhập. **Chebyshev** áp dụng điều này cho bình phương khoảng cách tới trung bình:
+
+$$
+P\big(\lvert X - \mu \rvert \ge t\big) = P\big((X - \mu)^2 \ge t^2\big) \le \frac{\operatorname{Var}(X)}{t^2} .
+$$
+
+Với trung bình mẫu, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, tiến về 0 với mọi $$t$$ cố định. Luật này không nói rằng vận may sẽ được bù lại: sau năm lần ngửa liên tiếp, lần tung tiếp theo vẫn là 50/50. Chuỗi may rủi ban đầu bị pha loãng, chứ không được trả lại.
+
+Chebyshev chỉ biết phương sai nên rất thận trọng. Nếu các giá trị còn nằm trong $$[0, 1]$$ (accuracy, loss bị chặn), **bất đẳng thức Hoeffding** tốt hơn theo cấp số mũ:
+
+$$
+P\big(\lvert \bar X - \mu \rvert \ge t\big) \le 2 e^{-2 n t^2} .
+$$
+
+Ý tưởng là áp dụng Markov cho $$e^{\lambda \sum_i X_i}$$; nhờ tính độc lập, kỳ vọng của nó tách thành tích của $$n$$ thừa số, và tích của nhiều thừa số nhỏ cho ta một hàm mũ.
+
+**So sánh.** Khả năng 100 lần tung đồng xu cân đối cho từ 60 mặt ngửa trở lên, hoặc từ 40 trở xuống, là bao nhiêu? Đáp số chính xác là 0.057. Hoeffding ($$t = 0.1$$) cho $$2e^{-2} \approx 0.27$$ còn Chebyshev cho $$0.25/(100 \cdot 0.01) = 0.25$$: chưa hơn gì nhau. Khi $$n = 1000$$, Chebyshev cho 0.025 còn Hoeffding cho $$2e^{-20} \approx 4 \times 10^{-9}$$. Để biết accuracy với sai số trong 5 điểm phần trăm ở độ tin cậy 95%, Chebyshev đòi 2,000 mẫu test, Hoeffding chỉ cần 738. Cả hai đều đúng với mọi $$n$$. [[Gaussian Distribution#The central limit theorem|Định lý giới hạn trung tâm]] cho biết *hình dạng* gần đúng của sai số, nên cho đáp số sát hơn (ở đây khoảng 385 mẫu), nhưng chỉ khi $$n$$ đủ lớn.
 
 ## Vì sao khởi tạo trọng số lại chia cho fan-in {#why-weight-initialization-divides-by-the-fan-in}
 Một nơ-ron tính $$z = \sum_{i=1}^{n} w_i x_i$$ trên $$n$$ đầu vào. Lúc khởi tạo, các trọng số $$w_i$$ độc lập với nhau, có trung bình 0 và phương sai $$s^2$$, và độc lập với các đầu vào. Khi đó:
@@ -281,3 +328,5 @@ $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. Với $$s^2 = 1$$, nó b�
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục về các thống kê tóm tắt và tính độc lập (trung bình, hiệp phương sai, tổng các biến ngẫu nhiên).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.8 (Expectation, Variance and Covariance).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/): chương 2, mục 2.2 (Assessing Model Accuracy), về đánh đổi độ chệch–phương sai.
+- [MIT 6.041, Lecture 12](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/3d68defe35d6265a9b882ef0f655f230_MIT6_041F10_L12.pdf): slide ngắn gọn về kỳ vọng có điều kiện và công thức phương sai toàn phần, với ví dụ bẻ gậy.
+- [Ghi chú CS229 về bất đẳng thức Hoeffding (John Duchi)](https://cs229.stanford.edu/extra-notes/hoeffding.pdf): Markov, Chebyshev, Chernoff và Hoeffding, mỗi cái được chứng minh từ cái trước.

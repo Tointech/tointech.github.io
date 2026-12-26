@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -43,7 +43,7 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it.
+This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">
@@ -94,7 +94,11 @@ $$
 
 The empirical risk is an unbiased estimate of the risk, and its error shrinks like $$1/\sqrt{n}$$: with $$n = 10{,}000$$ examples its standard deviation is 1% of the loss's own spread. This is the law of large numbers, and it is the whole justification for ERM.
 
-There is a catch. Training does not use a fixed $$\theta$$: it *searches* for the one with the smallest $$\hat{R}$$ on these very examples, so it also exploits their noise. The trained model's training error is therefore too optimistic, and how much depends on how flexible the model is. That is the subject of [[Overfitting and Generalization]].
+There is a catch. Training does not use a fixed $$\theta$$: it *searches* for the one with the smallest $$\hat{R}$$ on these very examples, so it also exploits their noise. The trained model's training error is therefore too optimistic.
+
+A thought experiment shows how strong this is. Give 1,024 people ten coin flips to predict. Each one guesses at random, so each is right about half the time and gets all ten right with probability $$1/2^{10} = 1/1024$$. Yet the chance that *at least one* of them scores 10 out of 10 is $$1 - (1 - 1/1024)^{1024} \approx 63\%$$. Pick the winner and their record looks perfect, but on the next flip they are at 50% again. No single score was biased; choosing the best score was. Training does the same with millions of candidate functions instead of 1,024 people, and so does a researcher who tries many models and reports the best one.
+
+How large the optimism is depends on how flexible the model is. That is the subject of [[Overfitting and Generalization]].
 
 Figure 2 shows both halves of this argument on real data. It treats the 342 Palmer penguins as the whole population $$p(x, y)$$, draws training samples from it with replacement, and fits a line predicting body mass from flipper length.
 
@@ -131,6 +135,14 @@ $$
 - **Optimization error**: the optimizer stopped before reaching $$\hat\theta$$ (or, for non-convex models, found another point). Fix: better optimization or more steps.
 
 Most practical decisions trade one term against another: a bigger model cuts approximation error but raises estimation error, and a fixed compute budget splits between model size (approximation) and training steps (optimization).
+
+## Why every learner needs assumptions
+
+Data alone never determine the answer on new inputs. Suppose you have seen $$1, 2, 3$$ mapped to $$2, 4, 6$$. The rule "double it" fits, but so does "double it, except that 4 maps to 100". Nothing in the data rejects the second rule; you reject it because you expect simple rules.
+
+Such a built-in preference is called an **inductive bias**, and every method has one. A line assumes that equal steps in $$x$$ have equal effects. [[k-Nearest Neighbors]] assumes that nearby inputs have similar answers. A [[CNN]] assumes that a pattern means the same thing wherever it appears in an image.
+
+The **no-free-lunch theorem** (Wolpert, 1996) makes the point precise. If every possible way of labelling the inputs were equally likely, then the training labels would say nothing about the unseen ones, and all learners would have the same average accuracy there: for two classes, 50%. Learning works because the real world is not like that: it has regularities, and a good method's bias matches them. So the theorem does not say that all methods are equally good on real problems; Goldblum et al. (2024) argue that real data mostly have simple structure, and that neural networks share this preference. The practical lesson is to ask what a model assumes and whether your problem looks like that. With little data the assumptions do most of the work; with a lot of data a flexible model can learn more of the structure itself.
 
 ## Beyond labels
 
@@ -173,9 +185,18 @@ Approximation error. Estimation error is small (train and validation agree, and 
 
 </details>
 
+<details class="nb-check" markdown="1">
+<summary markdown="span">You try 200 models on the same 50 validation examples and report the best score. No model was trained on those examples. Why is the score still too optimistic?</summary>
+
+Each model's score is unbiased on its own, but part of it is luck, and picking the maximum of 200 scores favours the lucky ones, like the winner of the coin-flip contest. Measure the chosen model once more on examples that played no part in the choice ([[Train, Validation and Test Sets]]).
+
+</details>
+
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the opening of Part I (supervised learning setup, hypotheses, the housing example).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 8 "When Models Meet Data": data, models, empirical risk minimisation.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5 "Machine Learning Basics", section 5.1 (learning algorithms: task, performance, experience).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2 "Statistical Learning": prediction vs inference, supervised vs unsupervised.
+- [Goldblum et al., The No Free Lunch Theorem, Kolmogorov Complexity, and the Role of Inductive Biases in Machine Learning](https://arxiv.org/abs/2304.05366): what the theorem does and does not say about real problems.
+- [Koh et al., WILDS](https://arxiv.org/abs/2012.07421): how much models lose under real distribution shifts, from wildlife cameras to satellite images.

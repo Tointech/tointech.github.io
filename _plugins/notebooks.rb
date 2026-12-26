@@ -12,7 +12,6 @@ require "json"
 #   become links to that note. Unknown targets render as grey "missing" text.
 # - `parents: [Distance Measures]` puts a note inside one or more index notes. The note shows
 #   them as linked index tags (`parent_notes`), and each index note lists its members (`children`).
-# - Each note gets `backlinks` (notes that link to it).
 # - A hub note (`hub: true`) gets `toc_html`: a book-style table of contents of its category,
 #   chapters = subfolders (order from `chapters:` in _data/notebooks.yml, else A–Z),
 #   sections = notes (order from `order:` in the note, else A–Z), with members nested under an index
@@ -121,7 +120,6 @@ module Notebooks
         end
       end
 
-      backlinks = Hash.new { |h, k| h[k] = [] }
       pairs = {}    # undirected note-to-note links, keyed by sorted pair of urls
       missing = {}  # unresolved names: name => list of source urls
       @children = Hash.new { |h, k| h[k] = [] }
@@ -141,11 +139,11 @@ module Notebooks
           text = (label || (target && !via_alias ? target.data["title"] : name)).to_s.strip
           if other
             # Not translated yet: link to the note in the other language.
-            hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
+            hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..].delete("'’"))}" : ""
             %(<a class="wikilink wikilink-other" href="#{@base}#{other.url}#{hash}" hreflang="en">#{(label || other.data["title"]).to_s.strip}</a>)
           elsif target
             targets << target unless target == doc
-            hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
+            hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..].delete("'’"))}" : ""
             %(<a class="wikilink" href="#{@base}#{target.url}#{hash}">#{text}</a>)
           else
             (missing[name] ||= []) << doc.url
@@ -162,7 +160,6 @@ module Notebooks
         @parents[doc].each { |parent| @children[parent] << doc }
 
         (targets + @parents[doc]).uniq.each do |target|
-          backlinks[target] << doc
           key = [doc.url, target.url].sort
           pairs[key] = { "source" => key[0], "target" => key[1], "kind" => "link" }
         end
@@ -197,7 +194,6 @@ module Notebooks
       end
 
       docs.each do |doc|
-        doc.data["backlinks"] = summaries(backlinks[doc].uniq.sort_by { |d| d.data["title"].to_s.downcase })
         doc.data["parent_notes"] = summaries(@parents[doc])
         doc.data["children"] = summaries(sorted(@children[doc].uniq))
       end

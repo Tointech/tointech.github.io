@@ -293,7 +293,7 @@ Mostly no: a network with millions of parameters should memorise four examples, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">As a leakage check, you give every user in a photo dataset one random label, the same for all of that user's photos, and train. Validation accuracy comes out clearly above chance. What does that tell you?</summary>
 
-The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognises users it met in training can beat chance. (With ten users, luck alone gives 60% or more in about one run in five.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
+The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognises users it met in training can beat chance. (With ten users, luck alone can give 70% or more in about one run in six.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
 
 </details>
 

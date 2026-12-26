@@ -1,7 +1,7 @@
 ---
 title: Fine-Tuning and LoRA
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -12,11 +12,15 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 {: .nb-path}
 
 ## Supervised fine-tuning {#supervised-fine-tuning}
-**Supervised fine-tuning (SFT, fine-tuning có giám sát) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) tốt, do con người viết hoặc do một mô hình mạnh hơn viết rồi được kiểm tra lại ([[Knowledge Distillation]]), định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn; chất lượng quan trọng hơn số lượng.
+**Supervised fine-tuning (SFT, fine-tuning có giám sát) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) tốt, do con người viết hoặc do một mô hình mạnh hơn viết rồi được kiểm tra lại ([[Knowledge Distillation]]), định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn.
 
-Việc che này rất quan trọng: nếu không che, mô hình sẽ học luôn cả cách bắt chước prompt của người dùng.
+Có ba chi tiết quyết định bước này hiệu quả đến đâu:
 
-Rủi ro chính là **catastrophic forgetting** (quên thảm khốc): fine-tuning trên một tập dữ liệu hẹp, nhất là với learning rate cao hoặc nhiều epoch, sẽ làm mòn dần các khả năng chung của mô hình. Ràng buộc của LoRA làm giảm hiện tượng này nhưng không loại bỏ được hẳn.
+- **Đa dạng và chất lượng trước, số lượng sau.** LIMA (Zhou và cộng sự, 2023) fine-tune một mô hình 65B chỉ trên 1,000 ví dụ chọn lọc kỹ và thu được một trợ lý tốt. Trong các thử nghiệm của họ trên mô hình 7B, tăng dữ liệu cùng loại lên 16 lần không làm câu trả lời tốt hơn, còn lọc bỏ những câu trả lời kém thì điểm do ChatGPT chấm tăng 0.5 trên thang 6 điểm. Lý do có lẽ là kiến thức đã có sẵn từ pretraining, các ví dụ chỉ cho mô hình biết ta muốn kiểu trả lời nào. Còn để dạy một kỹ năng mới, chẳng hạn lập trình khó hơn, vẫn cần nhiều ví dụ hơn hẳn.
+- **Che phần prompt.** Nếu không che, mô hình sẽ học luôn cả cách bắt chước prompt của người dùng. Với 1.6 triệu ví dụ, việc che giúp điểm trung bình của một mô hình 2B trên một bộ benchmark chuẩn tăng từ 47.1 lên 53.8 (Yu và cộng sự, 2024).
+- **Dùng cùng một chat template khi huấn luyện và khi sử dụng.** Template là phần văn bản cố định và các token đặc biệt đánh dấu ai đang nói. Trong một thí nghiệm, Llama 2-Chat 7B được fine-tune trên toán phổ thông giải đúng 34% bài test với template đã dùng khi huấn luyện, nhưng chỉ 6% với một template khác, thấp hơn cả mức 15% mà nó đạt được với template đó trước khi fine-tune (Lyu và cộng sự, 2024). Một mô hình trông như bị hỏng sau khi fine-tune nhiều khi chỉ là dùng sai template.
+
+Rủi ro chính là **catastrophic forgetting** (quên thảm khốc): fine-tuning trên một tập dữ liệu hẹp, nhất là với learning rate cao hoặc nhiều epoch, sẽ làm mòn dần các khả năng chung của mô hình. Ràng buộc của LoRA làm giảm hiện tượng này nhưng không loại bỏ được hẳn ([số liệu ở phần dưới](#what-lora-trades-away)).
 
 Cũng chính bước này giúp mô hình thích nghi với loại đầu vào mới: các [[Vision-Language Models|vision-language model]] như LLaVA, sau khi huấn luyện một projector (lớp chiếu ảnh sang không gian token), sẽ fine-tune LLM (toàn bộ hoặc bằng LoRA) trên dữ liệu gồm ảnh kèm chỉ dẫn.
 
@@ -125,6 +129,19 @@ Bộ nhớ: phần mô hình gốc bf16 bị đóng băng chiếm khoảng 13.5 
 <figcaption>Thử xem: bản cập nhật đầy đủ d × d đặt cạnh hai thừa số của LoRA, vẽ đúng tỷ lệ. Hãy tăng r và theo dõi tỷ lệ so với số tham số của bản đầy đủ: với d = 4096, tỷ lệ này là 0.39% ở r = 8, 3.1% ở r = 64 và vẫn chỉ 12.5% ở r = 256.</figcaption>
 </figure>
 
+## LoRA đánh đổi điều gì {#what-lora-trades-away}
+**Học ít hơn và quên ít hơn.** Một adapter nhỏ chỉ dịch chuyển được mô hình một chút, nên cả những gì nó học được lẫn những gì nó làm hỏng đều có hạn. Hình 3 cho thấy vế thứ hai: sau 16 lượt đi qua các ví dụ lập trình, fine-tuning toàn phần tụt từ 0.67 xuống khoảng 0.41 trên các câu hỏi chung, LoRA với $$r = 256$$ xuống khoảng 0.52, còn với $$r = 16$$ chỉ xuống khoảng 0.61. Vậy hạng là một núm vặn giữa hai phía. Hãy tăng hạng khi adapter không khớp nổi dữ liệu của bạn, và luôn chạy thêm một benchmark chung bên cạnh tác vụ của mình, vì loss trên tác vụ đó không cho bạn thấy phần bị hỏng.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/fine-tuning-lora-forgetting.png" alt="Hai biểu đồ đường của accuracy trung bình trên HellaSwag, ARC-Challenge và WinoGrande với Llama-2-7B, mô hình gốc là đường nét đứt ở 0.67. Trái, tiếp tục pretraining trên code Python từ 0.25 đến 20 tỷ token: LoRA hạng 16, 64 và 256 kết thúc trong khoảng 0.635 đến 0.617, fine-tuning toàn phần tụt xuống 0.545. Phải, fine-tuning theo chỉ dẫn trên code từ 1 đến 16 epoch: LoRA hạng 16 kết thúc ở 0.61, hạng 64 và 256 gần 0.51, fine-tuning toàn phần ở 0.41." width="680" loading="lazy">
+<figcaption>Hình 3. Quên trong lúc học lập trình. Trục đứng là accuracy trung bình trên ba benchmark chung, không liên quan gì đến code; đường nét đứt là mô hình trước khi fine-tune. Trái: huấn luyện trên 0.25 đến 20 tỷ token Python. Phải: 1 đến 16 epoch trên khoảng 110,000 chỉ dẫn lập trình. Fine-tuning toàn phần (đen) quên nhiều nhất, còn trong các lần chạy LoRA thì hạng thấp nhất (hồng) quên ít nhất.
+<span class="nb-credit">Nguồn: Biderman và cộng sự (2024), <a href="https://arxiv.org/abs/2405.09673">LoRA Learns Less and Forgets Less</a>, Hình 2, ô A và B (đã cắt). CC BY 4.0.</span></figcaption>
+</figure>
+
+**Chọn biến thể nào không quan trọng bằng chọn learning rate.** Nhiều bài báo sửa đổi LoRA: DoRA huấn luyện độ dài của mỗi vector trọng số tách khỏi hướng của nó, PiSSA khởi tạo $$A$$ và $$B$$ từ các hướng kỳ dị lớn nhất của $$W_0$$ thay vì từ nhiễu, rsLoRA dùng hệ số $$\alpha / \sqrt{r}$$ đã nhắc ở trên. Phần lớn báo cáo kết quả vượt rõ LoRA thường, nhưng nhiều khi chỉ ở một learning rate dùng chung, có thể hợp với phương pháp mới mà không hợp với phương pháp cũ. Khi Lee và cộng sự (2026) dò learning rate riêng cho từng biến thể trong chín biến thể và cho LoRA thường, kết quả tốt nhất của tất cả chỉ cách nhau 1–2%. Một so sánh độc lập khác (He và cộng sự, 2026) cũng thấy LoRA thường, khi được chỉnh kỹ, ngang hoặc hơn phần lớn các biến thể.
+
+**Một điểm khởi đầu hợp lý**, theo Schulman và cộng sự (2025): gắn adapter vào mọi lớp tuyến tính, kể cả MLP, $$\alpha = 32$$, và learning rate gấp khoảng 10 lần mức bạn sẽ dùng cho fine-tuning toàn phần. Sau đó hãy thử vài learning rate quanh mức này trước khi thay đổi bất cứ thứ gì khác. Nên giữ batch nhỏ, vì khi batch lớn LoRA giảm chất lượng nhiều hơn fine-tuning toàn phần.
+
 ## Gộp và hoán đổi adapter {#merging-and-swapping-adapters}
 Sau khi huấn luyện, chỉ cần tính $$W = W_0 + \frac{\alpha}{r} BA$$ một lần và lưu nó thành một ma trận bình thường. Vì phép nhân ma trận có tính phân phối với phép cộng, ta có chính xác $$W x = W_0 x + \frac{\alpha}{r} B A x$$: mô hình đã gộp cho ra cùng đầu ra mà **không tốn thêm chi phí inference**. Việc gộp cũng đảo ngược được: chỉ cần trừ lại $$\frac{\alpha}{r} BA$$ (sai khác do làm tròn).
 
@@ -141,7 +158,7 @@ Trong mỗi lượt forward và backward, một khối 4-bit được giải lư
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fine-tuning-lora-qlora-memory.png" alt="Ba cột gồm các hộp và mũi tên: Full Finetuning, LoRA và QLoRA, mỗi cột có các hàng cho trạng thái optimizer (32 bit), adapter (16 bit) và mô hình gốc. Fine-tuning toàn phần có một hộp trạng thái optimizer lớn cập nhật trực tiếp một transformer 16-bit. LoRA có các hộp optimizer nhỏ cập nhật các adapter nhỏ trên một transformer 16-bit, với gradient chảy từ mô hình gốc lên các adapter. QLoRA có cùng các adapter đó trên một hộp transformer 4-bit nhỏ hơn nhiều, và một mũi tên phân trang màu hồng chuyển trạng thái optimizer qua lại với một hộp CPU viền chấm." width="600" loading="lazy">
-<figcaption>Hình 3. Bộ nhớ được dùng vào đâu trong ba cách fine-tuning. Fine-tuning toàn phần giữ trạng thái optimizer 32-bit cho mọi trọng số; LoRA chỉ giữ nó cho các adapter 16-bit nhỏ (mũi tên xanh dương: cập nhật tham số; xanh lá: dòng gradient); QLoRA còn thu nhỏ mô hình gốc đóng băng xuống 4 bit và phân trang trạng thái optimizer sang bộ nhớ CPU khi GPU thiếu bộ nhớ (hồng).
+<figcaption>Hình 4. Bộ nhớ được dùng vào đâu trong ba cách fine-tuning. Fine-tuning toàn phần giữ trạng thái optimizer 32-bit cho mọi trọng số; LoRA chỉ giữ nó cho các adapter 16-bit nhỏ (mũi tên xanh dương: cập nhật tham số; xanh lá: dòng gradient); QLoRA còn thu nhỏ mô hình gốc đóng băng xuống 4 bit và phân trang trạng thái optimizer sang bộ nhớ CPU khi GPU thiếu bộ nhớ (hồng).
 <span class="nb-credit">Nguồn: Dettmers và cộng sự (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Hình 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -187,5 +204,8 @@ Phần bị bỏ sót là $$1^2 + 0.5^2 = 1.25$$ trên tổng $$100 + 25 + 1 + 0
 - [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): bước 1 của pipeline, supervised fine-tuning trên các câu trả lời mẫu do con người viết.
 - [Biderman et al., LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673): so sánh LoRA với fine-tuning toàn phần trên code và toán, theo hạng và theo lớp được gắn adapter.
 - [Schulman et al., LoRA Without Regret](https://thinkingmachines.ai/blog/lora/): khi nào LoRA ngang fine-tuning toàn phần, và cách chọn lớp, hạng và learning rate.
+- [Zhou et al., LIMA](https://arxiv.org/abs/2305.11206): 1,000 ví dụ tốt làm được gì, kèm các thử nghiệm về độ đa dạng, chất lượng và số lượng.
+- [Yu et al., LIONs](https://arxiv.org/abs/2407.06542) và [Lyu et al., Keeping LLMs Aligned After Fine-tuning](https://arxiv.org/abs/2402.18540): số đo về việc che prompt và về chat template. Bài thứ hai còn cho thấy dữ liệu fine-tuning vô hại cũng có thể làm yếu phần huấn luyện an toàn của mô hình.
+- [Lee et al., Learning Rate Matters](https://arxiv.org/abs/2602.04998) và [He et al., A Unified Study of LoRA Variants](https://arxiv.org/abs/2601.22708): so sánh công bằng giữa nhiều phiên bản của LoRA.
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): fine-tuning một mô hình đã pretrain bằng Trainer API.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về post-training (hậu huấn luyện), gồm SFT và alignment.

@@ -2,7 +2,7 @@
 title: Collective Communication
 status: seed
 updated: 2026-12-25
-order: 2
+order: 4
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
 ---

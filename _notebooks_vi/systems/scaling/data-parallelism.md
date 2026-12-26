@@ -3,7 +3,7 @@ title: Data Parallelism
 subtitle: "Song song dữ liệu"
 status: seed
 updated: 2026-12-25
-order: 3
+order: 5
 tags: [scaling, distributed]
 aliases: [DDP]
 ---

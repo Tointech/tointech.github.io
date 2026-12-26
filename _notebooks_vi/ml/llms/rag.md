@@ -2,7 +2,7 @@
 title: Retrieval-Augmented Generation
 subtitle: "Sinh văn bản có truy xuất tài liệu"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -133,6 +133,81 @@ Các thư viện như FAISS và các cơ sở dữ liệu vector cài đặt nh�
 ### Xếp hạng lại {#re-ranking}
 Một bi-encoder phải nén cả một đoạn văn vào một vector trước khi nhìn thấy câu hỏi. Ngược lại, một **cross-encoder** đọc câu hỏi và đoạn văn cùng lúc qua một Transformer rồi đưa ra điểm mức độ liên quan. Cách này chính xác hơn nhiều nhưng quá chậm để chạy trên hàng triệu đoạn văn. Cách dung hòa tiêu chuẩn là: truy xuất rẻ top 50–100 đoạn, xếp hạng lại (re-rank) chúng bằng cross-encoder, rồi giữ vài đoạn tốt nhất cho prompt.
 
+**Late interaction** (tương tác muộn) nằm giữa hai cách trên (Hình 2). ColBERT (Khattab và Zaharia, 2020) mã hóa câu hỏi và đoạn văn riêng rẽ như bi-encoder, nhưng giữ lại một vector nhỏ cho mỗi token. Mỗi token của câu hỏi đi tìm token khớp nhất với nó trong đoạn văn, rồi cộng các điểm khớp nhất đó lại:
+
+$$
+s(q, d) = \sum_{i} \max_{j}\; q_i^\top d_j .
+$$
+
+Nếu ba token của câu hỏi có điểm khớp tốt nhất là 0.9, 0.8 và 0.3 thì đoạn văn được 2.0 điểm, và con số 0.3 thấp cho biết từ nào chưa được nhắc tới; nếu chỉ dùng một vector thì chi tiết này đã bị nhòe mất. Chấm lại 1,000 đoạn văn mất 61 ms, so với 10,700 ms của một cross-encoder cùng cỡ, mà chất lượng xếp hạng gần như ngang nhau (MRR@10, tức trung bình của 1/thứ hạng của đoạn liên quan đầu tiên, là 34.9% so với 36.0%, còn riêng BM25 chỉ được 16.7%). Cái giá là dung lượng lưu trữ: 154 GiB cho 8.8 triệu đoạn văn của MS MARCO, về sau được nén xuống còn 16–25 GiB (Santhanam và cộng sự, 2022).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 236" width="640" role="img" aria-label="Ba cách chấm điểm một đoạn văn. Bi-encoder: các token của câu hỏi và của đoạn văn được nén mỗi bên thành một vector rồi so hai vector với nhau. Late interaction: mỗi token giữ vector riêng, và mỗi token của câu hỏi được nối với token khớp nhất trong đoạn văn. Cross-encoder: mọi token cùng đi qua một Transformer.">
+<text class="tb tc" x="109" y="16">bi-encoder</text>
+<text class="t tc" x="109" y="44">điểm</text>
+<rect class="f2" fill-opacity="0.25" x="19" y="146" width="18" height="18" rx="3"/><rect class="c2" x="19" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="43" y="146" width="18" height="18" rx="3"/><rect class="c2" x="43" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="67" y="146" width="18" height="18" rx="3"/><rect class="c2" x="67" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="109" y="146" width="18" height="18" rx="3"/><rect class="c1" x="109" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="133" y="146" width="18" height="18" rx="3"/><rect class="c1" x="133" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="157" y="146" width="18" height="18" rx="3"/><rect class="c1" x="157" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="181" y="146" width="18" height="18" rx="3"/><rect class="c1" x="181" y="146" width="18" height="18" rx="3"/>
+<line class="ax thin" x1="28" y1="146" x2="52" y2="110"/>
+<line class="ax thin" x1="52" y1="146" x2="52" y2="110"/>
+<line class="ax thin" x1="76" y1="146" x2="52" y2="110"/>
+<rect class="fb" x="30" y="92" width="44" height="18" rx="3"/><rect class="c2" x="30" y="92" width="44" height="18" rx="3"/>
+<line class="ax" x1="52" y1="92" x2="109" y2="52"/>
+<line class="ax thin" x1="118" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="142" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="166" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="190" y1="146" x2="154" y2="110"/>
+<rect class="fb" x="132" y="92" width="44" height="18" rx="3"/><rect class="c1" x="132" y="92" width="44" height="18" rx="3"/>
+<line class="ax" x1="154" y1="92" x2="109" y2="52"/>
+<text class="ts tc" x="52" y="180">câu hỏi</text><text class="ts tc" x="154" y="180">đoạn văn</text>
+<text class="ts tc" x="109" y="206">vector đoạn văn tính sẵn</text><text class="ts tc" x="109" y="222">cho mọi đoạn văn</text>
+<text class="tb tc" x="324" y="16">late interaction</text>
+<text class="t tc" x="324" y="44">điểm</text>
+<rect class="f2" fill-opacity="0.25" x="234" y="146" width="18" height="18" rx="3"/><rect class="c2" x="234" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="258" y="146" width="18" height="18" rx="3"/><rect class="c2" x="258" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="282" y="146" width="18" height="18" rx="3"/><rect class="c2" x="282" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="324" y="146" width="18" height="18" rx="3"/><rect class="c1" x="324" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="348" y="146" width="18" height="18" rx="3"/><rect class="c1" x="348" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="372" y="146" width="18" height="18" rx="3"/><rect class="c1" x="372" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="396" y="146" width="18" height="18" rx="3"/><rect class="c1" x="396" y="146" width="18" height="18" rx="3"/>
+<path class="c3" d="M243 146 Q300.0 94 357 146"/>
+<path class="c3" d="M267 146 Q336.0 94 405 146"/>
+<path class="c3" d="M291 146 Q312.0 112 333 146"/>
+<text class="ts tc" x="324" y="72">tổng các cặp khớp nhất</text>
+<text class="ts tc" x="324" y="88">mỗi token câu hỏi một cặp</text>
+<text class="ts tc" x="267" y="180">câu hỏi</text><text class="ts tc" x="369" y="180">đoạn văn</text>
+<text class="ts tc" x="324" y="206">vector token tính sẵn</text><text class="ts tc" x="324" y="222">hàng nghìn đoạn văn</text>
+<text class="tb tc" x="539" y="16">cross-encoder</text>
+<text class="t tc" x="539" y="44">điểm</text>
+<rect class="f2" fill-opacity="0.25" x="449" y="146" width="18" height="18" rx="3"/><rect class="c2" x="449" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="473" y="146" width="18" height="18" rx="3"/><rect class="c2" x="473" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="497" y="146" width="18" height="18" rx="3"/><rect class="c2" x="497" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="539" y="146" width="18" height="18" rx="3"/><rect class="c1" x="539" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="563" y="146" width="18" height="18" rx="3"/><rect class="c1" x="563" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="587" y="146" width="18" height="18" rx="3"/><rect class="c1" x="587" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="611" y="146" width="18" height="18" rx="3"/><rect class="c1" x="611" y="146" width="18" height="18" rx="3"/>
+<rect class="fm" x="444" y="78" width="190" height="38" rx="6"/><rect class="cm" x="444" y="78" width="190" height="38" rx="6"/>
+<text class="t tc" x="539" y="101">Transformer</text>
+<line class="ax thin" x1="458" y1="146" x2="458" y2="116"/>
+<line class="ax thin" x1="482" y1="146" x2="482" y2="116"/>
+<line class="ax thin" x1="506" y1="146" x2="506" y2="116"/>
+<line class="ax thin" x1="548" y1="146" x2="548" y2="116"/>
+<line class="ax thin" x1="572" y1="146" x2="572" y2="116"/>
+<line class="ax thin" x1="596" y1="146" x2="596" y2="116"/>
+<line class="ax thin" x1="620" y1="146" x2="620" y2="116"/>
+<line class="ax" x1="539" y1="78" x2="539" y2="52"/>
+<text class="ts tc" x="482" y="180">câu hỏi</text><text class="ts tc" x="584" y="180">đoạn văn</text>
+<text class="ts tc" x="539" y="206">không tính sẵn được gì</text><text class="ts tc" x="539" y="222">chỉ cho danh sách ngắn</text>
+</svg>
+<figcaption>Hình 2. Ba cách chấm điểm một đoạn văn so với câu hỏi (sơ đồ). Bi-encoder so sánh hai vector đơn. Late interaction giữ một vector cho mỗi token và ghép mỗi token của câu hỏi với token gần nhất trong đoạn văn. Cross-encoder đọc cả hai văn bản cùng lúc. Từ trái sang phải, điểm số chính xác hơn, nhưng phần việc làm trước được cũng ít đi.</figcaption>
+</figure>
+
+**Mỗi bước đem lại bao nhiêu.** Anthropic (2024) thêm từng bước một và đếm xem bao nhiêu phần chunk liên quan bị sót khỏi top 20, lấy trung bình trên nhiều loại tài liệu. Chỉ dùng embedding thì sót 5.7%. Thêm một câu ngữ cảnh vào mỗi chunk (xem [các "núm vặn" trong thực tế](#the-practical-knobs)) còn 3.7%, thêm BM25 còn 2.9%, và xếp hạng lại top 150 thì còn 1.9%. Lợi ích của các bước cộng dồn được vì mỗi bước sửa một loại lỗi khác nhau: mất ngữ cảnh, bỏ sót chuỗi cần khớp chính xác, và chấm điểm quá thô.
+
 ## Mô hình RAG ban đầu {#the-original-rag-model}
 Lewis và cộng sự (2020) đặt tên cho RAG và cho nó một dạng xác suất. Hãy xem đoạn văn được truy xuất $$z$$ là một biến ẩn: có một retriever (bộ truy xuất) $$p_\eta(z \mid x)$$ (một bi-encoder dày đặc, với điểm số được biến thành xác suất bằng một [[Softmax]] trên top-$$k$$) và một generator (bộ sinh) $$p_\theta(y \mid x, z)$$ (một mô hình sequence-to-sequence). Xác suất của câu trả lời được lấy biên (marginalize) trên các đoạn văn, xấp xỉ bằng top $$k$$:
 
@@ -144,33 +219,37 @@ $$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-lewis-architecture.svg" alt="Sơ đồ. Bên trái: các ví dụ đầu vào x cho hỏi–đáp, kiểm chứng dữ kiện và sinh câu hỏi kiểu Jeopardy. Một encoder truy vấn q ánh xạ x thành vector q(x); maximum inner product search (MIPS) trên một chỉ mục tài liệu trả về các đoạn văn z1 đến z4. Mỗi đoạn văn, cùng với x, được đưa vào một generator p theta; các đầu ra được lấy biên để thành câu trả lời y, hiển thị ở bên phải cho từng tác vụ. Một mũi tên nét đứt chạy ngang phía trên ghi End-to-End Backprop through q and p theta. Khối retriever được ghi là phi tham số (non-parametric), còn generator là có tham số (parametric)." width="680" loading="lazy">
-<figcaption>Hình 2. Mô hình RAG ban đầu. Encoder truy vấn và chỉ mục tài liệu tạo thành retriever p<sub>η</sub>; maximum inner product search (MIPS, tìm vector có tích vô hướng lớn nhất) trả về các đoạn văn z đứng đầu, generator p<sub>θ</sub> dựa trên từng đoạn văn cùng với đầu vào, và các đầu ra theo từng đoạn văn được lấy biên thành một câu trả lời. Mũi tên nét đứt là điểm cốt lõi của thiết kế: loss trên câu trả lời huấn luyện encoder truy vấn và generator cùng lúc, mà không cần nhãn nào cho biết đoạn văn nào là liên quan. Cùng một mô hình phục vụ hỏi–đáp, kiểm chứng dữ kiện và sinh câu hỏi.
+<figcaption>Hình 3. Mô hình RAG ban đầu. Encoder truy vấn và chỉ mục tài liệu tạo thành retriever p<sub>η</sub>; maximum inner product search (MIPS, tìm vector có tích vô hướng lớn nhất) trả về các đoạn văn z đứng đầu, generator p<sub>θ</sub> dựa trên từng đoạn văn cùng với đầu vào, và các đầu ra theo từng đoạn văn được lấy biên thành một câu trả lời. Mũi tên nét đứt là điểm cốt lõi của thiết kế: loss trên câu trả lời huấn luyện encoder truy vấn và generator cùng lúc, mà không cần nhãn nào cho biết đoạn văn nào là liên quan. Cùng một mô hình phục vụ hỏi–đáp, kiểm chứng dữ kiện và sinh câu hỏi.
 <span class="nb-credit">Nguồn: Lewis và cộng sự (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Hình 1.</span></figcaption>
 </figure>
 
 Hầu hết các hệ thống RAG ngày nay đơn giản hơn: một retriever có sẵn, giữ cố định, một LLM cũng giữ cố định, và các đoạn văn truy xuất được nối vào prompt. Việc lấy biên được thay bằng cách để mô hình attend tới cả $$k$$ đoạn văn cùng lúc.
 
 ## Các "núm vặn" trong thực tế {#the-practical-knobs}
-- **Kích thước chunk.** Chunk nhỏ cho kết quả khớp chính xác nhưng có thể cắt câu trả lời khỏi ngữ cảnh của nó; chunk lớn giữ được ngữ cảnh nhưng làm loãng embedding (một vector cho nhiều chủ đề) và tốn token trong prompt. Vài trăm token với một phần chồng lấn là điểm khởi đầu phổ biến; cắt theo cấu trúc tài liệu (mục, đoạn, hàm trong code) thường tốt hơn cắt theo cửa sổ cố định.
-- **Chunk đứng riêng vẫn hiểu được.** Khi bị cắt khỏi tài liệu, c₂ ở trên không còn cho biết nó nói về tháp nào, nên một truy vấn về chiều cao của tháp Eiffel có thể bỏ sót nó. Hãy trả lại ngữ cảnh cho chunk trước khi embedding và lập chỉ mục: tên tài liệu và tiêu đề mục, hoặc một hai câu do một mô hình đã đọc cả tài liệu viết ra (**contextual retrieval**). Trong thử nghiệm của Anthropic (2024), những câu do mô hình viết như vậy giảm tỷ lệ chunk liên quan bị sót khỏi top 20 từ 5.7% xuống 3.7%.
+- **Kích thước chunk.** Chunk nhỏ cho kết quả khớp chính xác nhưng có thể cắt câu trả lời khỏi ngữ cảnh của nó; chunk lớn giữ được ngữ cảnh nhưng làm loãng embedding (một vector cho nhiều chủ đề) và tốn token trong prompt. Vài trăm token là điểm khởi đầu phổ biến. Những cách cắt cầu kỳ hơn, dùng mô hình embedding để tìm chỗ chuyển chủ đề, không đem lại lợi ích ổn định đủ bù chi phí trong một thử nghiệm có hệ thống (Qu và cộng sự, 2024); cắt theo cấu trúc tài liệu (mục, đoạn, hàm trong code) thường tốt hơn cắt theo cửa sổ cố định.
+- **Chunk đứng riêng vẫn hiểu được.** Khi bị cắt khỏi tài liệu, c₂ ở trên không còn cho biết nó nói về tháp nào, nên một truy vấn về chiều cao của tháp Eiffel có thể bỏ sót nó. Hãy trả lại ngữ cảnh cho chunk trước khi embedding và lập chỉ mục: tên tài liệu và tiêu đề mục, hoặc một hai câu do một mô hình đã đọc cả tài liệu viết ra (**contextual retrieval**). Đây chính là bước cải thiện đầu tiên trong [các số đo ở trên](#re-ranking).
 - **$$k$$.** $$k$$ lớn hơn làm tăng recall nhưng cũng thêm token, chi phí và các yếu tố gây nhiễu. Nhiều mô hình dùng thông tin ở đầu và cuối một ngữ cảnh dài đáng tin cậy hơn ở giữa, nên hãy đặt những đoạn văn tốt nhất lên đầu.
 - **Prompt và trích dẫn.** Hãy dặn mô hình chỉ trả lời dựa trên các đoạn văn, trích dẫn chúng theo số thứ tự, và nói rõ khi các đoạn văn không chứa câu trả lời. Trích dẫn giúp kiểm tra được lỗi.
 - **Viết lại truy vấn.** Một câu hỏi trong hội thoại ("thế nó cao bao nhiêu?") phải được viết lại thành một truy vấn đứng độc lập trước khi truy xuất.
 
-Hình 3 cho thấy sự đánh đổi khi chọn $$k$$ ở mô hình RAG ban đầu trên Natural Questions: recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời ngừng cải thiện sau khoảng mười đoạn văn.
+Hình 4 cho thấy sự đánh đổi khi chọn $$k$$ ở mô hình RAG ban đầu trên Natural Questions: recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời ngừng cải thiện sau khoảng mười đoạn văn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-retrieved-docs-k.png" alt="Hai đồ thị đường theo số tài liệu truy xuất K, từ 1 đến 50, trên Natural Questions. Trái: exact match của RAG-Tok tăng từ khoảng 40 lên đỉnh 43.6 gần K = 10 rồi giảm dần về 43; RAG-Seq tăng từ 38.8 lên khoảng 44 rồi đi ngang. Phải: recall của câu trả lời tại K tăng dốc rồi chậm lại, đạt khoảng 83 tại K = 50 với RAG-Tok và RAG-Seq, 81 với DPR cố định và 65 với BM25." width="640" loading="lazy">
-<figcaption>Hình 3. Ảnh hưởng của k trên Natural Questions. Phải: tỷ lệ câu hỏi có câu trả lời xuất hiện trong top k đoạn văn (recall@k) tăng nhanh cho đến khoảng k = 10 rồi tăng chậm sau đó; các dense retriever học được (RAG, Fixed DPR) bỏ xa baseline từ khóa BM25. Trái: accuracy của câu trả lời (exact match) gần như không tăng thêm khi k vượt quá ≈ 10, và với RAG-token còn giảm nhẹ khi k tăng.
+<figcaption>Hình 4. Ảnh hưởng của k trên Natural Questions. Phải: tỷ lệ câu hỏi có câu trả lời xuất hiện trong top k đoạn văn (recall@k) tăng nhanh cho đến khoảng k = 10 rồi tăng chậm sau đó; các dense retriever học được (RAG, Fixed DPR) bỏ xa baseline từ khóa BM25. Trái: accuracy của câu trả lời (exact match) gần như không tăng thêm khi k vượt quá ≈ 10, và với RAG-token còn giảm nhẹ khi k tăng.
 <span class="nb-credit">Nguồn: Lewis và cộng sự (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Hình 3 (ô trái và ô giữa).</span></figcaption>
 </figure>
 
 Có hai điều cần lưu ý trước khi áp dụng nguyên xi các con số này. Điểm mà accuracy chững lại thay đổi theo mô hình, kích thước chunk và tác vụ: trong thử nghiệm của Anthropic ở trên, 20 chunk cho kết quả tốt hơn 5 hay 10 chunk, nên hãy chọn $$k$$ bằng chính các câu hỏi của bạn. Còn lợi thế so với BM25 thì chỉ có ở kiểu câu hỏi đã dùng để huấn luyện retriever. Trên 18 bộ dữ liệu của benchmark BEIR (Thakur và cộng sự, 2021), DPR, chính là dense retriever trong hình này, có điểm trung bình thấp hơn BM25 tới 48%. Các mô hình embedding mới hơn khái quát hóa tốt hơn nhiều, nhưng BM25 vẫn là baseline nên chạy trên tài liệu của chính bạn.
 
 ## RAG thất bại ở đâu {#where-rag-fails}
-Hãy debug riêng từng nửa. Nếu đoạn văn đúng không nằm trong top $$k$$ (đo **recall@k** trên một tập câu hỏi đã biết đoạn văn nguồn), thì không generator nào cứu được: hãy cải thiện cách chia chunk, mô hình embedding, hybrid search hoặc xếp hạng lại. Nếu đoạn văn đã được truy xuất mà câu trả lời vẫn sai, thì generator đã bỏ qua hoặc đọc sai ngữ cảnh, hoặc bị một yếu tố gây nhiễu dẫn đi lạc: hãy cải thiện prompt, giảm $$k$$, xếp hạng lại, hoặc dùng một mô hình mạnh hơn. Các kiểu thất bại khác gồm: mâu thuẫn giữa văn bản truy xuất được và kiến thức nằm trong tham số của mô hình, tài liệu lỗi thời hoặc mâu thuẫn nhau trong chỉ mục, và ngữ cảnh đơn giản là quá dài để mô hình dùng tốt. Văn bản truy xuất được cũng là đầu vào không đáng tin: một tài liệu có thể chứa những chỉ dẫn tìm cách chiếm quyền điều khiển mô hình (prompt injection), điều này quan trọng nhất khi mô hình có thể hành động, như các [[LLM Agents and Tool Use|agent]].
+**Mỗi nửa cần một con số riêng.** Hãy gom một tập câu hỏi đã biết đoạn văn nguồn và đo retriever bằng recall@k. Đo generator bằng **faithfulness** (độ trung thành với nguồn): tách câu trả lời thành từng ý rồi đếm xem bao nhiêu phần được các đoạn văn truy xuất ủng hộ. Một câu trả lời có 5 ý, trong đó 4 ý được ủng hộ, có faithfulness 0.8, kể cả khi ý thứ năm tình cờ đúng. Bài [[Hallucination and Grounding]] hướng dẫn cách đo theo từng ý. Trung thành với nguồn không có nghĩa là đúng: câu trả lời có thể lặp lại y nguyên một đoạn văn sai. Hãy đưa vào cả những câu hỏi mà tài liệu của bạn *không thể* trả lời. Có vẻ như cứ có văn bản truy xuất là mô hình bạo dạn hơn: trong một thử nghiệm, Gemini 1.5 Pro từ chối mọi câu hỏi khi không có truy xuất, nhưng khi có thì chỉ từ chối 18.6% số câu hỏi đó, dù nhiều đoạn văn truy xuất được không hề chứa câu trả lời (Joren và cộng sự, 2025).
+
+Sau đó hãy debug riêng từng nửa. Nếu đoạn văn đúng không nằm trong top $$k$$ (đo **recall@k** trên một tập câu hỏi đã biết đoạn văn nguồn), thì không generator nào cứu được: hãy cải thiện cách chia chunk, mô hình embedding, hybrid search hoặc xếp hạng lại. Nếu đoạn văn đã được truy xuất mà câu trả lời vẫn sai, thì generator đã bỏ qua hoặc đọc sai ngữ cảnh, hoặc bị một yếu tố gây nhiễu dẫn đi lạc: hãy cải thiện prompt, giảm $$k$$, xếp hạng lại, hoặc dùng một mô hình mạnh hơn. Các kiểu thất bại khác gồm: mâu thuẫn giữa văn bản truy xuất được và kiến thức nằm trong tham số của mô hình, tài liệu lỗi thời hoặc mâu thuẫn nhau trong chỉ mục, và ngữ cảnh đơn giản là quá dài để mô hình dùng tốt. Văn bản truy xuất được cũng là đầu vào không đáng tin: một tài liệu có thể chứa những chỉ dẫn tìm cách chiếm quyền điều khiển mô hình (prompt injection), điều này quan trọng nhất khi mô hình có thể hành động, như các [[LLM Agents and Tool Use|agent]]. Tài liệu cũng có thể đơn giản là nói dối: chỉ với năm đoạn văn cài vào cho mỗi câu hỏi mục tiêu, trong một chỉ mục 2.7 triệu đoạn, hệ thống RAG đưa ra câu trả lời kẻ tấn công muốn trong 97% trường hợp (Zou và cộng sự, 2024). Vì vậy hãy kiểm soát ai được ghi vào chỉ mục, lưu lại nguồn của từng chunk, và đừng để một nguồn chưa được kiểm chứng quyết định câu trả lời.
 
 **Tìm một lần hay nhiều lần.** Pipeline ở trên chỉ tìm một lần, bằng chính lời của câu hỏi. Như vậy là không đủ cho câu "Bức tượng có bộ khung do công ty của Eiffel dựng cao bao nhiêu?": chỉ sau khi đọc c₃, bạn mới biết lần tìm tiếp theo phải là về tượng Nữ thần Tự do (Statue of Liberty). Cách giải quyết là biến việc tìm kiếm thành một công cụ và để mô hình gọi nó trong một vòng lặp: tìm, đọc, xem các đoạn văn đã đủ chưa, rồi tìm lại bằng một truy vấn tốt hơn. Công cụ đó có thể là một chỉ mục vector, tìm từ khóa đơn thuần trên các file, hoặc một công cụ tìm kiếm web. Các [[LLM Agents and Tool Use|agent]] tra cứu theo cách này, và việc tìm trong những ghi chú chúng tự lưu lại cũng cho chúng một bộ nhớ dài hạn. Cái giá là mỗi câu hỏi tốn nhiều lần gọi mô hình, nên với những câu tra cứu đơn giản, tìm một lần vẫn là lựa chọn đúng.
+
+Với câu hỏi khó, lợi ích rất lớn. BrowseComp-Plus (Chen và cộng sự, 2025) đặt ra những câu hỏi gồm nhiều manh mối trên một tập cố định khoảng 100,000 tài liệu web. Tìm một lần bằng nguyên văn câu hỏi thì top 5 chỉ chứa 14.5% số tài liệu cần thiết. GPT-5 dùng chính retriever đó như một công cụ, khoảng 22 lần cho mỗi câu hỏi, gom được 79% và trả lời đúng 70%. Nhưng có vòng lặp tốt không có nghĩa là retriever hết quan trọng: thay mô hình embedding bằng BM25 thì cùng agent đó chỉ đúng 56%. Kết quả này cũng không cho biết retriever nào tốt hơn nói chung. Vẫn trên benchmark đó, khi tài liệu được cắt thành đoạn văn và dùng một agent khác, BM25 lại cho accuracy cao nhất trong năm retriever (57% so với 42% của mô hình embedding kia), vì agent hay viết truy vấn ngắn gồm từ khóa và cụm từ trong ngoặc kép, rất hợp với khớp chính xác (Meng và cộng sự, 2026). Hãy thử retriever bằng chính những truy vấn mà agent của bạn viết ra.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -205,13 +284,17 @@ Thêm truy xuất sparse bằng BM25 và trộn hai bảng xếp hạng (hybrid 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tăng $$k$$ từ 5 lên 50 giúp đoạn văn đúng được truy xuất thường xuyên hơn. Vì sao câu trả lời có thể không tốt lên?</summary>
 
-Recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời đến một lúc sẽ chững lại: sau khoảng mười đoạn ở Hình 3, và ở những giá trị khác với mô hình hay kích thước chunk khác. Các chunk thêm vào mang theo yếu tố gây nhiễu và tốn thêm token trong prompt, và nhiều mô hình dùng phần giữa của một ngữ cảnh dài kém tin cậy hơn phần đầu và phần cuối. Xếp hạng lại rồi chỉ giữ vài đoạn tốt nhất, đặt lên đầu, thường hiệu quả hơn.
+Recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời đến một lúc sẽ chững lại: sau khoảng mười đoạn ở Hình 4, và ở những giá trị khác với mô hình hay kích thước chunk khác. Các chunk thêm vào mang theo yếu tố gây nhiễu và tốn thêm token trong prompt, và nhiều mô hình dùng phần giữa của một ngữ cảnh dài kém tin cậy hơn phần đầu và phần cuối. Xếp hạng lại rồi chỉ giữ vài đoạn tốt nhất, đặt lên đầu, thường hiệu quả hơn.
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): mô hình RAG gồm retriever cộng generator, và kết quả của nó trên bài toán hỏi–đáp miền mở.
 - [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663): 18 bộ dữ liệu truy xuất, và một baseline BM25 đơn giản đứng vững ra sao trước các retriever học được.
+- [Khattab and Zaharia, ColBERT](https://arxiv.org/abs/2004.12832): late interaction, và một bức tranh rõ ràng về sự đánh đổi giữa tốc độ và độ chính xác; [ColBERTv2](https://arxiv.org/abs/2112.01488) thu nhỏ chỉ mục.
 - [Anthropic, Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval): thêm ngữ cảnh vào chunk, hybrid search và xếp hạng lại, đo hiệu quả của từng bước.
+- [Joren et al., Sufficient Context](https://arxiv.org/abs/2411.06037): tách lỗi của retriever khỏi lỗi của generator, và nghiên cứu khi nào mô hình nên từ chối trả lời.
+- [Chen et al., BrowseComp-Plus](https://arxiv.org/abs/2508.06600) và [Meng et al., Revisiting Text Ranking in Deep Research](https://arxiv.org/abs/2602.21456): retriever đóng góp gì khi agent là bên đi tìm. Nên đọc cả hai cùng lúc, vì chúng bất đồng về BM25.
+- [Qu et al., Is Semantic Chunking Worth the Computational Cost?](https://arxiv.org/abs/2410.13070) và [Zou et al., PoisonedRAG](https://arxiv.org/abs/2402.07867): bằng chứng về cách chia chunk, và về tài liệu bị cài vào.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về agent, dùng công cụ và RAG.
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): tìm kiếm ngữ nghĩa bằng embedding và chỉ mục vector.

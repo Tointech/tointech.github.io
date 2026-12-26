@@ -2,7 +2,7 @@
 title: In-Context Learning and Prompting
 subtitle: "Học trong ngữ cảnh và viết prompt"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 9
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -95,11 +95,7 @@ $$
 Hình 1 cho thấy ví dụ mẫu giúp ích theo hai cách khác nhau. Với số liệu minh họa trong hình, khi zero-shot chỉ có $$0.30 + 0.10 = 0.40$$ xác suất rơi vào hai từ nhãn; phần còn lại thuộc về những cách viết tiếp khác ("The", một dấu xuống dòng, "mixed"...). Sau bốn ví dụ mẫu, 0.96 khối xác suất nằm trên các nhãn. Trong phạm vi các nhãn, $$\tilde p(\text{negative})$$ tăng từ $$0.30 / 0.40 = 0.75$$ lên $$0.86 / 0.96 = 0.90$$. Hiệu ứng thứ nhất, học *định dạng và tập nhãn*, thường lớn hơn; hiệu ứng thứ hai, học *ánh xạ từ đầu vào sang nhãn*, có thật nhưng nhỏ hơn.
 
 ## Vì sao nó hoạt động {#why-it-works}
-Pretraining không hề yêu cầu ICL một cách tường minh, nhưng mục tiêu dự đoán token kế tiếp lại khuyến khích nó. Trên web có vô số tài liệu chứa cấu trúc lặp lại: danh sách các cặp hỏi–đáp, bảng biểu, bảng thuật ngữ, code kèm test case, các cặp câu song ngữ. Để dự đoán tốt mục tiếp theo, mô hình sẽ có lợi nếu suy ra được điểm chung của các mục trước đó và tiếp tục khuôn mẫu ấy. Có vài góc nhìn bổ sung cho nhau về những gì xảy ra bên trong:
-
-- **Ngầm suy ra tác vụ.** Có thể xem ICL như suy luận Bayes trên một "tác vụ" hay "loại tài liệu" ẩn: các ví dụ mẫu là bằng chứng giúp mô hình chắc chắn hơn về việc đây là loại văn bản nào, và phần viết tiếp được dự đoán dựa trên niềm tin đó. Mỗi ví dụ mẫu thêm vào loại bỏ thêm nhiều khả năng khác, vì thế accuracy tăng theo $$k$$ rồi chững lại.
-- **Induction head.** Các nghiên cứu về cơ chế bên trong (mechanistic) của các [[Transformer]] nhỏ đã tìm ra những cặp [[Attention|attention]] head thực hiện thao tác "tìm lần xuất hiện trước đó của token hiện tại, rồi chép lại token đứng sau nó": một khuôn mẫu $$[A][B] \dots [A] \to [B]$$. Chúng xuất hiện trong quá trình huấn luyện đúng vào thời điểm khả năng in-context learning tăng vọt, và các phiên bản "mềm" của thao tác chép này còn mở rộng sang việc khớp theo nghĩa chứ không chỉ khớp đúng từng token.
-- **Thuật toán học nằm ngay trong forward pass.** Trên các tác vụ tổng hợp như linear regression (hồi quy tuyến tính), các Transformer được huấn luyện trên nhiều prompt gồm các cặp $$(x_i, y_i)$$ học được cách dự đoán $$y$$ tiếp theo tốt gần bằng least squares (bình phương tối thiểu) khớp trên chính các cặp trong ngữ cảnh. Một số cách xây dựng còn chỉ ra các lớp attention có thể mô phỏng các bước gradient descent trên những cặp đó. Đây là bằng chứng về khả năng trên các bài toán đồ chơi, chưa phải lời giải thích đầy đủ cho những gì các mô hình lớn thực sự làm.
+Pretraining không hề yêu cầu ICL một cách tường minh, nhưng mục tiêu dự đoán token kế tiếp lại khuyến khích nó. Trên web có vô số tài liệu chứa cấu trúc lặp lại: danh sách các cặp hỏi–đáp, bảng biểu, bảng thuật ngữ, code kèm test case, các cặp câu song ngữ. Để dự đoán tốt mục tiếp theo, mô hình sẽ có lợi nếu suy ra được điểm chung của các mục trước đó và tiếp tục khuôn mẫu ấy. Ba mục nhỏ dưới đây mô tả những gì xảy ra bên trong ở ba mức: điều gì được suy ra, bộ phận nào của mạng làm việc đó, và đó có thể là loại tính toán gì.
 
 **Quy mô rất quan trọng.** Trong các thí nghiệm của GPT-3, khoảng cách giữa hiệu năng zero-shot và few-shot tăng theo kích thước mô hình: mô hình nhỏ hầu như không tận dụng được ví dụ mẫu, còn mô hình lớn nhất tận dụng chúng rất tốt. Đây là một lý do khiến ICL chỉ trở nên quan trọng với các mô hình lớn đã được [[Pretraining and Scaling Laws|pretrain]]. Hình 2 cho thấy hiệu ứng này trên một tác vụ.
 
@@ -109,11 +105,67 @@ Pretraining không hề yêu cầu ICL một cách tường minh, nhưng mục t
 <span class="nb-credit">Nguồn: Brown và cộng sự (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Hình 1.2.</span></figcaption>
 </figure>
 
+### Định vị tác vụ: góc nhìn Bayes {#locating-a-task-a-bayesian-view}
+Hãy hình dung pretraining đã dạy cho mô hình nhiều tác vụ $$t$$, mỗi tác vụ có một xác suất tiên nghiệm (prior) $$p(t)$$, tức là mức độ phổ biến của nó. Các ví dụ mẫu $$S$$ là bằng chứng cho biết tài liệu này chứa tác vụ nào, và dự đoán là trung bình trên những khả năng còn hợp lý, đúng như trong [[Bayes' Theorem]]:
+
+$$
+p(y \mid x, S) = \sum_t p(y \mid x, t)\, p(t \mid S), \qquad p(t \mid S) \propto p(t) \prod_{i=1}^{k} p(y_i \mid x_i, t) .
+$$
+
+**Tính tay (số liệu tự đặt).** Mô hình cân nhắc ba quy tắc: *bình phương* (prior 0.5), *nhân ba* (0.3) và *cộng sáu* (0.2). Một ví dụ khớp với quy tắc đúng với xác suất 0.9; mỗi đáp án sai cụ thể có xác suất 0.01.
+
+- Ví dụ mẫu thứ nhất: "3 → 9". Cả ba quy tắc đều cho 9, nên xác suất hậu nghiệm (posterior) vẫn là $$(0.5,\ 0.3,\ 0.2)$$. Ví dụ này đúng nhưng không dạy được gì.
+- Ví dụ mẫu thứ hai: "2 → 8". Chỉ *cộng sáu* là khớp. Các trọng số trở thành $$0.5 \cdot 0.01 = 0.005$$, $$0.3 \cdot 0.01 = 0.003$$ và $$0.2 \cdot 0.9 = 0.18$$, nên *cộng sáu* giờ chiếm $$0.18 / 0.188 \approx 0.96$$ niềm tin, và "10 →" được viết tiếp bằng 16.
+
+Ở đây không có gì được học từ đầu; mô hình chỉ *định vị* một quy tắc đã biết. Điều này giải thích vì sao vài ví dụ chọn khéo có thể đã đủ, vì sao thêm nữa thì chẳng mấy chốc không giúp được bao nhiêu, và vì sao một ví dụ phân biệt được các tác vụ ứng viên đáng giá hơn nhiều ví dụ không phân biệt được. Xie và cộng sự (2022) chứng minh rằng một mô hình được huấn luyện trên các tài liệu có chủ đề ẩn như vậy sẽ có khả năng in-context learning, trong một bối cảnh tổng hợp đã đơn giản hóa. Góc nhìn này yếu hơn với những tác vụ chưa từng có trong tài liệu nào, khi mô hình thực sự phải học ánh xạ từ các ví dụ.
+
+### Induction head: mạch bên trong {#induction-heads-the-circuit}
+Bộ phận nào của [[Transformer]] có thể làm việc này? Mảnh được hiểu rõ nhất là **induction head**, một cặp [[Attention|attention]] head nằm ở hai lớp khác nhau, chuyên hoàn thành khuôn mẫu $$[A][B] \dots [A] \to [B]$$ (Hình 3). Một head ở lớp đầu ghi vào mỗi vị trí một "ghi chú" về token đứng ngay trước nó. Sau đó một head ở lớp sau dùng token hiện tại làm query, tìm vị trí có ghi chú khớp, rồi chép lại token đứng ở đó.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 214" width="640" role="img" aria-label="Sáu token xếp thành hàng: Ada, Kern, plays, violin, dấu chấm, Ada. Mũi tên xanh lá từ Ada đầu tiên sang Kern là previous-token head; cung xanh dương từ Ada cuối cùng quay về Kern là induction head, cho ra Kern làm token kế tiếp">
+<path class="c1 thick" d="M564 92 C 564 28, 164 28, 164 86"/>
+<polygon class="f1" points="164,94 159.5,84 168.5,84"/>
+<text class="ts tc" x="364" y="24">bước 2, induction head: “chỗ nào có Ada đứng ngay trước?” → nhìn vào Kern, chép lại</text>
+<rect class="fb" x="20" y="96" width="88" height="30" rx="5"/><rect class="c3" x="20" y="96" width="88" height="30" rx="5"/><text class="t tc" x="64" y="116">Ada</text>
+<rect class="fb" x="120" y="96" width="88" height="30" rx="5"/><rect class="c1 thick" x="120" y="96" width="88" height="30" rx="5"/><text class="t tc" x="164" y="116">Kern</text>
+<rect class="fb" x="220" y="96" width="88" height="30" rx="5"/><rect class="cm" x="220" y="96" width="88" height="30" rx="5"/><text class="t tc" x="264" y="116">plays</text>
+<rect class="fb" x="320" y="96" width="88" height="30" rx="5"/><rect class="cm" x="320" y="96" width="88" height="30" rx="5"/><text class="t tc" x="364" y="116">violin</text>
+<rect class="fb" x="420" y="96" width="88" height="30" rx="5"/><rect class="cm" x="420" y="96" width="88" height="30" rx="5"/><text class="t tc" x="464" y="116">.</text>
+<rect class="fb" x="520" y="96" width="88" height="30" rx="5"/><rect class="c3" x="520" y="96" width="88" height="30" rx="5"/><text class="t tc" x="564" y="116">Ada</text>
+<path class="c3" d="M64 130 C 64 156, 164 156, 164 138"/>
+<polygon class="f3" points="164,129 159.5,139 168.5,139"/>
+<text class="ts" x="20" y="174">bước 1, previous-token head (lớp trước):</text>
+<text class="ts" x="20" y="190">Kern giờ mang thêm ghi chú “đứng trước tôi: Ada”</text>
+<line class="ax" x1="564" y1="130" x2="564" y2="158"/>
+<polygon class="f1" points="564,166 559.5,156 568.5,156"/>
+<text class="tb tc" x="564" y="182">Kern</text>
+<text class="ts tc" x="564" y="199">token dự đoán</text>
+</svg>
+<figcaption>Hình 3. Một induction head hoàn thành một cái tên lặp lại. Mô hình không cần từng thấy “Ada Kern” lúc huấn luyện: quy tắc “tìm lần gặp trước, chép lại thứ đứng sau” đúng với mọi token, và chính điều đó khiến nó là một dạng học từ ngữ cảnh (sơ đồ minh họa, dựa theo Olsson và cộng sự, 2022).</figcaption>
+</figure>
+
+Olsson và cộng sự (2022) thấy rằng các head này hình thành trong một khoảng hẹp ở đầu quá trình huấn luyện, khi mô hình đã đọc khoảng 2.5 đến 5 tỷ token, đúng vào lúc mô hình bắt đầu hưởng lợi từ ngữ cảnh dài. Mô hình một lớp, vốn không thể dựng mạch hai bước này, không bao giờ có bước nhảy đó. Một số head trong nhóm này còn khớp theo nghĩa chứ không chỉ khớp đúng từng token, chẳng hạn giữa các bản dịch.
+
+Chép lại chưa phải là toàn bộ câu chuyện với prompt few-shot. Ở các mô hình lớn hơn, một nhóm nhỏ head tóm tắt các ví dụ mẫu thành một vector cho biết đây là tác vụ nào, gọi là **task vector** hay **function vector**. Hendel và cộng sự (2023) lấy một vector như vậy từ prompt few-shot rồi chèn vào một prompt *không có* ví dụ mẫu nào. Mô hình giữ được khoảng 80–90% accuracy few-shot, so với 10–20% khi không có vector. Trên 12 mô hình, tắt các head này làm giảm accuracy few-shot nhiều hơn hẳn so với tắt induction head (Yin và Steinhardt, 2025). Như vậy các ví dụ mẫu hoạt động khá giống bằng chứng được nén lại thành "tác vụ là X", đúng như góc nhìn Bayes gợi ý.
+
+### Có phải đó là gradient descent trá hình? {#is-it-gradient-descent-in-disguise}
+Attention cũng có thể *chạy* một thuật toán học. Xét mô hình tuyến tính $$\hat y = W x$$, bắt đầu từ $$W = 0$$, và đi một [[Gradient Descent|bước gradient]] cỡ $$\eta$$ trên sai số bình phương $$\frac{1}{2N}\sum_i \lVert W x_i - y_i \rVert^2$$ của các ví dụ mẫu. Trọng số mới là $$W_1 = \frac{\eta}{N}\sum_i y_i x_i^\top$$, nên dự đoán cho truy vấn là
+
+$$
+\hat y = W_1 x = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, (x_i^\top x) .
+$$
+
+Đây chính là một lớp attention bỏ đi softmax: query là $$x$$, key là $$x_i$$, value là $$y_i$$. Với hai ví dụ mẫu $$(1, 2)$$ và $$(2, 4)$$, truy vấn $$x = 3$$ và $$\eta = 0.4$$, ta được $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, đáp án đúng cho $$y = 2x$$, mà không trọng số nào của mạng thay đổi. Các Transformer được huấn luyện trên những bài toán hồi quy như vậy quả thật đi đến lời giải gần giống thế (von Oswald và cộng sự, 2022).
+
+Điều đó cho thấy attention *có thể* làm gì, chứ chưa cho thấy một mô hình pretrain trên văn bản *thực sự làm* gì. Shen và cộng sự (2023) chỉ ra rằng một bước gradient trên toàn bộ ví dụ là một phép cộng, nên thứ tự ví dụ không thể ảnh hưởng, trong khi in-context learning lại rất nhạy với thứ tự. Trên LLaMA-7B, hai cách này cũng làm đầu ra thay đổi khác nhau. Họ gọi sự tương đương đó là một giả thuyết còn bỏ ngỏ, và đến nay đó vẫn là cách tóm tắt hợp lý.
+
 ## Điều gì quan trọng trong một prompt {#what-matters-in-a-prompt}
 ICL nhạy cảm với những chi tiết mà con người không để ý tới. Các hiệu ứng dưới đây đã được ghi nhận rõ qua nhiều nghiên cứu, và bạn nên biết chúng trước khi tin vào accuracy của bất kỳ một prompt đơn lẻ nào.
 
-- **Định dạng và tập nhãn.** Giữ đúng một template cho mọi ví dụ mẫu và cho truy vấn ("Review: … Sentiment: …") có ảnh hưởng rất lớn. Các thí nghiệm dùng nhãn *sai* ngẫu nhiên trong ví dụ mẫu (Min và cộng sự, 2022) cho thấy accuracy thường giảm ít đến bất ngờ: phần lớn lợi ích đến từ việc cho mô hình thấy phân phối của đầu vào, các từ nhãn và định dạng. Các mô hình lớn hơn thì bám theo ánh xạ nhiều hơn, và thậm chí có thể bị lái theo khi nhãn bị đảo ngược.
-- **Thứ tự và độ gần.** Chỉ cần hoán đổi thứ tự của cùng các ví dụ mẫu cũng có thể làm accuracy thay đổi đáng kể. Mô hình có xu hướng nghiêng về nhãn của những ví dụ mẫu cuối cùng (recency bias) và nhãn xuất hiện nhiều nhất (majority bias).
+- **Định dạng và tập nhãn.** Giữ đúng một template cho mọi ví dụ mẫu và cho truy vấn ("Review: … Sentiment: …") có ảnh hưởng rất lớn. Min và cộng sự (2022) thay nhãn trong các ví dụ mẫu bằng nhãn ngẫu nhiên, và accuracy chỉ giảm 0–5 điểm ở gần như cả 12 mô hình. Còn khi thay đầu vào bằng những câu không liên quan, hoặc thay các từ nhãn bằng những từ ngẫu nhiên, accuracy giảm tới 16 điểm. Vậy phần lớn lợi ích đến từ việc cho mô hình thấy kiểu đầu vào, các từ nhãn và định dạng. Ngay cả những chi tiết trình bày tưởng như vô hại cũng có ảnh hưởng: giữa mười định dạng tương đương (dấu phân cách, khoảng trắng, chữ hoa), cách tốt nhất và tệ nhất chênh nhau 7.5 điểm tính theo trung vị (Sclar và cộng sự, 2023).
+- **Nhãn sai và kích thước mô hình.** Mô hình lớn hơn có bám theo ánh xạ. Khi mọi nhãn bị đảo ngược, các mô hình nhỏ vẫn trả lời theo nghĩa thông thường của từ, còn một mô hình lớn (text-davinci-002) làm theo nhãn đảo và tụt từ 90.3% xuống 22.5% accuracy so với nhãn thật (Wei và cộng sự, 2023). Đừng hiểu "nhãn ngẫu nhiên hầu như không gây hại" thành "nhãn không quan trọng".
+- **Thứ tự và độ gần.** Chỉ đổi thứ tự của cùng bốn ví dụ mẫu đã khiến một mô hình GPT-3 nhỏ dao động từ 54.3% đến 93.4% trên bài toán phân loại cảm xúc (Zhao và cộng sự, 2021). Mô hình nghiêng về nhãn xuất hiện nhiều nhất (majority bias) và về nhãn của những ví dụ mẫu cuối cùng (recency bias), trong đó thiên lệch thứ hai có thể lấn át thiên lệch thứ nhất: sau ba ví dụ positive rồi một ví dụ negative ở cuối, mô hình đó trả lời negative gần 90% số lần. Đây là số liệu của các mô hình năm 2021; với một mô hình mới, hãy tự đo bằng cách xáo trộn các ví dụ của bạn.
 - **Thiên lệch về token phổ biến và hiệu chuẩn.** Mô hình cũng ưa những từ nhãn xuất hiện nhiều trong dữ liệu pretraining. **Contextual calibration** (hiệu chuẩn theo ngữ cảnh, Zhao và cộng sự, 2021) đo độ thiên lệch này bằng một truy vấn không có nội dung như "N/A", rồi chia cho nó để khử đi. Giả sử prompt với truy vấn "N/A" cho $$p(\text{positive}) = 0.7$$, $$p(\text{negative}) = 0.3$$, và một truy vấn thật cho $$(0.6, 0.4)$$. Chia từng phần tử cho độ thiên lệch rồi chuẩn hóa lại: $$(0.6/0.7,\ 0.4/0.3) = (0.857,\ 1.333)$$, tức $$(0.39,\ 0.61)$$. Dự đoán thô nói là positive; dự đoán đã hiệu chuẩn lại nói negative, vì 0.6 còn *kém* tích cực hơn mức mặc định của prompt này.
 - **Chọn ví dụ mẫu.** Các ví dụ giống với truy vấn thường giúp ích nhiều hơn các ví dụ chọn ngẫu nhiên; truy xuất chúng theo độ tương đồng [[Embeddings|embedding]] là một dạng đơn giản của [[Retrieval-Augmented Generation|RAG]].
 
@@ -122,11 +174,29 @@ Mô hình nền (base model) phản hồi tốt nhất với những prompt trô
 
 Các mô hình chat được huấn luyện trên những cuộc hội thoại được chuyển thành chuỗi với các token đặc biệt đánh dấu vai trò (system, user, assistant) và ranh giới giữa các lượt: đó là **chat template**. **System prompt** là một tin nhắn ở vai trò system, đặt ra hành vi xuyên suốt (nhân vật, quy tắc, định dạng đầu ra). Dùng đúng template mà mô hình đã được huấn luyện là rất quan trọng: một prompt bỏ sót hoặc sửa đổi các token vai trò sẽ nằm ngoài phân phối huấn luyện, và có thể làm câu trả lời kém đi, trông như thể mô hình yếu. Vì lý do đó, các thư viện áp dụng template lấy từ cấu hình tokenizer của mô hình.
 
+## Prompting ngày nay {#prompting-today}
+### Mô hình suy luận cần ít "giàn giáo" hơn {#reasoning-models-need-less-scaffolding}
+Một mô hình đã được huấn luyện để suy luận ([[Reasoning and Chain-of-Thought]]) tự viết ra các bước trung gian, nên hai mẹo kinh điển mất bớt giá trị. Hướng dẫn của OpenAI cho các mô hình suy luận của họ nói rằng câu "think step by step" là không cần thiết và đôi khi còn gây hại, và khuyên hãy thử không dùng ví dụ trước. Với các câu hỏi thi ngành y, prompting few-shot không giúp gì hoặc gây hại cho o1-preview (Nori và cộng sự, 2024). Thứ vẫn có ích là những gì một đồng nghiệp mới cần biết: mục tiêu, các ràng buộc, tài liệu liên quan, và một câu trả lời tốt trông như thế nào.
+
+Ví dụ mẫu vẫn là cách tốt để cho thấy một *định dạng* hay *văn phong*. Ở điểm này các hãng khuyên khác nhau: Anthropic khuyên dùng 3–5 ví dụ đa dạng, còn Google khuyên lúc nào cũng nên có ví dụ. Hãy xem đó là lý do để tự thử trên tác vụ của bạn.
+
+### Để chương trình tự tìm prompt {#let-a-program-search-for-the-prompt}
+Nếu bạn có một độ đo và một tập đầu vào có nhãn, chọn prompt là một bài toán tối ưu, và một chương trình có thể làm việc đó. Các công cụ như DSPy và các thuật toán tối ưu như **GEPA** (Agrawal và cộng sự, 2025) chạy một vòng lặp:
+
+1. Chạy prompt hiện tại trên một batch nhỏ và chấm điểm đầu ra.
+2. Cho một mô hình ngôn ngữ xem các trường hợp sai, kèm nhận xét bằng lời ("ngày tháng viết sai định dạng"), và yêu cầu nó viết lại chỉ dẫn.
+3. Giữ prompt mới nếu nó đạt điểm cao hơn trên các ví dụ validation; lặp lại.
+
+Điểm mấu chốt là nhận xét bằng lời: nó nói rõ *cái gì* sai, trong khi phần thưởng (reward) chỉ là một con số. Trên sáu tác vụ, GEPA vượt [[Reinforcement Learning for Reasoning|học tăng cường]] trung bình 6%, với số lần chạy ít hơn tới 35 lần. Nhưng nó không phải lúc nào cũng thắng. Trong một thử nghiệm năm 2026 trên hai mô hình suy luận mới hơn, GEPA nâng một mô hình từ 0.828 lên 0.904 trên các bài toán, nhưng không cải thiện được mô hình nào ở tác vụ hỏi đáp nhiều bước, và một mức tăng đạt được trên dữ liệu validation (với một thuật toán tối ưu khác) lại thành giảm trên dữ liệu giữ riêng (Giummarra, 2026). Một prompt đã tối ưu cũng là một mô hình đã khớp với dữ liệu: nó có thể overfit, nên hãy giữ một tập test mà nó chưa từng thấy ([[Train, Validation and Test Sets]]).
+
+### Từ prompt đến context engineering {#from-prompts-to-context-engineering}
+Trong một ứng dụng, phần chữ bạn gõ chỉ là một phần nhỏ của những gì mô hình đọc. Phần còn lại là tài liệu truy xuất được, mô tả và kết quả của công cụ, lịch sử hội thoại và các ghi chú. **Context engineering** (thiết kế ngữ cảnh) là việc quyết định, ở mỗi lần gọi, những token nào được đưa vào. Hướng dẫn của Anthropic nêu mục tiêu là tập token nhỏ nhất mà giàu thông tin, đủ để cho kết quả mong muốn, vì những token không liên quan sẽ tranh giành attention ([[Long Context]]). Trong thực tế: chỉ truy xuất thứ mà bước hiện tại cần, bỏ các kết quả công cụ đã cũ, tóm tắt lịch sử dài, và đặt phần cố định lên đầu để có thể cache.
+
 ## Một prompt tốn bao nhiêu {#what-a-prompt-costs}
 In-context learning không miễn phí: nó chuyển chi phí từ lúc huấn luyện sang mỗi lần gọi inference.
 
 - **Mỗi lần gọi đều đọc lại các ví dụ mẫu.** Bốn ví dụ mẫu, mỗi ví dụ 50 token, thêm 200 token vào mỗi yêu cầu. Chi phí prefill của một forward pass là khoảng $$2N$$ FLOP cho mỗi token với một mô hình $$N$$ tham số ([[FLOPs and Memory of a Transformer]]). Như vậy với một mô hình 7B, mỗi lần gọi tốn thêm khoảng $$2 \cdot 7 \times 10^9 \cdot 200 = 2.8 \times 10^{12}$$ FLOP, cộng thêm bộ nhớ [[KV Cache]] để giữ các token đó trong lúc giải mã. **Prefix caching** trong các hệ thống phục vụ mô hình dùng lại KV cache của phần đầu prompt chung giữa các yêu cầu, giúp các prompt dài cố định rẻ hơn nhiều ([[Inference Serving]]).
-- **Độ dài ngữ cảnh** giới hạn $$k$$. Các mô hình có ngữ cảnh dài nhận được hàng trăm, thậm chí hàng nghìn ví dụ mẫu, và accuracy thường vẫn tăng tiếp (prompting *many-shot*, Agarwal và cộng sự, 2024), nhưng chi phí mỗi lần gọi tăng theo từng ví dụ thêm vào, và prompt quá dài có thể làm loãng attention dành cho những phần thực sự quan trọng.
+- **Độ dài ngữ cảnh** giới hạn $$k$$. Các mô hình có ngữ cảnh dài nhận được hàng trăm, thậm chí hàng nghìn ví dụ mẫu, và accuracy thường vẫn tăng tiếp (prompting *many-shot*). Với 997 cặp câu dịch trong prompt, Gemini 1.5 Pro dịch sang tiếng Bemba, một ngôn ngữ có ít văn bản trên web, tốt hơn 15.3% so với khi chỉ có một cặp; hàng trăm ví dụ cũng có thể thắng được nhãn đảo ngược, điều mà vài ví dụ không làm nổi (Agarwal và cộng sự, 2024). Nhưng chi phí mỗi lần gọi tăng theo từng ví dụ thêm vào, và prompt quá dài có thể làm loãng attention dành cho những phần thực sự quan trọng.
 - **Không học được lâu dài.** Mô hình quên tác vụ khi prompt không còn, và nó không thể tiếp nhận nhiều ví dụ hơn số lượng vừa với context window.
 - **Dễ gãy.** Accuracy có thể dao động theo cách diễn đạt, thứ tự và template; hãy đánh giá prompt trên một tập dữ liệu giữ riêng (held-out), giống như khi đánh giá một mô hình.
 
@@ -172,5 +242,10 @@ Fine-tuning. Ngay cả khi một ngữ cảnh rất dài chứa nổi cả 5,000
 
 ## Tìm hiểu thêm {#learn-more}
 - [Brown et al., Language Models are Few-Shot Learners (GPT-3)](https://arxiv.org/abs/2005.14165): cách đánh giá zero-shot, one-shot và few-shot, và cách khả năng in-context learning tăng theo kích thước mô hình.
+- [Xie and Min, How does in-context learning work?](https://ai.stanford.edu/blog/understanding-incontext/) (blog của Stanford AI Lab): góc nhìn Bayes và các thí nghiệm với nhãn ngẫu nhiên, do chính các tác giả giải thích.
+- [Olsson et al., In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html): bằng chứng về induction head, có hình tương tác.
+- [Shen et al., Do pretrained Transformers Learn In-Context by Gradient Descent?](https://arxiv.org/abs/2310.08540): một bài phê bình rõ ràng về góc nhìn gradient descent.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng về prompting và về post-training (instruction fine-tuning và RLHF).
 - [Lilian Weng, Prompt Engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/): tổng quan các phương pháp prompting, kể cả cách chọn và sắp thứ tự ví dụ mẫu.
+- [Agrawal et al., GEPA](https://arxiv.org/abs/2507.19457): tự động tối ưu prompt bằng cách suy ngẫm về các lỗi sai.
+- [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): nên đưa gì vào ngữ cảnh, và nên bỏ gì ra.

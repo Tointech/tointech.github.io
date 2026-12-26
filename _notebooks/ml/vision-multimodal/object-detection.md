@@ -164,7 +164,7 @@ $$
 C = \begin{pmatrix} 0.1 & 0.3 \\ 0.2 & 0.9 \\ 0.8 & 0.7 \end{pmatrix} \quad (\text{rows: predictions } 1, 2, 3;\ \text{columns: objects } 1, 2).
 $$
 
-A greedy match takes the cheapest cell first, prediction 1 → object 1 (0.1), then the best remaining for object 2, prediction 3 (0.7): total 0.8. The Hungarian algorithm checks all assignments and finds prediction 2 → object 1 and prediction 1 → object 2, total $$0.2 + 0.3 = 0.5$$. Prediction 3 is unmatched and is trained toward "no object". Greedy matching can lock in a cheap pair that blocks a better overall assignment; the optimal one cannot.
+A greedy match takes the cheapest cell first, prediction 1 → object 1 (0.1), then the best remaining for object 2, prediction 3 (0.7): total 0.8. The Hungarian algorithm finds the cheapest assignment overall, without trying every one: prediction 2 → object 1 and prediction 1 → object 2, total $$0.2 + 0.3 = 0.5$$. Prediction 3 is unmatched and is trained toward "no object". Greedy matching can lock in a cheap pair that blocks a better overall assignment; the optimal one cannot.
 
 With a ResNet-50 backbone DETR matched a well-tuned Faster R-CNN on COCO (about 42 AP), with a much simpler pipeline, but it needed around 500 training epochs and was weaker on small objects. Successors such as Deformable DETR, which attends only to a few sampled points around each query, converge much faster, and DETR-style detectors are now among the most accurate. One-to-one matching has also moved into dense detectors: YOLOv10 (2024) and YOLO26 (2026) train a head that matches each object to a single prediction next to the usual head that matches it to many, so they can run without NMS, for slightly lower accuracy.
 

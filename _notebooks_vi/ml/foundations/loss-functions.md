@@ -2,7 +2,7 @@
 title: Loss Functions
 subtitle: "Hàm mất mát"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
@@ -148,13 +148,51 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (lỗi nhập liệu là mô phỏng); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
+## Dự đoán một khoảng, không chỉ một điểm {#predicting-a-range-not-just-a-point}
+
+Các loss ở trên trả về một con số cho mỗi đầu vào. Có hai loss thông dụng còn cho biết con số đó có thể lệch bao xa.
+
+**Quantile loss** (loss phân vị, còn gọi là pinball loss) phạt hai hướng sai khác nhau. Với một mức $$q$$ chọn trước giữa 0 và 1,
+
+$$
+\ell_q(\hat y, y) = \begin{cases} q\,(y - \hat y) & y \ge \hat y \\ (1 - q)\,(\hat y - y) & y < \hat y \end{cases}
+$$
+
+Khi $$q = 0.5$$, nó bằng một nửa loss trị tuyệt đối, nên cho ra trung vị. Với các giá trị khác, lặp lại lập luận về độ dốc ở trên: tổng độ dốc bằng $$(1 - q)$$ nhân số giá trị đích nằm dưới $$\hat y$$, trừ $$q$$ nhân số nằm trên, và nó cân bằng khi một tỉ lệ $$q$$ số giá trị đích nằm bên dưới. Điểm cực tiểu là **phân vị mức $$q$$**.
+
+*Ví dụ.* Một tiệm bánh mất 3 € cho mỗi ổ bánh đáng lẽ bán được mà không có, và 1 € cho mỗi ổ bị ế. Đó chính là quantile loss với $$q = 3/(3 + 1) = 0.75$$, nhân 4. Trong năm ngày vừa qua, tiệm có thể bán được $$8, 10, 12, 14, 30$$ ổ. Nếu làm theo trung vị, 12 ổ, tổng thiệt hại là $$4 + 2 + 0 + 6 + 54 = 66$$ €; làm theo phân vị 0.75, 14 ổ, thì mất $$6 + 4 + 2 + 0 + 48 = 60$$ €, thấp nhất trong mọi lựa chọn. Chính các chi phí chọn ra $$q$$, không cần chạy thử để tinh chỉnh. Huấn luyện một đầu ra ở $$q = 0.05$$ và một đầu ra ở $$q = 0.95$$ sẽ cho một khoảng 90% trên danh nghĩa mà không cần giả định gì về hình dạng của nhiễu; hãy kiểm tra độ phủ thật của nó trên dữ liệu giữ lại, hoặc hiệu chỉnh bằng conformal prediction ([[Calibration and Uncertainty]]).
+
+**Hợp lý Gauss với phương sai được học.** Phép suy ra loss bình phương ở trên giả định một $$\sigma$$ cố định. Nếu nhiễu thay đổi theo đầu vào (nhiễu **heteroscedastic**, tức phương sai không đều: chuyến đi 5 phút dễ đoán giờ hơn chuyến đi 5 tiếng), hãy để mạng xuất ra cả $$\mu(x)$$ lẫn $$\sigma(x)^2$$, và giữ lại các số hạng ta đã bỏ:
+
+$$
+-\log p(y \mid x) = \frac{(y - \mu(x))^2}{2\sigma(x)^2} + \tfrac12 \log \sigma(x)^2 + \text{const}.
+$$
+
+Số hạng thứ nhất cho phép mô hình bào chữa một sai số lớn bằng cách khai $$\sigma$$ lớn; số hạng thứ hai bắt nó trả giá cho lời khai đó. Với sai số bằng 2, loss (bỏ qua hằng số) là $$2.0$$ khi $$\sigma = 1$$, $$1.19$$ khi $$\sigma = 2$$ và $$1.51$$ khi $$\sigma = 4$$: $$\sigma$$ tốt nhất đúng bằng độ lớn thật của sai số. Trong thực tế, mạng dự đoán $$\log \sigma^2$$, vì đại lượng này nhận được mọi giá trị và tránh phép chia cho 0 (Kendall and Gal, 2017).
+
+Có một cái bẫy. Gradient theo $$\mu$$ là $$(\mu - y)/\sigma^2$$, nên những vùng mô hình khớp kém sẽ có $$\sigma$$ lớn, rồi gradient nhỏ, và có thể không bao giờ được khớp tốt (Seitzer et al., 2022). Nếu giá trị trung bình dự đoán được lại kém hơn một mô hình chỉ dùng loss bình phương, hãy nghi ngờ điều này. Ngoài ra, $$\sigma(x)$$ mô tả nhiễu trong dữ liệu, chứ không phải sự thiếu hiểu biết của mô hình về những đầu vào nó chưa từng thấy.
+
 ## Các loss khác, và thước đo bạn báo cáo {#other-losses-and-the-metric-you-report}
 
 - [[Support Vector Machines]] dùng hinge loss $$\max(0, 1 - y s)$$ trên một điểm số $$s$$ và nhãn $$y \in \{-1, +1\}$$.
 - [[Regularization|Chính quy hóa]] cộng thêm vào loss một khoản phạt trên các trọng số.
 - [[Language Models|Mô hình ngôn ngữ]] cực tiểu hóa cross-entropy của token tiếp theo; lũy thừa e của nó chính là perplexity.
+- **Focal loss** (Lin et al., 2017), $$-(1 - p)^\gamma \log p$$ với $$p$$ là xác suất của lớp đúng, giảm trọng lượng của các ví dụ dễ để hàng nghìn ví dụ dễ không lấn át vài ví dụ khó. Với $$\gamma = 2$$, một ví dụ có $$p = 0.9$$ được tính nhẹ hơn 100 lần so với cross-entropy. Trong mô hình phát hiện vật thể của bài báo, nơi gần như mọi khung ứng viên đều là nền, nó nâng average precision từ 31.1 lên 34.0. Cái giá phải trả: loss này không còn đạt cực tiểu tại xác suất thật. Nếu xác suất thật là 0.9 thì đầu ra tối ưu với $$\gamma = 2$$ chỉ khoảng 0.69 (tính toán). Xem [[Object Detection]] và [[Data Quality]].
+- **Loss xếp hạng và loss contrastive** chấm điểm các *phép so sánh*, dùng khi không có giá trị đúng cho từng mục riêng lẻ. Loss theo cặp $$-\log \sigma(s_{+} - s_{-})$$ chỉ đòi mục được ưa thích hơn có điểm cao hơn; nó dùng để huấn luyện reward model trong [[RLHF and DPO]]. InfoNCE là cross-entropy với các lớp là những ứng viên ghép cặp: chọn ra cặp đúng trong nhiều ứng viên ([[Contrastive Learning]]).
 
 Loss bạn dùng để huấn luyện không nhất thiết phải là thước đo bạn báo cáo (accuracy, F1, BLEU); loss chỉ là một đại lượng thay thế (surrogate) trơn và dễ tối ưu cho thước đo đó.
+
+**Chọn thế nào.** Hãy bắt đầu từ mục đích sử dụng của dự đoán:
+
+| Bạn cần | Bắt đầu với |
+|---|---|
+| Giá trị trung bình (tổng lượng, điện năng tiêu thụ) | Loss bình phương |
+| Giá trị điển hình, khi có vài giá trị đích sai hoặc cực đoan | Loss trị tuyệt đối hoặc Huber |
+| Một mức an toàn hoặc một khoảng; sai một phía đắt hơn phía kia | Quantile loss |
+| Một con số kèm mức nhiễu, khi nhiễu gần với Gauss | Hợp lý Gauss với phương sai được học |
+| Xác suất của các lớp | Cross-entropy |
+| Như trên, nhưng có quá nhiều ví dụ dễ | Cross-entropy trước, rồi thử focal loss |
+| Thứ tự hoặc sự ghép cặp giữa các mục | Loss theo cặp hoặc loss contrastive |
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -199,3 +237,6 @@ Nhiễu Gauss, $$y = \hat y + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): bảng tóm tắt gọn các hàm mất mát thông dụng.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 6, mục 6.2 "Gradient-Based Learning": các hàm chi phí suy ra từ ước lượng hợp lý cực đại, và các đơn vị đầu ra.
 - [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, quyển 1): mục robust linear regression (loss Laplace và Huber).
+- [Kendall and Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?](https://arxiv.org/abs/1703.04977): mức nhiễu được học, và nó khác độ bất định của mô hình ở chỗ nào.
+- [Seitzer et al., On the Pitfalls of Heteroscedastic Uncertainty Estimation](https://arxiv.org/abs/2203.09168): vì sao loss với phương sai được học có thể bị kẹt, và một cách đánh lại trọng số đơn giản giúp khắc phục.
+- [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): nguồn của các con số về focal loss ở trên.

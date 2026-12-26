@@ -2,7 +2,7 @@
 title: Distribution Shift
 status: seed
 updated: 2026-12-25
-order: 2
+order: 3
 tags: [data-reliability, robustness]
 aliases: [Domain Shift, Covariate Shift, Domain Generalization]
 ---

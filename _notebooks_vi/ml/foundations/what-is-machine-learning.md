@@ -2,7 +2,7 @@
 title: What Is Machine Learning
 subtitle: "Học máy là gì?"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -44,7 +44,7 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-Cách làm này gọi là **empirical risk minimisation** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn ngầm giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo.
+Cách làm này gọi là **empirical risk minimisation** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn ngầm giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo. Trong một benchmark, mô hình nhận diện động vật từ ảnh bẫy camera đạt macro F1 47.0 ở những camera đã dùng để huấn luyện, nhưng chỉ còn 31.0 ở camera mới (Koh et al., 2021). Cách xử lý nằm trong bài [[Distribution Shift]].
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Pipeline supervised learning: dữ liệu, mô hình, loss, vòng cập nhật, rồi suy luận">
@@ -95,7 +95,11 @@ $$
 
 Rủi ro thực nghiệm là một ước lượng không chệch của rủi ro, và sai số của nó giảm theo $$1/\sqrt{n}$$: với $$n = 10{,}000$$ ví dụ, độ lệch chuẩn của nó chỉ bằng 1% độ phân tán của chính loss. Đây là luật số lớn, và đó chính là lý do ta có thể tin vào ERM.
 
-Nhưng có một điểm cần lưu ý. Quá trình huấn luyện không dùng một $$\theta$$ cố định: nó *tìm kiếm* tham số cho $$\hat{R}$$ nhỏ nhất trên chính các ví dụ này, nên nó cũng tận dụng luôn cả nhiễu của chúng. Do đó sai số huấn luyện của mô hình đã học luôn lạc quan quá mức, và lạc quan đến đâu thì tùy vào độ linh hoạt của mô hình. Đó là chủ đề của bài [[Overfitting and Generalization]].
+Nhưng có một điểm cần lưu ý. Quá trình huấn luyện không dùng một $$\theta$$ cố định: nó *tìm kiếm* tham số cho $$\hat{R}$$ nhỏ nhất trên chính các ví dụ này, nên nó cũng tận dụng luôn cả nhiễu của chúng. Do đó sai số huấn luyện của mô hình đã học thường lạc quan quá mức.
+
+Một thí nghiệm tưởng tượng cho thấy hiệu ứng này mạnh cỡ nào. Cho 1,024 người đoán kết quả mười lần tung đồng xu. Ai cũng đoán bừa, nên mỗi người đúng khoảng một nửa số lần, và đoán đúng cả mười lần với xác suất $$1/2^{10} = 1/1024$$. Thế nhưng xác suất để *ít nhất một* người đúng 10 trên 10 lại là $$1 - (1 - 1/1024)^{1024} \approx 63\%$$. Chọn người thắng cuộc thì thành tích trông hoàn hảo, nhưng ở lần tung tiếp theo họ lại chỉ đúng 50%. Không điểm số riêng lẻ nào bị chệch; chính việc chọn điểm cao nhất mới gây chệch. Huấn luyện cũng làm y như vậy, với hàng triệu hàm ứng viên thay vì 1,024 người, và một nhà nghiên cứu thử nhiều mô hình rồi báo cáo mô hình tốt nhất cũng thế.
+
+Mức lạc quan lớn đến đâu thì tùy vào độ linh hoạt của mô hình. Đó là chủ đề của bài [[Overfitting and Generalization]].
 
 Hình 2 minh họa cả hai nửa của lập luận này trên dữ liệu thật. Ta coi 342 con chim cánh cụt Palmer là toàn bộ quần thể $$p(x, y)$$, lấy các mẫu huấn luyện từ đó (có hoàn lại), rồi khớp một đường thẳng dự đoán cân nặng từ chiều dài vây.
 
@@ -132,6 +136,14 @@ $$
 - **Sai số tối ưu hóa (optimization error)**: optimizer dừng lại trước khi tới $$\hat\theta$$ (hoặc, với mô hình không lồi, tìm ra một điểm khác). Cách sửa: tối ưu hóa tốt hơn hoặc chạy thêm bước.
 
 Phần lớn các quyết định trong thực tế là đánh đổi số hạng này lấy số hạng kia: mô hình lớn hơn làm giảm sai số xấp xỉ nhưng tăng sai số ước lượng, và một ngân sách tính toán cố định phải chia giữa kích thước mô hình (xấp xỉ) và số bước huấn luyện (tối ưu hóa).
+
+## Vì sao thuật toán học nào cũng cần giả định {#why-every-learner-needs-assumptions}
+
+Chỉ riêng dữ liệu thì không bao giờ quyết định được câu trả lời cho đầu vào mới. Giả sử bạn đã thấy $$1, 2, 3$$ cho ra $$2, 4, 6$$. Quy tắc "nhân đôi" khớp, nhưng "nhân đôi, riêng 4 thì cho ra 100" cũng khớp. Không có gì trong dữ liệu bác bỏ quy tắc thứ hai; bạn bác bỏ nó vì bạn chờ đợi những quy tắc đơn giản.
+
+Một sự ưu tiên có sẵn như vậy gọi là **inductive bias** (thiên kiến quy nạp), và phương pháp nào cũng có. Đường thẳng giả định rằng các bước bằng nhau của $$x$$ có tác động bằng nhau. [[k-Nearest Neighbors]] giả định rằng các đầu vào gần nhau có câu trả lời giống nhau. [[CNN]] giả định rằng một họa tiết mang cùng ý nghĩa dù nằm ở đâu trong ảnh.
+
+**Định lý no-free-lunch** (Wolpert, 1996, "không có bữa trưa miễn phí") nói chính xác điều này. Nếu mọi cách gán nhãn cho các đầu vào đều có khả năng như nhau, thì nhãn huấn luyện không cho biết gì về những nhãn chưa thấy, và mọi thuật toán học có cùng accuracy trung bình ở đó: với hai lớp là 50%. Học được là nhờ thế giới thật không như vậy: nó có quy luật, và thiên kiến của một phương pháp tốt hợp với các quy luật đó. Vì thế định lý không nói rằng mọi phương pháp đều tốt như nhau trên bài toán thật; Goldblum et al. (2024) lập luận rằng dữ liệu thật phần lớn có cấu trúc đơn giản, và mạng nơ-ron cũng ưu tiên sự đơn giản ấy. Bài học thực hành: hãy hỏi mô hình đang giả định điều gì, và bài toán của bạn có giống như vậy không. Khi dữ liệu ít, giả định gánh phần lớn công việc; khi dữ liệu nhiều, một mô hình linh hoạt có thể tự học được nhiều cấu trúc hơn.
 
 ## Khi không chỉ có nhãn {#beyond-labels}
 
@@ -174,9 +186,18 @@ Sai số xấp xỉ. Sai số ước lượng nhỏ (huấn luyện và validati
 
 </details>
 
+<details class="nb-check" markdown="1">
+<summary markdown="span">Bạn thử 200 mô hình trên cùng 50 ví dụ validation rồi báo cáo điểm cao nhất. Không mô hình nào được huấn luyện trên các ví dụ đó. Vì sao điểm này vẫn quá lạc quan?</summary>
+
+Điểm của từng mô hình, xét riêng, là không chệch, nhưng một phần của nó là may mắn, và lấy điểm cao nhất trong 200 điểm sẽ thiên về những mô hình gặp may, giống người thắng cuộc thi đoán đồng xu. Hãy đo lại mô hình đã chọn một lần nữa trên những ví dụ không tham gia vào việc chọn ([[Train, Validation and Test Sets]]).
+
+</details>
+
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần mở đầu của Part I (thiết lập bài toán supervised learning, giả thuyết, ví dụ về giá nhà).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 8 "When Models Meet Data": dữ liệu, mô hình, cực tiểu hóa rủi ro thực nghiệm.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 5 "Machine Learning Basics", mục 5.1 (thuật toán học: nhiệm vụ, thước đo hiệu năng, kinh nghiệm).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2 "Statistical Learning": dự đoán và suy diễn, supervised và unsupervised learning.
+- [Goldblum et al., The No Free Lunch Theorem, Kolmogorov Complexity, and the Role of Inductive Biases in Machine Learning](https://arxiv.org/abs/2304.05366): định lý này nói gì và không nói gì về các bài toán thật.
+- [Koh et al., WILDS](https://arxiv.org/abs/2012.07421): mô hình mất bao nhiêu hiệu năng khi gặp dịch chuyển phân phối thật, từ camera động vật hoang dã đến ảnh vệ tinh.

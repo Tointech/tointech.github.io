@@ -2,7 +2,7 @@
 title: Mutual Information
 subtitle: "Thông tin tương hỗ"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 3
 tags: [information-theory]
 ---
@@ -153,6 +153,18 @@ $$
 
 bằng $$0$$ tại $$\rho = 0$$ và tăng không giới hạn khi $$\lvert\rho\rvert \to 1$$. Tại $$\rho = 0.9$$ nó bằng $$1.20$$ bit. Với phân phối Gauss, hệ số tương quan và thông tin tương hỗ mang cùng một lượng thông tin; trong trường hợp tổng quát thì không.
 
+### Thông tin tương hỗ có điều kiện và quy tắc chuỗi {#conditional-mutual-information-and-the-chain-rule}
+
+Khi đã biết $$Z$$, $$Y$$ cho biết thêm bao nhiêu? Đó là **thông tin tương hỗ có điều kiện** (conditional mutual information), $$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z)$$. Khi đó thông tin cộng dồn theo từng bước, dù bạn nhìn biến nào trước:
+
+$$
+I(X; Y, Z) = I(X; Z) + I(X; Y \mid Z) = I(X; Y) + I(X; Z \mid Y) .
+$$
+
+Lấy điều kiện có thể làm thông tin giảm đi hoặc tăng lên. Nếu hai người chỉ mang ô vì trời mưa thì chiếc ô của người này cho biết đôi điều về chiếc ô của người kia, nhưng khi đã biết thời tiết thì không còn nữa. Ở chiều ngược lại, cho $$X$$ và $$Y$$ là hai lần tung đồng xu cân đối, còn $$Z$$ cho biết chúng có khác nhau hay không. Khi đó $$I(X; Y) = 0$$ nhưng $$I(X; Y \mid Z) = 1$$ bit. Vì vậy, chấm điểm từng đặc trưng một có thể bỏ sót một cặp đặc trưng chỉ có tính quyết định khi đi cùng nhau.
+
+Quy tắc chuỗi cũng chứng minh được bất đẳng thức xử lý dữ liệu. Nếu $$Z$$ chỉ được tính từ $$Y$$ thì $$I(X; Z \mid Y) = 0$$, và hai cách khai triển ở trên cho $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+
 ## Độ lợi thông tin trong decision tree {#information-gain-in-decision-trees}
 
 Một [[Decision Trees and Ensembles|decision tree]] được dựng dần bằng cách, tại mỗi nút, chọn cách tách cho biết nhiều nhất về nhãn. "Nhiều nhất" được đo bằng **độ lợi thông tin** (information gain), tức mức giảm entropy của nhãn:
@@ -183,13 +195,68 @@ $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1, không ứng viên nào nổi bật, và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; các công trình sau đã chứng minh cận này đúng với mọi critic.)
+**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1, không ứng viên nào nổi bật, và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; Poole và cộng sự (2019) chỉ ra rằng không cần đến nó. Chứng minh dưới đây đúng với mọi critic.)
+
+**Chứng minh.** Gọi cặp thật là $$y_1$$ và các ứng viên còn lại là $$y_2, \dots, y_N$$. Khi biết $$x$$, các ứng viên thực sự có mật độ $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Dùng critic để định nghĩa một mật độ cạnh tranh:
+
+$$
+q(y_1, \dots, y_N \mid x) = \prod_{j=1}^{N} p(y_j) \cdot \frac{N f(x, y_1)}{\sum_{j=1}^{N} f(x, y_j)} .
+$$
+
+Tích phân của nó bằng 1: khi mọi $$y_j$$ đều được lấy từ $$p(y)$$, $$N$$ phân số $$f(x, y_i)/\sum_j f(x, y_j)$$ có cùng trung bình và có tổng bằng 1, nên mỗi phân số có trung bình $$1/N$$. KL divergence từ mật độ thật tới $$q$$ không âm, và các thừa số $$p(y_j)$$ với $$j \ge 2$$ triệt tiêu:
+
+$$
+0 \le \mathbb{E}\left[\log \frac{p(y_1 \mid x)}{p(y_1)}\right] - \mathbb{E}\left[\log \frac{N f(x, y_1)}{\sum_j f(x, y_j)}\right] = I(X; Y) - \big(\log N - \mathcal{L}_{\text{InfoNCE}}\big) .
+$$
 
 **Hệ quả.**
 
 - **Càng nhiều mẫu âm (negative) càng tốt.** Loss không bao giờ dưới 0, nên cận này không bao giờ xác nhận được quá $$\log N$$ nat. Với $$N = 256$$ ứng viên, mức trần là $$\ln 256 = 5.55$$ nat; batch 8192 ảnh của SimCLR cho $$N = 16{,}383$$ ứng viên cho mỗi điểm neo (anchor) và mức trần $$9.70$$ nat. Đây là một lý do khiến các phương pháp contrastive learning ưa batch lớn hoặc hàng đợi mẫu âm.
 - **Nó là một ước lượng lỏng.** Khi thông tin tương hỗ thực sự cao, mức trần $$\log N$$ bắt đầu chặn lại, nên InfoNCE là công cụ kém để *đo* MI. Giá trị của nó nằm ở vai trò tín hiệu huấn luyện.
 - **Tối đa hóa MI không phải là tất cả.** Do tính bất biến, mọi cách mã hóa lại khả nghịch đều có cùng MI, kể cả những cách vô dụng với một bộ phân loại tuyến tính. Thực nghiệm cho thấy chất lượng của biểu diễn học bằng contrastive learning phụ thuộc nhiều vào kiến trúc encoder, các phép tăng cường dữ liệu (augmentation) và critic, chứ không chỉ vào cận MI.
+
+### Đo nó khó hơn làm nó tăng {#measuring-it-is-harder-than-raising-it}
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 335" width="560" role="img" aria-label="Thông tin tương hỗ ước lượng theo giá trị thật từ 0 đến 12 nat: các đường ứng với N = 16, 256 và 4096 rời đường chéo rồi nằm ngang dưới các đường đứt nét tại log N">
+<line class="ax" x1="60" y1="290" x2="454" y2="290"/>
+<line class="ax" x1="60" y1="290" x2="60" y2="20"/>
+<text class="ts tc" x="60" y="306">0</text>
+<text class="ts" text-anchor="end" x="52" y="294">0</text>
+<text class="ts tc" x="124" y="306">2</text>
+<text class="ts" text-anchor="end" x="52" y="250">2</text>
+<text class="ts tc" x="188" y="306">4</text>
+<text class="ts" text-anchor="end" x="52" y="206">4</text>
+<text class="ts tc" x="252" y="306">6</text>
+<text class="ts" text-anchor="end" x="52" y="162">6</text>
+<text class="ts tc" x="316" y="306">8</text>
+<text class="ts" text-anchor="end" x="52" y="118">8</text>
+<text class="ts tc" x="380" y="306">10</text>
+<text class="ts" text-anchor="end" x="52" y="74">10</text>
+<text class="ts tc" x="444" y="306">12</text>
+<text class="ts" text-anchor="end" x="52" y="30">12</text>
+<line class="cm dash" x1="60" y1="290" x2="444" y2="26"/>
+<text class="ts" text-anchor="end" x="386" y="50">ước lượng = giá trị thật</text>
+<line class="c1 thin dash" x1="60" y1="229.0" x2="444" y2="229.0"/>
+<path class="c1 thick" d="M60.0,290.0 L92.0,271.3 L124.0,256.5 L156.0,246.0 L188.0,239.4 L220.0,234.9 L252.0,232.3 L284.0,230.7 L316.0,229.9 L348.0,229.4 L380.0,229.2 L412.0,229.1 L444.0,229.1"/>
+<text class="f1" font-size="12" x="452" y="233">N = 16</text>
+<line class="c2 thin dash" x1="60" y1="168.0" x2="444" y2="168.0"/>
+<path class="c2 thick" d="M60.0,290.0 L92.0,268.3 L124.0,247.4 L156.0,228.5 L188.0,211.8 L220.0,198.3 L252.0,188.6 L284.0,181.0 L316.0,175.7 L348.0,172.7 L380.0,170.5 L412.0,169.3 L444.0,168.6"/>
+<text class="f2" font-size="12" x="452" y="172">N = 256</text>
+<line class="c3 thin dash" x1="60" y1="107.0" x2="444" y2="107.0"/>
+<path class="c3 thick" d="M60.0,290.0 L92.0,267.9 L124.0,245.8 L156.0,224.9 L188.0,204.4 L220.0,184.2 L252.0,166.3 L284.0,150.8 L316.0,138.3 L348.0,129.0 L380.0,121.1 L412.0,115.9 L444.0,112.1"/>
+<text class="f3" font-size="12" x="452" y="111">N = 4096</text>
+<text class="t tc" x="250" y="328">thông tin tương hỗ thật (nat)</text>
+<text class="tb" x="70" y="22">ước lượng InfoNCE (nat)</text>
+</svg>
+<figcaption>Hình 3. Mức trần khi đem ra đo (mô phỏng): các cặp vector Gauss 20 chiều tương quan với nhau, có thông tin tương hỗ thật đã biết, được chấm điểm bằng đúng critic tối ưu. Các ước lượng (đường liền) bám theo giá trị thật khi nó còn nhỏ, rồi nằm ngang dưới mức log N (đường đứt nét): 2.8, 5.5 và 8.3 nat. Phần thiếu hụt chỉ do N gây ra, vì critic đã hoàn hảo.</figcaption>
+</figure>
+
+Hình 3 cho thấy mức trần làm méo phép đo như thế nào. Các cận khác, như công thức Donsker–Varadhan đứng sau MINE (Belghazi và cộng sự, 2018), không chứa $$\log N$$. Đổi lại, chúng chịu nhiễu lớn: chúng lấy trung bình các hàm mũ, vốn bị chi phối bởi những giá trị khổng lồ nhưng hiếm, và ngay cả với critic hoàn hảo, phương sai của trung bình đó vẫn tăng ít nhất cỡ $$e^{I}/n$$ (Song và Ermon, 2020).
+
+McAllester và Stratos (2020) chứng minh rằng không có phương pháp khéo léo nào thoát được. Lấy bất kỳ quy trình nào đưa ra cận dưới với độ tin cậy 99% cho thông tin tương hỗ, *dù phân phối là gì*. Từ $$N \ge 50$$ mẫu, với xác suất ít nhất 0.96, nó sẽ báo không quá $$2 \ln N + 5$$ nat. Một triệu mẫu không thể xác nhận quá khoảng 33 nat. Lý do: một phân phối có thể giấu một sự kiện hiếm, với xác suất cỡ $$1/N$$, khiến giá trị thật trở nên nhỏ, và mẫu nhiều khả năng không để lộ điều đó.
+
+Vì vậy, hãy đọc một ước lượng bằng mạng nơ-ron như một cận dưới, không phải một phép đo, và thử bộ ước lượng trên dữ liệu tổng hợp đã biết đáp số. Muốn có giá trị lớn thì cần giả định về phân phối.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -233,3 +300,5 @@ $$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nat. Vì loss không th
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về thông tin tương hỗ.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chương 2 (Probabilities), phần lý thuyết thông tin về entropy có điều kiện và thông tin tương hỗ.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): bài "Contrastive Representation Learning", để hiểu InfoNCE và mối liên hệ của nó với thông tin tương hỗ. Bản thân cận đó được chứng minh ở mục 2.3 của [bài báo CPC](https://arxiv.org/abs/1807.03748).
+- Poole và cộng sự (2019), [On Variational Bounds of Mutual Information](https://arxiv.org/abs/1905.06922): đặt các cận lên cùng một bản đồ, và sự đánh đổi giữa độ chệch và phương sai.
+- McAllester và Stratos (2020), [Formal Limitations on the Measurement of Mutual Information](https://arxiv.org/abs/1811.04251): vì sao không thể xác nhận các giá trị lớn; xem thêm Belghazi và cộng sự, [MINE](https://arxiv.org/abs/1801.04062), và Song và Ermon, [Understanding the Limitations of Variational Mutual Information Estimators](https://arxiv.org/abs/1910.06222).

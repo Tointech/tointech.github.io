@@ -1,7 +1,7 @@
 ---
 title: Overfitting and Generalization
 status: seed
-updated: 2026-12-06
+updated: 2026-12-26
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -117,7 +117,7 @@ The same knobs appear under other names:
 
 [[Neural Networks]] are hugely overparameterized yet often generalize, sometimes with "double descent", a second fall in test error past the point where the model can interpolate the training data. The U-curve is the classical picture, not a law.
 
-Linear regression already shows the mechanism. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly, and gradient descent started from zero converges to the one with the smallest norm. As $$d$$ grows further, that minimum-norm interpolant can become smoother and its test error can fall again. Which solution the optimizer picks, its implicit bias, is part of why large networks trained with SGD generalize better than parameter counts suggest.
+Linear regression already shows the mechanism. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly, and gradient descent started from zero converges to the one with the smallest norm. As $$d$$ grows further, that minimum-norm interpolant can become smoother and its test error can fall again. Which solution the optimizer picks, its implicit bias, is one proposed reason why large networks generalize better than parameter counts suggest.
 
 Figure 3 measures the three pictures of this note on real data: the U-curve, its bias-variance decomposition, and double descent.
 
@@ -126,6 +126,33 @@ Figure 3 measures the three pictures of this note on real data: the U-curve, its
 <figcaption>Figure 3. Generalization measured on real data. (a) Regression trees predicting a penguin's body mass from its bill length, bill depth and flipper length, averaged over 50 random half-and-half splits of 333 birds. Training MSE falls with every level and reaches 0.001 kg² at depth 12; held-out MSE is lowest at depth 3 (0.161) and climbs back to 0.232. (b) The decomposition, measured. A fixed test set of 111 birds; 200 training sets of 111 drawn from the other 222. The variance of the trees' predictions across training sets grows from 0.041 at depth 1 to 0.118 at depth 12. The average of the 200 trees has almost no variance left, so its error estimates bias² + noise: it drops from 0.193 to about 0.11 and stays there. The black curve, one tree's test MSE, is the sum of the two, and its U comes from bias falling first and variance rising later. Averaging deep trees halves their error (0.228 to 0.110), the idea behind bagging and random forests. (c) Double descent. Minimum-norm least squares on p random ReLU features of 150 digit images, tested on the other 1,647 (mean over 10 random feature sets). The classical U bottoms out at 0.16 near p = 80 and peaks at 0.82 at p = n = 150, where the training data are first fitted exactly. Past that point the error falls again, to 0.066 at p = 4,000, far below the bottom of the U.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
+
+## Why networks that can memorize noise still generalize
+
+**The experiment.** Zhang et al. (2017) replaced every training label of CIFAR-10 with a random class and trained the same networks with the same settings.
+
+| Network (CIFAR-10, no augmentation or weight decay) | Parameters | Train accuracy | Test accuracy |
+|---|---|---|---|
+| Small Inception, true labels | 1,649,402 | 100% | 85.75% |
+| Small Inception, random labels | 1,649,402 | 100% | 9.78% |
+| MLP, one layer of 512, true labels | 1,209,866 | 100% | 50.51% |
+| MLP, one layer of 512, random labels | 1,209,866 | 99.34% | 10.61% |
+
+The networks memorized pure noise. So the same architecture and the same optimizer can end with a tiny gap or the largest possible one, and capacity alone cannot tell the two cases apart.
+
+**Why the classical bounds say nothing here.** Suppose the model must be one of $$M$$ functions listed before seeing the data, and the loss lies between 0 and 1. With probability at least $$1 - \delta$$, for whichever one training picks,
+
+$$
+R(\hat\theta) \le \hat{R}(\hat\theta) + \sqrt{\frac{\ln M + \ln(1/\delta)}{2n}} .
+$$
+
+More candidates mean more chances that one looks good by luck. Now put in the Inception above: 1,649,402 parameters of 32 bits give $$M = 2^{52{,}780{,}864}$$, and with $$n = 50{,}000$$ the square root is about 19. A bound of 19 on an error rate that cannot exceed 1 is **vacuous**: true but useless. Refined measures of capacity hit the same wall. **VC dimension** is the largest number of points a model class can label in every possible way; **Rademacher complexity** is how well the class can fit random labels, and the experiment shows it is close to its maximum.
+
+**What is missing: a preference.** These measures ask what a model *can* represent, not what training *tends to* return. A network can express wild functions, but among the many that fit the data, training usually finds a fairly simple one. Wilson (2025) calls this a **soft inductive bias**: keep every function available, and prefer the simple ones. It also gives bounds that work: replace $$\ln M$$ by the length of a compressed description of the trained network. A network that learned real structure compresses well; one that memorized noise does not. In this way Lotfi et al. (2022) guaranteed, with 95% confidence, an error of at most 16.6% on CIFAR-10 for a model with millions of parameters. The same idea explains **benign overfitting**: a model may fit even its noisy points exactly and still predict well, if it absorbs the noise in ways that barely affect other inputs. This is not guaranteed: at the peak in Figure 3c, fitting the training data exactly ruins the model.
+
+Where the preference comes from is still debated. The optimizer is one candidate, as in the minimum-norm example above. Another is **flat minima**, solutions whose loss barely changes when the weights are nudged. The evidence is mixed: Dinh et al. (2017) showed that rescaling the weights of a ReLU network can make a minimum arbitrarily sharp without changing its function, and Andriushchenko et al. (2023) found that sharpness does not correlate well with generalization in modern settings.
+
+**Training time matters too.** Nakkiran et al. (2020) saw double descent over *epochs*: with noisy labels, the test error of a large network can fall, rise as the network starts to fit the noise, and fall again. **Grokking** is a more extreme delay. In Power et al. (2022), a small network learning division modulo 97 fitted its training half within about 1,000 steps, but validation accuracy became near perfect only after almost a million. Inside such a network the general rule forms gradually, and weight decay then removes the memorized solution (Nanda et al., 2023). Grokking is clearest on small artificial tasks, so it is no reason to train every model a thousand times longer. In practice: size and training error do not tell you whether a network generalizes; held-out data does.
 
 ## Check yourself
 
@@ -167,6 +194,10 @@ Test MSE is $$\sigma^2(1 + d/n)$$, so you need $$d/n \le 0.1$$, that is $$n \ge 
 ## Learn more
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2, section 2.2 "Assessing Model Accuracy" (including the bias-variance trade-off).
-- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on generalization (bias-variance tradeoff and double descent).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on generalization (bias-variance tradeoff, double descent and sample complexity bounds).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5, section 5.2 "Capacity, Overfitting and Underfitting" and 5.4 on bias and variance.
 - [CS229 machine learning tips and tricks cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks): underfitting vs overfitting at a glance.
+- [Zhang et al., Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): the random-label experiment.
+- [Wilson, Deep Learning is Not So Mysterious or Different](https://arxiv.org/abs/2503.02113): a readable 2025 argument that soft inductive biases explain benign overfitting and double descent, with simple linear examples.
+- [Nakkiran et al., Deep Double Descent](https://arxiv.org/abs/1912.02292): double descent in model size, training time and data size.
+- [Power et al., Grokking](https://arxiv.org/abs/2201.02177) and [Nanda et al., Progress measures for grokking](https://arxiv.org/abs/2301.05217): the delay, and what happens inside the network during it.

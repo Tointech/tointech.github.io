@@ -2,7 +2,7 @@
 title: Random Variables and Distributions
 subtitle: "Biến ngẫu nhiên và phân phối"
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
@@ -128,6 +128,17 @@ Lưu ý rằng $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ không phả
 
 Với biến liên tục, thay tổng bằng tích phân: $$p(x) = \int p(x, y)\,dy$$.
 
+### Độc lập có điều kiện {#conditional-independence}
+Hai biến có thể phụ thuộc nhau chỉ vì chúng có chung một nguyên nhân. Giả sử hai người lạ $$A$$ và $$B$$ cùng nhìn ra cửa sổ, và mỗi người tự quyết định mang ô với xác suất 0.8 nếu trời mưa, 0.1 nếu trời nắng. **Khi đã biết thời tiết**, họ độc lập với nhau (conditional independence):
+
+$$
+p(a, b \mid w) = p(a \mid w)\, p(b \mid w) .
+$$
+
+Khi chưa biết thời tiết thì không. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$, nhưng $$P(A, B) = 0.3 \cdot 0.8^2 + 0.7 \cdot 0.1^2 = 0.199$$, nên $$P(B \mid A) = 0.199/0.31 \approx 0.64$$. Thấy một người mang ô làm khả năng người kia cũng mang ô tăng gấp đôi, vì đó là dấu hiệu trời mưa. Còn khi đã biết thời tiết, chiếc ô thứ nhất không cho bạn biết thêm gì. Nhờ giả định này, naive Bayes có thể nhân bằng chứng từ nhiều đặc trưng, từng cái một, khi đã biết lớp.
+
+Lấy điều kiện cũng có thể *tạo ra* sự phụ thuộc. Hai viên xúc xắc độc lập với nhau, nhưng nếu có người cho bạn biết tổng của chúng là 7 thì viên thứ nhất quyết định luôn viên thứ hai. Vậy độc lập và độc lập có điều kiện không suy ra được nhau: hãy luôn hỏi "khi đã biết điều gì?"
+
 ## Quy tắc nhân và quy tắc chuỗi {#the-product-rule-and-the-chain-rule}
 Nhân hai vế của định nghĩa xác suất có điều kiện với $$p(x)$$, ta được **quy tắc nhân** (product rule): phân phối đồng thời bằng phân phối biên nhân với phân phối có điều kiện,
 
@@ -143,10 +154,85 @@ $$
 
 Công thức này chính xác tuyệt đối: không cần giả định độc lập nào. Nó là bản thiết kế của mọi [[Language Models|mô hình ngôn ngữ]] tự hồi quy (autoregressive). Một bảng phân phối đồng thời cho chỉ 3 token, với bộ từ vựng 50,000 từ, sẽ cần $$50{,}000^3 \approx 1.25 \times 10^{14}$$ ô. Thay vào đó, một mạng nơ-ron dự đoán "token tiếp theo khi biết các token trước", và quy tắc chuỗi nhân các dự đoán đó lại thành xác suất của cả đoạn văn. Giả định độc lập là thứ bạn thêm vào khi muốn đơn giản hóa: nếu các token độc lập với nhau, mọi thừa số sẽ rút gọn thành $$p(x_t)$$ và mô hình sẽ bỏ qua ngữ cảnh hoàn toàn.
 
-## Phân phối là đầu ra của mô hình {#distributions-as-model-outputs}
-Các phân phối có tên thường gặp: **Bernoulli** (một lần tung đồng xu, tham số $$p$$), **categorical** (một lần gieo con xúc xắc $$K$$ mặt — đầu ra của một bộ phân loại), **đều** (uniform), **mũ** (exponential, $$p(x) = \lambda e^{-\lambda x}$$), và [[Gaussian Distribution|phân phối Gauss]].
+## Đổi biến: vì sao hàm mật độ cần Jacobian {#changing-variables-why-a-density-needs-a-jacobian}
+Khi cho một biến ngẫu nhiên đi qua một hàm, mật độ của nó thay đổi, dù hàm đó chỉ đặt lại tên cho các giá trị. Lấy $$X$$ phân phối đều trên $$[0, 1]$$ và $$Y = X^2$$. Xác suất đi theo các giá trị của nó: phần xác suất 0.2 nằm trong $$0 \le x \le 0.2$$ giờ nằm trong $$0 \le y \le 0.04$$. Cùng một khối lượng dồn vào bề rộng chỉ bằng một phần năm thì mật độ tăng gấp năm. Ở đầu kia, $$0.8 \le x \le 1$$ bị kéo giãn thành $$0.64 \le y \le 1$$, nên mật độ ở đó giảm xuống (Hình 3).
 
-Chúng là những viên gạch xây nên các mô hình học máy:
+<figure class="nb-fig">
+<svg viewBox="0 0 600 260" width="600" role="img" aria-label="Trái: đường cong y = x bình phương biến năm lát bằng nhau trên trục x thành các lát không bằng nhau trên trục y. Phải: mật độ của Y, cao gần 0 và thấp gần 1, với năm cột có diện tích bằng nhau">
+<text class="tb" x="40" y="22">y = x² co giãn không đều</text>
+<line class="ax" x1="40" y1="215" x2="240" y2="215"/>
+<line class="ax" x1="40" y1="215" x2="40" y2="40"/>
+<path class="grid" d="M76.0,215 L76.0,208.4 L40,208.4"/>
+<path class="grid" d="M112.0,215 L112.0,188.6 L40,188.6"/>
+<path class="grid" d="M148.0,215 L148.0,155.6 L40,155.6"/>
+<path class="grid" d="M184.0,215 L184.0,109.4 L40,109.4"/>
+<path class="grid" d="M220.0,215 L220.0,50.0 L40,50.0"/>
+<rect class="f2" x="40" y="211" width="36" height="8"/>
+<rect class="f2" x="36" y="208.4" width="8" height="6.6"/>
+<rect class="f3" x="184" y="211" width="36" height="8"/>
+<rect class="f3" x="36" y="50.0" width="8" height="59.4"/>
+<path class="c1 thick" d="M40.0,215.0 L44.5,214.9 L49.0,214.6 L53.5,214.1 L58.0,213.3 L62.5,212.4 L67.0,211.3 L71.5,209.9 L76.0,208.4 L80.5,206.6 L85.0,204.7 L89.5,202.5 L94.0,200.2 L98.5,197.6 L103.0,194.8 L107.5,191.8 L112.0,188.6 L116.5,185.2 L121.0,181.6 L125.5,177.8 L130.0,173.8 L134.5,169.5 L139.0,165.1 L143.5,160.4 L148.0,155.6 L152.5,150.5 L157.0,145.3 L161.5,139.8 L166.0,134.1 L170.5,128.3 L175.0,122.2 L179.5,115.9 L184.0,109.4 L188.5,102.7 L193.0,95.8 L197.5,88.7 L202.0,81.3 L206.5,73.8 L211.0,66.1 L215.5,58.1 L220.0,50.0"/>
+<text class="ts tc" x="40" y="234">0</text>
+<text class="ts tc" x="76" y="234">0.2</text>
+<text class="ts tc" x="184" y="234">0.8</text>
+<text class="ts tc" x="220" y="234">1</text>
+<text class="ts" text-anchor="end" x="31" y="212">0.04</text>
+<text class="ts" text-anchor="end" x="31" y="113">0.64</text>
+<text class="ts" text-anchor="end" x="31" y="54">1</text>
+<text class="t tc" x="130" y="254">x</text>
+<text class="t tc" x="16" y="150">y</text>
+<text class="tb" x="330" y="22">mật độ của Y</text>
+<rect class="f2" fill-opacity="0.45" x="330.0" y="55.0" width="9.6" height="160.0"/>
+<rect class="fm" fill-opacity="0.1" x="339.6" y="161.7" width="28.8" height="53.3"/>
+<rect class="fm" fill-opacity="0.1" x="368.4" y="183.0" width="48.0" height="32.0"/>
+<rect class="fm" fill-opacity="0.1" x="416.4" y="192.1" width="67.2" height="22.9"/>
+<rect class="f3" fill-opacity="0.45" x="483.6" y="197.2" width="86.4" height="17.8"/>
+<line class="ax" x1="330" y1="215" x2="580" y2="215"/>
+<line class="ax" x1="330" y1="215" x2="330" y2="40"/>
+<path class="c1 thick" d="M332.2,49.1 L333.0,71.5 L333.7,86.7 L334.5,97.9 L335.2,106.7 L336.0,113.7 L336.7,119.5 L337.5,124.4 L338.2,128.6 L339.0,132.3 L339.7,135.6 L340.5,138.5 L341.2,141.1 L342.0,143.4 L342.7,145.6 L343.5,147.5 L344.2,149.3 L345.0,151.0 L345.7,152.5 L346.5,154.0 L347.2,155.3 L348.0,156.6 L348.7,157.8 L349.5,158.9 L350.2,159.9 L351.0,160.9 L351.7,161.8 L352.5,162.7 L353.2,163.6 L354.0,164.4 L356.4,166.8 L363.8,172.3 L371.1,176.4 L378.5,179.4 L385.9,181.8 L393.2,183.8 L400.6,185.5 L408.0,186.9 L415.3,188.2 L422.7,189.3 L430.1,190.2 L437.4,191.1 L444.8,191.9 L452.2,192.6 L459.5,193.2 L466.9,193.8 L474.2,194.4 L481.6,194.9 L489.0,195.3 L496.3,195.8 L503.7,196.2 L511.1,196.6 L518.4,196.9 L525.8,197.3 L533.2,197.6 L540.5,197.9 L547.9,198.2 L555.3,198.5 L562.6,198.7 L570.0,199.0"/>
+<text class="ts tc" x="340" y="234">0.04</text>
+<text class="ts tc" x="368" y="234">0.16</text>
+<text class="ts tc" x="416" y="234">0.36</text>
+<text class="ts tc" x="484" y="234">0.64</text>
+<text class="ts tc" x="570" y="234">1</text>
+<text class="ts" text-anchor="end" x="323" y="187">1</text>
+<text class="ts" text-anchor="end" x="323" y="123">3</text>
+<text class="ts" text-anchor="end" x="323" y="59">5</text>
+<text class="t tc" x="450" y="254">y</text>
+<text class="f1" font-size="13" x="385" y="125">p(y) = 1/(2√y)</text>
+</svg>
+<figcaption>Hình 3. Khối lượng được giữ nguyên, mật độ thì không. Trái: y = x² nén một phần năm trục x màu cam và kéo giãn một phần năm màu xanh lá. Phải: mỗi cột trong năm cột đều chứa xác suất 0.2, nên cột hẹp thì cao, cột rộng thì thấp; khi chia lát ngày càng mỏng, chúng trở thành hàm mật độ 1/(2√y) (tính toán).</figcaption>
+</figure>
+
+Với $$g$$ là hàm một-một và $$y = g(x)$$, hai khoảng rất nhỏ tương ứng phải chứa cùng một khối lượng, tức là $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, nên
+
+$$
+p_Y(y) = p_X(x)\, \left\lvert \frac{dx}{dy} \right\rvert, \qquad x = g^{-1}(y) .
+$$
+
+Ở đây $$x = \sqrt{y}$$, nên $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Kiểm tra: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
+
+Trong không gian nhiều chiều, độ kéo giãn tại một điểm không còn là một độ dốc duy nhất. Gần một điểm, $$\mathbf{y} = g(\mathbf{x})$$ hoạt động như ma trận các đạo hàm riêng của nó, tức [[Jacobian and Hessian|Jacobian]] $$J$$, và một ma trận co giãn thể tích theo [[Matrices|định thức]] của nó. Vậy $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: nơi nào $$g$$ làm thể tích nở ra thì mật độ loãng đi. Normalizing flow được xây trên công thức này. Với biến rời rạc thì không có hệ số này, vì xác suất của chúng là khối lượng, không phải khối lượng trên một đơn vị độ dài.
+
+## Phân phối là đầu ra của mô hình {#distributions-as-model-outputs}
+Phần lớn các phân phối có tên đều gắn với một câu chuyện. Nếu câu chuyện khớp với dữ liệu của bạn thì công thức tự theo sau.
+
+| phân phối | câu chuyện | công thức | kỳ vọng, phương sai |
+|---|---|---|---|
+| **Bernoulli**($$p$$) | một phép thử có/không | $$P(1) = p$$ | $$p$$, $$p(1-p)$$ |
+| **Categorical**($$p_1, \dots, p_K$$) | một lần gieo xúc xắc $$K$$ mặt: một lớp, một token | $$P(k) = p_k$$ | (là nhãn, không phải số) |
+| **Nhị thức** (binomial)($$n, p$$) | số lần thành công trong $$n$$ phép thử độc lập có cùng $$p$$ | $$\binom{n}{k} p^k (1-p)^{n-k}$$ | $$np$$, $$np(1-p)$$ |
+| **Poisson**($$\lambda$$) | số sự kiện hiếm, độc lập, xảy ra với tần suất trung bình ổn định | $$e^{-\lambda} \lambda^k / k!$$ | $$\lambda$$, $$\lambda$$ |
+| **Đều** (uniform)($$a, b$$) | mọi giá trị trong $$[a, b]$$, không giá trị nào được ưu tiên | $$1/(b-a)$$ trên đoạn đó | $$(a+b)/2$$, $$(b-a)^2/12$$ |
+| **Mũ** (exponential)($$\lambda$$) | thời gian chờ đến sự kiện tiếp theo như vậy | $$\lambda e^{-\lambda x}$$ | $$1/\lambda$$, $$1/\lambda^2$$ |
+
+[[Gaussian Distribution|Phân phối Gauss]], câu chuyện về tổng của nhiều tác động nhỏ, có bài riêng.
+
+**Poisson là nhị thức với rất nhiều phép thử và $$p$$ rất nhỏ.** Chia một giờ thành $$n$$ khe ngắn, mỗi khe có sự kiện với xác suất $$\lambda/n$$, rồi cho $$n$$ tăng. Khả năng không có sự kiện nào là $$(1 - \lambda/n)^n \to e^{-\lambda}$$, đúng bằng công thức tại $$k = 0$$. Một bộ dữ liệu kinh điển đếm số kỵ binh Phổ chết vì bị ngựa đá, trong 200 quan sát, mỗi quan sát là một quân đoàn trong một năm: 109 quan sát không có ai chết, 65 có một người, 22 có hai, 3 có ba và 1 có bốn. Trung bình là 0.61, và Poisson(0.61) dự đoán 108.7, 66.3, 20.2, 4.1 và 0.6. Phương sai cũng là 0.61, bằng trung bình, đúng như Poisson đòi hỏi. Số đếm thực tế có phương sai lớn hơn hẳn trung bình là dấu hiệu các sự kiện xảy ra thành cụm, hoặc tần suất thay đổi.
+
+**Phân phối mũ không có trí nhớ.** Chờ lâu hơn $$t$$ nghĩa là không có sự kiện nào trong khoảng thời gian $$t$$, nên $$P(X > t) = e^{-\lambda t}$$. Dù đã chờ $$s$$, bạn vẫn đối mặt với $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, như thể vừa mới đến. Điều này hợp với phân rã phóng xạ, nhưng không hợp với một cỗ máy bị mòn dần.
+
+Các phân phối có tên là những viên gạch xây nên các mô hình học máy:
 
 - [[Logistic Regression]] cho ra một phân phối Bernoulli trên hai lớp; [[Softmax]] cho ra một phân phối categorical trên $$K$$ lớp.
 - [[Language Models]] là các phân phối có điều kiện $$p(\text{next token} \mid \text{previous tokens})$$, và sinh văn bản chính là lấy mẫu từ chúng.
@@ -196,3 +282,5 @@ Theo quy tắc chuỗi, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. Không có giả đ�
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6 (Probability and Distributions), các mục về xác suất rời rạc và liên tục, quy tắc tổng, quy tắc nhân và định lý Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.2–3.9 (từ biến ngẫu nhiên đến các phân phối thường gặp).
 - [CS229](https://cs229.stanford.edu/section/cs229-prob.pdf): tài liệu ôn tập lý thuyết xác suất đi kèm bài giảng.
+- [MIT RES.6-012, Lecture 11](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/mitres_6_012s18_l11/) (Tsitsiklis): video và slide về phân phối của một hàm của biến ngẫu nhiên, giảng phép đổi biến một cách chậm rãi. Về ứng dụng trong mô hình sinh, xem [ghi chú của Stanford CS236 về normalizing flow](https://deepgenerativemodels.github.io/notes/flow/).
+- [Dữ liệu ngựa đá](https://vincentarelbundock.github.io/Rdatasets/doc/vcd/HorseKicks.html): các số đếm dùng ở trên, từ von Bortkiewicz (1898).

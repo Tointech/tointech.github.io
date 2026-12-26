@@ -3,7 +3,8 @@ title: Reading Papers
 subtitle: "Cách đọc bài báo khoa học"
 status: seed
 updated: 2026-12-25
-order: 5
+subcategory: craft
+order: 1
 tags: [experiments, papers]
 aliases: [How to Read a Paper, Three-Pass Method, Literature Review]
 ---

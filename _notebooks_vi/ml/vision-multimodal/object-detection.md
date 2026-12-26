@@ -165,7 +165,7 @@ $$
 C = \begin{pmatrix} 0.1 & 0.3 \\ 0.2 & 0.9 \\ 0.8 & 0.7 \end{pmatrix} \quad (\text{rows: predictions } 1, 2, 3;\ \text{columns: objects } 1, 2).
 $$
 
-Ghép tham lam (greedy) lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1), rồi lấy dự đoán tốt nhất còn lại cho đối tượng 2, là dự đoán 3 (0.7): tổng 0.8. Thuật toán Hungarian xét mọi phép gán và tìm ra dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2, tổng $$0.2 + 0.3 = 0.5$$. Dự đoán 3 không được ghép và được huấn luyện về "no object". Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn; phép gán tối ưu thì không.
+Ghép tham lam (greedy) lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1), rồi lấy dự đoán tốt nhất còn lại cho đối tượng 2, là dự đoán 3 (0.7): tổng 0.8. Thuật toán Hungarian tìm phép gán có tổng chi phí thấp nhất mà không cần thử hết mọi cách: dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2, tổng $$0.2 + 0.3 = 0.5$$. Dự đoán 3 không được ghép và được huấn luyện về "no object". Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn; phép gán tối ưu thì không.
 
 Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng đã đi vào các detector dày đặc: YOLOv10 (2024) và YOLO26 (2026) huấn luyện thêm một head ghép mỗi đối tượng với đúng một dự đoán, bên cạnh head quen thuộc ghép mỗi đối tượng với nhiều dự đoán, nên chúng có thể chạy không cần NMS, đổi lại độ chính xác giảm nhẹ.
 

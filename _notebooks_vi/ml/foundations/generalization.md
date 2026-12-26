@@ -2,7 +2,7 @@
 title: Overfitting and Generalization
 subtitle: "Quá khớp và khả năng tổng quát hóa"
 status: seed
-updated: 2026-12-06
+updated: 2026-12-26
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -118,7 +118,7 @@ Các cần gạt này còn xuất hiện dưới những tên khác:
 
 [[Neural Networks|Mạng nơ-ron]] có số tham số vượt xa số dữ liệu nhưng vẫn thường tổng quát hóa tốt, đôi khi còn có hiện tượng double descent ("giảm kép"): sai số kiểm tra giảm lần thứ hai sau khi đã qua điểm mà mô hình có thể nội suy dữ liệu huấn luyện. Đường cong chữ U là bức tranh cổ điển, không phải một định luật.
 
-Linear regression đã cho thấy cơ chế này. Khi vượt quá $$d = n$$, có vô số vector tham số khớp chính xác dữ liệu huấn luyện, và gradient descent xuất phát từ 0 sẽ hội tụ về vector có chuẩn nhỏ nhất. Khi $$d$$ tăng tiếp, nghiệm nội suy có chuẩn nhỏ nhất đó có thể trở nên trơn hơn và sai số kiểm tra có thể giảm trở lại. Việc optimizer chọn nghiệm nào, tức thiên lệch ngầm (implicit bias) của nó, là một phần lý do khiến các mạng lớn huấn luyện bằng SGD tổng quát hóa tốt hơn những gì số tham số gợi ý.
+Linear regression đã cho thấy cơ chế này. Khi vượt quá $$d = n$$, có vô số vector tham số khớp chính xác dữ liệu huấn luyện, và gradient descent xuất phát từ 0 sẽ hội tụ về vector có chuẩn nhỏ nhất. Khi $$d$$ tăng tiếp, nghiệm nội suy có chuẩn nhỏ nhất đó có thể trở nên trơn hơn và sai số kiểm tra có thể giảm trở lại. Việc optimizer chọn nghiệm nào, tức thiên lệch ngầm (implicit bias) của nó, là một lời giải thích được đề xuất cho việc các mạng lớn tổng quát hóa tốt hơn những gì số tham số gợi ý.
 
 Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường cong chữ U, phép phân tách độ chệch – phương sai của nó, và hiện tượng double descent.
 
@@ -127,6 +127,33 @@ Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường c
 <figcaption>Hình 3. Đo khả năng tổng quát hóa trên dữ liệu thật. (a) Cây hồi quy dự đoán cân nặng của chim cánh cụt từ chiều dài mỏ, độ dày mỏ và chiều dài vây, lấy trung bình qua 50 lần chia ngẫu nhiên 333 con thành hai nửa. MSE huấn luyện giảm mỗi khi cây sâu thêm một tầng và đạt 0.001 kg² ở độ sâu 12; MSE trên dữ liệu giữ lại thấp nhất ở độ sâu 3 (0.161) rồi tăng trở lại 0.232. (b) Đo phép phân tách. Một tập test cố định gồm 111 con; 200 tập huấn luyện, mỗi tập 111 con rút từ 222 con còn lại. Phương sai của dự đoán giữa các tập huấn luyện tăng từ 0.041 ở độ sâu 1 lên 0.118 ở độ sâu 12. Trung bình của 200 cây gần như không còn phương sai, nên sai số của nó ước lượng bias² + nhiễu: giảm từ 0.193 xuống khoảng 0.11 rồi giữ nguyên. Đường màu đen, MSE kiểm tra của một cây, là tổng của hai phần, và hình chữ U của nó đến từ việc độ chệch giảm trước, phương sai tăng sau. Lấy trung bình các cây sâu làm sai số giảm một nửa (0.228 xuống 0.110), đó là ý tưởng đằng sau bagging và random forest. (c) Double descent. Minimum-norm least squares trên p đặc trưng ReLU ngẫu nhiên của 150 ảnh chữ số, kiểm tra trên 1,647 ảnh còn lại (trung bình qua 10 bộ đặc trưng ngẫu nhiên). Chữ U cổ điển chạm đáy ở 0.16 gần p = 80 và lên đỉnh 0.82 tại p = n = 150, nơi dữ liệu huấn luyện lần đầu được khớp chính xác. Qua điểm đó, sai số lại giảm, xuống 0.066 tại p = 4,000, thấp hơn nhiều so với đáy chữ U.
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
+
+## Vì sao mạng học thuộc được cả nhiễu mà vẫn tổng quát hóa {#why-networks-that-can-memorize-noise-still-generalize}
+
+**Thí nghiệm.** Zhang et al. (2017) thay mọi nhãn huấn luyện của CIFAR-10 bằng một lớp ngẫu nhiên, rồi huấn luyện đúng các mạng cũ với đúng các thiết lập cũ.
+
+| Mạng (CIFAR-10, không tăng cường dữ liệu, không weight decay) | Số tham số | Accuracy huấn luyện | Accuracy kiểm tra |
+|---|---|---|---|
+| Inception nhỏ, nhãn thật | 1,649,402 | 100% | 85.75% |
+| Inception nhỏ, nhãn ngẫu nhiên | 1,649,402 | 100% | 9.78% |
+| MLP, một lớp 512, nhãn thật | 1,209,866 | 100% | 50.51% |
+| MLP, một lớp 512, nhãn ngẫu nhiên | 1,209,866 | 99.34% | 10.61% |
+
+Các mạng này đã học thuộc nhiễu thuần túy. Vậy cùng một kiến trúc, cùng một optimizer, khoảng cách tổng quát hóa có thể rất nhỏ mà cũng có thể lớn hết mức, và chỉ nhìn vào năng lực của mô hình thì không phân biệt được hai trường hợp.
+
+**Vì sao các chặn cổ điển không nói được gì ở đây.** Giả sử mô hình phải là một trong $$M$$ hàm đã liệt kê trước khi nhìn dữ liệu, và loss nằm giữa 0 và 1. Với xác suất ít nhất $$1 - \delta$$, dù quá trình huấn luyện chọn hàm nào, ta có
+
+$$
+R(\hat\theta) \le \hat{R}(\hat\theta) + \sqrt{\frac{\ln M + \ln(1/\delta)}{2n}} .
+$$
+
+Càng nhiều ứng viên thì càng dễ có một ứng viên trông tốt nhờ may mắn. Giờ hãy thay số của mạng Inception ở trên: 1,649,402 tham số, mỗi tham số 32 bit, cho $$M = 2^{52{,}780{,}864}$$, và với $$n = 50{,}000$$ thì căn bậc hai vào khoảng 19. Chặn trên bằng 19 cho một tỉ lệ lỗi không thể vượt quá 1 là chặn **rỗng (vacuous)**: đúng nhưng vô dụng. Các thước đo năng lực tinh hơn cũng vướng đúng chỗ này. **VC dimension** là số điểm lớn nhất mà lớp mô hình gán được nhãn theo mọi cách; **Rademacher complexity** đo lớp mô hình khớp nhãn ngẫu nhiên giỏi đến đâu, và thí nghiệm trên cho thấy nó gần chạm mức tối đa.
+
+**Điều còn thiếu: sự ưu tiên.** Các thước đo này hỏi mô hình *có thể* biểu diễn gì, chứ không hỏi quá trình huấn luyện *thường* trả về gì. Mạng biểu diễn được cả những hàm rất kỳ quặc, nhưng trong vô số hàm khớp dữ liệu, huấn luyện thường tìm ra một hàm khá đơn giản. Wilson (2025) gọi đây là **soft inductive bias** (thiên kiến quy nạp mềm): giữ lại mọi hàm, nhưng ưu tiên những hàm đơn giản. Cách nhìn này cũng cho những chặn dùng được: thay $$\ln M$$ bằng độ dài bản mô tả đã nén của mạng sau huấn luyện. Mạng học được cấu trúc thật thì nén tốt; mạng học thuộc nhiễu thì không. Bằng cách đó, Lotfi et al. (2022) đảm bảo được, với độ tin cậy 95%, sai số không quá 16.6% trên CIFAR-10 cho một mô hình có hàng triệu tham số. Ý tưởng này cũng giải thích **benign overfitting** (overfitting lành tính): mô hình có thể khớp chính xác cả những điểm nhiễu mà vẫn dự đoán tốt, nếu nó hấp thụ nhiễu theo cách hầu như không ảnh hưởng tới các đầu vào khác. Điều này không phải lúc nào cũng xảy ra: ở đỉnh trong Hình 3c, việc khớp chính xác dữ liệu huấn luyện làm hỏng mô hình.
+
+Sự ưu tiên ấy đến từ đâu thì vẫn còn tranh cãi. Optimizer là một ứng viên, như ví dụ chuẩn nhỏ nhất ở trên. Một ứng viên khác là **cực tiểu phẳng (flat minima)**, tức những nghiệm mà loss hầu như không đổi khi ta xê dịch nhẹ trọng số. Bằng chứng chưa thống nhất: Dinh et al. (2017) chỉ ra rằng đổi tỉ lệ các trọng số của mạng ReLU có thể làm một cực tiểu nhọn tùy ý mà hàm không hề thay đổi, còn Andriushchenko et al. (2023) thấy độ nhọn không tương quan tốt với khả năng tổng quát hóa trong các thiết lập hiện đại.
+
+**Thời gian huấn luyện cũng quan trọng.** Nakkiran et al. (2020) quan sát được double descent theo *epoch*: khi nhãn có nhiễu, sai số kiểm tra của một mạng lớn có thể giảm, tăng lên lúc mạng bắt đầu khớp nhiễu, rồi lại giảm. **Grokking** là sự chậm trễ ở mức cực đoan hơn. Trong Power et al. (2022), một mạng nhỏ học phép chia theo modulo 97 khớp xong nửa dữ liệu huấn luyện trong khoảng 1,000 bước, nhưng phải gần một triệu bước thì accuracy validation mới gần như hoàn hảo. Bên trong một mạng như vậy, quy tắc tổng quát hình thành dần dần, rồi weight decay xóa đi phần học thuộc (Nanda et al., 2023). Grokking thể hiện rõ nhất trên các bài toán nhân tạo nhỏ, nên đây không phải lý do để huấn luyện mọi mô hình lâu gấp nghìn lần. Trong thực tế: kích thước và sai số huấn luyện không cho biết mạng có tổng quát hóa hay không; dữ liệu giữ lại mới cho biết.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -168,6 +195,10 @@ MSE kiểm tra bằng $$\sigma^2(1 + d/n)$$, nên cần $$d/n \le 0.1$$, tức $
 ## Tìm hiểu thêm {#learn-more}
 
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2, mục 2.2 "Assessing Model Accuracy" (bao gồm cả đánh đổi độ chệch – phương sai).
-- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về tổng quát hóa (đánh đổi độ chệch – phương sai và double descent).
+- [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về tổng quát hóa (đánh đổi độ chệch – phương sai, double descent và các chặn về số mẫu cần thiết).
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 5, mục 5.2 "Capacity, Overfitting and Underfitting" và mục 5.4 về độ chệch và phương sai.
 - [CS229 machine learning tips and tricks cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks): so sánh nhanh underfitting và overfitting.
+- [Zhang et al., Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530): thí nghiệm nhãn ngẫu nhiên.
+- [Wilson, Deep Learning is Not So Mysterious or Different](https://arxiv.org/abs/2503.02113): bài viết dễ đọc năm 2025, lập luận rằng soft inductive bias giải thích được benign overfitting và double descent, với các ví dụ tuyến tính đơn giản.
+- [Nakkiran et al., Deep Double Descent](https://arxiv.org/abs/1912.02292): double descent theo kích thước mô hình, thời gian huấn luyện và lượng dữ liệu.
+- [Power et al., Grokking](https://arxiv.org/abs/2201.02177) và [Nanda et al., Progress measures for grokking](https://arxiv.org/abs/2301.05217): sự chậm trễ này, và những gì diễn ra bên trong mạng trong lúc đó.

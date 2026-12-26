@@ -1,7 +1,7 @@
 ---
 title: Tokenization
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -93,6 +93,13 @@ On this corpus the merges happen to find a stem, "low", and a suffix, "est". But
 <figcaption>Try it: BPE trained on the text in the box. Slide the number of merges up and watch frequent pieces such as "low" and "est" become single tokens while the token count drops. Edit the text to train on your own.</figcaption>
 </figure>
 
+### Two relatives: WordPiece and Unigram
+BPE is the most common subword method, but not the only one.
+
+**WordPiece** (BERT) also merges pairs, but scores a pair by its count divided by the counts of its two parts. On the toy corpus, (e, s) scores $$9 / (17 \cdot 9) \approx 0.06$$, because e is common everywhere, while (i, d) scores $$3 / (3 \cdot 3) \approx 0.33$$: rarer, but its parts never appear apart. WordPiece asks "do these belong together?" where BPE asks "is this frequent?". To encode a word it takes the longest vocabulary piece that fits, then continues from there.
+
+**Unigram** (T5, through the SentencePiece library) works in the opposite direction. It starts with far too many candidate pieces, gives each a probability, and repeatedly deletes the ones whose loss hurts the likelihood of the corpus least. To encode, it picks the most probable way to split the word, so it weighs whole splits instead of replaying greedy merges. In one comparison that trained otherwise identical models, Unigram matched or beat BPE and its pieces followed word structure more closely (Bostrom and Durrett, 2020).
+
 ## Bytes, not characters
 Unicode has more than 170,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
 
@@ -127,14 +134,14 @@ So never assume one token is one word when you estimate cost or context length; 
 
 ## Why tokenization explains odd LLM behaviour
 - **Spelling and counting letters.** The model sees " strawberry" as one or a few opaque ids, not ten letters. Counting the r's requires knowing the spelling of each token, which the model only learns indirectly.
-- **Arithmetic.** If "1234" is one token and "1235" is split as "12" + "35", digits do not line up by place value, and carrying is hard to learn. Splitting numbers into single digits (or fixed chunks) helps.
+- **Arithmetic.** If "1234" is one token and "1235" is split as "12" + "35", digits do not line up by place value, and carrying is hard to learn. Splitting numbers into single digits (or fixed chunks) helps. The effect is large: GPT-3.5 cuts a long number into three-digit chunks from the left, so 8302080 becomes 830|208|0. Writing it as 8,302,080 forces the cuts to line up from the right, and accuracy on adding 7–9 digit numbers rose from 75.6% to 97.8% (Singh and Strouse, 2024).
 - **Whitespace and case.** " Hello", "Hello" and "HELLO" can be unrelated ids; a trailing space in a prompt changes which tokens are likely next.
-- **Unequal cost across languages.** A language that needs more tokens per word pays more per request, gets less text into the context, and sees fewer words per training token.
-- **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it.
+- **Unequal cost across languages.** A language that needs more tokens per word pays more per request, gets less text into the context, and sees fewer words per training token. For the same text, the tokenizer of ChatGPT and GPT-4 (2023) needed about 1.6 times as many tokens in Italian as in English, 3 times in Arabic, and 15 times in Shan, a language of Myanmar (Petrov et al., 2023).
+- **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it. The famous example is " SolidGoldMagikarp". A scan of many open models found such under-trained tokens in every one, typically 0.1–1% of the vocabulary (Land and Bartolo, 2024).
 
 Several tricks work around these effects: splitting numbers into single digits, and writing out intermediate digits in [[Reasoning and Chain-of-Thought|chain-of-thought]] reasoning, which sidesteps awkward number tokens.
 
-**Can we drop the tokenizer?** Feeding raw bytes removes most of these effects, but English text then becomes about four times as long, and [[Attention]] pays for the length. Byte-level models therefore group bytes inside the network. The Byte Latent Transformer runs its large Transformer over patches of bytes and starts a new patch where the next byte is hard to predict; in tests with up to 8 billion parameters it matched token-based models (Pagnoni et al., 2024). Subword tokenizers remain the default.
+**Can we drop the tokenizer?** Feeding raw bytes removes most of these effects, but English text then becomes about four times as long, and [[Attention]] pays for the length. Byte-level models therefore group bytes inside the network. The Byte Latent Transformer runs its large Transformer over patches of bytes and starts a new patch where the next byte is hard to predict; in tests with up to 8 billion parameters it matched token-based models (Pagnoni et al., 2024). H-Net goes one step further and learns where to cut together with the rest of the network; at equal compute and data it beat a Transformer on BPE tokens (Hwang et al., 2025). Subword tokenizers remain the default.
 
 ## Check yourself
 

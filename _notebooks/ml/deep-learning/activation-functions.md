@@ -1,7 +1,7 @@
 ---
 title: Activation Functions
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
@@ -135,7 +135,7 @@ $$
 
 Since $$\Phi(z) \approx \sigma(1.702\, z)$$, GELU and SiLU are close relatives: $$\mathrm{SiLU}(1) = 0.731$$, slightly lower than GELU because its gate opens more slowly.
 
-Both are **non-monotonic**: they dip below zero before rising. GELU's minimum is about $$-0.170$$ at $$z \approx -0.75$$; SiLU's is about $$-0.278$$ at $$z \approx -1.28$$. Their slopes are non-zero for moderately negative inputs, so units do not die, and they are smooth everywhere, which is believed to help optimization. The gains over ReLU are empirical and usually small; the reason they stuck is that they work reliably in large Transformer training.
+Both are **non-monotonic**: they dip below zero before rising. GELU's minimum is about $$-0.170$$ at $$z \approx -0.75$$; SiLU's is about $$-0.278$$ at $$z \approx -1.28$$. Their slopes are non-zero for moderately negative inputs, so units do not die, and they are smooth everywhere, which is believed to help optimization. The gains over ReLU are empirical and usually small. In the GELU paper (Hendrycks and Gimpel, 2016), the test error on CIFAR-100 was 20.74% with GELU and 21.77% with ReLU, and on CIFAR-10 7.89% against 8.16%. In the Transformer comparison below, neither GELU nor SiLU beat ReLU by the end of training.
 
 ## Gated linear units: SwiGLU
 The modern Transformer MLP goes one step further and lets the network *learn* its gate. A **gated linear unit** computes two linear maps of the input and multiplies them elementwise:
@@ -146,7 +146,40 @@ $$
 
 Here $$W_1 x$$ and $$W_3 x$$ are two projections to the hidden width, $$\odot$$ is elementwise product, and $$W_2$$ projects back. Compare with GELU, which gates $$z$$ by a fixed function of the same $$z$$: in SwiGLU the gate $$\mathrm{SiLU}(W_1 x)$$ and the gated signal $$W_3 x$$ are separate, learned features. So the unit is no longer an "activation function" in the strict sense; it is a small multiplicative layer. The product of two linear terms makes the MLP quadratic in its input near 0, a richer basic unit than a ramp.
 
-At equal parameter count, SwiGLU gives lower loss than ReLU or GELU MLPs, and Llama, PaLM and most recent LLMs use it. Because it has three matrices instead of two, the hidden width is cut to about $$\tfrac{2}{3} \cdot 4d = \tfrac{8}{3} d$$ to keep the parameter count of a standard $$4d$$ MLP; the [[Transformer]] note does this count.
+Because SwiGLU has three matrices instead of two, the hidden width is cut to about $$\tfrac{2}{3} \cdot 4d = \tfrac{8}{3} d$$ to keep the parameter count of a standard $$4d$$ MLP; the [[Transformer]] note does this count.
+
+### Does the gate really help?
+Shazeer (2020) trained the same 12-layer encoder-decoder Transformer with different MLPs, shrinking the gated ones to 2/3 width so that every model had the same size and cost:
+
+| MLP type, same parameters and compute | Gate | Held-out loss |
+|---|---|---|
+| ReLU | none | 1.677 |
+| GELU | none | 1.679 |
+| Swish (SiLU) | none | 1.683 |
+| Bilinear | $$W_1 x$$, no nonlinearity | 1.648 |
+| ReGLU | $$\mathrm{ReLU}(W_1 x)$$ | 1.645 |
+| SwiGLU | $$\mathrm{SiLU}(W_1 x)$$ | 1.636 |
+| GEGLU | $$\mathrm{GELU}(W_1 x)$$ | 1.633 |
+
+Two things stand out. Swapping ReLU for a smooth function changed nothing useful, while every gated version in the table did better. And the bilinear version, a plain product of two linear maps, already gets most of the gain. So the benefit seems to come from the *multiplication*, not from the exact curve in the gate. The gains are small, about 0.04 in loss, but above the noise: in shorter runs repeated four times, the loss varied by 0.01 or less. An independent study by Narang et al. (2021) tested many proposed Transformer changes; few helped, but SwiGLU and GEGLU did, at no cost in speed.
+
+Nobody has a settled explanation. A plausible one is that a product lets one feature switch another on or off directly, which a ReLU MLP must build from several units. Shazeer's paper offers no explanation at all and credits "divine benevolence".
+
+### What current models use
+
+| Model | MLP activation | Hidden width / $$d$$ |
+|---|---|---|
+| BERT-base (2018) | GELU | 4 |
+| Llama 3.1 8B (2024) | SwiGLU | 3.5 |
+| OLMo 2 7B (2024) | SwiGLU | 2.69 |
+| Gemma 3 4B (2025) | GEGLU | 4 |
+| Qwen3 8B (2025) | SwiGLU | 3 |
+
+The activation is close to a settled choice: Stanford's CS336 (2026) calls gated units the consensus and notes that most models since 2023 use SwiGLU, with Gemma on GEGLU. The width is not settled; many models go above $$\tfrac83 d$$. A gate is not essential either: GPT-3 used plain GELU, and Nemotron-4 (2024) uses squared ReLU, $$\max(0, z)^2$$, without a gate.
+
+ReLU keeps one advantage, exact zeros. In OPT, a ReLU language model, over 90% of the MLP activations are zero, and skipping them cuts the computation per token by 32% (Mirzadeh et al., 2023). SiLU and GELU outputs are small but almost never exactly 0, so nothing can be skipped. That matters when inference on a small device is the bottleneck.
+
+**In practice:** for a new Transformer, use SwiGLU or GEGLU at $$\tfrac83 d$$. For a small CNN or MLP, start with ReLU; changing the activation is rarely the best use of your tuning time. When you fine-tune a pretrained model, keep the activation it was trained with.
 
 ## Output activations are a different question
 Everything above concerns **hidden** layers, where the goal is gradient flow. The **output** activation is chosen by the shape of the target and the loss ([[Loss Functions]]), and it is paired with that loss so that the gradient stays simple:
@@ -196,7 +229,18 @@ The ReLU MLP has two $$d \times 4d$$ matrices, $$8d^2$$ weights. SwiGLU has thre
 
 </details>
 
+<details class="nb-check" markdown="1">
+<summary markdown="span">A colleague says: "SwiGLU beats ReLU because SiLU is smooth." Which rows of the comparison table speak against this?</summary>
+
+The ungated SiLU MLP (1.683) is no better than ReLU (1.677), so smoothness alone does not help there. ReGLU, whose gate has a kink, reaches 1.645, and the bilinear layer, with no nonlinearity in the gate, 1.648. What the better models share is the product of two learned projections (see [Does the gate really help?](#does-the-gate-really-help)).
+
+</details>
+
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1", section on commonly used activation functions.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 6 (Deep Feedforward Networks), section on hidden units.
 - [Dive into Deep Learning](https://d2l.ai/): Multilayer Perceptrons chapter, activation functions with plots of their derivatives.
+- [Shazeer, GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202): five pages, the source of the comparison table.
+- [Narang et al., Do Transformer Modifications Transfer Across Implementations and Applications?](https://arxiv.org/abs/2102.11972): an independent check of which architecture changes really help.
+- [Stanford CS336](https://cs336.stanford.edu/), lecture 3 on architectures: what recent language models use, and the evidence for each choice.
+- [Mirzadeh et al., ReLU Strikes Back](https://arxiv.org/abs/2310.04564): the case for ReLU when inference cost matters.

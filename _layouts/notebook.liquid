@@ -86,7 +86,7 @@ layout: notebook-book
     </section>
   {% endif %}
 
-  {% comment %} End of the note: tick it, go on to the next one; below that, the notes that link here. {% endcomment %}
+  {% comment %} End of the note: tick it, go on to the next one. {% endcomment %}
   <div class="nb-end">
     {% unless page.hub %}
       <button type="button" class="nb-review nb-review-end{% if page.status == 'seed' %} nb-seed{% endif %}" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
@@ -101,17 +101,6 @@ layout: notebook-book
       </nav>
     {% endif %}
   </div>
-
-  {% if page.backlinks.size > 0 %}
-    <section class="nb-backlinks">
-      <h2>{{ t.linked_from }}</h2>
-      <ul>
-        {% for b in page.backlinks %}
-          <li><a href="{{ b.url | relative_url }}">{{ b.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/notebook-note.js' | relative_url | bust_file_cache }}"></script>

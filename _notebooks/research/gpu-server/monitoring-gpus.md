@@ -153,7 +153,7 @@ $$
 \text{MFU} = 93.6 / 312 = 30\%
 $$
 
-nvidia-smi would show close to 100% for this run. Good large-model training reaches roughly 40–60% MFU; [[Comparing GPUs]] has the peak numbers for other cards. Between GPU-Util and MFU sit two cheap signals: **power draw** near the cap, and **SM clocks** at their normal boost value (not lowered by heat or a power limit).
+nvidia-smi would show close to 100% for this run. Well-tuned large-model training often reaches 30–50% MFU; [[Comparing GPUs]] has the peak numbers for other cards. Between GPU-Util and MFU sit two cheap signals: **power draw** near the cap, and **SM clocks** at their normal boost value (not lowered by heat or a power limit).
 
 If your cluster runs NVIDIA **DCGM** (Data Center GPU Manager), it exposes finer counters, such as the fraction of SMs active and the fraction of cycles the Tensor Cores are busy. Ask the admins whether a dashboard exists; it answers "is my job using the Tensor Cores?" directly.
 

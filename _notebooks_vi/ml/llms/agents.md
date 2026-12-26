@@ -3,7 +3,7 @@ title: LLM Agents and Tool Use
 subtitle: "Agent LLM và cách dùng công cụ"
 status: seed
 updated: 2026-12-25
-order: 12
+order: 13
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
 ---

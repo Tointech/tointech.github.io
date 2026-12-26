@@ -1,7 +1,7 @@
 ---
 title: Random Variables and Distributions
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
@@ -127,6 +127,17 @@ Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{
 
 For continuous variables, replace sums by integrals: $$p(x) = \int p(x, y)\,dy$$.
 
+### Conditional independence
+Two variables can be dependent only because they share a cause. Suppose two strangers $$A$$ and $$B$$ each look out of the window and take an umbrella with probability 0.8 if it rains and 0.1 if it is sunny, each deciding alone. **Given the weather** they are independent:
+
+$$
+p(a, b \mid w) = p(a \mid w)\, p(b \mid w) .
+$$
+
+Without the weather they are not. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$, but $$P(A, B) = 0.3 \cdot 0.8^2 + 0.7 \cdot 0.1^2 = 0.199$$, so $$P(B \mid A) = 0.199/0.31 \approx 0.64$$. Seeing one umbrella doubles the chance of the other, because it is evidence of rain. Once you know the weather, the first umbrella tells you nothing more. This assumption lets naive Bayes multiply the evidence of many features, one at a time, given the class.
+
+Conditioning can also *create* dependence. Two dice are independent, but if you are told that their sum is 7, the first die determines the second. So neither kind of independence implies the other: always ask "given what?"
+
 ## The product rule and the chain rule
 Multiply the definition of the conditional by $$p(x)$$ and you get the **product rule**: a joint is a marginal times a conditional,
 
@@ -142,10 +153,85 @@ $$
 
 This is exact: no independence is assumed. It is the blueprint of every autoregressive [[Language Models|language model]]. A joint table over just 3 tokens from a 50,000-word vocabulary would need $$50{,}000^3 \approx 1.25 \times 10^{14}$$ entries. Instead, one network predicts "the next token given the previous ones", and the chain rule multiplies those predictions into a probability for the whole text. Independence assumptions are what you add on top when you want something simpler: if the tokens were independent, every factor would shrink to $$p(x_t)$$ and the model would ignore context entirely.
 
-## Distributions as model outputs
-Common named distributions: **Bernoulli** (one coin flip, parameter $$p$$), **categorical** (one roll of a $$K$$-sided die — a classifier's output), **uniform**, **exponential** ($$p(x) = \lambda e^{-\lambda x}$$), and the [[Gaussian Distribution|Gaussian]].
+## Changing variables: why a density needs a Jacobian
+Pass a random variable through a function and its density changes, even where the function only relabels values. Take $$X$$ uniform on $$[0, 1]$$ and $$Y = X^2$$. Every probability is carried along with its values: the 0.2 of probability in $$0 \le x \le 0.2$$ now sits in $$0 \le y \le 0.04$$. The same mass in a fifth of the width means five times the density. At the other end, $$0.8 \le x \le 1$$ is stretched to $$0.64 \le y \le 1$$, so the density there drops (Figure 3).
 
-They are the building blocks of ML models:
+<figure class="nb-fig">
+<svg viewBox="0 0 600 260" width="600" role="img" aria-label="Left: the curve y = x squared maps five equal slices of the x-axis to unequal slices of the y-axis. Right: the density of Y, tall near 0 and low near 1, with five bars of equal area">
+<text class="tb" x="40" y="22">y = x² stretches unevenly</text>
+<line class="ax" x1="40" y1="215" x2="240" y2="215"/>
+<line class="ax" x1="40" y1="215" x2="40" y2="40"/>
+<path class="grid" d="M76.0,215 L76.0,208.4 L40,208.4"/>
+<path class="grid" d="M112.0,215 L112.0,188.6 L40,188.6"/>
+<path class="grid" d="M148.0,215 L148.0,155.6 L40,155.6"/>
+<path class="grid" d="M184.0,215 L184.0,109.4 L40,109.4"/>
+<path class="grid" d="M220.0,215 L220.0,50.0 L40,50.0"/>
+<rect class="f2" x="40" y="211" width="36" height="8"/>
+<rect class="f2" x="36" y="208.4" width="8" height="6.6"/>
+<rect class="f3" x="184" y="211" width="36" height="8"/>
+<rect class="f3" x="36" y="50.0" width="8" height="59.4"/>
+<path class="c1 thick" d="M40.0,215.0 L44.5,214.9 L49.0,214.6 L53.5,214.1 L58.0,213.3 L62.5,212.4 L67.0,211.3 L71.5,209.9 L76.0,208.4 L80.5,206.6 L85.0,204.7 L89.5,202.5 L94.0,200.2 L98.5,197.6 L103.0,194.8 L107.5,191.8 L112.0,188.6 L116.5,185.2 L121.0,181.6 L125.5,177.8 L130.0,173.8 L134.5,169.5 L139.0,165.1 L143.5,160.4 L148.0,155.6 L152.5,150.5 L157.0,145.3 L161.5,139.8 L166.0,134.1 L170.5,128.3 L175.0,122.2 L179.5,115.9 L184.0,109.4 L188.5,102.7 L193.0,95.8 L197.5,88.7 L202.0,81.3 L206.5,73.8 L211.0,66.1 L215.5,58.1 L220.0,50.0"/>
+<text class="ts tc" x="40" y="234">0</text>
+<text class="ts tc" x="76" y="234">0.2</text>
+<text class="ts tc" x="184" y="234">0.8</text>
+<text class="ts tc" x="220" y="234">1</text>
+<text class="ts" text-anchor="end" x="31" y="212">0.04</text>
+<text class="ts" text-anchor="end" x="31" y="113">0.64</text>
+<text class="ts" text-anchor="end" x="31" y="54">1</text>
+<text class="t tc" x="130" y="254">x</text>
+<text class="t tc" x="16" y="150">y</text>
+<text class="tb" x="330" y="22">density of Y</text>
+<rect class="f2" fill-opacity="0.45" x="330.0" y="55.0" width="9.6" height="160.0"/>
+<rect class="fm" fill-opacity="0.1" x="339.6" y="161.7" width="28.8" height="53.3"/>
+<rect class="fm" fill-opacity="0.1" x="368.4" y="183.0" width="48.0" height="32.0"/>
+<rect class="fm" fill-opacity="0.1" x="416.4" y="192.1" width="67.2" height="22.9"/>
+<rect class="f3" fill-opacity="0.45" x="483.6" y="197.2" width="86.4" height="17.8"/>
+<line class="ax" x1="330" y1="215" x2="580" y2="215"/>
+<line class="ax" x1="330" y1="215" x2="330" y2="40"/>
+<path class="c1 thick" d="M332.2,49.1 L333.0,71.5 L333.7,86.7 L334.5,97.9 L335.2,106.7 L336.0,113.7 L336.7,119.5 L337.5,124.4 L338.2,128.6 L339.0,132.3 L339.7,135.6 L340.5,138.5 L341.2,141.1 L342.0,143.4 L342.7,145.6 L343.5,147.5 L344.2,149.3 L345.0,151.0 L345.7,152.5 L346.5,154.0 L347.2,155.3 L348.0,156.6 L348.7,157.8 L349.5,158.9 L350.2,159.9 L351.0,160.9 L351.7,161.8 L352.5,162.7 L353.2,163.6 L354.0,164.4 L356.4,166.8 L363.8,172.3 L371.1,176.4 L378.5,179.4 L385.9,181.8 L393.2,183.8 L400.6,185.5 L408.0,186.9 L415.3,188.2 L422.7,189.3 L430.1,190.2 L437.4,191.1 L444.8,191.9 L452.2,192.6 L459.5,193.2 L466.9,193.8 L474.2,194.4 L481.6,194.9 L489.0,195.3 L496.3,195.8 L503.7,196.2 L511.1,196.6 L518.4,196.9 L525.8,197.3 L533.2,197.6 L540.5,197.9 L547.9,198.2 L555.3,198.5 L562.6,198.7 L570.0,199.0"/>
+<text class="ts tc" x="340" y="234">0.04</text>
+<text class="ts tc" x="368" y="234">0.16</text>
+<text class="ts tc" x="416" y="234">0.36</text>
+<text class="ts tc" x="484" y="234">0.64</text>
+<text class="ts tc" x="570" y="234">1</text>
+<text class="ts" text-anchor="end" x="323" y="187">1</text>
+<text class="ts" text-anchor="end" x="323" y="123">3</text>
+<text class="ts" text-anchor="end" x="323" y="59">5</text>
+<text class="t tc" x="450" y="254">y</text>
+<text class="f1" font-size="13" x="385" y="125">p(y) = 1/(2√y)</text>
+</svg>
+<figcaption>Figure 3. Mass is kept, density is not. Left: y = x² squeezes the orange fifth of the x-axis and stretches the green fifth. Right: each of the five bars holds probability 0.2, so narrow bars are tall and wide bars are low; with ever thinner slices they become the density 1/(2√y) (computed).</figcaption>
+</figure>
+
+For a one-to-one $$g$$ and $$y = g(x)$$, equal mass in matching tiny intervals means $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, so
+
+$$
+p_Y(y) = p_X(x)\, \left\lvert \frac{dx}{dy} \right\rvert, \qquad x = g^{-1}(y) .
+$$
+
+Here $$x = \sqrt{y}$$, so $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Check: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
+
+In several dimensions the local stretch is no longer one slope. Near a point, $$\mathbf{y} = g(\mathbf{x})$$ acts like the matrix of its partial derivatives, the [[Jacobian and Hessian|Jacobian]] $$J$$, and a matrix scales volumes by its [[Matrices|determinant]]. So $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: where $$g$$ expands volume, the density thins out. Normalizing flows are built on this formula. For discrete variables there is no such factor, because their probabilities are masses, not masses per unit length.
+
+## Distributions as model outputs
+Most named distributions come with a story. If the story fits your data, the formula follows.
+
+| distribution | the story | formula | mean, variance |
+|---|---|---|---|
+| **Bernoulli**($$p$$) | one yes/no trial | $$P(1) = p$$ | $$p$$, $$p(1-p)$$ |
+| **Categorical**($$p_1, \dots, p_K$$) | one roll of a $$K$$-sided die: a class, a token | $$P(k) = p_k$$ | (labels, not numbers) |
+| **Binomial**($$n, p$$) | successes in $$n$$ independent trials with the same $$p$$ | $$\binom{n}{k} p^k (1-p)^{n-k}$$ | $$np$$, $$np(1-p)$$ |
+| **Poisson**($$\lambda$$) | count of rare, independent events at a steady average rate | $$e^{-\lambda} \lambda^k / k!$$ | $$\lambda$$, $$\lambda$$ |
+| **Uniform**($$a, b$$) | any value in $$[a, b]$$, none preferred | $$1/(b-a)$$ on the interval | $$(a+b)/2$$, $$(b-a)^2/12$$ |
+| **Exponential**($$\lambda$$) | waiting time until the next such event | $$\lambda e^{-\lambda x}$$ | $$1/\lambda$$, $$1/\lambda^2$$ |
+
+The [[Gaussian Distribution|Gaussian]], the story of a sum of many small effects, has its own note.
+
+**The Poisson is a binomial with many trials and a tiny $$p$$.** Cut an hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$, and let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the formula at $$k = 0$$. A classic data set counts Prussian cavalrymen killed by horse kicks, over 200 corps-years: 109 had no death, 65 had one, 22 two, 3 three and 1 four. The mean is 0.61, and a Poisson(0.61) predicts 108.7, 66.3, 20.2, 4.1 and 0.6. The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
+
+**The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Having already waited $$s$$, you still face $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, as if you had just arrived. That suits radioactive decay, but not a machine that wears out.
+
+Named distributions are the building blocks of ML models:
 
 - [[Logistic Regression]] outputs a Bernoulli distribution over two classes; [[Softmax]] outputs a categorical distribution over $$K$$ classes.
 - [[Language Models]] are conditional distributions $$p(\text{next token} \mid \text{previous tokens})$$, and generating text is sampling from them.
@@ -195,3 +281,5 @@ By the chain rule, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. No independence was assum
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, sections 3.2–3.9 (random variables through common distributions).
 - [CS229](https://cs229.stanford.edu/section/cs229-prob.pdf): the probability theory review handout that accompanies the lecture notes.
+- [MIT RES.6-012, Lecture 11](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/mitres_6_012s18_l11/) (Tsitsiklis): video and slides on derived distributions, the change of variables worked slowly. For its use in generative models, see the [Stanford CS236 notes on normalizing flows](https://deepgenerativemodels.github.io/notes/flow/).
+- [Horse-kick data](https://vincentarelbundock.github.io/Rdatasets/doc/vcd/HorseKicks.html): the counts used above, from von Bortkiewicz (1898).

@@ -1,7 +1,7 @@
 ---
 title: Retrieval-Augmented Generation
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -132,6 +132,81 @@ Libraries such as FAISS and vector databases implement these; recall@k against e
 ### Re-ranking
 A bi-encoder must squeeze a whole passage into one vector before seeing the question. A **cross-encoder** instead reads the question and a passage together through a Transformer and outputs a relevance score, which is much more accurate but too slow to run over millions of passages. The standard compromise: retrieve the top 50–100 cheaply, re-rank them with the cross-encoder, and keep the best few for the prompt.
 
+**Late interaction** sits between the two (Figure 2). ColBERT (Khattab and Zaharia, 2020) encodes question and passage separately, as a bi-encoder does, but keeps one small vector per token. Each question token looks for its best match in the passage, and the best matches are added up:
+
+$$
+s(q, d) = \sum_{i} \max_{j}\; q_i^\top d_j .
+$$
+
+If the three tokens of a question find best matches of 0.9, 0.8 and 0.3, the passage scores 2.0, and the weak 0.3 shows which word was not covered; a single vector would have blurred that away. Re-scoring 1,000 passages took 61 ms, against 10,700 ms for a cross-encoder of the same size, with nearly the same ranking quality (MRR@10, the average of 1/rank of the first relevant passage, of 34.9% against 36.0%, where BM25 alone gets 16.7%). The price is storage: 154 GiB for the 8.8 million passages of MS MARCO, which later compression brought down to 16–25 GiB (Santhanam et al., 2022).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 236" width="640" role="img" aria-label="Three ways to score a passage. Bi-encoder: question tokens and passage tokens are each squeezed into one vector and the two vectors are compared. Late interaction: every token keeps its own vector and each question token is linked to its best-matching passage token. Cross-encoder: all tokens go through one Transformer together.">
+<text class="tb tc" x="109" y="16">bi-encoder</text>
+<text class="t tc" x="109" y="44">score</text>
+<rect class="f2" fill-opacity="0.25" x="19" y="146" width="18" height="18" rx="3"/><rect class="c2" x="19" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="43" y="146" width="18" height="18" rx="3"/><rect class="c2" x="43" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="67" y="146" width="18" height="18" rx="3"/><rect class="c2" x="67" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="109" y="146" width="18" height="18" rx="3"/><rect class="c1" x="109" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="133" y="146" width="18" height="18" rx="3"/><rect class="c1" x="133" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="157" y="146" width="18" height="18" rx="3"/><rect class="c1" x="157" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="181" y="146" width="18" height="18" rx="3"/><rect class="c1" x="181" y="146" width="18" height="18" rx="3"/>
+<line class="ax thin" x1="28" y1="146" x2="52" y2="110"/>
+<line class="ax thin" x1="52" y1="146" x2="52" y2="110"/>
+<line class="ax thin" x1="76" y1="146" x2="52" y2="110"/>
+<rect class="fb" x="30" y="92" width="44" height="18" rx="3"/><rect class="c2" x="30" y="92" width="44" height="18" rx="3"/>
+<line class="ax" x1="52" y1="92" x2="109" y2="52"/>
+<line class="ax thin" x1="118" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="142" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="166" y1="146" x2="154" y2="110"/>
+<line class="ax thin" x1="190" y1="146" x2="154" y2="110"/>
+<rect class="fb" x="132" y="92" width="44" height="18" rx="3"/><rect class="c1" x="132" y="92" width="44" height="18" rx="3"/>
+<line class="ax" x1="154" y1="92" x2="109" y2="52"/>
+<text class="ts tc" x="52" y="180">question</text><text class="ts tc" x="154" y="180">passage</text>
+<text class="ts tc" x="109" y="206">passage vectors precomputed</text><text class="ts tc" x="109" y="222">for every passage</text>
+<text class="tb tc" x="324" y="16">late interaction</text>
+<text class="t tc" x="324" y="44">score</text>
+<rect class="f2" fill-opacity="0.25" x="234" y="146" width="18" height="18" rx="3"/><rect class="c2" x="234" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="258" y="146" width="18" height="18" rx="3"/><rect class="c2" x="258" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="282" y="146" width="18" height="18" rx="3"/><rect class="c2" x="282" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="324" y="146" width="18" height="18" rx="3"/><rect class="c1" x="324" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="348" y="146" width="18" height="18" rx="3"/><rect class="c1" x="348" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="372" y="146" width="18" height="18" rx="3"/><rect class="c1" x="372" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="396" y="146" width="18" height="18" rx="3"/><rect class="c1" x="396" y="146" width="18" height="18" rx="3"/>
+<path class="c3" d="M243 146 Q300.0 94 357 146"/>
+<path class="c3" d="M267 146 Q336.0 94 405 146"/>
+<path class="c3" d="M291 146 Q312.0 112 333 146"/>
+<text class="ts tc" x="324" y="72">sum of the best matches</text>
+<text class="ts tc" x="324" y="88">one per question token</text>
+<text class="ts tc" x="267" y="180">question</text><text class="ts tc" x="369" y="180">passage</text>
+<text class="ts tc" x="324" y="206">token vectors precomputed</text><text class="ts tc" x="324" y="222">thousands of passages</text>
+<text class="tb tc" x="539" y="16">cross-encoder</text>
+<text class="t tc" x="539" y="44">score</text>
+<rect class="f2" fill-opacity="0.25" x="449" y="146" width="18" height="18" rx="3"/><rect class="c2" x="449" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="473" y="146" width="18" height="18" rx="3"/><rect class="c2" x="473" y="146" width="18" height="18" rx="3"/>
+<rect class="f2" fill-opacity="0.25" x="497" y="146" width="18" height="18" rx="3"/><rect class="c2" x="497" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="539" y="146" width="18" height="18" rx="3"/><rect class="c1" x="539" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="563" y="146" width="18" height="18" rx="3"/><rect class="c1" x="563" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="587" y="146" width="18" height="18" rx="3"/><rect class="c1" x="587" y="146" width="18" height="18" rx="3"/>
+<rect class="f1" fill-opacity="0.25" x="611" y="146" width="18" height="18" rx="3"/><rect class="c1" x="611" y="146" width="18" height="18" rx="3"/>
+<rect class="fm" x="444" y="78" width="190" height="38" rx="6"/><rect class="cm" x="444" y="78" width="190" height="38" rx="6"/>
+<text class="t tc" x="539" y="101">Transformer</text>
+<line class="ax thin" x1="458" y1="146" x2="458" y2="116"/>
+<line class="ax thin" x1="482" y1="146" x2="482" y2="116"/>
+<line class="ax thin" x1="506" y1="146" x2="506" y2="116"/>
+<line class="ax thin" x1="548" y1="146" x2="548" y2="116"/>
+<line class="ax thin" x1="572" y1="146" x2="572" y2="116"/>
+<line class="ax thin" x1="596" y1="146" x2="596" y2="116"/>
+<line class="ax thin" x1="620" y1="146" x2="620" y2="116"/>
+<line class="ax" x1="539" y1="78" x2="539" y2="52"/>
+<text class="ts tc" x="482" y="180">question</text><text class="ts tc" x="584" y="180">passage</text>
+<text class="ts tc" x="539" y="206">nothing precomputed</text><text class="ts tc" x="539" y="222">a short list only</text>
+</svg>
+<figcaption>Figure 2. Three ways to score a passage against a question (schematic). A bi-encoder compares two single vectors. Late interaction keeps one vector per token and matches each question token with its closest passage token. A cross-encoder reads both texts together. From left to right the score gets more precise and less of the work can be done in advance.</figcaption>
+</figure>
+
+**What each step buys.** Anthropic (2024) added these steps one at a time and counted how often a relevant chunk was missing from the top 20, averaged over several kinds of documents. Embeddings alone missed 5.7%. Adding a sentence of context to each chunk (see [the practical knobs](#the-practical-knobs)) gave 3.7%, adding BM25 on top gave 2.9%, and re-ranking the top 150 gave 1.9%. The steps add up because they repair different errors: lost context, exact strings, and coarse scoring.
+
 ## The original RAG model
 Lewis et al. (2020) gave RAG its name and a probabilistic form. Treat the retrieved passage $$z$$ as a latent variable: a retriever $$p_\eta(z \mid x)$$ (a dense bi-encoder, with scores turned into probabilities by a [[Softmax]] over the top-$$k$$) and a generator $$p_\theta(y \mid x, z)$$ (a sequence-to-sequence model). The answer probability marginalizes over passages, approximated by the top $$k$$:
 
@@ -143,33 +218,37 @@ This is a mixture model: each passage proposes an answer distribution, weighted 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-lewis-architecture.svg" alt="Diagram. Left: example inputs x for question answering, fact verification and Jeopardy question generation. A query encoder q maps x to a vector q(x); maximum inner product search (MIPS) over a document index returns passages z1 to z4. Each passage, together with x, goes to a generator p theta; the outputs are marginalized into the answer y, shown on the right for each task. A dashed arrow across the top reads End-to-End Backprop through q and p theta. The retriever block is labelled non-parametric and the generator parametric." width="680" loading="lazy">
-<figcaption>Figure 2. The original RAG model. The query encoder and the document index form the retriever p<sub>η</sub>; maximum inner product search (MIPS) returns the top passages z, the generator p<sub>θ</sub> conditions on each one together with the input, and the per-passage outputs are marginalized into one answer. The dashed arrow is the point of the design: the loss on the answer trains the query encoder and the generator together, with no labels saying which passage was relevant. The same model serves question answering, fact verification and question generation.
+<figcaption>Figure 3. The original RAG model. The query encoder and the document index form the retriever p<sub>η</sub>; maximum inner product search (MIPS) returns the top passages z, the generator p<sub>θ</sub> conditions on each one together with the input, and the per-passage outputs are marginalized into one answer. The dashed arrow is the point of the design: the loss on the answer trains the query encoder and the generator together, with no labels saying which passage was relevant. The same model serves question answering, fact verification and question generation.
 <span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen LLM, and the retrieved passages concatenated in the prompt. The marginalization is replaced by letting the model attend to all $$k$$ passages at once.
 
 ## The practical knobs
-- **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens with some overlap is a common start; splitting along document structure (sections, paragraphs, functions in code) often beats fixed windows.
-- **Chunks that stand alone.** Cut out of its document, c₂ above no longer says which tower it means, so a search for the Eiffel Tower's height can miss it. Put the context back before embedding and indexing: the title and section heading, or a sentence or two written by a model that has read the whole document (**contextual retrieval**). In Anthropic's test (2024) such model-written sentences cut the share of relevant chunks missing from the top 20 from 5.7% to 3.7%.
+- **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens is a common start. More elaborate splitting, which looks for topic changes with an embedding model, did not pay for its cost consistently in a systematic test (Qu et al., 2024); splitting along document structure (sections, paragraphs, functions in code) often beats fixed windows.
+- **Chunks that stand alone.** Cut out of its document, c₂ above no longer says which tower it means, so a search for the Eiffel Tower's height can miss it. Put the context back before embedding and indexing: the title and section heading, or a sentence or two written by a model that has read the whole document (**contextual retrieval**). This was the first gain in the [measurements above](#re-ranking).
 - **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Many models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
 - **Prompt and citations.** Instruct the model to answer only from the passages, to cite them by number, and to say so when they do not contain the answer. Citations make errors checkable.
 - **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a standalone query before retrieval.
 
-Figure 3 shows the $$k$$ trade-off in the original RAG model on Natural Questions: recall keeps rising with $$k$$, but answer accuracy stops improving after about ten passages.
+Figure 4 shows the $$k$$ trade-off in the original RAG model on Natural Questions: recall keeps rising with $$k$$, but answer accuracy stops improving after about ten passages.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-retrieved-docs-k.png" alt="Two line plots against the number of retrieved documents K, from 1 to 50, on Natural Questions. Left: exact match for RAG-Tok rises from about 40 to a peak of 43.6 near K = 10 and then drifts down to 43; RAG-Seq rises from 38.8 to about 44 and stays flat. Right: answer recall at K rises steeply and then slowly, reaching about 83 at K = 50 for RAG-Tok and RAG-Seq, 81 for fixed DPR and 65 for BM25." width="640" loading="lazy">
-<figcaption>Figure 3. The effect of k on Natural Questions. Right: the share of questions whose answer appears in the top k passages (recall@k) climbs quickly up to about k = 10 and slowly after that; the learned dense retriever (RAG, Fixed DPR) is far ahead of the keyword baseline BM25. Left: answer accuracy (exact match) gains almost nothing past k ≈ 10, and for RAG-token it even falls slightly as k grows.
+<figcaption>Figure 4. The effect of k on Natural Questions. Right: the share of questions whose answer appears in the top k passages (recall@k) climbs quickly up to about k = 10 and slowly after that; the learned dense retriever (RAG, Fixed DPR) is far ahead of the keyword baseline BM25. Left: answer accuracy (exact match) gains almost nothing past k ≈ 10, and for RAG-token it even falls slightly as k grows.
 <span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 3 (left and middle panels).</span></figcaption>
 </figure>
 
 Two cautions before copying these numbers. The point where accuracy levels off moves with the model, the chunk size and the task: in Anthropic's test above, 20 chunks worked better than 5 or 10, so tune $$k$$ on your own questions. And the lead over BM25 holds for the kind of questions the retriever was trained on. Across the 18 collections of the BEIR benchmark (Thakur et al., 2021), DPR, the dense retriever of this figure, scored on average 48% below BM25. Newer embedding models generalize much better, but BM25 is still the baseline to run on your own documents.
 
 ## Where RAG fails
-Debug the two halves separately. If the right passage is not in the top $$k$$ (measure **recall@k** on a set of questions with known source passages), no generator can fix it: improve chunking, the embedding model, hybrid search or re-ranking. If it was retrieved but the answer is wrong, the generator ignored or misread the context, or followed a distractor: improve the prompt, reduce $$k$$, re-rank, or use a stronger model. Other failure modes: conflicts between retrieved text and the model's parametric knowledge, outdated or contradictory documents in the index, and context that is simply too long for the model to use well. Retrieved text is also untrusted input: a document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do.
+**Give each half its own number.** Collect questions with known source passages and measure the retriever by recall@k. Measure the generator by **faithfulness**: split the answer into single claims and count the share that the retrieved passages support. An answer with 5 claims, 4 of them supported, has faithfulness 0.8, even if the fifth happens to be true. [[Hallucination and Grounding]] shows how to do this claim by claim. Faithful does not mean correct: an answer can repeat a wrong passage perfectly. Include questions that your documents *cannot* answer, too. Any retrieved text seems to make a model bolder: in one test Gemini 1.5 Pro declined every question without retrieval, but only 18.6% of the same questions with it, although many of the retrieved passages did not contain the answer (Joren et al., 2025).
+
+Then debug the two halves separately. If the right passage is not in the top $$k$$ (measure **recall@k** on a set of questions with known source passages), no generator can fix it: improve chunking, the embedding model, hybrid search or re-ranking. If it was retrieved but the answer is wrong, the generator ignored or misread the context, or followed a distractor: improve the prompt, reduce $$k$$, re-rank, or use a stronger model. Other failure modes: conflicts between retrieved text and the model's parametric knowledge, outdated or contradictory documents in the index, and context that is simply too long for the model to use well. Retrieved text is also untrusted input: a document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do. It can also simply lie: five planted passages per target question, in an index of 2.7 million, made a RAG system give the attacker's answer 97% of the time (Zou et al., 2024). So control who can write to the index, keep the source of every chunk, and do not let one unverified source decide an answer.
 
 **One search or several.** The pipeline above searches once, with the words of the question. That is not enough for "How tall is the statue whose frame Eiffel's company built?": only after reading c₃ do you know that the next search is about the Statue of Liberty. The fix is to make search a tool and let the model call it in a loop: search, read, decide whether the passages are enough, and search again with a better query. The tool can be a vector index, plain keyword search over files, or a web search engine. [[LLM Agents and Tool Use|Agents]] look things up this way, and searching their own stored notes also gives them a long-term memory. The price is several model calls per question, so a single search remains the right choice for simple look-ups.
+
+On hard questions the gain is large. BrowseComp-Plus (Chen et al., 2025) asks questions with many clues over a fixed set of about 100,000 web documents. One search with the full question found only 14.5% of the needed documents in its top 5. GPT-5, using the same retriever as a tool about 22 times per question, collected 79% of them and answered 70% correctly. A good loop does not make the retriever unimportant: with BM25 instead of the embedding model, the same agent answered 56%. Nor does it say which retriever is better in general. On the same benchmark, with documents cut into passages and a different agent, BM25 gave the best accuracy of five retrievers (57% against 42% for that embedding model), because agents write short keyword queries with quoted phrases, which suit exact matching (Meng et al., 2026). Test retrievers with the queries your agent really writes.
 
 ## Check yourself
 
@@ -204,13 +283,17 @@ Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Raising $$k$$ from 5 to 50 retrieves the right passage more often. Why might the answers not get better?</summary>
 
-Recall keeps rising with $$k$$, but answer accuracy levels off: after about ten passages in Figure 3, at other values for other models and chunk sizes. The extra chunks add distractors and prompt tokens, and many models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
+Recall keeps rising with $$k$$, but answer accuracy levels off: after about ten passages in Figure 4, at other values for other models and chunk sizes. The extra chunks add distractors and prompt tokens, and many models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
 
 </details>
 
 ## Learn more
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): the RAG model, retriever plus generator, and its results on open-domain question answering.
 - [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663): 18 retrieval collections, and how well a simple BM25 baseline holds up against learned retrievers.
+- [Khattab and Zaharia, ColBERT](https://arxiv.org/abs/2004.12832): late interaction, and a clear picture of the trade-off between speed and precision; [ColBERTv2](https://arxiv.org/abs/2112.01488) shrinks the index.
 - [Anthropic, Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval): adding context to chunks, hybrid search and re-ranking, measured one step at a time.
+- [Joren et al., Sufficient Context](https://arxiv.org/abs/2411.06037): separates errors of the retriever from errors of the generator, and studies when models should decline to answer.
+- [Chen et al., BrowseComp-Plus](https://arxiv.org/abs/2508.06600) and [Meng et al., Revisiting Text Ranking in Deep Research](https://arxiv.org/abs/2602.21456): what the retriever contributes when an agent does the searching. Read them together, because they disagree about BM25.
+- [Qu et al., Is Semantic Chunking Worth the Computational Cost?](https://arxiv.org/abs/2410.13070) and [Zou et al., PoisonedRAG](https://arxiv.org/abs/2402.07867): the evidence on chunking, and on planted documents.
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lecture on agents, tool use and RAG.
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course): semantic search with embeddings and a vector index.

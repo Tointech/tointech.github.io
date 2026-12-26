@@ -2,7 +2,7 @@
 title: ZeRO and FSDP
 status: seed
 updated: 2026-12-25
-order: 4
+order: 6
 tags: [scaling, distributed]
 aliases: [ZeRO, FSDP, Fully Sharded Data Parallel]
 ---

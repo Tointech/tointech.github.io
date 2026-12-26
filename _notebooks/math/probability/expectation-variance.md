@@ -1,7 +1,7 @@
 ---
 title: Expectation and Variance
 status: seed
-updated: 2026-12-25
+updated: 2026-12-26
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -178,6 +178,32 @@ The converse is false: zero covariance does not imply independence. Take $$X$$ u
 
 For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ variances on the diagonal and $$n(n - 1)$$ covariances off it, all of which vanish under independence.
 
+## Conditional expectation: averaging in two stages
+$$\mathbb{E}[X \mid Y = y]$$ is the ordinary mean of $$X$$ inside the group where $$Y = y$$. Before you know the group it is itself random, because it depends on $$Y$$; written $$\mathbb{E}[X \mid Y]$$, it is the best guess of $$X$$ from $$Y$$ in squared error, and so it is what a regression model tries to learn.
+
+Averaging the group means, weighted by group size, gives the overall mean. This is the **law of total expectation**:
+
+$$
+\mathbb{E}\big[\mathbb{E}[X \mid Y]\big] = \sum_y p(y) \sum_x x\, p(x \mid y) = \sum_x x \sum_y p(x, y) = \mathbb{E}[X] .
+$$
+
+The variance splits in two, the **law of total variance**:
+
+$$
+\operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
+$$
+
+To see why, write $$m(Y) = \mathbb{E}[X \mid Y]$$. Inside a group, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Average over groups and subtract $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: what remains is the average within-group variance plus the variance of $$m(Y)$$.
+
+**By hand.** 40% of deliveries go by bike, with mean 20 minutes and standard deviation 5; 60% go by car, with mean 35 and standard deviation 10.
+
+1. Mean: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ minutes.
+2. Within: $$0.4 \cdot 25 + 0.6 \cdot 100 = 70$$.
+3. Between: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
+4. Total: $$70 + 54 = 124$$, so $$\sigma \approx 11.1$$ minutes.
+
+Knowing the vehicle would remove 54 of the 124; the other 70 is noise that the vehicle cannot explain.
+
 ## Averaging shrinks noise
 Let $$X_1, \dots, X_n$$ be independent copies of $$X$$ (mean $$\mu$$, variance $$\sigma^2$$) and $$\bar X = \frac1n \sum_i X_i$$. By linearity, $$\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu$$. By the scaling rule and then additivity,
 
@@ -209,6 +235,27 @@ $$
 $$\bar X$$ sits in the middle of the data by construction, so distances to it are slightly too small on average. Dividing by $$n - 1$$ instead of $$n$$ removes this bias. The maximum-likelihood variance in [[Maximum Likelihood and MAP Estimation]] divides by $$n$$, so on average it is too small by exactly the factor $$(n-1)/n$$.
 
 In code: NumPy's `np.var` divides by $$n$$ by default, PyTorch's `torch.var` by $$n - 1$$.
+
+### The law of large numbers, and how far off you can be
+That the average settles on $$\mu$$ as $$n$$ grows is the **law of large numbers**. Two short inequalities prove it.
+
+**Markov.** If $$X \ge 0$$, then $$P(X \ge a) \le \mathbb{E}[X]/a$$: if more than a tenth of people earned over 10 times the average, their incomes alone would exceed the total. **Chebyshev** applies this to the squared distance from the mean:
+
+$$
+P\big(\lvert X - \mu \rvert \ge t\big) = P\big((X - \mu)^2 \ge t^2\big) \le \frac{\operatorname{Var}(X)}{t^2} .
+$$
+
+For an average, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, which goes to 0 for every fixed $$t$$. The law does not say that luck evens out: after five heads in a row, the next flip is still 50/50. Early streaks are diluted, not repaid.
+
+Chebyshev knows only the variance, so it is cautious. If the values also lie in $$[0, 1]$$ (accuracies, bounded losses), **Hoeffding's inequality** is exponentially better:
+
+$$
+P\big(\lvert \bar X - \mu \rvert \ge t\big) \le 2 e^{-2 n t^2} .
+$$
+
+The idea is to apply Markov to $$e^{\lambda \sum_i X_i}$$, which, by independence, turns into a product of $$n$$ factors; many small factors make an exponential.
+
+**Comparing them.** How likely are 100 fair flips to give 60 or more heads, or 40 or fewer? The exact answer is 0.057. Hoeffding ($$t = 0.1$$) gives $$2e^{-2} \approx 0.27$$ and Chebyshev $$0.25/(100 \cdot 0.01) = 0.25$$: no gain yet. At $$n = 1000$$ Chebyshev gives 0.025 and Hoeffding $$2e^{-20} \approx 4 \times 10^{-9}$$. To know an accuracy within 5 points with 95% confidence, Chebyshev asks for 2,000 test cases and Hoeffding for 738. Both hold for every $$n$$. The [[Gaussian Distribution#The central limit theorem|central limit theorem]] gives the approximate *shape* of the error, and so tighter answers (about 385 cases here), but only for $$n$$ large enough.
 
 ## Why weight initialization divides by the fan-in
 A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initialization the weights $$w_i$$ are independent, with mean 0 and variance $$s^2$$, and independent of the inputs. Then:
@@ -280,3 +327,5 @@ $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. With $$s^2 = 1$$ that is 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section on summary statistics and independence (means, covariances, sums of random variables).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.8 (Expectation, Variance and Covariance).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/): chapter 2, section 2.2 (Assessing Model Accuracy), for the bias–variance trade-off.
+- [MIT 6.041, Lecture 12](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/3d68defe35d6265a9b882ef0f655f230_MIT6_041F10_L12.pdf): one-page slides on conditional expectation and the law of total variance, with a stick-breaking example.
+- [CS229 notes on Hoeffding's inequality (John Duchi)](https://cs229.stanford.edu/extra-notes/hoeffding.pdf): Markov, Chebyshev, Chernoff and Hoeffding, each proved from the one before.
