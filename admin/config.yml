@@ -94,10 +94,11 @@ collections:
       - name: status
         label: Status
         widget: select
-        default: leaf
+        default: seed
+        hint: "To mark a note as reviewed, use the button on the note's own page: it changes the English and the Vietnamese note together. A change here reaches the English note only."
         options:
-          - { label: "🍃 leaf: written", value: leaf }
-          - { label: "🌱 seed: outline, not written yet", value: seed }
+          - { label: "🌱 seed: draft, not reviewed yet", value: seed }
+          - { label: "🍃 leaf: reviewed", value: leaf }
       - { name: updated, label: Last updated, widget: datetime, type: date, format: YYYY-MM-DD, auto_now: true }
       - { name: order, label: Order in chapter, widget: number, value_type: int, required: false }
       - { name: tags, label: Tags, widget: list, required: false }
