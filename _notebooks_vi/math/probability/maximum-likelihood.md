@@ -82,9 +82,6 @@ $$
 \text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Từ độ cong tới độ rộng</summary>
-
 Với đồng xu, độ cong của log-likelihood là
 
 $$
@@ -92,8 +89,6 @@ $$
 $$
 
 Tại $$\hat\theta = k/n$$, biểu thức này rút gọn thành $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: độ cong tăng tỉ lệ thuận với $$n$$. Gần đỉnh, log-likelihood xấp xỉ một parabol, nên likelihood xấp xỉ một hình chuông Gauss có độ lệch chuẩn $$1/\sqrt{-\ell''(\hat\theta)}$$, chính là công thức ở trên.
-
-</details>
 
 Đại lượng này gọi là sai số chuẩn (standard error). Với 7 lần ngửa trong 10 lần tung, nó bằng $$\sqrt{0.21/10} \approx 0.145$$: mọi giá trị từ khoảng 0.4 đến 0.9 đều phù hợp với dữ liệu. (Cộng hai sai số chuẩn vào 0.7 thì được tới 0.99, nhưng với 10 lần tung, parabol chỉ là một xấp xỉ thô: một đồng xu ra ngửa 99% số lần gần như không bao giờ cho 3 lần sấp.) Với 700 lần ngửa trong 1000 lần tung, nó bằng $$0.0145$$. Muốn chắc chắn hơn mười lần thì cần nhiều dữ liệu hơn một trăm lần, đúng quy luật $$1/\sqrt{n}$$ như trong [[Expectation and Variance]]. (Độ cong kỳ vọng trên mỗi mẫu được gọi là **thông tin Fisher**, Fisher information.)
 
@@ -107,9 +102,6 @@ $$
 
 Trượt cái chuông cho tới khi nó khớp dữ liệu nhất. Tâm tốt nhất đơn giản là trung bình của dữ liệu.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Kỳ vọng: cho độ dốc bằng 0</summary>
-
 **Trung bình.** Chỉ số hạng thứ nhất chứa $$\mu$$. Đạo hàm của nó là
 
 $$
@@ -118,16 +110,14 @@ $$
 \;\Rightarrow\; \hat\mu = \frac1n \sum_i x_i .
 $$
 
-</details>
-
 Ở đây $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Để ý rằng $$v$$ đã biến mất: bất kể mức nhiễu là bao nhiêu, $$\mu$$ tốt nhất là giá trị làm cực tiểu $$\sum_i (x_i - \mu)^2$$, tức **sai số bình phương**. Nhìn từ góc độ xác suất, đây là lý do sai số bình phương là hàm loss mặc định cho bài toán hồi quy: nó chính là NLL của phân phối Gauss sau khi bỏ đi các phần hằng số.
 
 Sau đó nới rộng hoặc thu hẹp cái chuông. Phương sai tốt nhất là trung bình của bình phương khoảng cách từ dữ liệu tới tâm đó.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Phương sai: làm tương tự với v</summary>
+<summary markdown="span">Thử làm: làm tương tự cho phương sai</summary>
 
-**Phương sai.** Lấy đạo hàm theo $$v$$, cho bằng 0, rồi nhân cả hai vế với $$2v^2$$:
+Lấy đạo hàm theo $$v$$, cho bằng 0, rồi nhân cả hai vế với $$2v^2$$:
 
 $$
 \frac{\partial\, \mathrm{NLL}}{\partial v} = -\frac{1}{2v^2} \sum_i (x_i - \hat\mu)^2 + \frac{n}{2v} = 0
@@ -196,27 +186,13 @@ Hình 1 áp dụng phép tính với phân phối Gauss, lập luận về độ
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Ba hình con. a: các đường đồng mức của log-likelihood âm Gauss cho 123 số đo cân nặng của chim cánh cụt Gentoo, theo trung bình và độ lệch chuẩn, là các hình bầu dục lồng nhau quanh điểm cực tiểu tại trung bình 5.076 kg và độ lệch chuẩn 0.502 kg. b: likelihood của trung bình, co giãn để đỉnh bằng 1, cho 5 con đầu tiên, 20 con đầu tiên và cả 123 con; các đường cong hẹp dần khi n tăng, với sai số chuẩn 0.225, 0.112 và 0.045 kg. c: các ước lượng trung bình cập nhật dần theo số chim, trục log; trung bình mẫu (MLE) dao động trong một dải hẹp dần, còn ước lượng MAP bắt đầu ở 4.39 kg, bị kéo về phía trung bình tiên nghiệm 3.71 kg, và chỉ còn cách MLE chưa tới 0.1 kg khi có 20 con." loading="lazy">
-<figcaption>Hình 1. Khối lượng cơ thể của 123 con chim cánh cụt. (a) Loss có một điểm thấp nhất, tại trung bình mẫu và độ phân tán của mẫu. (b) Likelihood sau 5, 20 và 123 con: càng nhiều dữ liệu, ngọn đồi càng hẹp. (c) Ước lượng khi có thêm từng con chim. MAP bắt đầu gần tiên nghiệm, rồi dữ liệu dần chiếm ưu thế.
+<figcaption>Hình 1. Khối lượng cơ thể của 123 con chim cánh cụt. (a) Loss có một điểm thấp nhất, tại trung bình mẫu và độ phân tán của mẫu. (b) Likelihood sau 5, 20 và 123 con: càng nhiều dữ liệu, ngọn đồi càng hẹp. (c) Ước lượng khi có thêm từng con chim. MAP bắt đầu gần tiên nghiệm, rồi dữ liệu dần chiếm ưu thế. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Ước lượng hợp lý cực đại và MAP cho phân phối Gauss, trên cân nặng của 123 con chim cánh cụt Gentoo. (a) Log-likelihood âm NLL(μ, σ) so với giá trị cực tiểu của nó. Cực tiểu nằm tại trung bình mẫu, 5.076 kg, và tại σ̂ = 0.502 kg, căn bậc hai của độ lệch bình phương trung bình (chia cho n − 1 sẽ cho 0.504).
-
-(b) Likelihood của μ sau 5 con đầu tiên, 20 con đầu tiên và cả 123 con, theo một thứ tự ngẫu nhiên, với σ giữ cố định ở 0.502 kg. Bề rộng của nó là sai số chuẩn σ/√n, bằng 0.225, 0.112 và 0.045 kg: dữ liệu nhiều hơn khoảng 25 lần thì độ bất định giảm khoảng 5 lần.
-
-(c) Ước lượng của μ khi lần lượt có thêm chim. MLE, tức trung bình cộng dồn, lệch 0.22 kg sau con đầu tiên và luôn nằm trong dải ±2 sai số chuẩn quanh giá trị cuối cùng, dải này hẹp lại theo 1/√n. Ước lượng MAP dùng tiên nghiệm N(3.71, 0.44²) được khớp từ hai loài còn lại, vốn nhẹ hơn nhiều. Sau một con, nó là 4.39 kg, sau 5 con là 4.81, sau 20 con là 5.03, và với cả 123 con là 5.061 so với 5.076 của MLE: dữ liệu lấn át tiên nghiệm.
-
-</details>
 
 ### Tiên nghiệm Gauss chính là weight decay {#a-gaussian-prior-is-weight-decay}
 
 Một tiên nghiệm Gauss nói rằng: "các trọng số có lẽ nhỏ". Viết thành loss, niềm tin này trở thành khoản phạt $$\lambda \lVert \mathbf{w} \rVert^2$$, tức là weight decay. Niềm tin càng chắc thì $$\lambda$$ càng lớn.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính</summary>
 
 Đặt một tiên nghiệm $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ lên các trọng số $$\mathbf{w}$$: khi đó $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. Với nhiễu Gauss có phương sai $$\sigma^2$$, NLL là $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Nhân hàm mục tiêu MAP với $$2\sigma^2$$:
 
@@ -225,8 +201,6 @@ $$
 $$
 
 Tiên nghiệm càng chặt ($$\tau$$ nhỏ) thì weight decay càng mạnh. Một tiên nghiệm Laplace $$p(w) \propto e^{-\lvert w \rvert / b}$$ thì cho ra hình phạt L1, vốn đẩy các trọng số về đúng bằng 0.
-
-</details>
 
 ## Likelihood trong học máy {#likelihood-across-ml}
 
@@ -277,3 +251,13 @@ Mô hình nhiễu Laplace, mà NLL của nó là sai số tuyệt đối $$\sum_
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): bộ bài giảng chính, phần diễn giải xác suất của linear regression và cách suy ra logistic regression bằng maximum likelihood.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 8 (When Models Meet Data), mục 8.3 về ước lượng tham số (MLE và MAP).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 5, mục 5.5 (Maximum Likelihood Estimation) và 5.6 (Bayesian Statistics, gồm cả ước lượng MAP).
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Ước lượng hợp lý cực đại và MAP cho phân phối Gauss, trên cân nặng của 123 con chim cánh cụt Gentoo. (a) Log-likelihood âm NLL(μ, σ) so với giá trị cực tiểu của nó. Cực tiểu nằm tại trung bình mẫu, 5.076 kg, và tại σ̂ = 0.502 kg, căn bậc hai của độ lệch bình phương trung bình (chia cho n − 1 sẽ cho 0.504).
+
+(b) Likelihood của μ sau 5 con đầu tiên, 20 con đầu tiên và cả 123 con, theo một thứ tự ngẫu nhiên, với σ giữ cố định ở 0.502 kg. Bề rộng của nó là sai số chuẩn σ/√n, bằng 0.225, 0.112 và 0.045 kg: dữ liệu nhiều hơn khoảng 25 lần thì độ bất định giảm khoảng 5 lần.
+
+(c) Ước lượng của μ khi lần lượt có thêm chim. MLE, tức trung bình cộng dồn, lệch 0.22 kg sau con đầu tiên và luôn nằm trong dải ±2 sai số chuẩn quanh giá trị cuối cùng, dải này hẹp lại theo 1/√n. Ước lượng MAP dùng tiên nghiệm N(3.71, 0.44²) được khớp từ hai loài còn lại, vốn nhẹ hơn nhiều. Sau một con, nó là 4.39 kg, sau 5 con là 4.81, sau 20 con là 5.03, và với cả 123 con là 5.061 so với 5.076 của MLE: dữ liệu lấn át tiên nghiệm.
+
+</div>

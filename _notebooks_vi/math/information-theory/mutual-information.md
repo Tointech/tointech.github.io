@@ -63,10 +63,7 @@ $$
 
 Định nghĩa hỏi $$Y$$ nói gì về $$X$$. Hỏi theo chiều ngược lại, $$X$$ nói gì về $$Y$$, bạn được cùng một con số.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh</summary>
-
-Định nghĩa trên dành cho $$X$$ một vai trò đặc biệt, nhưng kết quả không phụ thuộc vào việc bạn gọi biến nào là $$X$$. Dùng quy tắc chuỗi cho entropy ([[Entropy]]) theo cả hai chiều:
+Để thấy vì sao, hãy dùng quy tắc chuỗi cho entropy ([[Entropy]]) theo cả hai chiều:
 
 $$
 H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y) .
@@ -77,8 +74,6 @@ Sắp xếp lại đẳng thức thứ hai:
 $$
 H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
 $$
-
-</details>
 
 Vậy $$I(X; Y) = I(Y; X)$$: tính trung bình, $$Y$$ cho bạn biết về $$X$$ nhiều đúng bằng $$X$$ cho bạn biết về $$Y$$. Cộng $$H(X \mid Y)$$ và $$H(Y \mid X)$$ vào ta được dạng thứ ba,
 
@@ -105,7 +100,7 @@ I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
 $$
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Kiểm tra: cùng con số đó, tính từ phía bên kia</summary>
+<summary markdown="span">Thử tính: bắt đầu từ chiếc ô, bạn có ra cùng con số đó không?</summary>
 
 Bây giờ kiểm tra tính đối xứng từ phía bên kia. $$H(U) = H_2(0.31) = 0.893$$ bit. Khi trời mưa, xác suất mang ô là $$0.24/0.30 = 0.8$$; khi trời khô ráo, xác suất đó là $$0.07/0.70 = 0.1$$. Vậy
 
@@ -149,9 +144,6 @@ $$
 
 Trong hình ở đầu bài, đây là khoảng cách từ hình vuông hiện tại tới hình vuông có hai hàng thẳng hàng, tức hình mà chiếc ô không nói lên điều gì.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép suy ra</summary>
-
 **Chứng minh.** Bắt đầu từ $$H(X) - H(X \mid Y)$$ và viết cả hai dưới dạng kỳ vọng theo phân phối đồng thời:
 
 $$
@@ -163,8 +155,6 @@ Nhân cả tử và mẫu bên trong log với $$p(Y)$$ và dùng $$p(x \mid y)\
 $$
 = \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
 $$
-
-</details>
 
 Từ các tính chất của [[KL Divergence]] suy ra ngay ba điều.
 
@@ -206,12 +196,7 @@ $$
 
 Lấy điều kiện có thể làm thông tin giảm đi hoặc tăng lên. Nếu hai người chỉ mang ô vì trời mưa thì chiếc ô của người này cho biết đôi điều về chiếc ô của người kia, nhưng khi đã biết thời tiết thì không còn nữa. Ở chiều ngược lại, cho $$X$$ và $$Y$$ là hai lần tung đồng xu cân đối, còn $$Z$$ cho biết chúng có khác nhau hay không. Khi đó $$I(X; Y) = 0$$ nhưng $$I(X; Y \mid Z) = 1$$ bit. Vì vậy, chấm điểm từng đặc trưng một có thể bỏ sót một cặp đặc trưng chỉ có tính quyết định khi đi cùng nhau.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Bất đẳng thức xử lý dữ liệu, suy ra từ quy tắc chuỗi</summary>
-
 Quy tắc chuỗi cũng chứng minh được bất đẳng thức xử lý dữ liệu. Nếu $$Z$$ chỉ được tính từ $$Y$$ thì $$I(X; Z \mid Y) = 0$$, và hai cách khai triển ở trên cho $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
-
-</details>
 
 ## Độ lợi thông tin trong decision tree {#information-gain-in-decision-trees}
 
@@ -307,12 +292,7 @@ $$
 
 Hình 3 cho thấy mức trần làm méo phép đo như thế nào. Các cận khác, như công thức Donsker–Varadhan đứng sau MINE (Belghazi và cộng sự, 2018), không chứa $$\log N$$. Đổi lại, chúng chịu nhiễu lớn: chúng lấy trung bình các hàm mũ, vốn bị chi phối bởi những giá trị khổng lồ nhưng hiếm, và ngay cả với critic hoàn hảo, phương sai của trung bình đó vẫn tăng ít nhất cỡ $$e^{I}/n$$ (Song và Ermon, 2020).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Không phương pháp nào thoát được điều này</summary>
-
 McAllester và Stratos (2020) chứng minh rằng không có phương pháp khéo léo nào thoát được. Lấy bất kỳ quy trình nào đưa ra cận dưới với độ tin cậy 99% cho thông tin tương hỗ, *dù phân phối là gì*. Từ $$N \ge 50$$ mẫu, với xác suất ít nhất 0.96, nó sẽ báo không quá $$2 \ln N + 5$$ nat. Một triệu mẫu không thể xác nhận quá khoảng 33 nat. Lý do: một phân phối có thể giấu một sự kiện hiếm, với xác suất cỡ $$1/N$$, khiến giá trị thật trở nên nhỏ, và mẫu nhiều khả năng không để lộ điều đó.
-
-</details>
 
 Vì vậy, hãy đọc một ước lượng bằng mạng nơ-ron như một cận dưới, không phải một phép đo, và thử bộ ước lượng trên dữ liệu tổng hợp đã biết đáp số. Muốn có giá trị lớn thì cần giả định về phân phối.
 

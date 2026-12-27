@@ -103,11 +103,6 @@ $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
 $$
 
-Walk east first, then north. Each leg changes the height by its own slope times its own length, and the two changes add up. That sum of products is exactly a dot product.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why a dot product, step by step</summary>
-
 Why a dot product? Make the move $$\mathbf{h} = (h_1, h_2)$$ in two legs, one coordinate at a time. The first leg changes only $$x_1$$, by $$h_1$$, so by the one-variable approximation $$f$$ changes by about $$\frac{\partial f}{\partial x_1} h_1$$. The second leg changes only $$x_2$$, so $$f$$ changes by about $$\frac{\partial f}{\partial x_2} h_2$$ (the partial is taken at a point only $$h_1$$ away, which for small steps and a smooth $$f$$ is essentially the same value). Add the legs:
 
 $$
@@ -115,8 +110,6 @@ $$
 $$
 
 With $$n$$ variables there are $$n$$ legs and $$n$$ terms. So each partial derivative is an exchange rate ("loss per unit of $$x_i$$"), and the total change is the sum of the exchange rates times the amounts moved. Check at $$(1, 1)$$, where $$\nabla f = (2, 6)$$: the move $$\mathbf{h} = (0.01, 0.02)$$ is predicted to change $$f$$ by $$2 \cdot 0.01 + 6 \cdot 0.02 = 0.14$$, and indeed $$f(1.01, 1.02) = 1.0201 + 3.1212 = 4.1413$$, up by $$0.1413$$.
-
-</details>
 
 ## Why the gradient points uphill
 
@@ -134,12 +127,7 @@ where $$\theta$$ is the angle between $$\mathbf{u}$$ and the gradient. Only $$\c
 
 At $$(1, 1)$$: east gives slope $$(2, 6)\cdot(1, 0) = 2$$, north gives 6, the diagonal $$(1, 1)/\sqrt2$$ gives $$(2 + 6)/\sqrt2 \approx 5.66$$, and the gradient direction gives $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, more than any other unit direction. The $$y$$ direction is three times steeper than the $$x$$ direction, so the gradient is mostly "go up in $$y$$".
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">"Steepest" depends on how you measure a step</summary>
-
 "Steepest" here means per unit of Euclidean (L2) step length. If step size is measured differently, the steepest direction changes: with the L∞ norm (every coordinate may move by at most $$\epsilon$$) the best step is $$-\epsilon\, \mathrm{sign}(\nabla f)$$, one way to see the per-coordinate rescaling in [[Momentum and Adam|Adam]].
-
-</details>
 
 ### Why the gradient is perpendicular to the contours
 
@@ -156,12 +144,7 @@ One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(
 
 The gradient is a local direction, not a destination. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why the units of the features matter</summary>
-
 Units and scales matter for the same reason. If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate and the contours are long thin ellipses. Normalizing inputs makes contours rounder.
-
-</details>
 
 ## The least-squares gradient, derived
 
@@ -178,7 +161,7 @@ $$
 $$
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The derivation, one weight at a time</summary>
+<summary markdown="span">Try it: can you derive this, one weight at a time?</summary>
 
 Take one partial derivative at a time, as the definition says. The residual $$r_i = \sum_j x_{ij} w_j - y_i$$ depends on $$w_j$$ with slope $$x_{ij}$$, and $$\frac{d}{dr} r^2 = 2r$$, so
 
@@ -200,20 +183,9 @@ Figure 2 runs this gradient on real data. The model predicts a penguin's body ma
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradients-penguins.png" alt="Three panels. a: contour lines of the mean squared error over two weights, one per millimetre of flipper length and one per millimetre of bill depth, forming a very narrow, almost vertical valley around the minimum (black cross); orange arrows show the gradient direction at four points, each crossing the contours at a right angle; a blue gradient-descent path zig-zags left and right across the valley and creeps slowly down it. b: the slope of the loss along a unit direction plotted against its angle to the gradient; 24 orange finite-difference measurements sit exactly on the black cosine curve, highest at 0 degrees, zero at 90 and 270, lowest at 180. c: loss above its minimum on a log scale against gradient-descent steps; the standardized-feature run drops below 10 to the minus 8 within about 15 steps, while the raw-unit run falls along a slow straight line and needs about 250 steps to reach 10 to the minus 6." loading="lazy">
-<figcaption>Figure 2. The least-squares gradient on 342 penguins. (a) In raw millimetres the loss is a narrow valley: the gradient points across it, and 40 steps bounce from wall to wall. (b) The slope in every direction follows the cosine wave of the opening figure. (c) After rescaling the features, 13 steps are enough instead of 256.
+<figcaption>Figure 2. The least-squares gradient on 342 penguins. (a) In raw millimetres the loss is a narrow valley: the gradient points across it, and 40 steps bounce from wall to wall. (b) The slope in every direction follows the cosine wave of the opening figure. (c) After rescaling the features, 13 steps are enough instead of 256. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-The least-squares gradient ∇L = (2/n) Xᵀ(Xw − y) on 342 Palmer penguins, predicting body mass (kg) from flipper length and bill depth (both centred, in mm). (a) Flipper length varies seven times more than bill depth (standard deviations 14.0 mm and 2.0 mm), so the loss is a narrow valley with condition number 78. The gradient (orange, drawn at a fixed length) is perpendicular to the contours and points almost straight across the valley, not toward the minimum. 40 steps of gradient descent bounce from wall to wall.
-
-(b) At the top orange point, the slope along a unit direction u measured by finite differences equals ‖∇L‖ cos θ = 16.5 cos θ to within 2·10⁻¹⁰: steepest along the gradient, zero along the contour, most negative against it.
-
-(c) With the best fixed learning rate for each, the loss gets within 10⁻⁶ kg² of its minimum after 256 steps in raw millimetres but after 13 steps once each feature is standardized (condition number 3.8).
-
-</details>
 
 ## What the rest of the book builds on the gradient
 
@@ -265,3 +237,13 @@ The loss becomes a long, narrow valley, so the gradient points mostly across it:
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3 (Gradient-Based Optimization).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** The least-squares gradient ∇L = (2/n) Xᵀ(Xw − y) on 342 Palmer penguins, predicting body mass (kg) from flipper length and bill depth (both centred, in mm). (a) Flipper length varies seven times more than bill depth (standard deviations 14.0 mm and 2.0 mm), so the loss is a narrow valley with condition number 78. The gradient (orange, drawn at a fixed length) is perpendicular to the contours and points almost straight across the valley, not toward the minimum. 40 steps of gradient descent bounce from wall to wall.
+
+(b) At the top orange point, the slope along a unit direction u measured by finite differences equals ‖∇L‖ cos θ = 16.5 cos θ to within 2·10⁻¹⁰: steepest along the gradient, zero along the contour, most negative against it.
+
+(c) With the best fixed learning rate for each, the loss gets within 10⁻⁶ kg² of its minimum after 256 steps in raw millimetres but after 13 steps once each feature is standardized (condition number 3.8).
+
+</div>

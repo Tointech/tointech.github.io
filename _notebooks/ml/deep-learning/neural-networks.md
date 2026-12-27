@@ -1,16 +1,18 @@
 ---
 title: Neural Networks
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
 ---
+
 > **Why it matters.** Linear models such as [[Logistic Regression]] can only draw straight decision boundaries on the features you hand them. A neural network stacks linear maps with simple nonlinearities in between, so it *learns its own features* from data. This one idea, trained with [[Gradient Descent]], underlies image models, speech models and large language models.
 
 **Builds on:** [[Matrices]] · [[Logistic Regression]] · [[Softmax]] · [[Loss Functions]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
 ## Neurons, layers and learned features
+
 A single **neuron** is a tiny linear model: take a weighted sum of the inputs, add a bias, and pass the result through a nonlinearity (for example, set negatives to zero). It answers one simple question about the input, such as "is it brighter on the left than on the right?".
 
 A **layer** is many neurons looking at the same input in parallel, each asking a different question. A **multilayer perceptron (MLP)** feeds the answers of one layer as the input of the next, so later layers ask questions about the answers to earlier questions. Nobody designs these questions: the weights are tuned by gradient descent to make the loss small, and useful features emerge.
@@ -18,6 +20,7 @@ A **layer** is many neurons looking at the same input in parallel, each asking a
 The nonlinearity between the layers is essential, and depth is what makes the features reusable; both are explained below.
 
 ## The multilayer perceptron
+
 A two-layer MLP with input $$x \in \mathbb{R}^{d}$$, hidden width $$m$$ and $$k$$ outputs computes
 
 $$
@@ -32,6 +35,7 @@ $$
 Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. The last layer is chosen to fit the task: raw outputs for regression with squared loss, a sigmoid for binary classification, a [[Softmax]] with cross-entropy for $$k$$ classes. In code, a batch of inputs is stacked into a matrix $$X$$ (one row per example) and a layer is one matrix product, $$H = \phi(X W^{(1)\top} + b^{(1)})$$, which is why GPUs are so good at this.
 
 ## XOR: what one hidden layer buys
+
 **XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ separated XOR at threshold $$\tfrac12$$: we need $$s(1,0) > \tfrac12$$ and $$s(0,1) > \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b > 1$$; and $$s(0,0) < \tfrac12$$ and $$s(1,1) < \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b < 1$$. Contradiction.
 
 <figure class="nb-fig">
@@ -70,6 +74,7 @@ In the hidden space the four inputs map to only three points, $$(0,0)$$, $$(1,0)
 **Remove the ReLUs and it breaks again.** Without $$\phi$$ the two layers collapse to $$W = W^{(2)} W^{(1)} = (1 - 2,\ 1 - 2) = (-1, -1)$$ and $$b = W^{(2)} b^{(1)} = 1 \cdot 0 + (-2) \cdot (-1) = 2$$, so $$\hat y = 2 - x_1 - x_2$$. On the four inputs that gives 2, 1, 1, 0: a plane, and no threshold on a plane computes XOR. The ReLU is what lets $$h_2$$ stay at 0 for three inputs and switch on only for $$(1, 1)$$.
 
 ## Why the nonlinearity is essential
+
 The XOR collapse is no accident. Remove $$\phi$$ from any network and two linear layers compute
 
 $$
@@ -89,6 +94,7 @@ Figure 2 builds such a function step by step for a scalar input and three hidden
 </figure>
 
 ## Width versus depth
+
 The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a closed, bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
 
 Depth matters because composition *multiplies* pieces while width only *adds* them. For a scalar input, a single hidden layer of $$m$$ ReLUs has at most $$m$$ kinks, so at most $$m + 1$$ linear pieces. Now take the "tent" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, which rises from 0 to 1 on $$[0, \tfrac12]$$ and falls back on $$[\tfrac12, 1]$$. It maps $$[0, 1]$$ onto itself twice, so feeding its output into another copy of $$g$$ doubles the number of teeth:
@@ -122,8 +128,18 @@ The counting argument extends to general networks. Figure 4 plots how many linea
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7 (corrected printing). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-## Initialisation: why the scale of the weights matters
-Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. Take one layer $$z = W h$$ whose weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma^2$$, and independent of the input $$h \in \mathbb{R}^{n}$$. One output coordinate is a sum of $$n$$ terms:
+## Initialization: why the scale of the weights matters
+
+Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. With $$n$$ inputs per unit, random weights of variance $$\sigma^2$$ and ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ by a fixed factor:
+
+$$
+\mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Where the factor comes from</summary>
+
+Take one layer $$z = W h$$ whose weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma^2$$, and independent of the input $$h \in \mathbb{R}^{n}$$. One output coordinate is a sum of $$n$$ terms:
 
 $$
 z_i = \sum_{j=1}^{n} W_{ij} h_j .
@@ -141,11 +157,9 @@ $$
 \mathrm{Var}(z_i) = n \sigma^2 \, \mathbb{E}[h_j^2] .
 $$
 
-If $$h = \mathrm{ReLU}(z')$$ for a previous pre-activation $$z'$$ that is symmetric around 0, ReLU zeroes half of it, so $$\mathbb{E}[h_j^2] = \tfrac12 \mathrm{Var}(z')$$. Putting the two together, each layer multiplies the variance by a fixed factor:
+If $$h = \mathrm{ReLU}(z')$$ for a previous pre-activation $$z'$$ that is symmetric around 0, ReLU zeroes half of it, so $$\mathbb{E}[h_j^2] = \tfrac12 \mathrm{Var}(z')$$. Putting the two together gives the factor above.
 
-$$
-\mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
-$$
+</details>
 
 After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric progression, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
 
@@ -154,10 +168,11 @@ After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric progression, s
 - $$\sigma = 1$$: factor 256 per layer; the values overflow float32.
 - $$\sigma^2 = 2/n$$: factor exactly 1; the mean square stays near its starting value at every depth.
 
-The last choice is **He (Kaiming) initialisation**, the standard choice for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialisation, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialisation only fixes the start of training. [[Initialization and Normalization|Normalization layers]] keep activations well-scaled throughout, [[Residual Connections|residual connections]] give the gradient a direct path back, and [[Backpropagation]] shows the same geometric effect on gradients.
+The last choice is **He (Kaiming) initialization**, the standard choice for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialization, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialization only fixes the start of training. [[Initialization and Normalization|Normalization layers]] keep activations well-scaled throughout, [[Residual Connections|residual connections]] give the gradient a direct path back, and [[Backpropagation]] shows the same geometric effect on gradients.
 
 ## Training it, and how big it gets
-Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
+
+Pick a loss, then minimize it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
 
 **Counting parameters.** An MLP for MNIST digits with 784 inputs, 128 hidden units and 10 outputs has $$784 \cdot 128 + 128 = 100{,}480$$ parameters in the first layer and $$128 \cdot 10 + 10 = 1{,}290$$ in the second: 101,770 in total. Almost all of them sit in the big first weight matrix.
 
@@ -182,7 +197,7 @@ First layer: $$20 \cdot 64 + 64 = 1{,}344$$ (weights plus biases). Second layer:
 <details class="nb-check" markdown="1">
 <summary markdown="span">A ReLU network has width $$n = 256$$ in every layer. What weight variance keeps the activations at a constant scale, and what happens over 50 layers if you use $$\sigma^2 = 1/n$$ instead?</summary>
 
-He initialisation, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialisation](#initialisation-why-the-scale-of-the-weights-matters)).
+He initialization, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialization](#initialization-why-the-scale-of-the-weights-matters)).
 
 </details>
 
@@ -208,6 +223,7 @@ Along any straight line, a hidden unit's contribution to the output (its ReLU ti
 </details>
 
 ## Learn more
+
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (neurons, layers, representational power).
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 6 (Deep Feedforward Networks); section 6.1 solves XOR with exactly the weights above.
 - [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): chapter 1, "But what is a neural network?".

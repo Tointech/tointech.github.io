@@ -51,12 +51,7 @@ $$
 
 That is all the SVD says, and it is true for **every** matrix.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">How is this different from eigenvectors?</summary>
-
 [[Eigenvalues and Eigenvectors|Eigenvectors]] ask for directions that stay put ($$A\mathbf{v} = \lambda \mathbf{v}$$): those need not be perpendicular, need not be real, and need a square matrix. Here we allow the output direction $$\mathbf{u}$$ to differ from the input direction $$\mathbf{v}$$, and in exchange we always get perpendicular axes, for every matrix.
-
-</details>
 
 ## The decomposition
 
@@ -74,16 +69,11 @@ Read $$A\mathbf{x} = U\big(\Sigma (V^\top \mathbf{x})\big)$$ from right to left,
 
 (A rotation here may include a mirror flip.)
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The exact shapes of U, Σ and V for an m × n matrix</summary>
-
 For an $$m \times n$$ matrix $$A$$:
 
 - $$V$$ is $$n \times n$$ and orthogonal ($$V^\top V = I$$); its columns $$\mathbf{v}_i$$ are the **right singular vectors**, an orthonormal basis of the input space.
 - $$U$$ is $$m \times m$$ and orthogonal; its columns $$\mathbf{u}_i$$ are the **left singular vectors**, an orthonormal basis of the output space.
 - $$\Sigma$$ is $$m \times n$$, zero except for the **singular values** $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$ on its diagonal.
-
-</details>
 
 Multiplying out the product gives the form that most applications use, a sum of rank-one pieces ordered by importance:
 
@@ -93,12 +83,7 @@ $$
 
 where $$r$$ is the number of nonzero singular values.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The compact and the thin SVD</summary>
-
 Only the first $$r$$ columns of $$U$$ and $$V$$ matter here; keeping just those gives the **compact SVD**, with $$U_r$$ of size $$m \times r$$, $$\Sigma_r$$ of size $$r \times r$$, and $$V_r$$ of size $$n \times r$$. (The **thin SVD** that libraries return, for example `np.linalg.svd(A, full_matrices=False)`, keeps the first $$\min(m, n)$$ columns, including those whose singular value is zero.)
-
-</details>
 
 ## Where the SVD comes from: the eigenvectors of AᵀA
 
@@ -150,36 +135,21 @@ $$
 
 The sign of each pair is free: flipping both $$\mathbf{v}_2$$ and $$\mathbf{u}_2$$ gives an equally valid SVD, so a library may return other signs. The choice here makes $$U$$ and $$V^\top$$ pure rotations, the ones in the animation.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">How software computes it</summary>
-
 General SVD routines do not form $$A^\top A$$, because that squares the condition number (see below); they work on $$A$$ itself, with more stable iterative methods. When $$A$$ has many more rows than columns and full accuracy is not needed, going through $$A^\top A$$ is still a common shortcut: scikit-learn's [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) does it by default for fewer than 1000 features and more than 10 times as many samples.
-
-</details>
 
 ## What the singular values tell you
 
 **Rank.** $$A\mathbf{x} = \sum_i \sigma_i (\mathbf{v}_i^\top \mathbf{x})\, \mathbf{u}_i$$, so the outputs are spanned by the $$\mathbf{u}_i$$ with $$\sigma_i > 0$$. The [[Rank|rank]] is the number of nonzero singular values. The SVD also hands you bases of the subspaces from [[Span, Basis and Rank]]: $$\mathbf{u}_1, \dots, \mathbf{u}_r$$ span the column space and $$\mathbf{v}_{r+1}, \dots, \mathbf{v}_n$$ span the null space.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Numerical rank: when is a singular value "zero"?</summary>
-
 **Numerical rank.** In floating point, a singular value is rarely exactly zero. A matrix with singular values $$(10, 3, 10^{-9})$$ is rank 3 on paper and rank 2 for every practical purpose. Counting singular values above a tolerance is the reliable way to measure rank, and the shape of the whole spectrum (how fast $$\sigma_i$$ decays) says how compressible a matrix is.
-
-</details>
 
 **Largest stretch.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ is the **spectral norm** $$\lVert A \rVert_2$$, the most any input can be amplified. For our example it is 6.71, though no entry exceeds 5. For a linear layer this is its Lipschitz constant, which is why spectral normalization (dividing a weight matrix by an estimate of $$\sigma_1$$) is used to keep [[Generative Adversarial Networks|GAN]] discriminators smooth.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Condition number: how much errors can grow</summary>
-
 **Condition number.** For a square invertible matrix, $$\kappa = \sigma_1 / \sigma_n$$. Solving $$A\mathbf{x} = \mathbf{b}$$ can amplify relative errors in $$\mathbf{b}$$ by up to $$\kappa$$. Since the singular values of $$A^\top A$$ are $$\sigma_i^2$$, forming $$A^\top A$$ squares the condition number: $$\kappa = 10^4$$ becomes $$10^8$$, beyond what float32 (about 7 significant digits) can resolve.
-
-</details>
 
 ## The best low-rank approximation
 
-**A photo in 20 pieces.** A photograph is just a big matrix of brightness values. If you keep only its 20 strongest rank-one pieces out of 427, will you still recognise the picture?
+**A photo in 20 pieces.** A photograph is just a big matrix of brightness values. If you keep only its 20 strongest rank-one pieces out of 427, will you still recognize the picture?
 
 Cut the sum after $$k$$ terms:
 
@@ -200,7 +170,7 @@ The intuition: the SVD sorts the directions of $$A$$ by how much they stretch, a
 For a small $$2 \times 3$$ matrix you can check the theorem with pencil and paper: with singular values 5 and 3, the best rank-one version misses by exactly 3.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The full calculation for a 2 × 3 matrix</summary>
+<summary markdown="span">Try it by hand: the best rank-one version of a 2 × 3 matrix</summary>
 
 Take
 
@@ -236,20 +206,9 @@ How good each looks depends on how fast the image's singular values decay. For n
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/svd-photo-low-rank.png" alt="Five panels. a: singular values on a log scale against their index for a 427 by 427 grayscale photo (blue) and for simulated noise of the same size (orange); the photo's values drop from 266 to about 3 within the first 50 and keep falling, the noise's values start near 4 and decline slowly. b: relative error of the rank-k approximation against k on a log axis; the blue Eckart–Young curve for the photo falls from 0.29 at k = 1 to zero, with circles for directly measured errors lying on it; the orange curve for the noisy photo, measured against the clean photo, follows it down to a minimum of 0.126 at k = 53 (dashed line) and then rises to 0.153. c to e: the rank-5, rank-20 and rank-50 reconstructions of the photo, a pagoda by a lake; rank 5 shows only blurred horizontal and vertical bands, rank 20 shows the building clearly, rank 50 adds the trees and roof detail. Captions under the images give 2.3%, 9.4% and 23.4% of the numbers stored, with errors of 18.0%, 13.2% and 9.6%." loading="lazy">
-<figcaption>Figure 1. The SVD of a 427 × 427 grayscale photograph. (a) Its singular values fall fast, while those of pure noise barely fall. (b) The error of the rank-k version: the measured dots lie on the Eckart–Young line. (c–e) Keeping 5, 20 and 50 pieces needs 2.3%, 9.4% and 23.4% of the numbers. With 20 pieces the building is already clear.
+<figcaption>Figure 1. The SVD of a 427 × 427 grayscale photograph. (a) Its singular values fall fast, while those of pure noise barely fall. (b) The error of the rank-k version: the measured dots lie on the Eckart–Young line. (c–e) Keeping 5, 20 and 50 pieces needs 2.3%, 9.4% and 23.4% of the numbers. With 20 pieces the building is already clear. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Photo: Daniel Buechele, CC BY 2.0 (scikit-learn sample image china.jpg). Noise simulated. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-(a) Its singular values fall fast: σ₁ = 266, and σ₅₀ is 1.3% of σ₁. For a matrix of simulated Gaussian noise (sd 0.1 on a 0–1 pixel scale, seed 0), σ₅₀ is still 80% of σ₁.
-
-(b) Relative Frobenius error ‖A − Aₖ‖_F / ‖A‖_F. The line is the Eckart–Young formula, the square root of the sum of the dropped σᵢ²; the circles are errors measured by building Aₖ and subtracting, and they agree to 2·10⁻¹⁶. Rank 1 already holds 91% of the squared norm, which is why the error starts at only 29%. The orange curve adds the noise to the photo, truncates the noisy SVD, and measures against the clean photo. The noise alone is a 15.3% error; keeping 53 components lowers it to 12.6%, because past about the 40th component the photo's singular values are smaller than the noise's largest ones, so later components carry more noise than picture.
-
-(c–e) Rank-5, -20 and -50 reconstructions. By the storage count above, k(m + n + 1) numbers, they need 2.3%, 9.4% and 23.4% of the 182,329 pixels; the relative errors are 18.0%, 13.2% and 9.6%. Rank 5 gives only the coarse layout, built from horizontal and vertical bands (each term uᵢvᵢᵀ is an outer product); rank 20 gives the building; rank 50 adds most of the fine detail.
-
-</details>
 
 ## The pseudo-inverse and least squares
 
@@ -270,16 +229,13 @@ The formula also shows the danger: a tiny $$\sigma_i$$ divides by almost zero an
 
 </details>
 
-## PCA is the SVD of the centered data
+## PCA is the SVD of the centred data
 
-Picture the data as a cloud of points around the origin. PCA asks for the directions in which the cloud is longest. Those are the axes of an ellipse again, so the SVD of the centered data matrix $$X = U\Sigma V^\top$$ (one example per row, $$n$$ rows, column means subtracted) gives them directly:
+Picture the data as a cloud of points around the origin. PCA asks for the directions in which the cloud is longest. Those are the axes of an ellipse again, so the SVD of the centred data matrix $$X = U\Sigma V^\top$$ (one example per row, $$n$$ rows, column means subtracted) gives them directly:
 
 - the principal directions of [[Principal Component Analysis|PCA]] are the right singular vectors $$\mathbf{v}_i$$;
 - the variance along direction $$i$$ is $$\sigma_i^2 / (n - 1)$$;
 - the coordinates of the examples in that basis (the principal component scores) are $$XV = U\Sigma$$.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">The derivation, and why software uses the SVD here</summary>
 
 Put $$n$$ examples with $$d$$ features into the rows of $$X$$ and subtract the mean of each column. The covariance matrix is $$C = X^\top X / (n - 1)$$. With $$X = U\Sigma V^\top$$,
 
@@ -291,21 +247,14 @@ That is an eigendecomposition of $$C$$.
 
 Computing PCA by an SVD of $$X$$ rather than an eigendecomposition of $$X^\top X$$ avoids squaring the condition number, and for large data only the top $$k$$ singular vectors are needed, which randomized SVD or power iteration find cheaply. By Eckart–Young, projecting onto the top $$k$$ directions is also the rank-$$k$$ reconstruction with the smallest squared error.
 
-</details>
-
 ## Low-rank structure in models
 
 Large matrices in machine learning often behave like the photograph: a few directions carry most of the content. That lets us compress layers, fine-tune with few parameters, and spot trouble in training.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Four places where this is used</summary>
 
 - **Embeddings from co-occurrences.** Latent semantic analysis takes a word–document count matrix (after a reweighting) and keeps the top $$k$$ singular vectors; the rows of $$U_k \Sigma_k$$ are word vectors. Later methods such as word2vec learn similar [[Embeddings]] directly, and their training objective has been shown to implicitly factorize a shifted co-occurrence statistic.
 - **Compressing a trained layer.** Replace a weight matrix $$W$$ by its truncated SVD, stored as two thin factors $$U_k \Sigma_k$$ and $$V_k^\top$$. A layer becomes two smaller layers; the cost drops from $$mn$$ to $$k(m + n)$$ multiply-adds per input.
 - **Low-rank adapters.** [[Fine-Tuning and LoRA|LoRA]] learns the update $$\Delta W$$ directly as a product of two thin matrices, betting that the change needed for a new task has a fast-decaying spectrum even if $$W$$ does not.
 - **Diagnosing training.** The singular value spectrum of weight matrices or of a batch of representations is a common diagnostic: a few dominant singular values mean the layer, or the representation, effectively uses few dimensions (for example, collapse in [[Contrastive Learning]]).
-
-</details>
 
 ## Check yourself
 
@@ -350,3 +299,13 @@ The pseudo-inverse divides the component $$\mathbf{u}_i^\top \mathbf{b}$$ by $$\
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 4 (Matrix Decompositions), the sections on singular value decomposition and matrix approximation.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.8 (Singular Value Decomposition) and 2.9 (Moore–Penrose pseudoinverse).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): the chapter on the singular value decomposition.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** (a) Its singular values fall fast: σ₁ = 266, and σ₅₀ is 1.3% of σ₁. For a matrix of simulated Gaussian noise (sd 0.1 on a 0–1 pixel scale, seed 0), σ₅₀ is still 80% of σ₁.
+
+(b) Relative Frobenius error ‖A − Aₖ‖_F / ‖A‖_F. The line is the Eckart–Young formula, the square root of the sum of the dropped σᵢ²; the circles are errors measured by building Aₖ and subtracting, and they agree to 2·10⁻¹⁶. Rank 1 already holds 91% of the squared norm, which is why the error starts at only 29%. The orange curve adds the noise to the photo, truncates the noisy SVD, and measures against the clean photo. The noise alone is a 15.3% error; keeping 53 components lowers it to 12.6%, because past about the 40th component the photo's singular values are smaller than the noise's largest ones, so later components carry more noise than picture.
+
+(c–e) Rank-5, -20 and -50 reconstructions. By the storage count above, k(m + n + 1) numbers, they need 2.3%, 9.4% and 23.4% of the 182,329 pixels; the relative errors are 18.0%, 13.2% and 9.6%. Rank 5 gives only the coarse layout, built from horizontal and vertical bands (each term uᵢvᵢᵀ is an outer product); rank 20 gives the building; rank 50 adds most of the fine detail.
+
+</div>

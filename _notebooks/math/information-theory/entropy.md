@@ -59,9 +59,6 @@ $$
 
 - With $$\log_2$$ the unit is **bits**; with the natural log it is **nats** ($$1 \text{ bit} = \ln 2 \approx 0.693$$ nats). ML code (PyTorch losses) uses nats; information-theory books often use bits. Divide nats by $$\ln 2$$ to get bits.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Four small print rules, and the continuous case</summary>
-
 - Convention: $$0 \log 0 = 0$$ (impossible outcomes contribute nothing; $$p \log p \to 0$$ as $$p \to 0$$).
 - $$H(p) \ge 0$$, with equality only when one outcome is certain. Reason: every $$p(x) \le 1$$, so every surprise $$-\log p(x) \ge 0$$, and the average of non-negative numbers is non-negative.
 - For independent variables, entropies add: $$H(X, Y) = H(X) + H(Y)$$. Reason: $$-\log p(x)p(y) = -\log p(x) - \log p(y)$$; take expectations of both sides and use linearity.
@@ -69,8 +66,6 @@ $$
 Entropy only sees the probabilities, not what the outcomes are: relabeling the outcomes does not change it.
 
 For a continuous variable the analogue is the *differential* entropy $$h(p) = -\int p \log p\, dx$$. It is not a number of bits: it can be negative and it changes if you rescale $$x$$. It is still useful for comparisons, e.g. the [[Gaussian Distribution]] has the largest differential entropy of all densities with a given variance.
-
-</details>
 
 ### A coin: binary entropy
 
@@ -89,9 +84,6 @@ This is the curve on the right of the figure above.
 
 For $$K$$ outcomes, $$H(p) \le \log K$$, with equality only for the uniform distribution $$u(x) = 1/K$$. If you know nothing that favours one outcome, you are as unsure as you can be.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">A one-line proof</summary>
-
 The proof uses the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative:
 
 $$
@@ -99,8 +91,6 @@ $$
 $$
 
 So the entropy of any distribution falls short of $$\log K$$ by exactly its KL divergence from uniform.
-
-</details>
 
 - **Fair die:** $$H = \log_2 6 \approx 2.585$$ bits ($$= \ln 6 \approx 1.792$$ nats).
 - **A classifier's output** $$(0.7, 0.2, 0.1)$$ has entropy $$\approx 0.80$$ nats ($$1.16$$ bits), against a maximum of $$\ln 3 \approx 1.10$$ nats for 3 classes: fairly confident, not certain.
@@ -118,17 +108,12 @@ No: give the common letter the short word. With probabilities $$(\tfrac12, \tfra
 
 Each codeword is exactly as long as the surprise of its letter. **Surprise and code length are the same number**, and entropy is the average length of the best possible code.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Shannon's source coding theorem, and why good language models compress well</summary>
-
 The "average number of yes/no questions" reading is a theorem. Suppose you must send outcomes of $$X$$ as binary codewords, and no codeword may be the beginning of another (so a stream of them can be decoded without separators). Shannon's **source coding theorem** says:
 
 - No such code has an average length below $$H(p)$$ bits.
 - You can get within 1 bit of it (for example with a Huffman code), and arbitrarily close per symbol by coding long blocks of outcomes together.
 
 The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get short codes, rare ones long codes (as in the example above). So "surprise" and "code length" are the same number, and entropy is the average code length when the code is designed for the true distribution. Designing the code for the *wrong* distribution $$q$$ costs $$-\log_2 q(x)$$ bits per outcome instead; that average is the cross-entropy, and the extra cost is the KL divergence ([[Cross-Entropy and KL Divergence]]). This is also why a good language model is a good compressor: its loss in bits per token is the length of the code it would give the text.
-
-</details>
 
 ## Joint and conditional entropy
 
@@ -149,7 +134,7 @@ $$
 For example, seeing whether people carry umbrellas removes about 40% of the uncertainty about the weather.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">A worked example: umbrellas and rain</summary>
+<summary markdown="span">Try it: how do you get this 40%?</summary>
 
 A worked example: take the joint table of weather $$W$$ and umbrella $$U$$ from [[Random Variables and Distributions]]: $$P(\text{rain}) = 0.30$$, $$P(\text{umbrella}) = 0.31$$, $$P(\text{rain} \mid \text{umbrella}) = 0.24/0.31 \approx 0.774$$, $$P(\text{rain} \mid \text{no umbrella}) = 0.06/0.69 \approx 0.087$$. In bits:
 
@@ -165,22 +150,9 @@ Figure 1 measures the ideas of this note on real text: the entropy of English le
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/entropy-shakespeare-letters.png" alt="Three panels. a: bar chart of the probabilities of the 27 symbols (space and a to z) in Shakespeare's text, sorted: space about 0.20, e about 0.095, then t, o, a down to j, q, x, z near zero, with a dashed line at the uniform 1/27; text gives H = 4.08 bits against 4.75 for uniform. b: scatter of each symbol's Huffman codeword length against its surprise −log₂ p, close to the diagonal: space 2 bits, e 4 bits, j, q, x, z 10 bits; average length 4.13 bits against entropy 4.08. c: bits per character against the number of preceding characters k from 0 to 6; the in-sample conditional entropy falls steadily from 4.08 to 1.27, while the held-out cross-entropy falls to 2.20 at k = 4 and then rises again." loading="lazy">
-<figcaption>Figure 1. Letters in 1.06 million characters of Shakespeare. (a) Some letters are far more common than others, so the entropy is 4.08 bits, below the 4.75 of 27 equally likely symbols. (b) A code built for these letters gives each one a codeword about as long as its surprise. (c) The more previous letters you know, the less uncertain the next one is; the orange line, the honest test on unseen text, stops improving after four letters.
+<figcaption>Figure 1. Letters in 1.06 million characters of Shakespeare. (a) Some letters are far more common than others, so the entropy is 4.08 bits, below the 4.75 of 27 equally likely symbols. (b) A code built for these letters gives each one a codeword about as long as its surprise. (c) The more previous letters you know, the less uncertain the next one is; the orange line, the honest test on unseen text, stops improving after four letters. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Shakespeare's plays (public domain), as compiled in Karpathy's tiny-shakespeare (char-rnn, MIT licence). Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-Letter statistics of 1.06 million characters of Shakespeare, lowercased, with every run of non-letters collapsed to a single space (27 symbols).
-
-(a) Space (0.197) and e (0.095) dominate and z appears 5 times in 10,000 characters. The entropy is 4.08 bits, 0.67 bits below the uniform maximum log₂ 27 = 4.75.
-
-(b) A Huffman code built from these frequencies gives each symbol a codeword about as long as its surprise: 2 bits for space, 4 for e, 10 for z. Its average length, 4.13 bits, is within 0.05 bits of the entropy, as the source coding theorem allows.
-
-(c) Conditional entropy of the next character given the previous k. Counted on the whole text (blue) it falls from 4.08 bits to 1.27 at k = 6: knowing more never increases uncertainty. Part of that drop is memorization, because long contexts are seen only a few times. The honest version (orange) builds the model on the first 90% and measures cross-entropy on the last 10% (with add-0.05 smoothing). It is lowest at k = 4, 2.20 bits per character, and rises for longer contexts that were rarely or never seen.
-
-</details>
 
 ## Entropy across ML
 
@@ -231,3 +203,15 @@ The perplexity is $$e^{2.0} \approx 7.4$$: on average the model is as uncertain 
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory) — self-information, Shannon entropy, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), section on entropy.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chapter 2 (Probabilities), the section on information theory.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Letter statistics of 1.06 million characters of Shakespeare, lowercased, with every run of non-letters collapsed to a single space (27 symbols).
+
+(a) Space (0.197) and e (0.095) dominate and z appears 5 times in 10,000 characters. The entropy is 4.08 bits, 0.67 bits below the uniform maximum log₂ 27 = 4.75.
+
+(b) A Huffman code built from these frequencies gives each symbol a codeword about as long as its surprise: 2 bits for space, 4 for e, 10 for z. Its average length, 4.13 bits, is within 0.05 bits of the entropy, as the source coding theorem allows.
+
+(c) Conditional entropy of the next character given the previous k. Counted on the whole text (blue) it falls from 4.08 bits to 1.27 at k = 6: knowing more never increases uncertainty. Part of that drop is memorization, because long contexts are seen only a few times. The honest version (orange) builds the model on the first 90% and measures cross-entropy on the last 10% (with add-0.05 smoothing). It is lowest at k = 4, 2.20 bits per character, and rises for longer contexts that were rarely or never seen.
+
+</div>

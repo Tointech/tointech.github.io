@@ -1,10 +1,11 @@
 ---
 title: Train, Validation and Test Sets
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [foundations, evaluation]
 aliases: [Cross-Validation]
 ---
+
 > **Why it matters.** Training error is optimistic, so we need held-out data to estimate how a model will do on new inputs, and a second held-out set to choose hyperparameters without fooling ourselves.
 
 **Builds on:** [[Overfitting and Generalization]] · [[Regularization]]<br>**Leads to:** [[Evaluation Metrics]] · [[k-Nearest Neighbors]] · [[Decision Trees and Ensembles]] · [[Stochastic Gradient Descent]] · [[Data Quality]] · [[Distribution Shift]] · [[Hyperparameter Tuning]] · [[Experiments and Statistics]]
@@ -171,7 +172,7 @@ Figure 2 measures three of the effects above: the noise of a held-out score, the
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/train-validation-test-holdout.png" alt="Three panels. a: standard deviation of one digit classifier's measured accuracy against the number of held-out examples, from 25 to 800 on a log axis; the measured points fall from 0.067 to 0.008 and follow the binomial formula with a finite-pool correction. b: winner's optimism, the validation accuracy of the selected model minus its accuracy on the remaining digits, against the number of candidate models from 1 to 40; with 100 validation examples it grows to 5.5 points, with 400 it levels off near 1.5 points. c: histograms of 5-fold cross-validation accuracy on 200 datasets of pure noise; with feature selection inside the loop the accuracies centre on 0.51, with selection on all the data every dataset scores 1.00." loading="lazy">
-<figcaption>Figure 2. Held-out data at work. Panels a and b use 40 real classifiers: logistic regressions on 40 random sets of 20 pixels of the scikit-learn digits, each trained on the same 500 images and scored on the other 1,297, where their accuracies range from 0.711 to 0.862. (a) How noisy a held-out score is. Draw n of the 1,297 digits at random, 4,000 times, and measure the best model's accuracy on each draw. Its standard deviation follows √(p(1 − p)/n): 0.033 at n = 100, against 0.0345 from the formula. At large n the draws overlap within the finite pool, which makes them agree more (dashed: the formula without that correction). (b) The winner's curse, measured. Split the 1,297 digits into a validation set and the rest, pick the candidate with the best validation accuracy, and compare that accuracy with the winner's accuracy on the rest. With 100 validation digits the winner overstates itself by 1.6 points when chosen from 2 candidates, 4.0 from 10 and 5.5 from 40. With 400 validation digits the optimism stays below 1.6 points. (c) Leakage (simulated). 200 datasets of 50 samples with random labels and 10,000 Gaussian noise features. Keep the 100 features most correlated with the label and run 5-fold CV of logistic regression. Selecting the features on all the data gives a CV accuracy of 1.00 on every one of these datasets of pure noise; selecting inside each training fold gives the honest answer, a mean of 0.51.
+<figcaption>Figure 2. Held-out data at work. (a) How noisy a held-out score is: its spread shrinks like 1/√n, as the formula says (dashed). (b) The winner's curse: the more candidates you choose from, the more the winner's validation score flatters it, up to 5.5 points for 40 candidates and 100 validation digits. (c) Leakage on pure noise: choosing the features on all the data gives a perfect score, choosing them inside each fold gives the honest 0.51. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn; panel c is simulated. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -226,3 +227,15 @@ None of the five fold models. Refit with the chosen settings on all the non-test
 - Kapoor and Narayanan (2023), [Leakage and the Reproducibility Crisis in ML-based Science](https://arxiv.org/abs/2207.07048): eight types of leakage found in published studies from many fields, and a sheet to fill in that helps to rule them out.
 - Zhang and Yang (2015), [Cross-validation for selecting a model selection procedure](https://doi.org/10.1016/j.jeconom.2015.02.006): section 7 corrects common misconceptions about CV, including the variance of leave-one-out.
 - Recht et al. (2019), [Do ImageNet Classifiers Generalize to ImageNet?](https://arxiv.org/abs/1902.10811): new test sets for CIFAR-10 and ImageNet, and what they say about years of reuse.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Held-out data at work. Panels a and b use 40 real classifiers: logistic regressions on 40 random sets of 20 pixels of the scikit-learn digits, each trained on the same 500 images and scored on the other 1,297, where their accuracies range from 0.711 to 0.862.
+
+(a) How noisy a held-out score is. Draw n of the 1,297 digits at random, 4,000 times, and measure the best model's accuracy on each draw. Its standard deviation follows √(p(1 − p)/n): 0.033 at n = 100, against 0.0345 from the formula. At large n the draws overlap within the finite pool, which makes them agree more (dashed: the formula without that correction).
+
+(b) The winner's curse, measured. Split the 1,297 digits into a validation set and the rest, pick the candidate with the best validation accuracy, and compare that accuracy with the winner's accuracy on the rest. With 100 validation digits the winner overstates itself by 1.6 points when chosen from 2 candidates, 4.0 from 10 and 5.5 from 40. With 400 validation digits the optimism stays below 1.6 points.
+
+(c) Leakage (simulated). 200 datasets of 50 samples with random labels and 10,000 Gaussian noise features. Keep the 100 features most correlated with the label and run 5-fold CV of logistic regression. Selecting the features on all the data gives a CV accuracy of 1.00 on every one of these datasets of pure noise; selecting inside each training fold gives the honest answer, a mean of 0.51.
+
+</div>

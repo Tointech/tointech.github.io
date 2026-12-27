@@ -1,11 +1,12 @@
 ---
 title: Gaussian Mixture Models and EM
 subtitle: "Mô hình hỗn hợp Gauss và thuật toán EM"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
 ---
+
 > **Vì sao quan trọng?** Gaussian Mixture Model (GMM, mô hình hỗn hợp Gauss) là một phiên bản k-means "mềm" và mang tính xác suất: mỗi điểm thuộc về mỗi cụm với một xác suất nào đó, và các cụm có thể có dạng thuôn dài. Việc khớp mô hình này dẫn ta đến thuật toán EM, khuôn mẫu để học mọi mô hình có biến ẩn, và đến ý tưởng evidence lower bound (ELBO) được dùng trong VAE và diffusion model.
 
 **Cần biết trước:** [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Bayes' Theorem]] · [[k-Means Clustering]]<br>**Đọc tiếp:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
@@ -141,7 +142,12 @@ Thành phần 1 dịch về phía điểm 1, điểm mà giờ nó "sở hữu" 
 
 ## Vì sao EM không bao giờ làm giảm hàm hợp lý {#why-em-never-decreases-the-likelihood}
 
-EM trông giống một mẹo kinh nghiệm, nhưng thực ra nó là một phương pháp tối ưu (đi lên dần) có cơ sở chặt chẽ. Xét một điểm dữ liệu $$x$$ (cuối cùng ta lấy tổng trên mọi điểm) và một phân phối $$q(z)$$ bất kỳ trên nhãn của nó. Nhân và chia cho $$q$$ bên trong tổng:
+EM trông giống một mẹo kinh nghiệm, nhưng thực ra nó là một phương pháp đi lên dần có cơ sở chặt chẽ. Log-hợp lý khó cực đại hóa trực tiếp, nên EM làm việc với một cận dưới $$\mathcal{F}(q, \theta)$$, trong đó $$q$$ là một phỏng đoán bất kỳ về các nhãn ẩn. Bước E chọn $$q$$ sao cho cận dưới chạm vào log-hợp lý tại các tham số hiện tại. Bước M dịch các tham số để nâng cận dưới lên. Log-hợp lý luôn nằm trên cận dưới, nên nó tăng ít nhất cũng bằng chừng đó.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Lập luận đầy đủ: cận dưới, hai bước và khoảng chênh KL</summary>
+
+Xét một điểm dữ liệu $$x$$ (cuối cùng ta lấy tổng trên mọi điểm) và một phân phối $$q(z)$$ bất kỳ trên nhãn của nó. Nhân và chia cho $$q$$ bên trong tổng:
 
 $$
 \log p(x \mid \theta) = \log \sum_z q(z)\, \frac{p(x, z \mid \theta)}{q(z)} .
@@ -170,7 +176,11 @@ $$
 \log p(x \mid \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{old}}) \ =\ \log p(x \mid \theta^{\text{old}}) .
 $$
 
-Bất đẳng thức thứ nhất là cận dưới, bất đẳng thức thứ hai là bước M, còn dấu bằng là bước E. Hàm hợp lý không bao giờ giảm, và EM hội tụ về một điểm dừng (thường là một cực đại cục bộ). Trong lần chạy tạo ra Hình 1, log-hợp lý tăng từ $$-1019$$ ở vòng lặp đầu tiên lên $$-768$$, và mỗi vòng lặp đều làm nó tăng.
+Bất đẳng thức thứ nhất là cận dưới, bất đẳng thức thứ hai là bước M, còn dấu bằng là bước E.
+
+</details>
+
+Hàm hợp lý không bao giờ giảm, và EM hội tụ về một điểm dừng (thường là một cực đại cục bộ). Trong lần chạy tạo ra Hình 1, log-hợp lý tăng từ $$-1019$$ ở vòng lặp đầu tiên lên $$-768$$, và mỗi vòng lặp đều làm nó tăng.
 
 Cách làm này áp dụng được rất rộng: với bất kỳ mô hình nào có biến ẩn, hãy luân phiên giữa "tính phân phối hậu nghiệm của các biến ẩn" và "cực đại hóa log-hợp lý kỳ vọng của dữ liệu đầy đủ". Khi không tính được phân phối hậu nghiệm chính xác, ta giới hạn $$q$$ trong một họ phân phối đơn giản và cực đại hóa $$\mathcal{F}$$ theo cả hai: đó là variational inference (suy luận biến phân). Một VAE ([[Autoencoders and VAEs]]) cực đại hóa chính ELBO này, với $$q$$ do một encoder nơ-ron tạo ra, còn [[Diffusion Models]] được huấn luyện bằng một ELBO trên một chuỗi dài các ảnh nhiễu đóng vai trò biến ẩn.
 

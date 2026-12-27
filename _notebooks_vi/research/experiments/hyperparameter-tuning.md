@@ -1,7 +1,7 @@
 ---
 title: Hyperparameter Tuning
 subtitle: "Tinh chỉnh siêu tham số"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -195,7 +195,7 @@ $$
 
 Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên tìm được một cấu hình thuộc top 5% với xác suất khoảng 95%, bất kể số chiều là bao nhiêu. Grid search không có bảo đảm như vậy: mọi điểm của nó đều có thể trượt khỏi một vùng tốt hẹp, như trong Hình 3. Lập luận này và nhận xét về số chiều hiệu dụng thấp đến từ Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
-Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Bayesian optimisation** (tối ưu Bayes) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
+Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Bayesian optimization** (tối ưu Bayes) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
 
 ## Dừng sớm các lần thử tồi: successive halving {#stop-bad-trials-early-successive-halving}
 

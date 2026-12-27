@@ -101,20 +101,9 @@ The same thing happens with real text (Figure 2). Cut the lines of nine Shakespe
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Three panels. a: log–log scatter of each excerpt's length against the length of its nearest neighbour; orange Euclidean neighbours lie below the diagonal, many at the minimum length of 20 words, while blue cosine neighbours lie mostly at the top, 400 to 600 words, whatever the query's length. b: for one 174-word Romeo excerpt, the cosine similarity to every other excerpt against that excerpt's length; similarity rises with length; the Euclidean nearest (orange ring) is a 45-word excerpt by another character with cosine 0.41, the cosine nearest (blue ring) is a 481-word Romeo excerpt with cosine 0.56. c: bars of how often the nearest neighbour comes from the same character: 29% for Euclidean distance on raw counts, 43% for cosine, 43% for Euclidean distance on unit-length vectors, against a dashed chance line at 12%." loading="lazy">
-<figcaption>Figure 2. Real text: 229 excerpts from nine Shakespeare characters. (a) The Euclidean nearest neighbour is usually just a shorter excerpt. (b) One query from Romeo: the Euclidean neighbour is another character, the cosine neighbour is Romeo again. (c) Cosine finds the same character more often, 43% against 29%.
+<figcaption>Figure 2. Real text: 229 excerpts from nine Shakespeare characters. (a) The Euclidean nearest neighbour is usually just a shorter excerpt. (b) One query from Romeo: the Euclidean neighbour is another character, the cosine neighbour is Romeo again. (c) Cosine finds the same character more often, 43% against 29%. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Shakespeare's plays (public domain), as compiled in Karpathy's tiny-shakespeare (char-rnn, MIT licence). Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-Word-count vectors of 229 excerpts (20 to 600 words of consecutive lines, 5,878 distinct words) from nine Shakespeare characters in nine plays. (a) Euclidean distance mostly measures length. For 93% of excerpts the Euclidean nearest neighbour is shorter than the excerpt itself (median 58 words against 121), often one of the shortest of all, because a short count vector sits close to the origin and so close to everything. The cosine neighbour ignores the query's length.
-
-(b) One query, the first 174 words of Romeo. Its Euclidean nearest is a 45-word excerpt by another character, only 59th by cosine; its cosine nearest is 481 words of Romeo. Cosine is not entirely blind to length either: on raw counts, longer excerpts share more common words with anything, so the cosine neighbour is longer than the query 91% of the time.
-
-(c) Measured by whether the nearest excerpt comes from the same character, cosine gets 43% against 29% for Euclidean distance (chance: 12%). Euclidean distance between unit-length vectors picks exactly the same neighbours as cosine, as ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) requires.
-
-</details>
 
 ## Scale invariance and the link to Euclidean distance
 
@@ -127,19 +116,11 @@ Key properties:
 
 Check the link on the example: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ has squared length $$1$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Two cautions when you use it</summary>
-
 Two practical cautions follow from the formula. Cosine is undefined for a zero vector; add a small $$\epsilon$$ to the denominator in code. And if magnitude carries information (ratings, intensities), cosine throws it away; consider the raw dot product or Euclidean distance.
-
-</details>
 
 ## Where cosine is used: retrieval, attention, contrastive learning
 
 Whenever a vector stands for a meaning, cosine is the usual first choice: search, recommendation, attention, matching images to text.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Six places where cosine appears</summary>
 
 - [[Embeddings]]: nearest-neighbour search over word, sentence and image embeddings usually ranks by cosine.
 - [[Attention]] scores a query against keys with a dot product; with normalized queries and keys it is exactly cosine (times a temperature).
@@ -149,8 +130,6 @@ Whenever a vector stands for a meaning, cosine is the usual first choice: search
 - Weight vectors in [[Neural Networks]] are sometimes compared with cosine to see whether two units learned the same feature.
 
 Embeddings that all share a large common component look similar to each other; subtract the mean first ("centering") to make cosine more discriminative.
-
-</details>
 
 ## Check yourself
 
@@ -194,3 +173,13 @@ The embeddings share a large common component, so they all point roughly the sam
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 3 "Analytic Geometry", the section "Angles and Orthogonality".
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): the chapter on dot products and duality, for the geometric picture.
 - [CS224n](https://web.stanford.edu/class/cs224n/): the word-vector lectures, where word similarity and analogies are measured with cosine.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Word-count vectors of 229 excerpts (20 to 600 words of consecutive lines, 5,878 distinct words) from nine Shakespeare characters in nine plays. (a) Euclidean distance mostly measures length. For 93% of excerpts the Euclidean nearest neighbour is shorter than the excerpt itself (median 58 words against 121), often one of the shortest of all, because a short count vector sits close to the origin and so close to everything. The cosine neighbour ignores the query's length.
+
+(b) One query, the first 174 words of Romeo. Its Euclidean nearest is a 45-word excerpt by another character, only 59th by cosine; its cosine nearest is 481 words of Romeo. Cosine is not entirely blind to length either: on raw counts, longer excerpts share more common words with anything, so the cosine neighbour is longer than the query 91% of the time.
+
+(c) Measured by whether the nearest excerpt comes from the same character, cosine gets 43% against 29% for Euclidean distance (chance: 12%). Euclidean distance between unit-length vectors picks exactly the same neighbours as cosine, as ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) requires.
+
+</div>

@@ -1,11 +1,12 @@
 ---
 title: Loss Functions
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
 ---
-> **Why it matters.** A model only learns what its loss rewards. The loss turns "good prediction" into one number we can differentiate and minimise, and the choice (squared, absolute, cross-entropy) silently fixes how outliers count, how confident mistakes are punished, and which noise model we assume.
+
+> **Why it matters.** A model only learns what its loss rewards. The loss turns "good prediction" into one number we can differentiate and minimize, and the choice (squared, absolute, cross-entropy) silently fixes how outliers count, how confident mistakes are punished, and which noise model we assume.
 
 **Builds on:** [[What Is Machine Learning]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]]<br>**Leads to:** [[Linear Regression]] · [[Logistic Regression]] · [[Softmax]] · [[Gradient Descent]]
 {: .nb-path}
@@ -14,7 +15,7 @@ aliases: [Loss Function, Loss]
 
 A loss is a penalty schedule. Squared loss is a strict teacher: being off by 2 costs four times as much as being off by 1, so one big miss dominates. Absolute loss is calmer: every unit of error costs the same. Cross-entropy, for classifiers that output probabilities, is merciless about *confident* mistakes: saying "1% chance" for something that then happens costs a lot.
 
-A loss $$\ell(\hat{y}, y)$$ compares one prediction with its target; training minimises the average over the data (the empirical risk). For regression, write the **residual** $$r = \hat{y} - y$$.
+A loss $$\ell(\hat{y}, y)$$ compares one prediction with its target; training minimizes the average over the data (the empirical risk). For regression, write the **residual** $$r = \hat{y} - y$$.
 
 | Loss | Formula | Gradient | Noise model it assumes (MLE) |
 |---|---|---|---|
@@ -142,7 +143,7 @@ Figure 2 shows both behaviours on real data: how a few bad targets pull each reg
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/loss-functions-robustness.png" alt="Three panels. a: penguin body mass against flipper length, with 17 of 342 masses replaced by their value in pounds, which sit far above the rest; the squared-loss line is pulled upward, while the absolute and Huber lines lie on top of the least-squares line fitted to the clean data. b: error of each fitted line against the true masses as the share of rows recorded in pounds grows from 0 to 30%; the squared-loss error climbs from 0.39 to 1.61 kg, the absolute and Huber errors stay below 0.49 kg. c: training accuracy of logistic regression on digits 3 and 8 against the gradient step, starting from weights that get every image confidently wrong; with cross-entropy accuracy passes 90% within 10 steps at learning rate 1 and 2 steps at learning rate 10, with squared error on the probability it takes 106 and 13 steps." loading="lazy">
-<figcaption>Figure 2. What the choice of loss does, on real data. (a) Body mass against flipper length for 342 Palmer penguins, where 17 masses (5%) were replaced by their value in pounds, a simulated data-entry error. Least squares bends toward the bad rows (slope 51.5 g/mm instead of 49.7 on the clean data); absolute and Huber loss (δ = 0.5 kg) give lines almost on top of the clean fit. (b) The damage as more rows go bad, measured as the RMSE of each fitted line against the true masses (mean over 20 random choices of the bad rows). Least squares goes from 0.39 kg to 0.48 at 5%, 0.66 at 10% and 1.61 at 30%. Absolute loss stays at 0.45 or below, Huber at 0.48 or below. (c) Logistic regression telling 3s from 8s in 357 scikit-learn digit images, started from weights that put the true class at an average probability of 0.008. With cross-entropy the training accuracy passes 90% after 10 gradient steps at learning rate 1 (2 steps at learning rate 10). Squared error on the probability needs 106 steps (13 at learning rate 10), because its gradient carries the factor p(1 − p), which is nearly zero on confident mistakes.
+<figcaption>Figure 2. What the choice of loss does, on real data. (a) Body mass of 342 penguins, with 5% of the masses entered in pounds by mistake: least squares bends toward the bad rows, absolute and Huber loss barely move. (b) The damage as more rows go bad: least squares gets steadily worse, the other two hold. (c) A classifier that starts out confidently wrong: with cross-entropy it recovers in 10 steps, with squared error it needs 106. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (entry errors simulated); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -174,7 +175,7 @@ There is a trap. The gradient with respect to $$\mu$$ is $$(\mu - y)/\sigma^2$$,
 
 - [[Support Vector Machines]] use the hinge loss $$\max(0, 1 - y s)$$ on a score $$s$$ and a label $$y \in \{-1, +1\}$$.
 - [[Regularization]] adds a penalty on the weights to the loss.
-- [[Language Models]] minimise next-token cross-entropy; its exponential is the perplexity.
+- [[Language Models]] minimize next-token cross-entropy; its exponential is the perplexity.
 - **Focal loss** (Lin et al., 2017), $$-(1 - p)^\gamma \log p$$ with $$p$$ the probability of the true class, turns down easy examples so that thousands of them do not drown out a few hard ones. With $$\gamma = 2$$, an example at $$p = 0.9$$ counts 100 times less than under cross-entropy. In the paper's detector, where almost every candidate box is background, it raised the average precision from 31.1 to 34.0. The price: it is no longer minimized by the true probabilities. If the true probability is 0.9, the best output for $$\gamma = 2$$ is about 0.69 (computed). See [[Object Detection]] and [[Data Quality]].
 - **Ranking and contrastive losses** score *comparisons*, for when no correct value exists for a single item. The pairwise loss $$-\log \sigma(s_{+} - s_{-})$$ asks only that the preferred item score higher; it trains the reward model in [[RLHF and DPO]]. InfoNCE is cross-entropy where the classes are candidate partners: pick the true match among many ([[Contrastive Learning]]).
 
@@ -238,3 +239,15 @@ Gaussian noise, $$y = \hat y + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}
 - [Kendall and Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?](https://arxiv.org/abs/1703.04977): learned noise levels, and how they differ from model uncertainty.
 - [Seitzer et al., On the Pitfalls of Heteroscedastic Uncertainty Estimation](https://arxiv.org/abs/2203.09168): why the learned-variance loss can get stuck, and a simple reweighting that helps.
 - [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): the source of the focal loss numbers above.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** What the choice of loss does, on real data.
+
+(a) Body mass against flipper length for 342 Palmer penguins, where 17 masses (5%) were replaced by their value in pounds, a simulated data-entry error. Least squares bends toward the bad rows (slope 51.5 g/mm instead of 49.7 on the clean data); absolute and Huber loss (δ = 0.5 kg) give lines almost on top of the clean fit.
+
+(b) The damage as more rows go bad, measured as the RMSE of each fitted line against the true masses (mean over 20 random choices of the bad rows). Least squares goes from 0.39 kg to 0.48 at 5%, 0.66 at 10% and 1.61 at 30%. Absolute loss stays at 0.45 or below, Huber at 0.48 or below.
+
+(c) Logistic regression telling 3s from 8s in 357 scikit-learn digit images, started from weights that put the true class at an average probability of 0.008. With cross-entropy the training accuracy passes 90% after 10 gradient steps at learning rate 1 (2 steps at learning rate 10). Squared error on the probability needs 106 steps (13 at learning rate 10), because its gradient carries the factor p(1 − p), which is nearly zero on confident mistakes.
+
+</div>

@@ -1,10 +1,11 @@
 ---
 title: Experiment Tracking and Reproducibility
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
 ---
+
 > **Why it matters.** Three months after a run you will need to answer: which code, which data, which settings and which software produced this number, and can I get it again? Without records the honest answer is "no", and a result you cannot rerun cannot be built on, debugged or defended. Reproducibility is mostly cheap habits: seed what can be seeded, keep the configuration in a file, log metrics and artifacts, and write the code version, data version and environment into every run. This note covers why runs differ at all, what seeding can and cannot guarantee, and how to organize experiments so that every number can be traced back to its source.
 
 **Builds on:** [[Experiments and Statistics]] · [[Git on the Command Line]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Debugging Training]] · [[Job Schedulers and Slurm]] · [[tmux and Long-Running Jobs]]
@@ -14,19 +15,19 @@ aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
 
 Run the same training script twice and the final accuracy often differs. The reasons fall into a few groups, from the easiest to control to the hardest.
 
-- **Random choices in the code.** The weight initialisation, the order in which the data loader shuffles examples, random augmentations (crops, flips, token masking), dropout masks, and random sampling of negatives or subsets. Each comes from a pseudo-random number generator, and each generator starts from a **seed**. Same seed, same sequence of "random" numbers.
+- **Random choices in the code.** The weight initialization, the order in which the data loader shuffles examples, random augmentations (crops, flips, token masking), dropout masks, and random sampling of negatives or subsets. Each comes from a pseudo-random number generator, and each generator starts from a **seed**. Same seed, same sequence of "random" numbers.
 - **Nondeterministic kernels.** Floating-point addition is not associative: the result depends on the order of the additions. In float64, $$(0.1 + 0.2) + 0.3 = 0.6000000000000001$$ but $$0.1 + (0.2 + 0.3) = 0.6$$. In float32 the effect is larger: $$((10^8 + 1) - 10^8) + 1 = 1$$, because $$10^8 + 1$$ rounds back to $$10^8$$, while $$(10^8 - 10^8) + (1 + 1) = 2$$ ([[Floating-Point Numbers]] explains the rounding). A GPU reduction that sums with atomic additions from thousands of threads adds in whatever order the threads finish, so the last bits of a gradient can change from run to run even with a fixed seed. cuDNN's autotuner (`torch.backends.cudnn.benchmark = True`) may also pick a different convolution algorithm in each run, with a different summation order.
 - **Software versions.** A new PyTorch, CUDA or cuDNN release can change a kernel, a default argument or the random stream behind a function. A new version of a data-processing library can change how images are resized or text is tokenized.
 - **Hardware and parallelism.** A different GPU model, a different number of GPUs (which changes the per-device batch and the order of the gradient all-reduce), or even a different number of CPU threads changes how sums are split, and with them the rounding.
 - **Silent changes to the inputs.** The dataset gained or lost files, a preprocessing cache was rebuilt, a config default changed in the code. These are not randomness at all, but they are the most common reason a number cannot be reproduced months later.
 
-Figure 1 measures the first groups on a small problem: a two-layer network trained 30 times on the scikit-learn digits, on a CPU. The test accuracy has a standard deviation of 0.31 points across seeds (panel a), and varying only the initialisation (0.34) or only the data order (0.30) gives about the same spread as varying both (panel b): either source alone is enough to produce the full run-to-run variation. With the same seeds, 30 reruns gave bitwise identical weights. Running the same seeds with 2 or 8 CPU threads instead of 1 changed the final weights by up to $$6 \times 10^{-7}$$: a real, measured instance of summation order at work. Here it changed no prediction.
+Figure 1 measures the first groups on a small problem: a two-layer network trained 30 times on the scikit-learn digits, on a CPU. The test accuracy has a standard deviation of 0.31 points across seeds (panel a), and varying only the initialization (0.34) or only the data order (0.30) gives about the same spread as varying both (panel b): either source alone is enough to produce the full run-to-run variation. With the same seeds, 30 reruns gave bitwise identical weights. Running the same seeds with 2 or 8 CPU threads instead of 1 changed the final weights by up to $$6 \times 10^{-7}$$: a real, measured instance of summation order at work. Here it changed no prediction.
 
-How much such a tiny difference matters depends on the training dynamics. Panel c starts two runs from identical weights except one, nudged by $$10^{-7}$$, about the size of a float32 rounding error. At learning rate 0.05 the gap stays near $$10^{-6}$$. At learning rate 0.2 it grows five-million-fold within 500 steps, to a distance of 0.5 between the weight vectors, a twentieth of the distance caused by a different data order. In deeper networks, from small ResNets on CIFAR-10 to a recurrent language model, changing a single bit at initialisation gave about as much variation in the final model as a new random seed (Summers and Dinneen, 2021). That is why "same seed" on a GPU does not mean "same result" unless the kernels are deterministic too.
+How much such a tiny difference matters depends on the training dynamics. Panel c starts two runs from identical weights except one, nudged by $$10^{-7}$$, about the size of a float32 rounding error. At learning rate 0.05 the gap stays near $$10^{-6}$$. At learning rate 0.2 it grows five-million-fold within 500 steps, to a distance of 0.5 between the weight vectors, a twentieth of the distance caused by a different data order. In deeper networks, from small ResNets on CIFAR-10 to a recurrent language model, changing a single bit at initialization gave about as much variation in the final model as a new random seed (Summers and Dinneen, 2021). That is why "same seed" on a GPU does not mean "same result" unless the kernels are deterministic too.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Three panels. a: test accuracy against epoch for 30 seeds of the same training script, one thin blue line per seed with the mean in black; the lines rise from about 82% to between 97.1% and 98.3% after 30 epochs. b: final test accuracy of 30 runs in each of four conditions: both seeds vary (standard deviation 0.31 points), only the initialisation seed varies (0.34), only the data-order seed varies (0.30), and the same seeds for all 30 runs (0, all at 97.36%). c: L2 distance between two runs' parameter vectors against training step, log scale. With another data order the distance rises quickly to about 2.3 at learning rate 0.05 and about 11.6 at learning rate 0.2. With one weight nudged by 1e-7 the distance stays below 1e-5 at learning rate 0.05, but at learning rate 0.2 it jumps after 150 to 250 steps and levels off near 0.5." width="680" loading="lazy">
-<figcaption>Figure 1. Run-to-run spread, measured. A PyTorch MLP (64 inputs, 128 hidden units, 10 classes; SGD with momentum 0.9, learning rate 0.05, batch 32, 30 epochs) on 1,078 training and 719 test images of handwritten digits, CPU only, one thread. The initialisation and the shuffling order have separate seeds. (a) 30 seeds: the curves spread out and end between 97.1% and 98.3% (mean 97.7%). (b) Final accuracy when both seeds vary, when only one of them does, and when both are fixed: either source alone gives the whole spread, and fixed seeds give identical runs. One test image is 0.14 points, hence the discrete levels. (c) How far apart two runs drift: the same initialisation with another data order (green), or with one weight changed by 10⁻⁷ (red), at the learning rate of panels a and b (dashed) and at 0.2 (solid).
+<img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Three panels. a: test accuracy against epoch for 30 seeds of the same training script, one thin blue line per seed with the mean in black; the lines rise from about 82% to between 97.1% and 98.3% after 30 epochs. b: final test accuracy of 30 runs in each of four conditions: both seeds vary (standard deviation 0.31 points), only the initialization seed varies (0.34), only the data-order seed varies (0.30), and the same seeds for all 30 runs (0, all at 97.36%). c: L2 distance between two runs' parameter vectors against training step, log scale. With another data order the distance rises quickly to about 2.3 at learning rate 0.05 and about 11.6 at learning rate 0.2. With one weight nudged by 1e-7 the distance stays below 1e-5 at learning rate 0.05, but at learning rate 0.2 it jumps after 150 to 250 steps and levels off near 0.5." width="680" loading="lazy">
+<figcaption>Figure 1. The same small network trained many times on digit images. (a) 30 seeds: the curves spread out and end between 97.1% and 98.3%. (b) Changing only the initialization, or only the data order, already gives the whole spread; fixing both gives identical runs. (c) How far two runs drift apart, at a small learning rate (dashed) and a large one (solid): with another data order (green), or after changing one weight by 10⁻⁷ (red). <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook (models trained on a server CPU).</span></figcaption>
 </figure>
 
@@ -53,7 +54,7 @@ def seed_everything(seed: int):
 seed_everything(config["seed"])
 ```
 
-`PYTHONHASHSEED` controls the randomised hashing of strings, and with it the iteration order of sets of strings. It only takes effect when a Python interpreter starts, so set it in the shell (`PYTHONHASHSEED=0 python train.py`) if your code iterates over sets, for example to build a vocabulary.
+`PYTHONHASHSEED` controls the randomized hashing of strings, and with it the iteration order of sets of strings. It only takes effect when a Python interpreter starts, so set it in the shell (`PYTHONHASHSEED=0 python train.py`) if your code iterates over sets, for example to build a vocabulary.
 
 The data loader needs two more things. Its shuffling uses PyTorch's generator, and its worker processes ([[PyTorch Essentials]]) each get their own seed derived from it. PyTorch seeds `torch` and Python's `random` in each worker, and recent versions NumPy too; the PyTorch reproducibility notes recommend seeding them explicitly:
 
@@ -69,11 +70,11 @@ loader = DataLoader(train_set, batch_size=64, shuffle=True, num_workers=8,
                     worker_init_fn=seed_worker, generator=g)
 ```
 
-Passing a dedicated `generator` also decouples the data order from the initialisation: adding a layer to the model, which draws more random numbers from the global generator, then no longer changes the order of the batches. Separate generators for separate purposes (initialisation, data order, augmentation) make ablations cleaner, because changing one part of the system does not reshuffle the randomness of the others. This is how Figure 1b varies one source at a time.
+Passing a dedicated `generator` also decouples the data order from the initialization: adding a layer to the model, which draws more random numbers from the global generator, then no longer changes the order of the batches. Separate generators for separate purposes (initialization, data order, augmentation) make ablations cleaner, because changing one part of the system does not reshuffle the randomness of the others. This is how Figure 1b varies one source at a time.
 
 **What seeding guarantees.** On the same machine, with the same software, same data and same number of workers and threads, the random draws are the same. On a CPU, that usually makes the whole run bitwise identical, as in Figure 1.
 
-**What it does not guarantee.** Identical results with nondeterministic GPU kernels, on other hardware, with other library versions, with a different number of workers or GPUs, or after resuming from a checkpoint without restoring the random states. And it says nothing about whether the result generalises beyond that one seed.
+**What it does not guarantee.** Identical results with nondeterministic GPU kernels, on other hardware, with other library versions, with a different number of workers or GPUs, or after resuming from a checkpoint without restoring the random states. And it says nothing about whether the result generalizes beyond that one seed.
 
 ### Deterministic mode on GPUs
 
@@ -83,11 +84,11 @@ To make GPU runs bitwise repeatable, PyTorch has a switch that selects determini
 torch.use_deterministic_algorithms(True)       # error on any op without a deterministic version
 torch.backends.cudnn.benchmark = False         # do not autotune: the chosen algorithm could change
 torch.backends.cudnn.deterministic = True      # deterministic cuDNN convolutions only
-# cuBLAS also needs this environment variable, set before CUDA is initialised:
+# cuBLAS also needs this environment variable, set before CUDA is initialized:
 #   export CUBLAS_WORKSPACE_CONFIG=:4096:8
 ```
 
-The cost varies. Some operations get slower (the deterministic version of a scatter-add or an embedding backward may serialise work that was parallel), turning off `cudnn.benchmark` can slow convolutional networks, and a few operations have no deterministic version at all, so the switch stops the program with an error naming them. You can pass `warn_only=True` to get warnings instead, but then the run is no longer guaranteed to repeat: PyTorch's fused attention kernels, for example, warn once and keep their nondeterministic backward pass. A common compromise: develop and debug in deterministic mode on a small configuration, train the large runs with the fast kernels, and rely on several seeds for the statistics.
+The cost varies. Some operations get slower (the deterministic version of a scatter-add or an embedding backward may serialize work that was parallel), turning off `cudnn.benchmark` can slow convolutional networks, and a few operations have no deterministic version at all, so the switch stops the program with an error naming them. You can pass `warn_only=True` to get warnings instead, but then the run is no longer guaranteed to repeat: PyTorch's fused attention kernels, for example, warn once and keep their nondeterministic backward pass. A common compromise: develop and debug in deterministic mode on a small configuration, train the large runs with the fast kernels, and rely on several seeds for the statistics.
 
 Even deterministic mode only promises the same result on the same hardware and software. Change the GPU model, the CUDA version or the number of GPUs, and the bits change again. Long-term reproducibility therefore rests on the records described below, not on bits.
 
@@ -304,7 +305,7 @@ Nondeterministic GPU kernels: some reduction (atomic additions, or an autotuned 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You add one layer to a model, and the data order of your runs changes even though the seed is the same. Why, and how do you prevent it?</summary>
 
-Both the initialisation and the data loader's shuffling draw from PyTorch's global generator. The new layer consumes more random numbers at initialisation, so the shuffling starts from a different point in the stream. Give the data loader its own `torch.Generator` seeded from the config, so the data order no longer depends on the model.
+Both the initialization and the data loader's shuffling draw from PyTorch's global generator. The new layer consumes more random numbers at initialization, so the shuffling starts from a different point in the stream. Give the data loader its own `torch.Generator` seeded from the config, so the data order no longer depends on the model.
 
 </details>
 
@@ -333,6 +334,18 @@ It is bitwise reproducible: on the same hardware and software the same run gives
 
 - [PyTorch: Reproducibility](https://pytorch.org/docs/stable/notes/randomness.html): the official notes on seeding, `use_deterministic_algorithms`, cuDNN flags, `CUBLAS_WORKSPACE_CONFIG` and data loader workers.
 - Pineau et al., [Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)](https://arxiv.org/abs/2003.12206) (JMLR 2021): the machine learning reproducibility checklist and what was learned from applying it at a large conference.
-- Summers and Dinneen, [Nondeterminism and Instability in Neural Network Optimization](https://arxiv.org/abs/2103.04514) (ICML 2021): every source of nondeterminism, down to a single bit flip at initialisation, produces similar run-to-run variance.
-- Bouthillier et al., [Accounting for Variance in Machine Learning Benchmarks](https://arxiv.org/abs/2103.03098) (MLSys 2021): how much data sampling, initialisation and data order each contribute to benchmark variance, and how to compare methods under it.
+- Summers and Dinneen, [Nondeterminism and Instability in Neural Network Optimization](https://arxiv.org/abs/2103.04514) (ICML 2021): every source of nondeterminism, down to a single bit flip at initialization, produces similar run-to-run variance.
+- Bouthillier et al., [Accounting for Variance in Machine Learning Benchmarks](https://arxiv.org/abs/2103.03098) (MLSys 2021): how much data sampling, initialization and data order each contribute to benchmark variance, and how to compare methods under it.
 - [The Turing Way](https://book.the-turing-way.org/): an open handbook on reproducible research, with chapters on version control, data management, computational environments and containers.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Run-to-run spread, measured. A PyTorch MLP (64 inputs, 128 hidden units, 10 classes; SGD with momentum 0.9, learning rate 0.05, batch 32, 30 epochs) on 1,078 training and 719 test images of handwritten digits, CPU only, one thread. The initialization and the shuffling order have separate seeds.
+
+(a) 30 seeds: the curves spread out and end between 97.1% and 98.3% (mean 97.7%).
+
+(b) Final accuracy when both seeds vary, when only one of them does, and when both are fixed: either source alone gives the whole spread, and fixed seeds give identical runs. One test image is 0.14 points, hence the discrete levels.
+
+(c) How far apart two runs drift: the same initialization with another data order (green), or with one weight changed by 10⁻⁷ (red), at the learning rate of panels a and b (dashed) and at 0.2 (solid).
+
+</div>

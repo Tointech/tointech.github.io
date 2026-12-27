@@ -41,7 +41,7 @@ The usual explanation is that women who chose the therapy were healthier to begi
 <line class="c2 thick" x1="279.0" y1="44" x2="352.2" y2="44"/><circle class="f2" cx="316.7" cy="44" r="5"/>
 <text class="t" x="576" y="48">0.68</text>
 <text class="t" x="4" y="84">Trial, first 2 years</text>
-<text class="ts" x="4" y="98">randomised (WHI)</text>
+<text class="ts" x="4" y="98">randomized (WHI)</text>
 <line class="c1 thick" x1="410.2" y1="84" x2="544.7" y2="84"/><circle class="f1" cx="477.6" cy="84" r="5"/>
 <text class="t" x="576" y="88">1.68</text>
 <text class="t" x="4" y="124">Cohort as a trial, first 2 years</text>
@@ -49,7 +49,7 @@ The usual explanation is that women who chose the therapy were healthier to begi
 <line class="c3 thick" x1="370.5" y1="124" x2="525.6" y2="124"/><circle class="f3" cx="447.7" cy="124" r="5"/>
 <text class="t" x="576" y="128">1.42</text>
 <text class="t" x="4" y="164">Trial, 8 years</text>
-<text class="ts" x="4" y="178">randomised (WHI)</text>
+<text class="ts" x="4" y="178">randomized (WHI)</text>
 <line class="c1 thick" x1="379.9" y1="164" x2="468.9" y2="164"/><circle class="f1" cx="423.6" cy="164" r="5"/>
 <text class="t" x="576" y="168">1.24</text>
 <text class="t" x="4" y="204">Cohort as a trial, 8 years</text>
@@ -58,7 +58,7 @@ The usual explanation is that women who chose the therapy were healthier to begi
 <text class="t" x="576" y="208">1.00</text>
 <text class="t tc" x="412" y="264">hazard ratio (log scale)</text>
 </svg>
-<figcaption>Figure 1. Hormone therapy and coronary heart disease: hazard ratios with 95% confidence intervals. Orange: the observational cohort as published. Blue: the randomised trial. Green: the same cohort, analysed like the trial.
+<figcaption>Figure 1. Hormone therapy and coronary heart disease: hazard ratios with 95% confidence intervals. Orange: the observational cohort as published. Blue: the randomized trial. Green: the same cohort, analysed like the trial.
 <span class="nb-credit">Data: Hernán et al. (2008), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3731075/">Observational Studies Analyzed Like Randomized Experiments</a>. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -75,7 +75,7 @@ One problem with the first comparison: if the therapy raises risk early, women h
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="simpson" data-config='{}'></div>
-<figcaption>Real numbers from 700 patients. Each block is as high as its success rate and as wide as its share of the patients. The green line is the rate for all patients together. Press Play to give both treatments the same mix of patients.</figcaption>
+<figcaption>Real numbers from 700 patients. Each block is as high as its success rate and as wide as its share of the patients. The green line is the rate for all patients together. Press ▶ to give both treatments the same mix of patients.</figcaption>
 </figure>
 
 What to notice:
@@ -92,9 +92,6 @@ Let $$T$$ be the **treatment** (1 or 0) and $$Y$$ the outcome. Each person has t
 
 A plain comparison of two groups mixes two things: the real effect of the treatment, and the difference that was there before anyone was treated. The second part is called **selection bias**.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The split, written as a formula</summary>
-
 Now see what a plain comparison of two groups gives. Add and subtract $$\mathbb{E}[Y(0) \mid T = 1]$$, the outcome the treated *would have had* without treatment:
 
 $$
@@ -102,8 +99,6 @@ $$
 = \underbrace{\mathbb{E}[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated}}
 + \underbrace{\mathbb{E}[Y(0) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0]}_{\text{selection bias}} .
 $$
-
-</details>
 
 The second term asks: were the two groups different anyway? It contains an outcome nobody saw, so data alone cannot show that it is zero. Every method below is an argument about that term.
 
@@ -174,9 +169,9 @@ The collider is the surprising one. Suppose a university admits students who are
 
 A practical rule covers most cases: adjust for common causes that were fixed *before* the treatment, and for nothing that comes after it. The graph itself comes from knowledge of the subject, not from the data. Its main benefit is that a colleague can point at a missing arrow.
 
-## Randomise when you can
+## Randomize when you can
 
-If a coin decides who is treated, nothing else can influence it. All confounders are balanced on average, including those you never thought of, and the selection bias term is zero on average. The simple difference between the groups is then a fair estimate of the effect. On a website this is called an **A/B test**. [[Experiments and Statistics]] covers intervals and power. Randomising is still not enough by itself; four things often go wrong.
+If a coin decides who is treated, nothing else can influence it. All confounders are balanced on average, including those you never thought of, and the selection bias term is zero on average. The simple difference between the groups is then a fair estimate of the effect. On a website this is called an **A/B test**. [[Experiments and Statistics]] covers intervals and power. Randomizing is still not enough by itself; four things often go wrong.
 
 **Believing every win.** At large companies about 10% of tested ideas succeed, taking the median (Kohavi et al., 2022). Take 1,000 ideas: 100 truly help, and with the usual 80% power 80 of them are detected. Of the 900 useless ones, 2.5% (about 22) look like significant wins by luck. So 22 of 102 announced wins, more than one in five, are false. Repeat a surprising result before building on it.
 
@@ -184,9 +179,9 @@ If a coin decides who is treated, nothing else can influence it. All confounders
 
 **Losing people unevenly.** You planned a 50/50 split and got 821,588 users against 815,482. It looks fine, but a fair coin does this about twice in a million. Perhaps the new page crashes before it can log a visit, so the missing users are not a random subset. Fabijan et al. (2019) found such a mismatch in about 6% of experiments at Microsoft. Check the ratio before you read any result.
 
-**People who affect each other.** On a rental site, a discount on some flats takes bookings from the others, so the control group is harmed and the gain looks too large. In a pricing experiment at Airbnb, about a third of the estimated effect came from this (Holtz et al., 2020). Randomise whole groups, such as cities or clusters of similar flats.
+**People who affect each other.** On a rental site, a discount on some flats takes bookings from the others, so the control group is harmed and the gain looks too large. In a pricing experiment at Airbnb, about a third of the estimated effect came from this (Holtz et al., 2020). Randomize whole groups, such as cities or clusters of similar flats.
 
-## When you cannot randomise
+## When you cannot randomize
 
 ### Adjust for what you measured
 
@@ -196,18 +191,13 @@ These tools solve the computation. If an important confounder was never recorded
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/causal-inference-placebo.png" alt="Two panels of estimates with 95% intervals. Left, 1978 earnings: the experimental benchmark is near 1,800 dollars and all nine other methods give positive estimates between about 1,000 and 2,200. Right, 1975 earnings, before the programme: the experimental benchmark is near zero, while all nine other methods are clearly negative, between about -1,000 and -1,700." width="680" loading="lazy">
-<figcaption>Figure 3. A job training programme, estimated from the randomised trial (top row) and by nine methods that use survey respondents as the control group. (a) Effect on 1978 earnings: the methods agree with each other and roughly with the trial. (b) The same methods applied to 1975 earnings, <em>before</em> the programme started. The true effect is zero, and every method finds a large negative one. "Trimmed" (red) keeps only people who have comparable people in the other group.
+<figcaption>Figure 3. A job training programme, estimated from the randomized trial (top row) and by nine methods that use survey respondents as the control group. (a) Effect on 1978 earnings: the methods agree with each other and roughly with the trial. (b) The same methods applied to 1975 earnings, <em>before</em> the programme started. The true effect is zero, and every method finds a large negative one. "Trimmed" (red) keeps only people who have comparable people in the other group.
 <span class="nb-credit">Source: adapted from Imbens and Xu (2025), <a href="https://arxiv.org/abs/2406.00827">Comparing Experimental and Nonexperimental Methods</a>, Figs. 2 and 4 (LDW-CPS panels placed side by side, titles changed). CC BY 4.0.</span></figcaption>
 </figure>
 
 Panel (b) is a **placebo test**: estimate an effect that must be zero. It fails, so the good match in panel (a) deserves less trust than it seems to. Nine methods that agree show that they compute the same quantity well. They do not show that the quantity is the causal effect.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">What separates success from failure?</summary>
-
 What separates success from failure is mostly the *data on how people got treated*. At Facebook, with over 5,000 features per user and double machine learning, the median estimated lift of ads on purchases was 24%, against 5% in the trials; the system that chose who saw an ad used information that was not kept (Gordon et al., 2023). For job training, Chetty et al. (2026) had tax records with long earnings histories for all American adults. Checked against 37 trials, their errors were about as small as those of the trials themselves. A long history of the outcome before treatment is often the most valuable thing you can have.
-
-</details>
 
 ### Or find a natural experiment
 
@@ -235,7 +225,7 @@ The hormone study in Figure 1 was repaired by the same idea.
 
 ## What this means for machine learning
 
-**Prediction is not permission to act.** Umbrellas predict rain well; handing them out changes nothing. A feature importance score tells you what a model uses, not what would happen if you changed that feature ([[Interpretability]]). To learn whether a *model* helps, treat its use as the treatment and randomise that ([[Evaluating Prediction Models in Practice]]).
+**Prediction is not permission to act.** Umbrellas predict rain well; handing them out changes nothing. A feature importance score tells you what a model uses, not what would happen if you changed that feature ([[Interpretability]]). To learn whether a *model* helps, treat its use as the treatment and randomize that ([[Evaluating Prediction Models in Practice]]).
 
 **Shortcuts are unstable associations.** A classifier learns that cows stand on grass and fails on a cow at the beach. The link between animal and background changes from place to place; the link between animal and shape does not. Data in which the shortcut is broken helps the model rely on the stable one ([[Distribution Shift]]).
 
@@ -246,7 +236,7 @@ The hormone study in Figure 1 was repaired by the same idea.
 ## In practice
 
 1. Write the question as an action: who, what change, compared with what, over what time.
-2. Ask whether you can randomise anything: the treatment, an offer, the order of a rollout.
+2. Ask whether you can randomize anything: the treatment, an offer, the order of a rollout.
 3. If not, write the target trial and fix time zero.
 4. Draw the graph with someone who knows how treatment was really decided. Adjust for common causes, never for consequences.
 5. Check that treated and untreated people overlap before you look at outcomes.

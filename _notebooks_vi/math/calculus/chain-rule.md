@@ -47,9 +47,6 @@ $$
 
 Phóng to đủ gần thì mọi đường cong trơn đều trông như tiếp tuyến của nó, mà tiếp tuyến chỉ là phép nhân với một số. Hai phép nhân nối tiếp thì các số nhân với nhau.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh hai dòng</summary>
-
 Hình ảnh bánh răng trở thành một chứng minh hai dòng nếu ta thay mỗi hàm bằng tiếp tuyến của nó ([[Derivatives]]). Nhích $$x$$ một lượng nhỏ $$h$$. Hàm bên trong thay đổi một lượng
 
 $$
@@ -63,8 +60,6 @@ $$
 $$
 
 Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép "nhân với một số" thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp $$\Delta u$$ đúng bằng 0, nhưng toàn bộ ý tưởng nằm ở đây.)
-
-</details>
 
 ### Ví dụ: sin(x²) {#example-sinx}
 
@@ -80,12 +75,7 @@ $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao các đóng góp cộng lại</summary>
-
 Lập luận "nhích một chút" ở trên cũng giải thích vì sao phải cộng. Nhích $$x$$ một lượng $$h$$ làm mỗi $$u_j$$ thay đổi khoảng $$\frac{\partial u_j}{\partial x} h$$. Khi đó $$z$$, vốn là hàm của tất cả các $$u_j$$, thay đổi một lượng bằng tích vô hướng của gradient với các thay đổi đó ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Các thay đổi nhỏ đi theo những đường khác nhau chỉ đơn giản cộng lại, vì ở bậc nhất chúng không ảnh hưởng lẫn nhau.
-
-</details>
 
 Ví dụ: nếu $$L = (wx)^2 + wx$$, thì $$w$$ đến được $$L$$ qua một nút $$u = wx$$ được dùng hai lần. $$\partial L/\partial u = 2u + 1$$, nên $$\partial L / \partial w = (2u + 1)\,x$$. Tại $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Bỏ sót một đường đi là một bug thật sự, rất dễ mắc: mỗi khi một giá trị được dùng ở hai chỗ (một trọng số dùng chung, đầu vào của một khối có kết nối tắt), gradient của nó là tổng của cả hai đóng góp.
 
@@ -101,16 +91,11 @@ Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân,
 
 Bây giờ cho mọi thứ là vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Đạo hàm của $$g$$ là **ma trận Jacobian** $$J_g$$ của nó, ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$ (chi tiết trong [[Jacobian, Hessian and Matrix Calculus]]).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh theo từng phần tử</summary>
-
 Áp dụng quy tắc nhiều đường đi cho một đầu ra $$z_i$$ và một đầu vào $$x_j$$. Các đường đi lần lượt qua từng tọa độ trung gian $$u_l$$ trong $$k$$ tọa độ:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
-
-</details>
 
 Mỗi phần tử của đạo hàm chung cộng mọi đường đi từ một đầu vào đến một đầu ra. Tổng đó *chính xác là* công thức "hàng nhân cột" của phép nhân ma trận, nên
 
@@ -118,12 +103,7 @@ $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao đây lại là quy tắc hợp thành của ma trận</summary>
-
 Đây lại là quy tắc hợp thành trong [[Matrices]]: xấp xỉ tuyến tính tốt nhất của $$g$$ là $$\mathbf{h} \mapsto J_g \mathbf{h}$$, của $$f$$ là $$J_f$$, và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước $$(m \times k)(k \times n)$$ khớp nhau vì đầu ra của $$g$$ là đầu vào của $$f$$; thứ tự cũng quan trọng, vì $$J_f J_g$$ không phải là $$J_g J_f$$ (thường thì tích sau thậm chí còn không có kích thước hợp lệ).
-
-</details>
 
 **Tính tay.** Lấy $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ và $$f(u_1, u_2) = u_1 u_2$$ tại $$\mathbf{x} = (2, 1)$$, nên $$\mathbf{u} = (2, 3)$$. Khi đó
 
@@ -219,7 +199,7 @@ Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng
 - **Chế độ xuôi** (forward mode) bắt đầu ở đầu vào và phải dựng các ma trận vuông đầy đủ: bước nào cũng đắt.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Đếm số phép tính</summary>
+<summary markdown="span">Thử tính: với $$d = 1000$$, mỗi thứ tự cần bao nhiêu phép nhân?</summary>
 
 - **Chế độ ngược** (reverse mode) nhân từ bên trái, bắt đầu ở loss: hàng nhân $$J_3$$ lại là một hàng, hàng đó nhân $$J_2$$ lại là một hàng, cứ thế tiếp tục. Mỗi bước là một **tích vector–Jacobian** (vector–Jacobian product) tốn khoảng $$d^2$$ phép nhân-cộng, tổng cộng $$3d^2$$.
 - **Chế độ xuôi** (forward mode) nhân từ bên phải, bắt đầu ở đầu vào: $$J_2 J_1$$ là một ma trận $$d \times d$$ đầy đủ ($$d^3$$ phép nhân-cộng), rồi $$J_3 (J_2 J_1)$$ thêm $$d^3$$ nữa. Chỉ đến bước cuối kết quả mới co lại thành một hàng.
@@ -262,17 +242,12 @@ Với $$d = 1000$$, đó là $$3 \times 10^6$$ so với khoảng $$2 \times 10^9
 <figcaption>Hình 3. Cùng một chuỗi ∂L/∂h₃ · J₃ · J₂ · J₁, nhân theo hai thứ tự. Bắt đầu từ loss vô hướng (trên) thì ở mỗi bước ta chỉ phải giữ một vector hàng; bắt đầu từ đầu vào (dưới) thì phải dựng các ma trận vuông đầy đủ, tốn gấp d lần công sức ở mỗi bước.</figcaption>
 </figure>
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Ý nghĩa thực tế: thời gian, bộ nhớ, và khi nào nên dùng chế độ xuôi</summary>
-
 Hai hệ quả thực tế:
 
 - **Backward pass tốn khoảng gấp đôi forward pass.** Ở lượt ngược, một lớp tuyến tính làm hai phép nhân ma trận, mỗi phép cùng cỡ với phép nhân ở lượt xuôi: một cho gradient theo đầu vào và một cho gradient theo trọng số ([[Jacobian, Hessian and Matrix Calculus]]). Đó là nguồn gốc của ước lượng quen thuộc khoảng 6 FLOP cho mỗi tham số trên mỗi token huấn luyện: 2 cho lượt xuôi, 4 cho lượt ngược ([[FLOPs and Memory of a Transformer]]).
 - **Chế độ ngược phải trả giá bằng bộ nhớ.** Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (nút $$\times$$ trong Hình 2 cần $$x$$ và $$w$$), nên forward pass phải lưu các activation cho đến khi backward pass đi tới chúng. Bộ nhớ cho activation, chứ không phải bộ nhớ cho tham số, thường là thứ giới hạn kích thước batch; tính lại một số activation thay vì lưu chúng (activation checkpointing) là chấp nhận tính thêm để tiết kiệm bộ nhớ.
 
 Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như [[Jacobian, Hessian and Matrix Calculus|tích Hessian–vector]]; các framework cung cấp cả hai (ví dụ `jax.jvp` và `jax.vjp`).
-
-</details>
 
 ## Chuỗi dài trong các mạng thực tế {#long-chains-in-real-networks}
 

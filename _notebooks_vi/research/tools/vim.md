@@ -1,10 +1,11 @@
 ---
 title: Vim
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
 ---
+
 > **Vì sao quan trọng?** Sớm hay muộn bạn cũng sẽ phải sửa một file trên một server không có trình soạn thảo đồ họa: một file cấu hình trong `/etc`, một script huấn luyện trên một compute node, hay lời nhắn mà `git commit` mở ra cho bạn. Gần như máy Linux nào cũng có cài sẵn một bản `vi`, và trên nhiều máy, Vim chính là trình soạn thảo mà `git` mở ra. Chỉ cần mười phút học Vim là bạn có thể vào và ra khỏi bất kỳ file nào một cách an toàn. Vài tuần luyện tập sẽ biến "ngôn ngữ soạn thảo" nhỏ gọn của nó thành cách nhanh nhất để sửa code qua SSH.
 
 **Cần biết trước:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]]<br>**Đọc tiếp:** [[Git on the Command Line]] · [[tmux and Long-Running Jobs]]
@@ -132,7 +133,7 @@ Motion tiết kiệm được bao nhiêu? Hình 2 đếm thử trên một file 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vim-keystrokes.png" alt="Hai panel. a: phân phối tích lũy của số phím cần cho 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, trong một script huấn luyện Python dài 336 dòng. Có motion, mọi lần di chuyển mất từ 1 đến 7 phím và trung vị là 4; chỉ dùng h j k l, mỗi lần mất từ 2 đến 138 phím và trung vị là 25. b: số phím trung vị theo số dòng giữa con trỏ và đích: với h j k l, trung vị tăng từ 10 khi cùng dòng lên 34 khi cách 26 đến 30 dòng; với motion, nó luôn nằm trong khoảng 2 đến 5." loading="lazy">
-<figcaption>Hình 2. Số phím cần để tới một từ, tính trên <code>train.py</code> của nanoGPT (336 dòng Python). Với 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, một thuật toán tìm đường ngắn nhất trên mọi vị trí con trỏ tìm ra số phím ít nhất, mỗi phím được tính một lần. Con trỏ di chuyển đúng như trong Vim: khi đi qua một dòng ngắn hơn, <code>j</code> và <code>k</code> vẫn nhớ cột ban đầu. (a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 25 phím và cứ mười lần thì có một lần mất từ 54 phím trở lên. Thêm số đếm (<code>12j</code>, <code>3w</code>), các motion theo từ, <code>0 ^ $</code> và <code>f</code>/<code>t</code> đưa trung vị xuống 4 và những lần tệ nhất chỉ còn 7. (b) Số phím mũi tên tăng theo khoảng cách, từ 10 phím khi cùng dòng tới 34 khi cách 26 đến 30 dòng; với motion, nó chỉ ở mức 2 đến 5, vì có số đếm thì nhảy 20 dòng (<code>20j</code>, 3 phím) cũng rẻ gần bằng nhảy 2 dòng. Tìm kiếm bằng <code>/</code> chỉ ngắn hơn nữa ở 6% số lần di chuyển này; nó có lợi với những đích mà bạn gọi được tên nhưng khó đếm tới. Mô hình đã được đơn giản hóa (không có <code>H M L</code>, <code>gg</code>, mark hay motion theo WORD), nên trong thực tế số phím khi dùng motion còn có thể thấp hơn.
+<figcaption>Hình 2. Số phím ít nhất để tới một từ, với 600 lần di chuyển ngẫu nhiên trong một file Python 336 dòng. (a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 25 phím; thêm số đếm, motion theo từ và <code>f</code>/<code>t</code> thì chỉ còn 4. (b) Số phím mũi tên tăng theo khoảng cách, tới 34 phím khi cách 26 đến 30 dòng, còn motion chỉ ở mức 2 đến 5: có số đếm thì nhảy 20 dòng (<code>20j</code>) mất 3 phím. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: train.py từ nanoGPT của Karpathy (2022, giấy phép MIT). Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -405,3 +406,13 @@ Các lệnh được ghép theo dạng operator + số đếm + motion, và oper
 - [The Missing Semester of Your CS Education, "Editors (Vim)"](https://missing.csail.mit.edu/2020/editors/): bài giảng của MIT về các chế độ của Vim, ngôn ngữ soạn thảo và cách tùy biến, có kèm bài tập.
 - [Vim](https://www.vim.org/) và [Neovim](https://neovim.io/): các trang chính thức, có tài liệu và bản tải về.
 - Drew Neil, *Practical Vim*: một cuốn sách gồm các "công thức" ngắn, dạy đặc biệt tốt ngữ pháp operator + motion và lệnh dấu chấm.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Số phím cần để tới một từ, tính trên <code>train.py</code> của nanoGPT (336 dòng Python). Với 600 lần di chuyển ngẫu nhiên từ một vị trí con trỏ tới đầu một từ cách xa tối đa 30 dòng, một thuật toán tìm đường ngắn nhất trên mọi vị trí con trỏ tìm ra số phím ít nhất, mỗi phím được tính một lần. Con trỏ di chuyển đúng như trong Vim: khi đi qua một dòng ngắn hơn, <code>j</code> và <code>k</code> vẫn nhớ cột ban đầu.
+
+(a) Chỉ với <code>h j k l</code>, lần di chuyển trung vị mất 25 phím và cứ mười lần thì có một lần mất từ 54 phím trở lên. Thêm số đếm (<code>12j</code>, <code>3w</code>), các motion theo từ, <code>0 ^ $</code> và <code>f</code>/<code>t</code> đưa trung vị xuống 4 và những lần tệ nhất chỉ còn 7.
+
+(b) Số phím mũi tên tăng theo khoảng cách, từ 10 phím khi cùng dòng tới 34 khi cách 26 đến 30 dòng; với motion, nó chỉ ở mức 2 đến 5, vì có số đếm thì nhảy 20 dòng (<code>20j</code>, 3 phím) cũng rẻ gần bằng nhảy 2 dòng. Tìm kiếm bằng <code>/</code> chỉ ngắn hơn nữa ở 6% số lần di chuyển này; nó có lợi với những đích mà bạn gọi được tên nhưng khó đếm tới. Mô hình đã được đơn giản hóa (không có <code>H M L</code>, <code>gg</code>, mark hay motion theo WORD), nên trong thực tế số phím khi dùng motion còn có thể thấp hơn.
+
+</div>

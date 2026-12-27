@@ -1,10 +1,11 @@
 ---
 title: Processes and Resources
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
 ---
+
 > **Why it matters.** Your training job is a process, its data loader workers are processes, and so is everything else competing for the server's CPUs, RAM, disk and GPUs. Most mysterious failures on a GPU server are process stories: the job that died when your laptop slept (a hang-up signal), the run that vanished without a traceback (the out-of-memory killer, exit code 137), the GPU memory still taken after you pressed Ctrl-C (an orphaned worker). Knowing what a process is and how the kernel talks to it turns these from mysteries into a two-minute diagnosis.
 
 **Builds on:** [[The Shell and the Filesystem]] · [[Pipes and Text Processing]]<br>**Leads to:** [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Monitoring GPUs]] · [[Job Schedulers and Slurm]]
@@ -226,7 +227,7 @@ Read the **available** column, not "free". Linux uses otherwise idle RAM as a **
 Per process, two numbers are reported:
 
 - **RSS** (resident set size) is the physical RAM the process is using now. This is the number that matters. It counts memory shared with other processes in full, so do not add up the RSS of data loader workers.
-- **VSZ** or VIRT is the virtual address space it has reserved. It can be enormous without meaning anything: a PyTorch process with CUDA initialised typically shows tens or hundreds of GB of virtual memory, because the CUDA driver reserves a large address range. Ignore it.
+- **VSZ** or VIRT is the virtual address space it has reserved. It can be enormous without meaning anything: a PyTorch process with CUDA initialized typically shows tens or hundreds of GB of virtual memory, because the CUDA driver reserves a large address range. Ignore it.
 
 When RAM and swap are exhausted, the kernel's **OOM killer** picks a process (usually the largest) and sends it SIGKILL. There is no Python traceback, because Python never gets to run again. The only evidence is the exit status 137 and a line in the kernel log:
 
@@ -271,7 +272,7 @@ Both effects are easy to measure with a few short-lived processes pinned to chos
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/processes-nice-threads.png" alt="Two panels. a: the share of one core that a busy loop at niceness n gets while competing with a loop at niceness 0, for n from 0 to 19; the measured points fall on the curve predicted by the Linux scheduler's weights, from 50% at n = 0 through 24.5% at n = 5 and 9.7% at n = 10 to 1.5% at n = 19; alone on the core the nice-19 loop gets 98%. b: time for 4 NumPy processes on 4 cores to finish the same matrix products, against BLAS threads per process from 1 to 32; 0.54 s with one thread each, 1.7 s with two, then about 19 to 21 s from four threads per process (16 threads in total) upwards." loading="lazy">
-<figcaption>Figure 2. Niceness and thread counts, measured on a server CPU with processes pinned to one core (a) or four cores (b). (a) Two busy loops share one core for 3 s, the second at niceness n. Linux's scheduler gives each process a weight that falls by about 1.25× per nice level, and the measured shares sit on the curve those weights predict: 24.5% at nice 5, 9.7% at nice 10, 1.5% at nice 19. Alone on the core, the nice-19 loop still got 98% of it: niceness only matters when there is competition. (b) Four processes do identical NumPy matrix products on four cores. With one BLAS thread each (one thread per core) they finish in 0.54 s; with two threads each, 1.7 s; from four threads each (16 threads on 4 cores) about 19 to 21 s, up to 40× slower, and the CPU time grows from 2.2 s to 75 to 85 s because the surplus threads spin while they wait for each other. This is why <code>OMP_NUM_THREADS</code> should be set per process.
+<figcaption>Figure 2. Sharing CPU cores, measured. (a) Two busy loops on one core: the nicer the second one, the smaller its share, down to 1.5% at nice 19. Alone on the core it still gets 98%. (b) Four processes doing the same matrix products on four cores: with one thread each they take 0.54 s; with four threads each they get in each other's way and take up to 40× longer. This is why <code>OMP_NUM_THREADS</code> should be set per process. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -296,7 +297,7 @@ Clean up `/tmp` and scratch space after your jobs, and keep checkpoints from fai
 
 A **zombie** (state `Z`) is a process that has exited but whose parent has not yet collected its exit status. It uses no memory or CPU, only an entry in the process table, and it cannot be killed because it is already dead; it disappears when its parent collects it or exits. A handful of zombies is harmless.
 
-An **orphan** is a live process whose parent died. The kernel re-parents it to PID 1 (or another designated process), and it keeps running. This is the important case on a GPU server: if the main training process is killed with `kill -9`, its data loader workers, or the extra processes of a multi-GPU launcher, can survive as orphans and keep holding GPU memory. `nvidia-smi` then shows memory in use and maybe no process you recognise.
+An **orphan** is a live process whose parent died. The kernel re-parents it to PID 1 (or another designated process), and it keeps running. This is the important case on a GPU server: if the main training process is killed with `kill -9`, its data loader workers, or the extra processes of a multi-GPU launcher, can survive as orphans and keep holding GPU memory. `nvidia-smi` then shows memory in use and maybe no process you recognize.
 
 Find what holds the GPU and kill it:
 
@@ -382,3 +383,15 @@ Orphaned children, such as data loader workers or a multi-GPU launcher's process
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): the chapter "Processes" (ps, top, jobs, signals, kill).
 - `man 7 signal` lists every signal with its number and default action on your system; `man ps` documents all the STAT codes.
 - `man proc` explains every file under `/proc`, including `status`, `fd` and `environ`.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Niceness and thread counts, measured on a server CPU with processes pinned to one core
+
+(a) or four cores (b).
+
+(a) Two busy loops share one core for 3 s, the second at niceness n. Linux's scheduler gives each process a weight that falls by about 1.25× per nice level, and the measured shares sit on the curve those weights predict: 24.5% at nice 5, 9.7% at nice 10, 1.5% at nice 19. Alone on the core, the nice-19 loop still got 98% of it: niceness only matters when there is competition.
+
+(b) Four processes do identical NumPy matrix products on four cores. With one BLAS thread each (one thread per core) they finish in 0.54 s; with two threads each, 1.7 s; from four threads each (16 threads on 4 cores) about 19 to 21 s, up to 40× slower, and the CPU time grows from 2.2 s to 75 to 85 s because the surplus threads spin while they wait for each other. This is why <code>OMP\_NUM\_THREADS</code> should be set per process.
+
+</div>

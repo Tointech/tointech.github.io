@@ -1,10 +1,11 @@
 ---
 title: Support Vector Machines
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
 ---
+
 > **Why it matters.** Among all lines that separate two classes, the SVM picks the one with the widest margin, which tends to generalize well; with the kernel trick it draws non-linear boundaries while still solving a convex problem. It was the state of the art before deep learning and is still the cleanest example of margins, duality and kernels.
 
 **Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]] · [[Gaussian Processes]]
@@ -122,7 +123,7 @@ Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f = 0 as a solid line, the margin lines f = ±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C = 0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C = 100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and the 53 circled support vectors lie on the dashed margin lines or between them, a few at the outer edges of the other clusters, far from the solid boundary." loading="lazy">
-<figcaption>Figure 2. Soft-margin SVMs on Palmer penguins, features standardized before fitting. (a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled). (b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial. (c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM.
+<figcaption>Figure 2. Soft-margin SVMs on real penguins; support vectors are circled. (a) Violations are cheap (C = 0.03): a wide corridor with 84 support vectors. (b) Violations are expensive (C = 100): the corridor shrinks and 12 support vectors remain. Both classify held-out penguins equally well, so C is a knob to tune, not a quality dial. (c) A species that no straight line can separate: an RBF kernel wraps a closed boundary around it. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -130,7 +131,16 @@ Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to 
 
 ### Deriving it
 
-The constrained problem is solved with [[Lagrange Multipliers]]. Take the hard margin for clarity. Introduce one multiplier $$\alpha_i \ge 0$$ per constraint, written as $$1 - y_i (w^\top x_i + b) \le 0$$:
+The constrained problem is solved with [[Lagrange Multipliers]]: give each training point a multiplier $$\alpha_i \ge 0$$, the price of violating its constraint. Minimizing over $$w$$ and $$b$$ then gives $$w = \sum_i \alpha_i y_i x_i$$, and only the multipliers are left to find. This is the **dual problem**, written here for the hard margin:
+
+$$
+\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation</summary>
+
+Introduce one multiplier $$\alpha_i \ge 0$$ per constraint, written as $$1 - y_i (w^\top x_i + b) \le 0$$:
 
 $$
 \mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .
@@ -146,11 +156,9 @@ $$
 \frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .
 $$
 
-Substitute $$w$$ back. The first term becomes $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$w$$ in the sum becomes $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$b$$ vanishes because $$\sum_i \alpha_i y_i = 0$$, and $$\sum_i \alpha_i$$ remains. The **dual problem** is
+Substitute $$w$$ back. The first term becomes $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$w$$ in the sum becomes $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$b$$ vanishes because $$\sum_i \alpha_i y_i = 0$$, and $$\sum_i \alpha_i$$ remains. What is left is the dual problem above.
 
-$$
-\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
-$$
+</details>
 
 For the soft margin the only change is the box $$0 \le \alpha_i \le C$$. The problem is convex and satisfies the usual regularity conditions, so the primal and dual optima are equal (strong duality).
 
@@ -246,3 +254,15 @@ $$n^2 = 4 \times 10^{10}$$ entries of 8 bytes, about 320 GB. That is why kernel 
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapters on kernel methods and support vector machines.
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 12 "Classification with Support Vector Machines".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 9 "Support Vector Machines".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Soft-margin SVMs on Palmer penguins, features standardized before fitting.
+
+(a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled).
+
+(b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial.
+
+(c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM.
+
+</div>

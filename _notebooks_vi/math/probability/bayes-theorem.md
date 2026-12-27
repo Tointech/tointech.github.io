@@ -89,9 +89,6 @@ $$
 
 Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ lệ cược 1 : 4 nghĩa là xác suất 1/5. Tỉ số hợp lý (likelihood ratio) đo độ mạnh của bằng chứng: tỉ số bằng 1 nghĩa là bằng chứng dễ xảy ra như nhau dù giả thuyết nào đúng, nên không thay đổi gì; tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể bạn xuất phát từ đâu.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Lấy logarit: bằng chứng cộng dồn lại</summary>
-
 Lấy log, phép nhân trở thành phép cộng:
 
 $$
@@ -100,38 +97,20 @@ $$
 
 Mỗi bằng chứng, nếu độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai, cộng log tỉ số hợp lý của riêng nó vào một điểm số tích lũy. Đây đúng là dạng của [[Logistic Regression]]: logit $$\mathbf{w}^\top \mathbf{x} + b$$ là một log-odds, log-odds tiên nghiệm nằm trong bias $$b$$, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
 
-</details>
-
 **Bài toán xét nghiệm theo tỉ lệ cược.** Tỉ số hợp lý của xét nghiệm là $$0.99 / 0.05 = 19.8$$. Tỉ lệ cược tiên nghiệm là $$1 : 99$$.
 
 1. Sau một lần dương tính: $$19.8 : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/6$$, như ở trên.
 2. Sau hai lần dương tính: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Các bước đó tính bằng log-odds</summary>
-
 Tính theo log tự nhiên, log-odds tiên nghiệm là $$\ln(1/99) \approx -4.60$$ và mỗi lần xét nghiệm dương tính cộng thêm $$\ln 19.8 \approx 2.99$$: sau một lần, điểm số là $$-1.61$$ (vẫn dưới 0, nên "nhiều khả năng khỏe mạnh"), sau hai lần là $$+1.38$$ (trên 0, "nhiều khả năng mắc bệnh"). Dạng tỉ lệ cược cũng cho thấy vì sao bệnh hiếm đánh lừa trực giác: một xét nghiệm mạnh (tỉ số 19.8) vẫn chưa đủ để thắng tỉ lệ cược 1 : 99.
-
-</details>
 
 Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đoán xem một con chim cánh cụt Adelie có phải con đực không, trước hết dựa trên cân nặng, rồi thêm độ dày mỏ.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Ba hình con. a: histogram cân nặng của 73 con cái và 73 con đực chim cánh cụt Adelie, mỗi giới có một đường Gauss được khớp; tại 3.9 kg, đường của con đực cao gấp 5.0 lần đường của con cái. b: xác suất hậu nghiệm là con đực theo cân nặng, một đường cong hình chữ S cho tiên nghiệm 0.5 với tỉ lệ con đực quan sát được trong tám khoảng cân nặng nằm trên đó, và cùng đường cong đó dịch sang trái khi tiên nghiệm là 0.9, sang phải khi tiên nghiệm là 0.1. c: biểu đồ phân tán, mỗi con chim cánh cụt là một điểm với log tỉ số hợp lý từ độ dày mỏ theo log tỉ số hợp lý từ cân nặng, con cái ở góc dưới trái và con đực ở góc trên phải, được tách bởi đường chéo nơi tổng hai log tỉ số bằng 0; chỉ dùng cân nặng thì phân loại đúng 84%, dùng cả hai số đo thì đúng 89%." loading="lazy">
-<figcaption>Hình 1. Con chim cánh cụt Adelie này có phải con đực không? (a) Một con nặng 3.9 kg gặp ở nhóm con đực thường xuyên gấp 5 lần. (b) Câu trả lời còn phụ thuộc vào đàn: cùng con chim đó là con đực với xác suất 0.83 trong một đàn cân bằng, nhưng chỉ 0.36 nếu đàn có 10% con đực. (c) Số đo thứ hai cộng thêm bằng chứng và nâng độ chính xác từ 84% lên 89%.
+<figcaption>Hình 1. Con chim cánh cụt Adelie này có phải con đực không? (a) Một con nặng 3.9 kg gặp ở nhóm con đực thường xuyên gấp 5 lần. (b) Câu trả lời còn phụ thuộc vào đàn: cùng con chim đó là con đực với xác suất 0.83 trong một đàn cân bằng, nhưng chỉ 0.36 nếu đàn có 10% con đực. (c) Số đo thứ hai cộng thêm bằng chứng và nâng độ chính xác từ 84% lên 89%. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Quy tắc Bayes trên 146 con chim cánh cụt Adelie (73 cái, 73 đực): con này có phải con đực không? (a) Độ hợp lý p(x ∣ đực) và p(x ∣ cái) của cân nặng x, mỗi đường được khớp bằng một phân phối Gauss. Với một con nặng 3.9 kg, giả thuyết "đực" có độ hợp lý cao gấp 5.0 lần.
-
-(b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong.
-
-(c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes. Ở đây điều đó chỉ gần đúng: hệ số tương quan giữa chúng là 0.16 trong nhóm con đực và 0.40 trong nhóm con cái, nên phép cộng đếm hai lần một phần bằng chứng. Nếu mô hình hóa cả sự tương quan này, các log tỉ số nhỏ đi trung bình khoảng một phần năm, nhưng tỉ lệ phân loại đúng vẫn là 89%.
-
-</details>
 
 ## Niềm tin về một con số: mô hình Beta-Bernoulli {#a-belief-about-a-number-the-beta-bernoulli-model}
 
@@ -189,9 +168,9 @@ Vậy tiên nghiệm có tác dụng như $$a + b$$ khách hàng bạn đã gặ
 </figure>
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Dự đoán khách hàng tiếp theo</summary>
+<summary markdown="span">Thử nghĩ: sau 10 khách đều hài lòng trên 10, bạn dự đoán gì cho khách tiếp theo?</summary>
 
-**Dự đoán khách tiếp theo.** Lấy trung bình của dự đoán $$\theta$$ trên mọi giá trị mà bạn vẫn còn tin là có thể:
+Lấy trung bình của dự đoán $$\theta$$ trên mọi giá trị mà bạn vẫn còn tin là có thể:
 
 $$
 P(\text{next} = 1 \mid \mathcal{D}) = \int_0^1 \theta\, p(\theta \mid \mathcal{D})\, d\theta = \frac{a + k}{a + b + n} .
@@ -254,3 +233,13 @@ Logit là log của tỉ lệ cược hậu nghiệm, và tiên nghiệm chỉ g
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.11 (Bayes' Rule).
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 2 (Probability: univariate models), mục về quy tắc Bayes.
 - [CS109 course reader, Beta Distribution](https://chrispiech.github.io/probabilityForComputerScientists/en/part4/beta/) và [ghi chú Stanford CS228 về học Bayes](https://ermongroup.github.io/cs228-notes/learning/bayesian/): mô hình Beta-Bernoulli từng bước, rồi đến Dirichlet và các hạn chế của tiên nghiệm liên hợp.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Quy tắc Bayes trên 146 con chim cánh cụt Adelie (73 cái, 73 đực): con này có phải con đực không? (a) Độ hợp lý p(x ∣ đực) và p(x ∣ cái) của cân nặng x, mỗi đường được khớp bằng một phân phối Gauss. Với một con nặng 3.9 kg, giả thuyết "đực" có độ hợp lý cao gấp 5.0 lần.
+
+(b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong.
+
+(c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes. Ở đây điều đó chỉ gần đúng: hệ số tương quan giữa chúng là 0.16 trong nhóm con đực và 0.40 trong nhóm con cái, nên phép cộng đếm hai lần một phần bằng chứng. Nếu mô hình hóa cả sự tương quan này, các log tỉ số nhỏ đi trung bình khoảng một phần năm, nhưng tỉ lệ phân loại đúng vẫn là 89%.
+
+</div>

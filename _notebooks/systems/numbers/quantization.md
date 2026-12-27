@@ -1,6 +1,6 @@
 ---
 title: Quantization
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [numerics, inference]
 aliases: [int8, int4]
@@ -43,7 +43,7 @@ Take four weights $$x = (0.513,\ -1.309,\ 0.047,\ 2.54)$$:
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div>
-<figcaption>Try it: a bell-shaped weight vector quantised with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption>
+<figcaption>Try it: a bell-shaped weight vector quantized with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption>
 </figure>
 
 ### Asymmetric quantization: when the range is lopsided

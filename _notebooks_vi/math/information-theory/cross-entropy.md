@@ -123,20 +123,9 @@ Hình 1 cho thấy cả hai hiệu ứng trên một bộ phân loại thật, c
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Ba ô hình. a: histogram, trên trục log, của loss cross-entropy cho từng chữ số trong 1497 chữ số viết tay được giữ lại để kiểm tra; phần lớn chữ số đoán đúng có loss từ 0.0001 đến 0.1 nat, còn 83 chữ số bị phân loại sai, màu đỏ, nằm ở đầu bên phải, từ khoảng 0.7 đến 11 nat, một phần ba trong số đó vượt quá đường nét đứt tại ln 10. b: theo số bước gradient descent trên trục log, cross-entropy trên tập huấn luyện giảm gần về 0, cross-entropy trên tập test giảm tới cực tiểu gần 0.19 (có đánh dấu) rồi tăng nhẹ, còn tỉ lệ lỗi trên tập test đi ngang gần 0.06. c: histogram chiều dài cánh hoa của 150 bông iris với hai cụm tách rời, gần 1.5 cm và từ 4 đến 6 cm; một Gaussian rộng màu xanh dương khớp bằng KL xuôi trải qua cả hai cụm và khoảng trống ở giữa, còn một Gaussian hẹp màu cam khớp bằng KL ngược chỉ nằm trên cụm lớn hơn." loading="lazy">
-<figcaption>Hình 1. Cross-entropy trên dữ liệu thật. (a) Đọc chữ số viết tay: số ít lỗi (5.5%) gánh 73% tổng loss. (b) Huấn luyện quá lâu thì loss kiểm tra tăng dần dù tỉ lệ lỗi vẫn như cũ: mô hình trở nên quá tự tin. (c) Khớp một cái chuông với hai cụm: KL xuôi (xanh dương) phủ cả hai, KL ngược (cam) chọn một.
+<figcaption>Hình 1. Cross-entropy trên dữ liệu thật. (a) Đọc chữ số viết tay: số ít lỗi (5.5%) gánh 73% tổng loss. (b) Huấn luyện quá lâu thì loss kiểm tra tăng dần dù tỉ lệ lỗi vẫn như cũ: mô hình trở nên quá tự tin. (c) Khớp một cái chuông với hai cụm: KL xuôi (xanh dương) phủ cả hai, KL ngược (cam) chọn một. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak) và Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng chỉ đóng góp rất ít loss. 83 lỗi sai (5.5% số chữ số) chiếm tới 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat.
-
-(b) Không dùng chính quy hóa (regularization), loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này làm giảm loss ở các câu trả lời đúng nhưng làm tăng loss ở các câu sai.
-
-(c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.84 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 nat với đường xanh và 1.62 với đường cam, còn KL(q ‖ p) bằng 0.78 với đường xanh và 0.39 với đường cam.
-
-</details>
 
 ### Cực tiểu hóa cross-entropy chính là ước lượng hợp lý cực đại {#minimizing-cross-entropy-is-maximum-likelihood}
 
@@ -180,9 +169,9 @@ Số hạng thứ hai tăng lên khi $$q$$ gần như không đặt xác suất 
 Vì KL không đối xứng, chọn thứ tự cho hai đối số là một quyết định mô hình hóa thực sự.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Hai đồng xu: con số theo cả hai chiều</summary>
+<summary markdown="span">Thử tính: với hai đồng xu $$(0.5, 0.5)$$ và $$(0.9, 0.1)$$, hai chiều khác nhau bao nhiêu?</summary>
 
-**Hai đồng xu.** Với $$p = (0.5, 0.5)$$ và $$q = (0.9, 0.1)$$:
+Với $$p = (0.5, 0.5)$$ và $$q = (0.9, 0.1)$$:
 $$\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737$$ bit, nhưng
 $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531$$ bit.
 
@@ -255,3 +244,13 @@ Nếu kết quả đó xuất hiện, loss của nó là $$-\log 0$$, tức vô 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), các mục về entropy tương đối (KL divergence).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): tài liệu bài giảng chính, chương 2 (logistic regression và phân loại nhiều lớp), nơi loss cross-entropy được suy ra từ ước lượng hợp lý cực đại.
 - [Dive into Deep Learning](https://d2l.ai/): mục "Softmax Regression" trong chương Linear Classification, và mục "Entropy, Cross-Entropy, and KL Divergence" ở phần toán học.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng chỉ đóng góp rất ít loss. 83 lỗi sai (5.5% số chữ số) chiếm tới 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat.
+
+(b) Không dùng chính quy hóa (regularization), loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này làm giảm loss ở các câu trả lời đúng nhưng làm tăng loss ở các câu sai.
+
+(c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.84 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 nat với đường xanh và 1.62 với đường cam, còn KL(q ‖ p) bằng 0.78 với đường xanh và 0.39 với đường cam.
+
+</div>

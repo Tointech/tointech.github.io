@@ -1,19 +1,34 @@
 ---
 title: Gradient Descent
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [optimization]
 aliases: [GD]
 ---
+
 > **Why it matters.** Training a model means finding parameters that make a loss small, and for almost every interesting model there is no formula for the answer. Gradient descent is the universal fallback: start somewhere, compute which way is downhill, take a small step, repeat. Every neural network you will meet is trained by some version of it.
 
 **Builds on:** [[Derivatives]] · [[Gradients]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Momentum and Adam]] · [[Convexity]] · [[Backpropagation]]
 {: .nb-path}
 
 ## Walking downhill
+
 You are standing on a foggy hillside and want to reach the valley floor. You cannot see the valley, but you can feel the slope under your feet. The sensible plan: face the steepest downhill direction, take a step, feel the slope again, repeat.
 
 The loss $$L(\theta)$$ is the height of the hill, the parameters $$\theta$$ are your position, and the [[Gradient]] $$\nabla_\theta L$$ points straight *uphill*. So you step in the direction $$-\nabla_\theta L$$. The only real decision is the **step size**: tiny steps waste time, huge steps overshoot the valley and land higher up on the other side.
+
+In the valley below, a step size of 0.1 is slow and 0.5 lands exactly on the lowest point. What will 0.9 do: climb out of the valley, or still get there?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="valley" data-config='{"lr":0.1}'></div>
+<figcaption>A ball in the valley L(w) = (w − 3)², starting at w = 0. Each step is the step size times the slope under the ball. Pick a step size, then press ▶.</figcaption>
+</figure>
+
+What to notice:
+
+- The steps get shorter by themselves near the bottom, because the slope gets flatter. Nobody has to slow the ball down.
+- At 0.9 the ball jumps over the lowest point every time and still gets there. After each step it is exactly as high as with 0.1.
+- At 1.1 every jump lands higher than the last one. Above 1 this valley cannot be descended at all.
 
 Repeat until the loss stops improving:
 
@@ -27,11 +42,13 @@ $$
 
 The algorithm in full:
 
-1. Initialise $$\theta_0$$ (randomly for neural networks, zeros are fine for linear models).
+1. Initialize $$\theta_0$$ (randomly for neural networks, zeros are fine for linear models).
 2. For $$t = 0, 1, 2, \dots$$: compute $$g_t = \nabla_\theta L(\theta_t)$$ and set $$\theta_{t+1} = \theta_t - \eta g_t$$.
 3. Stop when $$\lVert g_t \rVert$$ is tiny, the validation loss stops improving, or the compute budget runs out.
 
 ## Why a small step always helps
+
+Look closely enough at any smooth hill and it looks like a straight slope. On a straight slope, a step downhill always takes you lower. So as long as the step is small enough for the hill to look straight, the loss must go down.
 
 A first-order [[Taylor Expansion]] around $$\theta$$ with step $$-\eta g$$, where $$g = \nabla_\theta L(\theta)$$, gives
 
@@ -51,7 +68,7 @@ Take a 1-D quadratic $$L(w) = \tfrac{a}{2} w^2$$ with curvature $$a > 0$$. The u
 
 ### Three step sizes on (w − 3)²
 
-Minimise $$L(w) = (w - 3)^2$$ starting from $$w_0 = 0$$. The derivative is $$L'(w) = 2(w - 3)$$, so the update is $$w \leftarrow w - 2\eta (w - 3)$$. The curvature is $$a = 2$$, so we expect convergence for $$\eta < 2/a = 1$$.
+Minimize $$L(w) = (w - 3)^2$$ starting from $$w_0 = 0$$. The derivative is $$L'(w) = 2(w - 3)$$, so the update is $$w \leftarrow w - 2\eta (w - 3)$$. The curvature is $$a = 2$$, so we expect convergence for $$\eta < 2/a = 1$$.
 
 **η = 0.1** (the distance to 3 is multiplied by $$1 - 2\eta = 0.8$$ each step):
 
@@ -77,7 +94,14 @@ $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
 $$
 
-where $$A$$ is the [[Hessian]], symmetric with positive [[Eigenvalues]] $$\lambda_1 \ge \dots \ge \lambda_d > 0$$. The gradient is $$A(\theta - \theta^\ast)$$. Track the error $$e_t = \theta_t - \theta^\ast$$ through one step:
+where $$A$$ is the [[Hessian]], symmetric with positive [[Eigenvalues]] $$\lambda_1 \ge \dots \ge \lambda_d > 0$$. The gradient is $$A(\theta - \theta^\ast)$$.
+
+The bowl can be cut along its own axes, the eigenvectors of $$A$$, and along each axis gradient descent behaves exactly like the 1-D valley above. In direction $$i$$, every step multiplies the remaining distance by $$1 - \eta\lambda_i$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why the directions do not disturb each other</summary>
+
+Track the error $$e_t = \theta_t - \theta^\ast$$ through one step:
 
 $$
 e_{t+1} = e_t - \eta A e_t = (I - \eta A)\, e_t.
@@ -90,6 +114,8 @@ c_{t+1} = Q^\top (I - \eta Q \Lambda Q^\top)\, Q\, c_t = (I - \eta \Lambda)\, c_
 $$
 
 $$I - \eta\Lambda$$ is diagonal, so the coordinates do not interact: along eigenvector $$i$$ the error is multiplied by $$1 - \eta\lambda_i$$ every step, exactly the 1-D story above with $$a = \lambda_i$$. After $$t$$ steps, $$c_{t,i} = (1 - \eta\lambda_i)^t\, c_{0,i}$$.
+
+</details>
 
 **Stability.** Every factor must have $$\lvert 1 - \eta\lambda_i \rvert < 1$$, and the strictest one is the steepest direction:
 
@@ -186,17 +212,17 @@ where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. 
 </figure>
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"start":[-4,2.5]}'></div>
-<figcaption>Try it: the same bowl as Figure 1, L = ½(x² + 10y²). At η = 0.19 the path zig-zags across the steep y-direction; lower η to 0.03 and it stops zig-zagging but crawls along x; push η just past 0.2 and it diverges. Then, at a small η, raise the momentum to 0.9 and watch the shallow direction get covered much faster. Click the plot to start somewhere else.</figcaption>
+<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
+<figcaption>Try it: the same bowl as Figure 1, L = ½(x² + 10y²). Press ▶ and watch the zig-zag at η = 0.19. Then try η = 0.03 (no zig-zag, but slow) and η just above 0.2 (it flies away). At a small η, a momentum of 0.9 covers the flat direction much faster. Click the plot to start somewhere else.</figcaption>
 </figure>
 
-This is also why feature scaling matters. If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardise inputs first.
+This is also why feature scaling matters. If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardize inputs first.
 
 Figure 2 measures this on a real least-squares problem, where the loss is exactly quadratic and the analysis above applies without approximation.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Three panels for least-squares regression of penguin body mass on flipper length and bill depth. a: loss contours over the two weights in original units form long, thin vertical ellipses; the gradient-descent path from the origin makes one long jump to the valley floor and then crawls a short way up the valley, ending well below the minimum (black cross) after 40 steps. b: after standardizing the features the contours are mildly tilted ellipses; the path reaches the minimum in about ten visible steps. c: loss gap relative to the start on a log scale against step, up to 300 steps; the standardized run (blue) falls below 10 to the minus 12 within about 45 steps, while the original-units run (red) drops once and then declines along a straight line only to about 10 to the minus 6 at step 300; dashed lines show the predicted rates, parallel to the measured ones." loading="lazy">
-<figcaption>Figure 2. Gradient descent on a real quadratic: predict body mass (kg) of 342 penguins from flipper length and bill depth by least squares, features centred, starting from w = 0, with η = 1/λmax. (a) In millimetres, flipper length varies about 14 mm and bill depth about 2 mm, so the Hessian's eigenvalues are 198 and 2.5 and κ = 78. The first step wipes out the error along the steep direction; then each step shrinks the rest by only 1 − 1/κ = 0.987, and after 40 steps the bill-depth weight has covered less than a third of the way to its optimum. (b) Standardized, κ = 3.8 (what remains comes only from the −0.58 correlation between the two features), and the path reaches the minimum directly. (c) The loss gap: standardized, it falls by a factor of a million in 21 steps; in original units it takes 300 steps to get to 1.6 × 10⁻⁶. Measured slopes match the predicted rate (1 − 1/κ)²ᵗ (dashed), a straight line on this log scale.
+<figcaption>Figure 2. Predicting the body mass of 342 penguins from two measurements. (a) In millimetres the valley is long and thin: after 40 steps one weight is still less than a third of the way. (b) With standardized inputs the path goes straight to the minimum. (c) Standardized, the loss gap falls a million times in 21 steps; in the original units it takes about 300. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -207,6 +233,11 @@ Real losses are not quadratic, but the same bound holds if the curvature never e
 $$
 L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
 $$
+
+This is enough for a guarantee. For any step size $$\eta < 2/\beta$$, **every** step lowers the loss, unless the ground is already flat. The safest choice is $$\eta = 1/\beta$$, which has the largest guaranteed drop.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof, and how fast the gradient shrinks</summary>
 
 Plug in the GD step $$\theta' = \theta - \eta g$$:
 
@@ -220,7 +251,9 @@ $$
 \min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
 $$
 
-so the gradient must become small. This holds for non-convex losses too: GD always reaches a flat point. Whether that point is a global minimum needs more, such as [[Convexity]]. For neural networks GD finds *a* low point, not *the* lowest; in high dimensions saddle points and flat regions are a bigger practical issue than bad local minima.
+</details>
+
+The loss cannot keep dropping forever, so over many steps the gradient must become small. This holds for non-convex losses too: GD always reaches a flat point. Whether that point is a global minimum needs more, such as [[Convexity]]. For neural networks GD finds *a* low point, not *the* lowest; in high dimensions saddle points and flat regions are a bigger practical issue than bad local minima.
 
 ## Setting the learning rate, and what comes next
 
@@ -272,8 +305,19 @@ The loss curves far more steeply along the large-valued feature's weight, so the
 </details>
 
 ## Learn more
+
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.1 on gradient descent and step sizes.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 4 (Numerical Computation) explains gradient-based optimization, the Hessian and the condition number.
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): interactive version of Figure 1; play with the step size and watch GD diverge.
 - [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): the "Gradient descent, how neural networks learn" chapter for the visual picture.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Gradient descent on a real quadratic: predict body mass (kg) of 342 penguins from flipper length and bill depth by least squares, features centred, starting from w = 0, with η = 1/λmax. (a) In millimetres, flipper length varies about 14 mm and bill depth about 2 mm, so the Hessian's eigenvalues are 198 and 2.5 and κ = 78. The first step wipes out the error along the steep direction; then each step shrinks the rest by only 1 − 1/κ = 0.987, and after 40 steps the bill-depth weight has covered less than a third of the way to its optimum.
+
+(b) Standardized, κ = 3.8 (what remains comes only from the −0.58 correlation between the two features), and the path reaches the minimum directly.
+
+(c) The loss gap: standardized, it falls by a factor of a million in 21 steps; in original units it takes 300 steps to get to 1.6 × 10⁻⁶. Measured slopes match the predicted rate (1 − 1/κ)²ᵗ (dashed), a straight line on this log scale.
+
+</div>

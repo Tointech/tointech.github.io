@@ -1,10 +1,11 @@
 ---
 title: Vim
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
 ---
+
 > **Why it matters.** Sooner or later you will need to edit a file on a server with no graphical editor: a config in `/etc`, a training script on a compute node, the message `git commit` opens for you. Some `vi` is installed on almost every Linux machine, and Vim is the editor `git` opens on many of them. Ten minutes of Vim gets you safely in and out of any file. A few weeks of practice turns its small "editing language" into the fastest way to change code over SSH.
 
 **Builds on:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]]<br>**Leads to:** [[Git on the Command Line]] · [[tmux and Long-Running Jobs]]
@@ -130,7 +131,7 @@ How much do motions save? Figure 2 counts it on a real file: the fewest keystrok
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vim-keystrokes.png" alt="Two panels. a: cumulative distributions of the keystrokes needed for 600 random trips from a cursor position to a word start up to 30 lines away in a 336-line Python training script. With motions, every trip takes 1 to 7 keys and the median is 4; with h j k l only, trips take from 2 to 138 keys and the median is 25. b: median keystrokes against the number of lines between cursor and target: with h j k l the median rises from 10 on the same line to 34 at 26 to 30 lines; with motions it stays between 2 and 5." loading="lazy">
-<figcaption>Figure 2. Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. The cursor moves as in Vim: <code>j</code> and <code>k</code> remember their column when they cross a shorter line. (a) With only <code>h j k l</code> the median trip takes 25 keys and one in ten takes 54 or more. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7. (b) Arrow-key cost grows with distance, from 10 keys on the same line to 34 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 6% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
+<figcaption>Figure 2. The fewest keys needed to reach a word, for 600 random trips in a 336-line Python file. (a) With only <code>h j k l</code> the median trip takes 25 keys; with counts, word motions and <code>f</code>/<code>t</code> it takes 4. (b) Arrow-key cost grows with distance, up to 34 keys at 26 to 30 lines away, while motions stay at 2 to 5: with a count, a jump of 20 lines (<code>20j</code>) costs 3 keys. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: train.py from Karpathy's nanoGPT (2022, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
@@ -171,7 +172,7 @@ y3j    copy this line and the three below
 
 An operator typed twice acts on whole lines: `dd` deletes the line, `yy` copies it, `cc` changes it, `>>` indents it, and `3dd` deletes three lines. `x` deletes the character under the cursor, and `p` puts (pastes) what you last deleted or yanked after the cursor (`P` before it). So `ddp` swaps two lines, and `xp` swaps two characters.
 
-The payoff is that learning one new motion gives you a new command for *every* operator. Learn `}` (jump to the next blank line) and you get `d}`, `y}`, `c}` and `>}` for free. That is why Vim users say they "speak" Vim instead of memorising shortcuts.
+The payoff is that learning one new motion gives you a new command for *every* operator. Learn `}` (jump to the next blank line) and you get `d}`, `y}`, `c}` and `>}` for free. That is why Vim users say they "speak" Vim instead of memorizing shortcuts.
 
 ### Text objects: edit the thing, not the distance
 
@@ -253,7 +254,7 @@ The common surprise: you yank a line, delete another line, press `p`, and get th
 
 - **Select with the terminal.** Your terminal emulator (on your laptop) can copy whatever is on screen. If Vim's mouse support is on, hold `Shift` (on macOS often `Option`) while selecting so the terminal, not Vim, handles the mouse. Turn line numbers off first (`:set nonu nornu`) so they are not copied too.
 - **OSC 52.** Many modern terminals accept a special escape sequence that lets a remote program set your *local* clipboard. Neovim 0.10 and later turn it on by themselves over SSH if the terminal reports support and you have not set the `clipboard` option. Inside tmux this check can fail; from 0.11 on, `let g:clipboard = 'osc52'` forces it. Vim 9.2 (2026) comes with an optional `osc52` package (`:help package-osc52`); older versions need a small plugin. tmux can pass it through too.
-- **Pasting in.** When you paste a block of code into Insert mode, old Vim versions auto-indent every line again and the code drifts to the right. Recent Vim and Neovim recognise a terminal paste (bracketed paste) and avoid this. If you still see the staircase, run `:set paste` before pasting and `:set nopaste` after.
+- **Pasting in.** When you paste a block of code into Insert mode, old Vim versions auto-indent every line again and the code drifts to the right. Recent Vim and Neovim recognize a terminal paste (bracketed paste) and avoid this. If you still see the staircase, run `:set paste` before pasting and `:set nopaste` after.
 
 ## Files, buffers, windows and tabs
 
@@ -386,6 +387,16 @@ Commands are built as operator + count + motion, and any operator combines with 
 ## Learn more
 
 - `vimtutor` (built in): the interactive 30-minute lesson. In Vim, `:help user-manual` opens the full user manual; its first chapters follow the same path as this note.
-- [The Missing Semester of Your CS Education, "Editors (Vim)"](https://missing.csail.mit.edu/2020/editors/): MIT's lecture on Vim's modes, the editing language, and customisation, with exercises.
+- [The Missing Semester of Your CS Education, "Editors (Vim)"](https://missing.csail.mit.edu/2020/editors/): MIT's lecture on Vim's modes, the editing language, and customization, with exercises.
 - [Vim](https://www.vim.org/) and [Neovim](https://neovim.io/): the official sites, with documentation and downloads.
 - Drew Neil, *Practical Vim*: a book of short recipes that teaches the operator + motion grammar and the dot command especially well.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. The cursor moves as in Vim: <code>j</code> and <code>k</code> remember their column when they cross a shorter line.
+
+(a) With only <code>h j k l</code> the median trip takes 25 keys and one in ten takes 54 or more. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7.
+
+(b) Arrow-key cost grows with distance, from 10 keys on the same line to 34 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 6% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
+
+</div>

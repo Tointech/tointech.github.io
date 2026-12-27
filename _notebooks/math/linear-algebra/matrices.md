@@ -110,12 +110,7 @@ $$
 
 In the sum $$\sum_l A_{il} B_{lj}$$, the index $$l$$ runs over the $$k$$ intermediate coordinates: a mismatch would mean pairing numbers that do not correspond. In code, write the shapes down before multiplying; most bugs are a missing transpose. And note that `A * B` in NumPy/PyTorch is element-wise, while `A @ B` is matrix multiplication.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">How much work is one product?</summary>
-
 **Cost.** The result has $$m \cdot n$$ entries, each a dot product of length $$k$$, so a product costs $$m k n$$ multiply-adds, usually counted as $$2mkn$$ FLOPs. Two $$4096 \times 4096$$ matrices take $$2 \cdot 4096^3 \approx 1.4 \times 10^{11}$$ FLOPs. This count is the unit of almost every cost estimate in [[FLOPs and Memory of a Transformer]].
-
-</details>
 
 ### The outer-product view
 
@@ -128,7 +123,7 @@ $$
 Each term is a column times a row, an $$m \times n$$ matrix of rank 1. So a product with inner size $$k$$ is a sum of $$k$$ rank-1 pieces, and its rank is at most $$k$$. That is the idea behind [[Fine-Tuning and LoRA|LoRA]] (a $$d \times d$$ update written as $$(d \times r)(r \times d)$$ with small $$r$$) and behind the batch weight gradient in [[Jacobian, Hessian and Matrix Calculus]] (a sum of one outer product per example).
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Check it on the running example</summary>
+<summary markdown="span">Try it: do the rank-1 pieces of the running example add up to $$AB$$?</summary>
 
 Check on the running example: column 1 of $$A$$, $$(2, 1)$$, times row 1 of $$B$$, $$(0, -1)$$, gives $$\begin{bmatrix} 0 & -2 \\ 0 & -1 \end{bmatrix}$$; column 2 of $$A$$, $$(-1, 1)$$, times row 2 of $$B$$, $$(1, 0)$$, gives $$\begin{bmatrix} -1 & 0 \\ 1 & 0 \end{bmatrix}$$. Their sum is $$\begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$, which is $$AB$$ computed entry by entry in the next section.
 
@@ -144,29 +139,13 @@ Figure 1 applies these maps to a photograph. Place the photo in the unit square 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/matrices-photo-transforms.png" alt="Four panels on the same scale. a: a photograph of a pagoda filling the unit square, with an orange arrow along e₁ at the bottom and a blue arrow along e₂ on the left. b: the photo after A = [2 −1; 1 1], sheared into a parallelogram with corners at 0, (2, 1), (1, 2) and (−1, 1); the orange arrow now ends at (2, 1), the blue one at (−1, 1). c: the photo after AB, a parallelogram lying to the left of the origin with the pagoda upside down and tilted. d: the photo after BA, a different parallelogram standing up to the left of the origin, the pagoda on its side. Panels b to d note that the area is multiplied by 3; the dashed unit square marks where the photo started." loading="lazy">
-<figcaption>Figure 1. The matrices of the running example applied to a photo. (a) The original. (b) After A: straight lines stay straight, the area is 3 times larger. (c) First rotate, then A. (d) First A, then rotate. The two results differ, so the order matters.
+<figcaption>Figure 1. The matrices of the running example applied to a photo. (a) The original. (b) After A: straight lines stay straight, the area is 3 times larger. (c) First rotate, then A. (d) First A, then rotate. The two results differ, so the order matters. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Photo: Daniel Buechele, CC BY 2.0 (scikit-learn sample image china.jpg). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-The running example's matrices applied to a photograph. (a) The photo fills the unit square; the arrows are e₁ (orange) and e₂ (blue).
-
-(b) A sends e₁ to its first column (2, 1) and e₂ to its second column (−1, 1), and the rest of the picture follows: straight lines stay straight, parallel lines stay parallel, and the area grows by det A = 3.
-
-(c, d) Composition in both orders. AB = \[−1 −2; 1 −1\] first rotates the photo by 90° and then applies A; BA = \[−1 −1; 2 −1\] applies A and then rotates. The two pictures differ, so AB ≠ BA, but both have area 3, because det(AB) = det(BA) = det A · det B = 3.
-
-</details>
-
 Composition also explains the product rule $$\det(AB) = \det A \cdot \det B$$: scaling areas by $$\det B$$ and then by $$\det A$$ scales them by the product. Both $$AB$$ and $$BA$$ above have determinant $$3 \cdot 1 = 3$$: the order changes the map, not the area factor.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The transpose reverses the order: why</summary>
-
 The transpose reverses the order: $$(AB)^\top = B^\top A^\top$$. Entry $$(i, j)$$ of the left side is $$(AB)_{ji} = \sum_l A_{jl} B_{li} = \sum_l (B^\top)_{il} (A^\top)_{lj}$$, which is entry $$(i, j)$$ of the right side. The shapes agree too: $$(n \times k)(k \times m)$$.
-
-</details>
 
 ## Layers, batches and the rest of ML
 
@@ -221,3 +200,13 @@ $$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, one output r
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2, sections 2.2 (matrices) and 2.7 (linear mappings).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, sections 2.2–2.3 (multiplying matrices and vectors; identity and inverse).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 2, "Solving Linear Equations" (elimination); matrix multiplication is in section 1.4 of the 6th edition and section 2.4 of the 5th.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** The running example's matrices applied to a photograph. (a) The photo fills the unit square; the arrows are e₁ (orange) and e₂ (blue).
+
+(b) A sends e₁ to its first column (2, 1) and e₂ to its second column (−1, 1), and the rest of the picture follows: straight lines stay straight, parallel lines stay parallel, and the area grows by det A = 3.
+
+(c, d) Composition in both orders. AB = \[−1 −2; 1 −1\] first rotates the photo by 90° and then applies A; BA = \[−1 −1; 2 −1\] applies A and then rotates. The two pictures differ, so AB ≠ BA, but both have area 3, because det(AB) = det(BA) = det A · det B = 3.
+
+</div>

@@ -44,16 +44,11 @@ How would you compute $$e^{0.1}$$ with only multiplication and addition? You kno
 
 Each coefficient controls exactly one derivative at $$h = 0$$, so they can be chosen one at a time without disturbing each other. That is why adding a term in the animation never spoils the match at 0.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why the factorial appears</summary>
-
-The trick is that each coefficient controls exactly one derivative at $$h = 0$$. Differentiate $$h^k$$ exactly $$k$$ times and you get the constant $$k!$$; differentiate it fewer times and a power of $$h$$ survives, which is $$0$$ at $$h = 0$$; differentiate it more times and you get $$0$$. So
+Differentiate $$h^k$$ exactly $$k$$ times and you get the constant $$k!$$; differentiate it fewer times and a power of $$h$$ survives, which is $$0$$ at $$h = 0$$; differentiate it more times and you get $$0$$. So
 
 $$
 p^{(k)}(0) = k!\, c_k .
 $$
-
-</details>
 
 Matching the $$k$$-th derivative of $$f$$ at a point $$a$$ gives $$c_k = f^{(k)}(a)/k!$$. This is the **Taylor series** of $$f$$ around $$a$$:
 
@@ -85,16 +80,11 @@ These are the terms the animation adds: the flat line, the bend down, the correc
 
 A good rule of thumb: **the error is about as big as the first term you dropped.** Two examples make this concrete.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The exact statement: Lagrange's remainder</summary>
-
 The error after the order-$$n$$ term has a clean form: for some point $$\xi$$ between $$a$$ and $$a + h$$,
 
 $$
 f(a + h) - \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\, h^k = \frac{f^{(n+1)}(\xi)}{(n+1)!}\, h^{n+1} .
 $$
-
-</details>
 
 ### e to the 0.1
 
@@ -125,20 +115,9 @@ Figure 1 computes both effects: the partial sums of $$\ln(1 + x)$$ on either sid
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/taylor-series-convergence.png" alt="Three panels. a: ln(1 + x) in black with its Taylor polynomials of order 2, 5, 10 and 25 around 0; all hug the curve between −1 and 1, and beyond the dashed line at x = 1 the higher orders shoot off upward or downward. b: log–log plot of the error of the order-1 to order-4 polynomials of e to the h against h from 0.001 to 1; four straight lines of slope 2, 3, 4 and 5, with dots at h = 0.1. c: a logistic-regression loss on penguin data along the negative gradient as a function of the learning rate, in black, with the order-1 tangent line falling straight down and the order-2 parabola almost on top of the true curve; dotted lines mark the parabola's minimum η* and twice it, where the loss is back near its starting value." loading="lazy">
-<figcaption>Figure 1. (a) Inside x = 1 more terms help; beyond it every extra term makes things worse. (b) For e^h, each order gives a straight line on log–log axes: the higher the order, the faster the error falls as h shrinks. (c) A real loss (black) and its order-2 parabola are almost the same curve, all the way past the best step η*.
+<figcaption>Figure 1. (a) Inside x = 1 more terms help; beyond it every extra term makes things worse. (b) For e^h, each order gives a straight line on log–log axes: the higher the order, the faster the error falls as h shrinks. (c) A real loss (black) and its order-2 parabola are almost the same curve, all the way past the best step η*. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-(a) Inside the radius of convergence, adding terms helps: at x = 0.5 the order-25 polynomial is off by 4·10⁻¹⁰. Beyond x = 1 adding terms makes things worse, since every order swings away from ln(1 + x) in its own direction.
-
-(b) For e^h the order-n error falls like h^(n+1), a straight line of slope n + 1 on log–log axes; the dots at h = 0.1 are the errors in the table (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
-
-(c) A real, non-quadratic loss: logistic regression predicting sex from standardized body mass and bill depth for 333 penguins, from a starting point away from the optimum, walked along −g. The order-2 model puts the best step at η* = ‖g‖²/(gᵀHg) = 8.6, where the true loss falls from 0.574 to 0.249 (the model predicts 0.242). At 2η* the loss is back up to 0.542, close to where it started, as the parabola predicts.
-
-</details>
 
 ## Many variables: gradient and Hessian
 
@@ -174,9 +153,9 @@ Plug them into the one-variable series $$g(1) \approx g(0) + g'(0) + \tfrac12 g'
 </details>
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">A check with numbers: log-sum-exp</summary>
+<summary markdown="span">Try it: how close does the formula get for $$\log(e^{x_1} + e^{x_2})$$ near $$(0, 0)$$?</summary>
 
-**A check with log-sum-exp.** Take $$f(\mathbf{x}) = \log(e^{x_1} + e^{x_2})$$, the smooth max behind [[Softmax]], at $$\mathbf{x} = (0, 0)$$. There $$f = \log 2 = 0.6931$$, the gradient is the softmax $$p = (\tfrac12, \tfrac12)$$, and the Hessian is $$\operatorname{diag}(p) - p\,p^\top$$, whose entries are $$\pm\tfrac14$$. For the step $$\mathbf{h} = (0.2, -0.1)$$:
+Take $$f(\mathbf{x}) = \log(e^{x_1} + e^{x_2})$$, the smooth max behind [[Softmax]], at $$\mathbf{x} = (0, 0)$$. There $$f = \log 2 = 0.6931$$, the gradient is the softmax $$p = (\tfrac12, \tfrac12)$$, and the Hessian is $$\operatorname{diag}(p) - p\,p^\top$$, whose entries are $$\pm\tfrac14$$. For the step $$\mathbf{h} = (0.2, -0.1)$$:
 
 1. Linear term: $$p^\top \mathbf{h} = 0.1 - 0.05 = 0.05$$, so order 1 gives $$0.7431$$.
 2. Quadratic term: $$\mathbf{h}^\top H \mathbf{h} = \tfrac14 (h_1 - h_2)^2 = \tfrac14 \cdot 0.09 = 0.0225$$; half of it is $$0.01125$$, so order 2 gives $$0.75440$$.
@@ -210,12 +189,7 @@ This is a parabola in $$\eta$$. The linear part pulls the loss down, the quadrat
 
 Figure 1c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from $$\eta = 0$$ to past $$2\eta^\ast$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The same rule on quadratic and non-quadratic losses</summary>
-
 On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.
-
-</details>
 
 ## Newton's method: jump to the bottom of the parabola
 
@@ -249,9 +223,6 @@ Near the answer the error roughly **squares** each step (quadratic convergence):
 
 In short: the curvature matrix of a large network is far too big to compute, too noisy to trust, and its "bottom of the parabola" is sometimes a hilltop.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Three obstacles, and the cheap stand-ins</summary>
-
 On an exactly quadratic loss Newton lands on the minimum in one step, whatever the condition number, because it rescales every eigen-direction of $$H$$ by its own curvature. Three things stand in the way for deep learning:
 
 - **Cost.** $$H$$ has $$n^2$$ entries and solving with it costs about $$n^3$$ operations; for $$n = 10^9$$ parameters that is out of reach ([[Jacobian, Hessian and Matrix Calculus]]).
@@ -260,21 +231,14 @@ On an exactly quadratic loss Newton lands on the minimum in one step, whatever t
 
 What survives are cheap stand-ins: quasi-Newton methods such as L-BFGS build a low-rank curvature estimate from recent gradients, and Adam divides each coordinate by a running scale of its gradients, a diagonal and very rough relative of $$H^{-1}$$. In between sit K-FAC ([Martens and Grosse, 2015](https://arxiv.org/abs/1503.05671)) and Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)): for each $$m \times n$$ weight matrix they rescale the gradient with two small matrices, one $$m \times m$$ and one $$n \times n$$, instead of one $$mn \times mn$$ matrix.
 
-</details>
-
 ## Other places the expansion appears
 
 The same "keep two terms" move shows up all over ML.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Four places: uncertainty, KL divergence, wide networks, and where it fails</summary>
 
 - **Propagating uncertainty (the delta method).** If $$X$$ has mean $$\mu$$ and small spread, $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, so $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). For $$X$$ with mean 10 and standard deviation 1, $$\ln X$$ has standard deviation about $$1/10 = 0.1$$.
 - **KL divergence is locally quadratic.** Expanding $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ to second order in $$\delta$$ gives $$\tfrac12\, \delta^\top F \delta$$, where $$F$$ is the Fisher information matrix (the zeroth- and first-order terms vanish because KL is 0 and minimal at $$\delta = 0$$). For a coin with $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, so moving to $$p = 0.6$$ costs about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nats; the exact value is $$0.0204$$. This is the basis of natural-gradient methods and of trust regions in [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Linearizing a network.** A network $$f(x; \theta)$$ expanded to first order in its weights around $$\theta_0$$ is linear in $$\theta - \theta_0$$. When very wide networks barely move their weights during training, this linear model describes training well (the neural tangent kernel view); real networks usually move far enough that it breaks down.
 - **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are practical admissions that the quadratic model is trustworthy only in a small neighbourhood.
-
-</details>
 
 ## Check yourself
 
@@ -318,3 +282,13 @@ To first order, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ with $$f'(4) 
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): the chapter "Taylor series".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5, the sections on Taylor series and on linearization and multivariate Taylor series.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (the second-order Taylor argument for step sizes).
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** (a) Inside the radius of convergence, adding terms helps: at x = 0.5 the order-25 polynomial is off by 4·10⁻¹⁰. Beyond x = 1 adding terms makes things worse, since every order swings away from ln(1 + x) in its own direction.
+
+(b) For e^h the order-n error falls like h^(n+1), a straight line of slope n + 1 on log–log axes; the dots at h = 0.1 are the errors in the table (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
+
+(c) A real, non-quadratic loss: logistic regression predicting sex from standardized body mass and bill depth for 333 penguins, from a starting point away from the optimum, walked along −g. The order-2 model puts the best step at η* = ‖g‖²/(gᵀHg) = 8.6, where the true loss falls from 0.574 to 0.249 (the model predicts 0.242). At 2η* the loss is back up to 0.542, close to where it started, as the parabola predicts.
+
+</div>

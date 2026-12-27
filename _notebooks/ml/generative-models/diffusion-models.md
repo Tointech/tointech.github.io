@@ -1,20 +1,23 @@
 ---
 title: Diffusion Models
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [generative-models, deep-learning]
 ---
+
 > **Why it matters.** Diffusion models generate images, audio and video by learning to undo noise: start from pure Gaussian noise and denoise step by step until a sample appears. They train with a simple, stable regression loss (predict the noise that was added), avoid the adversarial game of [[Generative Adversarial Networks|GANs]] and the blur of [[VAE|VAEs]], and are behind Stable Diffusion, DALL·E 3, Imagen and most current video models.
 
 **Builds on:** [[Gaussian Distribution]] · [[Neural Networks]] · [[Autoencoders and VAEs]] · [[Generative Adversarial Networks]]<br>**Leads to:** [[Flow Matching]] · [[Policy Gradients]] · [[CLIP]]
 {: .nb-path}
 
 ## Generating by denoising
+
 Destroying an image is easy: add a little Gaussian noise, then a little more, and after enough steps nothing of the image is left but a sample from $$\mathcal{N}(0, I)$$. Each single step changes the image only slightly, so each step should be easy to *undo* approximately: given a slightly noisy image, guess a slightly cleaner one. A **diffusion model** learns that one small undo step with a neural network, then generates by starting from pure noise and applying it hundreds of times.
 
 The idea splits the hard problem (map noise to an image in one shot, as a GAN generator must) into many easy ones (remove a bit of noise), each trained by plain regression. It is a direct descendant of the denoising autoencoder ([[Autoencoders and VAEs]]): the network is a denoiser, trained at every noise level at once.
 
 ## The forward process: adding noise
+
 Fix a number of steps $$T$$ (DDPM, the 2020 model by Ho, Jain and Abbeel that made the approach practical, uses $$T = 1000$$) and a **noise schedule** $$\beta_1, \dots, \beta_T$$ of small variances. Starting from a data point $$x_0$$, each step is
 
 $$
@@ -30,7 +33,17 @@ $$
 Without the shrink factor the variance would grow at every step; with it, the signal fades while the total scale stays put, and the end point is very close to a standard [[Gaussian]].
 
 ### Jumping to any step in closed form
-Training needs noisy samples $$x_t$$ at random $$t$$, and simulating $$t$$ steps each time would be slow. Fortunately the steps compose. Write $$\alpha_t = 1 - \beta_t$$ and do two steps:
+
+Training needs noisy samples $$x_t$$ at random $$t$$, and simulating $$t$$ steps each time would be slow. Fortunately many small doses of Gaussian noise add up to one large dose, so we can jump there directly. With $$\alpha_t = 1 - \beta_t$$ and their product $$\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$$,
+
+$$
+x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why many small steps equal one big one</summary>
+
+Do two steps:
 
 $$
 x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t
@@ -44,11 +57,9 @@ $$
 = \sqrt{\alpha_t \alpha_{t-1}} \, x_{t-2} + \Big( \sqrt{\alpha_t (1 - \alpha_{t-1})} \, \epsilon_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t \Big) .
 $$
 
-The bracket is a sum of two independent zero-mean Gaussians, so it is Gaussian with variance $$\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}$$. By induction, with $$\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$$,
+The bracket is a sum of two independent zero-mean Gaussians, so it is Gaussian with variance $$\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}$$. Two steps therefore look like one step with $$\alpha_t \alpha_{t-1}$$ in place of $$\alpha_t$$. Repeating this down to $$x_0$$ gives the formula above.
 
-$$
-x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
-$$
+</details>
 
 So $$x_t$$ is a weighted mix of the clean data and one fresh noise vector, with squared weights summing to 1. The single number $$\bar{\alpha}_t$$ is the fraction of signal variance left. For the DDPM linear schedule ($$\beta_t$$ from $$10^{-4}$$ to $$0.02$$), $$\bar{\alpha}_t$$ is about $$0.90$$ at $$t = 100$$, $$0.52$$ at $$t = 250$$, $$0.079$$ at $$t = 500$$ and $$4 \times 10^{-5}$$ at $$t = 1000$$: by the end, the signal's coefficient $$\sqrt{\bar{\alpha}_T} \approx 0.006$$ is negligible.
 
@@ -60,6 +71,7 @@ So $$x_t$$ is a weighted mix of the clean data and one fresh noise vector, with 
 The **cosine schedule** (Nichol and Dhariwal, 2021) defines $$\bar{\alpha}_t$$ directly as a squared cosine of $$t/T$$ (with a small offset), which falls slowly at both ends. The linear schedule wastes many of its last steps on images that are already pure noise; the cosine one spends them more usefully, which matters most for small images.
 
 ## The reverse process: learning to denoise
+
 To generate, we need the reverse steps $$q(x_{t-1} \mid x_t)$$. These depend on the whole data distribution (which images could have produced this noisy one?) and are intractable. Two facts make learning them feasible.
 
 <figure class="nb-fig">
@@ -87,7 +99,9 @@ $$
 with $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)$$. The posterior mean is a weighted average of where we came from ($$x_0$$) and where we are ($$x_t$$). During training we *have* $$x_0$$, so this gives exact targets.
 
 ## Why the loss is just noise prediction
+
 ### A VAE with many latent layers
+
 A diffusion model is a latent-variable model with latents $$x_1, \dots, x_T$$, like a hierarchical [[VAE]], except that the "encoder" $$q$$ is fixed (it just adds noise) and only the decoder $$p_\theta$$ is learned. The same Jensen argument as in [[Autoencoders and VAEs]] gives an ELBO. To get one term per step, rewrite every forward step after the first with Bayes' rule, $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$. The ratios of marginals cancel between neighbouring steps, and what is left is
 
 $$
@@ -103,6 +117,7 @@ $$
 So every step is a regression: predict the posterior mean.
 
 ### From means to noise
+
 Rewrite the target in terms of the noise. From the closed form, $$x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}$$. Substitute into $$\tilde{\mu}_t$$ and simplify (the coefficients of $$x_t$$ combine using $$\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}$$):
 
 $$
@@ -126,7 +141,9 @@ $$
 Predicting $$\epsilon$$ is one of several equivalent targets: predicting $$x_0$$ or the "velocity" $$v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0$$ carries the same information (given $$x_t$$, any one determines the others), but the choice changes how errors are weighted across noise levels, and different models use different ones.
 
 ## Sampling
+
 ### Ancestral sampling (DDPM)
+
 Start from $$x_T \sim \mathcal{N}(0, I)$$ and for $$t = T, \dots, 1$$ draw from the learned reverse step:
 
 $$
@@ -137,11 +154,12 @@ $$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Left, a heat map of density over values from −3 to 3 (horizontal) and steps from z_100 at the bottom to x at the top, with several jagged light paths rising from bottom to top and three marked points z*_20, z*_10 and z*_3. Right, three plots at steps 3, 10 and 20, each with a narrow orange curve and a narrow cyan curve near the marked point, above broad, low marginal curves; the two narrow curves nearly coincide at steps 20 and 10, while at step 3 the cyan one is wider and has two bumps." width="640" loading="lazy">
-<figcaption>Figure 2. Ancestral sampling with a trained model on 1-D data, T = 100. (a) The heat map is the model's marginal density at each step (noise z_100 at the bottom, data x at the top); the light curves are sampling paths, each started from a standard normal draw and moved up by repeated draws from the learned reverse step. (b) At three points z_t* (the dots in a), the learned reverse distribution Pr(z_{t−1} | z_t*) (orange) is close to the true one q(z_{t−1} | z_t*) (cyan): nearly identical at steps 20 and 10, while at step 3 the true one has two bumps that a single Gaussian cannot follow. Both are far narrower than the marginal: each step removes only a little noise. The book writes z_t for what this note calls x_t.
+<figcaption>Figure 2. Sampling with a trained model on 1-D data. (a) Time runs upwards, from noise at the bottom to data at the top; the background shows where the model puts its probability, and each light curve is one sample finding its way. (b) One reverse step at the three dots in (a): the learned distribution (orange) is close to the true one (cyan), and both are narrow, because each step removes only a little noise. The book writes z_t for what this note calls x_t. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ### DDIM: fewer, deterministic steps
+
 DDIM (Song, Meng and Ermon, 2020) observes that the training loss only involves the marginals $$q(x_t \mid x_0)$$, not the step-by-step chain, so other reverse processes with the same marginals can use the same trained network. Its deterministic version does, at each step:
 
 1. estimate the clean image from the noise prediction, $$\hat{x}_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon_\theta \big) / \sqrt{\bar{\alpha}_t}$$;
@@ -150,6 +168,7 @@ DDIM (Song, Meng and Ermon, 2020) observes that the training loss only involves 
 Because $$s$$ can be far below $$t$$, 20 to 50 steps often give good samples. And because no fresh noise is added, the map from $$x_T$$ to the image is deterministic: the same starting noise gives the same image, and nearby noises give similar images.
 
 ## The score-function view
+
 There is a second way to see what $$\epsilon_\theta$$ learns. The **score** of a density is the gradient of its log, $$\nabla_x \log p(x)$$: a vector field pointing toward regions of higher probability. For the noising distribution,
 
 $$
@@ -165,6 +184,7 @@ $$
 This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon): sampling is following the score uphill from noise, with a little noise added (Langevin dynamics), while the noise level is lowered. In the continuous-time limit the forward process becomes a stochastic differential equation, and there is a deterministic ODE with the same marginals (the "probability flow" ODE) of which DDIM is a discretization. Many newer models (including [[Flow Matching|flow matching]] and rectified flows) train a network to predict the velocity of such an ODE directly; the training recipe stays the same regression on noisy samples.
 
 ## Conditioning and classifier-free guidance
+
 To generate from a text prompt $$c$$, give the network the prompt as an extra input, $$\epsilon_\theta(x_t, t, c)$$. A text encoder turns the prompt into a sequence of token vectors, and the denoiser reads them through cross-[[Attention|attention]] (image features are the queries, text tokens the keys and values). Stable Diffusion's first versions use the text encoder of [[CLIP]]; Imagen uses a large pretrained language model (T5).
 
 Conditioning alone gives samples that follow the prompt only loosely. **Classifier-free guidance** (Ho and Salimans) trains one network both with and without the condition (replacing $$c$$ by an empty prompt $$\varnothing$$ for a random fraction of training examples, e.g. 10%), then at sampling time extrapolates away from the unconditional prediction:
@@ -176,12 +196,13 @@ $$
 With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. (Papers differ here. Ho and Salimans write the same rule as $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, so their $$w$$ is one less than ours, and their $$w = 0$$ is plain conditional sampling. Check the convention before comparing scales.) In score terms, the difference is $$\nabla \log p(c \mid x_t)$$ up to scale (by [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), so guidance sharpens the samples toward images that strongly match the prompt, trading diversity for fidelity. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5); it doubles the cost per step, since both predictions are needed.
 
 ## Architecture and latent diffusion
+
 The denoiser must map an image to an image of the same size, so the classic choice is a **U-Net** ([[CNN]]): a convolutional encoder–decoder with skip connections between equal resolutions, [[Residual Connections|residual blocks]], self-attention at low resolutions, and the time step $$t$$ fed in as an embedding (sinusoidal, as in [[Positional Encoding]]) that modulates every block. Newer models replace the U-Net with a Transformer over image patches (the Diffusion Transformer, DiT), which scales like a [[Vision Transformer]].
 
 Running hundreds of steps on full-resolution pixels is expensive. **Latent diffusion** (the basis of Stable Diffusion) first trains an autoencoder that compresses a 512×512×3 image to a 64×64×4 latent, 48 times fewer numbers ([[Autoencoders and VAEs]]), and runs the entire diffusion process in that latent space; the decoder turns the final latent into pixels once. The autoencoder removes imperceptible detail, and the diffusion model spends its capacity on content and composition.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/diffusion-models-latent-diffusion.png" alt="Architecture diagram in three regions. Pixel space (red): an encoder E maps x to a latent z, and a decoder D maps a latent back to x-tilde. Latent space (green): a diffusion process takes z to z_T, and a denoising U-Net epsilon_theta with Q, K, V cross-attention blocks and skip connections maps z_T to z_{T-1}, repeated T−1 times. Conditioning (gray): semantic maps, text, representations or images pass through an encoder tau_theta whose output feeds the cross-attention blocks or is concatenated to the input." width="600" loading="lazy">
+<img src="/assets/img/notebook/diffusion-models-latent-diffusion.png" alt="Architecture diagram in three regions. Pixel space (red): an encoder E maps x to a latent z, and a decoder D maps a latent back to x-tilde. Latent space (green): a diffusion process takes z to z_T, and a denoising U-Net epsilon_theta with Q, K, V cross-attention blocks and skip connections maps z_T to z_{T-1}, repeated T−1 times. Conditioning (grey): semantic maps, text, representations or images pass through an encoder tau_theta whose output feeds the cross-attention blocks or is concatenated to the input." width="600" loading="lazy">
 <figcaption>Figure 3. Latent diffusion. An encoder ℰ compresses the image x to a latent z; the forward process and the denoising U-Net ε_θ work entirely on latents, and the decoder 𝒟 turns the final latent into pixels once. Conditioning inputs (text, semantic maps, images) are encoded by τ_θ and enter the U-Net through cross-attention (the Q/KV blocks) or by concatenation.
 <span class="nb-credit">Source: Rombach et al. (2021), <a href="https://arxiv.org/abs/2112.10752">High-Resolution Image Synthesis with Latent Diffusion Models</a>, Fig. 3.</span></figcaption>
 </figure>
@@ -226,6 +247,17 @@ The training loss depends only on the marginals $$q(x_t \mid x_0)$$, not on the 
 </details>
 
 ## Learn more
+
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): the forward/reverse processes, the loss derivation, DDIM and guidance.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): score-based and diffusion model lectures/notes.
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): the diffusion models chapter, derived step by step with figures.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Ancestral sampling with a trained model on 1-D data, T = 100.
+
+(a) The heat map is the model's marginal density at each step (noise z\_100 at the bottom, data x at the top); the light curves are sampling paths, each started from a standard normal draw and moved up by repeated draws from the learned reverse step.
+
+(b) At three points z\_t\* (the dots in a), the learned reverse distribution Pr(z\_{t−1} \| z\_t\*) (orange) is close to the true one q(z\_{t−1} \| z\_t\*) (cyan): nearly identical at steps 20 and 10, while at step 3 the true one has two bumps that a single Gaussian cannot follow. Both are far narrower than the marginal: each step removes only a little noise. The book writes z\_t for what this note calls x\_t.
+
+</div>

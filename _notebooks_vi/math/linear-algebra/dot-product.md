@@ -165,14 +165,7 @@ Viết $$\lVert \mathbf{x} \rVert$$ không kèm chỉ số nghĩa là L2. Với 
 
 ### Vì sao L1 cho trọng số thưa {#why-l1-gives-sparse-weights}
 
-Cả hai khoản phạt đều kéo mọi trọng số về 0. Lực kéo của L2 yếu dần khi trọng số nhỏ lại, nên trọng số co lại nhưng gần như không bao giờ bằng đúng 0. Lực kéo của L1 vẫn mạnh như cũ cho tới tận cùng, nên các trọng số yếu rơi đúng vào 0.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Lập luận đầy đủ</summary>
-
 [[Regularization]] cộng thêm vào loss một hình phạt L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) hoặc L1 ($$\lVert \mathbf{w} \rVert_1$$, tạo tính thưa). Hình phạt kéo mọi trọng số về 0, và hai chuẩn này kéo theo những cách khác nhau. Hình phạt L2 $$\lambda \lVert \mathbf{w} \rVert_2^2$$ có đạo hàm $$2\lambda w_i$$ theo tọa độ $$i$$: lực kéo yếu dần khi $$w_i$$ nhỏ đi, nên trọng số co lại nhưng hầu như không bao giờ chạm đúng 0. Hình phạt L1 $$\lambda \lVert \mathbf{w} \rVert_1$$ có đạo hàm $$\lambda \cdot \mathrm{sign}(w_i)$$: một lực kéo không đổi dù $$w_i$$ nhỏ đến đâu, nên một trọng số có gradient của loss yếu hơn $$\lambda$$ sẽ bị kéo hẳn về 0 và nằm yên ở đó. Nhìn theo hình: các đường mức của loss thường chạm vào hình thoi L1 lần đầu tại một góc nhọn, nơi một số tọa độ bằng đúng 0; còn quả cầu L2 tròn trịa không có góc nào để "bắt" chúng. Hình 2a–b cho thấy sự khác biệt này trên một bài toán hồi quy thật.
-
-</details>
 
 ## Khoảng cách và độ tương đồng từ tích vô hướng {#distance-and-similarity-from-dot-products}
 
@@ -188,31 +181,15 @@ Bản thân tích vô hướng chưa phải là độ tương đồng: một vec
 
 Cặp dài hơn, nhưng chỉ lớn hơn 16 lần, không phải 256 lần. Các số hạng dương và âm triệt tiêu nhau một phần, nên độ lớn điển hình tăng theo $$\sqrt{d}$$: khoảng 2 với 4 phần tử và 32 với 1,024 phần tử. Attention chia cho $$\sqrt{d}$$ để khử đúng mức tăng này.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính</summary>
-
 [[Attention]] chấm điểm mọi query với mọi key bằng tích vô hướng $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Tích vô hướng tăng theo số chiều. Nếu $$\mathbf{q}$$ và $$\mathbf{k}$$ có $$d$$ thành phần độc lập với kỳ vọng 0 và phương sai 1, thì $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ có phương sai $$d$$, tức là độ lớn điển hình cỡ $$\sqrt{d}$$. Lý do: mỗi tích $$q_i k_i$$ có kỳ vọng 0 và phương sai $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, và phương sai của $$d$$ số hạng độc lập cộng lại thành $$d$$. Chia cho $$\sqrt{d}$$ đưa các điểm số về lại phương sai 1. (Nói cách khác: hai vector *đơn vị* ngẫu nhiên trong không gian nhiều chiều gần như trực giao, với cosin cỡ $$1/\sqrt{d}$$.)
-
-</details>
 
 Hình 2c kiểm tra điều này bằng mô phỏng. Hình 2a–b là đường đi của các trọng số dưới hai loại hình phạt ở mục [Vì sao L1 cho trọng số thưa](#why-l1-gives-sparse-weights).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Ba ô hình. a: 12 trọng số của một mô hình hồi quy tuyến tính trên dữ liệu rượu vang theo độ mạnh của hình phạt L2 trên trục log; các đường cong trượt êm về 0 và chỉ đến sát 0 ở tận cùng bên phải. b: cùng các trọng số đó theo độ mạnh của hình phạt L1; các đường cong lần lượt chạm 0 và nằm yên ở đó, với số trọng số khác 0 là 11, 11, 6, 2 và 0 ghi dọc phía dưới; cường độ màu và proline tồn tại lâu nhất. c: đồ thị log–log độ lệch chuẩn của tích vô hướng giữa hai vector ngẫu nhiên theo số chiều từ 2 đến 2048; tích vô hướng thô nằm trên đường √d, còn tích vô hướng chia cho √d nằm ngang ở mức 1." loading="lazy">
-<figcaption>Hình 2. Chuẩn và tích vô hướng trong thực tế. (a) Với khoản phạt L2, các trọng số co lại êm ái, nhưng không cái nào bằng 0. (b) Với khoản phạt L1, chúng lần lượt về đúng 0. (c) Độ phân tán của các tích vô hướng ngẫu nhiên tăng theo √d; chia cho √d thì nó giữ ở mức 1.
+<figcaption>Hình 2. Chuẩn và tích vô hướng trong thực tế. (a) Với khoản phạt L2, các trọng số co lại êm ái, nhưng không cái nào bằng 0. (b) Với khoản phạt L1, chúng lần lượt về đúng 0. (c) Độ phân tán của các tích vô hướng ngẫu nhiên tăng theo √d; chia cho √d thì nó giữ ở mức 1. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này (c: mô phỏng).</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
-
-Chuẩn và tích vô hướng trong thực tế. (a) Dự đoán nồng độ cồn của 178 chai rượu vang từ 12 phép đo đã chuẩn hóa, với hình phạt (λ/2)‖w‖₂² cộng vào một nửa sai số bình phương trung bình. Khi λ tăng, các trọng số co dần về 0 một cách trơn tru. Vài trọng số nhỏ lúc đầu tăng lên hoặc đổi dấu; thứ luôn giảm là độ dài ‖w‖. Ngay cả tại λ = 1000 cũng không có trọng số nào bằng đúng 0 (nhỏ nhất là 6·10⁻⁵). Bốn trọng số được tô màu là bốn trọng số lớn nhất khi không có hình phạt: cường độ màu 0.38, proline 0.32, axit malic 0.15 và độ kiềm của tro −0.13 (% cồn trên mỗi độ lệch chuẩn).
-
-(b) Cùng dữ liệu với hình phạt λ‖w‖₁. Các trọng số lần lượt về đúng 0, và từ λ ≈ 0.1 chỉ còn lại cường độ màu và proline.
-
-(c) Với q và k có d thành phần độc lập theo phân phối chuẩn tắc (mô phỏng, 20,000 cặp cho mỗi d), độ phân tán của q·k tăng đúng như √d, từ 1.4 tại d = 2 đến 45 tại d = 2048. Chia cho √d giữ nó lệch không quá 1% so với 1 ở mọi số chiều — chính là cách chia tỉ lệ (scaling) mà attention dùng.
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -257,3 +234,13 @@ Lực kéo của hình phạt L2 lên một trọng số, $$2\lambda w_i$$, yế
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 3 (Analytic Geometry) — chuẩn, tích trong, độ dài, góc và phép chiếu trực giao.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.5 (Norms).
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): phần "Linear algebra and calculus refresher" (ôn tập đại số tuyến tính và giải tích).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Chuẩn và tích vô hướng trong thực tế. (a) Dự đoán nồng độ cồn của 178 chai rượu vang từ 12 phép đo đã chuẩn hóa, với hình phạt (λ/2)‖w‖₂² cộng vào một nửa sai số bình phương trung bình. Khi λ tăng, các trọng số co dần về 0 một cách trơn tru. Vài trọng số nhỏ lúc đầu tăng lên hoặc đổi dấu; thứ luôn giảm là độ dài ‖w‖. Ngay cả tại λ = 1000 cũng không có trọng số nào bằng đúng 0 (nhỏ nhất là 6·10⁻⁵). Bốn trọng số được tô màu là bốn trọng số lớn nhất khi không có hình phạt: cường độ màu 0.38, proline 0.32, axit malic 0.15 và độ kiềm của tro −0.13 (% cồn trên mỗi độ lệch chuẩn).
+
+(b) Cùng dữ liệu với hình phạt λ‖w‖₁. Các trọng số lần lượt về đúng 0, và từ λ ≈ 0.1 chỉ còn lại cường độ màu và proline.
+
+(c) Với q và k có d thành phần độc lập theo phân phối chuẩn tắc (mô phỏng, 20,000 cặp cho mỗi d), độ phân tán của q·k tăng đúng như √d, từ 1.4 tại d = 2 đến 45 tại d = 2048. Chia cho √d giữ nó lệch không quá 1% so với 1 ở mọi số chiều — chính là cách chia tỉ lệ (scaling) mà attention dùng.
+
+</div>

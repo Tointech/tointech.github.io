@@ -1,11 +1,12 @@
 ---
 title: CUDA, Drivers and Python Environments
 subtitle: "CUDA, driver và môi trường Python"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
 ---
+
 > **Vì sao quan trọng?** "Hôm qua còn chạy được", "trên laptop của tôi thì chạy", "`torch.cuda.is_available()` ra False": phần lớn những ngày mất trắng trên một server mới là do vấn đề phiên bản, chứ không phải vấn đề ML. Chúng trở nên dễ xử lý khi bạn nhìn CUDA như một chồng các lớp có chủ khác nhau: driver thuộc về máy, còn mọi thứ phía trên thuộc về môi trường của dự án. Với mỗi dự án một môi trường, phiên bản được ghi cố định và dùng container khi cần, một kết quả từ năm ngoái vẫn có thể chạy lại vào năm sau.
 
 **Cần biết trước:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
@@ -21,7 +22,6 @@ Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng
 - **CUDA runtime** (`libcudart.so`) là một lớp dễ dùng hơn nằm trên driver API, và bên cạnh nó là các **thư viện CUDA**: cuBLAS (nhân ma trận), cuDNN (tích chập, attention và các kernel khác cho mạng nơ-ron), NCCL (truyền thông giữa các GPU, xem [[Collective Communication]]). Đây chính là "CUDA 12.1" hay "CUDA 11.8" mà mọi người hay nhắc tới.
 - **CUDA toolkit** là bộ công cụ cho lập trình viên: runtime và các thư viện, cộng thêm trình biên dịch `nvcc` và các file header. Bạn chỉ cần `nvcc` khi phải *biên dịch* code CUDA: một CUDA extension tự viết, hoặc một package như flash-attn được build từ mã nguồn.
 - **PyTorch** được biên dịch với một phiên bản CUDA cụ thể, và các wheel PyTorch bạn cài bằng pip **mang theo bản sao riêng** của runtime, cuBLAS, cuDNN và NCCL dưới dạng các package Python (tên kiểu `nvidia-cublas-cu12`).
-
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 324" width="600" role="img" aria-label="Chồng phần mềm CUDA từ phần cứng GPU lên tới code của bạn, kèm ai là người cài từng lớp">
@@ -67,7 +67,7 @@ Cái giá phải trả là dung lượng: các thư viện đóng gói kèm này
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Hai panel. a: các thanh ngang thể hiện dung lượng tải về của từng wheel mà pip install torch==2.5.1 lấy về trên Linux x86_64: bản thân torch 906 MB, rồi các thư viện CUDA của nvidia gồm cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 và vài cái nhỏ, cộng thêm triton 210 MB; tổng cộng 3.00 GB, trong đó 1.88 GB là thư viện của nvidia. b: các thanh xếp chồng cho cùng tổng đó ở mỗi bản phát hành từ 2.0 đến 2.15, chia thành wheel torch, các thư viện nvidia và triton, mỗi thanh ghi phiên bản CUDA mà nó đóng gói kèm; tổng tăng từ 2.3 GB ở bản 2.0 (CUDA 11.7) lên 3.9 đến 4.1 GB ở các bản 2.8 đến 2.10 (CUDA 12.8), giảm xuống 2.7 GB với các bản build CUDA 13.0 của 2.11 và đạt 3.0 GB ở bản 2.15 (CUDA 13.2)." loading="lazy">
-<figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux x86_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn). (a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các thư viện mà nó phụ thuộc, dưới dạng các package <code>nvidia-*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh lá trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1. (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và 3.9 đến 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
+<figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux. (a) Bản 2.5.1: riêng PyTorch nặng 906 MB, và các thư viện CUDA đi kèm cộng thêm 1.88 GB. Đây là các lớp màu xanh lá trong Hình 1, nên máy không cần cài CUDA toolkit. (b) Cùng tổng đó cho mọi bản phát hành từ 2.0 trở đi: mỗi môi trường mới tốn từ 2.3 đến 4.1 GB, một lý do để xóa các môi trường cũ. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: metadata trên PyPI của các package torch, nvidia-* và triton (JSON API công khai và các file metadata của wheel), lấy ngày 6 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -350,3 +350,13 @@ Các wheel của PyTorch tự mang theo CUDA runtime, cuBLAS, cuDNN và NCCL dư
 - [NVIDIA Container Toolkit install guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html): Docker truy cập GPU bằng cách nào, và các tùy chọn `--gpus`.
 - [Apptainer](https://apptainer.org/): hướng dẫn sử dụng để build và chạy container trên cluster, gồm cả `--nv` và bind mount.
 - [MIT, The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng về môi trường shell và `PATH`, kiến thức nền để hiểu việc kích hoạt hoạt động ra sao.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Những gì <code>pip install torch</code> tải về trên Linux x86\_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn).
+
+(a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các thư viện mà nó phụ thuộc, dưới dạng các package <code>nvidia-\*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh lá trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1.
+
+(b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và 3.9 đến 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
+
+</div>

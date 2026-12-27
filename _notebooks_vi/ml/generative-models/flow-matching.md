@@ -1,16 +1,18 @@
 ---
 title: Flow Matching
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
 ---
+
 > **Vì sao quan trọng?** [[Diffusion Models]] sinh dữ liệu bằng cách tích phân ngược một quá trình ngẫu nhiên được suy ra rất công phu. Flow matching tạo ra cùng loại mô hình sinh từ một ý tưởng đơn giản hơn: học một trường vận tốc đưa nhiễu tới dữ liệu theo những đường đi do ta chọn, chỉ bằng hồi quy thông thường, rồi lấy mẫu bằng cách giải một phương trình vi phân thường (ODE). Cách làm này có lời giải thích gọn gàng, cho phép chọn đường đi thẳng để cần ít bước lấy mẫu hơn, và là mục tiêu huấn luyện của Stable Diffusion 3 cùng nhiều mô hình ảnh, video và âm thanh mới.
 
 **Cần biết trước:** [[Diffusion Models]] · [[Gaussian Distribution]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Knowledge Distillation]] · [[Policy Gradients]]
 {: .nb-path}
 
 ## Sinh dữ liệu bằng cách đi theo một trường vận tốc {#generating-by-following-a-velocity-field}
+
 Hãy hình dung mỗi mẫu nhiễu là một hạt. Một **trường vận tốc (velocity field)** $$v(x, t)$$ cho mỗi hạt ở vị trí $$x$$ và thời điểm $$t$$ biết nên đi theo hướng nào và nhanh đến đâu. Cho các hạt xuất phát tại $$t = 0$$ là các mẫu từ một phân phối đơn giản $$p_0 = \mathcal{N}(0, I)$$, để mỗi hạt đi theo phương trình vi phân thường
 
 $$
@@ -19,9 +21,24 @@ $$
 
 cho đến $$t = 1$$, rồi xem chúng dừng ở đâu. Nếu trường vận tốc đúng, đám điểm đến sẽ có phân phối giống dữ liệu. Một mô hình như vậy gọi là **continuous normalizing flow** (CNF): một ánh xạ tất định, khả nghịch từ nhiễu sang dữ liệu, được định nghĩa bởi một mạng nơ-ron $$v_\theta$$ và được tính bằng một bộ giải ODE. (Quy ước trong bài này: $$t = 0$$ là nhiễu và $$t = 1$$ là dữ liệu, giống các bài báo về flow matching; bài [[Diffusion Models]] cho thời gian chạy theo chiều ngược lại, và bài báo của Stable Diffusion 3 cũng vậy.)
 
+Dưới đây, 260 hạt nhiễu đi theo một trường như vậy để thành hai nửa vầng trăng, qua 100 bước nhỏ. Chuyện gì xảy ra nếu mỗi hạt chỉ hỏi hướng một lần rồi đi thẳng tới cuối trong một bước?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="flow" data-config='{}'></div>
+<figcaption>Xanh dương: các hạt xuất phát là nhiễu. Cam: nơi có dữ liệu. Ở đây không có mạng nơ-ron: với dữ liệu đơn giản thế này, ta tính được chính xác trường vận tốc đúng. Bấm nút Cho nhiễu chảy, rồi thử ít bước hơn.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- Không hạt nào được bảo phải dừng ở đâu. Mỗi hạt chỉ đi theo hướng tại chỗ của nó, và cùng nhau chúng tạo thành hai vầng trăng.
+- Hãy bật đường đi lên: chúng uốn cong, vì hướng tốt nhất thay đổi dọc đường.
+- Với một bước, mọi hạt đều rơi vào cùng một điểm, trung bình của dữ liệu, nơi hầu như không có dữ liệu. Lúc xuất phát, hạt nào cũng chỉ thấy hướng trung bình.
+- Vậy đường cong thì cần nhiều bước. Đó là lý do bài này quan tâm đến các đường thẳng.
+
 CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (độ phân kỳ, tức vết của ma trận Jacobi của $$v$$), nên muốn tính likelihood của một mẫu huấn luyện, ta phải giải một ODE và ước lượng vết ở mọi bước của bộ giải. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp. **Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ như huấn luyện bộ đoán nhiễu của diffusion model.
 
 ## Đường xác suất và phương trình liên tục {#probability-paths-and-the-continuity-equation}
+
 Khi các hạt di chuyển, phân phối của chúng thay đổi: $$p_0$$ là nhiễu, $$p_t$$ là đám hạt tại thời điểm $$t$$, còn $$p_1$$ phải là phân phối dữ liệu $$q$$. Họ $$(p_t)_{t \in [0,1]}$$ gọi là một **đường xác suất (probability path)**. Một trường $$v$$ **sinh ra** một đường nếu việc di chuyển các hạt theo $$v$$ biến $$p_0$$ thành đúng $$p_t$$ tại mọi $$t$$. Điều kiện cho việc này là **phương trình liên tục (continuity equation)**, tức định luật bảo toàn khối lượng xác suất:
 
 $$
@@ -31,6 +48,7 @@ $$
 Trong một chiều, phương trình có dạng $$\partial_t p = -\partial_x (p v)$$: tích $$p v$$ là thông lượng khối lượng đi qua điểm $$x$$, và khối lượng trong một khoảng nhỏ tăng thêm đúng bằng lượng chảy vào ở một đầu trừ đi lượng chảy ra ở đầu kia. Khối lượng không tự sinh ra hay mất đi, chỉ được dời chỗ.
 
 ## Mục tiêu flow matching {#the-flow-matching-objective}
+
 Nếu ta biết một trường $$u_t(x)$$ sinh ra một đường từ nhiễu tới dữ liệu, ta có thể khớp mạng nơ-ron với nó:
 
 $$
@@ -40,6 +58,7 @@ $$
 Nhưng ta không biết: $$u_t$$ phụ thuộc vào toàn bộ phân phối dữ liệu chưa biết. Mẹo là ghép đường xác suất từ nhiều mảnh, mảnh nào cũng đơn giản.
 
 ### Đường có điều kiện {#conditional-paths}
+
 Cố định một điểm dữ liệu $$x_1$$ và chọn một đường đơn giản từ nhiễu tới điểm đó. Lựa chọn phổ biến nhất là đường thẳng: rút $$x_0 \sim \mathcal{N}(0, I)$$ và đặt
 
 $$
@@ -61,6 +80,7 @@ $$
 hướng từ chỗ bạn đang đứng về phía $$x_1$$, với tốc độ vừa đủ để đến nơi đúng lúc $$t = 1$$. (Lipman và cộng sự giữ lại một độ rộng cuối rất nhỏ $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; với $$\sigma_{\min} = 0$$ thì đó chính là đường thẳng ở trên, đường của rectified flow.)
 
 ### Đường và trường biên {#the-marginal-path-and-field}
+
 Lấy trung bình các đường có điều kiện trên toàn bộ dữ liệu, ta được **đường biên (marginal path)**
 
 $$
@@ -73,7 +93,12 @@ $$
 u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .
 $$
 
-Phỏng đoán này đúng. Mỗi cặp có điều kiện thỏa mãn phương trình liên tục của riêng nó, $$\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)$$. Khi đó, từng bước một,
+Phỏng đoán này đúng: trường trung bình này đưa nhiễu tới dữ liệu. Ta vẫn chưa tính được nó, vì nó lấy trung bình trên toàn bộ dữ liệu. Nhưng nó là trung bình của những mảnh đơn giản, mà trung bình chính là thứ hồi quy học được.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh bằng phương trình liên tục</summary>
+
+Mỗi cặp có điều kiện thỏa mãn phương trình liên tục của riêng nó, $$\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)$$. Khi đó, từng bước một,
 
 $$
 \partial_t p_t(x) = \int \partial_t p_t(x \mid x_1) \, q(x_1) \, dx_1
@@ -93,12 +118,20 @@ $$
 
 trong đó dòng cuối dùng định nghĩa của $$u_t$$ (nhân cả hai vế của định nghĩa với $$p_t(x)$$). Vậy $$u_t$$ sinh ra đường biên. Nó vẫn không tính được, vì đó là một trung bình hậu nghiệm trên dữ liệu, nhưng giờ nó đã được viết thành kỳ vọng của một thứ đơn giản.
 
+</details>
+
 ### Vì sao loss có điều kiện cho cùng gradient {#why-the-conditional-loss-has-the-same-gradient}
+
 Định nghĩa loss **conditional flow matching**, chỉ dùng những đại lượng ta lấy mẫu được:
 
 $$
 L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .
 $$
+
+Loss này yêu cầu mạng dự đoán vận tốc của một cặp ngẫu nhiên. Điều bất ngờ là nó chỉ khác $$L_{\text{FM}}$$ một hằng số không phụ thuộc $$\theta$$. Hằng số thì không có độ dốc, nên huấn luyện bằng loss nào cũng cho cùng một gradient.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh, từng số hạng một</summary>
 
 Khẳng định: $$L_{\text{FM}}$$ và $$L_{\text{CFM}}$$ chỉ khác nhau một hằng số không phụ thuộc $$\theta$$, nên chúng có cùng gradient. Khai triển cả hai bình phương. Viết $$v = v_\theta(x, t)$$.
 
@@ -118,9 +151,12 @@ chính là số hạng chéo của $$L_{\text{CFM}}$$. Bằng nhau.
 
 **Phần còn lại.** Các số hạng còn lại, $$\lVert u_t(x) \rVert^2$$ và $$\lVert u_t(x \mid x_1) \rVert^2$$, không chứa $$\theta$$.
 
+</details>
+
 Do đó $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. Đây là một kết quả quen thuộc: hồi quy sai số bình phương trên các giá trị đích có nhiễu sẽ học được kỳ vọng có điều kiện của chúng ([[Loss Functions]], [[Expectation and Variance]]). Ta hồi quy trên vận tốc có điều kiện của một cặp ngẫu nhiên, và nghiệm tối ưu là trung bình của nó khi biết $$x$$, tức chính là trường biên. Cùng lập luận này cũng lý giải loss đoán nhiễu của diffusion model.
 
 ## Công thức huấn luyện {#the-training-recipe}
+
 Với đường thẳng, mục tiêu CFM dọc theo đường đơn giản là $$x_1 - x_0$$. Một bước huấn luyện:
 
 1. lấy mẫu dữ liệu $$x_1 \sim q$$, nhiễu $$x_0 \sim \mathcal{N}(0, I)$$ và một thời điểm $$t \in [0, 1]$$;
@@ -130,6 +166,7 @@ Với đường thẳng, mục tiêu CFM dọc theo đường đơn giản là $
 Đó là toàn bộ thuật toán: không phải suy ra lịch nhiễu, không có ELBO, không có mô phỏng. Kiến trúc mạng giống hệt những gì một diffusion model dùng (một U-Net hoặc một Transformer trên các patch latent), và cách đưa điều kiện (conditioning) lẫn classifier-free guidance vẫn dùng y như cũ, chỉ là áp lên vận tốc thay vì lên nhiễu dự đoán. Stable Diffusion 3 (Esser và cộng sự, 2024) huấn luyện với mục tiêu rectified flow này, và lấy mẫu $$t$$ từ một phân phối dồn nhiều trọng số hơn vào các thời điểm ở giữa, nơi việc dự đoán khó nhất, thay vì lấy mẫu đều.
 
 ## Một ví dụ một chiều {#a-one-dimensional-example}
+
 Giả sử dữ liệu chỉ gồm hai điểm, $$x_1 = -2$$ hoặc $$x_1 = +2$$, mỗi điểm với xác suất $$\tfrac12$$, và dùng đường thẳng. Ở đây ta tính chính xác được trường biên.
 
 **Phân phối hậu nghiệm.** Khi biết $$x_1 = m$$, hạt tại thời điểm $$t$$ có phân phối $$\mathcal{N}(t m, (1-t)^2)$$. Log của tỉ số hai likelihood tại vị trí $$x$$ là
@@ -192,6 +229,7 @@ Tại mọi điểm, trường vận tốc nhắm tới đích là kỳ vọng h
 </svg>
 <figcaption>Hình 1. Nhiễu x₀ ~ N(0, 1) (trái) được đưa tới hai điểm dữ liệu ±2 (phải) theo đường thẳng. Nét đứt: các đường có điều kiện, là những đoạn thẳng cắt nhau. Xanh dương: quỹ đạo của trường biên đã học, tính chính xác cho ví dụ đơn giản này; chúng uốn cong và không bao giờ cắt nhau, nên mỗi giá trị nhiễu chỉ có một đích đến. Cam: hai bước Euler từ x₀ = 0.5 dừng ở 1.52, chưa tới 2.</figcaption>
 </figure>
+
 Hình 1 cho thấy điểm mấu chốt về mặt hình học. Các đường **có điều kiện** thì thẳng nhưng cắt nhau: nhiễu tại $$x_0 = 0.6$$ có thể được ghép cặp với $$-2$$, còn nhiễu tại $$-0.6$$ với $$+2$$. Các quỹ đạo **biên** thì không thể cắt nhau, vì một ODE chỉ gán cho mỗi điểm một vận tốc; ở chỗ các đường có điều kiện cắt nhau, trường vận tốc lấy trung bình chúng và quỹ đạo bị uốn cong. Nhiễu lớn hơn 0 đi tới $$+2$$, nhiễu nhỏ hơn 0 đi tới $$-2$$, và mỗi nửa của phân phối Gauss bị ép dồn vào điểm của nó.
 
 **Lấy mẫu với ít bước.** Tích phân từ $$x_0 = 0.5$$ với các bước Euler $$x \leftarrow x + h \, u_t(x)$$.
@@ -203,13 +241,14 @@ Hình 1 cho thấy điểm mấu chốt về mặt hình học. Các đường *
 Để ý rằng bước Euler cuối cùng luôn rơi đúng vào $$\hat{x}_1$$ tính tại thời điểm cuối cùng mà bộ giải đi qua: một bước dài $$1 - t$$ theo hướng $$(\hat{x}_1 - x)/(1 - t)$$ nhảy thẳng tới đích đã dự đoán. Lấy mẫu là lặp lại: "đoán đích đến, đi một đoạn, rồi đoán lại".
 
 ## Đường thẳng và ít bước hơn {#straight-paths-and-fewer-steps}
+
 Sai số của phương pháp Euler đến hoàn toàn từ độ cong. Nếu mọi quỹ đạo biên đều là đường thẳng đi với tốc độ không đổi, một bước Euler sẽ chính xác tuyệt đối, và mô hình có thể sinh dữ liệu chỉ với một lần chạy mạng. Đường thẳng có điều kiện làm cho các quỹ đạo *có điều kiện* thẳng, nhưng như ví dụ đã cho thấy, các quỹ đạo biên bị cong ở bất cứ đâu các đường có điều kiện cắt nhau. Có hai ý tưởng giúp giảm số chỗ cắt nhau.
 
 **Reflow** (rectified flow, Liu và cộng sự). Huấn luyện một flow, rồi lấy mẫu nhiều cặp $$(x_0, \Phi(x_0))$$, trong đó $$\Phi$$ là ánh xạ ODE đã huấn luyện từ nhiễu sang dữ liệu. Các cặp này đến từ những quỹ đạo không cắt nhau, nên các đoạn thẳng nối chúng cắt nhau ít hơn hẳn so với các cặp ngẫu nhiên. Huấn luyện lại trên các cặp này với cùng loss đường thẳng. Flow mới có quỹ đạo thẳng hơn, và lặp lại quy trình sẽ làm nó thẳng hơn nữa; Liu và cộng sự chứng minh rằng reflow không bao giờ làm tăng chi phí vận chuyển, với bất kỳ hàm chi phí lồi nào. Sau đó, một flow đã được làm thẳng có thể được distill thành một mô hình sinh một bước ([[Knowledge Distillation]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Bốn ô quỹ đạo giữa hai cụm nhiễu màu tím bên trái và hai cụm dữ liệu màu đỏ bên phải, kèm một hình phác nhỏ và chú giải. (a) Các đoạn thẳng nét đứt nối các cặp ngẫu nhiên cắt nhau thành hình chữ X. (b) Các quỹ đạo rectified flow nét liền uốn tránh chỗ giao nhau, trên tới trên và dưới tới dưới. Một hình phác cho thấy hai mũi tên cắt nhau được nối lại tại giao điểm. (c) Các đoạn thẳng nét đứt nối các cặp mới chạy ngang, không cắt nhau. (d) Các quỹ đạo nét liền của flow huấn luyện lại thẳng và nằm ngang." width="680" loading="lazy">
-<figcaption>Hình 2. Reflow trên một ví dụ 2 chiều đơn giản, từ nhiễu π₀ (tím) đến dữ liệu π₁ (đỏ). (a) Các đoạn thẳng nối những cặp ngẫu nhiên (X₀, X₁) cắt nhau. (b) Flow đã huấn luyện không thể cắt nhau, nên quỹ đạo của nó uốn cong ở chỗ các đoạn thẳng gặp nhau (hình phác ở giữa). (c) Các đoạn thẳng nối những cặp (Z₀, Z₁) do flow này tạo ra không còn cắt nhau nữa, và (d) flow được huấn luyện lại trên chúng là thẳng, nên chỉ một bước Euler đã tới được dữ liệu.
+<figcaption>Hình 2. Làm cho đường đi thẳng ra ("reflow"), từ nhiễu (tím) đến dữ liệu (đỏ). (a) Các đoạn thẳng nối những cặp ngẫu nhiên cắt nhau. (b) Flow không thể cắt nhau, nên đường đi của nó uốn cong. (c) Ghép mỗi điểm nhiễu với nơi mà flow đã đưa nó tới thì các đoạn thẳng không còn cắt nhau. (d) Flow được huấn luyện lại trên các cặp này là thẳng, nên một bước là đủ. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Nguồn: Liu, Gong và Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
 </figure>
 
@@ -220,6 +259,7 @@ Sai số của phương pháp Euler đến hoàn toàn từ độ cong. Nếu m�
 Trong thực tế, các mô hình ảnh huấn luyện với đường thẳng lấy mẫu tốt trong khoảng 20 đến 50 bước giải, so với 1,000 bước của bộ lấy mẫu DDPM ban đầu; các bộ giải bậc cao hơn như phương pháp Heun (hai lần chạy mạng mỗi bước, chính xác bậc hai) chấp nhận tốn thêm lần chạy mạng mỗi bước để đổi lấy ít bước hơn.
 
 ## Liên hệ với diffusion {#relation-to-diffusion}
+
 Flow matching dùng được với bất kỳ đường có điều kiện nào, không chỉ đường thẳng. **Đường Gauss** tổng quát là
 
 $$
@@ -235,6 +275,7 @@ với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \app
 </figure>
 
 ### Chuyển đổi giữa các kiểu dự đoán {#converting-between-predictions}
+
 Trên đường thẳng, khi đã biết $$x_t$$ thì vận tốc, nhiễu và dữ liệu sạch xác định lẫn nhau. Từ $$x_t = t x_1 + (1 - t) x_0$$ và $$v = x_1 - x_0$$:
 
 $$
@@ -248,6 +289,7 @@ $$
 $$
 
 ### Euler trên đường thẳng chính là DDIM {#euler-on-the-linear-path-is-ddim}
+
 Thực hiện một bước Euler từ $$t$$ tới một thời điểm sau đó $$s$$, với vận tốc của mạng $$v = \hat{x}_1 - \hat{x}_0$$. Dùng $$x_t = t \hat{x}_1 + (1 - t) \hat{x}_0$$ (đúng theo các định nghĩa ở trên),
 
 $$
@@ -265,6 +307,7 @@ $$
 Bước Euler đoán mẫu sạch và nhiễu, rồi trộn chúng lại ở mức nhiễu mới với *cùng* phần nhiễu đó. Đây đúng là bước cập nhật DDIM tất định trong [[Diffusion Models]], viết cho đường thẳng. Việc DDIM cho chất lượng tốt đáng ngạc nhiên với ít bước, thực chất là nhờ nó chính là phép tích phân Euler của một flow, và đường càng thẳng thì phép tích phân đó càng chính xác.
 
 ## Likelihood và các ứng dụng khác {#likelihoods-and-other-uses}
+
 Vì bộ lấy mẫu là một ODE khả nghịch, mô hình flow matching cũng cho log-likelihood chính xác thông qua công thức đổi biến ở trên (tích phân độ phân kỳ của $$v_\theta$$ dọc theo quỹ đạo). GAN không làm được điều này, còn diffusion model chỉ làm được thông qua ODE probability flow của nó. Khung lý thuyết này cũng không đòi hỏi nhiễu Gauss tại $$t = 0$$: phân phối nguồn nào và cách ghép cặp nào với dữ liệu cũng được, nên cùng công thức đó học được ánh xạ giữa hai phân phối dữ liệu (chuyển ảnh sang ảnh, hay dịch chuyển phân phối trạng thái tế bào trong sinh học), và mở rộng được cho dữ liệu trên đa tạp lẫn token rời rạc. Giống diffusion model, mô hình flow cũng có thể được fine-tuning hướng tới một phần thưởng bằng cách xem quỹ đạo lấy mẫu như một dãy hành động ([[Policy Gradients]]).
 
 ## Tự kiểm tra {#check-yourself}
@@ -305,6 +348,7 @@ Nó lấy các cặp $$(x_0, \Phi(x_0))$$ từ flow đã huấn luyện, mà qu�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): các mục tiêu FM và CFM, định lý về gradient bằng nhau và các đường Gauss.
 - Liu, Gong và Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): đường thẳng, reflow và cách nó làm thẳng quỹ đạo.
 - Geng et al., [Mean Flows for One-step Generative Modeling](https://arxiv.org/abs/2505.13447): học vận tốc trung bình thay cho vận tốc tức thời.
@@ -312,3 +356,15 @@ Nó lấy các cặp $$(x_0, \Phi(x_0))$$ từ flow đã huấn luyện, mà qu�
 - Lipman et al., [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) (2024): một bài hướng dẫn dài, có đầy đủ chứng minh và một bản cài đặt tham khảo.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): ghi chép về normalizing flow, điểm xuất phát để hiểu các flow liên tục.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, các chương về normalizing flow và diffusion model.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Reflow trên một ví dụ 2 chiều đơn giản, từ nhiễu π₀ (tím) đến dữ liệu π₁ (đỏ). (a) Các đoạn thẳng nối những cặp ngẫu nhiên (X₀, X₁) cắt nhau.
+
+(b) Flow đã huấn luyện không thể cắt nhau, nên quỹ đạo của nó uốn cong ở chỗ các đoạn thẳng gặp nhau (hình phác ở giữa).
+
+(c) Các đoạn thẳng nối những cặp (Z₀, Z₁) do flow này tạo ra không còn cắt nhau nữa, và
+
+(d) flow được huấn luyện lại trên chúng là thẳng, nên chỉ một bước Euler đã tới được dữ liệu.
+
+</div>

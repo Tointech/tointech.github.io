@@ -1,6 +1,6 @@
 ---
 title: tmux and Long-Running Jobs
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]
@@ -72,7 +72,7 @@ tmux (terminal multiplexer) is two programs in one binary:
 
 When the connection drops, only the client dies. The server, its shells and your training job do not notice. Later you log in again, start a new client, and attach it to the same server: the screen is exactly as you left it, including output printed while you were away.
 
-The things a tmux server holds are organised in three levels:
+The things a tmux server holds are organized in three levels:
 
 - A **session** is a named workspace, typically one per project (`vit`, `paper-figs`). You attach to and detach from sessions.
 - A session has **windows**, like browser tabs, listed in the status bar at the bottom. One for the editor, one for training, one for monitoring.

@@ -1,12 +1,13 @@
 ---
 title: Interpretability
 subtitle: "Khả năng diễn giải mô hình"
-updated: 2026-12-25
+updated: 2026-12-27
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
 ---
+
 > **Vì sao quan trọng?** Điểm số trên tập test cho biết mô hình đúng thường xuyên đến mức nào, nhưng không cho biết vì sao nó đúng. Các phương pháp diễn giải (interpretability) cố gắng trả lời câu hỏi "vì sao": những pixel nào quyết định dự đoán này, một lớp ẩn mã hóa điều gì, cơ chế bên trong nào tính ra câu trả lời. Trong thực tế, công dụng quý nhất của chúng là phát hiện một mô hình đúng vì lý do sai, chẳng hạn một bộ phân loại động vật nhận ra chó sói nhờ lớp tuyết phía sau, hay một bộ phân loại ảnh X-quang đọc ký hiệu chữ của bệnh viện ở góc ảnh. Chúng cũng rất dễ bị đọc quá đà: nhiều heatmap trông rất đẹp lại không vượt qua được những phép kiểm tra đơn giản, nên biết mỗi phương pháp cho thấy được gì và không cho thấy được gì cũng là một phần của kỹ năng.
 
 **Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Practice]]
@@ -54,7 +55,12 @@ $$
 \sum_i \mathrm{IG}_i(x) = f(x) - f(x') .
 $$
 
-Chứng minh chỉ cần định lý cơ bản của giải tích cộng với [[Chain Rule|quy tắc chuỗi]]. Đặt $$g(\alpha) = f(\gamma(\alpha))$$. Khi đó
+Tính đầy đủ (completeness) nghĩa là attribution giải thích trọn vẹn dự đoán, không thừa cũng không thiếu. Với mô hình tuyến tính, nó rút gọn thành $$w_i (x_i - x'_i)$$, đúng bằng đóng góp thật.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh</summary>
+
+Chỉ cần định lý cơ bản của giải tích cộng với [[Chain Rule|quy tắc chuỗi]]. Đặt $$g(\alpha) = f(\gamma(\alpha))$$. Khi đó
 
 $$
 f(x) - f(x') = g(1) - g(0) = \int_0^1 g'(\alpha)\, d\alpha ,
@@ -66,7 +72,9 @@ $$
 g'(\alpha) = \sum_i \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, (x_i - x'_i) .
 $$
 
-Đưa dấu tổng ra ngoài tích phân, ta được đúng $$\sum_i \mathrm{IG}_i$$. Tính đầy đủ (completeness) nghĩa là attribution giải thích trọn vẹn dự đoán, không thừa cũng không thiếu. Với mô hình tuyến tính, nó rút gọn thành $$w_i (x_i - x'_i)$$, đúng bằng đóng góp thật.
+Đưa dấu tổng ra ngoài tích phân, ta được đúng $$\sum_i \mathrm{IG}_i$$.
+
+</details>
 
 ### Tính tay ví dụ bão hòa {#the-saturating-example-by-hand}
 

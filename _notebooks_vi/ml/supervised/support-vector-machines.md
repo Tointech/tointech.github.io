@@ -1,11 +1,12 @@
 ---
 title: Support Vector Machines
 subtitle: "Máy vector hỗ trợ"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
 ---
+
 > **Vì sao quan trọng?** Trong tất cả các đường thẳng tách được hai lớp, Support Vector Machine (SVM) chọn đường có lề rộng nhất, và đường này thường tổng quát hóa tốt; nhờ kernel trick, nó vẽ được các biên phi tuyến mà vẫn chỉ phải giải một bài toán lồi. SVM từng là phương pháp tốt nhất trước thời deep learning, và đến nay vẫn là ví dụ gọn gàng nhất để hiểu về lề, đối ngẫu và kernel.
 
 **Cần biết trước:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Đọc tiếp:** [[Convexity]] · [[Neural Networks]] · [[Gaussian Processes]]
@@ -123,7 +124,7 @@ Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có c�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Ba ô hình vẽ các con chim cánh cụt theo chiều dài mỏ (trục x, mm) và độ dày mỏ (trục y, mm), với biên quyết định f = 0 là đường liền, các đường lề f = ±1 là nét đứt, và các support vector được khoanh tròn màu đen. a: Adelie (màu cam) với Chinstrap (màu xanh dương), SVM tuyến tính với C = 0.03; một hành lang rộng chứa 84 support vector được khoanh tròn, nhiều điểm nằm bên trong lề. b: cùng dữ liệu với C = 100; hành lang hẹp và chỉ còn 12 support vector được khoanh tròn gần biên. c: Chinstrap (màu xanh dương) với Adelie và Gentoo gộp chung (màu cam), dùng kernel RBF; biên liền là một đường cong khép kín bao quanh cụm Chinstrap ở góc trên bên phải, và 53 support vector được khoanh tròn nằm trên các đường lề nét đứt hoặc giữa chúng, vài điểm ở rìa ngoài của các cụm khác, cách xa biên liền." loading="lazy">
-<figcaption>Hình 2. SVM lề mềm trên dữ liệu chim cánh cụt Palmer, các đặc trưng được chuẩn hóa trước khi khớp. (a) Adelie (−1) với Chinstrap (+1), 219 con, kernel tuyến tính, vi phạm chỉ bị phạt nhẹ, C = 0.03: hành lang giữa f = −1 và f = +1 (nét đứt) rộng 1.68 độ lệch chuẩn và có 84 điểm chạm hoặc lọt vào trong; mỗi điểm như vậy đều là một support vector (khoanh tròn). (b) Cùng dữ liệu với C = 100: vi phạm trở nên đắt đỏ, hành lang co lại còn 0.29 độ lệch chuẩn và chỉ còn 12 support vector. Biên bị nghiêng đi, nhưng cả hai thiết lập đều phân loại các con chim giữ lại để kiểm tra tốt như nhau (96% theo 10-fold cross-validation); C là nút vặn cân bằng độ chệch và phương sai, cần được tinh chỉnh, chứ không phải cứ vặn lên là mô hình tốt hơn. (c) Chinstrap với hai loài còn lại (342 con), không có đường thẳng nào tách được: kernel RBF với γ = 1 tạo một biên khép kín bao quanh cụm Chinstrap, dùng 53 support vector, và đạt accuracy 95% trên dữ liệu giữ lại, so với 88% của SVM tuyến tính.
+<figcaption>Hình 2. SVM lề mềm trên dữ liệu chim cánh cụt thật; các support vector được khoanh tròn. (a) Vi phạm bị phạt nhẹ (C = 0.03): hành lang rộng với 84 support vector. (b) Vi phạm bị phạt nặng (C = 100): hành lang co lại và chỉ còn 12 support vector. Cả hai phân loại các con chim giữ lại tốt như nhau, nên C là nút vặn cần tinh chỉnh, chứ không phải cứ vặn lên là tốt hơn. (c) Một loài mà không đường thẳng nào tách được: kernel RBF tạo một biên khép kín bao quanh nó. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -131,7 +132,16 @@ Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có c�
 
 ### Dẫn ra bài toán đối ngẫu {#deriving-it}
 
-Bài toán có ràng buộc được giải bằng [[Lagrange Multipliers|nhân tử Lagrange]]. Để cho rõ ràng, ta xét lề cứng. Đưa vào mỗi ràng buộc một nhân tử $$\alpha_i \ge 0$$, với ràng buộc được viết dưới dạng $$1 - y_i (w^\top x_i + b) \le 0$$:
+Bài toán có ràng buộc được giải bằng [[Lagrange Multipliers|nhân tử Lagrange]]: gán cho mỗi điểm huấn luyện một nhân tử $$\alpha_i \ge 0$$, tức cái giá của việc vi phạm ràng buộc của điểm đó. Cực tiểu hóa theo $$w$$ và $$b$$ cho $$w = \sum_i \alpha_i y_i x_i$$, và chỉ còn phải tìm các nhân tử. Đây là **bài toán đối ngẫu** (dual problem), viết cho trường hợp lề cứng:
+
+$$
+\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Các bước dẫn ra</summary>
+
+Đưa vào mỗi ràng buộc một nhân tử $$\alpha_i \ge 0$$, với ràng buộc được viết dưới dạng $$1 - y_i (w^\top x_i + b) \le 0$$:
 
 $$
 \mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .
@@ -147,11 +157,9 @@ $$
 \frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .
 $$
 
-Thay $$w$$ trở lại. Số hạng đầu trở thành $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$w$$ trong tổng trở thành $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$b$$ biến mất vì $$\sum_i \alpha_i y_i = 0$$, và còn lại $$\sum_i \alpha_i$$. **Bài toán đối ngẫu** (dual problem) là
+Thay $$w$$ trở lại. Số hạng đầu trở thành $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$w$$ trong tổng trở thành $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$b$$ biến mất vì $$\sum_i \alpha_i y_i = 0$$, và còn lại $$\sum_i \alpha_i$$. Phần còn lại chính là bài toán đối ngẫu ở trên.
 
-$$
-\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
-$$
+</details>
 
 Với lề mềm, thay đổi duy nhất là ràng buộc hộp $$0 \le \alpha_i \le C$$. Bài toán là lồi và thỏa mãn các điều kiện chính quy thông thường, nên giá trị tối ưu của bài toán gốc (primal) và bài toán đối ngẫu bằng nhau (đối ngẫu mạnh, strong duality).
 
@@ -247,3 +255,15 @@ $$n^2 = 4 \times 10^{10}$$ phần tử, mỗi phần tử 8 byte, khoảng 320 G
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): các chương về kernel method và support vector machine.
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 12 "Classification with Support Vector Machines".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 9 "Support Vector Machines".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** SVM lề mềm trên dữ liệu chim cánh cụt Palmer, các đặc trưng được chuẩn hóa trước khi khớp.
+
+(a) Adelie (−1) với Chinstrap (+1), 219 con, kernel tuyến tính, vi phạm chỉ bị phạt nhẹ, C = 0.03: hành lang giữa f = −1 và f = +1 (nét đứt) rộng 1.68 độ lệch chuẩn và có 84 điểm chạm hoặc lọt vào trong; mỗi điểm như vậy đều là một support vector (khoanh tròn).
+
+(b) Cùng dữ liệu với C = 100: vi phạm trở nên đắt đỏ, hành lang co lại còn 0.29 độ lệch chuẩn và chỉ còn 12 support vector. Biên bị nghiêng đi, nhưng cả hai thiết lập đều phân loại các con chim giữ lại để kiểm tra tốt như nhau (96% theo 10-fold cross-validation); C là nút vặn cân bằng độ chệch và phương sai, cần được tinh chỉnh, chứ không phải cứ vặn lên là mô hình tốt hơn.
+
+(c) Chinstrap với hai loài còn lại (342 con), không có đường thẳng nào tách được: kernel RBF với γ = 1 tạo một biên khép kín bao quanh cụm Chinstrap, dùng 53 support vector, và đạt accuracy 95% trên dữ liệu giữ lại, so với 88% của SVM tuyến tính.
+
+</div>

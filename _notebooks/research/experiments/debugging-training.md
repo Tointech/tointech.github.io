@@ -1,6 +1,6 @@
 ---
 title: Debugging Training
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -14,12 +14,12 @@ aliases: [Training Instability, Loss Spikes]
 
 Ordinary code fails loudly: a wrong index throws an exception and a wrong formula gives a wrong number that a test catches. A neural network training loop is built to absorb errors. Gradient descent adjusts millions of parameters to lower whatever loss it is given, so the network works around most mistakes:
 
-- If the inputs are normalised with the wrong mean, the first layer's bias learns to compensate, partly.
+- If the inputs are normalized with the wrong mean, the first layer's bias learns to compensate, partly.
 - If a quarter of the labels are shuffled against their images, the model fits the other three quarters and reaches a lower accuracy.
 - If the augmentation flips images but the task is left versus right, the model learns to ignore the cue it needed.
 - If a language model's causal mask is missing, every position can see the token it must predict, and the training loss falls fast and far. It looks like a great run.
 
-In each case the loss curve looks plausible. So you cannot debug by watching whether the loss goes down. You have to check *predictions you can make in advance*: what the loss should be at step 0, that a tiny dataset can be memorised, that a known baseline number is reproduced. A check that fails says exactly where to look. Figure 1 shows an order that works well, from the cheapest checks to the most expensive.
+In each case the loss curve looks plausible. So you cannot debug by watching whether the loss goes down. You have to check *predictions you can make in advance*: what the loss should be at step 0, that a tiny dataset can be memorized, that a known baseline number is reproduced. A check that fails says exactly where to look. Figure 1 shows an order that works well, from the cheapest checks to the most expensive.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="A debugging order for training runs: six checks from inspecting the data to scaling up">
@@ -29,7 +29,7 @@ In each case the loss curve looks plausible. So you cannot debug by watching whe
 <text class="ts tc" x="110.0" y="67">the exact tensors the</text>
 <text class="ts tc" x="110.0" y="81">model receives</text>
 <text class="ts tc" x="110.0" y="108">✗ mislabeled / misaligned</text>
-<text class="ts tc" x="110.0" y="121">/ mis-normalised inputs</text>
+<text class="ts tc" x="110.0" y="121">/ mis-normalized inputs</text>
 <rect class="fm" x="230" y="30" width="180" height="62" rx="6"/>
 <rect class="c1" x="230" y="30" width="180" height="62" rx="6"/>
 <text class="tb tc" x="320.0" y="50">2. Loss at step 0</text>
@@ -81,12 +81,12 @@ In each case the loss curve looks plausible. So you cannot debug by watching whe
 
 ## Look at what the model actually sees
 
-Most training bugs are data bugs, and the only reliable way to find them is to look at the data *at the point where it enters the model*: after loading, decoding, cropping, augmentation and normalisation, as the tensor passed to `forward`. Plotting files from disk does not count, because the bug is usually in the code between the disk and the model.
+Most training bugs are data bugs, and the only reliable way to find them is to look at the data *at the point where it enters the model*: after loading, decoding, cropping, augmentation and normalization, as the tensor passed to `forward`. Plotting files from disk does not count, because the bug is usually in the code between the disk and the model.
 
-Take one batch, undo the normalisation, and display every example with its label. Check:
+Take one batch, undo the normalization, and display every example with its label. Check:
 
 - **Labels match inputs.** Shuffling the image list but not the label list, or sorting one of them, breaks the pairing. A related bug with weak labels: crops cut from a large image inherit the image's label, so a crop of empty sky from a photo labelled "bird" is labelled "bird" (that is the setting [[Multiple Instance Learning]] is built for).
-- **Value ranges.** Images in [0, 255] where the model expects [0, 1]; mean and standard deviation from ImageNet applied to images already normalised; uint8 arithmetic that wraps around (200 + 100 = 44 in uint8); RGB versus BGR channel order.
+- **Value ranges.** Images in [0, 255] where the model expects [0, 1]; mean and standard deviation from ImageNet applied to images already normalized; uint8 arithmetic that wraps around (200 + 100 = 44 in uint8); RGB versus BGR channel order.
 - **Augmentation keeps the label true.** A random crop of a 512 × 512 photo down to 224 × 224 may cut out the small object that made the label positive. Colour jitter strong enough to turn a red traffic light green changes the label, and a horizontal flip does the same to a left-turn sign or a handwritten letter.
 - **Batches differ.** A data loader that returns the same batch every step (a seed reset inside the worker, an iterator re-created in the loop) gives a training loss that drops to zero and a validation loss that never moves.
 - **Shapes are what you think.** A tensor of shape (batch, 1) minus a tensor of shape (batch,) broadcasts to (batch, batch). A regression loss computed this way is still a number and still decreases.
@@ -95,7 +95,7 @@ Also print a few summary statistics of the whole training set: the class frequen
 
 ## The loss at step 0 is predictable
 
-Before training, the network knows nothing, so a well-initialised classifier should predict roughly the same distribution for every input. If its logits are all close to zero, softmax gives the uniform distribution $$p_k = 1/C$$ over $$C$$ classes, and the cross-entropy of every example is
+Before training, the network knows nothing, so a well-initialized classifier should predict roughly the same distribution for every input. If its logits are all close to zero, softmax gives the uniform distribution $$p_k = 1/C$$ over $$C$$ classes, and the cross-entropy of every example is
 
 $$
 \ell = -\log p_y = -\log \frac{1}{C} = \ln C.
@@ -113,7 +113,7 @@ So the first logged loss should be close to $$\ln C$$:
 
 What a mismatch means:
 
-- **Much higher than $$\ln C$$** (say 15 for a 10-class problem): the initial logits are large, so the network is confidently wrong on most examples. The cause is an output layer initialised with too large a scale, or unnormalised inputs. Training will first spend many steps just shrinking the logits, the "hockey stick" at the start of the loss curve. Initialise the last layer small (or zero) and normalise inputs (see [[Initialization and Normalization]]).
+- **Much higher than $$\ln C$$** (say 15 for a 10-class problem): the initial logits are large, so the network is confidently wrong on most examples. The cause is an output layer initialized with too large a scale, or unnormalized inputs. Training will first spend many steps just shrinking the logits, the "hockey stick" at the start of the loss curve. Initialize the last layer small (or zero) and normalize inputs (see [[Initialization and Normalization]]).
 - **Much lower than $$\ln C$$**: the model has information it should not have before any training, or the loss is not what you think (averaged over the wrong axis, computed on already-softmaxed outputs, masked tokens counted as correct).
 - **Stays at $$\ln C$$ for a long time**: nothing reaches the output. Labels may be random with respect to inputs, gradients may not flow (a `detach`, a frozen module, a learning rate of 0), or every ReLU may be dead.
 
@@ -125,11 +125,11 @@ $$
 \mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),
 $$
 
-the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilise everything else. The same check works for regression: a network that outputs about 0 at initialisation on standardised targets (mean 0, variance 1) should start with a mean squared error of about 1.
+the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilize everything else. The same check works for regression: a network that outputs about 0 at initialization on standardized targets (mean 0, variance 1) should start with a mean squared error of about 1.
 
 ## Overfit a single batch
 
-The most informative test in deep learning takes a few minutes. Take 2 to 8 training examples, switch off everything that fights memorisation (data augmentation, dropout, weight decay, label smoothing), and train on that one batch over and over. A network with millions of parameters must drive the training loss to essentially zero and predict every label correctly.
+The most informative test in deep learning takes a few minutes. Take 2 to 8 training examples, switch off everything that fights memorization (data augmentation, dropout, weight decay, label smoothing), and train on that one batch over and over. A network with millions of parameters must drive the training loss to essentially zero and predict every label correctly.
 
 If it cannot, there is a bug, and it is not a hyperparameter problem. The usual suspects:
 
@@ -139,16 +139,16 @@ If it cannot, there is a bug, and it is not a hyperparameter problem. The usual 
 - the gradient is zeroed in the wrong place, or never zeroed, so it accumulates forever;
 - the learning rate is far too small or far too large.
 
-Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorised, and the full set should give a training loss that falls steadily with a validation loss that follows it.
+Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorized, and the full set should give a training loss that falls steadily with a validation loss that follows it.
 
-A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If it does not, information leaks from training into validation. How you draw the labels decides which leaks the test can see:
+A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorize the training set, but validation accuracy must stay at chance. If it does not, information leaks from training into validation. How you draw the labels decides which leaks the test can see:
 
 - Labels shuffled before any preprocessing expose a step that looked at the labels of all rows, such as feature selection done before the split.
-- Duplicates, or the same user or patient on both sides, show up only if all copies of an item, or all rows of one user, get the same random label. If every row gets its own label, the copy in the validation set carries a different label from the one that was memorised, and accuracy stays at chance in spite of the leak.
+- Duplicates, or the same user or patient on both sides, show up only if all copies of an item, or all rows of one user, get the same random label. If every row gets its own label, the copy in the validation set carries a different label from the one that was memorized, and accuracy stays at chance in spite of the leak.
 
 See [[Train, Validation and Test Sets]] on leakage.
 
-**Check what depends on what.** The tests so far cannot see a missing causal mask: the loss at step 0 is still $$\ln C$$, and one batch is memorised with or without the mask. So test the dependence directly. Run one batch forward, sum the logits at one position $$t$$ of one example, call `backward`, and look at the gradient with respect to the input embeddings. In a language model it must be exactly zero at every position after $$t$$ and for every other example in the batch. A non-zero value after $$t$$ means the mask is missing or off by one. A non-zero value in another example means that a reshape or a transpose has mixed up the batch dimension, or that [[Batch Normalization|batch normalisation]] is in training mode, which mixes examples by design. Karpathy's recipe, listed under [Learn more](#learn-more), recommends this check.
+**Check what depends on what.** The tests so far cannot see a missing causal mask: the loss at step 0 is still $$\ln C$$, and one batch is memorized with or without the mask. So test the dependence directly. Run one batch forward, sum the logits at one position $$t$$ of one example, call `backward`, and look at the gradient with respect to the input embeddings. In a language model it must be exactly zero at every position after $$t$$ and for every other example in the batch. A non-zero value after $$t$$ means the mask is missing or off by one. A non-zero value in another example means that a reshape or a transpose has mixed up the batch dimension, or that [[Batch Normalization|batch normalization]] is in training mode, which mixes examples by design. Karpathy's recipe, listed under [Learn more](#learn-more), recommends this check.
 
 ### Checking a gradient by finite differences
 
@@ -162,7 +162,7 @@ has an error of order $$h^2$$, while the one-sided difference $$\big(f(x+h) - f(
 
 ## Signals to watch during a run
 
-Once the pipeline is right, the remaining problems are about optimisation: the learning rate, the warmup, precision. A few numbers, logged every few steps, show them before the loss does.
+Once the pipeline is right, the remaining problems are about optimization: the learning rate, the warmup, precision. A few numbers, logged every few steps, show them before the loss does.
 
 **Training and validation loss.** Mini-batch losses are noisy ([[Stochastic Gradient Descent]] explains why), so plot a moving average. Validation loss *below* training loss is common and harmless when dropout or augmentation is active during training only. A validation loss that is suddenly much better than the training loss, or a model that scores far above published results, is more often leakage than genius.
 
@@ -184,7 +184,7 @@ where $$\operatorname{rms}(\theta)$$ is the root mean square of the entries. Wit
 
 **Activation statistics.** The mean and standard deviation of each layer's output, the fraction of ReLUs that are zero for the whole batch ("dead"), the fraction of tanh or sigmoid units saturated near ±1, the largest logit. [[Initialization and Normalization]] explains what healthy values look like: standard deviations of order 1 that do not grow or shrink with depth. In Transformers, watch the attention logits $$q^\top k / \sqrt{d}$$ and the output logits: a steady upward drift is a known precursor of divergence.
 
-**Evaluation mode.** A model that does well in training mode and badly in evaluation mode usually has a [[Batch Normalization]] problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source's lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalisation that does not depend on the batch (layer or group normalisation).
+**Evaluation mode.** A model that does well in training mode and badly in evaluation mode usually has a [[Batch Normalization]] problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source's lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalization that does not depend on the batch (layer or group normalization).
 
 ## Learning rate: too low, too high, diverging
 
@@ -216,7 +216,7 @@ A NaN ("not a number") in the loss is not a gradual failure: one NaN in one para
 **Where NaNs and infinities come from.** From [[Numerical Stability]] and [[Floating-Point Numbers]]:
 
 - $$\log 0$$ gives $$-\infty$$, and $$0 \cdot \infty$$ or $$\infty - \infty$$ gives NaN. Computing `log(softmax(z))` in two steps instead of log-softmax is the classic case.
-- Dividing by a standard deviation that is 0, for example normalising a constant input (a blank white image) without an $$\epsilon$$.
+- Dividing by a standard deviation that is 0, for example normalizing a constant input (a blank white image) without an $$\epsilon$$.
 - $$\sqrt{x}$$ of a slightly negative number caused by rounding, and its gradient $$1/(2\sqrt{x})$$ at $$x = 0$$.
 - $$e^{x}$$ overflow. fp16's largest value is 65,504, so $$e^{x}$$ overflows for $$x > \ln 65504 = 11.09$$; fp32 overflows above $$x \approx 88.7$$. An attention logit of 12 in fp16 without the max shift is already infinite.
 - A corrupted input: a truncated image file, a NaN in a metadata column, a sequence of length 0.
@@ -259,8 +259,8 @@ In the extreme case of a coordinate whose gradient was zero for thousands of ste
 
 - Lower the peak learning rate, lengthen the warmup, and make sure gradient clipping is on.
 - Lower $$\beta_2$$ (0.95), and keep $$\epsilon$$ from being far below the typical $$\sqrt{v}$$, since a tiny denominator amplifies everything.
-- Normalise queries and keys before the dot product ("QK-norm") so attention logits cannot grow without bound.
-- Add a small auxiliary **z-loss** $$\alpha \log^2 Z$$, where $$Z = \sum_k e^{z_k}$$ is the softmax normaliser of the output layer, so the logits stay near a fixed scale. PaLM used $$\alpha = 10^{-4}$$.
+- Normalize queries and keys before the dot product ("QK-norm") so attention logits cannot grow without bound.
+- Add a small auxiliary **z-loss** $$\alpha \log^2 Z$$, where $$Z = \sum_k e^{z_k}$$ is the softmax normalizer of the output layer, so the logits stay near a fixed scale. PaLM used $$\alpha = 10^{-4}$$.
 - As a last resort, restart from a checkpoint a little before the spike and skip the batches around it. The PaLM report describes doing exactly this: restarting about 100 steps before a spike and skipping roughly 200 to 500 batches, after which the spike did not recur. The authors did not blame the data itself: the same batches, replayed from an earlier checkpoint, caused no spike.
 
 Write down every spike, its step and what you changed. If spikes keep appearing at different steps after you skipped data, the data is not the cause.
@@ -276,23 +276,23 @@ Write down every spike, its step and what you changed. If spikes keep appearing 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A freshly initialised 100-class classifier logs a first loss of 19. What should it have been, and what does 19 suggest?</summary>
+<summary markdown="span">A freshly initialized 100-class classifier logs a first loss of 19. What should it have been, and what does 19 suggest?</summary>
 
-About $$\ln 100 = 4.61$$, the cross-entropy of a uniform prediction. A loss of 19 means the initial logits are large and the network is confidently wrong: usually an output layer initialised at too large a scale, or unnormalised inputs. Initialise the last layer small and normalise the inputs ([The loss at step 0 is predictable](#the-loss-at-step-0-is-predictable)).
+About $$\ln 100 = 4.61$$, the cross-entropy of a uniform prediction. A loss of 19 means the initial logits are large and the network is confidently wrong: usually an output layer initialized at too large a scale, or unnormalized inputs. Initialize the last layer small and normalize the inputs ([The loss at step 0 is predictable](#the-loss-at-step-0-is-predictable)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With augmentation, dropout and weight decay switched off, your network cannot drive the loss to near zero on a batch of four examples. Should you tune the learning rate next?</summary>
 
-Mostly no: a network with millions of parameters should memorise four examples, so this points to a bug. Check, in order, that the labels match the inputs, that the loss compares the right things (no softmax applied twice, no off-by-one class indices), that all parameters are in the optimizer and not frozen or detached, and that gradients are zeroed once per step. Only a learning rate wildly off by orders of magnitude would explain it ([Overfit a single batch](#overfit-a-single-batch)).
+Mostly no: a network with millions of parameters should memorize four examples, so this points to a bug. Check, in order, that the labels match the inputs, that the loss compares the right things (no softmax applied twice, no off-by-one class indices), that all parameters are in the optimizer and not frozen or detached, and that gradients are zeroed once per step. Only a learning rate wildly off by orders of magnitude would explain it ([Overfit a single batch](#overfit-a-single-batch)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">As a leakage check, you give every user in a photo dataset one random label, the same for all of that user's photos, and train. Validation accuracy comes out clearly above chance. What does that tell you?</summary>
 
-The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognises users it met in training can beat chance. (With ten users, luck alone can give 70% or more in about one run in six.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
+The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognizes users it met in training can beat chance. (With ten users, luck alone can give 70% or more in about one run in six.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
 
 </details>
 

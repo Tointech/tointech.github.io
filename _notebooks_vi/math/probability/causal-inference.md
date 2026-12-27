@@ -93,9 +93,6 @@ Gọi $$T$$ là **can thiệp (treatment)** (1 hoặc 0) và $$Y$$ là kết qu�
 
 So sánh thẳng hai nhóm sẽ trộn lẫn hai thứ: hiệu quả thật của cách chữa, và sự khác biệt đã có từ trước khi bất kỳ ai được chữa. Phần thứ hai gọi là **thiên lệch chọn mẫu** (selection bias).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Cách tách này, viết thành công thức</summary>
-
 Giờ xem phép so sánh hai nhóm thông thường cho ta điều gì. Cộng và trừ $$\mathbb{E}[Y(0) \mid T = 1]$$, tức kết quả mà nhóm được can thiệp *đáng lẽ đã có* nếu không can thiệp:
 
 $$
@@ -103,8 +100,6 @@ $$
 = \underbrace{\mathbb{E}[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated}}
 + \underbrace{\mathbb{E}[Y(0) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0]}_{\text{selection bias}} .
 $$
-
-</details>
 
 Số hạng thứ hai (độ chệch do lựa chọn, selection bias) hỏi: hai nhóm có vốn đã khác nhau không? Nó chứa một kết quả không ai nhìn thấy, nên chỉ riêng dữ liệu không thể cho thấy nó bằng 0. Mọi phương pháp dưới đây đều là một lập luận về số hạng đó.
 
@@ -175,7 +170,7 @@ Collider là trường hợp bất ngờ nhất. Giả sử một trường đ�
 
 Một quy tắc thực dụng đủ cho phần lớn trường hợp: hiệu chỉnh theo những nguyên nhân chung đã được chốt *trước* can thiệp, và không hiệu chỉnh theo bất cứ thứ gì đến sau nó. Bản thân đồ thị đến từ hiểu biết về lĩnh vực, không đến từ dữ liệu. Lợi ích chính của nó là đồng nghiệp có thể chỉ vào một mũi tên còn thiếu.
 
-## Ngẫu nhiên hóa khi có thể {#randomise-when-you-can}
+## Ngẫu nhiên hóa khi có thể {#randomize-when-you-can}
 
 Nếu một đồng xu quyết định ai được can thiệp thì không gì khác ảnh hưởng được đến việc đó. Mọi confounder đều cân bằng tính trung bình, kể cả những thứ bạn chưa từng nghĩ đến, và số hạng selection bias trung bình bằng 0. Khi đó hiệu đơn giản giữa hai nhóm là một ước lượng công bằng của tác động. Trên một trang web, cách làm này gọi là **A/B test**. [[Experiments and Statistics]] nói về khoảng tin cậy và lực kiểm định. Chỉ ngẫu nhiên hóa vẫn chưa đủ; có bốn chuyện hay sai.
 
@@ -187,7 +182,7 @@ Nếu một đồng xu quyết định ai được can thiệp thì không gì k
 
 **Người này ảnh hưởng đến người kia.** Trên một trang cho thuê nhà, giảm giá cho một số căn sẽ lấy khách của những căn khác, nên nhóm đối chứng bị hại và lợi ích trông lớn hơn thật. Trong một thí nghiệm về giá ở Airbnb, khoảng một phần ba tác động ước lượng được đến từ chuyện này (Holtz et al., 2020). Hãy ngẫu nhiên hóa cả nhóm, chẳng hạn theo thành phố hoặc theo cụm căn hộ tương tự.
 
-## Khi không thể ngẫu nhiên hóa {#when-you-cannot-randomise}
+## Khi không thể ngẫu nhiên hóa {#when-you-cannot-randomize}
 
 ### Hiệu chỉnh theo những gì đã đo {#adjust-for-what-you-measured}
 
@@ -203,12 +198,7 @@ Những công cụ này giải quyết phần tính toán. Nếu một confounde
 
 Khung (b) là một **phép thử placebo**: ước lượng một tác động chắc chắn phải bằng 0. Phép thử thất bại, nên sự khớp đẹp ở khung (a) không đáng tin như vẻ ngoài của nó. Chín phương pháp khớp nhau cho thấy chúng tính tốt cùng một đại lượng. Chúng không cho thấy đại lượng đó là tác động nhân quả.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Điều gì phân biệt thành công với thất bại?</summary>
-
 Điều phân biệt thành công với thất bại chủ yếu là *dữ liệu về lý do người ta được can thiệp*. Ở Facebook, với hơn 5,000 đặc trưng mỗi người dùng và double machine learning, mức tăng mua hàng nhờ quảng cáo ước lượng được có trung vị là 24%, so với 5% trong các thử nghiệm; hệ thống chọn ai thấy quảng cáo đã dùng thông tin không được lưu lại (Gordon et al., 2023). Với đào tạo nghề, Chetty và cộng sự (2026) có hồ sơ thuế với lịch sử thu nhập dài của toàn bộ người Mỹ trưởng thành. Đối chiếu với 37 thử nghiệm, sai số của họ nhỏ ngang với chính các thử nghiệm đó. Lịch sử dài của kết quả trước can thiệp thường là thứ quý nhất bạn có thể có.
-
-</details>
 
 ### Hoặc tìm một thí nghiệm tự nhiên {#or-find-a-natural-experiment}
 

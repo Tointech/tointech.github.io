@@ -1,6 +1,6 @@
 ---
 title: Comparing GPUs
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]
@@ -223,7 +223,7 @@ The lineup changes every year; check vendor pages before buying or renting, and 
 - **NVIDIA B300** (Blackwell Ultra): up to 288 GB of HBM3e per GPU at about 8 TB/s, with the bf16 and fp8 rates of the B200, aimed especially at large-model inference and reasoning workloads.
 - **NVIDIA Rubin**: 288 GB of HBM4 at about 19 TB/s per GPU in the NVL72 rack (about 250 GB and 16 TB/s on the 8-GPU HGX board), NVLink 6 at 3 TB/s per GPU, and roughly 4 PFLOP/s dense bf16 and 17.5 PFLOP/s dense fp8. The first NVL72 racks were running at cloud providers by July 2026; regular shipments followed in the autumn.
 - **AMD Instinct**: the MI355X (2025) has 288 GB of HBM3e at 8 TB/s and about 2.5 PFLOP/s dense bf16, on paper close to a B200 and with more memory; the older MI300X and MI325X carry 192 and 256 GB. The MI455X (2026) has 432 GB of HBM4 at about 23 TB/s and about 5 PFLOP/s dense bf16, and is built for AMD's 72-GPU Helios rack. The caveat is software: AMD's ROCm stack runs PyTorch, but custom CUDA kernels, some libraries and multi-node tooling need porting or lag behind, so check that your stack runs before committing.
-- **Google TPUs** (v5p, Trillium v6e, Ironwood; the eighth generation, TPU 8t for training and 8i for inference, was announced in 2026): not GPUs but matrix accelerators, rented in Google Cloud and, since 2026, also sold to some customers for their own data centers. They are programmed mainly through JAX, or from PyTorch through TorchTPU (which replaces PyTorch/XLA), and connected in large pods by Google's own interconnect. A strong option if your code is in JAX.
+- **Google TPUs** (v5p, Trillium v6e, Ironwood; the eighth generation, TPU 8t for training and 8i for inference, was announced in 2026): not GPUs but matrix accelerators, rented in Google Cloud and, since 2026, also sold to some customers for their own data centres. They are programmed mainly through JAX, or from PyTorch through TorchTPU (which replaces PyTorch/XLA), and connected in large pods by Google's own interconnect. A strong option if your code is in JAX.
 
 Whatever comes next, compare it on the same axes: VRAM, bandwidth, dense FLOP/s in your precision, interconnect, and whether your software runs on it. And use the numbers of the product that ships, not of the launch: Rubin was announced with 22 TB/s of memory bandwidth and 3.6 TB/s of NVLink per GPU, and the NVL72 rack shipped with 19.2 and 3.0.
 

@@ -1,7 +1,7 @@
 ---
 title: Privacy in Machine Learning
 subtitle: "Quyền riêng tư trong học máy"
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -71,7 +71,7 @@ Hãy cẩn thận với những khẳng định như vậy về LLM. Trong nhi�
 
 ### Có thể lấy dữ liệu huấn luyện ra không? {#can-the-training-data-be-pulled-out}
 
-Một mô hình **ghi nhớ (memorise)** một đoạn văn nếu có prompt phù hợp khiến nó viết lại đoạn đó gần như từng chữ. Việc lấy đoạn văn ra gọi là **trích xuất (extraction)**.
+Một mô hình **ghi nhớ (memorize)** một đoạn văn nếu có prompt phù hợp khiến nó viết lại đoạn đó gần như từng chữ. Việc lấy đoạn văn ra gọi là **trích xuất (extraction)**.
 
 - Carlini và cộng sự (2021) kiểm tra 1,800 đầu ra đáng ngờ của GPT-2 và xác nhận 604 đoạn được ghi nhớ, một số có tên và thông tin liên lạc.
 - Việc ghi nhớ tăng theo kích thước mô hình, theo số lần đoạn văn bị lặp lại, và theo độ dài của prompt (Carlini và cộng sự, 2023).

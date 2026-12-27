@@ -1,6 +1,6 @@
 ---
 title: Data Loading and Storage
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [scaling, data, pytorch]
 aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]
@@ -12,7 +12,7 @@ aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]
 
 ## The slowest stage sets the speed
 
-Before the GPU sees a training example, four things happen. The bytes are **read** from storage into CPU memory. They are **decoded** (a JPEG becomes pixels, a compressed scan becomes an array). They are **preprocessed**: cropped, flipped, normalised, stacked into a batch. Then the batch is **copied** to the GPU.
+Before the GPU sees a training example, four things happen. The bytes are **read** from storage into CPU memory. They are **decoded** (a JPEG becomes pixels, a compressed scan becomes an array). They are **preprocessed**: cropped, flipped, normalized, stacked into a batch. Then the batch is **copied** to the GPU.
 
 These stages overlap in time: while the GPU trains on one batch, the CPU prepares the next ones. So their times do not add up. The pipeline moves at the rate of its slowest stage:
 

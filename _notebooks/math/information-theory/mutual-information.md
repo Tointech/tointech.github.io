@@ -62,10 +62,7 @@ It is the number of bits (with $$\log_2$$; nats with $$\ln$$) that seeing $$Y$$ 
 
 The definition asks what $$Y$$ says about $$X$$. Ask the other way round, what $$X$$ says about $$Y$$, and you get the same number.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The proof</summary>
-
-The definition singles out $$X$$, but the answer does not depend on which variable you call $$X$$. Use the chain rule for entropy ([[Entropy]]) both ways round:
+To see why, use the chain rule for entropy ([[Entropy]]) both ways round:
 
 $$
 H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y) .
@@ -76,8 +73,6 @@ Rearrange the second equality:
 $$
 H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
 $$
-
-</details>
 
 So $$I(X; Y) = I(Y; X)$$: on average, $$Y$$ tells you as much about $$X$$ as $$X$$ tells you about $$Y$$. Adding $$H(X \mid Y)$$ and $$H(Y \mid X)$$ gives a third form,
 
@@ -104,7 +99,7 @@ I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
 $$
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Check: the same number from the other side</summary>
+<summary markdown="span">Try it: do you get the same number starting from the umbrella?</summary>
 
 Now check symmetry from the other side. $$H(U) = H_2(0.31) = 0.893$$ bits. Given rain, the umbrella probability is $$0.24/0.30 = 0.8$$; given dry, it is $$0.07/0.70 = 0.1$$. So
 
@@ -148,9 +143,6 @@ $$
 
 In the figure at the top this is the distance from the current square to the square with aligned rows, the one where the umbrella says nothing.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The derivation</summary>
-
 **Derivation.** Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
 
 $$
@@ -162,8 +154,6 @@ Multiply top and bottom inside the log by $$p(Y)$$ and use $$p(x \mid y)\, p(y) 
 $$
 = \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
 $$
-
-</details>
 
 Three facts follow at once from properties of [[KL Divergence]].
 
@@ -205,12 +195,7 @@ $$
 
 Conditioning can lower the information or raise it. If two people carry umbrellas only because of the rain, each umbrella is informative about the other, but not once you know the weather. In the other direction, let $$X$$ and $$Y$$ be fair coin flips and $$Z$$ say whether they differ. Then $$I(X; Y) = 0$$ but $$I(X; Y \mid Z) = 1$$ bit. So scoring features one at a time can miss a pair that is decisive together.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The data processing inequality from the chain rule</summary>
-
 The chain rule also proves the data processing inequality. If $$Z$$ is computed from $$Y$$ alone, then $$I(X; Z \mid Y) = 0$$, and the two expansions above give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
-
-</details>
 
 ## Information gain in decision trees
 
@@ -306,12 +291,7 @@ $$
 
 Figure 3 shows how the ceiling distorts a measurement. Other bounds, such as the Donsker–Varadhan formula behind MINE (Belghazi et al., 2018), have no $$\log N$$ in them. They pay in noise instead: they average exponentials, which rare, huge values dominate, and even with a perfect critic the variance of that average grows at least like $$e^{I}/n$$ (Song and Ermon, 2020).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">No method can escape this</summary>
-
 McAllester and Stratos (2020) proved that no cleverer method escapes. Take any procedure that gives a 99%-confidence lower bound on mutual information *whatever the distribution*. From $$N \ge 50$$ samples it will, with probability at least 0.96, report no more than $$2 \ln N + 5$$ nats. A million samples cannot certify more than about 33 nats. The reason: a distribution can hide a rare event of probability around $$1/N$$ that would make the true value small, and the sample would probably not show it.
-
-</details>
 
 So read a neural estimate as a lower bound, not a measurement, and test the estimator on synthetic data where the answer is known. Large values need assumptions about the distribution.
 

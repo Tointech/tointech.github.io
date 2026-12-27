@@ -1,10 +1,11 @@
 ---
 title: Experiments and Statistics
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
 ---
+
 > **Why it matters.** Train the same model twice with different random seeds and the test accuracy moves, often by more than the improvement a paper claims. Without a little statistics you cannot tell a real gain from a lucky seed, a lucky test set or a lucky choice among many tries. This note covers the few tools that settle most questions: standard errors over seeds, paired comparisons, the bootstrap, corrections for many comparisons, and how to design and report ablations.
 
 **Builds on:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Leads to:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
@@ -12,7 +13,7 @@ aliases: [Statistical Significance, Ablations, Random Seeds]
 
 ## One run is one sample
 
-A training run is a random experiment. The random seed controls the weight initialisation, the order of the mini-batches, the augmentations, the dropout masks; and some GPU kernels (atomic additions in reductions) are not deterministic even with a fixed seed. Change any of these and you get a different model with a different test score.
+A training run is a random experiment. The random seed controls the weight initialization, the order of the mini-batches, the augmentations, the dropout masks; and some GPU kernels (atomic additions in reductions) are not deterministic even with a fixed seed. Change any of these and you get a different model with a different test score.
 
 Suppose method A scores 85.1% and method B 85.6% on one seed each. If the seed-to-seed standard deviation of each method is 0.4 points, this 0.5-point gap says almost nothing: two runs of A alone often differ by that much. The score of one run is a single draw from a distribution. What you want to compare is the distributions, or at least their means, and for that you need several draws and a measure of their spread.
 
@@ -79,7 +80,7 @@ $$
 
 The ratio $$t = 0.40 / 0.212 = 1.89$$ (Welch's $$t$$ test, about 7.9 degrees of freedom) gives a two-sided p-value of about 0.10. Not convincing: the two clouds of points overlap (Figure 1, left).
 
-**Paired comparison.** But the runs are not independent: seed $$i$$ of A and seed $$i$$ of B share the initialisation and data order, and in Figure 1 the seeds that are good for A are good for B too. Look at the per-seed differences $$d_i = x_i^B - x_i^A$$: 0.5, 0.3, 0.6, 0.4, 0.2. Their mean is 0.40, their standard deviation $$s_d = 0.158$$, so
+**Paired comparison.** But the runs are not independent: seed $$i$$ of A and seed $$i$$ of B share the initialization and data order, and in Figure 1 the seeds that are good for A are good for B too. Look at the per-seed differences $$d_i = x_i^B - x_i^A$$: 0.5, 0.3, 0.6, 0.4, 0.2. Their mean is 0.40, their standard deviation $$s_d = 0.158$$, so
 
 $$
 t = \frac{\bar d}{s_d / \sqrt n} = \frac{0.40}{0.158 / \sqrt 5} = \frac{0.40}{0.0707} = 5.66,
@@ -159,7 +160,7 @@ $$
 
 When the seed affects both methods the same way, the covariance is positive and subtracts. Here the correlation between A and B across seeds is 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. The unpaired test ignores the covariance and so overstates the noise by a factor of $$\sqrt{0.224 / 0.025} \approx 3$$.
 
-Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialisation. A shared seed number does not guarantee any of this. The two networks behind Figure 2 (below) have different widths, so one seed gives them different initial weights, and different batch orders too, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$. Pairing such runs is still valid, but it removes no noise and costs degrees of freedom: with 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
+Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialization. A shared seed number does not guarantee any of this. The two networks behind Figure 2 (below) have different widths, so one seed gives them different initial weights, and different batch orders too, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$. Pairing such runs is still valid, but it removes no noise and costs degrees of freedom: with 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
 
 ### Pairing over test examples: McNemar's test
 
@@ -239,7 +240,7 @@ Figure 2 checks three claims of this note (the two kinds of noise, the number of
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/experiments-statistics-seeds.png" alt="Three panels. a: histograms of the test accuracy of one small network, once across 200 random seeds (standard deviation 0.34 points) and once across 200 bootstrap resamples of the 719 test cases for a single trained model (standard deviation 0.62 points). b: the chance that an unpaired t-test finds a 0.53-point improvement at p below 0.05, against the number of seeds per method; measured values rise from 0.08 at 2 seeds to 0.65 at 5, 0.89 at 8 and 1.0 at 20, below the normal approximation at small n. c: histogram of 5,000 p-values from comparing two groups of 5 seeds of the same method; the histogram is flat, 4.0% of p-values fall below 0.05, and 60% of batches of 20 comparisons contain at least one." loading="lazy">
-<figcaption>Figure 2. Seeds, test cases and p-values, measured. Method A is a one-hidden-layer network with 16 units, method B one with 32 (scikit-learn MLPs), each trained with 200 seeds on the same 1,078 digit images and tested on the same 719. (a) The two kinds of noise for method A. Across seeds the test accuracy has a standard deviation of 0.34 points (mean 96.91%). Resampling the 719 test cases of one trained model gives 0.62 points, as √(p(1 − p)/n) predicts (0.64). Here the test set is the larger source of noise. (b) How many seeds an unpaired Welch t-test needs to detect B's real advantage of 0.53 points (seed s.d. 0.31), from 2,000 simulated experiments per n drawn from the 200 runs. The normal approximation n ≈ 15.7σ²/δ² gives 5.3 seeds for 80% power. The measured power is lower at small n, because the t test pays for estimating σ: 0.65 at 5 seeds, 0.89 at 8, and 0.08 at 2. (c) A/A tests: 5,000 comparisons of 5 seeds of A against 5 other seeds of A. The p-values are spread evenly, 4.0% fall below 0.05, and in 60% of batches of 20 such comparisons at least one is "significant" (the formula 1 − 0.95²⁰ gives 64%).
+<figcaption>Figure 2. Three claims of this note, measured with 200 seeds of two small networks. (a) The two kinds of noise: here, drawing other test cases moves the accuracy more (0.62 points) than changing the seed (0.34). (b) The chance of detecting B's real advantage of 0.53 points: 5 seeds find it 65% of the time, 8 seeds 89%. (c) Comparing A with itself 5,000 times: 4% of the p-values still fall below 0.05, and most batches of 20 comparisons contain a false alarm. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook (models trained on a server CPU).</span></figcaption>
 </figure>
 
@@ -270,7 +271,7 @@ Practical rules:
 An **ablation** removes or changes one component of a method to measure its contribution. Good ablations answer a specific question, and the same statistics apply to them.
 
 - **Change one thing per row, from the full method.** "Full method minus component X" isolates X in the presence of the others. "Baseline plus X" measures X alone. The two can disagree when components interact; when interactions are plausible, a small factorial design (all $$2^k$$ on/off combinations of $$k$$ components, feasible for $$k \le 3$$) measures them directly.
-- **Retune what depends on the change.** Removing a normalisation layer or a regulariser can change the best learning rate. If you tune only the full method, every ablation is run at someone else's optimum and looks worse than it is. Give each variant the same tuning budget, as [[Hyperparameter Tuning]] recommends for baselines.
+- **Retune what depends on the change.** Removing a normalization layer or a regularizer can change the best learning rate. If you tune only the full method, every ablation is run at someone else's optimum and looks worse than it is. Give each variant the same tuning budget, as [[Hyperparameter Tuning]] recommends for baselines.
 - **Hold the compute fixed** when the component changes cost: a variant with 30% more FLOPs should be compared with a baseline trained 30% longer, or both should be plotted against compute.
 - **Use the same seeds and splits across rows**, so rows can be compared pairwise, and run enough seeds for the differences you care about.
 - **Report every ablation you ran**, including those that did not support the story.
@@ -330,5 +331,17 @@ $$\operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the chapters on the bootstrap and p-values, and the central limit theorem behind standard errors.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5, section 5.4 on estimators, bias, variance and the standard error of the mean.
 - Dror et al., "The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing" (ACL 2018): which test to use for which metric, paired tests and the bootstrap.
-- Bouthillier et al., "Accounting for Variance in Machine Learning Benchmarks" (MLSys 2021): how data order, initialisation and data sampling each contribute to benchmark variance, and how to compare methods under it.
+- Bouthillier et al., "Accounting for Variance in Machine Learning Benchmarks" (MLSys 2021): how data order, initialization and data sampling each contribute to benchmark variance, and how to compare methods under it.
 - Henderson et al., "Deep Reinforcement Learning that Matters" (AAAI 2018): a cautionary study of how seeds and implementation details change reported results.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Seeds, test cases and p-values, measured. Method A is a one-hidden-layer network with 16 units, method B one with 32 (scikit-learn MLPs), each trained with 200 seeds on the same 1,078 digit images and tested on the same 719.
+
+(a) The two kinds of noise for method A. Across seeds the test accuracy has a standard deviation of 0.34 points (mean 96.91%). Resampling the 719 test cases of one trained model gives 0.62 points, as √(p(1 − p)/n) predicts (0.64). Here the test set is the larger source of noise.
+
+(b) How many seeds an unpaired Welch t-test needs to detect B's real advantage of 0.53 points (seed s.d. 0.31), from 2,000 simulated experiments per n drawn from the 200 runs. The normal approximation n ≈ 15.7σ²/δ² gives 5.3 seeds for 80% power. The measured power is lower at small n, because the t test pays for estimating σ: 0.65 at 5 seeds, 0.89 at 8, and 0.08 at 2.
+
+(c) A/A tests: 5,000 comparisons of 5 seeds of A against 5 other seeds of A. The p-values are spread evenly, 4.0% fall below 0.05, and in 60% of batches of 20 such comparisons at least one is "significant" (the formula 1 − 0.95²⁰ gives 64%).
+
+</div>

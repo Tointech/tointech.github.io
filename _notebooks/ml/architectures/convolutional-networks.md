@@ -1,6 +1,6 @@
 ---
 title: Convolutional Neural Networks
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -79,8 +79,8 @@ $$
 The output shifts by the same amount: a cat moved 10 pixels right produces the same feature maps, moved 10 pixels right. This is **equivariance** (the output transforms like the input), not invariance (the output unchanged). Invariance, which a classifier wants ("cat" regardless of position), comes later from pooling and from a global average at the end. Equivariance holds only up to the borders and only for shifts that are multiples of the stride; strided networks are therefore less shift-invariant than this ideal suggests.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/convolutional-networks-alexnet-filters.jpg" alt="Grid of 96 small square image patches in six rows. The top three rows are mostly gray with black-and-white oriented stripes and edges at many angles and spacings; the bottom three rows hold coloured blobs, colour-contrast patterns and a few checkerboards." width="600" loading="lazy">
-<figcaption>Figure 2. The 96 first-layer kernels of AlexNet after training on ImageNet, each 11×11×3 and shown as a small colour image. Each kernel is slid over the whole image, so it is one detector used at every position: most became detectors of oriented edges and stripes at different angles and frequencies, the rest detectors of colour blobs and colour contrasts. (The top and bottom halves were trained on two different GPUs, which ended up specialising differently.)
+<img src="/assets/img/notebook/convolutional-networks-alexnet-filters.jpg" alt="Grid of 96 small square image patches in six rows. The top three rows are mostly grey with black-and-white oriented stripes and edges at many angles and spacings; the bottom three rows hold coloured blobs, colour-contrast patterns and a few checkerboards." width="600" loading="lazy">
+<figcaption>Figure 2. The 96 first-layer kernels of AlexNet after training on ImageNet, each 11×11×3 and shown as a small colour image. Each kernel is slid over the whole image, so it is one detector used at every position: most became detectors of oriented edges and stripes at different angles and frequencies, the rest detectors of colour blobs and colour contrasts. (The top and bottom halves were trained on two different GPUs, which ended up specializing differently.)
 <span class="nb-credit">Source: Krizhevsky, Sutskever and Hinton (2012), <a href="https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">ImageNet Classification with Deep Convolutional Neural Networks</a>, Fig. 3, via <a href="https://cs231n.github.io/convolutional-networks/">CS231n</a>.</span></figcaption>
 </figure>
 
@@ -123,7 +123,7 @@ Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Four diagrams of a 1-D network drawn as columns of circles: an input column of 11 units and hidden layers with several channels each. Gray wedges trace which inputs influence the highlighted units. (a) First hidden layer: 3 inputs. (b) Second hidden layer: 5 inputs. (c) Third hidden layer, with stride 2: 7 inputs. (d) Fourth hidden layer: the entire input." width="520" loading="lazy">
-<figcaption>Figure 3. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so its two steps add 2 each, 4 in total, and one unit covers the entire 11-element input, as the formula above predicts.
+<figcaption>Figure 3. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; grey shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so its two steps add 2 each, 4 in total, and one unit covers the entire 11-element input, as the formula above predicts.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 

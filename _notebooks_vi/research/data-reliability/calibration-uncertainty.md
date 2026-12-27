@@ -1,11 +1,12 @@
 ---
 title: Calibration and Uncertainty
 subtitle: "Hiệu chuẩn và độ bất định"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
+
 > **Vì sao quan trọng?** Một bộ phát hiện gian lận nói "92% là gian lận" chỉ có ích nếu, trong tất cả các giao dịch mà nó nói 92%, có khoảng 92% thật sự là gian lận, và nếu nó biết nói "tôi không biết" với những đầu vào khác hẳn mọi thứ nó từng thấy. Các mạng nơ-ron hiện đại có accuracy cao nhưng thường quá tự tin, và độ tự tin của chúng tệ nhất đúng ở chỗ chúng sai: trên những đầu vào bất thường hoặc đã bị dịch chuyển phân phối. Bài này nói về cách đo điều đó, cách sửa nó với chi phí thấp, cách tách các loại độ bất định (uncertainty), cách biến điểm số thành những cam kết có bảo đảm, và cách làm những việc đó với văn bản do mô hình sinh ra.
 
 **Cần biết trước:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
@@ -135,6 +136,11 @@ Tìm $$T$$ bằng cách cực tiểu hóa NLL trên một tập hiệu chuẩn g
 
 ### Vì sao tìm T lại dễ {#why-fitting-t-is-easy}
 
+Chỉ có một con số phải tìm, và loss chỉ có một thung lũng. Xét theo $$\beta = 1/T$$, NLL là hàm lồi, vì đạo hàm bậc hai của nó là một phương sai nên không bao giờ âm. Một phép tìm kiếm một chiều (các bước Newton, hoặc L-BFGS) tìm ra cực tiểu toàn cục chỉ sau vài vòng lặp.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Hai đạo hàm</summary>
+
 Đặt $$\beta = 1 / T$$. Với một mẫu có lớp đúng là $$y$$, NLL theo $$\beta$$ là
 
 $$
@@ -153,7 +159,9 @@ $$
 \ell''(\beta) = \sum_j \hat p_j z_j^2 - \Big(\sum_j \hat p_j z_j\Big)^2 = \mathrm{Var}_{\hat p}(z) \ \ge 0 .
 $$
 
-Vậy tổng NLL là hàm lồi theo $$\beta$$, và một phép tìm kiếm một chiều (các bước Newton, hoặc L-BFGS) tìm ra cực tiểu toàn cục chỉ sau vài vòng lặp. Cho tổng các đạo hàm bằng không, ta được điều kiện tối ưu
+</details>
+
+Cho đạo hàm của tổng NLL bằng không, ta được điều kiện tối ưu
 
 $$
 \sum_{i} z_{i, y_i} = \sum_{i} \mathbb{E}_{\hat p_i}\big[z_i\big] :

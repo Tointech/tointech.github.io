@@ -1,12 +1,13 @@
 ---
 title: k-Means Clustering
 subtitle: "Phân cụm k-means"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
 parents: [Distance Measures]
 ---
+
 > **Vì sao quan trọng?** k-means là cách quen thuộc nhất để chia nhóm các điểm không có nhãn: chọn $$k$$ tâm, gán mỗi điểm cho tâm gần nó nhất, dời mỗi tâm về trung bình của các điểm thuộc nó, rồi lặp lại. Nó cũng là nền tảng của vector quantization (lượng tử hóa vector), tức các codebook dùng để nén dữ liệu và để token hóa ảnh hoặc âm thanh.
 
 **Cần biết trước:** [[Distance Measures]] · [[Euclidean Distance]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Đọc tiếp:** [[Gaussian Mixture Models and EM]] · [[Principal Component Analysis]]
@@ -44,7 +45,12 @@ Bước gán chia không gian thành các **ô Voronoi** (Voronoi cell): ô củ
 
 **Bước gán.** Khi giữ cố định các tâm, $$J$$ là tổng của các số hạng độc lập, mỗi điểm một số hạng, và mỗi số hạng đạt nhỏ nhất khi chọn tâm gần nhất. Không số hạng nào tăng, nên $$J$$ cũng không tăng.
 
-**Bước cập nhật.** Khi giữ cố định phép gán, $$J$$ tách thành các tổng riêng cho từng cụm, và tâm của mỗi cụm chỉ ảnh hưởng đến tổng của chính cụm đó. Với một cụm gồm các điểm $$x_1, \dots, x_m$$ có trung bình $$\bar x$$, cộng rồi trừ $$\bar x$$:
+**Bước cập nhật.** Khi giữ cố định phép gán, mỗi tâm chỉ ảnh hưởng đến cụm của chính nó, và điểm có tổng bình phương khoảng cách tới các thành viên của cụm nhỏ nhất chính là trung bình của chúng. Vì vậy, dời tâm về đó không thể làm tăng $$J$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh trung bình là tâm tốt nhất</summary>
+
+Khi giữ cố định phép gán, $$J$$ tách thành các tổng riêng cho từng cụm, và tâm của mỗi cụm chỉ ảnh hưởng đến tổng của chính cụm đó. Với một cụm gồm các điểm $$x_1, \dots, x_m$$ có trung bình $$\bar x$$, cộng rồi trừ $$\bar x$$:
 
 $$
 \sum_{i=1}^m \lVert x_i - \mu \rVert^2 = \sum_{i=1}^m \lVert (x_i - \bar x) + (\bar x - \mu) \rVert^2
@@ -59,6 +65,8 @@ $$
 $$
 
 vì tổng các độ lệch so với trung bình bằng 0. Số hạng thứ nhất không phụ thuộc vào $$\mu$$, còn số hạng thứ hai đạt nhỏ nhất, bằng 0, khi $$\mu = \bar x$$. Vậy trung bình là tâm tốt nhất, và dời tâm về đó không thể làm $$J$$ tăng. (Đây cũng chính là đẳng thức đứng sau câu "trung bình cực tiểu hóa sai số bình phương" trong bài [[Expectation and Variance]]. Nếu dùng khoảng cách tuyệt đối thì tâm tốt nhất sẽ là trung vị, và ta có k-medians.)
+
+</details>
 
 **Sự hội tụ.** $$J$$ không bao giờ tăng, và chỉ có hữu hạn cách gán $$n$$ điểm vào $$k$$ cụm. Khi một phép gán lặp lại, thuật toán đã dừng. Vì vậy thuật toán Lloyd luôn kết thúc, thường sau vài chục vòng lặp. Nhưng thứ nó đạt được là một **cực tiểu cục bộ**: không bước đơn lẻ nào cải thiện được nữa, nhưng một điểm khởi đầu khác có thể dẫn đến một giá trị $$J$$ tốt hơn nhiều (Hình 1).
 
@@ -101,7 +109,7 @@ Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách k
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/k-means-penguins.png" alt="Ba ô hình về 342 con chim cánh cụt Palmer được phân cụm theo bốn số đo đã chuẩn hóa. a: các con chim vẽ theo chiều dài mỏ (trục x) và độ dày mỏ (trục y), tô màu theo cụm k-means (cam, hồng, xanh lá), hình dạng điểm ứng với loài thật (tròn là Adelie, tam giác là Chinstrap, vuông là Gentoo), và dấu chữ thập đen tại ba tâm cụm; cụm xanh lá trùng khớp hoàn toàn với các ô vuông Gentoo, cụm cam chủ yếu là các chấm tròn Adelie, còn cụm hồng chứa các tam giác Chinstrap cùng một nhóm chấm tròn Adelie có mỏ dài hơn. b: độ méo J (xanh dương, trục trái) giảm từ 1368 ở k = 1 xuống 566 ở k = 2, 379 ở k = 3 và 149 ở k = 10, còn silhouette trung bình (đỏ, trục phải) cao nhất ở k = 2 (0.53) và giảm xuống 0.28 ở k = 10. c: phân phối tích lũy của J cuối cùng qua 300 lần chạy riêng lẻ với k = 8; các lần khởi tạo k-means++ (xanh dương) đều kết thúc dưới 200, các lần khởi tạo ngẫu nhiên (đỏ) trải rộng tới khoảng 275 với những bậc phẳng dài." loading="lazy">
-<figcaption>Hình 2. k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ dày mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình. (a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng. (b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm. (c) So sánh hai cách khởi tạo với k = 8, mỗi điểm xuất phát chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
+<figcaption>Hình 2. k-means trên 342 con chim cánh cụt; nhãn loài chỉ dùng để tô màu. (a) Với k = 3, các cụm gần như trùng với ba loài: 92% số chim nằm trong cụm của đúng loài mình. (b) Chọn k: đường khuỷu tay phẳng dần mà không có chỗ gập rõ, và silhouette ưu tiên 2 cụm chứ không phải 3 loài thật. (c) Điểm xuất phát quan trọng thế nào khi k = 8: k-means++ kết thúc gần kết quả tốt nhất thường xuyên hơn khởi tạo ngẫu nhiên, và lần tệ nhất của nó cũng tốt hơn nhiều. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -170,3 +178,15 @@ Mỗi vector trở thành một chỉ số $$\log_2 256 = 8$$ bit, so với $$12
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về phân cụm và thuật toán k-means.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning", mục về phân cụm K-means.
 - [CS229 unsupervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-unsupervised-learning): k-means và hàm mục tiêu của nó gói gọn trong vài dòng.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ dày mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình.
+
+(a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng.
+
+(b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm.
+
+(c) So sánh hai cách khởi tạo với k = 8, mỗi điểm xuất phát chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
+
+</div>

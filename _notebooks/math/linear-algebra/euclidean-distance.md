@@ -154,12 +154,7 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 
 For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">How bad is it with real data?</summary>
-
 Real data are usually less extreme, because their coordinates depend on each other. For the 1797 digit images of [[Vectors]], 64 pixels each, the relative gap, defined as in Figure 1, is about 3.1 (each image in turn as the query, median); for 1797 uniform random points in 64 dimensions it is about 0.6. And for 98.8% of the images the nearest other image is the same digit. What counts is how many directions the data really vary in, not how many coordinates they have.
-
-</details>
 
 Raw pixels show a second problem: the distance between two inputs need not track what we mean by similar. Figure 2 shows an image and three edits of it that are all at the same Euclidean distance from the original, treating each image as one long vector of pixel values.
 
@@ -173,15 +168,10 @@ Raw pixels show a second problem: the distance between two inputs need not track
 
 Many methods minimize or compare squared Euclidean distances, often without saying so.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Four methods built on this distance</summary>
-
 - [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] finds the subspace that minimizes squared Euclidean reconstruction error.
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$; the margin is a Euclidean distance too.
 - [[Gaussian Mixture Models and EM]]: an isotropic Gaussian density depends on $$x$$ only through $$\lVert x - \mu \rVert^2$$.
-
-</details>
 
 ## Check yourself
 

@@ -59,9 +59,6 @@ Vì sao dùng bình phương khoảng cách mà không dùng trị tuyệt đố
 
 Trong thực tế, phương sai được tính bằng một công thức rút gọn, $$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Công thức rút gọn này từ đâu ra</summary>
-
 Để tính phương sai, khai triển bình phương và dùng tính tuyến tính (chứng minh ở bên dưới):
 
 $$
@@ -75,8 +72,6 @@ $$
 $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
-
-</details>
 
 "Trung bình của bình phương trừ bình phương của trung bình." Vì phương sai không thể âm, điều này cũng chứng minh $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. Nói chung $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ khi $$g$$ không tuyến tính, và với $$g(x) = x^2$$, phần chênh lệch đúng bằng phương sai. Với hàm lồi $$g$$, chẳng hạn $$x^2$$, phần chênh lệch luôn cùng một dấu, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: đó là bất đẳng thức Jensen ([[Convexity]]).
 
@@ -143,9 +138,9 @@ $$
 3. Phương sai: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, nên $$\sigma \approx 1.71$$.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Cùng phép tính đó cho viên xúc xắc nhọn</summary>
+<summary markdown="span">Thử tính: trung bình và phương sai của viên xúc xắc nhọn là bao nhiêu?</summary>
 
-**Xúc xắc nhọn.** $$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
+$$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
 
 1. Giá trị trung bình: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, nên $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ và $$\sigma \approx 0.81$$.
@@ -166,9 +161,6 @@ Kỳ vọng và phương sai trả lời hai câu hỏi khác nhau về một ph
 
 Vì sao điều này luôn đúng? Cộng cả một bảng theo từng ô (x + y) cho cùng kết quả với việc cộng hết các phần x trước, rồi cộng hết các phần y sau.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh</summary>
-
 Chứng minh cho tổng hai biến chỉ cần phân phối đồng thời $$p(x, y)$$ và phép lấy phân phối biên (xem [[Random Variables and Distributions]]):
 
 $$
@@ -182,8 +174,6 @@ $$
 $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
-
-</details>
 
 Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là $$3.5 + 3.5 = 7$$ — không cần liệt kê 36 kết cục.
 
@@ -215,27 +205,17 @@ Cũng cách trừ trung bình đó cho ta quy tắc nhân với hằng số. $$a
 
 Khi $$X$$ và $$Y$$ độc lập, việc cái này cao hơn trung bình không nói gì về cái kia. Tích của hai độ lệch triệt tiêu nhau khi lấy trung bình.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao tính độc lập làm mất số hạng chéo</summary>
-
 **Vì sao tính độc lập triệt tiêu số hạng chéo.** Nếu $$p(x, y) = p(x)\,p(y)$$, tổng kép tách được thành tích:
 
 $$
 \mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .
 $$
 
-</details>
-
 Vậy $$\operatorname{Cov}(X, Y) = 0$$ và **phương sai của các biến độc lập cộng được với nhau**: $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$$. Độ lệch chuẩn thì không cộng được. Chúng kết hợp như các cạnh góc vuông của một tam giác vuông, $$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$, vì các sai số độc lập triệt tiêu nhau một phần.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Hiệp phương sai bằng 0 chưa phải là độc lập, và tổng của nhiều biến</summary>
 
 Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra được tính độc lập. Lấy $$X$$ phân phối đều trên $$\{-1, 0, 1\}$$ và $$Y = X^2$$. Khi đó $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$$, nên hiệp phương sai bằng 0, nhưng $$Y$$ lại hoàn toàn được xác định bởi $$X$$. Hiệp phương sai chỉ nhìn thấy mối liên hệ *tuyến tính*.
 
 Với nhiều biến, khai triển tương tự cho $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ phương sai nằm trên đường chéo và $$n(n - 1)$$ hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.
-
-</details>
 
 ## Kỳ vọng có điều kiện: lấy trung bình hai bước {#conditional-expectation-averaging-in-two-stages}
 
@@ -253,12 +233,7 @@ $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao phương sai tách ra như vậy</summary>
-
 Vì sao? Đặt $$m(Y) = \mathbb{E}[X \mid Y]$$. Trong một nhóm, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Lấy trung bình trên các nhóm rồi trừ đi $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: phần còn lại là phương sai trung bình trong nhóm cộng với phương sai của $$m(Y)$$.
-
-</details>
 
 **Tính tay.** 40% đơn hàng được giao bằng xe đạp, trung bình 20 phút, độ lệch chuẩn 5; 60% được giao bằng ô tô, trung bình 35 phút, độ lệch chuẩn 10.
 
@@ -345,15 +320,10 @@ Một nơ-ron tính $$z = \sum_{i=1}^{n} w_i x_i$$ trên $$n$$ đầu vào. Lúc
 
 Cộng 512 số hạng độc lập thì phương sai gấp 512 lần của một số hạng. Lặp lại qua từng tầng, các con số sẽ bùng nổ. Nếu cho mỗi trọng số phương sai $$1/512$$, hai hiệu ứng triệt tiêu nhau và tín hiệu giữ nguyên độ lớn.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính trong bốn bước</summary>
-
 1. Mỗi số hạng có trung bình $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ và phương sai $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. Các số hạng không tương quan với nhau (với $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), nên phương sai của chúng cộng lại: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
 3. Với $$n = 512$$ và $$s = 1$$, mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Với tốc độ đó, các activation vượt quá số lớn nhất của float16, 65,504, ngay ở lớp thứ 4, và vượt quá số lớn nhất của float32, khoảng $$3.4 \times 10^{38}$$, sau khoảng 28 lớp.
 4. Chọn $$s^2 = 1/n$$ sẽ giữ $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. Với đầu vào đối xứng quanh 0, ReLU đưa một nửa giá trị về 0, làm $$\mathbb{E}[x^2]$$ giảm một nửa, nên He initialization dùng $$s^2 = 2/n$$ để bù lại.
-
-</details>
 
 Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Attention]]: tích vô hướng của hai vector ngẫu nhiên $$d_k$$ chiều, với các thành phần độc lập có trung bình 0 và phương sai 1, có phương sai $$d_k$$, và chia cho $$\sqrt{d_k}$$ đưa nó về lại 1.
 

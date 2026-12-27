@@ -88,9 +88,6 @@ $$
 
 In words: **posterior odds = likelihood ratio × prior odds**. Odds of 1 : 4 mean a probability of 1/5. The likelihood ratio is the strength of the evidence: a ratio of 1 means the evidence is equally likely either way and changes nothing; a ratio of 20 multiplies your odds by 20, wherever you started.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Taking logs: evidence adds up</summary>
-
 Take logs and multiplication becomes addition:
 
 $$
@@ -99,38 +96,20 @@ $$
 
 Each piece of evidence that is independent of the others once you know whether the hypothesis is true adds its own log-likelihood ratio to a running score. This is exactly the form of [[Logistic Regression]]: the logit $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds, the prior log-odds are part of the bias $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
 
-</details>
-
 **The disease test in odds.** The test's likelihood ratio is $$0.99 / 0.05 = 19.8$$. The prior odds are $$1 : 99$$.
 
 1. After one positive: $$19.8 : 99 = 1 : 5$$, so $$P(D \mid +) = 1/6$$, as above.
 2. After two positives: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The same steps in log-odds</summary>
-
 In natural-log units the prior log-odds are $$\ln(1/99) \approx -4.60$$ and each positive test adds $$\ln 19.8 \approx 2.99$$: after one test the score is $$-1.61$$ (still below 0, so "probably healthy"), after two it is $$+1.38$$ (above 0, "probably sick"). The odds form also shows why the rare disease fools intuition: a strong test (ratio 19.8) is not enough to overcome odds of 1 : 99.
-
-</details>
 
 The same steps work on real measurements. Figure 1 asks whether an Adelie penguin is male, given its body mass and then its bill depth.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Three panels. a: histograms of body mass for 73 female and 73 male Adelie penguins with a fitted Gaussian for each sex; at 3.9 kg the male curve is 5.0 times higher than the female curve. b: posterior probability of male against body mass, an S-shaped curve for a prior of 0.5 with observed fractions of males in eight mass bins on it, and the same curve shifted left for a prior of 0.9 and right for a prior of 0.1. c: scatter of each penguin's log likelihood ratio from bill depth against that from body mass, females lower left and males upper right, separated by the diagonal line where the two log ratios sum to zero; 84% are classified correctly by mass alone and 89% with both measurements." loading="lazy">
-<figcaption>Figure 1. Is this Adelie penguin male? (a) A 3.9 kg bird is 5 times more likely among males. (b) The answer also depends on the colony: the same bird is male with probability 0.83 in a balanced colony, but only 0.36 where 10% are male. (c) A second measurement adds its evidence to the first and raises the accuracy from 84% to 89%.
+<figcaption>Figure 1. Is this Adelie penguin male? (a) A 3.9 kg bird is 5 times more likely among males. (b) The answer also depends on the colony: the same bird is male with probability 0.83 in a balanced colony, but only 0.36 where 10% are male. (c) A second measurement adds its evidence to the first and raises the accuracy from 84% to 89%. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male".
-
-(b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve.
-
-(c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
-
-</details>
 
 ## A belief about a number: the Beta-Bernoulli model
 
@@ -188,9 +167,9 @@ So the prior acts like $$a + b$$ customers you had already seen. With $$\text{Be
 </figure>
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Predicting the next customer</summary>
+<summary markdown="span">Try it: after 10 satisfied customers out of 10, what would you predict for the next one?</summary>
 
-**Predicting the next one.** Average the prediction $$\theta$$ over everything you still believe:
+Average the prediction $$\theta$$ over everything you still believe:
 
 $$
 P(\text{next} = 1 \mid \mathcal{D}) = \int_0^1 \theta\, p(\theta \mid \mathcal{D})\, d\theta = \frac{a + k}{a + b + n} .
@@ -253,3 +232,13 @@ The logit is a posterior log-odds, and the prior enters only as an additive term
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.11 (Bayes' Rule).
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 2 (Probability: univariate models), the section on Bayes' rule.
 - [CS109 course reader, Beta Distribution](https://chrispiech.github.io/probabilityForComputerScientists/en/part4/beta/) and the [Stanford CS228 notes on Bayesian learning](https://ermongroup.github.io/cs228-notes/learning/bayesian/): the Beta-Bernoulli model step by step, then the Dirichlet and the limits of conjugate priors.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male".
+
+(b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve.
+
+(c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
+
+</div>

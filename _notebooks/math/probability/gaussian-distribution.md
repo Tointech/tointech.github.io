@@ -94,9 +94,6 @@ $$
 
 Stretching the curve sideways by $$\sigma$$ multiplies its area by $$\sigma$$, so the height must be divided by $$\sigma$$. That is why a wider Gaussian is lower (the widget above).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">When a model learns σ, this factor matters</summary>
-
 The constant matters in ML whenever $$\sigma$$ is *learned*. The negative log-density is
 
 $$
@@ -104,8 +101,6 @@ $$
 $$
 
 Without the $$\log \sigma$$ term (which comes from the constant), a model could make the first term vanish by sending $$\sigma \to \infty$$ and claim every point is fine. With it, a large $$\sigma$$ is penalized, and the best $$\sigma$$ balances the two: setting the derivative with respect to $$\sigma$$ to zero gives $$\sigma^2 = (x - \mu)^2$$ for one point, the average squared error over many. Models that predict their own uncertainty (a regression head that outputs a mean and a variance, the decoder of a VAE) rely on this balance.
-
-</details>
 
 ## The central limit theorem
 
@@ -253,15 +248,7 @@ Three things to read off the picture of the hill:
 - **The normalizer measures volume:** $$\det \Sigma = \prod_i \lambda_i$$, so $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ is the product of the standard deviations along the axes, the multivariate version of dividing by $$\sigma$$.
 - **The exponent is a distance.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ is the **Mahalanobis distance**: Euclidean distance after rescaling each axis by its standard deviation. A step along a high-variance direction counts for less (Figure 2).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">How to draw samples from it</summary>
-
 **Sampling (the reparameterization).** To draw $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, factor $$\Sigma = L L^\top$$ (for example with a Cholesky decomposition), draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ and set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. It has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Writing a sample as a deterministic function of parameters plus fixed noise is what lets [[Autoencoders and VAEs|VAEs]] backpropagate through sampling. [[Diffusion Models]] use the same form to make a noisy training example in one line and then predict its noise; with the usual fixed noise schedule the noising step has no parameters to learn, so no gradient needs to pass through it.
-
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Slices of a Gaussian are Gaussian again</summary>
 
 **Marginals and conditionals stay Gaussian.** Any subset of the coordinates is Gaussian (just keep the matching entries of $$\boldsymbol\mu$$ and $$\Sigma$$), and so is any coordinate given the others. In two dimensions, knowing $$X_1 = a$$ gives
 
@@ -270,8 +257,6 @@ X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_
 $$
 
 The mean moves along a straight line (slope $$\Sigma_{12}/\Sigma_{11}$$, the [[Linear Regression|regression]] slope), and the variance shrinks by an amount that does not depend on $$a$$. This closure is what makes Kalman filters and Gaussian processes computable in closed form.
-
-</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 440 300" width="440" role="img" aria-label="Elliptical contours of a 2D Gaussian with covariance [[2,1],[1,2]]; two points at the same Euclidean distance have different Mahalanobis distances">
@@ -301,7 +286,7 @@ The mean moves along a straight line (slope $$\Sigma_{12}/\Sigma_{11}$$, the [[L
 ### A 2D Gaussian by hand
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The numbers of Figure 2, step by step</summary>
+<summary markdown="span">Try it by hand: how far from the centre are the points of Figure 2?</summary>
 
 Take the Gaussian of Figure 2: mean $$\mathbf{0}$$, covariance $$\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$: each coordinate has variance 2, and they are positively correlated (correlation $$1/2$$).
 
@@ -319,20 +304,9 @@ How well do real data follow these rules? Figure 3 fits Gaussians to penguin mea
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Three panels. a: histogram of flipper lengths of 151 Adelie penguins with a fitted Gaussian of mean 190.0 mm and standard deviation 6.5 mm, and shaded one, two and three sigma bands; 70.9%, 96.0% and 99.3% of the birds fall inside them. b: Q-Q plot of standardized flipper lengths against Gaussian quantiles; the Adelie points lie on the diagonal, while the 342 penguins of all three species form an S-shape off it. c: scatter of bill length against bill depth for the Adelie penguins with the ellipses of a fitted 2D Gaussian at Mahalanobis distance 1, 2 and 3, containing 36%, 88% and 99% of the birds." loading="lazy">
-<figcaption>Figure 3. Do real measurements follow the bell? (a) The flipper lengths of one penguin species do: 71%, 96% and 99% of the birds lie within 1, 2 and 3 σ. (b) One species follows the diagonal; three species mixed together do not. (c) In two dimensions the ellipses hold about the expected share of birds.
+<figcaption>Figure 3. Do real measurements follow the bell? (a) The flipper lengths of one penguin species do: 71%, 96% and 99% of the birds lie within 1, 2 and 3 σ. (b) One species follows the diagonal; three species mixed together do not. (c) In two dimensions the ellipses hold about the expected share of birds. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 3 in detail: all the measurements</summary>
-
-Fitting Gaussians to real measurements. (a) Flipper lengths of 151 Adelie penguins with the fitted N(190.0, 6.5²). The ±1σ, ±2σ and ±3σ bands hold 70.9%, 96.0% and 99.3% of the birds, close to 68.3%, 95.4% and 99.7%.
-
-(b) A Q-Q plot sorts the z-scores and plots them against the quantiles a Gaussian sample of the same size would have: Gaussian data lie on the diagonal. One species does (the steps come from lengths recorded in whole millimetres). Pooling all three species, 342 birds, gives an S-shape with short tails: a mixture of three bells is not a bell.
-
-(c) The 2D Gaussian fitted to Adelie bill length and depth (correlation 0.39). Its ellipses at Mahalanobis distance 1, 2 and 3 contain 36%, 88% and 99% of the birds, against 39%, 86% and 99% for an exact Gaussian. Within one well-defined group the Gaussian is a good description; across groups it is not.
-
-</details>
 
 ## Gaussians across ML
 
@@ -385,3 +359,13 @@ $$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section 6.5 (Gaussian Distribution) — marginals, conditionals, sums and linear transformations.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.9.3 (Gaussian Distribution).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, the probabilistic interpretation of least squares (chapter 1) and Gaussian discriminant analysis.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** Fitting Gaussians to real measurements. (a) Flipper lengths of 151 Adelie penguins with the fitted N(190.0, 6.5²). The ±1σ, ±2σ and ±3σ bands hold 70.9%, 96.0% and 99.3% of the birds, close to 68.3%, 95.4% and 99.7%.
+
+(b) A Q-Q plot sorts the z-scores and plots them against the quantiles a Gaussian sample of the same size would have: Gaussian data lie on the diagonal. One species does (the steps come from lengths recorded in whole millimetres). Pooling all three species, 342 birds, gives an S-shape with short tails: a mixture of three bells is not a bell.
+
+(c) The 2D Gaussian fitted to Adelie bill length and depth (correlation 0.39). Its ellipses at Mahalanobis distance 1, 2 and 3 contain 36%, 88% and 99% of the birds, against 39%, 86% and 99% for an exact Gaussian. Within one well-defined group the Gaussian is a good description; across groups it is not.
+
+</div>

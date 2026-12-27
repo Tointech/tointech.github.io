@@ -1,6 +1,6 @@
 ---
 title: World Models
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 tags: [reinforcement-learning, generative-models, planning]
 aliases: [World Model, Model-Based Reinforcement Learning, Dreamer, MuZero]
@@ -93,7 +93,7 @@ The classic evidence is from Ha and Schmidhuber (2018). They trained an agent to
 Three remedies appear almost everywhere:
 
 - **Imagine briefly, from real states.** Start from states the agent really visited and run only a few steps (Janner et al., 2019). A learned estimate of all later reward replaces the rest.
-- **Ask several models.** Networks trained separately disagree where data are scarce. Their disagreement is a warning, and plans that trigger it can be penalised ([[Calibration and Uncertainty]]).
+- **Ask several models.** Networks trained separately disagree where data are scarce. Their disagreement is a warning, and plans that trigger it can be penalized ([[Calibration and Uncertainty]]).
 - **Keep collecting real data** with the current policy, so that the model is accurate where the agent now goes.
 
 ## Dreamer: practise inside a compact state
@@ -176,7 +176,7 @@ Not as it is. It does not take steering or braking as input, so it cannot say wh
 <details class="nb-check" markdown="1">
 <summary markdown="span">An agent earns 900 points in its world model and 120 in the real game. What happened, and what do you try?</summary>
 
-Model exploitation: the policy found places where the model is wrongly optimistic. Imagine for fewer steps and start from real states, penalise disagreement between several models, make the dream more random, and collect real data with the current policy.
+Model exploitation: the policy found places where the model is wrongly optimistic. Imagine for fewer steps and start from real states, penalize disagreement between several models, make the dream more random, and collect real data with the current policy.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">MuZero plays Go brilliantly with its model. Could the same model tell you how many stones will be on the board in 10 moves?</summary>

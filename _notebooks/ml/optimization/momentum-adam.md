@@ -1,10 +1,11 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
 ---
+
 > **Why it matters.** Plain [[SGD]] zig-zags across narrow valleys and crawls along flat ones, and a single learning rate cannot suit parameters whose gradients differ by orders of magnitude. Momentum fixes the first problem by averaging past gradients; Adam adds a per-parameter step size. AdamW, Adam with decoupled weight decay, is the default optimizer for training a [[Transformer]].
 
 **Builds on:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Leads to:** [[Neural Networks]] · [[Transformer]]
@@ -156,7 +157,7 @@ The bowl is a toy. Figure 2 runs the same three optimizers on a real problem who
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Three panels for logistic regression predicting penguin sex from bill length, bill depth, flipper length and body mass, full-batch, from zero weights. a: loss gap on a log scale over 2000 steps with the raw features; gradient descent (blue) and momentum (green) flatten out near the starting gap of about 0.45 after a brief initial drop, while Adam (orange) keeps falling to about 0.12 with small spikes. b: the same with standardized features over 300 steps; all three fall by many orders of magnitude, momentum fastest, then gradient descent, then Adam. c: loss gap after 2000 steps against learning rate from 10 to the minus 9 to 1, raw features; gradient descent and momentum barely improve below about 3 times 10 to the minus 7 and blow up just above it, while Adam improves over a wide range of learning rates up to 10 to the minus 2, with its best value near 3 times 10 to the minus 3." loading="lazy">
-<figcaption>Figure 2. Gradient descent, heavy-ball momentum and Adam on logistic regression predicting the sex of 333 penguins from four measurements (full batch, starting from θ = 0). Each optimizer gets its best learning rate from a grid of half-decade steps, and momentum also its best β from 0.5, 0.7 and 0.9. (a) Features as recorded: body mass in grams is in the thousands, bill depth in the tens, and with the intercept column the condition number of XᵀX is about 2 × 10¹⁰. Gradient descent and momentum must use η ≈ 3 × 10⁻⁷ to survive the body-mass direction and then barely move in the others: after 2000 steps the loss gap is still 0.43 and 0.35, against 0.45 at the start. Adam, which rescales each coordinate by its own gradient size, gets down to 0.12 (with small spikes from its fixed step), but it does not converge either. (b) After standardizing, κ drops to 25 and all three converge: the loss gap falls below 10⁻⁶ in 45 steps with momentum (β = 0.7), 76 with gradient descent and 104 with Adam. (c) With raw features, gradient descent and momentum have no usable learning rate: anything above about 10⁻⁶ ends worse than the start. Adam improves on the start for every η from 10⁻⁹ to 10⁻², by far the most between 10⁻⁴ and 10⁻²: its η is a step length in parameter units, not a multiplier of wildly scaled gradients. Per-coordinate scaling helps a lot, but it is a diagonal fix; standardizing the inputs first helps every optimizer more.
+<figcaption>Figure 2. Three optimizers on a real problem, each with its best learning rate: predicting the sex of 333 penguins from four measurements. (a) Features in their raw units, some in thousands and some in tens: gradient descent and momentum barely move, Adam gets much further but does not converge. (b) After standardizing the features all three converge, momentum first (45 steps). (c) With raw features only Adam has a wide range of usable learning rates. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -278,3 +279,15 @@ $$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before any activations: more th
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): sections on Momentum, Nesterov, Adagrad, RMSprop and Adam.
 - [Dive into Deep Learning](https://d2l.ai/): Optimization Algorithms chapter (the Momentum, Adam and AdamW, and Muon sections, with code).
 - [Keller Jordan, Muon: An optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/): the original post; the update, the Newton–Schulz iteration and the link to Shampoo.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Gradient descent, heavy-ball momentum and Adam on logistic regression predicting the sex of 333 penguins from four measurements (full batch, starting from θ = 0). Each optimizer gets its best learning rate from a grid of half-decade steps, and momentum also its best β from 0.5, 0.7 and 0.9.
+
+(a) Features as recorded: body mass in grams is in the thousands, bill depth in the tens, and with the intercept column the condition number of XᵀX is about 2 × 10¹⁰. Gradient descent and momentum must use η ≈ 3 × 10⁻⁷ to survive the body-mass direction and then barely move in the others: after 2000 steps the loss gap is still 0.43 and 0.35, against 0.45 at the start. Adam, which rescales each coordinate by its own gradient size, gets down to 0.12 (with small spikes from its fixed step), but it does not converge either.
+
+(b) After standardizing, κ drops to 25 and all three converge: the loss gap falls below 10⁻⁶ in 45 steps with momentum (β = 0.7), 76 with gradient descent and 104 with Adam.
+
+(c) With raw features, gradient descent and momentum have no usable learning rate: anything above about 10⁻⁶ ends worse than the start. Adam improves on the start for every η from 10⁻⁹ to 10⁻², by far the most between 10⁻⁴ and 10⁻²: its η is a step length in parameter units, not a multiplier of wildly scaled gradients. Per-coordinate scaling helps a lot, but it is a diagonal fix; standardizing the inputs first helps every optimizer more.
+
+</div>

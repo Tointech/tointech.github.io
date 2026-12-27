@@ -1,11 +1,12 @@
 ---
 title: Processes and Resources
 subtitle: "Tiến trình và tài nguyên"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
 ---
+
 > **Vì sao quan trọng?** Job huấn luyện của bạn là một tiến trình, các worker của data loader cũng là tiến trình, và mọi thứ khác đang tranh nhau CPU, RAM, ổ đĩa và GPU của server cũng vậy. Phần lớn những lỗi khó hiểu trên một GPU server thực chất là chuyện về tiến trình: job chết khi laptop của bạn chuyển sang chế độ ngủ (một tín hiệu hang-up), lần chạy biến mất mà không để lại traceback (OOM killer, mã thoát 137), bộ nhớ GPU vẫn bị chiếm sau khi bạn đã bấm Ctrl-C (một worker mồ côi). Khi đã hiểu tiến trình là gì và kernel giao tiếp với nó ra sao, những bí ẩn này trở thành một lần chẩn đoán mất hai phút.
 
 **Cần biết trước:** [[The Shell and the Filesystem]] · [[Pipes and Text Processing]]<br>**Đọc tiếp:** [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Monitoring GPUs]] · [[Job Schedulers and Slurm]]
@@ -272,7 +273,7 @@ Cả hai hiệu ứng đều dễ đo bằng vài tiến trình ngắn được 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/processes-nice-threads.png" alt="Hai panel. a: phần của một lõi mà một vòng lặp bận ở mức niceness n nhận được khi tranh với một vòng lặp ở niceness 0, với n từ 0 đến 19; các điểm đo nằm trên đường cong mà trọng số của bộ lập lịch Linux dự đoán, từ 50% ở n = 0, qua 24.5% ở n = 5 và 9.7% ở n = 10, xuống 1.5% ở n = 19; khi chạy một mình trên lõi, vòng lặp nice-19 nhận được 98%. b: thời gian để 4 tiến trình NumPy trên 4 lõi hoàn thành cùng một loạt phép nhân ma trận, theo số luồng BLAS mỗi tiến trình từ 1 đến 32; 0.54 s với một luồng mỗi tiến trình, 1.7 s với hai luồng, rồi khoảng 19 đến 21 s từ bốn luồng mỗi tiến trình (tổng cộng 16 luồng) trở lên." loading="lazy">
-<figcaption>Hình 2. Niceness và số luồng, đo trên CPU của máy chủ với các tiến trình được ghim vào một lõi (a) hoặc bốn lõi (b). (a) Hai vòng lặp bận chia nhau một lõi trong 3 s, vòng thứ hai ở mức niceness n. Bộ lập lịch của Linux gán cho mỗi tiến trình một trọng số giảm khoảng 1.25× với mỗi mức nice, và phần CPU đo được nằm đúng trên đường cong mà các trọng số đó dự đoán: 24.5% ở nice 5, 9.7% ở nice 10, 1.5% ở nice 19. Khi chạy một mình trên lõi, vòng lặp nice-19 vẫn nhận được 98%: niceness chỉ có tác dụng khi có cạnh tranh. (b) Bốn tiến trình làm cùng các phép nhân ma trận NumPy trên bốn lõi. Với một luồng BLAS mỗi tiến trình (một luồng mỗi lõi), chúng xong trong 0.54 s; với hai luồng mỗi tiến trình, 1.7 s; từ bốn luồng mỗi tiến trình (16 luồng trên 4 lõi) là khoảng 19 đến 21 s, chậm hơn tới 40×, và thời gian CPU tăng từ 2.2 s lên 75 đến 85 s, vì các luồng thừa quay vòng tại chỗ trong lúc chờ nhau. Đó là lý do nên đặt <code>OMP_NUM_THREADS</code> cho từng tiến trình.
+<figcaption>Hình 2. Chia sẻ lõi CPU, đo thực tế. (a) Hai vòng lặp bận trên một lõi: vòng thứ hai càng có nice cao thì phần CPU của nó càng nhỏ, chỉ còn 1.5% ở nice 19. Khi chạy một mình trên lõi, nó vẫn nhận được 98%. (b) Bốn tiến trình làm cùng các phép nhân ma trận trên bốn lõi: với một luồng mỗi tiến trình, chúng mất 0.54 s; với bốn luồng mỗi tiến trình, chúng cản trở nhau và lâu hơn tới 40×. Đó là lý do nên đặt <code>OMP_NUM_THREADS</code> cho từng tiến trình. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
@@ -383,3 +384,15 @@ Các tiến trình con mồ côi, như worker của data loader hay các tiến 
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): chương "Processes" (ps, top, jobs, tín hiệu, kill).
 - `man 7 signal` liệt kê mọi tín hiệu kèm số hiệu và hành động mặc định trên hệ thống của bạn; `man ps` giải thích tất cả các mã STAT.
 - `man proc` giải thích mọi file trong `/proc`, gồm cả `status`, `fd` và `environ`.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Niceness và số luồng, đo trên CPU của máy chủ với các tiến trình được ghim vào một lõi
+
+(a) hoặc bốn lõi (b).
+
+(a) Hai vòng lặp bận chia nhau một lõi trong 3 s, vòng thứ hai ở mức niceness n. Bộ lập lịch của Linux gán cho mỗi tiến trình một trọng số giảm khoảng 1.25× với mỗi mức nice, và phần CPU đo được nằm đúng trên đường cong mà các trọng số đó dự đoán: 24.5% ở nice 5, 9.7% ở nice 10, 1.5% ở nice 19. Khi chạy một mình trên lõi, vòng lặp nice-19 vẫn nhận được 98%: niceness chỉ có tác dụng khi có cạnh tranh.
+
+(b) Bốn tiến trình làm cùng các phép nhân ma trận NumPy trên bốn lõi. Với một luồng BLAS mỗi tiến trình (một luồng mỗi lõi), chúng xong trong 0.54 s; với hai luồng mỗi tiến trình, 1.7 s; từ bốn luồng mỗi tiến trình (16 luồng trên 4 lõi) là khoảng 19 đến 21 s, chậm hơn tới 40×, và thời gian CPU tăng từ 2.2 s lên 75 đến 85 s, vì các luồng thừa quay vòng tại chỗ trong lúc chờ nhau. Đó là lý do nên đặt <code>OMP\_NUM\_THREADS</code> cho từng tiến trình.
+
+</div>

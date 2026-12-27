@@ -1,10 +1,11 @@
 ---
 title: What Is Machine Learning
-updated: 2026-12-26
+updated: 2026-12-27
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
 ---
+
 > **Why it matters.** Some functions are too messy to write by hand: "is this email spam?", "what is this house worth?", "which word comes next?". Machine learning writes them for us by fitting a flexible function to examples. Every later note in this part is a choice of *model*, *loss* or *optimizer* inside the loop described here.
 
 **Builds on:** [[Vectors]] · [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]]<br>**Leads to:** [[Loss Functions]] · [[Overfitting and Generalization]] · [[Linear Regression]] · [[Gradient Descent]]
@@ -12,7 +13,7 @@ aliases: [Supervised Learning]
 
 ## Data, a model and a learning rule
 
-Think of a student preparing for an exam with a pile of solved past problems. They do not memorise the answers; they adjust their way of thinking until it reproduces the answers, and then hope it also works on *new* problems. Machine learning is the same, with three ingredients:
+Think of a student preparing for an exam with a pile of solved past problems. They do not memorize the answers; they adjust their way of thinking until it reproduces the answers, and then hope it also works on *new* problems. Machine learning is the same, with three ingredients:
 
 1. **Data**: examples, usually pairs (input, answer).
 2. **A model**: a family of functions with adjustable knobs (parameters).
@@ -20,7 +21,7 @@ Think of a student preparing for an exam with a pile of solved past problems. Th
 
 The real goal is the last part of the analogy: doing well on problems you have *not* seen. That is called **generalization**.
 
-## Learning as risk minimisation
+## Learning as risk minimization
 
 **Supervised learning.** We get a training set of $$n$$ labelled pairs
 
@@ -30,19 +31,19 @@ $$
 
 drawn from an unknown distribution $$p(x, y)$$. Each $$x_i$$ is a feature [[Vectors|vector]]; $$y_i$$ is a number (**regression**) or a class (**classification**). A model $$h_\theta$$ with parameters $$\theta$$ makes a prediction $$\hat{y} = h_\theta(x)$$, and a [[Loss Functions|loss]] $$\ell(\hat{y}, y) \ge 0$$ says how bad it is.
 
-What we would *like* to minimise is the **risk**, the expected loss on fresh data:
+What we would *like* to minimize is the **risk**, the expected loss on fresh data:
 
 $$
 R(\theta) = \mathbb{E}_{(x, y) \sim p}\big[\ell(h_\theta(x), y)\big].
 $$
 
-We cannot compute it (we do not know $$p$$), so we minimise its sample average, the **empirical risk**:
+We cannot compute it (we do not know $$p$$), so we minimize its sample average, the **empirical risk**:
 
 $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
+This recipe is **empirical risk minimization (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">
@@ -103,7 +104,7 @@ Figure 2 shows both halves of this argument on real data. It treats the 342 Palm
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/what-is-machine-learning-erm.png" alt="Three panels. a: the empirical risk of a fixed line on samples of size 5 to 1000; its mean stays on the true risk of 0.155 square kilograms at every sample size while the band between the 10th and 90th percentiles narrows. b: for lines fitted by least squares to each sample, the average training error rises toward 0.155 from below and the average true risk falls toward it from above as the sample grows. c: intercepts and slopes of 300 lines fitted on 10 penguins each, scattered widely around the best line, and of 300 lines fitted on 100 penguins each, clustered tightly around it, on top of circular contours of the true risk." loading="lazy">
-<figcaption>Figure 2. Empirical risk against risk, with all 342 Palmer penguins as the population and squared loss on body mass (kg) predicted from flipper length. (a) A fixed line, the best one for the population, scored on 3,000 random samples of each size n. The average of R̂(θ) equals the risk R(θ) = 0.155 kg² at every n, even n = 5: unbiased. Its spread shrinks like 1/√n: the middle 80% of samples runs from 0.075 to 0.246 at n = 10 and from 0.146 to 0.164 at n = 1,000. (b) A line trained by least squares on each sample. Its training error is too optimistic (0.124 on average at n = 10) and its true risk is worse than the best line's (0.195 at n = 10). Both reach 0.155 only as n grows. (c) Where the trained lines land: 300 fits on 10 birds scatter widely around the best line in the family, 300 fits on 100 birds cluster near it. The distance from the cross is the estimation error of the decomposition below.
+<figcaption>Figure 2. Empirical risk against true risk, with 342 penguins as the whole population. (a) A fixed line: its average score on random samples equals the true risk at every n, and only the spread shrinks. (b) A line trained on each sample: its training error looks too good, its true risk is worse than the best line's, and the two meet only as n grows. (c) Lines trained on 10 birds land far from the best line (cross), lines trained on 100 birds land near it. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -194,8 +195,20 @@ Each model's score is unbiased on its own, but part of it is luck, and picking t
 ## Learn more
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the opening of Part I (supervised learning setup, hypotheses, the housing example).
-- [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 8 "When Models Meet Data": data, models, empirical risk minimisation.
+- [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 8 "When Models Meet Data": data, models, empirical risk minimization.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 5 "Machine Learning Basics", section 5.1 (learning algorithms: task, performance, experience).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2 "Statistical Learning": prediction vs inference, supervised vs unsupervised.
 - [Goldblum et al., The No Free Lunch Theorem, Kolmogorov Complexity, and the Role of Inductive Biases in Machine Learning](https://arxiv.org/abs/2304.05366): what the theorem does and does not say about real problems.
 - [Koh et al., WILDS](https://arxiv.org/abs/2012.07421): how much models lose under real distribution shifts, from wildlife cameras to satellite images.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Empirical risk against risk, with all 342 Palmer penguins as the population and squared loss on body mass (kg) predicted from flipper length.
+
+(a) A fixed line, the best one for the population, scored on 3,000 random samples of each size n. The average of R̂(θ) equals the risk R(θ) = 0.155 kg² at every n, even n = 5: unbiased. Its spread shrinks like 1/√n: the middle 80% of samples runs from 0.075 to 0.246 at n = 10 and from 0.146 to 0.164 at n = 1,000.
+
+(b) A line trained by least squares on each sample. Its training error is too optimistic (0.124 on average at n = 10) and its true risk is worse than the best line's (0.195 at n = 10). Both reach 0.155 only as n grows.
+
+(c) Where the trained lines land: 300 fits on 10 birds scatter widely around the best line in the family, 300 fits on 100 birds cluster near it. The distance from the cross is the estimation error of the decomposition below.
+
+</div>

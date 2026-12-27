@@ -118,9 +118,6 @@ A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
 A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The same idea in matrix form</summary>
-
 In matrix form, put the eigenvectors in the columns of $$V$$ and the eigenvalues on the diagonal of $$\Lambda$$. The $$n$$ equations $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ say $$AV = V\Lambda$$, so
 
 $$
@@ -128,8 +125,6 @@ A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
 $$
 
 (in $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$ every inner $$V^{-1}V$$ cancels). Read right to left: $$V^{-1}$$ finds the coordinates $$c_i$$, $$\Lambda^t$$ scales each one, $$V$$ assembles the result.
-
-</details>
 
 The consequence is the reason eigenvalues matter for deep and recurrent networks: after many steps, every component is multiplied by $$\lambda_i^t$$. Components with $$\lvert \lambda_i \rvert > 1$$ explode, those with $$\lvert \lambda_i \rvert < 1$$ die out, and the one with the largest $$\lvert \lambda \rvert$$ dominates.
 
@@ -146,7 +141,7 @@ $$
 with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. Read right to left: rotate into the eigenvector axes, stretch each axis by its $$\lambda$$, rotate back. Geometrically, a symmetric matrix is a pure stretch along perpendicular axes, with no rotation or shear mixed in. That is why it turns the unit circle into an ellipse whose axes are its eigenvectors (Figure 1).
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Proof: why the eigenvectors are perpendicular</summary>
+<summary markdown="span">Proof: why the eigenvectors are perpendicular and the eigenvalues real</summary>
 
 **Why the eigenvectors are orthogonal.** Take two eigenvectors with different eigenvalues, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ and $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Compute the number $$\mathbf{v}_1^\top A \mathbf{v}_2$$ in two ways. Letting $$A$$ act to the right:
 
@@ -161,11 +156,6 @@ $$
 $$
 
 Subtract: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Since $$\lambda_1 \ne \lambda_2$$, the dot product $$\mathbf{v}_1^\top \mathbf{v}_2$$ must be 0. Symmetry was the only thing used: it lets $$A$$ "move across" the dot product. (When an eigenvalue repeats, its eigenvectors fill a whole plane or higher-dimensional subspace, and you can pick an orthonormal basis inside it, so the conclusion still holds. This is the **spectral theorem**.)
-
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Proof: why the eigenvalues are real</summary>
 
 **Why the eigenvalues are real.** Allow, for a moment, a complex eigenvector: $$A\mathbf{v} = \lambda\mathbf{v}$$. Multiply on the left by the conjugate transpose $$\bar{\mathbf{v}}^\top$$:
 
@@ -185,18 +175,13 @@ Two later ideas ask the same question about a symmetric matrix: for a unit direc
 
 The answer is a blend of the eigenvalues. A direction $$\mathbf{u}$$ is partly along each eigenvector, and $$\mathbf{u}^\top A \mathbf{u}$$ averages the eigenvalues with those shares as weights.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why: the calculation in eigen-coordinates</summary>
-
-Eigen-coordinates answer it at once. Write $$\mathbf{y} = Q^\top \mathbf{u}$$ (the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors; still $$\lVert \mathbf{y} \rVert = 1$$, because a rotation keeps lengths). Then
+To see why, write $$\mathbf{y} = Q^\top \mathbf{u}$$ (the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors; still $$\lVert \mathbf{y} \rVert = 1$$, because a rotation keeps lengths). Then
 
 $$
 \mathbf{u}^\top A \mathbf{u} = \mathbf{u}^\top Q \Lambda Q^\top \mathbf{u} = \mathbf{y}^\top \Lambda \mathbf{y} = \lambda_1 y_1^2 + \dots + \lambda_n y_n^2 .
 $$
 
 The weights $$y_i^2$$ are non-negative and sum to 1, so $$\mathbf{u}^\top A \mathbf{u}$$ is a **weighted average of the eigenvalues**.
-
-</details>
 
 What follows from $$\mathbf{u}^\top A \mathbf{u}$$ being an average:
 
@@ -209,20 +194,9 @@ Figure 2 shows both of these facts on real covariance matrices, together with th
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Three panels. a: scatter of standardized flipper length against body mass for 342 penguins, a cloud stretched along the diagonal, with a grey ellipse, a long orange arrow v₁ along the diagonal (λ₁ = 1.88) and a short green arrow v₂ perpendicular to it (λ₂ = 0.13). b: the variance of the data along a unit direction u plotted against the direction's angle from −90 to 90 degrees; a black curve and blue measured dots rise and fall between a green dashed line at 0.13 (reached at −45 degrees) and an orange dashed line at 1.88 (reached at 45 degrees). c: on a log scale, the angle between the power-iteration vector and the top eigenvector of the wine correlation matrix falls from about 65 degrees to 0.00001 degrees in 25 steps, along a straight dashed line of slope 0.53 per step." loading="lazy">
-<figcaption>Figure 2. Eigenvectors of real data. (a) The eigenvectors of the covariance matrix are the axes of the penguin cloud. (b) The variance along each direction (dots) stays between the two eigenvalues and touches them at the eigenvectors. (c) Multiplying again and again by the same matrix turns any start toward the top eigenvector.
+<figcaption>Figure 2. Eigenvectors of real data. (a) The eigenvectors of the covariance matrix are the axes of the penguin cloud. (b) The variance along each direction (dots) stays between the two eigenvalues and touches them at the eigenvectors. (c) Multiplying again and again by the same matrix turns any start toward the top eigenvector. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins, standardized, have covariance matrix Σ ≈ \[1 0.87; 0.87 1\]. Like A = \[2 1; 1 2\] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues λ₁ = 1.88 and λ₂ = 0.13, that is 1 ± 0.87 up to rounding. (They add up to the trace, 2.01. It is not exactly 2 because the features were standardized with n while the covariance divides by n − 1.) The eigenvectors are the axes of the cloud.
-
-(b) The variance of the data projected on a unit vector u, measured in 19 directions (dots), equals the quadratic form uᵀΣu (curve). As a weighted average of the eigenvalues it never leaves the band \[λ₂, λ₁\], and it touches the edges exactly at the eigenvectors, ±45°. This is why the first principal component is the top eigenvector.
-
-(c) Power iteration on the 13 × 13 correlation matrix of the wine data, starting from the all-ones direction. Each multiplication shrinks the other components, relative to the top one, to at most λ₂/λ₁ = 2.50/4.71 = 0.53 of their size, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
-
-</details>
 
 ## Check yourself
 
@@ -267,3 +241,13 @@ The variance $$\mathbf{u}^\top \Sigma \mathbf{u}$$ is a weighted average of the 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 4 (Matrix Decompositions), sections on eigenvalues/eigenvectors and eigendecomposition.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.7 (Eigendecomposition).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 6, "Eigenvalues and Eigenvectors".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins, standardized, have covariance matrix Σ ≈ \[1 0.87; 0.87 1\]. Like A = \[2 1; 1 2\] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues λ₁ = 1.88 and λ₂ = 0.13, that is 1 ± 0.87 up to rounding. (They add up to the trace, 2.01. It is not exactly 2 because the features were standardized with n while the covariance divides by n − 1.) The eigenvectors are the axes of the cloud.
+
+(b) The variance of the data projected on a unit vector u, measured in 19 directions (dots), equals the quadratic form uᵀΣu (curve). As a weighted average of the eigenvalues it never leaves the band \[λ₂, λ₁\], and it touches the edges exactly at the eigenvectors, ±45°. This is why the first principal component is the top eigenvector.
+
+(c) Power iteration on the 13 × 13 correlation matrix of the wine data, starting from the all-ones direction. Each multiplication shrinks the other components, relative to the top one, to at most λ₂/λ₁ = 2.50/4.71 = 0.53 of their size, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
+
+</div>

@@ -102,20 +102,9 @@ Khoảng cách Euclid lại nói điều ngược lại: $$\lVert A - B \rVert =
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Ba ô hình. a: biểu đồ điểm log–log giữa độ dài mỗi đoạn trích và độ dài láng giềng gần nhất của nó; các láng giềng Euclid màu cam nằm dưới đường chéo, nhiều điểm ở độ dài tối thiểu 20 từ, còn các láng giềng cosine màu xanh dương phần lớn nằm ở phía trên, 400 đến 600 từ, bất kể đoạn truy vấn dài bao nhiêu. b: với một đoạn trích 174 từ của Romeo, độ tương đồng cosine với mọi đoạn khác theo độ dài của đoạn đó; độ tương đồng tăng theo độ dài; láng giềng gần nhất theo Euclid (vòng cam) là một đoạn 45 từ của nhân vật khác với cosine 0.41, láng giềng gần nhất theo cosine (vòng xanh dương) là một đoạn 481 từ của Romeo với cosine 0.56. c: các cột cho biết tần suất láng giềng gần nhất thuộc cùng một nhân vật: 29% với khoảng cách Euclid trên số đếm thô, 43% với cosine, 43% với khoảng cách Euclid trên vector độ dài đơn vị, so với đường nét đứt mức ngẫu nhiên 12%." loading="lazy">
-<figcaption>Hình 2. Văn bản thật: 229 trích đoạn của chín nhân vật Shakespeare. (a) Láng giềng gần nhất theo Euclid thường chỉ là một trích đoạn ngắn hơn. (b) Một truy vấn từ lời của Romeo: láng giềng Euclid là nhân vật khác, láng giềng cosine vẫn là Romeo. (c) Cosine tìm đúng nhân vật thường xuyên hơn, 43% so với 29%.
+<figcaption>Hình 2. Văn bản thật: 229 trích đoạn của chín nhân vật Shakespeare. (a) Láng giềng gần nhất theo Euclid thường chỉ là một trích đoạn ngắn hơn. (b) Một truy vấn từ lời của Romeo: láng giềng Euclid là nhân vật khác, láng giềng cosine vẫn là Romeo. (c) Cosine tìm đúng nhân vật thường xuyên hơn, 43% so với 29%. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: các vở kịch của Shakespeare (phạm vi công cộng), theo bản tổng hợp tiny-shakespeare của Karpathy (char-rnn, giấy phép MIT). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
-
-Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó (trung vị 58 từ so với 121), thường là một trong những đoạn ngắn nhất, vì một vector đếm ngắn nằm gần gốc tọa độ nên gần mọi thứ. Còn láng giềng theo cosine thì không phụ thuộc vào độ dài của đoạn truy vấn.
-
-(b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: trên số đếm thô, đoạn càng dài càng chia sẻ nhiều từ thông dụng với mọi đoạn khác, nên láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp.
-
-(c) Nếu đo bằng tỉ lệ đoạn gần nhất thuộc cùng một nhân vật, cosine đạt 43% so với 29% của khoảng cách Euclid (ngẫu nhiên: 12%). Khoảng cách Euclid giữa các vector độ dài đơn vị chọn ra đúng những láng giềng như cosine, đúng như đẳng thức ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) đòi hỏi.
-
-</details>
 
 ## Bất biến theo tỉ lệ và mối liên hệ với khoảng cách Euclid {#scale-invariance-and-the-link-to-euclidean-distance}
 
@@ -128,19 +117,11 @@ Các tính chất chính:
 
 Kiểm tra mối liên hệ trên ví dụ: $$2 - 2(0.5) = 1$$, và đúng là $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ có bình phương độ dài bằng $$1$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Hai điều cần cẩn thận khi dùng</summary>
-
 Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác định với vector không; trong code hãy cộng một $$\epsilon$$ nhỏ vào mẫu số. Và nếu độ lớn mang thông tin (điểm đánh giá, cường độ), cosine sẽ làm mất thông tin đó; khi ấy hãy cân nhắc dùng thẳng tích vô hướng hoặc khoảng cách Euclid.
-
-</details>
 
 ## Cosine được dùng ở đâu: truy xuất, attention, contrastive learning {#where-cosine-is-used-retrieval-attention-contrastive-learning}
 
 Hễ một vector đại diện cho ý nghĩa, cosine thường là lựa chọn đầu tiên: tìm kiếm, gợi ý, attention, ghép ảnh với chữ.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Sáu nơi cosine xuất hiện</summary>
 
 - [[Embeddings]]: tìm kiếm láng giềng gần nhất trên embedding của từ, câu và ảnh thường xếp hạng theo cosine.
 - [[Attention]] chấm điểm một query với các key bằng tích vô hướng; nếu query và key đã được chuẩn hóa thì đó chính là cosine (nhân với một hệ số gọi là nhiệt độ, temperature).
@@ -150,8 +131,6 @@ Hễ một vector đại diện cho ý nghĩa, cosine thường là lựa chọn
 - Các vector trọng số trong [[Neural Networks]] đôi khi được so sánh bằng cosine để xem hai nơ-ron có học được cùng một đặc trưng hay không.
 
 Nếu mọi embedding đều chứa chung một thành phần lớn, chúng sẽ trông giống nhau; hãy trừ đi vector trung bình trước ("căn giữa", centering) để cosine phân biệt tốt hơn.
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -195,3 +174,13 @@ Các embedding có chung một thành phần lớn, nên tất cả chỉ gần 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry", mục "Angles and Orthogonality".
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương về tích vô hướng và tính đối ngẫu, để có hình ảnh hình học.
 - [CS224n](https://web.stanford.edu/class/cs224n/): các bài giảng về word vector, nơi độ tương đồng giữa các từ và phép loại suy (analogy) được đo bằng cosine.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó (trung vị 58 từ so với 121), thường là một trong những đoạn ngắn nhất, vì một vector đếm ngắn nằm gần gốc tọa độ nên gần mọi thứ. Còn láng giềng theo cosine thì không phụ thuộc vào độ dài của đoạn truy vấn.
+
+(b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: trên số đếm thô, đoạn càng dài càng chia sẻ nhiều từ thông dụng với mọi đoạn khác, nên láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp.
+
+(c) Nếu đo bằng tỉ lệ đoạn gần nhất thuộc cùng một nhân vật, cosine đạt 43% so với 29% của khoảng cách Euclid (ngẫu nhiên: 12%). Khoảng cách Euclid giữa các vector độ dài đơn vị chọn ra đúng những láng giềng như cosine, đúng như đẳng thức ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) đòi hỏi.
+
+</div>

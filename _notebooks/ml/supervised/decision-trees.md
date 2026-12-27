@@ -1,10 +1,11 @@
 ---
 title: Decision Trees and Ensembles
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
 ---
+
 > **Why it matters.** Trees split the input space with simple yes/no questions, handle mixed feature types without scaling, and are easy to read. Added up one after another (gradient boosting), they remain among the strongest models for tabular data; averaged (random forests), they make a quick baseline.
 
 **Builds on:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Leads to:** [[Gradient Descent]] · [[Neural Networks]]
@@ -184,7 +185,7 @@ Figure 2 puts a shallow tree, a fully grown tree and a forest side by side on re
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Four panels on 342 Palmer penguins plotted by bill length (x) and bill depth (y), coloured by species: Adelie (orange), Chinstrap (pink), Gentoo (green). a: a depth-2 tree cuts the plane into four axis-aligned rectangles, three species regions, with training accuracy 0.94. b: a fully grown tree with 21 leaves carves thin vertical slivers and small notches around individual points, training accuracy 1.00. c: a random forest of 300 trees has a staircase-like boundary that follows the class borders more finely, training accuracy 1.00. d: accuracy against maximum tree depth from 1 to 12; training accuracy (blue) climbs to 1.00, held-out accuracy (red) levels off near 0.95 from depth 4 on, and a dashed line marks the forest's held-out accuracy of 0.96 above every single tree." loading="lazy">
-<figcaption>Figure 2. Trees and a forest classifying 342 penguins by bill length and bill depth. (a) A depth-2 tree: four rectangles, already 94% right on the training data. (b) Grown until every leaf is pure, the tree reaches 100% training accuracy with 21 leaves, several of them thin slivers that exist only to capture one or two points. (c) A random forest of 300 bootstrapped trees (with two features, each split may consider only one, chosen at random): it also fits the training data perfectly, but its boundary is an average of many different staircases. (d) Accuracy against maximum depth, estimated by 5-fold cross-validation repeated 10 times. Training accuracy keeps rising to 1.00 while held-out accuracy stalls at about 0.95 (0.947 at depth 6, 0.946 fully grown); the forest reaches 0.958, better than any single tree.
+<figcaption>Figure 2. Trees and a forest classifying 342 penguins by bill length and bill depth. (a) A depth-2 tree: four rectangles, already 94% right. (b) A fully grown tree: 100% on the training data, with thin slivers that exist only to catch one or two points. (c) A random forest of 300 trees: its boundary is the average of many staircases. (d) With depth, training accuracy keeps rising while held-out accuracy stalls at about 0.95; the forest reaches 0.958. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -273,3 +274,17 @@ The negative gradient of the loss with respect to the current predictions, which
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 8 "Tree-Based Methods" (trees, bagging, random forests, boosting).
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), ch. 10 "Boosting and Additive Trees" and ch. 15 "Random Forests".
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): the tree-based and ensemble methods section.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Trees and a forest classifying 342 penguins by bill length and bill depth.
+
+(a) A depth-2 tree: four rectangles, already 94% right on the training data.
+
+(b) Grown until every leaf is pure, the tree reaches 100% training accuracy with 21 leaves, several of them thin slivers that exist only to capture one or two points.
+
+(c) A random forest of 300 bootstrapped trees (with two features, each split may consider only one, chosen at random): it also fits the training data perfectly, but its boundary is an average of many different staircases.
+
+(d) Accuracy against maximum depth, estimated by 5-fold cross-validation repeated 10 times. Training accuracy keeps rising to 1.00 while held-out accuracy stalls at about 0.95 (0.947 at depth 6, 0.946 fully grown); the forest reaches 0.958, better than any single tree.
+
+</div>

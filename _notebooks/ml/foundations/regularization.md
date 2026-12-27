@@ -1,10 +1,11 @@
 ---
 title: Regularization
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
 ---
+
 > **Why it matters.** Regularization is any change that makes a model generalize better without simply getting more data, most often a penalty that keeps the weights small. It is the main lever against overfitting, from ridge regression to weight decay in LLM training, and dropout is its best-known form in neural networks.
 
 **Builds on:** [[Overfitting and Generalization]] · [[Loss Functions]] · [[Dot Product and Norms]] · [[MAP Estimation]] · [[Expectation and Variance]]<br>**Leads to:** [[Linear Regression]] · [[Neural Networks]] · [[Momentum and Adam]] · [[Initialization and Normalization]] · [[Transformer]]
@@ -316,7 +317,12 @@ which is $$a_i^2$$ at $$p = 0.5$$: a standard deviation as large as the activati
 
 **No co-adaptation.** A unit cannot rely on a specific other unit being present, so it cannot learn a fragile feature that only works in combination with a few partners. Each unit must be useful in many contexts, which tends to give more robust, redundant features.
 
-**For a linear model it is an L2 penalty.** Take linear regression with dropout on the inputs: prediction $$\hat y = \sum_j w_j x_j \tilde m_j$$ with $$\tilde m_j = m_j / (1 - p)$$, so $$\mathbb{E}[\tilde m_j] = 1$$ and $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. The expected squared error for one example splits into squared bias and variance (as in [[Expectation and Variance]]):
+**For a linear model it is an L2 penalty.** Dropping inputs at random makes the prediction noisy, and the noise is larger when the weights are larger. Training to keep the average error low therefore keeps the weights small, just as ridge does.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation for linear regression</summary>
+
+Take linear regression with dropout on the inputs: prediction $$\hat y = \sum_j w_j x_j \tilde m_j$$ with $$\tilde m_j = m_j / (1 - p)$$, so $$\mathbb{E}[\tilde m_j] = 1$$ and $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. The expected squared error for one example splits into squared bias and variance (as in [[Expectation and Variance]]):
 
 $$
 \mathbb{E}\big[(y - \hat y)^2\big] = \big(y - \mathbb{E}[\hat y]\big)^2 + \operatorname{Var}[\hat y]
@@ -327,6 +333,8 @@ $$
 $$
 
 using independent masks so the variances add. Summed over the data, dropout minimizes the ordinary squared loss plus $$\frac{p}{1 - p} \sum_j w_j^2 \sum_i x_{ij}^2$$: a ridge penalty in which each weight is penalized in proportion to how large its feature is. At $$p = 0.5$$ the factor $$p/(1-p)$$ is 1; at $$p = 0.1$$ it is 0.11.
+
+</details>
 
 ### Dropout in practice
 

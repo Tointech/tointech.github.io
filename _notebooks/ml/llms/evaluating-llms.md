@@ -1,16 +1,18 @@
 ---
 title: Evaluating LLMs
-updated: 2026-12-25
+updated: 2026-12-27
 order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
 ---
+
 > **Why it matters.** "Model A scores 74.1 and model B 72.8" decides which model ships and which paper gets accepted, yet that gap can come from the prompt format, the scoring rule, test questions leaked into training data, or plain sampling noise. Knowing how LLM scores are produced, and how uncertain they are, is what lets you read a leaderboard, and run your own evaluation, without fooling yourself.
 
 **Builds on:** [[Evaluation Metrics]] · [[Language Models]] · [[Decoding and Sampling]] · [[Expectation and Variance]] · [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]<br>**Leads to:** [[Experiments and Statistics]] · [[Data Quality]] · [[Calibration and Uncertainty]]
 {: .nb-path}
 
 ## A benchmark score is an estimate
+
 A benchmark is a sample of $$n$$ questions from a much larger space of questions we care about, and a score is the fraction answered correctly. Three choices sit between a model and that number, and each can move it by several points:
 
 1. **The prompt**: instructions, number of [[Few-Shot|few-shot]] examples, chat template, where the answer options go.
@@ -20,6 +22,7 @@ A benchmark is a sample of $$n$$ questions from a much larger space of questions
 A fourth factor is outside the evaluation itself: whether the test questions were in the training data. We look at scoring first, from multiple choice to agents, then at uncertainty, then at contamination and at judging open-ended answers.
 
 ## Scoring multiple choice
+
 MMLU, a standard knowledge benchmark, has about 14,000 test questions over 57 subjects, each with four options A to D, so random guessing scores 25%. There are three common ways to score the same question.
 
 **Letter probability.** Show the question and the lettered options, end the prompt with "Answer:", and compare the model's next-token probabilities for " A", " B", " C", " D". One forward pass per question; it works well for large instruction-tuned models, but small base models often have not learned the format, put most probability on some other token, and score near chance even when they "know" the answer.
@@ -35,6 +38,7 @@ and pick the highest. This works for weak base models, which is why it is used t
 **Generate and parse.** Let the model answer freely (possibly after a [[Chain-of-Thought|chain of thought]]) and extract the final letter with a rule or a regular expression. This is closest to how models are used, and it is what reasoning models need, but parse failures count as wrong, so a format quirk can look like a knowledge gap.
 
 ### How length normalization flips an answer
+
 An illustrative example: "The capital of Australia is" with options " Sydney" (one token) and " Canberra" (three tokens, say " Can", "ber", "ra"). Suppose the model's log-probabilities are
 
 | option | token log-probs | sum | mean per token |
@@ -53,6 +57,7 @@ Figure 1 shows how large the effect is on real benchmarks: the same six models s
 </figure>
 
 ## Code and pass@k
+
 For code, the answer is checked by running unit tests, and a model may get a problem right on one sample and wrong on the next. **pass@k** is the probability that at least one of $$k$$ samples passes. If a single sample passes with probability $$p$$ and samples are independent,
 
 $$
@@ -62,6 +67,7 @@ $$
 We do not know $$p$$; we estimate it from samples. HumanEval (Chen et al., 2021), 164 Python problems with tests, introduced the standard estimator.
 
 ### The unbiased estimator
+
 For each problem, draw $$n \ge k$$ samples and count the $$c$$ that pass. The obvious plug-in estimate replaces $$p$$ by $$\hat p = c/n$$:
 
 $$
@@ -76,7 +82,12 @@ $$
 \widehat{\text{pass@}k} = 1 - \frac{\binom{n - c}{k}}{\binom{n}{k}} .
 $$
 
-**Why it is unbiased.** Let $$F$$ be the event that $$k$$ samples, chosen at random from the $$n$$, all fail. Conditional on the $$n$$ outcomes, the chance of $$F$$ is exactly $$\binom{n-c}{k} / \binom{n}{k}$$. Average over the randomness of the $$n$$ samples (the tower rule of [[Expectation and Variance|expectation]]):
+**Why it is unbiased.** If you pick $$k$$ samples at random from $$n$$ independent ones, what you hold is just $$k$$ independent samples. So the estimate is right on average for each problem; the benchmark score is its mean over all problems.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Proof that the estimate is unbiased</summary>
+
+Let $$F$$ be the event that $$k$$ samples, chosen at random from the $$n$$, all fail. Conditional on the $$n$$ outcomes, the chance of $$F$$ is exactly $$\binom{n-c}{k} / \binom{n}{k}$$. Average over the randomness of the $$n$$ samples (the tower rule of [[Expectation and Variance|expectation]]):
 
 $$
 \mathbb{E}\left[\frac{\binom{n - c}{k}}{\binom{n}{k}}\right] = \mathbb{E}\big[P(F \mid \text{the } n \text{ outcomes})\big]
@@ -92,7 +103,9 @@ $$
 P(F) = (1 - p)^k ,
 $$
 
-and the expectation of the estimator is $$1 - (1-p)^k$$, the true pass@k. Average it over the problems of the benchmark.
+and the expectation of the estimator is $$1 - (1-p)^k$$, the true pass@k.
+
+</details>
 
 **By hand.** With $$n = 10$$ samples of which $$c = 2$$ pass, and $$k = 5$$:
 
@@ -161,6 +174,7 @@ pass@1 with greedy decoding measures what a user gets from one try; pass@k for l
 </figure>
 
 ### Succeeding every time: pass^k
+
 pass@k is generous: one good try is enough. An agent that does the same kind of job every day has to succeed every time. **pass^k** (Yao et al., 2024) is the probability that all $$k$$ independent tries succeed, $$p^k$$. The counting argument above also gives its unbiased estimate, the share of $$k$$-subsets in which every sample passes:
 
 $$
@@ -222,6 +236,7 @@ $$
 Single runs cannot tell these two agents apart (Figure 4), so report pass^k too. The drop is large in practice: the best agent in the paper that introduced it solved about 61% of its online-shop service tasks in one run, but fewer than 25% eight times in a row. Repeat runs even at temperature 0, which is not exactly deterministic in practice ([[Decoding and Sampling]]).
 
 ## Evaluating agents
+
 An [[LLM Agents and Tool Use|agent]] is a model in a loop with tools, so its score belongs to the model and to the **scaffold** around it (also called the agent harness): the system prompt, the tools, what stays in context, the limits on steps and time. In Figure 5, one change of scaffold raises some models by up to 10 points and lowers others by up to 13, and so changes which model looks best.
 
 <figure class="nb-fig">
@@ -302,7 +317,9 @@ An [[LLM Agents and Tool Use|agent]] is a model in a loop with tools, so its sco
 **Report effort next to accuracy.** Retries, more steps and longer thinking can buy accuracy: one open-weight reasoning model scored 67% on a set of hard science questions at low effort and 80% at high ([OpenAI, 2025](https://arxiv.org/abs/2508.10925)). They can also buy nothing: in the study of Figure 5, higher effort brought no gain in 21 of 36 comparisons. State the limits on tokens and steps (an answer cut off at the limit counts as wrong), report the mean cost per task, and compare systems at equal cost.
 
 ## How uncertain is a score?
+
 ### The standard error of an accuracy
+
 If the $$n$$ questions are a random sample and question $$i$$ is answered correctly with outcome $$X_i \in \{0, 1\}$$, the score $$\hat a = \frac{1}{n} \sum_i X_i$$ is a mean of $$n$$ independent Bernoulli variables, so by [[Expectation and Variance#Averaging shrinks noise|the variance of a mean]]
 
 $$
@@ -320,6 +337,7 @@ and by the [[Gaussian Distribution#The central limit theorem|central limit theor
 A one-point difference on HumanEval cannot be told apart from noise; on MMLU it may be real. Questions often come in groups (several questions about one passage, many items generated from one template), and grouped questions are correlated: the effective sample size is smaller and the true standard error larger. Clustered standard errors, computed over groups instead of questions, fix this.
 
 ### More questions beat more samples
+
 With sampling at $$T > 0$$, a score is noisy for a second reason: the same model answers the same question differently. Let question $$i$$ have success probability $$p_i$$ (it varies across questions), and score it by the mean $$s_i$$ of $$m$$ samples. The law of total variance splits the variance of one question's score into the part from which question was drawn and the part from sampling:
 
 $$
@@ -333,6 +351,7 @@ $$
 Averaging over $$n$$ independent questions divides both terms by $$n$$. More samples per question shrink only the second term; the first, from which questions happen to be in the benchmark, stays. Drawing several samples per question is cheap insurance against decoding noise, but it cannot make a 164-question benchmark as precise as a 14,000-question one.
 
 ### Comparing two models: pair the questions
+
 Both models answer the same questions, and questions vary a lot in difficulty, so their errors are correlated. A comparison should use the per-question differences $$D_i = X_i^{B} - X_i^{A} \in \{-1, 0, 1\}$$ rather than two separate intervals. The variance of a difference is $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$, and the positive covariance between the models makes it smaller than the unpaired sum.
 
 **By hand.** On 500 questions, model A scores 70% and model B 75%. B is right where A is wrong on 45 questions, A right where B is wrong on 20, and they agree on the other 435. The mean difference is $$\bar D = (45 - 20)/500 = 0.05$$. Since $$D_i^2 = 1$$ exactly on the 65 disagreements,
@@ -348,6 +367,7 @@ $$
 so $$z = 0.05 / 0.016 = 3.1$$ and the 95% interval for the gain is 1.9 to 8.1 points: a real improvement. Treated as two independent samples, the standard error would be $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, giving $$z = 1.8$$ and an interval that includes zero. Only the 65 questions where the models disagree carry information about which is better; this is McNemar's test, and [[Experiments and Statistics]] covers paired tests, seeds and multiple comparisons in general.
 
 ## Contamination
+
 Pretraining corpora are scraped from the web, and benchmark questions are on the web: in the original repositories, in papers, in blog posts that discuss them. A model that has seen a test item can answer it from memory, and its score then measures recall instead of ability.
 
 **Detecting it.** The GPT-3 paper checked for 13-gram overlaps between each benchmark item and the training data and reported scores on the "clean" subset separately. Without access to the training data, one can test memorization directly: give the model the first half of a test question and see whether it completes the rest verbatim, or compare its loss on the original items with its loss on paraphrases (much lower loss on the exact wording suggests it was seen). Some benchmarks embed a unique **canary string** so that responsible data pipelines can filter them out, and a model that can reproduce the canary has seen the files.
@@ -359,6 +379,7 @@ Pretraining corpora are scraped from the web, and benchmark questions are on the
 The broader problem is **benchmark overfitting** without any leak: when a community tunes architectures, data mixtures and prompts against the same public test set for years, the test set slowly turns into a validation set ([[Train, Validation and Test Sets]]). Scores on a saturated benchmark often drop on a new one built to measure the same skill.
 
 ## Saturated benchmarks and wrong answer keys
+
 Benchmarks contain mistakes too ([[Data Quality]]): wrong answer keys, and questions that are ambiguous or contradict themselves. Audits found such flaws in 27 of 300 GSM8K questions ([Vendrow et al., 2025](https://arxiv.org/abs/2502.03461)) and in about 6.5% of MMLU ([Gema et al., 2024](https://arxiv.org/abs/2406.04127)). That hardly matters while models score 60%, but near the top it hides the differences.
 
 **By hand.** Of 1,000 questions, 50 have a wrong key, so a correct answer to them is marked wrong. Model A solves 96% of the other 950 and model B 98%: 38 real mistakes against 19. The benchmark reports 8.8% and 6.9% errors, so half as many mistakes looks like only a fifth fewer. No model can honestly score above 95% here, and one that does has probably memorized the key.
@@ -366,9 +387,10 @@ Benchmarks contain mistakes too ([[Data Quality]]): wrong answer keys, and quest
 A benchmark is **saturated** when the best models are so close to this ceiling that it no longer separates them. Re-check the questions that strong models miss, publish the corrections, and move to a harder test, after checking that one too. In 2026 OpenAI stopped reporting a popular coding benchmark after finding signs of contamination, and flaws in at least 59% of the 138 tasks that a strong model often failed ([audit](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)), and later judged about 30% of the replacement it had recommended to be broken too ([audit](https://openai.com/index/separating-signal-from-noise-coding-evaluations)).
 
 ## Open-ended answers and LLM-as-judge
+
 Summaries, chat replies and essays have no single right answer. Human ratings are the gold standard but slow and expensive, so a strong LLM is often used as the **judge**: given the question and one answer, it assigns a score (pointwise grading), or given two answers it says which is better (pairwise comparison).
 
-Zheng et al. (2023), who introduced MT-Bench and analyzed Chatbot Arena data, found that a strong judge (GPT-4 at the time) agreed with human preferences about as often as humans agree with each other: 85% against 81% on their data when ties are left out, and 66% against 63% with ties. They also documented its biases:
+Zheng et al. (2023), who introduced MT-Bench and analysed Chatbot Arena data, found that a strong judge (GPT-4 at the time) agreed with human preferences about as often as humans agree with each other: 85% against 81% on their data when ties are left out, and 66% against 63% with ties. They also documented its biases:
 
 - **Position bias**: preferring whichever answer is shown first (or second), regardless of content.
 - **Verbosity bias**: preferring longer, more detailed answers even when they add nothing.
@@ -377,6 +399,7 @@ Zheng et al. (2023), who introduced MT-Bench and analyzed Chatbot Arena data, fo
 **Mitigations.** Run every pairwise comparison twice with the order swapped and count a win only if it is consistent (otherwise a tie). Give the judge a rubric or a reference answer. Ask for a short justification before the verdict. Above all, **validate the judge against humans** on a sample of your own task: measure its agreement rate (or Cohen's kappa, which corrects for chance agreement), and look at the disagreements. A judge that agrees 85% of the time overall may still be systematically wrong on the cases you care about, for example rewarding confident but incorrect medical advice.
 
 ### Grading with a rubric
+
 Two raters rarely mean the same by 7 out of 10. A **rubric** is a list of small criteria, each decided yes or no and weighted by importance; a criterion that describes a mistake gets a negative weight. The score is the points earned over the most that can be earned:
 
 $$
@@ -395,6 +418,7 @@ $$
 The score is $$3/10 = 0.3$$, although two of the three good criteria are met. Write the criteria before reading any answers, and so that two people would decide them the same way ("gives the sample size", not "is rigorous").
 
 ### Checking the judge: Cohen's kappa
+
 Raw agreement flatters a judge when one verdict is common. Suppose a person and the judge decide the same 100 criteria:
 
 | | judge: met | judge: not met | total |
@@ -420,6 +444,7 @@ A judge that always says "met" agrees 82% of the time and gets $$\kappa = 0$$. L
 Compare $$\kappa$$ with the agreement between two people, not with 1. On legal and financial questions, two experts reached 0.59 with each other and the best judges 0.60 with them ([Akyürek et al., 2025](https://arxiv.org/abs/2511.11562)).
 
 ### From pairwise votes to a leaderboard
+
 Chatbot Arena (called Arena since 2026) shows users two anonymous models' replies to their own prompt and asks which is better. Turning many such votes into a ranking uses the same **Bradley–Terry** model as the reward model in [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: each model has a rating $$r$$, and
 
 $$
@@ -429,6 +454,7 @@ $$
 fitted by [[Logistic Regression|logistic regression]] on the vote outcomes. Ratings are reported on the chess Elo scale, where $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: a 100-point gap means A wins 64% of the time, a 200-point gap 76%. The ratings come with confidence intervals, and models whose intervals overlap should be read as tied. Arena ratings also inherit the biases of their voters and of the prompt mix. People like long, well formatted answers, so Arena adds length and formatting as extra terms in the regression, which takes part of that taste out of the ratings ([style control](https://arena.ai/blog/style-control/)). And a provider that tests many private variants but publishes only the best one gets a rating that is partly luck ([Singh et al., 2025](https://arxiv.org/abs/2504.20879)), unless it is measured again on fresh votes.
 
 ## Human evaluation as the final check
+
 When a decision matters, such as shipping a model to users or comparing two fine-tuning strategies for a paper, finish with a held-out human evaluation:
 
 - **Blind and side-by-side.** Raters see two outputs in random order without knowing which model produced which.
@@ -484,6 +510,7 @@ Contamination: the old problems, or discussions of them, were probably in the tr
 </details>
 
 ## Learn more
+
 - [Chen et al., Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374): HumanEval, pass@k and the derivation and numerically stable form of the unbiased estimator.
 - [Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): judge agreement with humans, position, verbosity and self-enhancement biases, and mitigations.
 - [Hendrycks et al., Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300): the MMLU benchmark and its few-shot evaluation protocol.

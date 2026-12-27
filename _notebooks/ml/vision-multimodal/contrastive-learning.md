@@ -1,6 +1,6 @@
 ---
 title: Contrastive Learning
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
@@ -17,7 +17,7 @@ Show someone two photos: a dog cropped tightly, and the same dog zoomed out with
 The partner is the **positive**; every other image in the batch is a **negative**. Pulling positives together alone would collapse everything to one point; the negatives are what keep the embedding space spread out.
 
 ## InfoNCE is softmax classification
-An encoder $$f$$ (a ResNet or a [[ViT]]) gives a representation $$h = f(x)$$; a small MLP projection head $$g$$ gives $$z = g(h)$$, normalised to unit length. Similarity is cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
+An encoder $$f$$ (a ResNet or a [[ViT]]) gives a representation $$h = f(x)$$; a small MLP projection head $$g$$ gives $$z = g(h)$$, normalized to unit length. Similarity is cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
 
 **InfoNCE as classification.** Take an anchor $$q$$, its positive $$k^+$$ and $$K$$ negatives $$k_1, \dots, k_K$$. Turn similarities into logits with a **temperature** $$\tau$$, $$s_k = \mathrm{sim}(q, k)/\tau$$, and ask: "which of the $$K+1$$ candidates is the positive?" That is a $$(K+1)$$-way classification problem, so use [[Softmax]] plus [[Cross-Entropy]] with the positive as the correct class:
 
@@ -58,7 +58,7 @@ In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.
 </figure>
 
 ## InfoNCE bounds mutual information
-Why the name, and what does the loss estimate? NCE is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. "Info" stands for mutual information. At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimising the loss maximises a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
+Why the name, and what does the loss estimate? NCE is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. "Info" stands for mutual information. At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimizing the loss maximizes a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
 
 ## Batch size: why more negatives help
 Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
@@ -112,7 +112,7 @@ $$
 **What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Ten versions of one photo of a dog on grass: (a) original, (b) crop and resize, (c) crop, resize and flip, (d) colour dropped to grayscale, (e) colour jitter, (f) rotation, (g) cutout with a gray square, (h) Gaussian noise, (i) Gaussian blur, (j) Sobel edge filtering." width="640" loading="lazy">
+<img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Ten versions of one photo of a dog on grass: (a) original, (b) crop and resize, (c) crop, resize and flip, (d) colour dropped to grayscale, (e) colour jitter, (f) rotation, (g) cutout with a grey square, (h) Gaussian noise, (i) Gaussian blur, (j) Sobel edge filtering." width="640" loading="lazy">
 <figcaption>Figure 3. The augmentation operators studied for SimCLR, applied to one image. Two random draws from such a family give the two views of a positive pair, which the encoder must map close together, so whatever the augmentations change (position, scale, colour) is what the representation learns to ignore. The final recipe uses only crop with flip and resize, colour distortion and blur.
 <span class="nb-credit">Source: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 4. Original photo by Von.grzanka, CC BY.</span></figcaption>
 </figure>
@@ -121,7 +121,7 @@ So do not use the projection output downstream: $$z$$ is tuned to be invariant t
 
 ## Shortcuts and false negatives
 - **False negatives.** Two different images of the same class (or two nearly identical frames of a video) are still treated as negatives and pushed apart; this is common in data where many samples look alike, such as video frames, satellite images or medical scans.
-- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
+- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronized across devices for this reason.
 
 ## Beyond SimCLR: queues and teachers
 Other families keep the idea but change the negatives. MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch. BYOL and DINO drop negatives altogether: a student network learns to match the output of a teacher, which is a slowly moving average of the student itself. The slow teacher alone does not prevent collapse. BYOL also needs a small extra predictor on the student, and DINO centres and sharpens the teacher's output ([[Self-Supervised Learning]] shows why). DINOv2 (2023) and DINOv3 (2025), common choices today for a frozen image encoder, build on this last family.

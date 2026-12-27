@@ -1,18 +1,19 @@
 ---
 title: Overfitting and Generalization
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
 ---
+
 > **Why it matters.** Training error is easy to drive to zero; error on new data is what we care about, and the two can move in opposite directions. Understanding why (bias, variance, capacity) tells you when to make a model bigger, when to regularize, and why you must keep a validation set.
 
 **Builds on:** [[What Is Machine Learning]] · [[Loss Functions]] · [[Expectation and Variance]]<br>**Leads to:** [[Regularization]] · [[Train, Validation and Test Sets]] · [[Decision Trees and Ensembles]] · [[Neural Networks]]
 {: .nb-path}
 
-## Memorising versus learning
+## Memorizing versus learning
 
-A student who memorises past exam answers word for word scores 100% on those papers and fails a fresh exam: that is **overfitting**. A student who learned only "the answer is usually C" does badly on both: **underfitting**. Generalization is the middle ground: learn the pattern, not the noise.
+A student who memorizes past exam answers word for word scores 100% on those papers and fails a fresh exam: that is **overfitting**. A student who learned only "the answer is usually C" does badly on both: **underfitting**. Generalization is the middle ground: learn the pattern, not the noise.
 
 Two forces decide where a model lands:
 
@@ -62,7 +63,12 @@ $$
 \mathbb{E}\big[(y - \hat f_{\mathcal{D}}(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f_{\mathcal{D}}(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f_{\mathcal{D}}(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.
 $$
 
-**Derivation.** Shorten $$f = f(x)$$, $$\hat f = \hat f_{\mathcal{D}}(x)$$ and $$\bar f = \mathbb{E}_{\mathcal{D}}[\hat f]$$, the average prediction over training sets. The test noise $$\varepsilon$$ is independent of the training set.
+The proof splits the error twice: first it separates the noise, then it compares the model with its own average over training sets. Both times the cross term averages to zero, so only the squares remain.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Derivation, in two steps</summary>
+
+Shorten $$f = f(x)$$, $$\hat f = \hat f_{\mathcal{D}}(x)$$ and $$\bar f = \mathbb{E}_{\mathcal{D}}[\hat f]$$, the average prediction over training sets. The test noise $$\varepsilon$$ is independent of the training set.
 
 Step 1, split off the noise. Substitute $$y = f + \varepsilon$$ and expand the square:
 
@@ -83,6 +89,8 @@ $$
 $$
 
 $$f - \bar f$$ is a constant, and $$\mathbb{E}[\bar f - \hat f] = \bar f - \bar f = 0$$, so the cross term vanishes. What is left is $$(f - \bar f)^2$$, the bias squared, plus $$\mathbb{E}[(\hat f - \bar f)^2]$$, the variance. Averaging over $$x$$ as well gives the decomposition of the expected test MSE.
+
+</details>
 
 **What the terms mean.** Bias is the error of the *average* model, the one you would get by averaging fits from infinitely many training sets. Variance is how much the model would change if you redrew the training set; you never see it with one dataset, which is why it is easy to underestimate. It is also why averaging helps: the mean of $$M$$ independently trained models keeps the bias and divides the variance by up to $$M$$ (less when the models are correlated). Bigger models lower bias and raise variance; the noise term is a floor no model can beat.
 
@@ -122,7 +130,7 @@ Figure 3 measures the three pictures of this note on real data: the U-curve, its
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/generalization-real-data.png" alt="Three panels. a: training and held-out mean squared error of regression trees predicting penguin body mass, against tree depth from 1 to 12; training error falls to zero while held-out error is lowest at depth 3 and then rises. b: for the same task, the expected test error of one tree, the error of the average of 200 trees, and the variance across training sets, against depth; the variance rises from 0.04 to 0.12 while the averaged model's error falls and then stays flat near 0.11. c: test classification error of minimum-norm least squares on random features of 150 digit images against the number of features on a log axis; the error falls to 0.16, rises to a sharp peak of 0.82 at 150 features, and falls again to 0.066 at 4,000 features." loading="lazy">
-<figcaption>Figure 3. Generalization measured on real data. (a) Regression trees predicting a penguin's body mass from its bill length, bill depth and flipper length, averaged over 50 random half-and-half splits of 333 birds. Training MSE falls with every level and reaches 0.001 kg² at depth 12; held-out MSE is lowest at depth 3 (0.161) and climbs back to 0.232. (b) The decomposition, measured. A fixed test set of 111 birds; 200 training sets of 111 drawn from the other 222. The variance of the trees' predictions across training sets grows from 0.041 at depth 1 to 0.118 at depth 12. The average of the 200 trees has almost no variance left, so its error estimates bias² + noise: it drops from 0.193 to about 0.11 and stays there. The black curve, one tree's test MSE, is the sum of the two, and its U comes from bias falling first and variance rising later. Averaging deep trees halves their error (0.228 to 0.110), the idea behind bagging and random forests. (c) Double descent. Minimum-norm least squares on p random ReLU features of 150 digit images, tested on the other 1,647 (mean over 10 random feature sets). The classical U bottoms out at 0.16 near p = 80 and peaks at 0.82 at p = n = 150, where the training data are first fitted exactly. Past that point the error falls again, to 0.066 at p = 4,000, far below the bottom of the U.
+<figcaption>Figure 3. Generalization measured on real data. (a) Regression trees on penguins: training error falls with every level, held-out error is lowest at depth 3 and then climbs. (b) The two parts of that curve: bias falls first, variance rises later, and their sum (black) is the U. (c) Double descent on digit images: the error peaks where the model first fits the training data exactly (p = n = 150), then falls far below the bottom of the U. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -200,3 +208,15 @@ Test MSE is $$\sigma^2(1 + d/n)$$, so you need $$d/n \le 0.1$$, that is $$n \ge 
 - [Wilson, Deep Learning is Not So Mysterious or Different](https://arxiv.org/abs/2503.02113): a readable 2025 argument that soft inductive biases explain benign overfitting and double descent, with simple linear examples.
 - [Nakkiran et al., Deep Double Descent](https://arxiv.org/abs/1912.02292): double descent in model size, training time and data size.
 - [Power et al., Grokking](https://arxiv.org/abs/2201.02177) and [Nanda et al., Progress measures for grokking](https://arxiv.org/abs/2301.05217): the delay, and what happens inside the network during it.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** Generalization measured on real data.
+
+(a) Regression trees predicting a penguin's body mass from its bill length, bill depth and flipper length, averaged over 50 random half-and-half splits of 333 birds. Training MSE falls with every level and reaches 0.001 kg² at depth 12; held-out MSE is lowest at depth 3 (0.161) and climbs back to 0.232.
+
+(b) The decomposition, measured. A fixed test set of 111 birds; 200 training sets of 111 drawn from the other 222. The variance of the trees' predictions across training sets grows from 0.041 at depth 1 to 0.118 at depth 12. The average of the 200 trees has almost no variance left, so its error estimates bias² + noise: it drops from 0.193 to about 0.11 and stays there. The black curve, one tree's test MSE, is the sum of the two, and its U comes from bias falling first and variance rising later. Averaging deep trees halves their error (0.228 to 0.110), the idea behind bagging and random forests.
+
+(c) Double descent. Minimum-norm least squares on p random ReLU features of 150 digit images, tested on the other 1,647 (mean over 10 random feature sets). The classical U bottoms out at 0.16 near p = 80 and peaks at 0.82 at p = n = 150, where the training data are first fitted exactly. Past that point the error falls again, to 0.066 at p = 4,000, far below the bottom of the U.
+
+</div>

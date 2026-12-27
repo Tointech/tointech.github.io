@@ -1,6 +1,6 @@
 ---
 title: Hallucination and Grounding
-updated: 2026-12-26
+updated: 2026-12-27
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -45,7 +45,7 @@ The prediction that rare facts suffer can be checked. Kandpal et al. (2023) coun
 
 Size helps, but slowly: the authors estimate that a model would need about a quadrillion ($$10^{15}$$) parameters to do well on the rare questions. Giving the model the right page is the more promising route.
 
-It is tempting to teach the missing facts by [[Fine-Tuning and LoRA|fine-tuning]] instead. Gekhman et al. (2024) found that facts the base model did not know are learned slowly, and that once they are learned the model does worse on *other* questions. A likely reason is that it learns a habit: answer even when nothing inside supports the answer. Use fine-tuning for format and behavior, and keep facts in a store that you can search.
+It is tempting to teach the missing facts by [[Fine-Tuning and LoRA|fine-tuning]] instead. Gekhman et al. (2024) found that facts the base model did not know are learned slowly, and that once they are learned the model does worse on *other* questions. A likely reason is that it learns a habit: answer even when nothing inside supports the answer. Use fine-tuning for format and behaviour, and keep facts in a store that you can search.
 
 ## Does the model know that it does not know?
 Partly. Lindsey et al. (2025) at Anthropic traced signals inside Claude 3.5 Haiku that have a readable meaning ([[Interpretability#Mechanistic interpretability|mechanistic interpretability]]). In their picture, *declining is the default*. A "can't answer" signal is on unless something turns it off, and a familiar person or topic does that (Figure 2).
@@ -101,7 +101,7 @@ If a signal exists inside, it can be read. There are two common ways:
 - **Look inside.** A [[Interpretability#Probing representations|probe]] is a small classifier trained on the model's hidden states. It adds almost no cost, but needs access to the weights and labelled examples, and a probe trained on one dataset often fails on another (Orgad et al., 2024).
 - **Ask several times.** Sample several answers and measure how much their meanings disagree. This is **semantic entropy**; [[Calibration and Uncertainty]] works through it by hand. It needs only the model's outputs, but it misses the myth that the model repeats every time.
 
-Temperature 0 is no cure either: it returns the model's favorite answer, right or wrong.
+Temperature 0 is no cure either: it returns the model's favourite answer, right or wrong.
 
 ## Make "I don't know" pay
 ### Accuracy rewards guessing
@@ -171,11 +171,11 @@ Precision alone also rewards saying little. An answer with 19 supported claims o
 The checker is usually a language model too, and it makes mistakes. In one study, such a checker agreed with human annotators on 72% of the facts (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge: Cohen's kappa|Cohen's kappa]]) before you trust a difference of two or three points.
 
 ## When the source is an image
-A [[Vision-Language Models|vision-language model]] has the same problem in a new form. The image is the source, but the language model behind it has strong expectations about what images contain. Leng et al. (2024) showed a model a *black* banana and asked for its color (Figure 4). With a clear image it says black. As noise hides the image, "yellow" takes over.
+A [[Vision-Language Models|vision-language model]] has the same problem in a new form. The image is the source, but the language model behind it has strong expectations about what images contain. Leng et al. (2024) showed a model a *black* banana and asked for its colour (Figure 4). With a clear image it says black. As noise hides the image, "yellow" takes over.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hallucination-grounding-language-prior-banana.png" alt="Left: a fruit bowl with a black banana, clear and with noise, and the question The color of the banana is. Logits with the clear image: black 16.72, dark 14.45, yellow 11.27, green 12.30. With the noisy image: black 12.57, dark 11.84, yellow 14.74, green 13.57. Right: log-probabilities against noise steps from 0 to 900; black falls from about minus 0.5 to minus 4.7 while yellow rises from about minus 6.5 to minus 1.4 and overtakes it after 800 steps." width="680" loading="lazy">
-<figcaption>Figure 4. A black banana under growing noise. When the image becomes unreadable, the answer moves to the usual colors, yellow and green.
+<figcaption>Figure 4. A black banana under growing noise. When the image becomes unreadable, the answer moves to the usual colours, yellow and green.
 <span class="nb-credit">Source: Leng et al. (2024), <a href="https://arxiv.org/abs/2311.16922">Mitigating Object Hallucinations in Large Vision-Language Models through Visual Contrastive Decoding</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 

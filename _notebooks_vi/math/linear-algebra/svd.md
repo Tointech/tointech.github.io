@@ -52,12 +52,7 @@ $$
 
 SVD chỉ nói đúng điều đó, và điều đó đúng với **mọi** ma trận.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Khác gì với vector riêng?</summary>
-
 [[Eigenvalues and Eigenvectors|Vector riêng]] đòi hỏi hướng không đổi ($$A\mathbf{v} = \lambda \mathbf{v}$$): các hướng đó không nhất thiết vuông góc, không nhất thiết là số thực, và chỉ có ở ma trận vuông. Ở đây ta cho phép hướng đầu ra $$\mathbf{u}$$ khác hướng đầu vào $$\mathbf{v}$$, và đổi lại ta luôn có các trục vuông góc, với mọi ma trận.
-
-</details>
 
 ## Phép phân tích {#the-decomposition}
 
@@ -75,16 +70,11 @@ Hãy đọc $$A\mathbf{x} = U\big(\Sigma (V^\top \mathbf{x})\big)$$ từ phải 
 
 (Phép xoay ở đây có thể kèm một phép lật gương.)
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Kích thước chính xác của U, Σ và V với ma trận m × n</summary>
-
 Với ma trận $$A$$ cỡ $$m \times n$$:
 
 - $$V$$ có cỡ $$n \times n$$ và trực giao ($$V^\top V = I$$); các cột $$\mathbf{v}_i$$ của nó là các **vector kỳ dị phải** (right singular vectors), tạo thành một cơ sở trực chuẩn của không gian đầu vào.
 - $$U$$ có cỡ $$m \times m$$ và trực giao; các cột $$\mathbf{u}_i$$ của nó là các **vector kỳ dị trái** (left singular vectors), tạo thành một cơ sở trực chuẩn của không gian đầu ra.
 - $$\Sigma$$ có cỡ $$m \times n$$, mọi phần tử đều bằng 0 trừ các **giá trị kỳ dị** (singular values) $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$ nằm trên đường chéo.
-
-</details>
 
 Khai triển tích này, ta được dạng mà hầu hết các ứng dụng sử dụng: một tổng các mảnh hạng một, xếp theo mức độ quan trọng:
 
@@ -94,12 +84,7 @@ $$
 
 trong đó $$r$$ là số giá trị kỳ dị khác 0.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">SVD thu gọn và thin SVD</summary>
-
 Ở đây chỉ $$r$$ cột đầu của $$U$$ và $$V$$ là có ý nghĩa; chỉ giữ lại các cột đó, ta được **SVD thu gọn** (compact SVD), với $$U_r$$ cỡ $$m \times r$$, $$\Sigma_r$$ cỡ $$r \times r$$, và $$V_r$$ cỡ $$n \times r$$. (Bản **thin SVD** mà các thư viện trả về, ví dụ `np.linalg.svd(A, full_matrices=False)`, giữ $$\min(m, n)$$ cột đầu, kể cả những cột ứng với giá trị kỳ dị bằng 0.)
-
-</details>
 
 ## SVD từ đâu mà có: các vector riêng của AᵀA {#where-the-svd-comes-from-the-eigenvectors-of-aᵀa}
 
@@ -151,32 +136,17 @@ $$
 
 Dấu của mỗi cặp có thể chọn tùy ý: đổi dấu cả $$\mathbf{v}_2$$ lẫn $$\mathbf{u}_2$$ vẫn cho một SVD đúng, nên thư viện có thể trả về dấu khác. Cách chọn ở đây làm cho $$U$$ và $$V^\top$$ là các phép xoay thuần túy, đúng như trong hình động.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phần mềm tính SVD như thế nào</summary>
-
 Các hàm tính SVD tổng quát không lập $$A^\top A$$, vì làm vậy sẽ bình phương số điều kiện (xem bên dưới); chúng làm việc trực tiếp trên $$A$$, bằng những phương pháp lặp ổn định hơn. Khi $$A$$ có số hàng lớn hơn nhiều so với số cột và không cần độ chính xác tối đa, đi qua $$A^\top A$$ vẫn là một lối tắt phổ biến: [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) của scikit-learn mặc định làm vậy khi có ít hơn 1000 đặc trưng và số mẫu nhiều hơn 10 lần số đặc trưng.
-
-</details>
 
 ## Các giá trị kỳ dị cho ta biết gì {#what-the-singular-values-tell-you}
 
 **Hạng.** $$A\mathbf{x} = \sum_i \sigma_i (\mathbf{v}_i^\top \mathbf{x})\, \mathbf{u}_i$$, nên mọi đầu ra đều nằm trong không gian sinh bởi các $$\mathbf{u}_i$$ có $$\sigma_i > 0$$. [[Rank|Hạng]] chính là số giá trị kỳ dị khác 0. SVD còn cho ngay cơ sở của các không gian con trong bài [[Span, Basis and Rank]]: $$\mathbf{u}_1, \dots, \mathbf{u}_r$$ sinh ra không gian cột, còn $$\mathbf{v}_{r+1}, \dots, \mathbf{v}_n$$ sinh ra không gian null (null space).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Hạng số học: khi nào một giá trị kỳ dị được coi là "bằng 0"?</summary>
-
 **Hạng số học.** Với số dấu phẩy động (floating-point), một giá trị kỳ dị hiếm khi đúng bằng 0. Một ma trận có các giá trị kỳ dị $$(10, 3, 10^{-9})$$ có hạng 3 trên giấy, nhưng trên thực tế có hạng 2. Đếm số giá trị kỳ dị lớn hơn một ngưỡng sai số là cách đáng tin cậy để đo hạng, và hình dạng của cả phổ (tốc độ $$\sigma_i$$ giảm dần) cho biết ma trận có thể nén được đến đâu.
-
-</details>
 
 **Độ kéo giãn lớn nhất.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ là **chuẩn phổ** (spectral norm) $$\lVert A \rVert_2$$, tức mức khuếch đại lớn nhất mà ma trận có thể áp lên một đầu vào. Trong ví dụ của ta, nó bằng 6.71, dù không phần tử nào vượt quá 5. Với một lớp tuyến tính, đây chính là hằng số Lipschitz của nó; đó là lý do người ta dùng **spectral normalization** (chuẩn hóa phổ: chia ma trận trọng số cho một ước lượng của $$\sigma_1$$) để giữ cho discriminator của [[Generative Adversarial Networks|GAN]] được trơn.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Số điều kiện: sai số có thể bị khuếch đại đến đâu</summary>
-
 **Số điều kiện.** Với ma trận vuông khả nghịch, số điều kiện (condition number) là $$\kappa = \sigma_1 / \sigma_n$$. Khi giải $$A\mathbf{x} = \mathbf{b}$$, sai số tương đối trong $$\mathbf{b}$$ có thể bị khuếch đại tới $$\kappa$$ lần. Vì các giá trị kỳ dị của $$A^\top A$$ là $$\sigma_i^2$$, việc tính $$A^\top A$$ sẽ bình phương số điều kiện: $$\kappa = 10^4$$ thành $$10^8$$, vượt quá khả năng phân giải của float32 (khoảng 7 chữ số có nghĩa).
-
-</details>
 
 ## Xấp xỉ hạng thấp tốt nhất {#the-best-low-rank-approximation}
 
@@ -201,7 +171,7 @@ Trực giác: SVD sắp xếp các hướng của $$A$$ theo mức độ kéo gi
 Với một ma trận nhỏ $$2 \times 3$$, bạn có thể kiểm tra định lý bằng giấy bút: khi các giá trị kỳ dị là 5 và 3, bản hạng một tốt nhất lệch đúng 3.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính đầy đủ cho một ma trận 2 × 3</summary>
+<summary markdown="span">Thử tính tay: bản hạng một tốt nhất của một ma trận 2 × 3</summary>
 
 Lấy
 
@@ -237,20 +207,9 @@ Mỗi mức hạng cho ảnh đẹp đến đâu còn tùy vào tốc độ gi�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/svd-photo-low-rank.png" alt="Năm ô hình. a: các giá trị kỳ dị theo thang log, vẽ theo chỉ số, cho một ảnh xám 427 x 427 (xanh dương) và cho nhiễu mô phỏng cùng kích thước (cam); giá trị của ảnh giảm từ 266 xuống khoảng 3 trong 50 giá trị đầu và tiếp tục giảm, giá trị của nhiễu bắt đầu gần 4 và giảm chậm. b: sai số tương đối của xấp xỉ hạng k theo k, trục log; đường Eckart–Young màu xanh của ảnh giảm từ 0.29 tại k = 1 về 0, các vòng tròn là sai số đo trực tiếp nằm đúng trên đường đó; đường màu cam cho ảnh có nhiễu, đo so với ảnh sạch, đi xuống theo nó tới cực tiểu 0.126 tại k = 53 (đường nét đứt) rồi tăng lên 0.153. c đến e: ảnh tái tạo ở hạng 5, hạng 20 và hạng 50 của bức ảnh, một ngôi chùa tháp bên hồ; hạng 5 chỉ cho các dải ngang và dọc mờ, hạng 20 cho thấy rõ tòa nhà, hạng 50 thêm cây cối và chi tiết mái. Chú thích dưới các ảnh ghi 2.3%, 9.4% và 23.4% lượng số cần lưu, với sai số 18.0%, 13.2% và 9.6%." loading="lazy">
-<figcaption>Hình 1. SVD của một ảnh chụp xám 427 × 427. (a) Các giá trị kỳ dị của ảnh giảm nhanh, còn của nhiễu thuần túy thì gần như không giảm. (b) Sai số của bản hạng k: các chấm đo được nằm đúng trên đường Eckart–Young. (c–e) Giữ 5, 20 và 50 mảnh cần 2.3%, 9.4% và 23.4% lượng số. Chỉ với 20 mảnh, tòa nhà đã hiện rõ.
+<figcaption>Hình 1. SVD của một ảnh chụp xám 427 × 427. (a) Các giá trị kỳ dị của ảnh giảm nhanh, còn của nhiễu thuần túy thì gần như không giảm. (b) Sai số của bản hạng k: các chấm đo được nằm đúng trên đường Eckart–Young. (c–e) Giữ 5, 20 và 50 mảnh cần 2.3%, 9.4% và 23.4% lượng số. Chỉ với 20 mảnh, tòa nhà đã hiện rõ. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Ảnh: Daniel Buechele, CC BY 2.0 (ảnh mẫu china.jpg của scikit-learn). Nhiễu là mô phỏng. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-(a) Các giá trị kỳ dị giảm nhanh: σ₁ = 266, và σ₅₀ chỉ bằng 1.3% của σ₁. Với ma trận nhiễu Gauss mô phỏng (độ lệch chuẩn 0.1 trên thang pixel 0–1, seed 0), σ₅₀ vẫn bằng 80% của σ₁.
-
-(b) Sai số Frobenius tương đối ‖A − Aₖ‖_F / ‖A‖_F. Đường liền là công thức Eckart–Young, tức căn bậc hai của tổng các σᵢ² bị bỏ đi; các vòng tròn là sai số đo bằng cách dựng Aₖ rồi lấy hiệu, và chúng khớp với công thức tới 2·10⁻¹⁶. Riêng hạng 1 đã giữ 91% bình phương chuẩn, nên sai số bắt đầu chỉ ở mức 29%. Đường màu cam cộng nhiễu vào ảnh, cắt bớt SVD của ảnh nhiễu, rồi đo so với ảnh sạch. Riêng nhiễu đã gây sai số 15.3%; giữ 53 thành phần thì sai số giảm còn 12.6%, vì từ khoảng thành phần thứ 40 trở đi, các giá trị kỳ dị của ảnh nhỏ hơn những giá trị lớn nhất của nhiễu, nên các thành phần sau mang nhiều nhiễu hơn là hình ảnh.
-
-(c–e) Ảnh tái tạo ở hạng 5, 20 và 50. Theo cách đếm lưu trữ ở trên, k(m + n + 1) số, chúng cần 2.3%, 9.4% và 23.4% so với 182,329 pixel; sai số tương đối là 18.0%, 13.2% và 9.6%. Hạng 5 chỉ cho bố cục thô, ghép từ các dải ngang và dọc (mỗi số hạng uᵢvᵢᵀ là một tích ngoài); hạng 20 cho thấy tòa nhà; hạng 50 bổ sung phần lớn chi tiết nhỏ.
-
-</details>
 
 ## Giả nghịch đảo và bình phương tối thiểu {#the-pseudo-inverse-and-least-squares}
 
@@ -279,9 +238,6 @@ Hãy hình dung dữ liệu là một đám mây điểm quanh gốc tọa độ
 - phương sai theo hướng $$i$$ là $$\sigma_i^2 / (n - 1)$$;
 - tọa độ của các mẫu trong cơ sở đó (điểm thành phần chính, principal component scores) là $$XV = U\Sigma$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh, và vì sao phần mềm dùng SVD ở đây</summary>
-
 Đặt $$n$$ mẫu, mỗi mẫu có $$d$$ đặc trưng, vào các hàng của $$X$$ rồi trừ đi trung bình của từng cột. Ma trận hiệp phương sai là $$C = X^\top X / (n - 1)$$. Với $$X = U\Sigma V^\top$$,
 
 $$
@@ -292,21 +248,14 @@ $$
 
 Tính PCA bằng SVD của $$X$$ thay vì phân tích trị riêng của $$X^\top X$$ giúp tránh bình phương số điều kiện; với dữ liệu lớn, ta chỉ cần $$k$$ vector kỳ dị đầu tiên, và randomized SVD hay power iteration tìm chúng với chi phí rất thấp. Theo Eckart–Young, chiếu lên $$k$$ hướng đầu tiên cũng chính là cách tái tạo hạng $$k$$ có sai số bình phương nhỏ nhất.
 
-</details>
-
 ## Cấu trúc hạng thấp trong mô hình {#low-rank-structure-in-models}
 
 Các ma trận lớn trong học máy thường giống như bức ảnh ở trên: vài hướng đã mang phần lớn nội dung. Nhờ vậy ta có thể nén các lớp, tinh chỉnh mô hình với ít tham số, và phát hiện trục trặc khi huấn luyện.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Bốn nơi dùng đến ý tưởng này</summary>
 
 - **Embedding từ ma trận đồng xuất hiện.** Latent semantic analysis (LSA, phân tích ngữ nghĩa tiềm ẩn) lấy ma trận đếm từ–văn bản (sau khi đánh lại trọng số) và giữ $$k$$ vector kỳ dị đầu tiên; các hàng của $$U_k \Sigma_k$$ chính là các vector từ. Những phương pháp sau này như word2vec học trực tiếp các [[Embeddings|embedding]] tương tự, và người ta đã chứng minh rằng mục tiêu huấn luyện của chúng ngầm phân tích nhân tử một ma trận thống kê đồng xuất hiện đã được dịch đi một hằng số.
 - **Nén một lớp đã huấn luyện.** Thay ma trận trọng số $$W$$ bằng SVD đã cắt bớt của nó, lưu dưới dạng hai thừa số mỏng $$U_k \Sigma_k$$ và $$V_k^\top$$. Một lớp trở thành hai lớp nhỏ hơn; chi phí giảm từ $$mn$$ xuống $$k(m + n)$$ phép nhân-cộng cho mỗi đầu vào.
 - **Adapter hạng thấp.** [[Fine-Tuning and LoRA|LoRA]] học trực tiếp phần cập nhật $$\Delta W$$ dưới dạng tích của hai ma trận mỏng, với giả định rằng thay đổi cần cho một tác vụ mới có phổ giảm nhanh, ngay cả khi $$W$$ không như vậy.
 - **Chẩn đoán quá trình huấn luyện.** Phổ giá trị kỳ dị của các ma trận trọng số, hoặc của một batch biểu diễn, là một công cụ chẩn đoán phổ biến: chỉ vài giá trị kỳ dị áp đảo nghĩa là lớp đó, hay biểu diễn đó, thực chất chỉ dùng rất ít chiều (ví dụ hiện tượng sụp đổ biểu diễn, collapse, trong [[Contrastive Learning]]).
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -351,3 +300,13 @@ Giả nghịch đảo chia thành phần $$\mathbf{u}_i^\top \mathbf{b}$$ cho $$
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 4 (Matrix Decompositions), các mục về phân tích giá trị kỳ dị và xấp xỉ ma trận.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.8 (Singular Value Decomposition) và 2.9 (Moore–Penrose pseudoinverse).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương về phân tích giá trị kỳ dị.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** (a) Các giá trị kỳ dị giảm nhanh: σ₁ = 266, và σ₅₀ chỉ bằng 1.3% của σ₁. Với ma trận nhiễu Gauss mô phỏng (độ lệch chuẩn 0.1 trên thang pixel 0–1, seed 0), σ₅₀ vẫn bằng 80% của σ₁.
+
+(b) Sai số Frobenius tương đối ‖A − Aₖ‖_F / ‖A‖_F. Đường liền là công thức Eckart–Young, tức căn bậc hai của tổng các σᵢ² bị bỏ đi; các vòng tròn là sai số đo bằng cách dựng Aₖ rồi lấy hiệu, và chúng khớp với công thức tới 2·10⁻¹⁶. Riêng hạng 1 đã giữ 91% bình phương chuẩn, nên sai số bắt đầu chỉ ở mức 29%. Đường màu cam cộng nhiễu vào ảnh, cắt bớt SVD của ảnh nhiễu, rồi đo so với ảnh sạch. Riêng nhiễu đã gây sai số 15.3%; giữ 53 thành phần thì sai số giảm còn 12.6%, vì từ khoảng thành phần thứ 40 trở đi, các giá trị kỳ dị của ảnh nhỏ hơn những giá trị lớn nhất của nhiễu, nên các thành phần sau mang nhiều nhiễu hơn là hình ảnh.
+
+(c–e) Ảnh tái tạo ở hạng 5, 20 và 50. Theo cách đếm lưu trữ ở trên, k(m + n + 1) số, chúng cần 2.3%, 9.4% và 23.4% so với 182,329 pixel; sai số tương đối là 18.0%, 13.2% và 9.6%. Hạng 5 chỉ cho bố cục thô, ghép từ các dải ngang và dọc (mỗi số hạng uᵢvᵢᵀ là một tích ngoài); hạng 20 cho thấy tòa nhà; hạng 50 bổ sung phần lớn chi tiết nhỏ.
+
+</div>

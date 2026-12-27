@@ -1,12 +1,12 @@
 ---
 title: Organizing a Research Project
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]
 aliases: [Project Structure, Organizing Code, Research Code]
 ---
-> **Why it matters.** A research project can fail in two quiet ways. It can spend three months building something whose main idea could have been tested in three days. Or it can end with a table that nobody, including its author, can produce again. Good organisation protects against both. It decides which question comes first, and it keeps a path from every number back to the code, data and decision behind it.
+> **Why it matters.** A research project can fail in two quiet ways. It can spend three months building something whose main idea could have been tested in three days. Or it can end with a table that nobody, including its author, can produce again. Good organization protects against both. It decides which question comes first, and it keeps a path from every number back to the code, data and decision behind it.
 
 **Builds on:** [[Git on the Command Line]] · [[Experiment Tracking and Reproducibility]]<br>**Leads to:** [[Debugging Training]] · [[Hyperparameter Tuning]] · [[Reading Papers]]
 {: .nb-path}
@@ -164,7 +164,7 @@ Think of the results as a chain (Figure 2). Each step reads the output of the st
   <rect class="fm" x="427" y="34" width="108" height="50" rx="4"/><text class="tb tc" x="481" y="55">All runs</text><text class="ts tc" x="481" y="73">one row per run</text>
   <text class="ts tc" x="481" y="104">run path, status</text>
   <text class="ts tc" x="481" y="119">(also failed)</text>
-  <path class="c1" d="M538 59H564M558 54L565 59L558 64"/><text class="ts tc" x="551.5" y="22">summarise</text>
+  <path class="c1" d="M538 59H564M558 54L565 59L558 64"/><text class="ts tc" x="551.5" y="22">summarize</text>
   <rect class="fm" x="568" y="34" width="108" height="50" rx="4"/><text class="tb tc" x="622" y="55">Paper table</text><text class="ts tc" x="622" y="73">made by script</text>
   <text class="ts tc" x="622" y="104">filter used,</text>
   <text class="ts tc" x="622" y="119">run paths</text>

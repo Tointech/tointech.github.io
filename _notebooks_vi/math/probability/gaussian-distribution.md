@@ -95,9 +95,6 @@ $$
 
 Kéo giãn đường cong theo chiều ngang $$\sigma$$ lần thì diện tích của nó cũng nhân lên $$\sigma$$ lần, nên chiều cao phải chia cho $$\sigma$$. Đó là lý do một phân phối Gauss rộng hơn thì thấp hơn (xem widget ở trên).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Khi mô hình tự học σ, thừa số này trở nên quan trọng</summary>
-
 Hằng số này trở nên quan trọng trong học máy mỗi khi $$\sigma$$ được *học*. Log-mật độ âm là
 
 $$
@@ -105,8 +102,6 @@ $$
 $$
 
 Nếu không có số hạng $$\log \sigma$$ (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho $$\sigma \to \infty$$, coi như điểm nào cũng "khớp". Có số hạng này, một $$\sigma$$ lớn sẽ bị phạt, và $$\sigma$$ tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo $$\sigma$$ bằng 0, ta được $$\sigma^2 = (x - \mu)^2$$ với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.
-
-</details>
 
 ## Định lý giới hạn trung tâm {#the-central-limit-theorem}
 
@@ -254,15 +249,7 @@ Ba điều đọc được từ hình ảnh ngọn đồi:
 - **Hằng số chuẩn hóa đo thể tích:** $$\det \Sigma = \prod_i \lambda_i$$, nên $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho $$\sigma$$.
 - **Số mũ là một khoảng cách.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ là **khoảng cách Mahalanobis**: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Lấy mẫu từ phân phối này như thế nào</summary>
-
 **Lấy mẫu (reparameterization trick).** Để lấy mẫu $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết mẫu thành một hàm tất định của các tham số và một nhiễu không phụ thuộc tham số: nhờ vậy [[Autoencoders and VAEs|VAE]] có thể backpropagate xuyên qua bước lấy mẫu. [[Diffusion Models]] dùng cùng dạng này để tạo một mẫu huấn luyện có nhiễu chỉ bằng một dòng, rồi dự đoán phần nhiễu đó; với lịch nhiễu cố định như thường dùng, bước thêm nhiễu không có tham số nào cần học, nên không cần gradient đi qua nó.
-
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Lát cắt của một phân phối Gauss vẫn là Gauss</summary>
 
 **Phân phối biên và phân phối có điều kiện vẫn là Gauss.** Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của $$\boldsymbol\mu$$ và $$\Sigma$$), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết $$X_1 = a$$ cho ta
 
@@ -271,8 +258,6 @@ X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_
 $$
 
 Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc $$\Sigma_{12}/\Sigma_{11}$$, chính là hệ số góc của [[Linear Regression|hồi quy]]), còn phương sai giảm đi một lượng không phụ thuộc vào $$a$$. Chính tính chất này giúp Kalman filter và Gaussian process tính được ở dạng đóng (closed form).
-
-</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 440 300" width="440" role="img" aria-label="Các đường đồng mức hình elip của một phân phối Gauss 2 chiều với hiệp phương sai [[2,1],[1,2]]; hai điểm có cùng khoảng cách Euclid nhưng khoảng cách Mahalanobis khác nhau">
@@ -302,7 +287,7 @@ Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc $
 ### Tính tay một phân phối Gauss 2 chiều {#a-2d-gaussian-by-hand}
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Các con số của Hình 2, từng bước</summary>
+<summary markdown="span">Thử tính tay: các điểm trong Hình 2 cách tâm bao xa?</summary>
 
 Lấy phân phối Gauss trong Hình 2: trung bình $$\mathbf{0}$$, ma trận hiệp phương sai $$\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$: mỗi tọa độ có phương sai 2, và hai tọa độ tương quan dương (hệ số tương quan $$1/2$$).
 
@@ -320,20 +305,9 @@ Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 kh
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba hình con. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy">
-<figcaption>Hình 3. Số đo thật có đi theo hình chuông không? (a) Chiều dài cánh của một loài chim cánh cụt thì có: 71%, 96% và 99% số chim nằm trong 1, 2 và 3 σ. (b) Một loài nằm đúng trên đường chéo; ba loài trộn lẫn thì không. (c) Trong hai chiều, các elip chứa đúng tỉ lệ chim như dự kiến.
+<figcaption>Hình 3. Số đo thật có đi theo hình chuông không? (a) Chiều dài cánh của một loài chim cánh cụt thì có: 71%, 96% và 99% số chim nằm trong 1, 2 và 3 σ. (b) Một loài nằm đúng trên đường chéo; ba loài trộn lẫn thì không. (c) Trong hai chiều, các elip chứa đúng tỉ lệ chim như dự kiến. <a href="#figure-3-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 3: toàn bộ số đo</summary>
-
-Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%.
-
-(b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông.
-
-(c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không.
-
-</details>
 
 ## Phân phối Gauss trong học máy {#gaussians-across-ml}
 
@@ -386,3 +360,13 @@ $$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục 6.5 (Gaussian Distribution) — phân phối biên, phân phối có điều kiện, tổng và các phép biến đổi tuyến tính.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.9.3 (Gaussian Distribution).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (least squares, chương 1) và Gaussian discriminant analysis.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Hình 3: toàn bộ số đo.** Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%.
+
+(b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông.
+
+(c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không.
+
+</div>

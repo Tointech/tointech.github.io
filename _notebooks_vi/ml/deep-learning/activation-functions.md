@@ -1,17 +1,19 @@
 ---
 title: Activation Functions
 subtitle: "Hàm kích hoạt"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
 ---
+
 > **Vì sao quan trọng?** Nhờ có phần phi tuyến giữa các lớp, một [[Neural Networks|mạng nơ-ron]] mới không chỉ là một ánh xạ tuyến tính lớn. Hình dạng của nó còn quyết định gradient truyền qua nhiều lớp chồng lên nhau tốt đến đâu khi chạy [[Backpropagation]]. Có thể kể lại lịch sử deep learning chỉ qua lựa chọn này: sigmoid làm mạng sâu khó huấn luyện, ReLU khiến việc đó trở nên dễ dàng, còn các biến thể ReLU trơn hoặc có cổng (GELU, SwiGLU) là thứ mà các [[Transformer|Transformer]] ngày nay đang dùng.
 
 **Cần biết trước:** [[Neural Networks]] · [[Sigmoid]] · [[Derivatives]]<br>**Đọc tiếp:** [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
 ## Một hàm nhỏ, hai nhiệm vụ {#two-jobs-for-one-small-function}
+
 Một lớp ẩn tính $$h = \phi(W x + b)$$: một ánh xạ tuyến tính, rồi đến một hàm một biến $$\phi$$ áp dụng lên từng tọa độ. $$\phi$$ chính là **hàm kích hoạt** (activation function). Nó có hai nhiệm vụ, và hai nhiệm vụ này đòi hỏi những điều khác nhau.
 
 **Nhiệm vụ 1: phá vỡ tính tuyến tính.** Không có $$\phi$$, hai lớp sẽ gộp lại thành một:
@@ -25,6 +27,7 @@ Chồng một trăm lớp tuyến tính thì bạn vẫn chỉ có một ma tr�
 **Nhiệm vụ 2: cho gradient đi qua.** Trong backward pass (lượt ngược), mỗi lớp nhân gradient với ma trận Jacobian cục bộ của nó, $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). Độ dốc $$\phi'(z)$$ xuất hiện một lần ở mỗi lớp, nên qua $$L$$ lớp nó xuất hiện $$L$$ lần trong một tích. Nếu các độ dốc này thường nhỏ hơn 1, gradient co lại theo cấp số nhân; nếu có độ dốc bằng đúng 0, đường truyền bị cắt đứt. Chính nhiệm vụ thứ hai này phân biệt hàm kích hoạt tốt với hàm kích hoạt tồi, và phần còn lại của bài nói về nó.
 
 ## Sigmoid và tanh: trơn, bị chặn, dễ bão hòa {#sigmoid-and-tanh-smooth-bounded-saturating}
+
 Những mạng nơ-ron đầu tiên dùng [[Sigmoid|hàm sigmoid logistic]], mượn từ [[Logistic Regression]] và từ hình ảnh một nơ-ron chỉ có hai trạng thái "tắt" hoặc "phát xung":
 
 $$
@@ -33,7 +36,13 @@ $$
 
 Hai hàm này thực ra là cùng một đường cong, chỉ khác tỉ lệ: tanh là sigmoid được kéo giãn ra khoảng $$(-1, 1)$$ và nén theo trục $$z$$ đi 2 lần.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="activations" data-config='{"fns":["relu","leaky","sigmoid","tanh","gelu","silu"],"derivative":true}'></div>
+<figcaption>Thử xem: chọn một hàm (hoặc bấm vào tên của nó) để thấy f(x) ở trên và độ dốc f′(x) ở dưới; rê chuột để di chuyển x. Độ dốc của sigmoid không bao giờ vượt quá 0.25, của tanh không bao giờ vượt quá 1; cả hai đều tắt dần về 0 ở hai đuôi (bão hòa). Độ dốc của ReLU bằng đúng 1 khi x &gt; 0 và bằng đúng 0 khi x &lt; 0 (một ReLU chết sẽ nằm mãi ở đó). GELU và SiLU hơi trũng xuống dưới 0 trước khi đi lên.</figcaption>
+</figure>
+
 ### Độ dốc của sigmoid không quá 1/4 {#the-sigmoids-slope-is-at-most-14}
+
 Lấy đạo hàm $$\sigma(z) = (1 + e^{-z})^{-1}$$ bằng quy tắc chuỗi (chain rule):
 
 $$
@@ -53,14 +62,11 @@ Tích $$p(1 - p)$$ với $$p \in (0, 1)$$ lớn nhất tại $$p = 1/2$$, tức 
 Với tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, đạt giá trị 1 tại $$z = 0$$. Gần gốc tọa độ, con số này tốt gấp bốn lần sigmoid, nhưng ở hai đuôi tanh vẫn bão hòa giống hệt sigmoid.
 
 ### Vì sao đầu ra quanh số 0 lại có lợi {#why-zero-centred-outputs-help}
+
 Đầu ra của sigmoid luôn dương. Xét một nơ-ron ở lớp kế tiếp, $$z = w^\top h + b$$, có mọi đầu vào $$h$$ đều dương. Gradient theo trọng số của nó là $$\partial L / \partial w = (\partial L / \partial z)\, h$$: một số vô hướng nhân với một vector dương. Vì vậy mỗi ví dụ huấn luyện đẩy mọi trọng số của nơ-ron cùng tăng hoặc cùng giảm. Nếu điểm cần đến đòi hỏi tăng một số trọng số và giảm những trọng số khác, nó phải đi theo đường zig-zag. (Lấy trung bình trên một mini-batch trộn hai dấu lại với nhau, nên vấn đề nhẹ đi.) Đầu ra của tanh có tâm tại 0 nên tránh được vấn đề này. Đó là lý do chính khiến tanh thay thế sigmoid ở các lớp ẩn (và vì sao các [[RNN]] của thập niên 1990 và 2000 dùng tanh).
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="activations" data-config='{"fns":["relu","leaky","sigmoid","tanh","gelu","silu"],"derivative":true}'></div>
-<figcaption>Thử xem: chọn một hàm (hoặc bấm vào tên của nó) để thấy f(x) ở trên và độ dốc f′(x) ở dưới; rê chuột để di chuyển x. Độ dốc của sigmoid không bao giờ vượt quá 0.25, của tanh không bao giờ vượt quá 1; cả hai đều tắt dần về 0 ở hai đuôi (bão hòa). Độ dốc của ReLU bằng đúng 1 khi x &gt; 0 và bằng đúng 0 khi x &lt; 0 (một ReLU chết sẽ nằm mãi ở đó). GELU và SiLU hơi trũng xuống dưới 0 trước khi đi lên.</figcaption>
-</figure>
-
 ## Mười lớp sigmoid so với mười lớp ReLU {#ten-sigmoid-layers-versus-ten-relu-layers}
+
 Lấy mạng sâu đơn giản nhất có thể: một chuỗi lớp vô hướng $$h_\ell = \phi(h_{\ell-1})$$, mọi trọng số bằng 1, đầu vào $$h_0 = 0$$. Theo [[Chain Rule]], đạo hàm của đầu ra theo đầu vào là tích các độ dốc cục bộ:
 
 $$
@@ -84,6 +90,7 @@ $$
 Gradient đến nơi nguyên vẹn. Trong một mạng thật, trọng số cũng góp mặt trong tích này, và giữ phần đóng góp của *chúng* ở quanh 1 là việc của một cách khởi tạo tốt ([[Initialization and Normalization]]); nhưng bản thân hàm kích hoạt không còn làm gradient co lại nữa.
 
 ## ReLU: độ dốc bằng một hoặc bằng không {#relu-slope-one-or-zero}
+
 **Rectified linear unit** (ReLU, đơn vị tuyến tính chỉnh lưu) là
 
 $$
@@ -106,6 +113,7 @@ Tính chất đầu tiên thể hiện ngay ở tốc độ huấn luyện. Tron
 </figure>
 
 ### ReLU chết {#dead-relus}
+
 Phần phẳng cũng có cái giá của nó. Nếu tiền kích hoạt (pre-activation) $$z = w^\top x + b$$ của một nơ-ron âm với *mọi* đầu vào huấn luyện, đầu ra của nó luôn bằng 0, và gradient theo mọi trọng số đi vào nó cũng vậy. Không gì kéo nó sống lại được: nơ-ron đó đã **chết** (dead). Nguyên nhân thường gặp là một bước cập nhật lớn (learning rate đặt quá cao, hoặc gradient tăng vọt) đẩy $$b$$ về rất âm. Nơ-ron chết làm phí năng lực của mạng nhưng không làm hỏng quá trình huấn luyện; trong một mạng chọn siêu tham số kém, một tỉ lệ đáng kể nơ-ron có thể chết.
 
 Cách khắc phục là cho phía âm một độ dốc nhỏ, để gradient không bao giờ biến mất hoàn toàn:
@@ -117,6 +125,7 @@ Cách khắc phục là cho phía âm một độ dốc nhỏ, để gradient kh
 Trong thực tế, ReLU thường, với cách khởi tạo và learning rate hợp lý, đã chạy tốt; các biến thể leaky chỉ cải thiện chút ít, nếu có.
 
 ## ReLU trơn: GELU và SiLU {#smooth-relus-gelu-and-silu}
+
 Transformer chủ yếu dùng các hàm trơn, trông giống ReLU khi $$\lvert z \rvert$$ lớn nhưng cong mềm quanh 0.
 
 **GELU** (Gaussian Error Linear Unit, dùng trong BERT và GPT-2) nhân đầu vào với hàm phân phối tích lũy (CDF) $$\Phi$$ của phân phối chuẩn tắc:
@@ -138,6 +147,7 @@ Vì $$\Phi(z) \approx \sigma(1.702\, z)$$, GELU và SiLU là họ hàng gần: $
 Cả hai đều **không đơn điệu**: chúng trũng xuống dưới 0 trước khi đi lên. Cực tiểu của GELU khoảng $$-0.170$$ tại $$z \approx -0.75$$; của SiLU khoảng $$-0.278$$ tại $$z \approx -1.28$$. Độ dốc của chúng khác 0 với các đầu vào hơi âm, nên nơ-ron không chết, và chúng trơn ở mọi nơi, điều được cho là giúp việc tối ưu dễ hơn. Mức cải thiện so với ReLU chỉ thấy qua thực nghiệm và thường nhỏ. Trong bài báo về GELU (Hendrycks and Gimpel, 2016), sai số kiểm tra trên CIFAR-100 là 20.74% với GELU và 21.77% với ReLU, còn trên CIFAR-10 là 7.89% so với 8.16%. Trong phép so sánh trên Transformer ở dưới, khi huấn luyện xong, cả GELU lẫn SiLU đều không hơn ReLU.
 
 ## Gated linear unit: SwiGLU {#gated-linear-units-swiglu}
+
 Khối MLP trong Transformer hiện đại tiến thêm một bước: để mạng tự *học* cái cổng của mình. Một **gated linear unit** (GLU, đơn vị tuyến tính có cổng) tính hai ánh xạ tuyến tính của đầu vào rồi nhân chúng với nhau theo từng phần tử:
 
 $$
@@ -149,6 +159,7 @@ $$
 Vì SwiGLU có ba ma trận thay vì hai, chiều ẩn được giảm xuống khoảng $$\tfrac{2}{3} \cdot 4d = \tfrac{8}{3} d$$ để giữ nguyên số tham số của một MLP $$4d$$ tiêu chuẩn; bài [[Transformer]] có phép đếm này.
 
 ### Cái cổng có thật sự giúp ích? {#does-the-gate-really-help}
+
 Shazeer (2020) huấn luyện cùng một Transformer encoder-decoder 12 lớp với các loại MLP khác nhau, thu các bản có cổng còn 2/3 chiều ẩn để mọi mô hình có cùng kích thước và chi phí:
 
 | Loại MLP, cùng số tham số và lượng tính toán | Cổng | Loss trên dữ liệu giữ lại |
@@ -182,6 +193,7 @@ ReLU còn giữ một lợi thế: những số 0 tuyệt đối. Trong OPT, m�
 **Trong thực tế:** với một Transformer mới, hãy dùng SwiGLU hoặc GEGLU ở $$\tfrac83 d$$. Với một CNN hay MLP nhỏ, hãy bắt đầu bằng ReLU; đổi hàm kích hoạt hiếm khi là cách dùng thời gian tinh chỉnh tốt nhất. Khi fine-tune một mô hình đã pretrain, hãy giữ nguyên hàm kích hoạt mà nó được huấn luyện cùng.
 
 ## Hàm kích hoạt ở đầu ra là chuyện khác {#output-activations-are-a-different-question}
+
 Mọi điều ở trên nói về các lớp **ẩn**, nơi mục tiêu là cho gradient đi qua. Hàm kích hoạt ở **đầu ra** được chọn theo dạng của mục tiêu và theo loss ([[Loss Functions]]), và đi cặp với loss đó để gradient có dạng đơn giản:
 
 | bài toán | hàm kích hoạt đầu ra | loss |
@@ -237,6 +249,7 @@ MLP dùng SiLU không có cổng (1.683) không hơn ReLU (1.677), nên ở đó
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1", phần nói về các hàm kích hoạt thường dùng.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 6 (Deep Feedforward Networks), phần về các nơ-ron ẩn (hidden units).
 - [Dive into Deep Learning](https://d2l.ai/): chương Multilayer Perceptrons, các hàm kích hoạt kèm đồ thị đạo hàm của chúng.

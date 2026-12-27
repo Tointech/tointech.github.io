@@ -1,11 +1,12 @@
 ---
 title: Convexity
 subtitle: "Tính lồi"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [optimization]
 aliases: [Convex]
 ---
+
 > **Vì sao quan trọng?** Với một hàm loss lồi, mọi cực tiểu cục bộ đều là cực tiểu toàn cục, nên [[Gradient Descent]] chắc chắn tìm ra đáp án tốt nhất, với tốc độ có thể dự đoán trước. Linear regression, logistic regression và SVM là các bài toán lồi; mạng nơ-ron thì không. Hiểu sự khác biệt này giúp bạn biết những bảo đảm nào có thể tin cậy, và vì sao deep learning vẫn chạy tốt dù không có chúng.
 
 **Cần biết trước:** [[Gradient Descent]] · [[Hessian]] · [[Eigenvalues]] · [[Linear Regression]] · [[Logistic Regression]]<br>**Đọc tiếp:** [[Neural Networks]] · [[Backpropagation]]
@@ -111,6 +112,15 @@ Thêm hai hệ quả nữa. Tập các điểm cực tiểu là tập lồi (n�
 
 Tính lồi cho biết gradient descent sẽ dừng ở đâu; hai con số nữa cho biết nó đến đó nhanh thế nào. Giả sử độ cong bị chặn cả hai phía: mọi trị riêng của Hessian nằm giữa $$\mu > 0$$ và $$\beta$$. Chặn trên gọi là **tính $$\beta$$-trơn** (smoothness; bài [[Gradient Descent]] dùng nó cho bổ đề giảm dần); chặn dưới gọi là **tính $$\mu$$-lồi mạnh** (strong convexity). Tỷ số $$\kappa = \beta/\mu$$ của chúng là **số điều kiện** (condition number).
 
+Có hai điều kết hợp với nhau. Mỗi bước tiến được một đoạn tỉ lệ với bình phương gradient, và tính lồi mạnh buộc gradient phải lớn mỗi khi loss còn cao hơn nhiều so với cực tiểu $$L^\ast$$. Với learning rate $$\eta = 1/\beta$$, ta được
+
+$$
+L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Hệ số này từ đâu ra, qua ba bước</summary>
+
 **Bước 1: mỗi bước đều có tiến triển.** Với learning rate $$\eta = 1/\beta$$, bổ đề giảm dần cho ta
 
 $$
@@ -129,11 +139,9 @@ $$
 L^\ast \ge L(\theta) - \frac{\lVert g \rVert^2}{2\mu} \quad \Rightarrow \quad \lVert g \rVert^2 \ge 2\mu\, \big(L(\theta) - L^\ast\big) .
 $$
 
-**Bước 3: kết hợp lại.** Thay bước 2 vào bước 1 rồi trừ $$L^\ast$$ ở cả hai vế:
+**Bước 3: kết hợp lại.** Thay bước 2 vào bước 1 rồi trừ $$L^\ast$$ ở cả hai vế. Kết quả chính là cận ở trên.
 
-$$
-L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
-$$
+</details>
 
 Khoảng cách tới giá trị tối ưu co lại ít nhất theo một hệ số cố định sau mỗi bước: **hội tụ tuyến tính** (trông như đường thẳng trên đồ thị thang log). Với $$\kappa = 10$$, hệ số là $$0.9$$, và để giảm khoảng cách đi $$10^6$$ lần cần nhiều nhất $$\ln(10^6)/(-\ln 0.9) \approx 131$$ bước. Với $$\kappa = 1000$$ thì cần nhiều nhất khoảng 13,800 bước. (Trên một cái bát bậc hai, khoảng cách co lại theo bình phương của hệ số này, $$(1 - 1/\kappa)^2$$, nên chỉ cần một nửa số bước; Hình 2 trong [[Gradient Descent]] đo đúng tốc độ đó.) Chính số điều kiện, chứ không phải số chiều, quyết định chi phí; đó là lý do các thung lũng hẹp trong [[Gradient Descent]] lại chậm, và vì sao [[Momentum and Adam|momentum]] (cải thiện sự phụ thuộc thành $$\sqrt\kappa$$ trên hàm bậc hai) và preconditioning (tiền điều kiện) lại giúp ích.
 

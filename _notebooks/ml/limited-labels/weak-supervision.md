@@ -1,6 +1,6 @@
 ---
 title: Weak Supervision
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -20,13 +20,13 @@ Zhou (2018) sorts weak supervision into three kinds, by how the available labels
 Real datasets mix all three, and each kind has its own tools. Incomplete supervision is mostly the subject of [[Semi-Supervised Learning]] and active learning; this note covers it briefly and spends most of its time on inexact and inaccurate labels, on programmatic labelling (which produces inaccurate labels on purpose, at scale) and on the special case where only positive examples are labelled.
 
 ## Incomplete labels: use the unlabelled data, or choose what to label
-When most examples are unlabelled, two strategies apply. Use the unlabelled examples directly, through self-supervised pretraining, consistency regularisation or pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Or spend the labelling budget better: **active learning** lets the model choose which examples to send to an annotator next, typically the ones it is most uncertain about, such as those whose predicted class probabilities have the highest entropy, so that each new label moves the decision boundary as much as possible. Active learning has its own pitfalls (uncertain examples are often outliers or ambiguous, and batches of them are redundant), covered in [[Active Learning]].
+When most examples are unlabelled, two strategies apply. Use the unlabelled examples directly, through self-supervised pretraining, consistency regularization or pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Or spend the labelling budget better: **active learning** lets the model choose which examples to send to an annotator next, typically the ones it is most uncertain about, such as those whose predicted class probabilities have the highest entropy, so that each new label moves the decision boundary as much as possible. Active learning has its own pitfalls (uncertain examples are often outliers or ambiguous, and batches of them are redundant), covered in [[Active Learning]].
 
 ## Inexact labels: learn the fine task from coarse labels
-The typical inexact problem is **localisation from tags**: we have image-level labels ("this photo contains a bicycle") and want boxes or pixel masks. The same pattern appears in video (a clip-level label, frame-level prediction wanted), audio (a recording tagged "dog bark", the bark's time stamps wanted) and text (a document label, the responsible sentence wanted). Treating the coarse example as a **bag** of parts with one label is the formal framework, [[Multiple Instance Learning]], which covers the pooling operators and the "at least one positive instance" assumption in detail.
+The typical inexact problem is **localization from tags**: we have image-level labels ("this photo contains a bicycle") and want boxes or pixel masks. The same pattern appears in video (a clip-level label, frame-level prediction wanted), audio (a recording tagged "dog bark", the bark's time stamps wanted) and text (a document label, the responsible sentence wanted). Treating the coarse example as a **bag** of parts with one label is the formal framework, [[Multiple Instance Learning]], which covers the pooling operators and the "at least one positive instance" assumption in detail.
 
 ### Class activation maps
-For images there is a simple trick that turns an ordinary classifier into a localiser. Take a [[Convolutional Neural Networks|CNN]] whose last convolutional layer produces $$K$$ feature maps $$A_k(u)$$, where $$u$$ runs over the spatial positions $$U$$, followed by global average pooling and a linear layer. The score for class $$c$$ is
+For images there is a simple trick that turns an ordinary classifier into a localizer. Take a [[Convolutional Neural Networks|CNN]] whose last convolutional layer produces $$K$$ feature maps $$A_k(u)$$, where $$u$$ runs over the spatial positions $$U$$, followed by global average pooling and a linear layer. The score for class $$c$$ is
 
 $$
 s_c = \sum_{k=1}^{K} w_{ck} \cdot \frac{1}{\lvert U \rvert} \sum_{u \in U} A_k(u) .
@@ -85,7 +85,7 @@ Other common LFs are regular expressions, lookups in a knowledge base, heuristic
 <rect class="c3 thick" x="402" y="82" width="104" height="56"/><text class="t tc" x="454" y="104">label model</text><text class="ts tc" x="454" y="122">fits LF accuracies</text>
 <line class="ax" x1="506" y1="110" x2="520" y2="110"/><polygon class="f1" points="524,110 516,106 516,114"/>
 <rect class="c2 thick" x="526" y="82" width="108" height="56"/><text class="t tc" x="580" y="104">end model</text><text class="ts tc" x="580" y="122">fit to soft labels</text>
-<text class="ts" x="402" y="166">votes: +1, −1, or 0 = abstain.</text><text class="ts" x="402" y="182">No ground-truth labels are used.</text><text class="ts" x="402" y="198">The end model sees the raw input,</text><text class="ts" x="402" y="214">so it generalises beyond the LFs.</text>
+<text class="ts" x="402" y="166">votes: +1, −1, or 0 = abstain.</text><text class="ts" x="402" y="182">No ground-truth labels are used.</text><text class="ts" x="402" y="198">The end model sees the raw input,</text><text class="ts" x="402" y="214">so it generalizes beyond the LFs.</text>
 </svg>
 <figcaption>Figure 1. The programmatic labelling pipeline. Labelling functions vote on each unlabelled example (or abstain), giving the label matrix Λ. A label model estimates how accurate each LF is from their agreements and disagreements, without ground truth, and outputs a probabilistic label per example. A discriminative end model is then trained on those soft labels.</figcaption>
 </figure>
@@ -141,7 +141,7 @@ $$
 \mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,
 $$
 
-taking the positive root by assuming LFs are better than random. For the spam LFs, $$\mu = (0.9, 0.2, 0.2)$$, so the observed agreement products would be $$0.18$$, $$0.18$$ and $$0.04$$, and $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, i.e. $$a_1 = 0.95$$: the LF that agrees most with the others is recognised as the most accurate. Snorkel fits the generative model by maximising the marginal likelihood of $$\Lambda$$ (or with a matrix-completion method based on the same moments); closed-form triplet estimates like the one above are a fast alternative. The estimates need enough LFs, enough overlap, and LFs that are not all copies of one heuristic: two correlated LFs look like independent confirmations and get double-counted, which is why modelling dependencies matters.
+taking the positive root by assuming LFs are better than random. For the spam LFs, $$\mu = (0.9, 0.2, 0.2)$$, so the observed agreement products would be $$0.18$$, $$0.18$$ and $$0.04$$, and $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, i.e. $$a_1 = 0.95$$: the LF that agrees most with the others is recognized as the most accurate. Snorkel fits the generative model by maximizing the marginal likelihood of $$\Lambda$$ (or with a matrix-completion method based on the same moments); closed-form triplet estimates like the one above are a fast alternative. The estimates need enough LFs, enough overlap, and LFs that are not all copies of one heuristic: two correlated LFs look like independent confirmations and get double-counted, which is why modelling dependencies matters.
 
 Whether the label model is worth fitting depends on how many LFs vote on each example (Figure 2). With very few LFs most examples get one vote or none, so there is nothing to weigh; with very many, the majority is almost always right anyway. The gain from learned weights is largest in between.
 
@@ -158,7 +158,7 @@ $$
 \mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \sum_{c} \tilde p_{i,c} \log p_\theta(c \mid x_i) ,
 $$
 
-which is [[Cross-Entropy and KL Divergence|cross-entropy]] with a soft target, so uncertain examples pull less. Examples where every LF abstains are dropped. Why not just use the label model as the classifier? Because it only sees the LF votes. The end model sees the whole input, so it generalises to examples no LF covers, and it learns features correlated with the label that no LF encodes. In practice the end model often outperforms the label model that trained it. The workflow then becomes software engineering: write LFs, look at their coverage, overlaps and conflicts on unlabelled data, measure on a small hand-labelled development set, add or fix LFs, retrain.
+which is [[Cross-Entropy and KL Divergence|cross-entropy]] with a soft target, so uncertain examples pull less. Examples where every LF abstains are dropped. Why not just use the label model as the classifier? Because it only sees the LF votes. The end model sees the whole input, so it generalizes to examples no LF covers, and it learns features correlated with the label that no LF encodes. In practice the end model often outperforms the label model that trained it. The workflow then becomes software engineering: write LFs, look at their coverage, overlaps and conflicts on unlabelled data, measure on a small hand-labelled development set, add or fix LFs, retrain.
 
 ### Distant supervision
 **Distant supervision** labels data by aligning it with an existing resource. The classic case is relation extraction (Mintz et al. 2009): a knowledge base states that (Paris, capital of, France). Every sentence that mentions both Paris and France is labelled as expressing "capital of". Many do not ("she flew from Paris to Lyon, France"), so the labels are noisy, and the fix is again multiple instance learning: treat all sentences that mention the pair as a bag and assume only that **at least one** expresses the relation. The same idea labels images from their hashtags or alt text, and audio from the title of the video it came from. At web scale these weak signals are enough to pretrain strong models: Mahajan et al. (2018) pretrained on billions of public photos with hashtags as labels, and [[CLIP]] treats the alt text of 400 million web images as weak supervision for an image–text contrastive loss.
@@ -204,7 +204,7 @@ $$
 \ell_{\rightarrow}(x, \tilde y) = -\log \big(T^\top \hat p_\theta(x)\big)_{\tilde y} .
 $$
 
-The model's noisy-label prediction is $$T^\top \hat p_\theta(x)$$. Cross-entropy is minimised, in expectation over $$\tilde y$$, when the predicted distribution equals the true one ([[Cross-Entropy and KL Divergence|Gibbs' inequality]]):
+The model's noisy-label prediction is $$T^\top \hat p_\theta(x)$$. Cross-entropy is minimized, in expectation over $$\tilde y$$, when the predicted distribution equals the true one ([[Cross-Entropy and KL Divergence|Gibbs' inequality]]):
 
 $$
 T^\top \hat p_\theta(x) = \tilde p(x) = T^\top p(x) .
@@ -237,7 +237,7 @@ $$
 = \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .
 $$
 
-The noisy risk is a positive multiple of the clean risk plus a constant whenever $$\eta < (C - 1)/C$$, so both have the same minimiser (Ghosh et al. 2017). The mean absolute error between the one-hot label and the softmax output, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, is symmetric with $$A = 2(C - 1)$$. Cross-entropy is not: $$-\log \hat p_k$$ is unbounded, so a few confidently wrong labels can dominate the gradient. MAE has the opposite problem: it learns slowly and underfits on hard datasets. The **generalised cross-entropy** (Zhang and Sabuncu 2018) interpolates:
+The noisy risk is a positive multiple of the clean risk plus a constant whenever $$\eta < (C - 1)/C$$, so both have the same minimizer (Ghosh et al. 2017). The mean absolute error between the one-hot label and the softmax output, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, is symmetric with $$A = 2(C - 1)$$. Cross-entropy is not: $$-\log \hat p_k$$ is unbounded, so a few confidently wrong labels can dominate the gradient. MAE has the opposite problem: it learns slowly and underfits on hard datasets. The **generalized cross-entropy** (Zhang and Sabuncu 2018) interpolates:
 
 $$
 \ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 < q \le 1 .
@@ -245,18 +245,18 @@ $$
 
 As $$q \to 0$$ it tends to $$-\log \hat p_y$$ (cross-entropy); at $$q = 1$$ it is $$1 - \hat p_y$$ (MAE up to a factor 2). Its gradient is $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$: the cross-entropy gradient weighted by $$\hat p_y^{\,q}$$, so examples on which the model assigns low probability to the given label, the likely mislabelled ones, are down-weighted.
 
-### Early learning, memorisation and small-loss selection
-Deep networks can fit any labelling, even random labels (Zhang et al. 2017), so with enough training they memorise the wrong labels too. But they do not learn everything at once. Arpit et al. (2017) showed that networks first fit the simple patterns shared by many examples and only later memorise individual exceptions. With noisy labels this produces a characteristic curve: accuracy on a clean test set rises during an **early-learning** phase, peaks, and then falls as the network starts fitting the wrong labels. Three practical consequences:
+### Early learning, memorization and small-loss selection
+Deep networks can fit any labelling, even random labels (Zhang et al. 2017), so with enough training they memorize the wrong labels too. But they do not learn everything at once. Arpit et al. (2017) showed that networks first fit the simple patterns shared by many examples and only later memorize individual exceptions. With noisy labels this produces a characteristic curve: accuracy on a clean test set rises during an **early-learning** phase, peaks, and then falls as the network starts fitting the wrong labels. Three practical consequences:
 
 - **Early stopping** on a clean (or cleaner) validation set catches the peak.
 - **Small-loss selection.** During early learning, mislabelled examples have high loss, because the model predicts the true class and disagrees with the label. Training only on the fraction of each batch with the smallest loss filters most of them. **Co-teaching** (Han et al. 2018) trains two networks; each selects its small-loss examples for the **other** network to train on, so the two do not reinforce their own selection errors, and the kept fraction is lowered gradually from 100% to $$1 - \hat\eta$$ for an estimated noise rate $$\hat\eta$$.
-- **Keep the examples, drop the labels.** DivideMix (Li et al. 2020) fits a two-component Gaussian mixture to the per-example losses to split clean from noisy examples, then treats the noisy ones as **unlabelled** and trains with a semi-supervised method ([[Semi-Supervised Learning]]): inaccurate labels become incomplete ones. Early-learning regularisation pulls predictions toward their own running average from early training to resist memorisation.
+- **Keep the examples, drop the labels.** DivideMix (Li et al. 2020) fits a two-component Gaussian mixture to the per-example losses to split clean from noisy examples, then treats the noisy ones as **unlabelled** and trains with a semi-supervised method ([[Semi-Supervised Learning]]): inaccurate labels become incomplete ones. Early-learning regularization pulls predictions toward their own running average from early training to resist memorization.
 
 ## Positive-unlabelled learning
 Sometimes only one class is ever labelled. A user bookmarks pages they like but never marks the ones they dislike; a database lists known fraud cases but the rest of the transactions are not verified to be clean; an ecological survey records where a species was seen, not where it is absent. We have a set of labelled positives and a large unlabelled set that contains both positives and negatives. Treating all unlabelled examples as negatives biases the classifier: hidden positives are trained as negatives, so the model underestimates the positive class everywhere.
 
 ### The unbiased PU risk
-Let $$\pi = P(y = +1)$$ be the class prior, assumed known or estimated. Write $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ and $$\mathbb{E}_U$$ for expectations over the positive, negative and unlabelled (marginal) distributions. The risk we would minimise with full labels is
+Let $$\pi = P(y = +1)$$ be the class prior, assumed known or estimated. Write $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ and $$\mathbb{E}_U$$ for expectations over the positive, negative and unlabelled (marginal) distributions. The risk we would minimize with full labels is
 
 $$
 R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .
@@ -281,7 +281,7 @@ $$
 Every term can now be estimated: the first and last from the labelled positives, the middle one from the unlabelled data. This is the **unbiased PU risk** (du Plessis, Niu and Sugiyama). The last term is the correction: it subtracts the contribution of the positives hidden in the unlabelled set, which the middle term wrongly treats as negatives. It requires that the labelled positives are a random sample of all positives, the **SCAR** assumption (selected completely at random); if only the easiest positives get labelled, the correction is wrong.
 
 ### nnPU: keep the negative part non-negative
-With a flexible model the unbiased estimator overfits in a recognisable way. The combination $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ estimates $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, which can never be negative. On a finite sample, a network can make it negative by assigning very high positive scores to the training positives: their loss for label $$-1$$ grows, the subtracted term grows faster than the unlabelled term, and the estimated risk drops below zero while the classifier gets worse. **nnPU** (Kiryo et al. 2017) clamps it:
+With a flexible model the unbiased estimator overfits in a recognizable way. The combination $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ estimates $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, which can never be negative. On a finite sample, a network can make it negative by assigning very high positive scores to the training positives: their loss for label $$-1$$ grows, the subtracted term grows faster than the unlabelled term, and the estimated risk drops below zero while the classifier gets worse. **nnPU** (Kiryo et al. 2017) clamps it:
 
 $$
 \hat R_{\text{nn}}(f) = \pi\, \hat{\mathbb{E}}_P\big[\ell(f, +1)\big] + \max\Big(0,\; \hat{\mathbb{E}}_U\big[\ell(f, -1)\big] - \pi\, \hat{\mathbb{E}}_P\big[\ell(f, -1)\big]\Big) ,
@@ -292,14 +292,14 @@ and when the bracket goes negative on a mini-batch it takes a gradient step that
 A simpler classical alternative (Elkan and Noto 2008) trains a classifier $$g(x) \approx P(s = 1 \mid x)$$ to separate labelled from unlabelled examples, where $$s = 1$$ means "labelled". Under SCAR, a positive is labelled with a constant probability $$c = P(s = 1 \mid y = +1)$$ regardless of $$x$$, and negatives are never labelled, so $$P(s = 1 \mid x) = c\, P(y = +1 \mid x)$$. Hence $$P(y = +1 \mid x) = g(x) / c$$, and $$c$$ is estimated as the average of $$g$$ on held-out labelled positives.
 
 ## Partial labels
-In **partial-label** learning each example comes with a set of candidate labels, exactly one of which is correct. A photo from a news article lists three names in its caption, and the face belongs to one of them; an annotator unsure between two dog breeds ticks both. The natural loss maximises the probability of the set, $$-\log \sum_{c \in S_i} p_\theta(c \mid x_i)$$ for candidate set $$S_i$$: the model can put its mass on any candidate, and across many examples the consistent candidate wins, because a wrong name appears with this face only by chance. Progressive methods then reweight the candidates by the model's current predictions, a form of self-training.
+In **partial-label** learning each example comes with a set of candidate labels, exactly one of which is correct. A photo from a news article lists three names in its caption, and the face belongs to one of them; an annotator unsure between two dog breeds ticks both. The natural loss maximizes the probability of the set, $$-\log \sum_{c \in S_i} p_\theta(c \mid x_i)$$ for candidate set $$S_i$$: the model can put its mass on any candidate, and across many examples the consistent candidate wins, because a wrong name appears with this face only by chance. Progressive methods then reweight the candidates by the model's current predictions, a form of self-training.
 
 ## Choosing a strategy
 A practical order of questions, for a new task with weak labels:
 
 1. **Is there a good pretrained model?** A strong self-supervised or web-trained backbone reduces how many and how clean labels must be; start with a linear probe or fine-tuning on whatever clean labels exist ([[Transfer Learning]]).
 2. **Get a small clean set first.** A few hundred carefully labelled examples, kept for validation and testing, are needed by every method here: to estimate LF accuracies or the transition matrix, to pick the early-stopping point, and to know whether anything works. Noisy validation labels hide the very problems you are fighting ([[Data Quality]]).
-3. **Match the method to the weakness.** Many unlabelled examples: semi-supervised learning or active learning. Coarse labels: multiple instance learning, CAM-style localisation. Expert knowledge but no labels: labelling functions and a label model. Labels with noise: noise-robust training (small-loss selection, GCE, forward correction with an estimated $$T$$), and fix the worst labels by hand. Only positives: PU learning with an estimate of the prior.
+3. **Match the method to the weakness.** Many unlabelled examples: semi-supervised learning or active learning. Coarse labels: multiple instance learning, CAM-style localization. Expert knowledge but no labels: labelling functions and a label model. Labels with noise: noise-robust training (small-loss selection, GCE, forward correction with an estimated $$T$$), and fix the worst labels by hand. Only positives: PU learning with an estimate of the prior.
 4. **Check the assumptions.** Conditional independence of LFs, class-conditional rather than instance-dependent noise, SCAR for PU, the cluster assumption for semi-supervised learning: each method is exact under its assumption and can fail quietly without it.
 5. **Report the cost.** The number of hand labels used anywhere (including for tuning) is part of the result.
 
@@ -342,7 +342,7 @@ Some unverified transactions are fraud, so hidden positives are trained as negat
 <details class="nb-check" markdown="1">
 <summary markdown="span">On web-scraped labels with about 30% noise, accuracy on a clean validation set peaks after a few epochs and then falls. What is happening, and what can you do?</summary>
 
-The network first learns the patterns shared by many examples and later memorizes individual labels, including the wrong ones. Stop early at the validation peak, or keep training only on the small-loss part of each batch (co-teaching), or treat the high-loss examples as unlabelled and use a semi-supervised method (see [Early learning, memorisation and small-loss selection](#early-learning-memorisation-and-small-loss-selection)).
+The network first learns the patterns shared by many examples and later memorizes individual labels, including the wrong ones. Stop early at the validation peak, or keep training only on the small-loss part of each batch (co-teaching), or treat the high-loss examples as unlabelled and use a semi-supervised method (see [Early learning, memorization and small-loss selection](#early-learning-memorization-and-small-loss-selection)).
 
 </details>
 

@@ -1,11 +1,12 @@
 ---
 title: Decision Trees and Ensembles
 subtitle: "Cây quyết định và mô hình tổ hợp"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
 ---
+
 > **Vì sao quan trọng?** Decision tree (cây quyết định) chia không gian đầu vào bằng những câu hỏi có/không đơn giản, xử lý được các loại đặc trưng lẫn lộn mà không cần chuẩn hóa thang đo, và rất dễ đọc. Khi được cộng dồn lần lượt (gradient boosting), chúng vẫn thuộc nhóm mô hình mạnh nhất cho dữ liệu dạng bảng; khi được lấy trung bình (random forest), chúng là một baseline nhanh gọn.
 
 **Cần biết trước:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Gradient Descent]] · [[Neural Networks]]
@@ -185,7 +186,7 @@ Hình 2 đặt một cây nông, một cây phát triển hết cỡ và một r
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Bốn panel về 342 con chim cánh cụt Palmer, vẽ theo chiều dài mỏ (trục x) và độ dày mỏ (trục y), tô màu theo loài: Adelie (cam), Chinstrap (hồng), Gentoo (xanh lá). a: một cây độ sâu 2 cắt mặt phẳng thành bốn hình chữ nhật song song với trục, ba vùng loài, với accuracy huấn luyện 0.94. b: một cây phát triển hết cỡ với 21 lá tạo ra những dải dọc mỏng và các vết khía nhỏ quanh từng điểm riêng lẻ, accuracy huấn luyện 1.00. c: một random forest gồm 300 cây có đường biên dạng bậc thang bám sát ranh giới giữa các lớp hơn, accuracy huấn luyện 1.00. d: accuracy theo độ sâu tối đa của cây từ 1 đến 12; accuracy huấn luyện (xanh dương) tăng lên 1.00, accuracy trên dữ liệu giữ lại (đỏ) chững lại quanh 0.95 từ độ sâu 4 trở đi, và một đường nét đứt đánh dấu accuracy trên dữ liệu giữ lại của rừng là 0.96, cao hơn mọi cây đơn lẻ." loading="lazy">
-<figcaption>Hình 2. Các cây và một rừng phân loại 342 con chim cánh cụt theo chiều dài và độ dày mỏ. (a) Một cây độ sâu 2: bốn hình chữ nhật, đã đúng 94% trên dữ liệu huấn luyện. (b) Khi phát triển đến lúc mọi lá đều thuần nhất, cây đạt accuracy huấn luyện 100% với 21 lá, trong đó nhiều lá là những dải mỏng chỉ tồn tại để bắt một hai điểm. (c) Một random forest gồm 300 cây bootstrap (với hai đặc trưng, mỗi phép tách chỉ được xét một đặc trưng, chọn ngẫu nhiên): nó cũng khớp hoàn hảo dữ liệu huấn luyện, nhưng đường biên của nó là trung bình của nhiều hình bậc thang khác nhau. (d) Accuracy theo độ sâu tối đa, ước lượng bằng 5-fold cross-validation lặp lại 10 lần. Accuracy huấn luyện tiếp tục tăng lên 1.00 trong khi accuracy trên dữ liệu giữ lại chững ở khoảng 0.95 (0.947 ở độ sâu 6, 0.946 khi phát triển hết cỡ); rừng đạt 0.958, tốt hơn mọi cây đơn lẻ.
+<figcaption>Hình 2. Các cây và một rừng phân loại 342 con chim cánh cụt theo chiều dài và độ dày mỏ. (a) Một cây độ sâu 2: bốn hình chữ nhật, đã đúng 94%. (b) Một cây phát triển hết cỡ: đúng 100% trên dữ liệu huấn luyện, với những dải mỏng chỉ tồn tại để bắt một hai điểm. (c) Một random forest gồm 300 cây: đường biên của nó là trung bình của nhiều hình bậc thang. (d) Khi độ sâu tăng, accuracy huấn luyện tiếp tục tăng, còn accuracy trên dữ liệu giữ lại chững ở khoảng 0.95; rừng đạt 0.958. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -274,3 +275,17 @@ Gradient âm của loss theo các giá trị dự đoán hiện tại, mà với
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 8 "Tree-Based Methods" (cây, bagging, random forest, boosting).
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), chương 10 "Boosting and Additive Trees" và chương 15 "Random Forests".
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): phần về các phương pháp dựa trên cây và phương pháp tổ hợp (ensemble).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Các cây và một rừng phân loại 342 con chim cánh cụt theo chiều dài và độ dày mỏ.
+
+(a) Một cây độ sâu 2: bốn hình chữ nhật, đã đúng 94% trên dữ liệu huấn luyện.
+
+(b) Khi phát triển đến lúc mọi lá đều thuần nhất, cây đạt accuracy huấn luyện 100% với 21 lá, trong đó nhiều lá là những dải mỏng chỉ tồn tại để bắt một hai điểm.
+
+(c) Một random forest gồm 300 cây bootstrap (với hai đặc trưng, mỗi phép tách chỉ được xét một đặc trưng, chọn ngẫu nhiên): nó cũng khớp hoàn hảo dữ liệu huấn luyện, nhưng đường biên của nó là trung bình của nhiều hình bậc thang khác nhau.
+
+(d) Accuracy theo độ sâu tối đa, ước lượng bằng 5-fold cross-validation lặp lại 10 lần. Accuracy huấn luyện tiếp tục tăng lên 1.00 trong khi accuracy trên dữ liệu giữ lại chững ở khoảng 0.95 (0.947 ở độ sâu 6, 0.946 khi phát triển hết cỡ); rừng đạt 0.958, tốt hơn mọi cây đơn lẻ.
+
+</div>

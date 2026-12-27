@@ -98,12 +98,7 @@ $$
 
 Any two of them are independent, and any two already span the whole plane. In $$\mathbb{R}^n$$ you can never have more than $$n$$ independent vectors.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why independence matters: every point gets one address</summary>
-
 Why independence matters: it makes coordinates **unique**. If $$\mathbf{x} = \sum_i c_i \mathbf{v}_i = \sum_i c'_i \mathbf{v}_i$$, subtract to get $$\sum_i (c_i - c'_i) \mathbf{v}_i = \mathbf{0}$$; independence forces $$c_i = c'_i$$. With dependent vectors the same point has infinitely many descriptions, and that is exactly the regression problem below.
-
-</details>
 
 ## Basis, dimension and coordinates
 
@@ -143,7 +138,7 @@ $$
 It has three columns, but only two different directions: column 3 is column 1 plus column 2. So its rank is 2. Elimination finds this without any clever looking.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The elimination, step by step</summary>
+<summary markdown="span">Try it: can you find the rank by elimination?</summary>
 
 Row operations (subtracting multiples of one row from another) do not change which combinations of columns vanish, so they keep the rank. Subtract 2 × row 1 from row 2, and row 1 from row 3:
 
@@ -206,45 +201,24 @@ $$X$$ has rank 2, so the $$3 \times 3$$ matrix $$X^\top X$$ has rank 2 and deter
 - **Pseudo-inverse.** Among all solutions, pick the one with smallest norm. Here that is $$(\tfrac13, \tfrac13, \tfrac23)$$, which spreads the weight over the correlated columns. The [[Singular Value Decomposition|SVD]] computes it.
 - **Ridge regression.** Solve $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Adding $$\lambda I$$ adds $$\lambda$$ to every eigenvalue of $$X^\top X$$, which are all $$\ge 0$$, so the matrix is invertible for any $$\lambda > 0$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Two related cases: too many features, and nearly collinear ones</summary>
-
 Two related situations: with more features than examples ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, so $$X^\top X$$ is always singular. And with **nearly** collinear features, $$X^\top X$$ is invertible but has a tiny eigenvalue, so the weights swing wildly with small changes in the data. Exact rank is a yes-or-no question; numerical linear algebra asks instead how close a matrix is to lower rank, which the singular values answer.
-
-</details>
 
 Figure 2 shows all three situations in real data: a rank-deficient data matrix, an exactly collinear regression, and a nearly collinear one.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/span-basis-rank-collinearity.png" alt="Three panels. a: the 64 singular values of the digits data matrix on a log scale; 61 blue points decline gently from about 2000 to 1, then three red points sit near 10 to the minus 15 or at zero, far below a dashed rounding-error line. b: mean squared error of a penguin regression against a step t away from the minimum-norm solution; along the null direction the curve is perfectly flat at 0.139, along the flipper weight it is a parabola. c: scatter of 1000 bootstrap estimates of two regression weights; least-squares estimates (blue) form a long thin cloud running from upper left to lower right; ridge estimates (orange) form a shorter cloud pulled toward the upper left." loading="lazy">
-<figcaption>Figure 2. Rank in real data. (a) The digit images have 64 pixel columns but rank 61, because three pixels are always blank. (b) An exactly collinear regression: moving along one direction changes the weights but not the loss. (c) Nearly collinear features: the weights swing widely along one direction; ridge regression calms them.
+<figcaption>Figure 2. Rank in real data. (a) The digit images have 64 pixel columns but rank 61, because three pixels are always blank. (b) An exactly collinear regression: moving along one direction changes the weights but not the loss. (c) Nearly collinear features: the weights swing widely along one direction; ridge regression calms them. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: (a) Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn); (b, c) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-Rank and collinearity in real data. (a) The 1797 × 64 matrix of handwritten digit images (one row per image, one column per pixel) has rank 61. Three edge pixels are blank in every image, so their columns are zero and three singular values are 0 up to rounding (≤ 5·10⁻¹⁵, against a largest one of 2193). The other 61 fall gently to 0.86, with no clear gap.
-
-(b) Body mass of 342 penguins regressed on an intercept, one-hot columns for the three species and flipper length: 5 columns, rank 4. The null-space direction z = (1, −1, −1, −1, 0) can be added to the weights for free. Along it the loss stays exactly at its minimum, 0.139 kg², while any other direction, such as changing the flipper weight, raises it. The fit is unique; the weights are not.
-
-(c) Bill length predicted from flipper length and body mass (standardized), which are correlated at 0.87, so XᵀX/n has eigenvalues 1.87 and 0.13. Refitting on 1000 bootstrap resamples, the least-squares weights (blue) swing 4.3 times more along the near-null direction (1, −1)/√2 than along (1, 1)/√2. Ridge regression with λ = 0.1 n (orange) shrinks the swing in both weights from 0.41–0.43 to 0.24–0.26 (standard deviations).
-
-</details>
 
 ## Low rank in deep learning
 
 Big weight matrices are full rank in the exact sense (random noise sees to that), but much of their action is often concentrated in a few directions. Several methods use that.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Four places where low rank is used</summary>
-
 - **LoRA.** [[Fine-Tuning and LoRA|LoRA]] freezes a weight matrix $$W \in \mathbb{R}^{d \times d}$$ and learns an update of rank $$r$$, $$\Delta W = BA$$ with $$B \in \mathbb{R}^{d \times r}$$ and $$A \in \mathbb{R}^{r \times d}$$. By the product rule above, $$\operatorname{rank}(BA) \le r$$. For $$d = 4096$$ and $$r = 8$$ that is $$2 \cdot 4096 \cdot 8 = 65{,}536$$ trainable numbers instead of $$4096^2 = 16{,}777{,}216$$, about 0.4%.
 - **Factorized layers.** Replacing $$W$$ ($$m \times n$$) by a product $$UV$$ with inner size $$r$$ cuts both parameters and multiply-adds from $$mn$$ to $$r(m + n)$$. It is worth it when $$r$$ is well below $$mn/(m + n)$$.
 - **Embeddings.** A word–context co-occurrence matrix is approximately low rank; factoring it gives dense [[Embeddings|word vectors]], the classical route to word embeddings.
 - **Bottlenecks.** Any layer that maps $$d$$ dimensions down to $$r < d$$ and back up, as in an attention head with $$d_k < d$$ or an [[Autoencoders and VAEs|autoencoder]], computes a function of rank at most $$r$$ if it is linear: the information has to pass through $$r$$ numbers.
-
-</details>
 
 ## Check yourself
 
@@ -288,3 +262,13 @@ $$B$$ is $$1024 \times 16$$ and $$A$$ is $$16 \times 1024$$: $$2 \cdot 1024 \cdo
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 2 "Linear combinations, span, and basis vectors" and chapter 7 "Inverse matrices, column space and null space".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2, sections 2.5 (linear independence) and 2.6 (basis and rank).
 - [Linear Algebra Done Right (Axler)](https://linear.axler.net/): chapter 2, "Finite-Dimensional Vector Spaces".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Rank and collinearity in real data. (a) The 1797 × 64 matrix of handwritten digit images (one row per image, one column per pixel) has rank 61. Three edge pixels are blank in every image, so their columns are zero and three singular values are 0 up to rounding (≤ 5·10⁻¹⁵, against a largest one of 2193). The other 61 fall gently to 0.86, with no clear gap.
+
+(b) Body mass of 342 penguins regressed on an intercept, one-hot columns for the three species and flipper length: 5 columns, rank 4. The null-space direction z = (1, −1, −1, −1, 0) can be added to the weights for free. Along it the loss stays exactly at its minimum, 0.139 kg², while any other direction, such as changing the flipper weight, raises it. The fit is unique; the weights are not.
+
+(c) Bill length predicted from flipper length and body mass (standardized), which are correlated at 0.87, so XᵀX/n has eigenvalues 1.87 and 0.13. Refitting on 1000 bootstrap resamples, the least-squares weights (blue) swing 4.3 times more along the near-null direction (1, −1)/√2 than along (1, 1)/√2. Ridge regression with λ = 0.1 n (orange) shrinks the swing in both weights from 0.41–0.43 to 0.24–0.26 (standard deviations).
+
+</div>

@@ -1,6 +1,6 @@
 ---
 title: CLIP
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [multimodal, vision]
 aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]
@@ -20,7 +20,7 @@ Captions on the web are noisy but free labels: a photo posted with "my golden re
 </figure>
 
 ## Two encoders, one space
-An image encoder $$f_I$$ (a ResNet or a [[ViT]]) and a text encoder $$f_T$$ (a [[Transformer]]; its output at the end-of-text token summarises the caption). Linear maps $$W_I, W_T$$ project both into a shared $$d$$-dimensional space, followed by L2 normalisation:
+An image encoder $$f_I$$ (a ResNet or a [[ViT]]) and a text encoder $$f_T$$ (a [[Transformer]]; its output at the end-of-text token summarizes the caption). Linear maps $$W_I, W_T$$ project both into a shared $$d$$-dimensional space, followed by L2 normalization:
 
 $$
 u_i = \frac{W_I f_I(x_i)}{\lVert W_I f_I(x_i) \rVert}, \qquad v_j = \frac{W_T f_T(t_j)}{\lVert W_T f_T(t_j) \rVert}, \qquad \ell_{ij} = \frac{u_i^\top v_j}{\tau} .
@@ -66,7 +66,7 @@ $$
 In code this is two cross-entropy calls on the same logit matrix with labels $$0, 1, \dots, N-1$$, once along rows and once along columns.
 
 ## The learned temperature
-$$\tau$$ is a trainable parameter (stored as a log-scale), initialised at 0.07 and clipped so that $$1/\tau \le 100$$. Trained CLIP models sit at that limit, so logits are cosines times 100.
+$$\tau$$ is a trainable parameter (stored as a log-scale), initialized at 0.07 and clipped so that $$1/\tau \le 100$$. Trained CLIP models sit at that limit, so logits are cosines times 100.
 
 ## Three image–caption pairs by hand
 Three images (dog, cat, tiger) and their captions ("a dog catching a frisbee", "a cat asleep on a sofa", "a tiger in tall grass"). Typical CLIP cosines are small, around 0.1 to 0.35. With $$\tau = 0.05$$ the logits are $$20 \times$$ the cosines:
@@ -81,7 +81,7 @@ $$
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog photo","cat photo","tiger photo","car photo"],"cols":["a dog catching a frisbee","a cat asleep on a sofa","a tiger in tall grass","a red car on a street"],"sim":[[0.32,0.18,0.12,0.08],[0.20,0.30,0.15,0.09],[0.10,0.24,0.28,0.07],[0.06,0.08,0.05,0.29]],"temperature":0.05,"title_rows":"images","title_cols":"captions"}'></div>
-<figcaption>Try it: the worked example plus a car. Click the tiger row to see the cat caption compete. Lower the temperature to 0.01 (trained CLIP) and every row becomes near one-hot; raise it to 0.07 (CLIP at initialisation) and the loss climbs toward chance.</figcaption>
+<figcaption>Try it: the worked example plus a car. Click the tiger row to see the cat caption compete. Lower the temperature to 0.01 (trained CLIP) and every row becomes near one-hot; raise it to 0.07 (CLIP at initialization) and the loss climbs toward chance.</figcaption>
 </figure>
 
 ## Training at web scale
@@ -90,7 +90,7 @@ The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767
 The batch size is part of the method, not just an efficiency choice. The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task (the numbers are in [[Contrastive Learning]]). A different loss, [SigLIP](#one-sigmoid-per-pair-siglip) below, gets by with smaller batches.
 
 ## Zero-shot classification: text embeddings as classifier weights
-Once images and sentences share a space, a class name is just another sentence. To recognise a dog, embed "a photo of a dog", "a photo of a cat", ... and pick the caption closest to the image. No training images of those classes are needed: **zero-shot classification**.
+Once images and sentences share a space, a class name is just another sentence. To recognize a dog, embed "a photo of a dog", "a photo of a cat", ... and pick the caption closest to the image. No training images of those classes are needed: **zero-shot classification**.
 
 Concretely, for classes $$c = 1, \dots, C$$ embed a prompt such as "a photo of a {class}." to get $$v_c$$; then
 
@@ -131,7 +131,7 @@ Because the cells are independent, the matrix can be processed block by block wi
 
 ## Where CLIP falls short
 - **Weak compositionality.** CLIP embeddings behave partly like a bag of concepts: counting, spatial relations ("left of") and negation are unreliable.
-- **Domain shift.** Web captions rarely describe specialised images such as microscopy, X-rays or industrial inspection photos; generic CLIP zero-shot there is weak and prompts need the domain's vocabulary (or a domain-specific model).
+- **Domain shift.** Web captions rarely describe specialized images such as microscopy, X-rays or industrial inspection photos; generic CLIP zero-shot there is weak and prompts need the domain's vocabulary (or a domain-specific model).
 
 The domain-shift weakness is about content that web captions do not cover. Shifts in *style* and context for familiar objects are a different matter: there zero-shot CLIP is far more robust than a supervised ImageNet model of the same ImageNet accuracy (Figure 4).
 
@@ -141,7 +141,7 @@ The domain-shift weakness is about content that web captions do not cover. Shift
 <span class="nb-credit">Source: Radford et al. (2021), <a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision</a>, Fig. 13 (right).</span></figcaption>
 </figure>
 
-For specialised domains the fix is to retrain. The same recipe has been applied to specialised data, for example medical images: CLIP-style models trained on radiographs paired with report text, or on microscopy images paired with captions from textbooks and papers. They give zero-shot classification and text-to-image search in domains where web CLIP knows little.
+For specialized domains the fix is to retrain. The same recipe has been applied to specialized data, for example medical images: CLIP-style models trained on radiographs paired with report text, or on microscopy images paired with captions from textbooks and papers. They give zero-shot classification and text-to-image search in domains where web CLIP knows little.
 
 ## CLIP as a building block
 - [[Vision-Language Models]] such as LLaVA use CLIP's ViT as the image encoder and feed its patch features to a language model; many newer ones start from SigLIP instead.
@@ -189,5 +189,5 @@ Not reliably. CLIP embeddings behave partly like a bag of concepts, and both cap
 ## Learn more
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.
 - Lilian Weng, Lil'Log: the posts [Contrastive Representation Learning](https://lilianweng.github.io/posts/2021-05-31-contrastive/) and [Generalized Visual Language Models](https://lilianweng.github.io/posts/2022-06-09-vlm/) place CLIP among related methods.
-- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): the image-only contrastive recipe CLIP's loss generalises.
+- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): the image-only contrastive recipe CLIP's loss generalizes.
 - [Zhai et al., Sigmoid Loss for Language Image Pre-Training (SigLIP)](https://arxiv.org/abs/2303.15343): the pairwise loss in eleven lines of pseudocode, and a study of how the batch size matters.

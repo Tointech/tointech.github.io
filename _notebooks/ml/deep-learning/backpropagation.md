@@ -1,6 +1,6 @@
 ---
 title: Backpropagation
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [deep-learning, optimization]
 ---
@@ -122,7 +122,7 @@ Those stored activations, not the weights, usually dominate training memory; see
 ## Vanishing and exploding gradients
 For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$K$$ layers the scale is $$\rho^K$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
 
-The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialisation sets the weight scale so the per-layer factor is 1 on average (derived in [[Neural Networks]]); normalization rescales activations at every layer ([[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
+The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialization sets the weight scale so the per-layer factor is 1 on average (derived in [[Neural Networks]]); normalization rescales activations at every layer ([[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
 
 $$
 \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,

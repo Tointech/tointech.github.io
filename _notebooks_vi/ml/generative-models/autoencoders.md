@@ -1,16 +1,18 @@
 ---
 title: Autoencoders and VAEs
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
 ---
+
 > **Vì sao quan trọng?** Một autoencoder ép dữ liệu đi qua một nút thắt nhỏ và học cách dựng lại nó, nhờ đó thu được các đặc trưng gọn mà không cần nhãn. Variational autoencoder (VAE, autoencoder biến phân) thay nút thắt đó bằng một phân phối xác suất mà ta lấy mẫu được, nhờ vậy nó trở thành một mô hình sinh thực thụ, với một hàm mục tiêu huấn luyện có cơ sở lý thuyết rõ ràng: ELBO. ELBO xuất hiện trở lại trong [[Diffusion Models]], và không gian ẩn của VAE chính là nơi các mô hình diffusion sinh ảnh hiện đại (latent diffusion) làm việc.
 
 **Cần biết trước:** [[Neural Networks]] · [[Principal Component Analysis]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[KL Divergence]]<br>**Đọc tiếp:** [[Generative Adversarial Networks]] · [[Diffusion Models]] · [[Contrastive Learning]]
 {: .nb-path}
 
 ## Nén bằng cách tái tạo {#compression-by-reconstruction}
+
 Làm sao để một mạng học được các đặc trưng hữu ích từ ảnh mà không cần nhãn? Một câu trả lời: bắt nó nén. Một **autoencoder** gồm hai phần:
 
 - một **encoder** $$f$$ ánh xạ đầu vào $$x \in \mathbb{R}^{D}$$ thành một **mã (code)** ngắn, tức vector ẩn (latent vector) $$z = f(x) \in \mathbb{R}^{k}$$, với $$k \ll D$$;
@@ -25,11 +27,13 @@ $$
 Giá trị đích chính là đầu vào, nên không cần nhãn. Việc sao chép sẽ quá dễ nếu mã lớn bằng đầu vào; chính **nút thắt cổ chai (bottleneck)** $$k \ll D$$ buộc mạng phải tìm ra cấu trúc cho phép mô tả $$x$$ bằng ít con số. Một ảnh chữ số 28×28 có $$D = 784$$ pixel, nhưng tập các chữ số trông hợp lý nhỏ hơn nhiều, và một mã gồm 10 đến 30 con số đã tái tạo nó khá tốt.
 
 ### Autoencoder tuyến tính chính là PCA {#a-linear-autoencoder-is-pca}
+
 Cho cả hai ánh xạ là tuyến tính, $$z = W_e x$$ và $$\hat{x} = W_d z$$ với $$W_e \in \mathbb{R}^{k \times D}$$, $$W_d \in \mathbb{R}^{D \times k}$$, và dùng dữ liệu đã trừ trung bình. Khi đó $$\hat{x} = W_d W_e x$$, trong đó $$W_d W_e$$ là một ma trận $$D \times D$$ có hạng không quá $$k$$. Cực tiểu hóa sai số bình phương trên mọi ma trận như vậy chính là bài toán xấp xỉ hạng $$k$$ tốt nhất, có nghiệm là phép chiếu lên $$k$$ hướng chính đầu tiên ([[Principal Component Analysis]]). Vậy autoencoder tuyến tính tối ưu tái tạo tốt đúng bằng PCA, và các cột của decoder sinh ra (span) cùng một không gian con. (Các cột của nó không nhất thiết phải chính là các hướng chính: với mọi ma trận khả nghịch $$A$$ kích thước $$k \times k$$, cặp $$W_d A^{-1}$$, $$A W_e$$ cho cùng một tích.)
 
 Như vậy, một autoencoder phi tuyến là một **PCA phi tuyến**: nó có thể khớp một mặt cong ít chiều (một *đa tạp*, manifold) đi qua dữ liệu thay vì một không gian con phẳng.
 
 ### Các biến thể học được đặc trưng tốt hơn {#variants-that-learn-better-features}
+
 Nút thắt là một cách để ngăn mạng sao chép nguyên xi. Còn những cách khác:
 
 - **Denoising autoencoder** (autoencoder khử nhiễu) làm hỏng đầu vào (thêm nhiễu, xóa bớt pixel) rồi yêu cầu mạng trả lại bản gốc sạch. Mạng phải học được dữ liệu sạch trông như thế nào. Ý tưởng này là hạt giống của [[Diffusion Models]], vốn được huấn luyện như các bộ khử nhiễu ở mọi mức nhiễu.
@@ -37,17 +41,19 @@ Nút thắt là một cách để ngăn mạng sao chép nguyên xi. Còn nhữn
 - **Sparse autoencoder** (autoencoder thưa) dùng một mã *rộng* kèm khoản phạt giữ cho hầu hết các phần tử bằng 0. Ngày nay chúng được dùng để phân rã activation của các mô hình ngôn ngữ thành những đặc trưng diễn giải được.
 
 ## Vì sao autoencoder không sinh được dữ liệu {#why-an-autoencoder-cannot-generate}
+
 Huấn luyện một autoencoder có mã 2 chiều trên ảnh chữ số rồi vẽ mã của tập huấn luyện (Hình 1a). Bạn sẽ thấy các cụm, gần như mỗi chữ số một vùng, với hình dạng không đều, có khe hở giữa chúng và những vùng trống rộng. Giờ hãy chọn một điểm ngẫu nhiên $$z$$ rồi giải mã nó. Nếu $$z$$ rơi vào một khe hở, decoder chưa bao giờ được huấn luyện ở đó, và không có gì đảm bảo đầu ra trông giống một chữ số (Hình 1c).
 
 Vấn đề là không có gì trong loss quy định các mã nên nằm ở đâu. Encoder có thể đặt chúng ở bất kỳ chỗ nào, trải chúng ra, hoặc để lại lỗ hổng; điều duy nhất quan trọng là decoder đảo ngược được ánh xạ trên các mã huấn luyện. Để **sinh** dữ liệu, ta cần một không gian ẩn mà ở đó ta biết một phân phối $$p(z)$$ để lấy mẫu, và ở đó *mọi* mẫu có khả năng xảy ra đều giải mã ra một thứ trông hợp lý. Variational autoencoder (Kingma và Welling, 2013) được thiết kế để có sẵn tính chất này (Hình 1b).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/autoencoders-latent-space.png" alt="Ba ô. (a) Biểu đồ phân tán các mã 2 chiều của một autoencoder, tô màu theo chữ số: mười vùng có hình dạng khác nhau, trải từ khoảng −2 đến 8 trên trục thứ nhất và −6 đến 7 trên trục thứ hai, xen giữa là những khoảng trống rộng; hai vòng tròn nét đứt của N(0, I) quanh gốc tọa độ chỉ phủ một phần vùng của các chữ số 4, 1, 8, 9 và 7. (b) Các mã của VAE: mười vùng nằm sát nhau quanh gốc tọa độ và lấp đầy hai vòng tròn nét đứt. (c) Hai khối, mỗi khối 24 ảnh xám nhỏ, được giải mã từ cùng các mã ngẫu nhiên. Ảnh của autoencoder phần lớn là các chữ số 9, 4 và 1, trong đó 7 ảnh có khung dày, vài ảnh không ra chữ số nào; ảnh của VAE là nhiều chữ số khác nhau, với 1 khung dày." loading="lazy">
-<figcaption>Hình 1. Một autoencoder thường và một VAE, đều có mã 2 chiều, được huấn luyện trên cùng 1,797 ảnh chữ số (8×8 pixel). (a) Các mã của autoencoder, tô màu theo chữ số: những vùng có hình dạng và kích thước không đều, xen giữa là các khoảng trống, và vị trí của chúng không liên quan gì đến gốc tọa độ. (b) Các mã của VAE (giá trị trung bình do encoder trả về, xem phần dưới) lấp đầy vùng mà phân phối Gauss chuẩn N(0, I) dồn khối lượng xác suất; hai vòng tròn nét đứt ứng với 1 và 2 độ lệch chuẩn. (c) Cùng 24 mã ngẫu nhiên lấy từ N(0, I), do mỗi mô hình giải mã. Autoencoder chỉ trả về vài chữ số có mã tình cờ nằm gần gốc tọa độ, cùng một số hình không ra chữ số; VAE trả về nhiều chữ số khác nhau. Khung dày đánh dấu những ảnh cách xa mọi ảnh huấn luyện: xa hơn so với 99% số ảnh tái tạo của chính mô hình đó. Tính trung bình trên bốn lần huấn luyện, 29% số mẫu của autoencoder nằm xa như vậy, so với 5% của VAE.
+<figcaption>Hình 1. Một autoencoder thường và một VAE với mã 2 chiều, huấn luyện trên cùng các ảnh chữ số. (a) Các mã của autoencoder, tô màu theo chữ số: những vùng không đều, xen giữa là các khoảng trống. (b) Các mã của VAE lấp đầy vùng mà phân phối Gauss chuẩn dồn khối lượng xác suất (vòng tròn nét đứt: 1 và 2 độ lệch chuẩn). (c) Cùng 24 mã ngẫu nhiên do mỗi mô hình giải mã. Khung dày đánh dấu ảnh nằm xa mọi ảnh huấn luyện: 29% số mẫu của autoencoder, 5% của VAE. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin và Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## VAE như một mô hình biến ẩn {#the-vae-as-a-latent-variable-model}
+
 VAE bắt đầu từ một câu chuyện xác suất về cách dữ liệu được tạo ra:
 
 1. rút một biến ẩn $$z \sim p(z) = \mathcal{N}(0, I)$$, một phân phối [[Gaussian|Gauss]] chuẩn trong $$k$$ chiều;
@@ -101,6 +107,7 @@ Giờ encoder trả về một giá trị trung bình và một độ lệch chu
 </figure>
 
 ## Suy ra ELBO {#deriving-the-elbo}
+
 Ta muốn tính $$\log p_\theta(x)$$. Nhân và chia cho $$q_\phi(z \mid x)$$ bên trong tích phân, để nó trở thành một kỳ vọng theo phân phối của encoder:
 
 $$
@@ -132,6 +139,7 @@ $$
 Khoảng chênh chính là [[KL Divergence]] từ encoder đến posterior thật, và đại lượng này không bao giờ âm. Vì vậy, cực đại hóa ELBO theo $$\phi$$ làm encoder xấp xỉ posterior tốt hơn, còn cực đại hóa nó theo $$\theta$$ thì đẩy (một cận dưới của) likelihood lên. Cả hai mạng được huấn luyện cùng nhau trên cùng một hàm mục tiêu; loss của VAE là $$-\mathrm{ELBO}$$, lấy trung bình trên dữ liệu.
 
 ### Đọc hiểu hai số hạng {#reading-the-two-terms}
+
 **Tái tạo.** Lấy mẫu các mã từ vùng của encoder và yêu cầu decoder giải thích $$x$$ từ chúng. Với decoder Gauss có phương sai cố định $$s^2$$,
 
 $$
@@ -145,7 +153,17 @@ nên số hạng này chính là sai số bình phương của autoencoder, nhâ
 Hai số hạng kéo theo hai hướng ngược nhau. Số hạng tái tạo muốn các mã chính xác, tách biệt rõ ràng ($$\sigma$$ nhỏ, $$\mu$$ trải rộng); số hạng KL muốn mọi mã trông giống $$\mathcal{N}(0, I)$$, tức không mang thông tin gì về $$x$$. Điểm cân bằng giữa hai bên do phương sai $$s^2$$ của decoder quyết định, hoặc được chỉnh trực tiếp bằng một trọng số $$\beta$$ trên số hạng KL (gọi là **β-VAE**; $$\beta > 1$$ cho không gian ẩn trơn hơn, đôi khi tách bạch các yếu tố (disentangled) hơn, còn $$\beta < 1$$ cho bản tái tạo sắc nét hơn).
 
 ## Số hạng KL dạng tường minh {#the-kl-term-in-closed-form}
-Với encoder Gauss có ma trận hiệp phương sai đường chéo và prior chuẩn tắc, KL tách thành tổng theo $$k$$ chiều ẩn, và mỗi số hạng tính được chính xác. Với một chiều, $$q = \mathcal{N}(\mu, \sigma^2)$$ và $$p = \mathcal{N}(0, 1)$$:
+
+Với encoder Gauss có ma trận hiệp phương sai đường chéo và prior chuẩn tắc, KL tách thành tổng theo $$k$$ chiều ẩn, và mỗi số hạng tính được chính xác:
+
+$$
+\mathrm{KL}\big( q_\phi(z \mid x) \,\Vert\, \mathcal{N}(0, I) \big) = \frac12 \sum_{j=1}^{k} \Big( \mu_j^2 + \sigma_j^2 - 1 - \log \sigma_j^2 \Big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính cho một chiều</summary>
+
+Xét một chiều, $$q = \mathcal{N}(\mu, \sigma^2)$$ và $$p = \mathcal{N}(0, 1)$$:
 
 $$
 \mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q} \big[ \log q(z) - \log p(z) \big]
@@ -159,17 +177,16 @@ $$
 = -\tfrac12 \log \sigma^2 - \tfrac12 + \tfrac12 \big( \mu^2 + \sigma^2 \big) ,
 $$
 
-dùng $$\mathbb{E}_q[(z - \mu)^2] = \sigma^2$$ và $$\mathbb{E}_q[z^2] = \mu^2 + \sigma^2$$. Cộng lại theo các chiều:
+dùng $$\mathbb{E}_q[(z - \mu)^2] = \sigma^2$$ và $$\mathbb{E}_q[z^2] = \mu^2 + \sigma^2$$. Cộng lại theo các chiều, ta được công thức ở trên.
 
-$$
-\mathrm{KL}\big( q_\phi(z \mid x) \,\Vert\, \mathcal{N}(0, I) \big) = \frac12 \sum_{j=1}^{k} \Big( \mu_j^2 + \sigma_j^2 - 1 - \log \sigma_j^2 \Big) .
-$$
+</details>
 
 Mỗi số hạng chỉ bằng 0 khi $$\mu_j = 0$$, $$\sigma_j = 1$$. **Tính bằng số:** một chiều có $$\mu = 1$$, $$\sigma = 0.5$$ tốn $$\tfrac12 (1 + 0.25 - 1 - \log 0.25) = \tfrac12 (0.25 + 1.386) = 0.818$$ nat. Một mã rất tự tin, $$\mu = 0$$ và $$\sigma = 0.1$$, tốn $$\tfrac12 (0.01 - 1 + 4.605) = 1.81$$ nat: số hạng $$-\log \sigma^2$$ phạt việc co một đám mờ lại thành một điểm.
 
 Số hạng cuối đó cũng giải thích một chi tiết khi cài đặt. Encoder dự đoán $$\log \sigma^2$$ thay vì $$\sigma$$: mọi đầu ra số thực đều là một log phương sai hợp lệ (không cần ràng buộc dương), từ đó suy ra $$\sigma = \exp(\tfrac12 \log \sigma^2)$$, và KL dùng trực tiếp $$\log \sigma^2$$ thay vì phải lấy log của một số có thể rất nhỏ.
 
 ## Thủ thuật tham số hóa lại {#the-reparameterization-trick}
+
 Số hạng tái tạo là một kỳ vọng theo $$z \sim q_\phi(z \mid x)$$, trong thực tế được ước lượng bằng một mẫu duy nhất cho mỗi ví dụ. Nhưng làm sao chạy backpropagation qua bước "lấy mẫu $$z$$"? Một bước lấy mẫu không có đạo hàm theo $$\phi$$ theo nghĩa thông thường: tính ngẫu nhiên và các tham số bị quấn chặt vào nhau.
 
 Hãy gỡ chúng ra. Một mẫu Gauss có thể viết thành một hàm tất định của các tham số và một nhiễu độc lập, không phụ thuộc tham số. Đó là **thủ thuật tham số hóa lại (reparameterization trick)**:
@@ -187,7 +204,7 @@ $$
 Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ và $$\sigma$$ tới $$z$$ rồi tới loss là một đồ thị khả vi bình thường, và [[Backpropagation|backpropagation]] xử lý được: $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$. Một cách khác là bộ ước lượng score-function (dùng trong [[Policy Gradients]]): nó dùng được cả với các mẫu không khả vi, nhưng phương sai cao hơn nhiều.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Hai đồ thị tính toán. Trái, Original form: các hình thoi tất định phi và x trỏ tới một hình tròn xanh ngẫu nhiên z có phân phối q của z khi biết phi và x, rồi trỏ tới f. Phải, Reparameterised form: phi, x và một hình tròn xanh ngẫu nhiên epsilon có phân phối p của epsilon trỏ tới một hình thoi tất định z bằng g của phi, x và epsilon, rồi trỏ tới f; các mũi tên đỏ ghi Backprop cho thấy gradient của f theo z được truyền tiếp về phi." width="560" loading="lazy">
+<img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Hai đồ thị tính toán. Trái, Original form: các hình thoi tất định phi và x trỏ tới một hình tròn xanh ngẫu nhiên z có phân phối q của z khi biết phi và x, rồi trỏ tới f. Phải, Reparameterized form: phi, x và một hình tròn xanh ngẫu nhiên epsilon có phân phối p của epsilon trỏ tới một hình thoi tất định z bằng g của phi, x và epsilon, rồi trỏ tới f; các mũi tên đỏ ghi Backprop cho thấy gradient của f theo z được truyền tiếp về phi." width="560" loading="lazy">
 <figcaption>Hình 3. Vì sao thủ thuật này cho gradient đi qua. Trái: z là một nút ngẫu nhiên (hình tròn xanh) được rút từ q(z | φ, x), và một mẫu thì không có đạo hàm theo φ. Phải: tính ngẫu nhiên được chuyển sang một đầu vào riêng ε ~ p(ε), nên z = g(φ, x, ε) là một nút tất định (hình thoi xám) và backpropagation mang ∂f/∂z tiếp về các tham số φ của encoder (màu đỏ). Với encoder Gauss, g chính là μ + σ ⊙ ε.
 <span class="nb-credit">Nguồn: Diederik P. Kingma, NIPS 2015 workshop slides, qua Lilian Weng (2018), <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>.</span></figcaption>
 </figure>
@@ -195,6 +212,7 @@ Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ v
 Như vậy, **một bước huấn luyện** gồm: mã hóa $$x$$ thành $$(\mu, \log \sigma^2)$$; rút $$\epsilon$$; đặt $$z = \mu + \sigma \odot \epsilon$$; giải mã thành $$\hat{x}$$; loss $$=$$ sai số tái tạo $$+$$ KL dạng tường minh; chạy backpropagation qua cả hai mạng.
 
 ## VAE giỏi gì và kém gì {#what-vaes-are-good-and-bad-at}
+
 **Sinh dữ liệu và nội suy.** Lấy mẫu $$z \sim \mathcal{N}(0, I)$$ rồi giải mã. Vì không gian ẩn được lấp đầy một cách trơn tru, đi theo một đường thẳng giữa mã của hai ảnh sẽ giải mã ra một chuỗi biến hình dần dần từ ảnh này sang ảnh kia.
 
 **Mẫu sinh bị mờ.** Ảnh do VAE sinh ra mờ hơn thấy rõ so với ảnh của [[Generative Adversarial Networks|GAN]] hay [[Diffusion Models|mô hình diffusion]]. Với decoder Gauss, khi có nhiều ảnh sắc nét cùng hợp lý cho một mã, sai số tái tạo đạt cực tiểu tại *trung bình* của chúng, mà trung bình thì mờ. Likelihood phạt rất nặng những lệch pixel nhỏ và không thưởng cho chi tiết sắc nét.
@@ -202,6 +220,7 @@ Như vậy, **một bước huấn luyện** gồm: mã hóa $$x$$ thành $$(\mu
 **Posterior collapse (sụp đổ posterior).** Với một decoder rất mạnh (chẳng hạn một decoder tự hồi quy), mô hình có thể bỏ qua hoàn toàn $$z$$: đặt $$q_\phi(z \mid x) = p(z)$$, trả KL bằng 0, và để decoder tự mô hình hóa $$x$$. Khi đó biến ẩn không mang thông tin gì. Làm yếu decoder, hoặc tăng dần trọng số KL từ 0 lên (KL annealing), là những cách chữa thường dùng.
 
 ## VAE bên trong các mô hình sinh hiện đại {#vaes-inside-modern-generators}
+
 Ngày nay, công dụng quan trọng nhất của VAE là làm **bộ nén** cho các mô hình sinh khác.
 
 - **Latent diffusion.** Phiên bản đầu tiên của Stable Diffusion huấn luyện một VAE tích chập ánh xạ một ảnh 512×512×3 thành một biểu diễn ẩn 64×64×4, từ $$786{,}432$$ con số xuống còn $$16{,}384$$ (ít hơn 48 lần), với trọng số KL nhỏ (nên nó gần với một autoencoder thường, chỉ được giữ gần prior) cộng thêm perceptual loss và adversarial loss để ảnh sắc nét. Sau đó mô hình diffusion làm việc hoàn toàn trong không gian ẩn này, rẻ hơn nhiều so với làm việc trên pixel; decoder của VAE biến biểu diễn ẩn cuối cùng thành ảnh ([[Diffusion Models]]).
@@ -247,7 +266,20 @@ Phép tái tạo tuyến tính hạng 10 tốt nhất, tức phép chiếu lên 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): phần ghi chú về variational autoencoder và ELBO.
 - [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): đi gọn gàng một lượt từ autoencoder đến VAE và các biến thể của nó.
 - Kingma và Welling, [An Introduction to Variational Autoencoders](https://arxiv.org/abs/1906.02691): một bài hướng dẫn dài do chính các tác giả của VAE viết.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 14 Autoencoders và chương 20 Deep Generative Models.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Một autoencoder thường và một VAE, đều có mã 2 chiều, được huấn luyện trên cùng 1,797 ảnh chữ số (8×8 pixel).
+
+(a) Các mã của autoencoder, tô màu theo chữ số: những vùng có hình dạng và kích thước không đều, xen giữa là các khoảng trống, và vị trí của chúng không liên quan gì đến gốc tọa độ.
+
+(b) Các mã của VAE (giá trị trung bình do encoder trả về, xem phần dưới) lấp đầy vùng mà phân phối Gauss chuẩn N(0, I) dồn khối lượng xác suất; hai vòng tròn nét đứt ứng với 1 và 2 độ lệch chuẩn.
+
+(c) Cùng 24 mã ngẫu nhiên lấy từ N(0, I), do mỗi mô hình giải mã. Autoencoder chỉ trả về vài chữ số có mã tình cờ nằm gần gốc tọa độ, cùng một số hình không ra chữ số; VAE trả về nhiều chữ số khác nhau. Khung dày đánh dấu những ảnh cách xa mọi ảnh huấn luyện: xa hơn so với 99% số ảnh tái tạo của chính mô hình đó. Tính trung bình trên bốn lần huấn luyện, 29% số mẫu của autoencoder nằm xa như vậy, so với 5% của VAE.
+
+</div>

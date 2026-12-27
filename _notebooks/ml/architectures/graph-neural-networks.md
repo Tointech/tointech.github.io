@@ -1,10 +1,11 @@
 ---
 title: Graph Neural Networks
-updated: 2026-12-25
+updated: 2026-12-27
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
 ---
+
 > **Why it matters.** Much of the world's data is a set of things and the relations between them: people and friendships, atoms and bonds, papers and citations, users and the items they bought, roads and junctions. Such data has no grid and no natural order, so neither an MLP nor a CNN fits it. Graph neural networks learn on it directly by letting every node repeatedly collect messages from its neighbours. The same idea, applied to a graph in which every token is linked to every other, is self-attention.
 
 **Builds on:** [[Neural Networks]] · [[Matrices]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Embeddings]]<br>**Leads to:** [[Transformer]] · [[Semi-Supervised Learning]] · [[Contrastive Learning]]
@@ -194,7 +195,7 @@ A CNN works best with dozens of layers; a typical GNN uses two to four. The reas
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/graph-neural-networks-karate.png" alt="Three panels. a: the karate club network, 34 nodes and 78 edges, coloured blue or orange by faction, with the two leaders ringed; the blue and orange nodes form two loosely connected groups. b: a scatter plot of the two outputs of an untrained three-layer GCN, with orange nodes along a line in the upper left and blue nodes in the lower right; a text box gives 97% linear separation for this seed, 91% median over 200 seeds and 59% for random points. c: mean cosine similarity between members against the number of propagation steps k on a log scale from 1 to 128; the same-club curve rises from 0.23 and the different-club curve from 0.05, the shaded gap between them is largest at k = 3 and both reach 1 by about k = 30." loading="lazy">
-<figcaption>Figure 3. Zachary's karate club. (a) The friendship graph; colour shows which faction each member joined when the club split, and the rings mark the instructor and the administrator whose conflict caused the split. (b) The two outputs of a three-layer GCN with random weights (Glorot initialization, tanh) and one-hot inputs. A straight line separates the factions with 97% of members correct for this seed and 91% (median) over 200 seeds, against 59% for random points; the graph structure alone does this. (c) Over-smoothing: the rows of Âᵏ (k propagation steps applied to one-hot inputs) compared by cosine similarity. A few steps make members of the same faction more alike than members of different factions; the gap is largest at k = 3, and by k ≈ 30 every member looks the same.
+<figcaption>Figure 3. Zachary's karate club. (a) The friendship graph; colour shows which faction each member joined when the club split, and the rings mark the two leaders in conflict. (b) The two outputs of a GCN with random, untrained weights: a straight line already separates 97% of the members. (c) Over-smoothing: after a few propagation steps members of the same faction look alike, but by k ≈ 30 everyone does. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data: Zachary (1977), via networkx. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -265,3 +266,15 @@ On a directed graph in which token $$i$$ receives messages from every token $$j 
 - Brody, Alon and Yahav, [How Attentive are Graph Attention Networks?](https://arxiv.org/abs/2105.14491) (ICLR 2022): why GAT ranks neighbours the same way for every node, and GATv2.
 - Sanchez-Lengeling et al., [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) (Distill, 2021): an interactive tour of graphs as data, message passing and readout.
 - William L. Hamilton, [Graph Representation Learning](https://www.cs.mcgill.ca/~wlh/grl_book/) (2020): a short book covering node embeddings, GNNs, their theory and generative models of graphs.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** Zachary's karate club.
+
+(a) The friendship graph; colour shows which faction each member joined when the club split, and the rings mark the instructor and the administrator whose conflict caused the split.
+
+(b) The two outputs of a three-layer GCN with random weights (Glorot initialization, tanh) and one-hot inputs. A straight line separates the factions with 97% of members correct for this seed and 91% (median) over 200 seeds, against 59% for random points; the graph structure alone does this.
+
+(c) Over-smoothing: the rows of Âᵏ (k propagation steps applied to one-hot inputs) compared by cosine similarity. A few steps make members of the same faction more alike than members of different factions; the gap is largest at k = 3, and by k ≈ 30 every member looks the same.
+
+</div>

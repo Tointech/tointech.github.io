@@ -6,7 +6,7 @@ tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
 ---
 
-> **Why it matters.** Where do loss functions come from? Most of them are not arbitrary: squared error, cross-entropy and the language-modeling loss are all "negative log-likelihood" — the answer to the question "which parameters make the data I saw most probable?". Add a prior belief about the parameters and you get MAP estimation, whose extra term is exactly a regularizer such as weight decay.
+> **Why it matters.** Where do loss functions come from? Most of them are not arbitrary: squared error, cross-entropy and the language-modelling loss are all "negative log-likelihood" — the answer to the question "which parameters make the data I saw most probable?". Add a prior belief about the parameters and you get MAP estimation, whose extra term is exactly a regularizer such as weight decay.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Derivatives]] · [[Gaussian Distribution]] · [[Bayes' Theorem]]<br>**Leads to:** [[Loss Functions]] · [[Regularization]] · [[Logistic Regression]] · [[Linear Regression]] · [[Cross-Entropy and KL Divergence]]
 {: .nb-path}
@@ -81,9 +81,6 @@ $$
 \text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">From the curvature to the width</summary>
-
 For the coin, the curvature of the log-likelihood is
 
 $$
@@ -91,8 +88,6 @@ $$
 $$
 
 At $$\hat\theta = k/n$$ this simplifies to $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: the curvature grows in proportion to $$n$$. Near its peak the log-likelihood is roughly a parabola, so the likelihood is roughly a Gaussian bell whose standard deviation is $$1/\sqrt{-\ell''(\hat\theta)}$$, which is the formula above.
-
-</details>
 
 With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 0.9. (Two standard errors above 0.7 would reach 0.99, but with 10 flips the parabola is only a rough guide: a coin that lands heads 99% of the time would almost never show 3 tails.) With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
 
@@ -106,9 +101,6 @@ $$
 
 Slide the bell until the data fit it best. The best centre is simply the average of the data.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The mean: setting the slope to zero</summary>
-
 **The mean.** Only the first term contains $$\mu$$. Its derivative is
 
 $$
@@ -117,16 +109,14 @@ $$
 \;\Rightarrow\; \hat\mu = \frac1n \sum_i x_i .
 $$
 
-</details>
-
 Here $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Notice that $$v$$ dropped out: whatever the noise level, the best $$\mu$$ is the one that minimizes $$\sum_i (x_i - \mu)^2$$, the **squared error**. This is the probabilistic reason why squared error is the default regression loss: it is the Gaussian NLL with the constant parts removed.
 
 Then widen or narrow the bell. The best variance is the average squared distance of the data from that centre.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The variance: the same step for v</summary>
+<summary markdown="span">Try it: do the same for the variance</summary>
 
-**The variance.** Differentiate with respect to $$v$$, set to zero, and multiply through by $$2v^2$$:
+Differentiate with respect to $$v$$, set to zero, and multiply through by $$2v^2$$:
 
 $$
 \frac{\partial\, \mathrm{NLL}}{\partial v} = -\frac{1}{2v^2} \sum_i (x_i - \hat\mu)^2 + \frac{n}{2v} = 0
@@ -189,33 +179,19 @@ With $$\text{Beta}(2, 2)$$ and 3 heads in 3 flips: $$\hat\theta_{\text{MAP}} = (
 
 MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior — for the coin above, $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
 
-A prior is a modeling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
+A prior is a modelling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
 
 Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real measurements: the body masses of Gentoo penguins. For the MAP estimate of the mean with a prior $$\mathcal{N}(\mu_0, \tau^2)$$ on $$\mu$$ and $$\sigma$$ held fixed, the same algebra as above gives a precision-weighted average, $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: the prior counts like $$\sigma^2 / \tau^2$$ extra observations at $$\mu_0$$.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Three panels. a: contour lines of the Gaussian negative log-likelihood of 123 Gentoo body masses over the mean and the standard deviation, nested ovals around the minimum at mean 5.076 kg and standard deviation 0.502 kg. b: the likelihood of the mean, scaled to peak at 1, for the first 5, 20 and all 123 birds; the curves narrow as n grows, with standard errors 0.225, 0.112 and 0.045 kg. c: running estimates of the mean against the number of birds on a log axis; the sample mean (MLE) wanders inside a shrinking band, while the MAP estimate starts at 4.39 kg, pulled toward the prior mean of 3.71 kg, and is within 0.1 kg of the MLE by 20 birds." loading="lazy">
-<figcaption>Figure 1. The body mass of 123 penguins. (a) The loss has one lowest point, at the sample mean and the sample spread. (b) The likelihood after 5, 20 and 123 birds: more data, a narrower hill. (c) The estimate as birds arrive. MAP starts near its prior, then the data take over.
+<figcaption>Figure 1. The body mass of 123 penguins. (a) The loss has one lowest point, at the sample mean and the sample spread. (b) The likelihood after 5, 20 and 123 birds: more data, a narrower hill. (c) The estimate as birds arrive. MAP starts near its prior, then the data take over. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-Maximum likelihood and MAP for a Gaussian, on the body masses of 123 Gentoo penguins. (a) The negative log-likelihood NLL(μ, σ) above its minimum. The minimum sits at the sample mean, 5.076 kg, and at σ̂ = 0.502 kg, the root of the average squared deviation (dividing by n − 1 would give 0.504).
-
-(b) The likelihood of μ after the first 5, 20 and all 123 birds of a random order, with σ held at 0.502 kg. Its width is the standard error σ/√n, 0.225, 0.112 and 0.045 kg: about 25 times more data for about 5 times less uncertainty.
-
-(c) The estimate of μ as birds arrive. The MLE, the running mean, starts 0.22 kg off after one bird and stays inside the band of ±2 standard errors around the final value, which shrinks like 1/√n. The MAP estimate uses a prior N(3.71, 0.44²) fitted to the other two species, which are much lighter. After one bird it is 4.39 kg, after 5 birds 4.81, after 20 birds 5.03, and with all 123 it is 5.061 against the MLE's 5.076: the data swamp the prior.
-
-</details>
 
 ### A Gaussian prior is weight decay
 
 A Gaussian prior says: "the weights are probably small". Written as a loss, this belief becomes the penalty $$\lambda \lVert \mathbf{w} \rVert^2$$, which is weight decay. The firmer the belief, the larger $$\lambda$$.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">The calculation</summary>
 
 Put a prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights $$\mathbf{w}$$: then $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. With Gaussian noise of variance $$\sigma^2$$ the NLL is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Multiply the MAP objective by $$2\sigma^2$$:
 
@@ -224,8 +200,6 @@ $$
 $$
 
 A tighter prior (small $$\tau$$) means stronger weight decay. A Laplace prior $$p(w) \propto e^{-\lvert w \rvert / b}$$ gives an L1 penalty instead, which pushes weights to exactly zero.
-
-</details>
 
 ## Likelihood across ML
 
@@ -276,3 +250,13 @@ A Laplace noise model, whose NLL is the absolute error $$\sum_i \lvert y_i - f(\
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, the probabilistic interpretation of linear regression and the derivation of logistic regression by maximum likelihood.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 8 (When Models Meet Data), section 8.3 on parameter estimation (MLE and MAP).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 5, sections 5.5 (Maximum Likelihood Estimation) and 5.6 (Bayesian Statistics, including MAP estimation).
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Maximum likelihood and MAP for a Gaussian, on the body masses of 123 Gentoo penguins. (a) The negative log-likelihood NLL(μ, σ) above its minimum. The minimum sits at the sample mean, 5.076 kg, and at σ̂ = 0.502 kg, the root of the average squared deviation (dividing by n − 1 would give 0.504).
+
+(b) The likelihood of μ after the first 5, 20 and all 123 birds of a random order, with σ held at 0.502 kg. Its width is the standard error σ/√n, 0.225, 0.112 and 0.045 kg: about 25 times more data for about 5 times less uncertainty.
+
+(c) The estimate of μ as birds arrive. The MLE, the running mean, starts 0.22 kg off after one bird and stays inside the band of ±2 standard errors around the final value, which shrinks like 1/√n. The MAP estimate uses a prior N(3.71, 0.44²) fitted to the other two species, which are much lighter. After one bird it is 4.39 kg, after 5 birds 4.81, after 20 birds 5.03, and with all 123 it is 5.061 against the MLE's 5.076: the data swamp the prior.
+
+</div>

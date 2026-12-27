@@ -1,16 +1,18 @@
 ---
 title: Knowledge Distillation
-updated: 2026-12-25
+updated: 2026-12-27
 order: 8
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
 ---
+
 > **Why it matters.** The best model is rarely the one you can afford to serve. Distillation trains a small **student** to imitate a large **teacher**, and the student learns far more from the teacher's full predicted distribution, or from text the teacher writes, than from the original labels alone. Most small open LLMs today are partly distilled, from logit matching in pretraining to fine-tuning on a stronger model's outputs.
 
 **Builds on:** [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Language Models]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[Evaluating LLMs]] · [[Quantization]] · [[Inference Serving]]
 {: .nb-path}
 
 ## What a label throws away
+
 An image classifier sees a photo of a cat and outputs probabilities over four classes: cat 0.908, dog 0.075, fox 0.017, car 0.001. The training label says only "cat". The teacher's output says more: this cat looks somewhat like a dog, a bit like a fox, and nothing like a car. Another cat photo might give fox more mass than dog. Hinton, Vinyals and Dean (2015) called this information **dark knowledge**: the relative probabilities of the wrong classes describe how the teacher generalizes, and a student trained to reproduce them learns that similarity structure without having to discover it from data.
 
 Three reasons a student learns more from soft targets than from labels:
@@ -20,6 +22,7 @@ Three reasons a student learns more from soft targets than from labels:
 - **The teacher has already done the hard part.** It has found a function that fits the data; the student only has to approximate a smooth function on the inputs it is shown, which can be done with less capacity than learning from scratch.
 
 ## Soft targets and temperature
+
 The teacher's distribution is often too sharp to be useful. At temperature 1 the cat example has dog at 0.075 and car at 0.001: the information about car versus fox lives in probabilities so small that they barely affect a cross-entropy loss. Hinton et al. therefore soften both teacher and student with the same temperature $$T$$, as in [[Temperature|sampling]]:
 
 $$
@@ -50,6 +53,16 @@ $$
 At test time the student runs at $$T = 1$$. The factor $$T^2$$ looks arbitrary; it comes from the gradient.
 
 ### Where the T² comes from
+
+Raising $$T$$ shrinks the gradient of the soft loss twice: once because the logits are divided by $$T$$, and once more because the softened teacher and student probabilities move closer together. For $$K$$ classes and a $$T$$ much larger than the logits, the gradient with respect to the student logit $$v_i$$ becomes
+
+$$
+\frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} \approx \frac{1}{T} \cdot \frac{v_i - z_i}{K T} = \frac{1}{K T^2}\,\big(v_i - z_i\big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation</summary>
+
 Write $$\mathcal{L}_{\text{soft}} = \mathrm{KL}(p^{(T)} \,\Vert\, q^{(T)}) = \sum_i p_i \log p_i - \sum_i p_i \log q_i$$ (dropping the superscripts). The first sum does not depend on the student, so the gradient is that of the cross-entropy. The softmax–cross-entropy gradient with respect to its inputs is "predicted minus target" ([[Softmax#Why the gradient is predicted minus true|derived in Softmax]]), and the inputs here are $$v_i / T$$, so the chain rule adds a factor $$1/T$$:
 
 $$
@@ -62,11 +75,9 @@ $$
 q_i = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}} \approx \frac{1 + v_i/T}{K + \sum_j v_j / T} = \frac{1 + v_i/T}{K} .
 $$
 
-The same holds for $$p_i$$ with $$z_i$$. Substituting:
+The same holds for $$p_i$$ with $$z_i$$. Substituting gives the formula above.
 
-$$
-\frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} \approx \frac{1}{T} \cdot \frac{v_i - z_i}{K T} = \frac{1}{K T^2}\,\big(v_i - z_i\big) .
-$$
+</details>
 
 Two conclusions. First, at high temperature distillation becomes **logit matching**: this is the gradient of $$\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2$$, a squared error between student and teacher logits. Second, the gradient shrinks like $$1/T^2$$. Multiplying the soft loss by $$T^2$$ cancels that, so the balance between the two terms set by $$\alpha$$ does not change when you change $$T$$.
 
@@ -78,17 +89,20 @@ Figure 1 runs the whole recipe on a small real problem: a teacher network for ha
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distillation-digits.png" alt="Three panels on the scikit-learn handwritten digits. a: 10 by 10 heat map of the teacher's average softened output at temperature 4 for each true digit (rows) over the ten classes (columns), off-diagonal cells in shades of blue, diagonal values printed in grey between 0.45 and 0.73; the darkest off-diagonal cells are 8 to 9, 1 to 8 and 3 to 9. b: student test accuracy against the number of training images from 20 to 1203 on a log axis; trained on the teacher's soft targets at T = 4 (dark blue) the student is far above the one-hot-label student (red) at small n, 0.86 against 0.67 at 20 images and 0.94 against 0.77 at 50, with soft targets at T = 1 (light blue) in between; all curves meet near the teacher's dashed line at 0.97 with the full training set. c: student test accuracy at 50 images against temperature 1 to 32 on a log axis, rising from 0.82 at T = 1 to about 0.94 at T = 8 and flat after that, far above the one-hot line at 0.77 and below the teacher's dashed line." loading="lazy">
-<figcaption>Figure 1. Distillation measured on the 1797 scikit-learn handwritten digits (8 × 8 pixels), split into 1203 training and 594 test images. The teacher is an MLP with 256 hidden units (19,210 parameters) trained on all 1203 labelled training images: 97.3% test accuracy. The student has 16 hidden units (1,210 parameters) and is trained on a random subset of n training images, either on their one-hot labels or on the teacher's softened outputs with the loss T² KL(p⁽ᵀ⁾ ‖ q⁽ᵀ⁾) (α = 0). (a) The dark knowledge: the teacher's average output at T = 4 on held-out images of each digit. The mass it puts on wrong classes is structured: an 8 looks most like a 9 (0.15), a 1 like an 8, a 3 like a 9. At T = 1 the same teacher puts 0.96 on the right class on average and at most 0.05 on any wrong one. (b) With few examples the soft targets are worth far more than labels: from 50 images the distilled student reaches 93.5% against 77.2% from one-hot labels, close to what it reaches from 400 labelled images (95.0%). At T = 1 most of that gain is lost (82.1%). With all 1203 images the three converge on the teacher's accuracy. (c) Temperature at n = 50: accuracy climbs from T = 1 to about T = 8 and then stays flat (94.4% to 94.7%), consistent with the high-temperature limit being plain logit matching.
+<figcaption>Figure 1. Distillation on handwritten digits: a teacher with 19,210 parameters, a student with 1,210. (a) What the teacher says at T = 4 about each digit: its mistakes have a pattern, since an 8 looks most like a 9. (b) With only 50 images, the student reaches 93.5% from the teacher's soft targets but 77.2% from plain labels; with all the images they meet. (c) At 50 images, a higher temperature helps up to about T = 8 and then makes no difference. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ### Distilling BERT
+
 DistilBERT (Sanh et al., 2019) is the standard small example. It halves BERT's layers, initializes the student from every other teacher layer, and trains with the soft-target loss plus the usual masked-language-modelling loss and a term that aligns hidden states. The paper reports a model 40% smaller and 60% faster that keeps 97% of BERT's language-understanding performance. The recipe (smaller copy of the teacher, initialized from its weights, soft targets on the pretraining data) carries over to modern LLMs: Gemma 2's smaller models, for example, were pretrained against a larger teacher's next-token distributions instead of one-hot next tokens.
 
 ## Distilling sequences
+
 For a [[Language Models|language model]] the output is a sequence $$y = (y_1, \dots, y_n)$$, and the teacher defines a distribution $$P(y \mid x) = \prod_t p(y_t \mid y_{<t}, x)$$ over exponentially many sequences. The student $$Q$$ factorizes the same way. Which divergence between $$P$$ and $$Q$$ should we minimize, and on which sequences?
 
 ### A sequence KL is a sum of token KLs
+
 Take the forward KL over whole sequences and expand the log of each product into a sum:
 
 $$
@@ -160,11 +174,13 @@ So every LLM distillation method answers two questions: where do the prefixes co
 </figure>
 
 ### Logit distillation on fixed text
+
 The direct translation of Hinton's recipe: take ordinary text (pretraining or fine-tuning data), run both models over it with [[Language Models#Teacher forcing: every position in one pass|teacher forcing]], and at every position minimize $$\mathrm{KL}(p \,\Vert\, q)$$ between the two next-token distributions. It is cheap per token (one teacher forward pass) and gives the student a full distribution at every position. Two practical limits. Teacher and student must share a [[Tokenization|tokenizer]], or the distributions live on different vocabularies. And storing teacher outputs is expensive: a full distribution over a 256,000-token vocabulary in 16 bits is 512 KB per token, about 512 PB for a trillion tokens, so teachers are either run online during training or only their top-$$k$$ probabilities are stored.
 
 The prefixes here come from the data, not from either model. That is neither of the two KLs above exactly, and it leaves a gap that the next two methods address.
 
 ### Sequence-level distillation: train on what the teacher writes
+
 Kim and Rush (2016) asked for the sequence-level forward KL itself. Up to a constant (the teacher's entropy), minimizing it means minimizing
 
 $$
@@ -188,6 +204,7 @@ This is what is now usually called **synthetic-data distillation**, and it power
 Its advantages are practical. It needs only the teacher's text, so the teacher can be behind an API and tokenizers can differ. The teacher's outputs can be filtered (keep only answers that pass unit tests or match a known result), which makes the student better than a plain imitation of the teacher. Its weaknesses: one sample per prompt carries far less information than a distribution per token, the student inherits the teacher's errors and style, and the terms of use of some commercial models forbid training competing models on their outputs.
 
 ### On-policy distillation: grade the student's own text
+
 Both methods so far train the student on prefixes it did not write. At inference it conditions on its own outputs, and after its first deviation from anything the teacher would write, it is in territory it was never trained on. Errors then compound, the same exposure problem as in [[LLM Agents and Tool Use#Why errors compound|long agent trajectories]].
 
 On-policy distillation (for example GKD, Agarwal et al. 2024, and MiniLLM, Gu et al. 2024) fixes the prefix distribution: sample $$y \sim Q$$ from the student, run the teacher on it, and minimize a per-token divergence between teacher and student at every position of the student's own text. By the decomposition above, using the reverse KL $$\mathrm{KL}(q \,\Vert\, p)$$ per token on student samples is the sequence-level reverse KL $$\mathrm{KL}(Q \,\Vert\, P)$$, which can be rewritten as
@@ -203,6 +220,7 @@ Maximizing this is reinforcement learning ([[Policy Gradients]]) in which every 
 **One after the other.** Sequence-level and on-policy distillation work well in sequence. First fine-tune the student on answers the teacher wrote, so that its own answers start to look like the teacher's; then switch to on-policy distillation to fix what it still gets wrong. The Qwen3 report (2025) trains its smaller models this way: starting from the same first-stage 8B model, the on-policy stage gave better maths and coding results than reinforcement learning, for about a tenth of the GPU hours.
 
 ## Practical limits
+
 - **The capacity gap.** A much stronger teacher is not always a better teacher. When the gap is very large, the student cannot follow, and distilling through an intermediate-size "teacher assistant" (Mirzadeh et al., 2020) or from a slightly weaker teacher can work better.
 - **A student is bounded by its data.** Distillation transfers behaviour on the inputs it is trained on. A student distilled on chat data will not inherit the teacher's coding skill. Coverage of the prompt distribution matters as much as the loss.
 - **Evaluate the student honestly.** A student distilled on a stronger model's answers can look good on benchmarks the teacher was tuned for, and contamination passes through: if the teacher memorized test items, its outputs can leak them ([[Evaluating LLMs]]).
@@ -246,8 +264,21 @@ No. When the capacity gap is very large the student cannot follow the teacher's 
 </details>
 
 ## Learn more
+
 - [Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): soft targets, temperature, the T² factor and the high-temperature limit as logit matching.
 - [Kim and Rush, Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947): word-level versus sequence-level distillation and the beam-search approximation.
 - [Sanh et al., DistilBERT](https://arxiv.org/abs/1910.01108): a complete, small-scale recipe for distilling a Transformer.
 - [Agarwal et al., On-Policy Distillation of Language Models (GKD)](https://arxiv.org/abs/2306.13649), and [Gu et al., MiniLLM](https://arxiv.org/abs/2306.08543): on-policy and reverse-KL distillation for LLMs.
 - [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): distillation alongside quantization and pruning.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Distillation measured on the 1797 scikit-learn handwritten digits (8 × 8 pixels), split into 1203 training and 594 test images. The teacher is an MLP with 256 hidden units (19,210 parameters) trained on all 1203 labelled training images: 97.3% test accuracy. The student has 16 hidden units (1,210 parameters) and is trained on a random subset of n training images, either on their one-hot labels or on the teacher's softened outputs with the loss T² KL(p⁽ᵀ⁾ ‖ q⁽ᵀ⁾) (α = 0).
+
+(a) The dark knowledge: the teacher's average output at T = 4 on held-out images of each digit. The mass it puts on wrong classes is structured: an 8 looks most like a 9 (0.15), a 1 like an 8, a 3 like a 9. At T = 1 the same teacher puts 0.96 on the right class on average and at most 0.05 on any wrong one.
+
+(b) With few examples the soft targets are worth far more than labels: from 50 images the distilled student reaches 93.5% against 77.2% from one-hot labels, close to what it reaches from 400 labelled images (95.0%). At T = 1 most of that gain is lost (82.1%). With all 1203 images the three converge on the teacher's accuracy.
+
+(c) Temperature at n = 50: accuracy climbs from T = 1 to about T = 8 and then stays flat (94.4% to 94.7%), consistent with the high-temperature limit being plain logit matching.
+
+</div>

@@ -119,9 +119,6 @@ A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
 A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Cùng ý tưởng đó, viết bằng ma trận</summary>
-
 Dưới dạng ma trận, đặt các vector riêng vào các cột của $$V$$ và các trị riêng lên đường chéo của $$\Lambda$$. $$n$$ phương trình $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ nói rằng $$AV = V\Lambda$$, nên
 
 $$
@@ -129,8 +126,6 @@ A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
 $$
 
 (trong $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$, mọi cặp $$V^{-1}V$$ ở giữa đều triệt tiêu). Đọc từ phải sang trái: $$V^{-1}$$ tìm các tọa độ $$c_i$$, $$\Lambda^t$$ co giãn từng tọa độ, $$V$$ ghép kết quả lại.
-
-</details>
 
 Đây chính là lý do trị riêng quan trọng với mạng sâu và RNN: sau nhiều bước, mỗi thành phần bị nhân với $$\lambda_i^t$$. Các thành phần có $$\lvert \lambda_i \rvert > 1$$ bùng nổ, các thành phần có $$\lvert \lambda_i \rvert < 1$$ tắt dần, và thành phần có $$\lvert \lambda \rvert$$ lớn nhất sẽ áp đảo.
 
@@ -147,7 +142,7 @@ $$
 với các vector riêng là các cột của $$Q$$ và các trị riêng nằm trên đường chéo của $$\Lambda$$. Đọc từ phải sang trái: xoay về hệ trục vector riêng, kéo giãn mỗi trục theo $$\lambda$$ của nó, rồi xoay trở lại. Về mặt hình học, một ma trận đối xứng là một phép kéo giãn thuần túy dọc theo các trục vuông góc nhau, không lẫn chút quay hay trượt nào. Đó là lý do nó biến đường tròn đơn vị thành một elip có các trục chính là các vector riêng của nó (Hình 1).
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh: vì sao các vector riêng vuông góc</summary>
+<summary markdown="span">Chứng minh: vì sao các vector riêng vuông góc và các trị riêng là số thực</summary>
 
 **Vì sao các vector riêng trực giao.** Lấy hai vector riêng ứng với hai trị riêng khác nhau, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ và $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Tính con số $$\mathbf{v}_1^\top A \mathbf{v}_2$$ theo hai cách. Cho $$A$$ tác động sang phải:
 
@@ -162,11 +157,6 @@ $$
 $$
 
 Trừ hai vế: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Vì $$\lambda_1 \ne \lambda_2$$, tích vô hướng $$\mathbf{v}_1^\top \mathbf{v}_2$$ phải bằng 0. Ta chỉ dùng mỗi tính đối xứng: nó cho phép $$A$$ "chuyển qua" bên kia tích vô hướng. (Khi một trị riêng lặp lại, các vector riêng của nó lấp đầy cả một mặt phẳng hay một không gian con nhiều chiều hơn, và bạn có thể chọn một cơ sở trực chuẩn bên trong đó, nên kết luận vẫn đúng. Đây là **định lý phổ** (spectral theorem).)
-
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh: vì sao các trị riêng là số thực</summary>
 
 **Vì sao các trị riêng là số thực.** Tạm thời cho phép vector riêng là số phức: $$A\mathbf{v} = \lambda\mathbf{v}$$. Nhân bên trái với chuyển vị liên hợp $$\bar{\mathbf{v}}^\top$$:
 
@@ -186,18 +176,13 @@ Hai ý tưởng ở các bài sau cùng đặt một câu hỏi về một ma tr
 
 Câu trả lời là một sự pha trộn của các trị riêng. Mỗi hướng $$\mathbf{u}$$ nằm một phần dọc theo từng vector riêng, và $$\mathbf{u}^\top A \mathbf{u}$$ lấy trung bình các trị riêng với trọng số là các phần đó.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao: phép tính trong hệ tọa độ riêng</summary>
-
-Tọa độ riêng trả lời ngay câu hỏi này. Đặt $$\mathbf{y} = Q^\top \mathbf{u}$$ (tọa độ của $$\mathbf{u}$$ theo các vector riêng trực chuẩn; vẫn có $$\lVert \mathbf{y} \rVert = 1$$, vì phép quay giữ nguyên độ dài). Khi đó
+Để thấy vì sao, hãy đặt $$\mathbf{y} = Q^\top \mathbf{u}$$ (tọa độ của $$\mathbf{u}$$ theo các vector riêng trực chuẩn; vẫn có $$\lVert \mathbf{y} \rVert = 1$$, vì phép quay giữ nguyên độ dài). Khi đó
 
 $$
 \mathbf{u}^\top A \mathbf{u} = \mathbf{u}^\top Q \Lambda Q^\top \mathbf{u} = \mathbf{y}^\top \Lambda \mathbf{y} = \lambda_1 y_1^2 + \dots + \lambda_n y_n^2 .
 $$
 
 Các trọng số $$y_i^2$$ không âm và có tổng bằng 1, nên $$\mathbf{u}^\top A \mathbf{u}$$ là một **trung bình có trọng số của các trị riêng**.
-
-</details>
 
 Từ việc $$\mathbf{u}^\top A \mathbf{u}$$ là một giá trị trung bình, ta suy ra:
 
@@ -210,20 +195,9 @@ Hình 2 minh họa cả hai điều này trên các ma trận hiệp phương sa
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Ba ô hình. a: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của 342 con chim cánh cụt, một đám mây kéo dài dọc đường chéo, với một elip xám, một mũi tên cam dài v₁ dọc theo đường chéo (λ₁ = 1.88) và một mũi tên xanh lá ngắn v₂ vuông góc với nó (λ₂ = 0.13). b: phương sai của dữ liệu theo một hướng đơn vị u, vẽ theo góc của hướng đó từ −90 đến 90 độ; một đường cong đen và các chấm xanh dương đo được lên xuống giữa một đường nét đứt xanh lá ở mức 0.13 (đạt tại −45 độ) và một đường nét đứt cam ở mức 1.88 (đạt tại 45 độ). c: trên thang log, góc giữa vector của power iteration và vector riêng hàng đầu của ma trận tương quan dữ liệu rượu vang giảm từ khoảng 65 độ xuống 0.00001 độ trong 25 bước, dọc theo một đường thẳng nét đứt với hệ số 0.53 mỗi bước." loading="lazy">
-<figcaption>Hình 2. Vector riêng của dữ liệu thật. (a) Các vector riêng của ma trận hiệp phương sai là các trục của đám mây chim cánh cụt. (b) Phương sai theo từng hướng (các chấm) luôn nằm giữa hai trị riêng và chạm vào chúng tại các vector riêng. (c) Nhân đi nhân lại với cùng một ma trận sẽ xoay mọi điểm xuất phát về vector riêng lớn nhất.
+<figcaption>Hình 2. Vector riêng của dữ liệu thật. (a) Các vector riêng của ma trận hiệp phương sai là các trục của đám mây chim cánh cụt. (b) Phương sai theo từng hướng (các chấm) luôn nằm giữa hai trị riêng và chạm vào chúng tại các vector riêng. (c) Nhân đi nhân lại với cùng một ma trận sẽ xoay mọi điểm xuất phát về vector riêng lớn nhất. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
-
-Vector riêng của các ma trận hiệp phương sai thật. (a) Chiều dài vây và khối lượng cơ thể của 342 con chim cánh cụt Palmer, đã chuẩn hóa, có ma trận hiệp phương sai Σ ≈ \[1 0.87; 0.87 1\]. Giống A = \[2 1; 1 2\] trong Hình 1, nó có các vector riêng (1, 1)/√2 và (1, −1)/√2, ở đây với trị riêng λ₁ = 1.88 và λ₂ = 0.13, tức 1 ± 0.87 nếu bỏ qua sai số làm tròn. (Tổng của chúng bằng vết, 2.01. Nó không đúng bằng 2 vì khi chuẩn hóa, độ lệch chuẩn được tính bằng cách chia cho n, còn hiệp phương sai thì chia cho n − 1.) Các vector riêng chính là các trục của đám mây.
-
-(b) Phương sai của dữ liệu khi chiếu lên một vector đơn vị u, đo theo 19 hướng (các chấm), bằng đúng dạng toàn phương uᵀΣu (đường cong). Vì là trung bình có trọng số của các trị riêng, nó không bao giờ ra khỏi dải \[λ₂, λ₁\], và chạm hai mép đúng tại các vector riêng, ±45°. Đó là lý do thành phần chính thứ nhất là vector riêng hàng đầu.
-
-(c) Power iteration trên ma trận tương quan 13 × 13 của dữ liệu rượu vang, bắt đầu từ vector toàn số 1. Sau mỗi phép nhân, so với thành phần theo vector riêng hàng đầu, các thành phần khác chỉ còn nhiều nhất λ₂/λ₁ = 2.50/4.71 = 0.53 lần độ lớn trước đó, nên góc so với vector riêng hàng đầu giảm từ 65° xuống 10⁻⁵° trong 25 bước.
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -268,3 +242,13 @@ Phương sai $$\mathbf{u}^\top \Sigma \mathbf{u}$$ là trung bình có trọng s
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 4 (Matrix Decompositions), các mục về trị riêng/vector riêng và phân rã riêng (eigendecomposition).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.7 (Eigendecomposition).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 6, "Eigenvalues and Eigenvectors".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Vector riêng của các ma trận hiệp phương sai thật. (a) Chiều dài vây và khối lượng cơ thể của 342 con chim cánh cụt Palmer, đã chuẩn hóa, có ma trận hiệp phương sai Σ ≈ \[1 0.87; 0.87 1\]. Giống A = \[2 1; 1 2\] trong Hình 1, nó có các vector riêng (1, 1)/√2 và (1, −1)/√2, ở đây với trị riêng λ₁ = 1.88 và λ₂ = 0.13, tức 1 ± 0.87 nếu bỏ qua sai số làm tròn. (Tổng của chúng bằng vết, 2.01. Nó không đúng bằng 2 vì khi chuẩn hóa, độ lệch chuẩn được tính bằng cách chia cho n, còn hiệp phương sai thì chia cho n − 1.) Các vector riêng chính là các trục của đám mây.
+
+(b) Phương sai của dữ liệu khi chiếu lên một vector đơn vị u, đo theo 19 hướng (các chấm), bằng đúng dạng toàn phương uᵀΣu (đường cong). Vì là trung bình có trọng số của các trị riêng, nó không bao giờ ra khỏi dải \[λ₂, λ₁\], và chạm hai mép đúng tại các vector riêng, ±45°. Đó là lý do thành phần chính thứ nhất là vector riêng hàng đầu.
+
+(c) Power iteration trên ma trận tương quan 13 × 13 của dữ liệu rượu vang, bắt đầu từ vector toàn số 1. Sau mỗi phép nhân, so với thành phần theo vector riêng hàng đầu, các thành phần khác chỉ còn nhiều nhất λ₂/λ₁ = 2.50/4.71 = 0.53 lần độ lớn trước đó, nên góc so với vector riêng hàng đầu giảm từ 65° xuống 10⁻⁵° trong 25 bước.
+
+</div>

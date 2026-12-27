@@ -1,10 +1,11 @@
 ---
 title: The Shell and the Filesystem
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
 ---
+
 > **Why it matters.** Every GPU server you will train on is reached through a text prompt. If you learned the commands one Stack Overflow answer at a time, the shell feels like a list of spells: some work, some fail for reasons you cannot see. It is not. A small number of ideas (a shell is a program that starts other programs, a path is an address in one big tree, the shell rewrites your line before running it, PATH decides which program runs) explain almost every surprise, from "command not found" to a file you cannot delete because its name has a space.
 
 **Builds on:** nothing, this is the start of [[Practice]]<br>**Leads to:** [[Pipes and Text Processing]] · [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[SSH and Remote Servers]] · [[Vim]]
@@ -148,13 +149,13 @@ lsblk            # the physical disks and their partitions
 df -h .          # which disk the current directory is on
 ```
 
-This is practical knowledge. Reading a million small image files from an NFS home directory can starve the GPU, because every file open is a round trip over the network; copying the dataset once to the local NVMe disk (often mounted somewhere like `/scratch` or `/mnt/nvme`, ask your admin) can make an epoch several times faster. [[Monitoring GPUs]] shows how to recognise a job that is waiting for its data.
+This is practical knowledge. Reading a million small image files from an NFS home directory can starve the GPU, because every file open is a round trip over the network; copying the dataset once to the local NVMe disk (often mounted somewhere like `/scratch` or `/mnt/nvme`, ask your admin) can make an epoch several times faster. [[Monitoring GPUs]] shows how to recognize a job that is waiting for its data.
 
 Even on a local disk, the cost of a file is paid per file, not per byte. Figure 2 shows how lopsided real file trees are and what that costs.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Three panels. a: histogram of file sizes on a log scale for the 5,792 files of a CPython checkout, peaking just above 4 KiB, with a dashed line at the 4 KiB block size; median 4.7 KiB, 47% of files under 4 KiB. b: cumulative share of files and of bytes against file size; the curve for files rises far to the left of the curve for bytes, so the smallest half of the files hold 3.0% of the bytes; apparent size 130 MB, 144 MB when every file is rounded up to whole 4 KiB blocks. c: read and write throughput on a log scale for 64 MiB of data split into files of 1 KiB to 64 MiB; reading rises from 48 MiB/s for 65,536 files of 1 KiB to about 7,700 to 9,800 MiB/s for files of 1 MiB and more, writing from 14 MiB/s to about 1,050 MiB/s." loading="lazy">
-<figcaption>Figure 2. File sizes in a real source tree, and what small files cost. (a) Every file in a checkout of the CPython repository (5,792 files; the 35 empty ones are not drawn): the sizes span six orders of magnitude, with a median of 4.7 KiB. (b) The same files sorted by size: the smallest half hold only 3.0% of the bytes, and the largest 1% hold 26%. Because each file occupies whole 4 KiB blocks, the 130 MB that <code>ls -l</code> adds up take 144 MB of whole blocks; <code>du</code> counts blocks, so it reports more than the sizes add up to. (c) Writing and reading back 64 MiB as files of one size, measured on a server's local file system with the data in the page cache. As 65,536 files of 1 KiB, reading runs at 48 MiB/s; as files of 1 MiB or more, at 7,700 to 9,800 MiB/s, 160 to 200 times faster for the same bytes. Opening, closing and looking up each file is the cost, and on a network file system every one of those steps is a round trip, which is why datasets of millions of small files are packed into a few large shards.
+<figcaption>Figure 2. File sizes, and what small files cost. (a) The 5,792 files of the CPython source tree: most are tiny, with a median of 4.7 KiB. (b) The smallest half hold only 3% of the bytes, the largest 1% hold 26%. (c) Reading the same 64 MiB as files of different sizes: 48 MiB/s in 1 KiB files, 7,700 MiB/s or more in files of at least 1 MiB. Opening and closing each file is the cost. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: the CPython source tree (github.com/python/cpython, PSF licence), commit c76d734c1d of 5 December 2026. Figure drawn for this notebook (file sizes computed; panel c measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -434,3 +435,15 @@ Both come from the same rule: a child process gets a copy of its parent's workin
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): a free book; Part 1 ("Learning the Shell") covers navigation, the file tree, expansion and quoting in depth.
 - `man bash`: long, but the sections EXPANSION and QUOTING are the definitive reference for everything in "What the shell does to your line".
 - `man hier`: the standard meaning of each top-level directory on your own system.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** File sizes in a real source tree, and what small files cost.
+
+(a) Every file in a checkout of the CPython repository (5,792 files; the 35 empty ones are not drawn): the sizes span six orders of magnitude, with a median of 4.7 KiB.
+
+(b) The same files sorted by size: the smallest half hold only 3.0% of the bytes, and the largest 1% hold 26%. Because each file occupies whole 4 KiB blocks, the 130 MB that <code>ls -l</code> adds up take 144 MB of whole blocks; <code>du</code> counts blocks, so it reports more than the sizes add up to.
+
+(c) Writing and reading back 64 MiB as files of one size, measured on a server's local file system with the data in the page cache. As 65,536 files of 1 KiB, reading runs at 48 MiB/s; as files of 1 MiB or more, at 7,700 to 9,800 MiB/s, 160 to 200 times faster for the same bytes. Opening, closing and looking up each file is the cost, and on a network file system every one of those steps is a round trip, which is why datasets of millions of small files are packed into a few large shards.
+
+</div>

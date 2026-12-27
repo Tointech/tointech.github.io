@@ -1,21 +1,24 @@
 ---
 title: Diffusion Models
 subtitle: "Mô hình khuếch tán"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [generative-models, deep-learning]
 ---
+
 > **Vì sao quan trọng?** Diffusion model (mô hình khuếch tán) sinh ảnh, âm thanh và video bằng cách học cách gỡ bỏ nhiễu: bắt đầu từ nhiễu Gauss thuần túy rồi khử nhiễu từng bước cho đến khi hiện ra một mẫu. Mô hình được huấn luyện bằng một loss hồi quy đơn giản và ổn định (đoán phần nhiễu đã được thêm vào), không phải chơi trò đối kháng như [[Generative Adversarial Networks|GAN]] và không bị nhòe như [[VAE|VAE]]. Đây là nền tảng của Stable Diffusion, DALL·E 3, Imagen và phần lớn các mô hình video hiện nay.
 
 **Cần biết trước:** [[Gaussian Distribution]] · [[Neural Networks]] · [[Autoencoders and VAEs]] · [[Generative Adversarial Networks]]<br>**Đọc tiếp:** [[Flow Matching]] · [[Policy Gradients]] · [[CLIP]]
 {: .nb-path}
 
 ## Sinh dữ liệu bằng cách khử nhiễu {#generating-by-denoising}
+
 Phá hỏng một bức ảnh thì rất dễ: thêm một chút nhiễu Gauss, rồi thêm chút nữa, và sau đủ nhiều bước thì bức ảnh chẳng còn lại gì ngoài một mẫu từ $$\mathcal{N}(0, I)$$. Mỗi bước chỉ thay đổi bức ảnh một chút, nên mỗi bước cũng phải dễ *đảo ngược* một cách gần đúng: cho một ảnh hơi nhiễu, hãy đoán một ảnh sạch hơn một chút. **Diffusion model** dùng một mạng nơ-ron để học đúng một bước đảo ngược nhỏ đó. Khi sinh dữ liệu, nó bắt đầu từ nhiễu thuần túy và áp dụng bước này hàng trăm lần.
 
 Ý tưởng này chia một bài toán khó (biến nhiễu thành ảnh chỉ trong một lần, như generator của GAN phải làm) thành nhiều bài toán dễ (gỡ bớt một ít nhiễu), mỗi bài toán được huấn luyện bằng hồi quy thông thường. Nó là hậu duệ trực tiếp của denoising autoencoder ([[Autoencoders and VAEs]]): mạng nơ-ron là một bộ khử nhiễu, được huấn luyện cùng lúc trên mọi mức nhiễu.
 
 ## Quá trình thuận: thêm nhiễu {#the-forward-process-adding-noise}
+
 Chọn trước số bước $$T$$ (DDPM, mô hình năm 2020 của Ho, Jain và Abbeel đã đưa cách tiếp cận này vào thực tế, dùng $$T = 1000$$) và một **lịch nhiễu (noise schedule)** $$\beta_1, \dots, \beta_T$$ gồm các phương sai nhỏ. Bắt đầu từ một điểm dữ liệu $$x_0$$, mỗi bước là
 
 $$
@@ -31,7 +34,17 @@ $$
 Nếu không có hệ số co, phương sai sẽ tăng lên sau mỗi bước. Có hệ số co, tín hiệu mờ dần trong khi tổng độ lớn vẫn giữ nguyên, và điểm cuối rất gần với một phân phối [[Gaussian]] chuẩn.
 
 ### Nhảy thẳng tới bước bất kỳ bằng công thức tường minh {#jumping-to-any-step-in-closed-form}
-Khi huấn luyện, ta cần các mẫu nhiễu $$x_t$$ tại những $$t$$ ngẫu nhiên, và nếu lần nào cũng mô phỏng $$t$$ bước thì sẽ rất chậm. May mắn là các bước có thể gộp lại với nhau. Đặt $$\alpha_t = 1 - \beta_t$$ và thực hiện hai bước:
+
+Khi huấn luyện, ta cần các mẫu nhiễu $$x_t$$ tại những $$t$$ ngẫu nhiên, và nếu lần nào cũng mô phỏng $$t$$ bước thì sẽ rất chậm. May mắn là nhiều liều nhiễu Gauss nhỏ cộng lại thành một liều lớn, nên ta có thể nhảy thẳng tới đó. Với $$\alpha_t = 1 - \beta_t$$ và tích của chúng $$\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$$,
+
+$$
+x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao nhiều bước nhỏ bằng một bước lớn</summary>
+
+Thực hiện hai bước:
 
 $$
 x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t
@@ -45,11 +58,9 @@ $$
 = \sqrt{\alpha_t \alpha_{t-1}} \, x_{t-2} + \Big( \sqrt{\alpha_t (1 - \alpha_{t-1})} \, \epsilon_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t \Big) .
 $$
 
-Phần trong ngoặc là tổng của hai biến Gauss độc lập có kỳ vọng 0, nên nó cũng là Gauss, với phương sai $$\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}$$. Quy nạp tiếp, với $$\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$$, ta được
+Phần trong ngoặc là tổng của hai biến Gauss độc lập có kỳ vọng 0, nên nó cũng là Gauss, với phương sai $$\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}$$. Vậy hai bước trông như một bước với $$\alpha_t \alpha_{t-1}$$ thay cho $$\alpha_t$$. Lặp lại như vậy cho đến $$x_0$$, ta được công thức ở trên.
 
-$$
-x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
-$$
+</details>
 
 Như vậy $$x_t$$ là một tổ hợp có trọng số của dữ liệu sạch và một vector nhiễu mới, với tổng bình phương các trọng số bằng 1. Chỉ một con số $$\bar{\alpha}_t$$ cho biết tỉ lệ phương sai tín hiệu còn lại. Với lịch tuyến tính của DDPM ($$\beta_t$$ đi từ $$10^{-4}$$ đến $$0.02$$), $$\bar{\alpha}_t$$ xấp xỉ $$0.90$$ tại $$t = 100$$, $$0.52$$ tại $$t = 250$$, $$0.079$$ tại $$t = 500$$ và $$4 \times 10^{-5}$$ tại $$t = 1000$$: đến cuối, hệ số của tín hiệu $$\sqrt{\bar{\alpha}_T} \approx 0.006$$ là không đáng kể.
 
@@ -61,6 +72,7 @@ Như vậy $$x_t$$ là một tổ hợp có trọng số của dữ liệu sạc
 **Lịch cosine** (Nichol và Dhariwal, 2021) định nghĩa trực tiếp $$\bar{\alpha}_t$$ là bình phương của cosine theo $$t/T$$ (cộng thêm một độ lệch nhỏ), nên nó giảm chậm ở cả hai đầu. Lịch tuyến tính lãng phí nhiều bước cuối cho những ảnh vốn đã là nhiễu thuần túy; lịch cosine dùng các bước đó hữu ích hơn, điều này quan trọng nhất với ảnh kích thước nhỏ.
 
 ## Quá trình ngược: học cách khử nhiễu {#the-reverse-process-learning-to-denoise}
+
 Để sinh dữ liệu, ta cần các bước ngược $$q(x_{t-1} \mid x_t)$$. Các bước này phụ thuộc vào toàn bộ phân phối dữ liệu (những ảnh nào có thể đã tạo ra ảnh nhiễu này?) và không tính được. Có hai điều giúp ta vẫn học được chúng.
 
 <figure class="nb-fig">
@@ -88,7 +100,9 @@ $$
 với $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)$$. Kỳ vọng hậu nghiệm (posterior mean) là trung bình có trọng số giữa nơi ta xuất phát ($$x_0$$) và nơi ta đang đứng ($$x_t$$). Trong lúc huấn luyện ta *có* $$x_0$$, nên công thức này cho ta mục tiêu chính xác.
 
 ## Vì sao loss chỉ là đoán nhiễu {#why-the-loss-is-just-noise-prediction}
+
 ### Một VAE với rất nhiều lớp biến ẩn {#a-vae-with-many-latent-layers}
+
 Diffusion model là một mô hình biến ẩn với các biến ẩn (latent) $$x_1, \dots, x_T$$, giống một [[VAE]] phân tầng, chỉ khác là "encoder" $$q$$ được cố định (nó chỉ thêm nhiễu) và chỉ có decoder $$p_\theta$$ được học. Cùng lập luận bất đẳng thức Jensen như trong [[Autoencoders and VAEs]] cho ta một ELBO. Để có một số hạng cho mỗi bước, ta viết lại mọi bước thuận sau bước đầu tiên bằng quy tắc Bayes, $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$. Tỉ số của các phân phối biên triệt tiêu giữa những bước liền nhau, và phần còn lại là
 
 $$
@@ -104,6 +118,7 @@ $$
 Vậy mỗi bước là một bài toán hồi quy: đoán kỳ vọng hậu nghiệm.
 
 ### Từ kỳ vọng sang nhiễu {#from-means-to-noise}
+
 Viết lại mục tiêu theo nhiễu. Từ công thức tường minh, $$x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}$$. Thay vào $$\tilde{\mu}_t$$ và rút gọn (các hệ số của $$x_t$$ gộp lại nhờ $$\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}$$):
 
 $$
@@ -127,7 +142,9 @@ $$
 Đoán $$\epsilon$$ chỉ là một trong vài mục tiêu tương đương: đoán $$x_0$$ hoặc "vận tốc" $$v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0$$ cũng mang cùng thông tin (khi đã biết $$x_t$$, biết một đại lượng là suy ra được các đại lượng còn lại). Tuy nhiên, lựa chọn này thay đổi cách sai số được đánh trọng số qua các mức nhiễu, và các mô hình khác nhau dùng các mục tiêu khác nhau.
 
 ## Lấy mẫu {#sampling}
+
 ### Ancestral sampling (DDPM) {#ancestral-sampling-ddpm}
+
 Bắt đầu từ $$x_T \sim \mathcal{N}(0, I)$$ và với $$t = T, \dots, 1$$, rút mẫu từ bước ngược đã học:
 
 $$
@@ -138,11 +155,12 @@ $$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Bên trái, một bản đồ nhiệt mật độ theo giá trị từ −3 đến 3 (trục ngang) và theo bước từ z_100 ở dưới cùng đến x ở trên cùng, với vài đường sáng gấp khúc đi từ dưới lên trên và ba điểm được đánh dấu z*_20, z*_10 và z*_3. Bên phải, ba biểu đồ tại các bước 3, 10 và 20, mỗi biểu đồ có một đường cong hẹp màu cam và một đường cong hẹp màu lục lam gần điểm được đánh dấu, phía trên các đường cong biên rộng và thấp; hai đường hẹp gần như trùng nhau ở bước 20 và 10, còn ở bước 3 đường lục lam rộng hơn và có hai bướu." width="640" loading="lazy">
-<figcaption>Hình 2. Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100. (a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học. (b) Tại ba điểm z_t* (các chấm trong a), phân phối ngược đã học Pr(z_{t−1} | z_t*) (cam) gần với phân phối thật q(z_{t−1} | z_t*) (lục lam): gần như trùng nhau ở bước 20 và 10, còn ở bước 3 phân phối thật có hai bướu mà một phân phối Gauss đơn không bám theo được. Cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t.
+<figcaption>Hình 2. Lấy mẫu với một mô hình đã huấn luyện trên dữ liệu 1 chiều. (a) Thời gian chạy từ dưới lên, từ nhiễu ở đáy đến dữ liệu ở đỉnh; nền cho thấy mô hình đặt xác suất vào đâu, và mỗi đường sáng là một mẫu đang tìm đường đi. (b) Một bước ngược tại ba chấm trong (a): phân phối đã học (cam) gần với phân phối thật (lục lam), và cả hai đều hẹp, vì mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ### DDIM: ít bước hơn, tất định {#ddim-fewer-deterministic-steps}
+
 DDIM (Song, Meng và Ermon, 2020) nhận xét rằng loss huấn luyện chỉ liên quan đến các phân phối biên $$q(x_t \mid x_0)$$, chứ không liên quan đến chuỗi từng bước, nên những quá trình ngược khác có cùng phân phối biên vẫn dùng được cùng một mạng đã huấn luyện. Phiên bản tất định của nó, tại mỗi bước:
 
 1. ước lượng ảnh sạch từ nhiễu đã đoán, $$\hat{x}_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon_\theta \big) / \sqrt{\bar{\alpha}_t}$$;
@@ -151,6 +169,7 @@ DDIM (Song, Meng và Ermon, 2020) nhận xét rằng loss huấn luyện chỉ l
 Vì $$s$$ có thể nhỏ hơn $$t$$ rất nhiều, chỉ 20 đến 50 bước thường đã cho mẫu tốt. Và vì không thêm nhiễu mới, ánh xạ từ $$x_T$$ đến ảnh là tất định: cùng một nhiễu xuất phát cho cùng một ảnh, và các nhiễu gần nhau cho các ảnh giống nhau.
 
 ## Góc nhìn hàm score {#the-score-function-view}
+
 Có một cách thứ hai để hiểu $$\epsilon_\theta$$ học được gì. **Score** của một mật độ là gradient của log mật độ đó, $$\nabla_x \log p(x)$$: một trường vector chỉ về phía những vùng có xác suất cao hơn. Với phân phối thêm nhiễu,
 
 $$
@@ -166,6 +185,7 @@ $$
 Đây là **denoising score matching**, và nó nối diffusion model với các score-based model (Song và Ermon): lấy mẫu nghĩa là đi theo score lên dốc từ nhiễu, có thêm một chút nhiễu (Langevin dynamics), trong khi mức nhiễu được hạ dần. Trong giới hạn thời gian liên tục, quá trình thuận trở thành một phương trình vi phân ngẫu nhiên (SDE), và tồn tại một ODE tất định có cùng các phân phối biên (ODE "probability flow") mà DDIM là một cách rời rạc hóa của nó. Nhiều mô hình mới hơn (kể cả [[Flow Matching|flow matching]] và rectified flow) huấn luyện mạng để đoán trực tiếp vận tốc của một ODE như vậy; công thức huấn luyện vẫn là bài toán hồi quy trên các mẫu nhiễu như cũ.
 
 ## Điều kiện hóa và classifier-free guidance {#conditioning-and-classifier-free-guidance}
+
 Để sinh ảnh từ một prompt văn bản $$c$$, ta đưa prompt cho mạng như một đầu vào phụ, $$\epsilon_\theta(x_t, t, c)$$. Một text encoder biến prompt thành một dãy vector token, và bộ khử nhiễu đọc chúng qua cross-[[Attention|attention]] (đặc trưng ảnh là query, token văn bản là key và value). Các phiên bản đầu của Stable Diffusion dùng text encoder của [[CLIP]]; Imagen dùng một mô hình ngôn ngữ lớn đã pretraining (T5).
 
 Nếu chỉ đưa điều kiện vào như vậy, mẫu sinh ra bám prompt khá lỏng lẻo. **Classifier-free guidance** (Ho và Salimans) huấn luyện một mạng duy nhất cả khi có và khi không có điều kiện (thay $$c$$ bằng một prompt rỗng $$\varnothing$$ cho một tỉ lệ ngẫu nhiên các mẫu huấn luyện, ví dụ 10%), rồi lúc lấy mẫu thì ngoại suy ra xa khỏi dự đoán không điều kiện:
@@ -177,6 +197,7 @@ $$
 Với $$w = 1$$, đây là lấy mẫu có điều kiện thông thường; $$w > 1$$ đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán. (Các bài báo dùng quy ước khác nhau. Ho và Salimans viết cùng quy tắc này thành $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, nên $$w$$ của họ nhỏ hơn của bài này đúng 1, và $$w = 0$$ của họ là lấy mẫu có điều kiện thông thường. Hãy xem kỹ quy ước trước khi so sánh các hệ số.) Theo ngôn ngữ score, hiệu này bằng $$\nabla \log p(c \mid x_t)$$ nhân một hằng số (theo [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), nên guidance làm mẫu sinh ra dồn về những ảnh khớp mạnh với prompt, chấp nhận giảm độ đa dạng để bám prompt sát hơn. Hệ số thường dùng cho sinh ảnh từ văn bản lớn hơn 1 khá nhiều (mặc định của Stable Diffusion là 7.5); cách này làm chi phí mỗi bước tăng gấp đôi, vì cần cả hai dự đoán.
 
 ## Kiến trúc và latent diffusion {#architecture-and-latent-diffusion}
+
 Bộ khử nhiễu phải ánh xạ một ảnh thành một ảnh cùng kích thước, nên lựa chọn kinh điển là **U-Net** ([[CNN]]): một encoder–decoder tích chập có skip connection giữa các tầng cùng độ phân giải, các [[Residual Connections|khối residual]], self-attention ở độ phân giải thấp, và bước thời gian $$t$$ được đưa vào dưới dạng một embedding (hình sin, như trong [[Positional Encoding]]) điều chỉnh mọi khối. Các mô hình mới hơn thay U-Net bằng một Transformer chạy trên các mảnh ảnh (patch), gọi là Diffusion Transformer (DiT), và nó mở rộng quy mô giống một [[Vision Transformer]].
 
 Chạy hàng trăm bước trên ảnh ở độ phân giải đầy đủ rất tốn kém. **Latent diffusion** (nền tảng của Stable Diffusion) trước hết huấn luyện một autoencoder nén ảnh 512×512×3 thành một latent 64×64×4, ít hơn 48 lần số con số ([[Autoencoders and VAEs]]), rồi chạy toàn bộ quá trình diffusion trong không gian latent đó; decoder chỉ biến latent cuối cùng thành điểm ảnh một lần. Autoencoder loại bỏ những chi tiết mắt người không nhận ra, còn diffusion model dồn năng lực vào nội dung và bố cục.
@@ -227,6 +248,17 @@ Loss huấn luyện chỉ phụ thuộc vào các phân phối biên $$q(x_t \mi
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): quá trình thuận và ngược, cách suy ra loss, DDIM và guidance.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): bài giảng và ghi chép về score-based model và diffusion model.
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): chương về diffusion model, suy ra từng bước kèm hình minh họa.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100.
+
+(a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z\_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học.
+
+(b) Tại ba điểm z\_t\* (các chấm trong a), phân phối ngược đã học Pr(z\_{t−1} \| z\_t\*) (cam) gần với phân phối thật q(z\_{t−1} \| z\_t\*) (lục lam): gần như trùng nhau ở bước 20 và 10, còn ở bước 3 phân phối thật có hai bướu mà một phân phối Gauss đơn không bám theo được. Cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z\_t cho đại lượng mà bài này gọi là x\_t.
+
+</div>

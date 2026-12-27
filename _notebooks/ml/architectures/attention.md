@@ -1,6 +1,6 @@
 ---
 title: Attention
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -15,7 +15,7 @@ Think of a **soft dictionary lookup**. Every token publishes a **key** ("what I 
 So the new representation of *it* becomes mostly the value of *animal*, plus a little of everything else. Because the weights are smooth functions of the queries and keys, the whole thing is differentiable and the network learns what to look for.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/attention-trained-coreference.png" alt="Attention visualisation for the sentence 'The animal didn't cross the street because it was too tired', split into word pieces and listed twice. Lines run from the token 'it' in the right-hand list to every token in the left-hand list; the shading is strongest for 'The' and 'animal' and weaker for the rest." width="400" loading="lazy">
+<img src="/assets/img/notebook/attention-trained-coreference.png" alt="Attention visualization for the sentence 'The animal didn't cross the street because it was too tired', split into word pieces and listed twice. Lines run from the token 'it' in the right-hand list to every token in the left-hand list; the shading is strongest for 'The' and 'animal' and weaker for the rest." width="400" loading="lazy">
 <figcaption>Figure 1. The lookup in a trained model: attention from the token "it" in one head of the top encoder layer (layer 5, counting from 0) of a Transformer translation model, for the sentence above. The strongest weights go to "The" and "animal", so in this head the new representation of "it" draws most on their values.
 <span class="nb-credit">Source: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption>
 </figure>
@@ -198,7 +198,7 @@ The original Transformer paper draws the same computation in two pieces (Figure 
 <span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 2.</span></figcaption>
 </figure>
 
-**What heads learn.** Studies of trained models find recognisable patterns: *previous-token* heads; heads that link words in a syntactic relation (a verb to its object, a determiner to its noun); coreference heads ("it" → "animal"); and *induction heads*, which find the previous occurrence of the current token and copy what followed it (… A B … A → predict B), a mechanism behind [[In-Context Learning]]. Many heads are less clean than this, and a sizeable fraction can often be removed after training with little loss. Treat such stories with care, though: an attention map shows where information was mixed from in one layer, not why the model made its prediction.
+**What heads learn.** Studies of trained models find recognizable patterns: *previous-token* heads; heads that link words in a syntactic relation (a verb to its object, a determiner to its noun); coreference heads ("it" → "animal"); and *induction heads*, which find the previous occurrence of the current token and copy what followed it (… A B … A → predict B), a mechanism behind [[In-Context Learning]]. Many heads are less clean than this, and a sizeable fraction can often be removed after training with little loss. Treat such stories with care, though: an attention map shows where information was mixed from in one layer, not why the model made its prediction.
 
 ## Cross-attention
 Nothing forces queries and keys to come from the same sequence. In **cross-attention** the queries come from the sequence being built, $$X \in \mathbb{R}^{n \times d}$$, while keys and values come from another one, $$Z \in \mathbb{R}^{m \times d}$$:

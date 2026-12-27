@@ -1,21 +1,24 @@
 ---
 title: Positional Encoding
 subtitle: "Mã hóa vị trí"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [deep-learning, nlp]
 ---
+
 > **Vì sao quan trọng?** [[Attention]] coi đầu vào là một *tập hợp*: xáo trộn các token thì đầu ra cũng bị xáo trộn đúng theo cách đó, ngoài ra không có gì thay đổi. Vì vậy, nếu không có thêm trợ giúp, câu "dog bites man" (chó cắn người) và "man bites dog" (người cắn chó) trông y hệt nhau đối với nó. Positional encoding (mã hóa vị trí) giúp mô hình nhìn thấy thứ tự: cách gốc cộng vào embedding của mỗi token một vector phụ thuộc vào vị trí, còn phần lớn mô hình ngôn ngữ hiện nay thì xoay query và key.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product]] · [[Embeddings]] · [[Attention]]<br>**Đọc tiếp:** [[Transformer]] · [[Language Models]] · [[Long Context]]
 {: .nb-path}
 
 ## Một mã vạch cho mỗi vị trí {#a-barcode-for-every-position}
+
 Ta muốn gắn cho mỗi vị trí một vector "mã vạch" riêng mà mạng đọc được. Nếu chỉ ghi số thứ tự (1, 2, 3, ..., 4000) vào một tọa độ thì không ổn: các con số tăng mãi không có giới hạn và lấn át cả embedding.
 
 Thay vào đó, cách mã hóa hình sin dùng nhiều **kim đồng hồ quay với tốc độ khác nhau**. Kim nhanh nhất quay hết một vòng sau khoảng 6 vị trí, kim tiếp theo chậm hơn một chút, còn kim chậm nhất cần hàng chục nghìn vị trí mới quay hết một vòng. Đọc tất cả các kim cùng lúc sẽ xác định được vị trí một cách duy nhất, mọi số đọc đều nằm trong khoảng −1 đến 1, và các vị trí gần nhau có số đọc giống nhau. Đây là phiên bản trơn của bộ đếm nhị phân, trong đó bit thấp nhất đổi sau mỗi bước còn các bit cao hơn đổi ngày càng chậm.
 
 ## Mã hóa hình sin {#the-sinusoidal-encoding}
+
 Với vị trí $$pos = 0, 1, 2, \dots$$ và độ rộng mô hình $$d$$ (chẵn), các tọa độ đi theo từng cặp sin–cos $$i = 0, 1, \dots, d/2 - 1$$:
 
 $$
@@ -30,9 +33,15 @@ $$
 - Mã hóa vị trí được **cộng** vào embedding của token: đầu vào của lớp đầu tiên tại vị trí $$pos$$ là $$x_{pos} = E[\text{token}] + PE(pos)$$. Trong không gian nhiều chiều, hai tín hiệu này có thể cùng nằm trong một vector mà không cản trở nhau nhiều.
 - Cách sắp xếp: có code xen kẽ sin và cos (như ở đây), có code đặt tất cả sin trước rồi đến tất cả cos. Hai cách tương đương nhau nếu hoán vị các tọa độ, nhưng trọng số huấn luyện theo cách này sẽ không dùng được với cách kia.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="positional" data-config='{"d":32,"n":50}'></div>
+<figcaption>Thử xem: mỗi hàng là vector mã hóa của một vị trí (d tọa độ, xanh là dương, cam là âm). Các chiều thấp ở bên trái dao động nhanh, các chiều cao ở bên phải gần như không đổi. Di chuột lên một hàng: đường cong bên phải là tích vô hướng của hàng đó với mọi vị trí khác, đạt đỉnh d/2 tại chính nó và giữ nguyên hình dạng dù bạn di chuột tới đâu, vì nó chỉ phụ thuộc vào khoảng cách.</figcaption>
+</figure>
+
 Công thức này cũng được dùng lại ngoài ngôn ngữ: [[Diffusion Models]] mã hóa *bước thời gian* (timestep) của nhiễu bằng chính các hàm sin này trước khi đưa vào mạng.
 
 ## Vị trí tương đối là phép xoay {#relative-positions-are-rotations}
+
 Với mỗi cặp tọa độ, việc tiến thêm $$k$$ bước là một phép xoay cố định, không phụ thuộc vào $$pos$$:
 
 $$
@@ -42,6 +51,7 @@ $$
 Hệ quả là tích vô hướng giữa hai vector mã hóa chỉ phụ thuộc vào khoảng cách giữa chúng: $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, và lớn nhất khi $$k = 0$$. Nhờ vậy mô hình dễ biểu diễn những ý như "nhìn lùi lại 3 token". Ma trận query $$W_Q$$ chỉ cần chứa một phép xoay cố định, ứng với $$-3$$ bước. Phép xoay này biến $$PE(p)$$ thành $$PE(p-3)$$, nên điểm cao nhất rơi vào key ở vị trí $$p - 3$$, và cùng một ma trận đó dùng được ở mọi $$p$$.
 
 ## Tính tay các hàm sin với d = 4 {#the-sinusoids-for-d--4-by-hand}
+
 Lấy $$d = 4$$, khi đó có hai tần số: $$\omega_0 = 1$$ và $$\omega_1 = 1/10000^{2/4} = 1/100$$. Mã hóa là $$PE(pos) = \big(\sin pos,\ \cos pos,\ \sin(pos/100),\ \cos(pos/100)\big)$$.
 
 | vị trí | $$\sin pos$$ | $$\cos pos$$ | $$\sin(pos/100)$$ | $$\cos(pos/100)$$ |
@@ -61,19 +71,15 @@ Cả hai đều bằng $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, đ�
 
 **Phép xoay.** Xoay cặp đầu tiên của vị trí 1 một góc $$\omega_0 \cdot 1 = 1$$ radian: $$\cos 1 \cdot 0.8415 + \sin 1 \cdot 0.5403 = 0.4546 + 0.4546 = 0.9093$$ và $$-\sin 1 \cdot 0.8415 + \cos 1 \cdot 0.5403 = -0.7081 + 0.2919 = -0.4161$$: đúng bằng cặp đầu tiên của vị trí 2.
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="positional" data-config='{"d":32,"n":50}'></div>
-<figcaption>Thử xem: mỗi hàng là vector mã hóa của một vị trí (d tọa độ, xanh là dương, cam là âm). Các chiều thấp ở bên trái dao động nhanh, các chiều cao ở bên phải gần như không đổi. Di chuột lên một hàng: đường cong bên phải là tích vô hướng của hàng đó với mọi vị trí khác, đạt đỉnh d/2 tại chính nó và giữ nguyên hình dạng dù bạn di chuột tới đâu, vì nó chỉ phụ thuộc vào khoảng cách.</figcaption>
-</figure>
-
 ## Vị trí tuyệt đối học được {#learned-absolute-positions}
+
 GPT-2 và BERT thì *học* một vector cho mỗi vị trí: một bảng [[Embedding]] thứ hai với mỗi hàng ứng với một vị trí, được cộng vào embedding của token giống hệt như các hàm sin. Cách này chạy tốt trong phạm vi độ dài đã huấn luyện, nhưng một vị trí mà mô hình chưa từng thấy (chẳng hạn 1,025 khi huấn luyện với 1,024) đơn giản là không có vector nào, nên không thể chạy mô hình trên đầu vào dài hơn.
 
 Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của GPT-2 (bản small) gốc ra xem và so sánh nó với các hàm sin.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/positional-encoding-gpt2.png" alt="Ba panel. a: bản đồ nhiệt 1024 x 1024 của độ tương đồng cosine giữa các vector vị trí học được của GPT-2, đỏ là dương và xanh là âm; một dải đỏ rộng chạy dọc đường chéo, hai bên là các dải xanh và đỏ xen kẽ uốn cong về phía các góc, với độ tương đồng xuống tới khoảng −0.9. b: cùng loại bản đồ nhiệt cho mã hóa hình sin với d = 768; một đường chéo đỏ đậm mảnh trên nền đỏ nhạt, càng xa đường chéo càng phai dần, mọi độ tương đồng đều nằm giữa 0.16 và 1. c: ba thành phần chính đầu tiên của bảng vị trí GPT-2 vẽ theo vị trí; hai thành phần đầu là các dao động trơn gần ba chu kỳ trên 1024 vị trí, lệch nhau một phần tư chu kỳ như một cặp sin và cos, còn thành phần thứ ba giảm chậm, gần như đơn điệu." loading="lazy">
-<figcaption>Hình 1. Bảng vị trí học được của GPT-2 small (1024 vị trí × 768 chiều), lấy từ bộ trọng số đã công bố, so với mã hóa hình sin cùng kích thước. (a) Độ tương đồng cosine giữa mọi cặp vector vị trí học được. Các vị trí gần nhau gần như giống hệt nhau (độ tương đồng trung bình 0.997 ở khoảng cách 1), và độ tương đồng giảm dần đều theo khoảng cách, rồi chuyển sang âm (trung bình −0.48 ở khoảng cách 300) và lại dương: một làn sóng theo khoảng cách, giống hàm cos mà một cặp sin–cos tạo ra. (b) Mã hóa hình sin: nhọn ở khoảng cách 1 (0.973), sau đó là một nền nhạt, luôn dương và phai dần chậm (giá trị thấp nhất là 0.16), vì một phần tư số cặp tọa độ, những cặp chậm nhất, quay chưa tới một radian trên 1024 vị trí. (c) Dù mỗi vector có 768 tọa độ, chỉ ba hướng đã chiếm 90% sự biến thiên của bảng. Hai hướng đầu là các sóng trơn lệch nhau một phần tư chu kỳ, một cặp sin–cos giống loại mà công thức cài sẵn bằng tay, với tần số phù hợp cho ngữ cảnh 1024 token; hướng thứ ba thay đổi chậm trên toàn bộ phạm vi. Quá trình huấn luyện đã tự tìm lại một cách mã hóa ít chiều, giống như đồng hồ, mà không cần ai chỉ bảo.
+<figcaption>Hình 1. Những gì GPT-2 small học được, so với công thức hình sin. (a) Độ tương đồng giữa mọi cặp vector vị trí học được: các vị trí sát nhau gần như giống hệt, rồi độ tương đồng giảm, chuyển sang âm và tăng trở lại, giống một làn sóng. (b) Cùng bản đồ đó cho mã hóa hình sin: đậm ở gần đường chéo, nhạt ở những chỗ khác. (c) Ba hướng chiếm 90% sự biến thiên của bảng học được, và hai hướng đầu là hai sóng lệch nhau một phần tư chu kỳ. Quá trình huấn luyện đã tự tìm ra một cách mã hóa giống đồng hồ. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: embedding vị trí của GPT-2 small (Radford et al. 2019; openai-community/gpt2, giấy phép MIT). Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -90,6 +96,7 @@ $$
 Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở lớp dưới cùng, phải được giữ lại qua mọi lớp của luồng residual.
 
 ## Phép xoay mã hóa vị trí tương đối: RoPE {#rotations-encode-relative-position-rope}
+
 Phần lớn các LLM hiện đại (họ Llama và hầu hết các mô hình mở về sau) dùng **RoPE** (rotary position embedding). Nó không cộng thêm gì vào đầu vào. Thay vào đó, bên trong *mỗi* lớp attention, nó xoay mỗi query và key một góc tỉ lệ với vị trí của chính nó, dùng đúng các tần số $$\omega_i$$ như các hàm sin.
 
 Chia $$q$$ và $$k$$ thành $$d/2$$ cặp tọa độ. Ở đây $$d$$ là kích thước query của một head, gọi là $$d_k$$ trong [[Attention]], không phải độ rộng mô hình, và các $$\omega_i$$ cũng được tính với $$d$$ này. Gọi $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ là phép xoay một vector 2 chiều một góc $$\theta$$. Với cặp $$i$$, query ở vị trí $$m$$ và key ở vị trí $$n$$ trở thành
@@ -151,6 +158,7 @@ Vì sao thiết kế này hiệu quả:
 - **Không chỉ dành cho chuỗi.** Với một bức ảnh, có thể cho một số cặp tọa độ xoay theo hàng của patch và các cặp còn lại xoay theo cột, nhờ đó attention thấy được cả hai độ lệch. Các vision encoder mới làm như vậy ([[Vision Transformer]]), và một số mô hình thị giác–ngôn ngữ còn thêm chỉ số thứ ba cho thời gian ([[Vision-Language Models#Positions on a grid|Vị trí trên một lưới]]).
 
 ## Ngữ cảnh dài {#long-contexts}
+
 [[Language Models|Mô hình ngôn ngữ]] cần biết thứ tự để dự đoán token tiếp theo, và khả năng ngoại suy của cách mã hóa vị trí quyết định mô hình có chạy được trên ngữ cảnh dài hơn độ dài lúc huấn luyện hay không.
 
 Mô hình chỉ học được những góc mà nó đã thấy trong lúc huấn luyện. Khi vượt quá độ dài đã huấn luyện, các cặp chậm nhất quay tới những góc chưa từng gặp, và chất lượng giảm. Các phương pháp mở rộng ngữ cảnh co giãn lại các góc này: *position interpolation* (nội suy vị trí) chia các vị trí cho một hệ số để ngữ cảnh dài hơn được ánh xạ trở lại vào phạm vi đã huấn luyện (sau đó fine-tune ngắn), còn các phương pháp khác tăng cơ số 10000: các cặp chậm bị làm chậm nhiều nhất, còn cặp nhanh nhất ($$\omega_0 = 1$$) giữ nguyên (Llama 3 dùng cơ số 500,000). *ALiBi* đi theo một hướng khác: không dùng vector vị trí nào cả, chỉ cộng vào mỗi điểm attention một khoản phạt tỉ lệ với khoảng cách $$\lvert i - j \rvert$$, với độ dốc khác nhau cho mỗi head.
@@ -202,8 +210,21 @@ RoPE chỉ xoay query và key, vì chỉ tích vô hướng của chúng mới c
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): phần "Representing the order of the sequence using positional encoding", có bản đồ nhiệt của toàn bộ mã hóa.
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): module `PositionalEncoding` và đồ thị của nó.
 - [Dive into Deep Learning](https://d2l.ai/): mục Positional Information trong chương Attention: hàm sin dưới dạng phép xoay, RoPE, ALiBi và không mã hóa, được so sánh trên ngữ cảnh dài hơn lúc huấn luyện, kèm code.
 - [Sebastian Raschka, Understanding Positional Embeddings in Modern LLMs](https://magazine.sebastianraschka.com/p/understanding-positional-embeddings): đi từng bước từ bảng học được đến RoPE, kèm code PyTorch, rồi xem các mô hình gần đây dùng biến thể nào.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bạn sẽ tự cài đặt RoPE trong Transformer của bài tập đầu tiên.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Bảng vị trí học được của GPT-2 small (1024 vị trí × 768 chiều), lấy từ bộ trọng số đã công bố, so với mã hóa hình sin cùng kích thước.
+
+(a) Độ tương đồng cosine giữa mọi cặp vector vị trí học được. Các vị trí gần nhau gần như giống hệt nhau (độ tương đồng trung bình 0.997 ở khoảng cách 1), và độ tương đồng giảm dần đều theo khoảng cách, rồi chuyển sang âm (trung bình −0.48 ở khoảng cách 300) và lại dương: một làn sóng theo khoảng cách, giống hàm cos mà một cặp sin–cos tạo ra.
+
+(b) Mã hóa hình sin: nhọn ở khoảng cách 1 (0.973), sau đó là một nền nhạt, luôn dương và phai dần chậm (giá trị thấp nhất là 0.16), vì một phần tư số cặp tọa độ, những cặp chậm nhất, quay chưa tới một radian trên 1024 vị trí.
+
+(c) Dù mỗi vector có 768 tọa độ, chỉ ba hướng đã chiếm 90% sự biến thiên của bảng. Hai hướng đầu là các sóng trơn lệch nhau một phần tư chu kỳ, một cặp sin–cos giống loại mà công thức cài sẵn bằng tay, với tần số phù hợp cho ngữ cảnh 1024 token; hướng thứ ba thay đổi chậm trên toàn bộ phạm vi. Quá trình huấn luyện đã tự tìm lại một cách mã hóa ít chiều, giống như đồng hồ, mà không cần ai chỉ bảo.
+
+</div>

@@ -1,20 +1,37 @@
 ---
 title: Q-Learning
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [reinforcement-learning]
 ---
+
 > **Why it matters.** Q-learning finds an optimal policy without knowing the environment's transition probabilities: it learns the value of each action purely from experienced transitions. With a neural network in place of the table it becomes DQN, the algorithm that learned to play Atari games from pixels.
 
 **Builds on:** [[Markov Decision Processes]] · [[Stochastic Gradient Descent]] · [[Neural Networks]]<br>**Leads to:** [[Policy Gradients]]
 {: .nb-path}
 
 ## Learning from transitions instead of a model
+
 [[Markov Decision Processes|Value iteration]] finds the optimal action values $$Q^*$$ by sweeping over every state with the transition probabilities $$P(s' \mid s, a)$$ in hand. A robot or a game-playing agent has neither: it can only try an action and see what happens. Each experience is one **transition** $$(s, a, r, s')$$: in state $$s$$ I did $$a$$, got reward $$r$$, and landed in $$s'$$.
 
 The question of this note: can we reach $$Q^*$$ from a stream of such transitions alone? Q-learning says yes, with a one-line update, as long as every action keeps being tried in every state.
 
+A small robot walks on the grid below without a map. The first time it reaches +1 by luck, how many cells have learned something from it?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gridworld" data-config='{}'></div>
+<figcaption>Q-learning in a 3×4 world. Reaching +1 or −1 ends an episode (one walk). At first the robot moves blindly; later it takes the best move it knows, except for a share ε of random moves. The shading and the number show the value it has learned for each cell. Press ▶.</figcaption>
+</figure>
+
+What to notice:
+
+- After the first success only one cell has a value: the one right before the goal.
+- On the next walks, a cell learns when the robot steps from it into a cell that already has a value. So the knowledge spreads backwards from the goal.
+- In the end, the farther a cell is from the goal, the smaller its value. Each extra move multiplies it by 0.9.
+- The walks get shorter. With 100% random moves the values are still learned, but the walks stay long, because the robot never uses what it knows.
+
 ## From the Bellman equation to a sample
+
 Start from the Bellman optimality equation for $$Q^*$$, written as an expectation over the next state:
 
 $$
@@ -24,6 +41,7 @@ $$
 The right-hand side is an average we cannot compute (we do not know $$P$$), but every transition $$(s, a, r, s')$$ gives us one *sample* of the quantity inside the brackets. And estimating an average from samples one at a time is easy.
 
 ### Running averages
+
 Suppose we see numbers $$x_1, x_2, \dots$$ and want their mean. The mean of the first $$n$$ can be updated from the mean of the first $$n - 1$$:
 
 $$
@@ -37,6 +55,7 @@ $$
 $$
 
 ### Temporal-difference learning
+
 Apply this to values. For estimating $$V^\pi$$ while following $$\pi$$, the "sample" of $$V^\pi(s)$$ could be the full return $$G_t$$ observed until the episode ends (the **Monte Carlo** target), or it could be one real reward plus our current guess for the rest, $$r + \gamma V(s')$$ (the **temporal-difference** or TD target):
 
 $$
@@ -46,6 +65,7 @@ $$
 The bracket is the **TD error** $$\delta$$: how much better or worse the step went than expected. Using our own estimate inside the target is called **bootstrapping**. It has a price and a benefit. The target is biased while $$V$$ is wrong, but it depends on one random transition instead of a whole random future, so its [[Variance]] is much lower; and the agent can learn after every step instead of waiting for the episode to end.
 
 ## The Q-learning update
+
 Q-learning (Watkins, 1989) is TD learning applied to the Bellman *optimality* equation. After every transition $$(s, a, r, s')$$:
 
 $$
@@ -62,6 +82,7 @@ Convergence is guaranteed for tabular Q-learning (Watkins and Dayan, 1992) if tw
 In practice a small constant $$\alpha$$ is common; the estimates then hover near $$Q^*$$ instead of converging exactly.
 
 ## A corridor, three episodes by hand
+
 A corridor of four cells S1, S2, S3, S4. The agent starts in S1; actions are left (L) and right (R); moving left from S1 bumps the wall and stays. Entering S4 pays +1 and ends the episode; all other rewards are 0. Take $$\alpha = 0.5$$, $$\gamma = 0.9$$ and start with $$Q = 0$$ everywhere.
 
 **Episode 1**, an exploratory walk: S1 →R S2 →L S1 →R S2 →R S3 →R S4. Every update but the last has target $$0 + 0.9 \cdot 0 = 0$$, so nothing changes. The last transition has target $$r = 1$$ (terminal):
@@ -204,11 +225,13 @@ Two things to notice. The reward travels **backward one cell per episode**: S1 l
 </figure>
 
 ## Exploration: ε-greedy
+
 If the agent always took its current best action, it would never try the actions it currently underrates, and the convergence condition "every pair infinitely often" would fail. In the corridor, an agent that has only ever gone left from S2 has no evidence that right is better.
 
 The standard fix is **ε-greedy** behaviour: with probability $$\varepsilon$$ take a uniformly random action, otherwise take $$\arg\max_a Q(s, a)$$. Typically $$\varepsilon$$ starts near 1 and decays to a small value such as 0.05 or 0.01 as estimates improve. Every action keeps a nonzero probability, so every pair keeps being visited. Another cheap trick is **optimistic initialization**: start $$Q$$ above any achievable value, so untried actions look attractive until they are tried and disappoint.
 
 ## Off-policy learning: Q-learning versus SARSA
+
 Q-learning behaves with one policy (ε-greedy) but learns the value of another (greedy). That makes it **off-policy**: the $$\max_{a'}$$ in the target evaluates the greedy action in $$s'$$, whatever the agent actually does there. As a bonus, it can learn from transitions generated by anyone, including old versions of itself or a human demonstrator.
 
 The **on-policy** alternative, SARSA (named after the tuple $$s, a, r, s', a'$$ it uses), replaces the max by the action the agent really takes next:
@@ -223,11 +246,12 @@ Figure 2 reruns that experiment: both algorithms with the same step size and the
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/q-learning-cliff-walking.png" alt="Three panels. a: return per episode over 500 episodes for Q-learning and SARSA with epsilon 0.1; both rise from below −100 within about 100 episodes, then SARSA levels off near −27 and Q-learning near −50 with a much wider band. b: two 4 by 12 grids with the cliff along the bottom row between start and goal; Q-learning's greedy path runs along the row just above the cliff in all 50 runs, SARSA's path climbs to the top row and back down. c: average return over the last 100 episodes against epsilon from 0 to 0.3; both equal −13 at epsilon 0, Q-learning falls to about −195 at 0.3 while SARSA falls only to about −59." loading="lazy">
-<figcaption>Figure 2. Q-learning and SARSA on Sutton and Barto's cliff-walking task (simulated): −1 per step, −100 and a return to the start for stepping into the cliff; α = 0.5, γ = 1. (a) Online return while learning with ε = 0.1, smoothed over 10 episodes. Over the last 100 episodes SARSA averages −27.6 per episode and Q-learning −50.2: Q-learning walks the edge, and its random actions keep pushing it off. (b) The greedy paths after 500 episodes. Q-learning finds the optimal 13-step path along the cliff in all 50 runs. SARSA learns a detour away from the edge; its most common greedy path takes 17 steps (37 of 50 runs). (c) The gap is the price of exploring. At ε = 0 both earn the optimal −13; as ε grows, Q-learning's online return falls much faster (−195 at ε = 0.3, against −59 for SARSA). Q-learning learns the value of the greedy policy, SARSA the value of the policy it actually follows.
+<figcaption>Figure 2. Q-learning and SARSA walk along a cliff (simulated). (a) While learning, Q-learning earns less, because its random moves keep pushing it off the edge. (b) Without random moves its path is the shortest one; SARSA prefers a detour away from the edge. (c) The more random moves, the larger the gap. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
 </figure>
 
 ## Deep Q-networks
+
 A table needs one entry per state–action pair, which is hopeless for images: an Atari screen has more possible states than could ever be visited. The fix is to approximate $$Q^*$$ with a [[Neural Networks|neural network]] $$Q_\theta(s, a)$$ that generalizes across similar states. For discrete actions the network takes the state and outputs one value per action, so one forward pass gives the whole row of the Q-table.
 
 Turn the tabular update into a regression problem: the TD target is the label and the squared TD error the [[Loss Functions|loss]], minimized by [[SGD]] over sampled transitions:
@@ -242,6 +266,7 @@ Here $$\mathcal{D}$$ is a buffer of stored transitions and $$\theta^-$$ an older
 - **A target network.** The target uses a frozen copy $$\theta^-$$ of the weights, refreshed every few thousand steps (or slowly averaged toward $$\theta$$). Without it, every update moves the label it is chasing, since target and prediction share weights, and errors can feed back into themselves.
 
 ## Overestimation and Double DQN
+
 The max in the target has a systematic bias. Suppose the estimates are noisy but unbiased, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ with $$\mathbb{E}[\epsilon_{a'}] = 0$$. Because the max is a convex function, Jensen's inequality gives
 
 $$
@@ -259,6 +284,7 @@ $$
 If the two networks' errors are roughly independent, the action that looks best because of noise in $$Q_\theta$$ is not systematically overrated by $$Q_{\theta^-}$$, and most of the upward bias disappears. It is a one-line change and standard in modern value-based agents.
 
 ## Where value-based methods struggle
+
 - **Function approximation, bootstrapping and off-policy data together** (Sutton and Barto's "deadly triad") can make value estimates diverge; replay and target networks reduce the risk but do not remove it.
 - **Continuous or huge action spaces**: $$\max_{a'}$$ over a robot's joint torques, or over all possible sentences, is itself an optimization problem.
 - **Stochastic policies**: the greedy policy is deterministic, but in games against opponents, or when we want diverse outputs, a stochastic policy is what we need.
@@ -303,6 +329,17 @@ The reward travels back one cell per episode: $$Q(S9, R)$$ becomes nonzero in ep
 </details>
 
 ## Learn more
+
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 6 (Temporal-Difference Learning), section on Q-learning; ch. 5 for Monte Carlo methods as background.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): lectures on model-free control and deep Q-learning.
 - [Lilian Weng, "A (Long) Peek into Reinforcement Learning"](https://lilianweng.github.io/posts/2018-02-19-rl-overview/): a compact map from MDPs to TD, Q-learning and DQN.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Q-learning and SARSA on Sutton and Barto's cliff-walking task (simulated): −1 per step, −100 and a return to the start for stepping into the cliff; α = 0.5, γ = 1. (a) Online return while learning with ε = 0.1, smoothed over 10 episodes. Over the last 100 episodes SARSA averages −27.6 per episode and Q-learning −50.2: Q-learning walks the edge, and its random actions keep pushing it off.
+
+(b) The greedy paths after 500 episodes. Q-learning finds the optimal 13-step path along the cliff in all 50 runs. SARSA learns a detour away from the edge; its most common greedy path takes 17 steps (37 of 50 runs).
+
+(c) The gap is the price of exploring. At ε = 0 both earn the optimal −13; as ε grows, Q-learning's online return falls much faster (−195 at ε = 0.3, against −59 for SARSA). Q-learning learns the value of the greedy policy, SARSA the value of the policy it actually follows.
+
+</div>

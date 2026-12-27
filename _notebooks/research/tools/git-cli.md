@@ -1,6 +1,6 @@
 ---
 title: Git on the Command Line
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]
@@ -274,7 +274,7 @@ Git can undo almost anything that was committed. It cannot undo what was never c
 
 ### The reflog: the safety net
 
-Suppose you ran `git reset --hard HEAD~3` and realise the three commits were needed. They are not gone. Git keeps a log of every position HEAD has had, the **reflog**:
+Suppose you ran `git reset --hard HEAD~3` and realize the three commits were needed. They are not gone. Git keeps a log of every position HEAD has had, the **reflog**:
 
 ```bash
 git reflog                       # every place HEAD has been, newest first, e.g.  a1b2c3d HEAD@{1}: commit: Add focal loss
@@ -432,7 +432,7 @@ It is in the staging area. Plain `git diff` compares the working tree with the s
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You ran `git reset --hard HEAD~3` and then realised you need those three commits. How do you get them back?</summary>
+<summary markdown="span">You ran `git reset --hard HEAD~3` and then realized you need those three commits. How do you get them back?</summary>
 
 Run `git reflog`, find the line where HEAD was at the newest of the three commits, and make a branch there with `git switch -c rescue <hash>` (or `git reset --hard <hash>` to move the current branch back). Committed work stays in the reflog for weeks (see [The reflog](#the-reflog-the-safety-net)); only uncommitted edits that `--hard` overwrote are lost for good.
 

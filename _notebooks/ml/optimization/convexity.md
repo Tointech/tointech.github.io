@@ -1,10 +1,11 @@
 ---
 title: Convexity
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [optimization]
 aliases: [Convex]
 ---
+
 > **Why it matters.** For a convex loss every local minimum is a global minimum, so [[Gradient Descent]] provably finds the best answer, at a rate you can predict. Linear regression, logistic regression and SVMs are convex; neural networks are not. Knowing the difference tells you which guarantees you can count on and why deep learning works without them.
 
 **Builds on:** [[Gradient Descent]] · [[Hessian]] · [[Eigenvalues]] · [[Linear Regression]] · [[Logistic Regression]]<br>**Leads to:** [[Neural Networks]] · [[Backpropagation]]
@@ -110,6 +111,15 @@ Two more consequences. The set of minimizers is convex (if two points are optima
 
 Convexity says where gradient descent ends up; two extra numbers say how fast. Assume the curvature is bounded on both sides: every eigenvalue of the Hessian lies between $$\mu > 0$$ and $$\beta$$. The upper bound is **$$\beta$$-smoothness** (the [[Gradient Descent]] note uses it for the descent lemma); the lower bound is **$$\mu$$-strong convexity**. Their ratio $$\kappa = \beta/\mu$$ is the **condition number**.
 
+Two facts work together. Each step makes progress in proportion to the squared gradient, and strong convexity makes the gradient large whenever the loss is far above its minimum $$L^\ast$$. With learning rate $$\eta = 1/\beta$$ this gives
+
+$$
+L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Where the factor comes from, in three steps</summary>
+
 **Step 1: each step makes progress.** With learning rate $$\eta = 1/\beta$$, the descent lemma gives
 
 $$
@@ -128,11 +138,9 @@ $$
 L^\ast \ge L(\theta) - \frac{\lVert g \rVert^2}{2\mu} \quad \Rightarrow \quad \lVert g \rVert^2 \ge 2\mu\, \big(L(\theta) - L^\ast\big) .
 $$
 
-**Step 3: combine.** Put step 2 into step 1 and subtract $$L^\ast$$ from both sides:
+**Step 3: combine.** Put step 2 into step 1 and subtract $$L^\ast$$ from both sides. The result is the bound above.
 
-$$
-L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
-$$
+</details>
 
 The gap to the optimum shrinks by at least a fixed factor every step: **linear convergence** (linear on a log plot). With $$\kappa = 10$$, the factor is $$0.9$$, and cutting the gap by $$10^6$$ takes at most $$\ln(10^6)/(-\ln 0.9) \approx 131$$ steps. With $$\kappa = 1000$$ it takes at most about 13,800. (On a quadratic bowl the gap shrinks by the square of this factor, $$(1 - 1/\kappa)^2$$, so half as many steps are enough; Figure 2 of [[Gradient Descent]] measures that rate.) The condition number, not the dimension, sets the cost; that is why the narrow valleys in [[Gradient Descent]] are slow, and why [[Momentum and Adam|momentum]] (which improves the dependence to $$\sqrt\kappa$$ on quadratics) and preconditioning help.
 

@@ -1,11 +1,12 @@
 ---
 title: Experiment Tracking and Reproducibility
 subtitle: "Theo dõi thí nghiệm và khả năng tái lập"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
 ---
+
 > **Vì sao quan trọng?** Ba tháng sau một lần chạy, bạn sẽ cần trả lời: code nào, dữ liệu nào, thiết lập nào và phần mềm nào đã tạo ra con số này, và có lấy lại được nó không? Không có ghi chép thì câu trả lời thật lòng là "không", và một kết quả không chạy lại được thì không thể xây tiếp, không thể debug và không thể bảo vệ. Khả năng tái lập (reproducibility) phần lớn là những thói quen rẻ tiền: đặt seed cho mọi thứ có thể đặt, giữ cấu hình trong một file, ghi log các chỉ số và sản phẩm (artifact), và ghi phiên bản code, phiên bản dữ liệu và môi trường vào mỗi lần chạy. Bài này giải thích vì sao các lần chạy lại khác nhau, việc đặt seed đảm bảo được gì và không đảm bảo được gì, và cách tổ chức thí nghiệm để mọi con số đều truy ngược được về nguồn gốc của nó.
 
 **Cần biết trước:** [[Experiments and Statistics]] · [[Git on the Command Line]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Debugging Training]] · [[Job Schedulers and Slurm]] · [[tmux and Long-Running Jobs]]
@@ -27,7 +28,7 @@ Một khác biệt nhỏ như vậy quan trọng tới đâu tùy vào động l
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reproducibility-seed-spread.png" alt="Ba panel. a: accuracy trên tập test theo epoch cho 30 seed của cùng một script huấn luyện, mỗi seed một đường xanh mảnh, trung bình màu đen; các đường tăng từ khoảng 82% lên khoảng 97.1% đến 98.3% sau 30 epoch. b: accuracy cuối cùng trên tập test của 30 lần chạy trong mỗi điều kiện: cả hai seed thay đổi (độ lệch chuẩn 0.31 điểm), chỉ seed khởi tạo thay đổi (0.34), chỉ seed thứ tự dữ liệu thay đổi (0.30), và cùng seed cho cả 30 lần chạy (0, tất cả đều 97.36%). c: khoảng cách L2 giữa vector tham số của hai lần chạy theo bước huấn luyện, thang log. Với thứ tự dữ liệu khác, khoảng cách tăng nhanh lên khoảng 2.3 ở learning rate 0.05 và khoảng 11.6 ở learning rate 0.2. Với một trọng số bị xê dịch 1e-7, khoảng cách ở dưới 1e-5 với learning rate 0.05, nhưng với learning rate 0.2 nó nhảy vọt sau 150 đến 250 bước rồi đi ngang gần 0.5." width="680" loading="lazy">
-<figcaption>Hình 1. Độ phân tán giữa các lần chạy, đo thực tế. Một MLP PyTorch (64 đầu vào, 128 đơn vị ẩn, 10 lớp; SGD với momentum 0.9, learning rate 0.05, batch 32, 30 epoch) trên 1,078 ảnh huấn luyện và 719 ảnh test chữ số viết tay, chỉ dùng CPU, một luồng. Khởi tạo và thứ tự xáo trộn có seed riêng. (a) 30 seed: các đường cong tách ra và kết thúc trong khoảng 97.1% đến 98.3% (trung bình 97.7%). (b) Accuracy cuối cùng khi cả hai seed thay đổi, khi chỉ một trong hai thay đổi, và khi cả hai cố định: riêng một nguồn đã cho toàn bộ độ phân tán, còn seed cố định cho các lần chạy giống hệt nhau. Một ảnh test bằng 0.14 điểm, nên các giá trị nằm trên những mức rời rạc. (c) Hai lần chạy trôi xa nhau tới đâu: cùng khởi tạo nhưng thứ tự dữ liệu khác (xanh lá), hoặc một trọng số đổi 10⁻⁷ (đỏ), ở learning rate của panel a và b (nét đứt) và ở 0.2 (nét liền).
+<figcaption>Hình 1. Cùng một mạng nhỏ được huấn luyện nhiều lần trên ảnh chữ số. (a) 30 seed: các đường cong tách ra và kết thúc trong khoảng 97.1% đến 98.3%. (b) Chỉ đổi khởi tạo, hoặc chỉ đổi thứ tự dữ liệu, đã cho toàn bộ độ phân tán; cố định cả hai thì các lần chạy giống hệt nhau. (c) Hai lần chạy trôi xa nhau tới đâu, ở learning rate nhỏ (nét đứt) và lớn (nét liền): khi đổi thứ tự dữ liệu (xanh lá), hoặc khi một trọng số đổi 10⁻⁷ (đỏ). <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin và Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, bản đi kèm scikit-learn. Hình vẽ riêng cho notebook này (mô hình được huấn luyện trên CPU của máy chủ).</span></figcaption>
 </figure>
 
@@ -84,7 +85,7 @@ Truyền một `generator` riêng còn tách thứ tự dữ liệu khỏi việ
 torch.use_deterministic_algorithms(True)       # error on any op without a deterministic version
 torch.backends.cudnn.benchmark = False         # do not autotune: the chosen algorithm could change
 torch.backends.cudnn.deterministic = True      # deterministic cuDNN convolutions only
-# cuBLAS also needs this environment variable, set before CUDA is initialised:
+# cuBLAS also needs this environment variable, set before CUDA is initialized:
 #   export CUBLAS_WORKSPACE_CONFIG=:4096:8
 ```
 
@@ -337,3 +338,15 @@ Nó tái lập được đến từng bit: trên cùng phần cứng và phần 
 - Summers và Dinneen, [Nondeterminism and Instability in Neural Network Optimization](https://arxiv.org/abs/2103.04514) (ICML 2021): mọi nguồn không tất định, kể cả chỉ một bit bị lật lúc khởi tạo, đều tạo ra độ dao động giữa các lần chạy tương tự nhau.
 - Bouthillier et al., [Accounting for Variance in Machine Learning Benchmarks](https://arxiv.org/abs/2103.03098) (MLSys 2021): việc lấy mẫu dữ liệu, khởi tạo và thứ tự dữ liệu mỗi thứ đóng góp bao nhiêu vào phương sai của benchmark, và cách so sánh các phương pháp khi có phương sai đó.
 - [The Turing Way](https://book.the-turing-way.org/): một cẩm nang mở về nghiên cứu có thể tái lập, với các chương về quản lý phiên bản, quản lý dữ liệu, môi trường tính toán và container.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Độ phân tán giữa các lần chạy, đo thực tế. Một MLP PyTorch (64 đầu vào, 128 đơn vị ẩn, 10 lớp; SGD với momentum 0.9, learning rate 0.05, batch 32, 30 epoch) trên 1,078 ảnh huấn luyện và 719 ảnh test chữ số viết tay, chỉ dùng CPU, một luồng. Khởi tạo và thứ tự xáo trộn có seed riêng.
+
+(a) 30 seed: các đường cong tách ra và kết thúc trong khoảng 97.1% đến 98.3% (trung bình 97.7%).
+
+(b) Accuracy cuối cùng khi cả hai seed thay đổi, khi chỉ một trong hai thay đổi, và khi cả hai cố định: riêng một nguồn đã cho toàn bộ độ phân tán, còn seed cố định cho các lần chạy giống hệt nhau. Một ảnh test bằng 0.14 điểm, nên các giá trị nằm trên những mức rời rạc.
+
+(c) Hai lần chạy trôi xa nhau tới đâu: cùng khởi tạo nhưng thứ tự dữ liệu khác (xanh lá), hoặc một trọng số đổi 10⁻⁷ (đỏ), ở learning rate của panel a và b (nét đứt) và ở 0.2 (nét liền).
+
+</div>

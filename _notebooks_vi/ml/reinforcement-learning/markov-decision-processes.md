@@ -1,22 +1,25 @@
 ---
 title: Markov Decision Processes
 subtitle: "Quá trình quyết định Markov"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
 ---
+
 > **Vì sao quan trọng?** MDP là ngôn ngữ chuẩn của reinforcement learning (RL, học tăng cường): một agent quan sát một trạng thái, thực hiện một hành động, nhận một phần thưởng rồi rơi vào một trạng thái mới. Mọi thuật toán RL, từ agent chơi game đến RLHF cho mô hình ngôn ngữ, đều là một cách tìm policy tốt trong một MDP nào đó.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Đọc tiếp:** [[Q-Learning]] · [[Policy Gradients]]
 {: .nb-path}
 
 ## Một agent trong vòng lặp {#an-agent-in-a-loop}
+
 Một robot hút bụi phải quyết định đi đâu tiếp theo. Một chương trình chơi cờ phải chọn nước đi. Một mô hình ngôn ngữ phải chọn token tiếp theo cho câu trả lời mà một reward model sẽ chấm điểm. Cả ba có chung một cấu trúc: ở mỗi bước, agent **quan sát một trạng thái (state)**, **chọn một hành động (action)**, nhận một **phần thưởng (reward)**, và thế giới chuyển sang một **trạng thái mới**, một phần là ngẫu nhiên. Agent muốn gom được càng nhiều phần thưởng càng tốt về lâu dài, chứ không chỉ ngay lúc này.
 
 Cái khó nằm ở chữ "về lâu dài". Một nước đi tốn kém lúc này (trả giá để sang một căn phòng tốt hơn, hy sinh một quân cờ) có thể được đền đáp về sau. Markov decision process (MDP, quá trình quyết định Markov) là mô hình toán học đơn giản nhất cho phép phát biểu chính xác sự đánh đổi này, và trả lời gọn gàng câu hỏi "hành động thế nào là tốt nhất".
 
 ## Năm thành phần {#the-five-ingredients}
+
 Một MDP là một bộ $$(\mathcal{S}, \mathcal{A}, P, R, \gamma)$$:
 
 - $$\mathcal{S}$$, tập các **trạng thái**: mọi thứ agent cần biết về tình huống hiện tại.
@@ -77,6 +80,7 @@ $$
 Hình 1 là ví dụ xuyên suốt bài. Ở A, agent có thể *stay* (ở lại: phần thưởng 0, vẫn ở A) hoặc *go* (đi: trả 1, đến được B với xác suất 0.8). Ở B, agent có thể *stay* (được 2, nhưng trượt về A với xác suất 0.1) hoặc *go* về A (phần thưởng 0). Policy hiển nhiên (sang B rồi ở lại đó) là đúng, nhưng ta muốn một phương pháp tìm ra được nó ngay cả trong một MDP có một triệu trạng thái.
 
 ## Policy và return {#policies-and-returns}
+
 Một **policy (chính sách)** $$\pi(a \mid s)$$ là quy tắc agent dùng để chọn hành động: một phân phối trên các hành động cho mỗi trạng thái. Policy tất định (deterministic) đặt xác suất 1 vào một hành động duy nhất.
 
 Chạy một policy sinh ra một quỹ đạo (trajectory) $$s_0, a_0, r_1, s_1, a_1, r_2, \dots$$. **Return** (tổng phần thưởng chiết khấu) tính từ thời điểm $$t$$ là tổng các phần thưởng tương lai đã được chiết khấu:
@@ -100,6 +104,7 @@ G_t = r_{t+1} + \gamma \big( r_{t+2} + \gamma r_{t+3} + \dots \big) = r_{t+1} + 
 $$
 
 ## Hàm giá trị {#value-functions}
+
 Return là ngẫu nhiên: nó phụ thuộc vào hành động mà policy lấy mẫu và vào nơi các bước chuyển dẫn tới. Cái ta tối ưu được là [[Expectation|giá trị kỳ vọng]] của nó. Có hai phiên bản hữu ích:
 
 $$
@@ -115,6 +120,7 @@ $$
 Đẳng thức thứ nhất nói: giá trị của một trạng thái là trung bình các giá trị hành động, có trọng số theo policy. Đẳng thức thứ hai nói: giá trị của một hành động là phần thưởng tức thời cộng với giá trị đã chiết khấu của nơi nó dẫn tới, lấy trung bình trên các nơi có thể tới. $$Q$$ tiện dùng hơn trong thực tế, vì nó cho phép so sánh các hành động mà không cần biết $$P$$; đó là nền tảng của [[Q-Learning]].
 
 ## Phương trình Bellman {#the-bellman-equation}
+
 Giá trị bây giờ = phần thưởng tức thời + giá trị đã chiết khấu của nơi bạn tới. Dưới đây là chứng minh, mỗi dòng một bước. Bắt đầu từ định nghĩa và dùng công thức truy hồi của return:
 
 $$
@@ -142,6 +148,7 @@ $$
 Ma trận nghịch đảo tồn tại vì mỗi hàng của $$P^\pi$$ có tổng bằng 1, nên mọi trị riêng của $$\gamma P^\pi$$ có môđun không quá $$\gamma < 1$$, và do đó $$I - \gamma P^\pi$$ không thể có trị riêng bằng 0.
 
 ### Đánh giá một policy trên MDP hai trạng thái {#evaluating-a-policy-on-the-two-state-mdp}
+
 Xét policy "go ở A, stay ở B" với $$\gamma = 0.9$$. Viết phương trình Bellman cho từng trạng thái:
 
 $$
@@ -163,6 +170,7 @@ $$
 Thử kiểm tra xem có hợp lý không: ở B, agent được 2 mỗi bước trong khoảng 10 bước hiệu dụng, nên giá trị cỡ 20 là điều dễ đoán; thỉnh thoảng bị trượt về A, nơi nó phải trả giá để quay lại, kéo giá trị xuống còn 17. Policy lười "stay ở mọi nơi" cho $$V_A = 0$$ và $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: nó không bao giờ chịu bỏ chi phí để rời A, còn ở B thì sớm muộn cũng trượt về A và kẹt luôn ở đó.
 
 ## Giá trị tối ưu và phương trình tối ưu Bellman {#optimal-values-and-the-bellman-optimality-equation}
+
 Policy $$\pi$$ tốt ít nhất bằng $$\pi'$$ nếu $$V^\pi(s) \ge V^{\pi'}(s)$$ ở *mọi* trạng thái. Một MDP hữu hạn luôn có một policy tối ưu $$\pi^*$$ tốt nhất ở mọi trạng thái cùng lúc, và có thể chọn nó là tất định. Các giá trị của nó được ký hiệu là $$V^*$$ và $$Q^*$$.
 
 Agent tối ưu chọn hành động tốt nhất thay vì lấy trung bình theo một policy, nên phép lấy trung bình theo $$a$$ trong phương trình Bellman trở thành phép lấy max:
@@ -174,6 +182,7 @@ $$
 Khi đã biết $$Q^*$$, hành động tối ưu trở nên đơn giản: $$\pi^*(s) = \arg\max_a Q^*(s, a)$$. Đó là lý do phần lớn RL xoay quanh việc ước lượng $$Q^*$$. Phép max làm phương trình trở thành phi tuyến, nên không còn giải bằng ma trận nghịch đảo được; thay vào đó, ta lặp.
 
 ## Value iteration {#value-iteration}
+
 **Value iteration** (lặp giá trị) biến phương trình tối ưu thành một phép cập nhật. Bắt đầu từ một $$V_0$$ bất kỳ (chẳng hạn toàn số 0) và lặp lại cho mọi trạng thái:
 
 $$
@@ -183,6 +192,7 @@ $$
 Viết gọn là $$V_{k+1} = \mathcal{T} V_k$$, trong đó $$\mathcal{T}$$ là **toán tử tối ưu Bellman (Bellman optimality operator)**. Sau $$k$$ lượt quét (sweep) qua mọi trạng thái, $$V_k(s)$$ là return kỳ vọng tốt nhất có thể đạt được trong $$k$$ bước (cộng thêm $$V_0$$ đã chiết khấu ở cuối). Vì vậy, thông tin về phần thưởng lan dần ra từ nơi nó xuất hiện, mỗi lượt quét thêm một bước.
 
 ### Ba lượt quét trên gridworld 2×2 {#three-sweeps-on-a-22-gridworld}
+
 Bốn ô: A (trên trái), B (trên phải), C (dưới trái) và đích G (dưới phải). Các hành động là lên, xuống, trái, phải. Một bước di chuyển thành công với xác suất 0.8; nếu không, agent đứng yên tại chỗ (sàn trơn). Đi vào G được +1 và kết thúc episode, nên $$V(G) = 0$$; mọi phần thưởng khác bằng 0; $$\gamma = 0.9$$.
 
 Do tính đối xứng, B và C có cùng giá trị; nước đi tốt nhất của chúng là vào G. Nước đi tốt nhất của A là về phía B (hoặc C). Hai phép cập nhật là:
@@ -204,13 +214,19 @@ Bảng dưới liệt kê các giá trị sau mỗi lượt quét đồng bộ, 
 Sau lượt quét 1, chỉ những ô kề đích mới "biết" về đích; sau lượt quét 2, tin tức đã tới A. Các lượt quét còn lại chỉ tinh chỉnh các con số để tính đến xác suất bị trượt, với sai số giảm theo một hệ số gần như không đổi mỗi lần. Lấy argmax ở bất kỳ lượt quét nào từ lượt 2 trở đi đều đã cho ra policy tối ưu, từ rất lâu trước khi các giá trị hội tụ; chính nhận xét này dẫn tới policy iteration ở phần dưới.
 
 ## Vì sao value iteration hội tụ {#why-value-iteration-converges}
+
 Khẳng định: $$\mathcal{T}$$ là một **ánh xạ co (contraction)** theo chuẩn max $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. Với hai vector giá trị bất kỳ $$V$$ và $$U$$:
 
 $$
 \lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .
 $$
 
-Chứng minh cho một trạng thái $$s$$. Đặt $$f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')$$ và $$g(a)$$ là biểu thức tương tự với $$U$$. Giá trị max không thể thay đổi nhiều hơn mức thay đổi lớn nhất tại từng điểm, $$\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert$$. Trong $$f - g$$, các phần thưởng triệt tiêu nhau:
+Nói bằng lời: một lượt quét thay mỗi giá trị bằng một trung bình trên các trạng thái kế tiếp, nhân với $$\gamma$$. Trung bình của các khoảng cách không bao giờ lớn hơn khoảng cách lớn nhất, và $$\gamma$$ làm nó nhỏ thêm.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh: vì sao một lượt quét thu hẹp khoảng cách</summary>
+
+Xét một trạng thái $$s$$. Đặt $$f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')$$ và $$g(a)$$ là biểu thức tương tự với $$U$$. Giá trị max không thể thay đổi nhiều hơn mức thay đổi lớn nhất tại từng điểm, $$\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert$$. Trong $$f - g$$, các phần thưởng triệt tiêu nhau:
 
 $$
 \lvert (\mathcal{T}V)(s) - (\mathcal{T}U)(s) \rvert \le \max_a \Big\lvert \gamma \sum_{s'} P(s' \mid s, a) \big( V(s') - U(s') \big) \Big\rvert
@@ -226,6 +242,8 @@ $$
 
 Bước cuối dùng việc các xác suất có tổng bằng 1: trung bình của một dãy số không thể lớn hơn số lớn nhất trong dãy. Lấy max theo $$s$$ ở vế trái là ra khẳng định.
 
+</details>
+
 Theo định lý điểm bất động Banach, một ánh xạ co có đúng một điểm bất động, và lặp ánh xạ đó từ bất kỳ điểm xuất phát nào cũng hội tụ về điểm này. Điểm bất động của $$\mathcal{T}$$ là $$V^*$$, vì $$V^*$$ thỏa phương trình tối ưu. Áp dụng bất đẳng thức với $$U = V^*$$ (khi đó $$\mathcal{T}U = U$$) $$k$$ lần, ta được một tốc độ hội tụ cụ thể:
 
 $$
@@ -238,11 +256,12 @@ Hình 2 chạy value iteration đến cùng, trên một gridworld đủ lớn �
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/markov-decision-processes-value-iteration.png" alt="Ba panel. a: một gridworld 5 x 7 có tường, một đích +1 và một hố −1 ở mép phải, tô màu theo giá trị sau 4 lượt quét của value iteration; chỉ chín ô gần đích khác 0, với các mũi tên tham lam chỉ về phía đích. b: cùng lưới đó sau khi hội tụ, mọi ô được tô màu từ 0.30 đến 0.98, các mũi tên tạo thành đường đi tới đích tránh được hố; ô dưới cùng bên trái có giá trị 0.34. c: sai số chuẩn max theo số lượt quét trên thang log cho MDP hai trạng thái: hai đường thẳng cho gamma 0.9 và 0.99 nằm trên các cận co nét đứt tương ứng, có vòng tròn đánh dấu nơi sai số đạt 1 phần trăm ở lượt quét 44 và 458, và một đường gridworld màu xám giảm nhanh hơn nhiều." loading="lazy">
-<figcaption>Hình 2. Value iteration, tính từ đầu đến cuối. (a) Một gridworld 5×7 có tường (xám đậm), một đích trị giá +1 và một hố trị giá −1, cả hai đều kết thúc episode. Giống ví dụ 2×2, một bước di chuyển thành công với xác suất 0.8 và nếu không thì agent đứng yên; γ = 0.9. Sau 4 lượt quét từ V₀ = 0, chỉ 9 ô cách đích trong vòng bốn bước mới có giá trị khác 0; các mũi tên chỉ hành động tham lam tại đó. (b) V* đã hội tụ và policy tối ưu. Các ô cạnh hố đi vòng tránh nó, và ô dưới cùng bên trái có giá trị 0.34. Policy tham lam ngừng thay đổi sau 9 lượt quét, trong khi các giá trị vẫn tiếp tục được tinh chỉnh. (c) Sai số theo chuẩn max trên MDP hai trạng thái của Hình 1. Nó nằm đúng trên cận co γᵏ‖V₀ − V*‖∞ (nét đứt) và giảm còn 1% giá trị ban đầu sau 44 lượt quét với γ = 0.9 và 458 lượt với γ = 0.99. Gridworld (xám) đạt mức đó chỉ sau 16 lượt quét vì các episode của nó có kết thúc: cận trên là trường hợp xấu nhất, ứng với những bài toán kéo dài mãi mãi.
+<figcaption>Hình 2. Value iteration từ đầu đến cuối. (a) Một gridworld có tường (xám đậm), một đích (+1) và một hố (−1). Sau 4 lượt quét, giá trị mới lan tới các ô cách đích trong vòng bốn bước; mũi tên chỉ hành động tham lam. (b) Các giá trị cuối cùng và policy tối ưu, vốn đi vòng tránh hố. (c) Sai số trên MDP hai trạng thái của Hình 1 giảm theo hệ số γ sau mỗi lượt quét (nét đứt: cận trên); gridworld (xám) nhanh hơn vì các episode của nó có kết thúc. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
 ## Policy iteration {#policy-iteration}
+
 Value iteration làm cả việc đánh giá lẫn cải thiện trong cùng một lượt quét. **Policy iteration** (lặp policy) tách hai việc đó ra:
 
 1. **Đánh giá**: tính chính xác $$V^\pi$$ (giải hệ phương trình tuyến tính, hoặc lặp toán tử kỳ vọng).
@@ -259,6 +278,7 @@ Trên MDP hai trạng thái, bắt đầu từ policy lười "stay, stay" với
 Đánh giá policy "go, stay" cho $$V = (13.74, 17.03)$$, như đã tính ở trên. Cải thiện thêm lần nữa: $$Q(A, \text{stay}) = 0.9 \cdot 13.736 = 12.36 < 13.74$$ và $$Q(B, \text{go}) = 12.36 < 17.03$$, nên không có gì thay đổi, và "go ở A, stay ở B" là tối ưu chỉ sau hai vòng. Ngược lại, value iteration bắt đầu từ 0 cho $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ sau ba lượt quét, vẫn còn rất xa $$(13.74, 17.03)$$, vì với $$\gamma = 0.9$$ sai số chỉ giảm 10% sau mỗi lượt quét.
 
 ## Khi không biết mô hình {#when-the-model-is-unknown}
+
 Value iteration và policy iteration là **lập kế hoạch (planning)**: chúng cần $$P$$ và $$R$$ được viết ra tường minh, và phải quét qua mọi trạng thái. Cả hai giả định này đều không đúng trong phần lớn các bài toán thú vị. Không ai đưa sẵn cho bạn xác suất chuyển trạng thái của game Atari hay của một cuộc trò chuyện với con người, và cờ vây có nhiều trạng thái đến mức không bao giờ liệt kê hết được.
 
 Reinforcement learning giữ lại các phương trình Bellman nhưng thay các tổng theo $$s'$$ bằng **mẫu** lấy từ kinh nghiệm, và thay các bảng bằng các hàm xấp xỉ như [[Neural Networks]]. Từ đó có hai họ phương pháp:
@@ -304,6 +324,19 @@ Muốn hành động tham lam từ $$V^*$$, bạn phải nhìn trước một b�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): chương 3 (Finite MDPs) và chương 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng đầu tiên về MDP, đánh giá policy và lập kế hoạch.
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): phần ghi chú về reinforcement learning và điều khiển (MDP, value iteration và policy iteration).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Value iteration, tính từ đầu đến cuối.
+
+(a) Một gridworld 5×7 có tường (xám đậm), một đích trị giá +1 và một hố trị giá −1, cả hai đều kết thúc episode. Giống ví dụ 2×2, một bước di chuyển thành công với xác suất 0.8 và nếu không thì agent đứng yên; γ = 0.9. Sau 4 lượt quét từ V₀ = 0, chỉ 9 ô cách đích trong vòng bốn bước mới có giá trị khác 0; các mũi tên chỉ hành động tham lam tại đó.
+
+(b) V\* đã hội tụ và policy tối ưu. Các ô cạnh hố đi vòng tránh nó, và ô dưới cùng bên trái có giá trị 0.34. Policy tham lam ngừng thay đổi sau 9 lượt quét, trong khi các giá trị vẫn tiếp tục được tinh chỉnh.
+
+(c) Sai số theo chuẩn max trên MDP hai trạng thái của Hình 1. Nó nằm đúng trên cận co γᵏ‖V₀ − V\*‖∞ (nét đứt) và giảm còn 1% giá trị ban đầu sau 44 lượt quét với γ = 0.9 và 458 lượt với γ = 0.99. Gridworld (xám) đạt mức đó chỉ sau 16 lượt quét vì các episode của nó có kết thúc: cận trên là trường hợp xấu nhất, ứng với những bài toán kéo dài mãi mãi.
+
+</div>

@@ -1,11 +1,12 @@
 ---
 title: Graph Neural Networks
 subtitle: "Mạng nơ-ron đồ thị"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
 ---
+
 > **Vì sao quan trọng?** Phần lớn dữ liệu trên đời là một tập các đối tượng cùng các quan hệ giữa chúng: người và tình bạn, nguyên tử và liên kết hóa học, bài báo và trích dẫn, người dùng và món hàng họ mua, con đường và giao lộ. Dữ liệu như vậy không có lưới và không có thứ tự tự nhiên, nên cả MLP lẫn CNN đều không hợp. Mạng nơ-ron đồ thị (GNN) học trực tiếp trên nó bằng cách cho mỗi nút lặp đi lặp lại việc thu thập thông điệp từ các láng giềng. Cũng ý tưởng ấy, áp dụng cho một đồ thị trong đó mọi token nối với mọi token khác, chính là self-attention.
 
 **Cần biết trước:** [[Neural Networks]] · [[Matrices]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Embeddings]]<br>**Đọc tiếp:** [[Transformer]] · [[Semi-Supervised Learning]] · [[Contrastive Learning]]
@@ -195,7 +196,7 @@ Một CNN hoạt động tốt nhất với hàng chục lớp; một GNN điể
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/graph-neural-networks-karate.png" alt="Ba khung. a: mạng câu lạc bộ karate, 34 nút và 78 cạnh, tô màu xanh hoặc cam theo phe, hai thủ lĩnh được khoanh tròn; các nút xanh và cam tạo thành hai nhóm nối với nhau lỏng lẻo. b: biểu đồ phân tán hai đầu ra của một GCN ba lớp chưa huấn luyện, các nút cam nằm dọc một đường ở góc trên bên trái và các nút xanh ở góc dưới bên phải; một hộp chữ ghi 97% tách tuyến tính với seed này, trung vị 91% trên 200 seed và 59% với điểm ngẫu nhiên. c: độ tương đồng cosine trung bình giữa các thành viên theo số bước lan truyền k trên thang log từ 1 đến 128; đường cùng câu lạc bộ đi lên từ 0.23 và đường khác câu lạc bộ từ 0.05, khoảng cách tô bóng giữa chúng lớn nhất ở k = 3 và cả hai đạt 1 vào khoảng k = 30." loading="lazy">
-<figcaption>Hình 3. Câu lạc bộ karate của Zachary. (a) Đồ thị tình bạn; màu cho biết mỗi thành viên theo phe nào khi câu lạc bộ tách ra, và các vòng tròn đánh dấu huấn luyện viên và người quản lý, những người mà mâu thuẫn giữa họ dẫn đến sự chia tách. (b) Hai đầu ra của một GCN ba lớp với trọng số ngẫu nhiên (khởi tạo Glorot, tanh) và đầu vào one-hot. Một đường thẳng tách hai phe đúng 97% thành viên với seed này và 91% (trung vị) trên 200 seed, so với 59% cho các điểm ngẫu nhiên; riêng cấu trúc đồ thị đã làm được điều này. (c) Over-smoothing: các hàng của Âᵏ (k bước lan truyền áp dụng lên đầu vào one-hot) so sánh bằng độ tương đồng cosine. Vài bước làm các thành viên cùng phe giống nhau hơn các thành viên khác phe; khoảng cách lớn nhất ở k = 3, và đến k ≈ 30 mọi thành viên trông như nhau.
+<figcaption>Hình 3. Câu lạc bộ karate của Zachary. (a) Đồ thị tình bạn; màu cho biết mỗi thành viên theo phe nào khi câu lạc bộ tách ra, hai vòng tròn đánh dấu hai người đứng đầu có mâu thuẫn. (b) Hai đầu ra của một GCN có trọng số ngẫu nhiên, chưa huấn luyện: một đường thẳng đã tách đúng 97% thành viên. (c) Over-smoothing: sau vài bước lan truyền, thành viên cùng phe trông giống nhau, nhưng đến k ≈ 30 thì ai cũng giống ai. <a href="#figure-3-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Zachary (1977), qua networkx. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -266,3 +267,15 @@ Trên một đồ thị có hướng trong đó token $$i$$ nhận thông điệ
 - Brody, Alon và Yahav, [How Attentive are Graph Attention Networks?](https://arxiv.org/abs/2105.14491) (ICLR 2022): vì sao GAT xếp hạng láng giềng giống nhau với mọi nút, và GATv2.
 - Sanchez-Lengeling và cộng sự, [A Gentle Introduction to Graph Neural Networks](https://distill.pub/2021/gnn-intro/) (Distill, 2021): một chuyến tham quan có tương tác qua đồ thị như dữ liệu, truyền thông điệp và readout.
 - William L. Hamilton, [Graph Representation Learning](https://www.cs.mcgill.ca/~wlh/grl_book/) (2020): một cuốn sách ngắn về embedding nút, GNN, lý thuyết của chúng và các mô hình sinh đồ thị.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Hình 3: toàn bộ số đo.** Câu lạc bộ karate của Zachary.
+
+(a) Đồ thị tình bạn; màu cho biết mỗi thành viên theo phe nào khi câu lạc bộ tách ra, và các vòng tròn đánh dấu huấn luyện viên và người quản lý, những người mà mâu thuẫn giữa họ dẫn đến sự chia tách.
+
+(b) Hai đầu ra của một GCN ba lớp với trọng số ngẫu nhiên (khởi tạo Glorot, tanh) và đầu vào one-hot. Một đường thẳng tách hai phe đúng 97% thành viên với seed này và 91% (trung vị) trên 200 seed, so với 59% cho các điểm ngẫu nhiên; riêng cấu trúc đồ thị đã làm được điều này.
+
+(c) Over-smoothing: các hàng của Âᵏ (k bước lan truyền áp dụng lên đầu vào one-hot) so sánh bằng độ tương đồng cosine. Vài bước làm các thành viên cùng phe giống nhau hơn các thành viên khác phe; khoảng cách lớn nhất ở k = 3, và đến k ≈ 30 mọi thành viên trông như nhau.
+
+</div>

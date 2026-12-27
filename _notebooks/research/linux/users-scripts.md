@@ -1,6 +1,6 @@
 ---
 title: Users, Permissions and Scripts
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -160,7 +160,7 @@ A plain assignment such as `RUN=a3` creates a *shell variable*, visible only ins
 
 ### CUDA_VISIBLE_DEVICES
 
-The CUDA runtime reads `CUDA_VISIBLE_DEVICES` when a process first initialises CUDA, and hides every GPU not listed. The visible GPUs are **renumbered from 0**:
+The CUDA runtime reads `CUDA_VISIBLE_DEVICES` when a process first initializes CUDA, and hides every GPU not listed. The visible GPUs are **renumbered from 0**:
 
 ```bash
 CUDA_VISIBLE_DEVICES=2,3 python train.py   # the process sees two GPUs, as cuda:0 and cuda:1
@@ -168,7 +168,7 @@ CUDA_VISIBLE_DEVICES= python train.py      # empty: no GPU visible at all (usefu
 export CUDA_DEVICE_ORDER=PCI_BUS_ID        # number GPUs in the same order as nvidia-smi
 ```
 
-Inside that first process, `torch.cuda.device_count()` returns 2 and `cuda:0` is physical GPU 2. This is the simplest way to share a machine: pick free GPUs with `nvidia-smi`, and pin each run to them. By default CUDA may order GPUs "fastest first", which on a machine with mixed GPU models can differ from the PCI order that `nvidia-smi` uses; `CUDA_DEVICE_ORDER=PCI_BUS_ID` makes the two numberings agree. Setting the variable inside Python works only before CUDA is initialised (before the first `torch.cuda` call), so set it on the command line. [[Monitoring GPUs]] shows how to find free GPUs.
+Inside that first process, `torch.cuda.device_count()` returns 2 and `cuda:0` is physical GPU 2. This is the simplest way to share a machine: pick free GPUs with `nvidia-smi`, and pin each run to them. By default CUDA may order GPUs "fastest first", which on a machine with mixed GPU models can differ from the PCI order that `nvidia-smi` uses; `CUDA_DEVICE_ORDER=PCI_BUS_ID` makes the two numberings agree. Setting the variable inside Python works only before CUDA is initialized (before the first `torch.cuda` call), so set it on the command line. [[Monitoring GPUs]] shows how to find free GPUs.
 
 Other variables worth setting in `~/.bashrc` on a server:
 

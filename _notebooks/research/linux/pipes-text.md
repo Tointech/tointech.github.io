@@ -1,10 +1,11 @@
 ---
 title: Pipes and Text Processing
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
 ---
+
 > **Why it matters.** A training run produces text: logs, metrics, config files, error messages. Most questions you ask about a run ("did the loss go NaN?", "which epoch had the best validation accuracy?", "which of my 40 runs crashed?") can be answered in one line at the terminal, in seconds, without opening a notebook or copying files to your laptop. The trick is a single idea: every program reads one stream of text and writes another, and the shell can plug the output of one into the input of the next.
 
 **Builds on:** [[The Shell and the Filesystem]]<br>**Leads to:** [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Debugging Training]]
@@ -243,7 +244,7 @@ The histogram idiom scales well beyond toy logs. Figure 2 runs a word count (`tr
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Three panels. a: horizontal bar chart of the twelve most frequent words in tiny-shakespeare as counted by the pipeline, led by the (6,287), and, i and to; 208,503 words, 11,455 distinct. b: log-log plot of wall time against input size from 5.6 to 178 MB; the sort pipeline and Python rise together to about 14 and 12 seconds, awk to 6 seconds, and grep -c, which only reads the file, to 0.3 seconds. c: log-log plot of peak memory against input size; awk and grep stay near 3 MiB, the pipeline near 8 MiB and Python near 12 MiB at every size, while sort given a file of words (dashed) grows from about 100 MiB to 3,200 MiB." loading="lazy">
-<figcaption>Figure 2. A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache. (a) What the pipeline prints for the original 1.1 MB text: the command-line histogram. (b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace. (c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached about 3,200 MiB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
+<figcaption>Figure 2. Counting the words of Shakespeare. (a) What the pipeline prints: a histogram on the command line. (b) Time as the text grows to 178 MB: the pipeline and a Python script are close (14.2 s and 12.4 s), and one awk program is twice as fast (6.0 s) because it never sorts. (c) Peak memory: tools that stream stay flat; <code>sort</code> must see all its input first, and uses about 3,200 MiB when it is given a file. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: tiny-shakespeare from Karpathy's char-rnn repository (2015, MIT licence), text of Shakespeare's plays (public domain). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -329,7 +330,7 @@ mean train loss 1.2132 over 15 steps
 
 Excluding the NaN explicitly matters: depending on the awk version, the string `nan` is read either as 0 or as NaN, and either way the mean is wrong.
 
-**Summarise many runs at once.** With one directory per run (`runs/seed0/train.log`, `runs/seed1/train.log`, ...):
+**Summarize many runs at once.** With one directory per run (`runs/seed0/train.log`, `runs/seed1/train.log`, ...):
 
 ```bash
 for f in runs/*/train.log; do
@@ -438,3 +439,15 @@ The stages run at the same time and pass lines through a small kernel pipe buffe
 - [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): the chapters "Redirection" (Part 1), "Regular Expressions" and "Text Processing" (both in Part 3).
 - `man 7 regex` for the regular-expression syntax, and the GNU awk manual (`info gawk`, or `man awk` for your system's awk) for awk's built-in functions.
 - [The jq manual](https://jqlang.org/manual/), with many examples of filters.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache.
+
+(a) What the pipeline prints for the original 1.1 MB text: the command-line histogram.
+
+(b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace.
+
+(c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached about 3,200 MiB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
+
+</div>

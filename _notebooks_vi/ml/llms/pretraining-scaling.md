@@ -1,16 +1,18 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
 ---
+
 > **Vì sao quan trọng?** Pretraining một mô hình lớn tốn hàng triệu giờ GPU, nên bạn chỉ có một lần để làm đúng. Scaling law (quy luật mở rộng quy mô) là phát hiện thực nghiệm rằng loss của một [[Language Model|mô hình ngôn ngữ]] giảm theo một quy luật lũy thừa trơn tru, dự đoán được, theo kích thước mô hình, lượng dữ liệu và lượng tính toán. Nhờ đó, bạn có thể chạy các thí nghiệm nhỏ, khớp một đường cong, rồi quyết định *trước* lần chạy lớn rằng mô hình nên lớn cỡ nào và cần cho nó học bao nhiêu token.
 
 **Cần biết trước:** [[Language Models]] · [[Tokenization]] · [[Transformer]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]] · [[Lagrange Multipliers]]<br>**Đọc tiếp:** [[Fine-Tuning and LoRA]] · [[In-Context Learning]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Mixed Precision]] · [[Long Context]]
 {: .nb-path}
 
 ## Một ngân sách, hai cách tiêu {#one-budget-two-ways-to-spend-it}
+
 **Pretraining** chỉ đơn giản là dự đoán token kế tiếp trên một kho văn bản khổng lồ, phần lớn không có nhãn (trang web, sách, code, bài báo), thường cỡ hàng nghìn tỷ token, và chỉ đi qua dữ liệu một lần hoặc gần như vậy. Mục tiêu huấn luyện không có gì đặc biệt; điều đặc biệt là quy mô, và công sức bỏ vào kho văn bản.
 
 **Chuẩn bị kho văn bản.** Văn bản web thô không được dùng nguyên trạng. Người ta tách lấy phần chữ của từng trang, bỏ các trang gần trùng nhau ([[Data Quality]]), lọc trang kém chất lượng bằng quy tắc hoặc bằng một bộ phân loại nhỏ, rồi trộn các nguồn theo tỷ lệ đã chọn. Với cùng một ngân sách, khâu này làm kết quả thay đổi rất nhiều. Trong một thí nghiệm có đối chứng, cùng một mô hình 7B được huấn luyện hai lần trên 138B token với cùng thiết lập. Việc chỉ giữ lại 10% số trang web được một bộ phân loại nhỏ chấm điểm cao nhất đã nâng accuracy trên MMLU, một bộ câu hỏi thi bốn lựa chọn, từ 25.5% (đoán bừa được 25%) lên 38.3% (DCLM, Li và cộng sự, 2024). Với learning rate thấp hơn, cũng bộ lọc đó giúp được ít hơn, chỉ lên 29.2%. Các scaling law bên dưới đúng với một kho văn bản cố định.
@@ -18,6 +20,7 @@ aliases: [Scaling Laws, Pretraining, Chinchilla]
 Với một ngân sách tính toán cố định, bạn phải đánh đổi: mô hình lớn hơn học được nhiều hơn trên mỗi token nhưng được thấy ít token hơn; mô hình nhỏ hơn thấy nhiều token hơn nhưng sớm bão hòa. Quá lớn thì bạn phải dừng khi mô hình vẫn còn được huấn luyện chưa đủ; quá nhỏ thì thêm dữ liệu cũng chẳng giúp được gì. Scaling law cho bạn biết điểm cân bằng nằm ở đâu, và điều bất ngờ là các đường cong *đều đặn* đến mức nào: chúng là những đường thẳng trên đồ thị log-log, trải dài qua nhiều bậc độ lớn.
 
 ## Đếm lượng tính toán: C ≈ 6ND từ đâu ra {#counting-compute-where-c--6nd-comes-from}
+
 Huấn luyện một dense Transformer (mọi tham số đều được dùng cho mỗi token) có $$N$$ tham số trên $$D$$ token tốn khoảng
 
 $$
@@ -33,6 +36,7 @@ Gần như mọi tham số đều nằm trong các ma trận trọng số, và g
 Tổng cộng $$2 + 2 + 2 = 6$$ FLOP cho mỗi tham số trên mỗi token; nhân với $$N$$ tham số và $$D$$ token. Có hai thứ bị bỏ qua: các điểm attention $$QK^\top$$ và tích của chúng với $$V$$ không có tham số, và chúng nhỏ trừ khi ngữ cảnh rất dài; còn bước cập nhật của optimizer tốn vài FLOP cho mỗi tham số trên mỗi *bước*, không phải trên mỗi token, nên không đáng kể. Với một mô hình [[Mixture of Experts]], $$N$$ là số tham số hoạt động cho mỗi token, không phải tổng số tham số. Xem cách đếm đầy đủ trong [[FLOPs and Memory of a Transformer]].
 
 ## Các quy luật lũy thừa của Kaplan {#kaplans-power-laws}
+
 **Kaplan và cộng sự (2020).** Bằng cách khớp rất nhiều lần chạy, OpenAI tìm ra các quy luật lũy thừa như $$L(N) \propto N^{-0.076}$$ (khi có đủ dữ liệu), $$L(D) \propto D^{-0.095}$$ (khi mô hình đủ lớn) và, dọc theo những lần chạy tốt nhất, $$L(C) \propto C^{-0.050}$$. Một quy luật lũy thừa là một đường thẳng trên đồ thị log-log: $$\log L = \text{const} - 0.076 \log N$$. Hãy đọc số mũ như sau: "tăng số tham số lên 10× thì loss được nhân với $$10^{-0.076} = 0.84$$". Khuyến nghị của họ về cách phân bổ lượng tính toán là
 
 $$
@@ -48,6 +52,7 @@ tức là dồn phần lớn ngân sách tăng thêm vào một mô hình lớn 
 </figure>
 
 ## Mặt loss của Chinchilla {#chinchillas-loss-surface}
+
 **Chinchilla (Hoffmann và cộng sự, 2022).** DeepMind làm lại phân tích bằng ba phương pháp. Phương pháp trực tiếp nhất là **iso-FLOP**: cố định một ngân sách $$C$$, huấn luyện vài mô hình kích thước khác nhau, mỗi mô hình trên $$D = C / 6N$$ token, rồi vẽ loss cuối cùng theo $$N$$. Đường cong có hình chữ U (mô hình quá nhỏ thì underfitting, mô hình quá lớn thì được thấy quá ít token); điểm thấp nhất của nó là $$N$$ tốt nhất cho ngân sách đó. Lặp lại với nhiều mức ngân sách và khớp một đường thẳng qua các điểm cực tiểu trên đồ thị log-log (Hình 2). Phương pháp thứ ba khớp một công thức duy nhất cho mọi lần chạy:
 
 $$
@@ -67,6 +72,7 @@ Các con số trong bài này và trong widget bên dưới dùng hàm loss đã
 Vì sao không dùng các hằng số in trong bài báo Chinchilla? Các giá trị trong Hoffmann và cộng sự (E = 1.69, A = 406.4, B = 410.7, α = 0.34, β = 0.28) ngụ ý khoảng 90 token cho mỗi tham số ở ngân sách của Chinchilla, mâu thuẫn với con số ~20 của chính bài báo. (Đường xanh lá trong Hình 4 cho khoảng 70 với cùng bản khớp này; kết quả nhạy với việc làm tròn đến mức đó.) Optimizer dùng để khớp các hằng số này đã dừng trước khi hội tụ, như các tác giả xác nhận về sau. Bản tái lập của Besiroglu và cộng sự khớp lại dữ liệu và thu được ~18–20; hãy dùng các hằng số của bản này (như ở đây) mỗi khi bạn thay số vào công thức.
 
 ## Suy ra kích thước mô hình tối ưu về tính toán {#deriving-the-compute-optimal-model-size}
+
 Câu hỏi là: với một ngân sách cố định, cặp $$N$$ và $$D$$ nào cho loss thấp nhất?
 
 $$
@@ -87,7 +93,16 @@ $$
 
 Đây là toàn bộ câu trả lời, nói bằng lời: **phân bổ tính toán sao cho hai khoản phạt, nhân với số mũ tương ứng, bằng nhau.** Nếu số hạng của mô hình lớn hơn, chuyển một chút tính toán từ token sang tham số sẽ làm loss giảm, và ngược lại. (Thay $$D = C / 6N$$ vào rồi cho $$dL/dN = 0$$ cũng cho ra đúng điều kiện này.)
 
-Giờ hãy giải tìm $$N$$. Thay $$D = C / (6N)$$, nên $$D^{-\beta} = (C/6)^{-\beta} N^{\beta}$$:
+Giải điều kiện này cùng với ràng buộc ngân sách, ta được hai định luật lũy thừa:
+
+$$
+N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Giải tìm N</summary>
+
+Thay $$D = C / (6N)$$, nên $$D^{-\beta} = (C/6)^{-\beta} N^{\beta}$$:
 
 $$
 \alpha A N^{-\alpha} = \beta B \left(\tfrac{C}{6}\right)^{-\beta} N^{\beta}
@@ -97,9 +112,9 @@ $$
 N^{\alpha + \beta} = \frac{\alpha A}{\beta B} \left(\tfrac{C}{6}\right)^{\beta}
 $$
 
-$$
-N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .
-$$
+Lấy căn bậc $$(\alpha + \beta)$$ ta được $$N_{\text{opt}}$$; ngân sách khi đó cho $$D_{\text{opt}}$$.
+
+</details>
 
 Hai số mũ cộng lại bằng 1, đúng như phải thế vì $$N D = C/6$$. Các bản khớp của Chinchilla cho cả hai số mũ xấp xỉ **0.5**, nên số tham số và số token nên tăng *như nhau*, theo tỷ lệ khoảng
 
@@ -110,6 +125,7 @@ $$
 Tỷ lệ này không hoàn toàn cố định: $$D_{\text{opt}} / N_{\text{opt}} = G^{-2} (C/6)^{(\alpha - \beta)/(\alpha + \beta)}$$, và với các giá trị khớp lại $$\alpha = 0.348$$, $$\beta = 0.366$$ (ở trên), số mũ là $$-0.025$$, nên tỷ lệ trôi chậm từ khoảng 22 token mỗi tham số ở $$10^{21}$$ FLOP xuống 18 ở $$10^{24}$$.
 
 ## Chọn kích thước mô hình cho 10²¹ FLOP {#sizing-a-model-for-10-flops}
+
 Với $$C = 10^{21}$$ FLOP và quy tắc kinh nghiệm $$D = 20N$$: $$C = 6 \cdot N \cdot 20N = 120 N^2$$, nên
 
 $$
@@ -126,6 +142,7 @@ Tức là một mô hình 2.9B trên 58B token. Cực tiểu hóa bằng phươn
 </figure>
 
 ## Vì sao Kaplan ra kết quả khác {#why-kaplan-got-a-different-answer}
+
 Hai khuyến nghị khác nhau rất xa. Hình 3 cho thấy mỗi bên sẽ tiêu một ngân sách lớn gấp 100× như thế nào.
 
 <figure class="nb-fig">
@@ -167,11 +184,13 @@ Vì sao lại khác nhau? Nhóm tác giả Chinchilla cho rằng nguyên nhân l
 Những chỗ sửa quan trọng nhất đều liên quan đến các lần chạy nhỏ. Lớp đầu ra chiếm một phần lớn trong một mô hình nhỏ, nên bỏ nó ra khỏi phép đếm khiến mô hình nhỏ trông rẻ hơn thực tế. Dùng chung một giai đoạn warmup dài và một batch size lớn cho mọi lần chạy thì khiến mô hình nhỏ cần nhiều token hơn mức đáng ra phải có. Cả hai đều làm cho mô hình tốt nhất ở ngân sách nhỏ có kích thước quá nhỏ, trong khi các ngân sách lớn hầu như không bị ảnh hưởng, nên đường khớp dốc quá mức. Bài học này đúng với mọi nghiên cứu về scaling: hãy tinh chỉnh các lần chạy nhỏ kỹ như các lần chạy lớn, và đếm đủ lượng tính toán của chúng.
 
 ## Chinchilla và Gopher {#chinchilla-versus-gopher}
+
 Để kiểm chứng quy tắc 20:1, DeepMind huấn luyện Chinchilla, 70B tham số trên 1.4T token, với cùng lượng tính toán như Gopher 280B tham số của họ (huấn luyện trên 300B token), và Chinchilla tốt hơn trên gần như mọi benchmark. Nhiều mô hình lớn trước đó đã được huấn luyện trên quá ít token (undertrained).
 
 Thay cả hai vào quy luật đã khớp: Chinchilla (70B, 1.4T token, $$C \approx 5.9 \times 10^{23}$$) có $$L = 1.976$$; Gopher (280B, 300B token, $$C \approx 5.0 \times 10^{23}$$) có $$L = 2.001$$. Số tham số ít hơn bốn lần, loss lại thấp hơn, và về sau chạy rẻ hơn 4×.
 
 ## Tính chi phí một lần huấn luyện theo giờ GPU {#costing-a-training-run-in-gpu-hours}
+
 Một mô hình 7B với 20 token mỗi tham số cần $$D = 140$$B token và
 
 $$
@@ -183,11 +202,13 @@ Một A100 cho khoảng 312 TFLOP/s ở bf16 lúc đạt đỉnh; với mức t�
 [[FLOPs and Memory of a Transformer]] tinh chỉnh cách đếm này và bổ sung lượng bộ nhớ một lần chạy cần; [[Data Parallelism]] và [[Mixed Precision]] là cách bạn thực sự tiêu $$10^{21}$$+ FLOP trên một cụm máy.
 
 ## Over-training để inference rẻ hơn {#over-training-for-cheaper-inference}
+
 Chinchilla cực tiểu hóa lượng tính toán khi *huấn luyện* để đạt một mức loss cho trước. Nhưng một mô hình khi triển khai còn phải trả chi phí cho mỗi token nó sinh ra, và mô hình nhỏ hơn thì rẻ hơn trên mỗi token. Huấn luyện một mô hình 7B trên 15T token (khoảng 2,100 token mỗi tham số) tốn $$C = 6.3 \times 10^{23}$$, bằng ngân sách của Chinchilla. Mô hình tối ưu về tính toán cho ngân sách đó (khoảng 76B trên 1.4T token) đạt $$L = 1.974$$; mô hình 7B đạt 2.032, chỉ kém 0.06 nat, nhưng mỗi token sinh ra lại rẻ hơn khoảng 10×. Vì một mô hình đã triển khai phục vụ nhiều token hơn rất nhiều so với lượng token nó được huấn luyện, các mô hình mở hiện đại (ví dụ Llama 3 8B trên hơn 15T token) được cố ý huấn luyện vượt xa mốc 20:1.
 
 Nói gọn, tối ưu về tính toán không có nghĩa là tối ưu cho triển khai: khi chi phí inference chiếm phần lớn, một mô hình nhỏ hơn được huấn luyện lâu hơn sẽ tốt hơn.
 
 ## Những gì scaling law không cho bạn biết {#what-scaling-laws-do-not-tell-you}
+
 Các quy luật này đúng với một kiến trúc cố định, một hỗn hợp dữ liệu cố định và các siêu tham số đã được tinh chỉnh tốt; thay đổi bất kỳ yếu tố nào (hoặc hết dữ liệu mới và phải lặp lại nhiều epoch) đều làm dịch chuyển các đường cong, nên ngoại suy quá xa phạm vi đã khớp là rủi ro. Lặp lại dữ liệu lúc đầu gần như vô hại: trong một nghiên cứu, học cùng một văn bản đến khoảng bốn lượt vẫn gần tốt bằng văn bản mới, còn các lượt sau đó thì có ích ít dần (Muennighoff và cộng sự, 2023).
 
 Ngay cả trong phạm vi đã khớp, các hằng số vẫn không chắc chắn. Một bản tái lập đã khớp lại quy luật tham số của Chinchilla trên các điểm dữ liệu đọc từ chính các đồ thị trong bài báo, và phát hiện rằng bản khớp đã công bố ngụ ý một tỷ lệ token trên tham số cứ tăng mãi theo lượng tính toán, trái với tỷ lệ 20:1 mà hai phương pháp còn lại của Chinchilla cho ra; quy luật khớp lại thì đồng ý với 20:1, nhưng với một dải tin cậy rộng (Hình 4).
@@ -240,6 +261,7 @@ Chủ yếu là những lựa chọn làm méo kết quả của các lần ch�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Kaplan et al., Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361): các đồ thị quy luật lũy thừa và quy tắc phân bổ tính toán ban đầu.
 - [Hoffmann et al., Training Compute-Optimal Large Language Models (Chinchilla)](https://arxiv.org/abs/2203.15556): ba cách ước lượng, các đường cong iso-FLOP và phép so sánh 70B với 280B.
 - [Besiroglu et al., Chinchilla Scaling: A replication attempt](https://arxiv.org/abs/2404.10102): các hằng số khớp lại được dùng ở trên, và vì sao các hằng số gốc mâu thuẫn với quy tắc 20:1.

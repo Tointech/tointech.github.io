@@ -1,6 +1,6 @@
 ---
 title: Object Detection
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -21,7 +21,7 @@ a box $$b$$ (here its top-left and bottom-right corners, in pixels), a class $$c
 
 This is harder than classification in three ways: the number of outputs is not fixed, objects come at every scale (a car filling the frame, a pedestrian 20 pixels tall), and the output mixes classification (which class) with regression (four coordinates).
 
-Boxes are written in several conventions: corners $$(x_1, y_1, x_2, y_2)$$, corner plus size $$(x, y, w, h)$$ as in the COCO annotation files, or centre plus size $$(c_x, c_y, w, h)$$, in pixels or normalised to $$[0, 1]$$. Mixing them up is the most common bug in detection code (see [Pitfalls](#pitfalls)).
+Boxes are written in several conventions: corners $$(x_1, y_1, x_2, y_2)$$, corner plus size $$(x, y, w, h)$$ as in the COCO annotation files, or centre plus size $$(c_x, c_y, w, h)$$, in pixels or normalized to $$[0, 1]$$. Mixing them up is the most common bug in detection code (see [Pitfalls](#pitfalls)).
 
 ## Intersection over union
 To say whether a predicted box "hits" an object we need a measure of overlap between two boxes. The standard one is **intersection over union** (IoU, also called the Jaccard index): the area they share divided by the area they cover together.
@@ -34,7 +34,7 @@ IoU is 1 for identical boxes and 0 for disjoint ones, and it does not depend on 
 
 **By hand.** Take $$A = (0, 0, 4, 4)$$ and shift a copy right by half its width: $$B = (2, 0, 6, 4)$$. The intersection is $$2 \times 4 = 8$$, the union $$16 + 16 - 8 = 24$$, so $$\mathrm{IoU} = 8/24 = 0.33$$. A box that is off by half its width scores only one third, below the usual "hit" threshold of 0.5. IoU is a strict measure.
 
-IoU is also used as a loss, $$1 - \mathrm{IoU}$$, but it gives no gradient when the boxes do not overlap. **Generalised IoU** fixes that by subtracting the fraction of the smallest enclosing box $$C$$ that neither box covers: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. For $$(0, 0, 2, 2)$$ and $$(3, 0, 5, 2)$$ the IoU is 0, $$C$$ is $$5 \times 2 = 10$$ and the union 8, so $$\mathrm{GIoU} = -0.2$$; moving the boxes closer raises it even before they touch.
+IoU is also used as a loss, $$1 - \mathrm{IoU}$$, but it gives no gradient when the boxes do not overlap. **Generalized IoU** fixes that by subtracting the fraction of the smallest enclosing box $$C$$ that neither box covers: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. For $$(0, 0, 2, 2)$$ and $$(3, 0, 5, 2)$$ the IoU is 0, $$C$$ is $$5 \times 2 = 10$$ and the union 8, so $$\mathrm{GIoU} = -0.2$$; moving the boxes closer raises it even before they touch.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="Panel a: two 4 by 4 boxes A and B overlapping by half their width, with the shared area shaded; IoU equals 8 over 24, 0.33. Panel b: non-maximum suppression; before, four car boxes A, B, C, D with scores, three of them nearly on top of each other; after, only A and C remain.">
@@ -114,7 +114,7 @@ Objects of very different sizes are handled by a **feature pyramid network** (FP
 ## One-stage detectors: YOLO, SSD and RetinaNet
 A one-stage detector drops the proposal step and makes the RPN's dense prediction the final answer: at every feature-map position and anchor, predict $$K$$ class scores and four offsets.
 
-- **YOLO** (2016, "You Only Look Once") divided the image into a 7×7 grid; each cell predicted 2 boxes with confidences and one distribution over the 20 PASCAL classes, a $$7 \times 7 \times 30$$ output tensor. It ran at 45 frames per second, far faster than Faster R-CNN, but localised less precisely and missed small objects in groups, since each cell held only a couple of boxes. Later versions added anchors, multi-scale features and many training tricks.
+- **YOLO** (2016, "You Only Look Once") divided the image into a 7×7 grid; each cell predicted 2 boxes with confidences and one distribution over the 20 PASCAL classes, a $$7 \times 7 \times 30$$ output tensor. It ran at 45 frames per second, far faster than Faster R-CNN, but localized less precisely and missed small objects in groups, since each cell held only a couple of boxes. Later versions added anchors, multi-scale features and many training tricks.
 - **SSD** (2016) predicted from anchors ("default boxes") on several feature maps of decreasing resolution, so small objects are found on fine maps and large ones on coarse maps.
 
 For a few years one-stage detectors were faster but less accurate. The reason, identified by the **RetinaNet** paper (2017), is class imbalance. A dense detector scores on the order of 100,000 anchors per image, and all but a handful are easy background. Each easy negative contributes a small loss, but together they swamp the gradient. The **focal loss** scales the cross-entropy by $$(1 - p_t)^\gamma$$, where $$p_t$$ is the probability given to the true class:
@@ -155,7 +155,7 @@ NMS is a hand-written rule, not learned, and its threshold is a trade-off. In a 
 <span class="nb-credit">Source: Carion et al. (2020), <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>, ECCV 2020, Fig. 2.</span></figcaption>
 </figure>
 
-The training problem: the 100 predictions come in no particular order, so which ground-truth box should each one be compared with? DETR answers with **bipartite matching**. For each prediction $$i$$ and ground-truth object $$j$$ it computes a matching cost, low when the prediction gives high probability to the object's class and its box is close (an L1 distance plus a GIoU term). The **Hungarian algorithm** finds the one-to-one assignment $$\hat\sigma$$ with the smallest total cost; predictions left unmatched are assigned "no object". The loss is then an ordinary classification plus box loss over the matched pairs. Since each object is matched to exactly one prediction, a duplicate prediction of the same object is penalised: it must learn to say "no object".
+The training problem: the 100 predictions come in no particular order, so which ground-truth box should each one be compared with? DETR answers with **bipartite matching**. For each prediction $$i$$ and ground-truth object $$j$$ it computes a matching cost, low when the prediction gives high probability to the object's class and its box is close (an L1 distance plus a GIoU term). The **Hungarian algorithm** finds the one-to-one assignment $$\hat\sigma$$ with the smallest total cost; predictions left unmatched are assigned "no object". The loss is then an ordinary classification plus box loss over the matched pairs. Since each object is matched to exactly one prediction, a duplicate prediction of the same object is penalized: it must learn to say "no object".
 
 **By hand.** Three predictions, two objects, matching costs:
 
@@ -226,7 +226,7 @@ Every detector so far knows a fixed list of $$K$$ classes; a new class means new
 These models help most when there are no labels yet: type the names, get boxes, and correct boxes instead of drawing them. They are strong mainly on common objects, though. On [Roboflow100-VL](https://arxiv.org/abs/2505.20612), 100 datasets full of unusual classes, Grounding DINO scores 16 mAP from the class names alone, while the smallest YOLO trained on each dataset's boxes reaches 55. Once the classes are fixed and labelled boxes exist, train on them.
 
 ## Pitfalls
-- **Box format.** Corners or width-height, centre or corner, pixels or normalised, $$(x, y)$$ or $$(\text{row}, \text{col})$$: a mismatch gives near-zero mAP or, worse, a plausible-looking but wrong one. Draw a few predicted and ground-truth boxes on images before trusting any number.
+- **Box format.** Corners or width-height, centre or corner, pixels or normalized, $$(x, y)$$ or $$(\text{row}, \text{col})$$: a mismatch gives near-zero mAP or, worse, a plausible-looking but wrong one. Draw a few predicted and ground-truth boxes on images before trusting any number.
 - **Augmentations must move the boxes.** Flipping, cropping or resizing an image without applying the same transform to its boxes silently corrupts the labels; boxes cut by a crop must be clipped or dropped.
 - **Small objects.** At stride 16 or 32 an object of 20 pixels covers one or two feature-map cells. Use higher input resolution, a feature pyramid, or tile large images (aerial and satellite images often need tiling, with NMS across tile borders).
 - **Anchors that do not fit the data.** Default anchor sizes and ratios come from COCO; very thin objects (poles, text lines) or tiny ones (vehicles in satellite images) may match no anchor above the positive threshold and are never learned.
@@ -260,7 +260,7 @@ A dense detector scores on the order of 100,000 anchors per image, almost all ea
 <details class="nb-check" markdown="1">
 <summary markdown="span">DETR uses no NMS. What in its training stops it from predicting the same object twice?</summary>
 
-The one-to-one Hungarian matching. Each ground-truth object is matched to exactly one prediction; a second prediction of the same object is unmatched and is trained toward "no object", so duplicates are penalised directly. Self-attention among the object queries lets them coordinate which query takes which object.
+The one-to-one Hungarian matching. Each ground-truth object is matched to exactly one prediction; a second prediction of the same object is unmatched and is trained toward "no object", so duplicates are penalized directly. Self-attention among the object queries lets them coordinate which query takes which object.
 
 </details>
 

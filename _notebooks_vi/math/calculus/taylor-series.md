@@ -45,16 +45,11 @@ Làm sao tính được $$e^{0.1}$$ nếu chỉ dùng phép nhân và phép cộ
 
 Mỗi hệ số quyết định đúng một đạo hàm tại $$h = 0$$, nên có thể chọn từng hệ số một mà không làm hỏng các hệ số khác. Vì thế khi thêm một số hạng trong hình động, sự trùng khớp tại 0 không bao giờ mất đi.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao có giai thừa</summary>
-
-Mẹo nằm ở chỗ mỗi hệ số quyết định đúng một đạo hàm tại $$h = 0$$. Lấy đạo hàm $$h^k$$ đúng $$k$$ lần, bạn được hằng số $$k!$$; lấy đạo hàm ít lần hơn thì vẫn còn lại một lũy thừa của $$h$$, bằng $$0$$ tại $$h = 0$$; lấy đạo hàm nhiều lần hơn thì được $$0$$. Vì vậy
+Lấy đạo hàm $$h^k$$ đúng $$k$$ lần, bạn được hằng số $$k!$$; lấy đạo hàm ít lần hơn thì vẫn còn lại một lũy thừa của $$h$$, bằng $$0$$ tại $$h = 0$$; lấy đạo hàm nhiều lần hơn thì được $$0$$. Vì vậy
 
 $$
 p^{(k)}(0) = k!\, c_k .
 $$
-
-</details>
 
 Khớp đạo hàm bậc $$k$$ của $$f$$ tại một điểm $$a$$ cho ta $$c_k = f^{(k)}(a)/k!$$. Đây là **chuỗi Taylor** của $$f$$ quanh $$a$$:
 
@@ -86,16 +81,11 @@ $$
 
 Một quy tắc dễ nhớ: **sai số lớn cỡ bằng số hạng đầu tiên mà bạn bỏ đi.** Hai ví dụ sau làm điều này cụ thể hơn.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phát biểu chính xác: phần dư Lagrange</summary>
-
 Sai số sau số hạng bậc $$n$$ có một dạng gọn gàng: với một điểm $$\xi$$ nào đó nằm giữa $$a$$ và $$a + h$$,
 
 $$
 f(a + h) - \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\, h^k = \frac{f^{(n+1)}(\xi)}{(n+1)!}\, h^{n+1} .
 $$
-
-</details>
 
 ### e mũ 0.1 {#e-to-the-01}
 
@@ -126,20 +116,9 @@ Hình 1 tính cả hai hiệu ứng: các tổng riêng của $$\ln(1 + x)$$ ở
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/taylor-series-convergence.png" alt="Ba ô hình. a: ln(1 + x) màu đen cùng các đa thức Taylor bậc 2, 5, 10 và 25 của nó quanh 0; tất cả đều bám sát đường cong trong khoảng −1 đến 1, và sau đường nét đứt tại x = 1 các bậc cao vọt lên hoặc lao xuống. b: đồ thị log–log của sai số các đa thức bậc 1 đến bậc 4 của e mũ h theo h từ 0.001 đến 1; bốn đường thẳng có độ dốc 2, 3, 4 và 5, với các chấm tại h = 0.1. c: một loss logistic regression trên dữ liệu chim cánh cụt dọc theo hướng âm gradient, theo learning rate, màu đen, cùng tiếp tuyến bậc 1 đi thẳng xuống và parabol bậc 2 gần như trùng với đường cong thật; các đường chấm đánh dấu cực tiểu η* của parabol và gấp đôi giá trị đó, nơi loss quay về gần giá trị ban đầu." loading="lazy">
-<figcaption>Hình 1. (a) Trong khoảng tới x = 1, thêm số hạng thì có ích; ra ngoài đó, thêm số hạng nào cũng làm tệ hơn. (b) Với e^h, mỗi bậc cho một đường thẳng trên trục log–log: bậc càng cao, sai số giảm càng nhanh khi h nhỏ dần. (c) Một loss thật (đen) và parabol bậc 2 của nó gần như trùng nhau, đến tận quá bước tốt nhất η*.
+<figcaption>Hình 1. (a) Trong khoảng tới x = 1, thêm số hạng thì có ích; ra ngoài đó, thêm số hạng nào cũng làm tệ hơn. (b) Với e^h, mỗi bậc cho một đường thẳng trên trục log–log: bậc càng cao, sai số giảm càng nhanh khi h nhỏ dần. (c) Một loss thật (đen) và parabol bậc 2 của nó gần như trùng nhau, đến tận quá bước tốt nhất η*. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu (c): Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-(a) Bên trong bán kính hội tụ, thêm số hạng thì có ích: tại x = 0.5, đa thức bậc 25 chỉ sai 4·10⁻¹⁰. Sau x = 1, thêm số hạng lại làm tệ hơn, vì mỗi bậc lệch khỏi ln(1 + x) theo một hướng riêng.
-
-(b) Với e^h, sai số bậc n giảm theo h^(n+1), một đường thẳng có độ dốc n + 1 trên trục log–log; các chấm tại h = 0.1 là các sai số trong bảng (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
-
-(c) Một loss thật, không phải bậc hai: logistic regression dự đoán giới tính từ cân nặng và độ dày mỏ đã chuẩn hóa của 333 con chim cánh cụt, xuất phát từ một điểm cách xa điểm tối ưu, đi dọc theo −g. Mô hình bậc 2 đặt bước tốt nhất tại η* = ‖g‖²/(gᵀHg) = 8.6, nơi loss thật giảm từ 0.574 xuống 0.249 (mô hình dự đoán 0.242). Tại 2η*, loss tăng trở lại 0.542, gần với điểm xuất phát, đúng như parabol dự đoán.
-
-</details>
 
 ## Nhiều biến: gradient và ma trận Hessian {#many-variables-gradient-and-hessian}
 
@@ -175,9 +154,9 @@ Thay chúng vào chuỗi một biến $$g(1) \approx g(0) + g'(0) + \tfrac12 g''
 </details>
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Kiểm tra bằng con số: log-sum-exp</summary>
+<summary markdown="span">Thử tính: công thức này gần đúng đến đâu với $$\log(e^{x_1} + e^{x_2})$$ ở gần $$(0, 0)$$?</summary>
 
-**Kiểm tra với log-sum-exp.** Lấy $$f(\mathbf{x}) = \log(e^{x_1} + e^{x_2})$$, hàm max trơn (smooth max) đứng sau [[Softmax]], tại $$\mathbf{x} = (0, 0)$$. Tại đó $$f = \log 2 = 0.6931$$, gradient chính là softmax $$p = (\tfrac12, \tfrac12)$$, và ma trận Hessian là $$\operatorname{diag}(p) - p\,p^\top$$, với các phần tử bằng $$\pm\tfrac14$$. Với bước $$\mathbf{h} = (0.2, -0.1)$$:
+Lấy $$f(\mathbf{x}) = \log(e^{x_1} + e^{x_2})$$, hàm max trơn (smooth max) đứng sau [[Softmax]], tại $$\mathbf{x} = (0, 0)$$. Tại đó $$f = \log 2 = 0.6931$$, gradient chính là softmax $$p = (\tfrac12, \tfrac12)$$, và ma trận Hessian là $$\operatorname{diag}(p) - p\,p^\top$$, với các phần tử bằng $$\pm\tfrac14$$. Với bước $$\mathbf{h} = (0.2, -0.1)$$:
 
 1. Số hạng tuyến tính: $$p^\top \mathbf{h} = 0.1 - 0.05 = 0.05$$, nên bậc 1 cho $$0.7431$$.
 2. Số hạng bậc hai: $$\mathbf{h}^\top H \mathbf{h} = \tfrac14 (h_1 - h_2)^2 = \tfrac14 \cdot 0.09 = 0.0225$$; một nửa của nó là $$0.01125$$, nên bậc 2 cho $$0.75440$$.
@@ -211,12 +190,7 @@ $$
 
 Hình 1c cho thấy parabol này trên một loss logistic regression thật: nó bám sát loss thật từ $$\eta = 0$$ đến quá $$2\eta^\ast$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Cùng quy tắc đó trên loss bậc hai và không bậc hai</summary>
-
 Với một loss bậc hai, khai triển là chính xác, và ý cuối ở trên chính là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Với $$L(w) = (w - 3)^2$$, độ cong bằng $$2$$, nên mọi $$\eta$$ nhỏ hơn $$1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn — đó là descent lemma (bổ đề hạ dốc) trong bài đó. Khi đó, tỉ số $$\lambda_{\max} / \lambda_{\min}$$, tức số điều kiện, quyết định các hướng phẳng hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
-
-</details>
 
 ## Phương pháp Newton: nhảy thẳng xuống đáy parabol {#newtons-method-jump-to-the-bottom-of-the-parabola}
 
@@ -250,9 +224,6 @@ Khi đã gần đáp án, sai số gần như **được bình phương** sau m�
 
 Nói ngắn gọn: ma trận độ cong của một mạng lớn quá to để tính, quá nhiễu để tin, và "đáy parabol" của nó đôi khi lại là đỉnh đồi.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Ba trở ngại, và các phương án thay thế rẻ hơn</summary>
-
 Trên một loss đúng là bậc hai, Newton đáp vào cực tiểu chỉ sau một bước, bất kể số điều kiện, vì nó co giãn mỗi hướng riêng của $$H$$ theo đúng độ cong của hướng đó. Với học sâu, có ba trở ngại:
 
 - **Chi phí.** $$H$$ có $$n^2$$ phần tử, và giải hệ với nó tốn khoảng $$n^3$$ phép tính; với $$n = 10^9$$ tham số thì điều đó nằm ngoài tầm với ([[Jacobian, Hessian and Matrix Calculus]]).
@@ -261,21 +232,14 @@ Trên một loss đúng là bậc hai, Newton đáp vào cực tiểu chỉ sau 
 
 Thứ được dùng trong thực tế là các phương án thay thế rẻ hơn: các phương pháp quasi-Newton như L-BFGS dựng một ước lượng độ cong hạng thấp từ các gradient gần đây, còn Adam chia mỗi tọa độ cho một thang đo trung bình trượt của gradient — một "họ hàng" dạng đường chéo và rất thô của $$H^{-1}$$. Nằm ở giữa là K-FAC ([Martens và Grosse, 2015](https://arxiv.org/abs/1503.05671)) và Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)): với mỗi ma trận trọng số $$m \times n$$, chúng co giãn gradient bằng hai ma trận nhỏ, một ma trận $$m \times m$$ và một ma trận $$n \times n$$, thay vì một ma trận $$mn \times mn$$.
 
-</details>
-
 ## Những nơi khác khai triển này xuất hiện {#other-places-the-expansion-appears}
 
 Cùng một thủ thuật "giữ lại hai số hạng" xuất hiện khắp nơi trong học máy.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Bốn nơi: độ bất định, KL divergence, mạng rất rộng, và khi nào nó không còn đúng</summary>
 
 - **Lan truyền độ bất định (delta method).** Nếu $$X$$ có trung bình $$\mu$$ và độ phân tán nhỏ, thì $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, nên $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). Với $$X$$ có trung bình 10 và độ lệch chuẩn 1, $$\ln X$$ có độ lệch chuẩn khoảng $$1/10 = 0.1$$.
 - **KL divergence xét cục bộ là hàm bậc hai.** Khai triển $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ đến bậc hai theo $$\delta$$ cho $$\tfrac12\, \delta^\top F \delta$$, trong đó $$F$$ là ma trận thông tin Fisher (Fisher information) (các số hạng bậc 0 và bậc 1 biến mất vì KL bằng 0 và đạt cực tiểu tại $$\delta = 0$$). Với một đồng xu có $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, nên dịch sang $$p = 0.6$$ tốn khoảng $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nat; giá trị chính xác là $$0.0204$$. Đây là nền tảng của các phương pháp natural gradient và của trust region trong [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Tuyến tính hóa một mạng.** Một mạng $$f(x; \theta)$$ khai triển đến bậc nhất theo trọng số quanh $$\theta_0$$ là tuyến tính theo $$\theta - \theta_0$$. Với các mạng rất rộng, trọng số hầu như không dịch chuyển trong quá trình huấn luyện, nên mô hình tuyến tính này mô tả tốt quá trình huấn luyện (góc nhìn neural tangent kernel); các mạng thực tế thường dịch chuyển đủ xa để nó không còn đúng.
 - **Khi nào khai triển không còn đúng.** Mạng ReLU chỉ trơn từng khúc, nên khai triển chỉ đúng bên trong một vùng tuyến tính, và loss của một mạng sâu có thể đổi độ cong ngay trong một bước. Warmup learning rate và gradient clipping là cách thực tế để thừa nhận rằng mô hình bậc hai chỉ đáng tin trong một lân cận nhỏ.
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -319,3 +283,13 @@ Xét đến bậc một, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ vớ
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chương "Taylor series".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5, các mục về chuỗi Taylor, về tuyến tính hóa và chuỗi Taylor nhiều biến.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4, mục 4.3.1 (lập luận Taylor bậc hai cho kích thước bước).
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** (a) Bên trong bán kính hội tụ, thêm số hạng thì có ích: tại x = 0.5, đa thức bậc 25 chỉ sai 4·10⁻¹⁰. Sau x = 1, thêm số hạng lại làm tệ hơn, vì mỗi bậc lệch khỏi ln(1 + x) theo một hướng riêng.
+
+(b) Với e^h, sai số bậc n giảm theo h^(n+1), một đường thẳng có độ dốc n + 1 trên trục log–log; các chấm tại h = 0.1 là các sai số trong bảng (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
+
+(c) Một loss thật, không phải bậc hai: logistic regression dự đoán giới tính từ cân nặng và độ dày mỏ đã chuẩn hóa của 333 con chim cánh cụt, xuất phát từ một điểm cách xa điểm tối ưu, đi dọc theo −g. Mô hình bậc 2 đặt bước tốt nhất tại η* = ‖g‖²/(gᵀHg) = 8.6, nơi loss thật giảm từ 0.574 xuống 0.249 (mô hình dự đoán 0.242). Tại 2η*, loss tăng trở lại 0.542, gần với điểm xuất phát, đúng như parabol dự đoán.
+
+</div>

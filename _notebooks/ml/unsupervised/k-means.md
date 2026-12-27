@@ -1,11 +1,12 @@
 ---
 title: k-Means Clustering
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
 parents: [Distance Measures]
 ---
+
 > **Why it matters.** k-means is the go-to way to group unlabelled points: pick $$k$$ centres, assign each point to its nearest centre, move each centre to the mean of its points, repeat. It is also the basis of vector quantization (codebooks for compression and tokenizing images or audio).
 
 **Builds on:** [[Distance Measures]] · [[Euclidean Distance]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Leads to:** [[Gaussian Mixture Models and EM]] · [[Principal Component Analysis]]
@@ -34,7 +35,7 @@ Minimizing $$J$$ over assignments and centres jointly is hard: finding the globa
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kmeans" data-config='{"k":4,"seed":1}'></div>
-<figcaption>Figure 1. Try it: press Step to run one assign-then-update iteration of Lloyd's algorithm and watch the centres move (dashed trails) while the objective J never goes up; Run iterates until the assignments stop changing. Then press New random init a few times: some starts put two centres in one blob and converge to a clearly worse J, a local optimum. k-means++ initialisation makes such starts rarer.</figcaption>
+<figcaption>Figure 1. Try it: press Step to run one assign-then-update iteration of Lloyd's algorithm and watch the centres move (dashed trails) while the objective J never goes up; Run iterates until the assignments stop changing. Then press New random init a few times: some starts put two centres in one blob and converge to a clearly worse J, a local optimum. k-means++ initialization makes such starts rarer.</figcaption>
 </figure>
 
 The assignment step splits space into **Voronoi cells**: the cell of centre $$j$$ is the set of points closer to $$\mu_j$$ than to any other centre. The boundary between two cells is the hyperplane halfway between their centres and perpendicular to the segment joining them, so k-means clusters are always convex polytopes.
@@ -43,7 +44,12 @@ The assignment step splits space into **Voronoi cells**: the cell of centre $$j$
 
 **Assignment step.** With the centres fixed, $$J$$ is a sum of independent terms, one per point, and each term is minimized by choosing the nearest centre. No term increases, so neither does $$J$$.
 
-**Update step.** With the assignments fixed, $$J$$ splits into one sum per cluster, and each cluster's centre affects only its own sum. For a cluster with points $$x_1, \dots, x_m$$ and mean $$\bar x$$, add and subtract $$\bar x$$:
+**Update step.** With the assignments fixed, each centre matters only to its own cluster, and the point with the smallest total squared distance to the members of a cluster is their mean. So moving the centre there cannot increase $$J$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Proof that the mean is the best centre</summary>
+
+With the assignments fixed, $$J$$ splits into one sum per cluster, and each cluster's centre affects only its own sum. For a cluster with points $$x_1, \dots, x_m$$ and mean $$\bar x$$, add and subtract $$\bar x$$:
 
 $$
 \sum_{i=1}^m \lVert x_i - \mu \rVert^2 = \sum_{i=1}^m \lVert (x_i - \bar x) + (\bar x - \mu) \rVert^2
@@ -58,6 +64,8 @@ $$
 $$
 
 because the deviations from the mean sum to zero. The first term does not depend on $$\mu$$ and the second is minimized, at zero, by $$\mu = \bar x$$. So the mean is the best centre, and moving there cannot increase $$J$$. (This is the same identity behind "the mean minimizes squared error" in [[Expectation and Variance]]. With absolute distances the best centre would be the median instead, which gives k-medians.)
+
+</details>
 
 **Convergence.** $$J$$ never increases, and there are only finitely many ways to assign $$n$$ points to $$k$$ clusters. Once an assignment repeats, the algorithm has stopped. So Lloyd's algorithm always terminates, usually in a few dozen iterations. But what it reaches is a **local optimum**: no single step can improve it, yet a different start might reach a much better $$J$$ (Figure 1).
 
@@ -100,7 +108,7 @@ Figure 2 runs k-means, the elbow plot, the silhouette and both initializations o
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/k-means-penguins.png" alt="Three panels on 342 Palmer penguins clustered by four standardized measurements. a: the penguins plotted by bill length (x) and bill depth (y), coloured by k-means cluster (orange, pink, green) with marker shapes for the true species (circle Adelie, triangle Chinstrap, square Gentoo) and black crosses at the three cluster centres; the green cluster is exactly the Gentoo squares, the orange cluster is mostly Adelie circles, and the pink cluster holds the Chinstrap triangles plus a group of Adelie circles with longer bills. b: distortion J (blue, left axis) falling from 1368 at k = 1 to 566 at k = 2, 379 at k = 3 and 149 at k = 10, with the mean silhouette (red, right axis) highest at k = 2 (0.53) and falling to 0.28 at k = 10. c: cumulative distributions of the final J from 300 single runs at k = 8; k-means++ starts (blue) all finish below 200, random starts (red) spread up to about 275 with long flat steps." loading="lazy">
-<figcaption>Figure 2. k-means on 342 Palmer penguins, using bill length, bill depth, flipper length and body mass, each standardized; species labels are used only to colour the plot. (a) The best of 50 k-means++ runs with k = 3, drawn in two of the four dimensions. One cluster is exactly the 123 Gentoo; the other two split Adelie and Chinstrap with some mixing (24 Adelie join the Chinstrap cluster), so 92% of penguins sit in the cluster named after their species. (b) The elbow plot: J drops from 1368 (k = 1) to 566 (k = 2) and 379 (k = 3), then flattens without a sharp elbow. The mean silhouette prefers k = 2 (0.53, Gentoo against the rest) over the three real species (0.45): the heuristics find the most separated structure, not necessarily the one you care about. (c) Initialization at k = 8, one Lloyd run per start: with k-means++ the worst of 300 runs ends at J = 199 and 41% end within 1% of the best J found (171.0); with random data points as starts the worst ends at 275 and only 20% come within 1%.
+<figcaption>Figure 2. k-means on 342 penguins; the species labels are used only for the colours. (a) With k = 3 the clusters nearly match the three species: 92% of the penguins are in the cluster of their own species. (b) Choosing k: the elbow curve flattens without a sharp bend, and the silhouette prefers 2 clusters, not the 3 real species. (c) How the start matters at k = 8: k-means++ ends near the best result more often than random starts, and its worst run is much better. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -169,3 +177,15 @@ Each vector becomes one index of $$\log_2 256 = 8$$ bits, against $$128 \times 3
 - [CS229 main lecture notes](https://cs229.stanford.edu/main_notes.pdf): the chapter on clustering and the k-means algorithm.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on K-means clustering.
 - [CS229 unsupervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-unsupervised-learning): k-means and its objective in a few lines.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** k-means on 342 Palmer penguins, using bill length, bill depth, flipper length and body mass, each standardized; species labels are used only to colour the plot.
+
+(a) The best of 50 k-means++ runs with k = 3, drawn in two of the four dimensions. One cluster is exactly the 123 Gentoo; the other two split Adelie and Chinstrap with some mixing (24 Adelie join the Chinstrap cluster), so 92% of penguins sit in the cluster named after their species.
+
+(b) The elbow plot: J drops from 1368 (k = 1) to 566 (k = 2) and 379 (k = 3), then flattens without a sharp elbow. The mean silhouette prefers k = 2 (0.53, Gentoo against the rest) over the three real species (0.45): the heuristics find the most separated structure, not necessarily the one you care about.
+
+(c) Initialization at k = 8, one Lloyd run per start: with k-means++ the worst of 300 runs ends at J = 199 and 41% end within 1% of the best J found (171.0); with random data points as starts the worst ends at 275 and only 20% come within 1%.
+
+</div>

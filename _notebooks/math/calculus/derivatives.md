@@ -89,9 +89,6 @@ This "linear approximation" is the single idea behind gradient-based learning. F
 
 Very good, as long as the step is small. Halve the step and the error becomes about four times smaller: it behaves like $$h^2$$, while the change itself behaves like $$h$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The error, computed exactly</summary>
-
 "Approximately" can be made precise, and the precise version is the definition that carries over to many variables. Write the error of the tangent line as
 
 $$
@@ -105,8 +102,6 @@ $$
 $$
 
 so the tangent term is $$2x\,h$$ and the error is $$h^2$$. Halve the step and the error drops by a factor of 4. In general, for a smooth $$f$$ the error is about $$\tfrac12 f''(x)\, h^2$$ (the next term of the [[Taylor Series]]). The key property: the error shrinks **faster than** $$h$$, i.e. $$\text{error}(h) / h \to 0$$. That is what makes $$f'(x)$$ *the* best slope: any other slope would leave an error proportional to $$h$$.
-
-</details>
 
 This has a direct practical meaning. A gradient step trusts the tangent line, and the trust is good only while the $$h^2$$ term is small compared with the $$h$$ term. Large curvature or a large step breaks it, which is why learning rates cannot be arbitrarily big.
 
@@ -132,7 +127,7 @@ The rules you need:
 Picture the product rule as a rectangle with sides $$f$$ and $$g$$. Make both sides a little longer. The area grows by two thin strips, plus a tiny corner so small that it does not matter. The two strips are the two terms of the rule.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Why: the product rule and the power rule</summary>
+<summary markdown="span">Where these rules come from</summary>
 
 They follow from the linear approximation: replace every function by its tangent line, multiply out, and keep only the terms proportional to $$h$$. The product rule, for example:
 
@@ -146,11 +141,6 @@ $$
 
 The coefficient of $$h$$ is the derivative, $$f'g + fg'$$; the $$h^2$$ term vanishes faster than $$h$$ and drops out. Picture a rectangle with sides $$f$$ and $$g$$: growing both sides adds two thin strips ($$f'h \cdot g$$ and $$f \cdot g'h$$) and a tiny corner rectangle ($$f'g'h^2$$) that does not matter in the limit. The power rule is the same expansion with $$n$$ factors: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
 
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why: the exponential and the logarithm</summary>
-
 The exponential and the log need one more fact: $$e^h \approx 1 + h$$ for small $$h$$, the property that makes $$e$$ special. It gives $$e^{x+h} = e^x e^h \approx e^x + e^x h$$, so the derivative of $$e^x$$ is $$e^x$$. For the log, differentiate both sides of $$e^{\ln x} = x$$ with the chain rule: $$e^{\ln x}\, (\ln x)' = 1$$, so $$(\ln x)' = 1/x$$. These two also extend the power rule to any exponent, such as the $$-1$$ in the next example: for $$x > 0$$, $$x^n = e^{n \ln x}$$ has derivative $$e^{n \ln x} \cdot n/x = n x^{n-1}$$.
 
 </details>
@@ -160,7 +150,7 @@ The exponential and the log need one more fact: $$e^h \approx 1 + h$$ for small 
 The sigmoid squashes any number into the range from 0 to 1. Its slope has a surprisingly short formula, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. It is steepest in the middle, with slope 0.25 at $$z = 0$$, and almost flat far away on both sides. On those flat parts learning slows down.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The calculation</summary>
+<summary markdown="span">Try it: can you derive this formula from the rules above?</summary>
 
 Take $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, the squashing function of [[Logistic Regression]]. Apply the power rule to the outside and the chain rule to the inside ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
 

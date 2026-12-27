@@ -1,21 +1,24 @@
 ---
 title: Language Models
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
 ---
+
 > **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: *what comes next?* Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
 
 ## The guessing game
+
 Cover the end of a sentence and guess the next word: "the cat sat on the ...". You would not name one word with certainty; you would spread your belief over *mat*, *floor*, *sofa*, ... A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.
 
 The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can *write* text by playing the game against itself, one token at a time.
 
 ## Text as a chain of next-token predictions
+
 Text is a sequence of tokens $$x_1, \dots, x_T$$ from a vocabulary of size $$V$$ (see [[Tokenization]]). By the **chain rule of probability**, any joint distribution can be written exactly as
 
 $$
@@ -25,6 +28,7 @@ $$
 No assumption is made here: it is just the definition of conditional probability applied $$T - 1$$ times. All the modelling is in how we compute each factor. An *n-gram* model truncates the history to the last $$n - 1$$ tokens and counts; an [[RNN]] squeezes the history into a hidden state; a decoder-only [[Transformer]] looks at the whole prefix with causal [[Attention]].
 
 ## From a prefix to a distribution
+
 At position $$t$$ the network turns the prefix into a vector $$h_t \in \mathbb{R}^d$$, multiplies by an output matrix to get one logit per vocabulary entry, and applies a [[Softmax]]:
 
 $$
@@ -45,6 +49,7 @@ $$
 The true token's logit is pushed up by $$1 - p$$, and every other logit is pushed down by exactly the probability it received. In the widget's starting state the probabilities are 0.578 (mat), 0.235 (floor), 0.158 (sofa) and 0.029 (roof); if "mat" is correct, its logit gets a push of 0.422 upward, "floor" 0.235 downward, and so on. A confident correct prediction ($$p \to 1$$) produces almost no gradient; a confident wrong one produces the largest.
 
 ## The loss: next-token cross-entropy
+
 Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
 
 $$
@@ -66,6 +71,7 @@ $$
 The first term, the entropy of the text itself, does not depend on $$\theta$$. The second, the [[KL Divergence]], is at least 0 and equals 0 only when $$p_\theta = p^*$$. So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: "the cat sat on the ..." genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap. For a sense of scale, Shannon (1951) used a guessing game in which a person predicts a text letter by letter. Given the previous 100 letters, the guesses put the entropy of printed English between 0.6 and 1.3 bits per letter. The best counting model in Figure 2 needs 2.41 bits per character, on a larger alphabet.
 
 ## Teacher forcing: every position in one pass
+
 In **teacher forcing**, inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position $$t$$ from seeing tokens after $$t$$, all $$T$$ predictions are computed in *one* parallel forward pass, always conditioning on the true prefix rather than on the model's own guesses.
 
 <figure class="nb-fig">
@@ -116,6 +122,7 @@ In **teacher forcing**, inputs are the sequence shifted right by one (with a sta
 Two things follow from this set-up. First, the shift must be right: the logits computed at an input token are scored against the *next* token, and forgetting the shift trains a model to copy its input and reach a near-zero loss. Second, a low training loss does not guarantee good generation: the model is only ever trained on true prefixes, but at generation time it conditions on its *own* earlier choices, so errors can compound (this mismatch is called *exposure bias*), and the most likely sequence is often bland and repetitive.
 
 ## Perplexity: the loss as a number of choices
+
 The **perplexity** is the exponential of the loss. Why that particular transformation? Follow the algebra, writing $$p_t = p_\theta(x_t \mid x_{<t})$$:
 
 $$
@@ -143,6 +150,7 @@ $$
 For example, a loss of 2.0 nats per token with about 4 bytes per token is $$2.0 / (4 \cdot 0.693) \approx 0.72$$ bits per byte.
 
 ## Scoring a sentence by hand
+
 Score the sentence "the cat sat on the mat" (six tokens) under a model that gives these probabilities to the true next tokens (Figure 1):
 
 | t | prefix | target | $$p_\theta(x_t \mid x_{<t})$$ | $$-\log p$$ |
@@ -165,11 +173,12 @@ The same quantities can be measured on a real model. Figure 2 uses the oldest la
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Three panels on character n-gram language models trained on tiny-shakespeare. a: perplexity per character on a log axis against n from 1 to 8; on the training text (blue) it falls steadily from about 26 to 1.9, on held-out text (orange) it falls from 28 to a minimum of 5.31 at n = 5 and then rises again to 6.5 at n = 8. b: text sampled from the models with n = 2, 4, 6 and 8; the n = 2 sample is letter soup with short real words, n = 4 gives play formatting and mostly real words, n = 6 and n = 8 give grammatical-looking phrases such as 'Relate your peace shall not stay longer stay'. c: bar chart of the surprisal in bits of each character of the held-out line 'If you accept them, then their worth is great.' under the n = 5 model; spaces and the last letters of accept, worth and great cost little, the letters m, n and i that turn the into them, then and their cost about 4 bits each, and the first c of accept, the g of great and the final full stop cost 5.4 to 7.6 bits." loading="lazy">
-<figcaption>Figure 2. Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability. (a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; three characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting. (b) Generating by sampling from p(x_t | x_<t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words. (c) The loss is an average of very unequal terms. Under the n = 5 model, spaces and the last letters of "accept", "worth" and "great" cost little, because the word is already settled. The bits go to the letters that decide between words: about 4 each for the m, n and i that turn "the" into "them", "then" and "their", 5.4 for the g of "great" and 6.3 for the first c of "accept". The final full stop costs 7.6. As in the sentence worked by hand above, the information sits where the text is least predictable.
+<figcaption>Figure 2. Language models made by counting characters in Shakespeare; the n-gram model sees the last n − 1 characters. (a) Perplexity per character: more context helps on held-out text up to n = 5, then long contexts are too rare to count, while the score on the training text keeps improving. (b) Text sampled from each model: letter soup first, real words later. (c) The cost of each character: word endings are nearly free, the letters that decide the word are expensive. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: tiny-shakespeare (Karpathy, char-rnn, MIT licence; Shakespeare's plays, public domain). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## Generating text, one token at a time
+
 To write text (*autoregressive generation*), sample from the model's own predictions and feed them back:
 
 1. start with a prompt $$x_{1:t}$$;
@@ -216,9 +225,22 @@ In training the whole true sequence is known in advance, and the causal mask sto
 </details>
 
 ## Learn more
+
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): "makemore" (bigram to MLP character models, with the loss and sampling loop) and "Let's build GPT".
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): assignment 1 builds the tokenizer, Transformer LM, cross-entropy loss and training loop yourself.
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 10 (sequence modeling) for RNN language models and teacher forcing.
 - [GPT-3 paper (Brown et al., 2020)](https://arxiv.org/abs/2005.14165): what plain next-token prediction can do at scale.
 - [Shannon, Prediction and Entropy of Printed English (1951)](https://archive.org/details/bstj30-1-50): the guessing game, used to estimate the entropy of English.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability.
+
+(a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; three characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting.
+
+(b) Generating by sampling from p(x\_t \| x\_<t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words.
+
+(c) The loss is an average of very unequal terms. Under the n = 5 model, spaces and the last letters of "accept", "worth" and "great" cost little, because the word is already settled. The bits go to the letters that decide between words: about 4 each for the m, n and i that turn "the" into "them", "then" and "their", 5.4 for the g of "great" and 6.3 for the first c of "accept". The final full stop costs 7.6. As in the sentence worked by hand above, the information sits where the text is least predictable.
+
+</div>

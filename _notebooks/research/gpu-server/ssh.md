@@ -1,6 +1,6 @@
 ---
 title: SSH and Remote Servers
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -49,7 +49,7 @@ ssh-copy-id -i ~/.ssh/id_ed25519.pub alice@gpu-server   # append the public key 
 ssh alice@gpu-server                         # should now log in without the account password
 ```
 
-`ssh-keygen` asks for a **passphrase**. Use one. The passphrase encrypts the private key file, so a stolen laptop backup does not give away access to every server you use. The `-C` text is only a comment that helps you recognise the key later in `authorized_keys`.
+`ssh-keygen` asks for a **passphrase**. Use one. The passphrase encrypts the private key file, so a stolen laptop backup does not give away access to every server you use. The `-C` text is only a comment that helps you recognize the key later in `authorized_keys`.
 
 If `ssh-copy-id` is missing (Windows, older macOS), do the same by hand: copy the one line in `id_ed25519.pub` and append it to `~/.ssh/authorized_keys` on the server.
 

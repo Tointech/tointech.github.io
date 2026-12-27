@@ -1,6 +1,6 @@
 ---
 title: Privacy in Machine Learning
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -66,19 +66,19 @@ In Figure 1 (invented numbers, both curves with standard deviation 1), the typic
 
 The same paper warns about how attacks are scored. Privacy is not an average: an attack that exposes 1 person in 1,000 with near certainty is a serious leak, yet its average accuracy is about 50%. So report the **true-positive rate at a low false-positive rate**. On CIFAR-10 images, the simple loss attack is right 59.4% of the time (with as many members as non-members), close to LiRA's 63.8%. But if only 0.1% false accusations are allowed, the loss attack finds 0.0% of the members and LiRA finds 8.4%.
 
-Be careful with such claims about LLMs. In many studies the members were old documents and the non-members were new ones, so an attack could succeed by recognising the *date*. Meeus et al. (2024) showed this with a classifier that only counts words and never looks at the LLM: on one popular benchmark its AUC was 0.99 (0.5 is guessing, 1 is perfect; see [[Evaluation Metrics]]). With a proper random split, even strong attacks stayed below an AUC of 0.7 in realistic training (Hayes et al., 2025).
+Be careful with such claims about LLMs. In many studies the members were old documents and the non-members were new ones, so an attack could succeed by recognizing the *date*. Meeus et al. (2024) showed this with a classifier that only counts words and never looks at the LLM: on one popular benchmark its AUC was 0.99 (0.5 is guessing, 1 is perfect; see [[Evaluation Metrics]]). With a proper random split, even strong attacks stayed below an AUC of 0.7 in realistic training (Hayes et al., 2025).
 
 ### Can the training data be pulled out?
 
-A model **memorises** a text if the right prompt makes it produce that text nearly word for word. Getting it out is called **extraction**.
+A model **memorizes** a text if the right prompt makes it produce that text nearly word for word. Getting it out is called **extraction**.
 
-- Carlini et al. (2021) checked 1,800 suspicious outputs of GPT-2 and confirmed 604 memorised passages, some with names and contact details.
-- Memorisation grows with the size of the model, with the number of times a text is repeated, and with the length of the prompt (Carlini et al., 2023).
-- Most open models do not memorise most books, but Llama 3.1 70B can regenerate nearly all of the first Harry Potter from its opening words (Cooper et al., 2025). In commercial chatbots, Ahmed et al. (2026) recovered between 4% and 96% of the same book, depending on the model and on whether its safeguards were bypassed.
+- Carlini et al. (2021) checked 1,800 suspicious outputs of GPT-2 and confirmed 604 memorized passages, some with names and contact details.
+- Memorization grows with the size of the model, with the number of times a text is repeated, and with the length of the prompt (Carlini et al., 2023).
+- Most open models do not memorize most books, but Llama 3.1 70B can regenerate nearly all of the first Harry Potter from its opening words (Cooper et al., 2025). In commercial chatbots, Ahmed et al. (2026) recovered between 4% and 96% of the same book, depending on the model and on whether its safeguards were bypassed.
 
-Why do models memorise at all, if the goal is to generalise? Feldman (2020) gives a reason. Real data have a **long tail** of rare cases. If a rare type appears once in training, the model cannot know whether it is noise or a real pattern, and remembering it is the best way to do well on the next one. So memorisation is partly *useful*, and it does not vanish when [[Overfitting and Generalization|overfitting]] does.
+Why do models memorize at all, if the goal is to generalize? Feldman (2020) gives a reason. Real data have a **long tail** of rare cases. If a rare type appears once in training, the model cannot know whether it is noise or a real pattern, and remembering it is the best way to do well on the next one. So memorization is partly *useful*, and it does not vanish when [[Overfitting and Generalization|overfitting]] does.
 
-The cheapest defence is to remove duplicates: in Lee et al. (2022), models trained on deduplicated text emitted memorised text ten times less often, with equal or better accuracy. That is not a guarantee, but it helps a lot.
+The cheapest defence is to remove duplicates: in Lee et al. (2022), models trained on deduplicated text emitted memorized text ten times less often, with equal or better accuracy. That is not a guarantee, but it helps a lot.
 
 ## Differential privacy: a promise about one person
 
@@ -86,7 +86,7 @@ The cheapest defence is to remove duplicates: in Lee et al. (2022), models train
 
 We would like a statement about *all* attackers, including future ones. **Differential privacy** (DP) gets there by changing the question. It does not ask "is this output identifying?". It asks "would the output look different if you were not in the data?".
 
-A randomised algorithm $$M$$ is **$$(\varepsilon,\delta)$$-differentially private** if, for any two datasets $$D$$ and $$D'$$ that differ in one person and any set $$S$$ of outputs,
+A randomized algorithm $$M$$ is **$$(\varepsilon,\delta)$$-differentially private** if, for any two datasets $$D$$ and $$D'$$ that differ in one person and any set $$S$$ of outputs,
 
 $$
 P\big(M(D) \in S\big) \le e^{\varepsilon}\, P\big(M(D') \in S\big) + \delta .
@@ -163,10 +163,10 @@ Nobody can work out how much one person changes the final weights of a network. 
 
 The noise has to be small compared with the sum of many people's gradients. That gives the main rule of private training: **privacy is bought with data and very large batches**.
 
-The state of the art shows the price. VaultGemma (2025) is a language model with 1 billion parameters, trained entirely with DP at $$\varepsilon \le 2$$, with about half a million sequences per batch. On standard benchmarks it is roughly as good as non-private models from five years earlier. In return, tests found no memorisation at all (Figure 3).
+The state of the art shows the price. VaultGemma (2025) is a language model with 1 billion parameters, trained entirely with DP at $$\varepsilon \le 2$$, with about half a million sequences per batch. On standard benchmarks it is roughly as good as non-private models from five years earlier. In return, tests found no memorization at all (Figure 3).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/privacy-vaultgemma-memorization.png" alt="Bar chart with a log scale of the percentage of training passages memorised. The DP model has no bars; Gemma 3 1B is below 0.01 percent, Gemma 2 2B about 0.03 to 0.05 percent, and the first Gemma 2B 1 to 2 percent." width="560" loading="lazy">
+<img src="/assets/img/notebook/privacy-vaultgemma-memorization.png" alt="Bar chart with a log scale of the percentage of training passages memorized. The DP model has no bars; Gemma 3 1B is below 0.01 percent, Gemma 2 2B about 0.03 to 0.05 percent, and the first Gemma 2B 1 to 2 percent." width="560" loading="lazy">
 <figcaption>Figure 3. Share of about one million training passages that each model continues exactly, or nearly so, given the first 50 tokens. "DP Gemma 2 1B" is VaultGemma; it has no bar because nothing was detected. <span class="nb-credit">Source: VaultGemma Team (2025), <a href="https://arxiv.org/abs/2510.15001">VaultGemma: A Differentially Private Gemma Model</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -218,7 +218,7 @@ Most people never train on private data; they paste it into a prompt. DP does no
 
 **Where does the prompt go?** Is it used for training, how long is it stored, and who can read it? It depends on the product and the contract. For example, OpenAI's API documentation says (December 2026) that API data are not used for training by default and that abuse-monitoring logs are kept for up to 30 days. Even promises have limits: in 2025 a US court order made OpenAI keep content that it would normally have deleted, for several months.
 
-**Removing names from a prompt helps less than it seems.** Staab et al. (2024) gave LLMs real Reddit profiles, and the models inferred attributes such as location, income and sex with up to 85% accuracy. Anonymising the text first did not solve it. The safest prompt leaves the fact out; the next best goes to a model on your own machine.
+**Removing names from a prompt helps less than it seems.** Staab et al. (2024) gave LLMs real Reddit profiles, and the models inferred attributes such as location, income and sex with up to 85% accuracy. Anonymizing the text first did not solve it. The safest prompt leaves the fact out; the next best goes to a model on your own machine.
 
 **Whatever is retrieved can be shown.** In [[Retrieval-Augmented Generation]], your documents sit next to a stranger's question, and "do not reveal the context" is a request, not a wall. Qi et al. (2024) made custom GPTs recite 41% of a 77,000-word book in 100 queries. Check permissions *before* retrieval, with the rights of the person who asks.
 
@@ -241,7 +241,7 @@ A few habits cover most cases:
 
 1. **Collect less**, set a deletion date, and check your right to use the data: consent for one purpose is not consent for the next idea.
 2. **Clean** before training: remove duplicates, passwords and direct identifiers. Keep data, and notebooks that print them, out of Git ([[Git on the Command Line]]).
-3. **Treat a model trained on private data as private** until you have attacked it yourself. The same goes for synthetic data: a generator can memorise too.
+3. **Treat a model trained on private data as private** until you have attacked it yourself. The same goes for synthetic data: a generator can memorize too.
 4. **When you claim DP, say all of it:** $$\varepsilon$$, $$\delta$$, the unit, and what is left out, such as pretraining data and the runs used for tuning.
 
 ## Check yourself
@@ -259,7 +259,7 @@ A classifier that sees only the text, never the model. If it also gets about 0.8
 <details class="nb-check" markdown="1">
 <summary markdown="span">Five banks train a fraud model with federated averaging and secure aggregation, and call it private. What is missing?</summary>
 
-Secure aggregation hides each bank's update from the server, but not what the *result* reveals. The final model can still memorise customers. DP noise with the customer as the unit addresses that.
+Secure aggregation hides each bank's update from the server, but not what the *result* reveals. The final model can still memorize customers. DP noise with the customer as the unit addresses that.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">A company fine-tunes an LLM on support chats with $$\varepsilon = 3$$ per message. What does this promise a customer who wrote 40 messages?</summary>
@@ -276,7 +276,7 @@ Very little. For all 40 messages together the simple bound is $$40 \times 3 = 12
 - Ponomareva et al. (2023), [How to DP-fy ML](https://arxiv.org/abs/2303.00654), and NIST (2025), [SP 800-226](https://csrc.nist.gov/pubs/sp/800/226/final) — how to train with DP, and how to judge someone else's claim.
 - Linking and rebuilding: [Sweeney (2000)](https://dataprivacylab.org/projects/identifiability/paper1.pdf), [Narayanan and Shmatikov (2008)](https://arxiv.org/abs/cs/0610105), [Abowd et al. (2023)](https://arxiv.org/abs/2312.11283).
 - Membership: [Carlini et al. (2022)](https://arxiv.org/abs/2112.03570) for the method; [Meeus et al. (2024)](https://arxiv.org/abs/2406.17975) and [Hayes et al. (2025)](https://arxiv.org/abs/2505.18773) before trusting a result on LLMs.
-- Memorisation: [Carlini et al. (2021)](https://arxiv.org/abs/2012.07805), [Carlini et al. (2023)](https://arxiv.org/abs/2202.07646), [Cooper et al. (2025)](https://arxiv.org/abs/2505.12546), [Ahmed et al. (2026)](https://arxiv.org/abs/2601.02671), [Feldman (2020)](https://arxiv.org/abs/1906.05271), [Lee et al. (2022)](https://arxiv.org/abs/2107.06499).
+- Memorization: [Carlini et al. (2021)](https://arxiv.org/abs/2012.07805), [Carlini et al. (2023)](https://arxiv.org/abs/2202.07646), [Cooper et al. (2025)](https://arxiv.org/abs/2505.12546), [Ahmed et al. (2026)](https://arxiv.org/abs/2601.02671), [Feldman (2020)](https://arxiv.org/abs/1906.05271), [Lee et al. (2022)](https://arxiv.org/abs/2107.06499).
 - Private training: [Abadi et al. (2016)](https://arxiv.org/abs/1607.00133), [De et al. (2022)](https://arxiv.org/abs/2204.13650), [Bagdasaryan et al. (2019)](https://arxiv.org/abs/1905.12101), and the [VaultGemma blog post](https://research.google/blog/vaultgemma-the-worlds-most-capable-differentially-private-llm/).
 - Federated learning: [McMahan et al. (2017)](https://arxiv.org/abs/1602.05629), [Geiping et al. (2020)](https://arxiv.org/abs/2003.14053), [Xu et al. (2023)](https://arxiv.org/abs/2305.18465).
 - Unlearning: [Cooper et al. (2024)](https://arxiv.org/abs/2412.06966), [Zhang et al. (2025)](https://arxiv.org/abs/2410.16454).

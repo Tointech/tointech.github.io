@@ -1,10 +1,11 @@
 ---
 title: PyTorch Essentials
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [tools, pytorch, training]
 aliases: [PyTorch, Autograd, Training Loop, DataLoader]
 ---
+
 > **Why it matters.** Almost every model in this notebook is trained with a few dozen lines of PyTorch: tensors, a module, a loss, an optimizer, a data loader and a loop. Those lines hide a lot of machinery. Autograd records every operation so that one call computes all the gradients; the data loader runs worker processes in the background; a module switches behaviour between training and evaluation. When you know what each line does, most training bugs become easy to spot, and many of them are one missing line.
 
 **Builds on:** [[Backpropagation]] · [[Stochastic Gradient Descent]] · [[Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Debugging Training]] · [[Experiment Tracking and Reproducibility]] · [[Mixed-Precision Training]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]]
@@ -245,11 +246,11 @@ The arguments that matter:
 
 **Workers import your script again.** On macOS and Windows, and on Linux since Python 3.14, a worker does not start as a copy of the main process: it imports your training script and receives the dataset by pickling. Two rules follow. Put the code that builds the model and starts training under `if __name__ == "__main__":`. Without it, every worker tries to start a training run of its own, and Python stops with a `RuntimeError`. And keep the dataset picklable: define its class at the top level of a file, and do not pass a `lambda` as a transform.
 
-How many workers? Enough that loading keeps up with training. Figure 3a measures a typical image pipeline (decode a JPEG, random crop, flip, normalise) on a server CPU. The main process alone loads about 740 images per second. One worker is slightly slower (630), because every batch now has to be handed over from another process, but from there throughput grows almost linearly: 1,280 images per second with 2 workers, 2,620 with 4, 5,270 with 8 and 7,830 with 16. When each batch also needs a 50 ms training step, the loader only has to stay ahead of the step: from 2 workers on the loop runs at about 1,060 images per second, set by the step (plus about 10 ms that the main process spends taking each 38.5 MB batch from a worker), and more workers bring nothing. With `num_workers=0` the two costs add up instead of overlapping, and the same loop manages only 460 images per second. The quick check on a real job: if the GPU's utilisation ([[Monitoring GPUs]]) drops periodically and rises when you add workers, loading was the bottleneck.
+How many workers? Enough that loading keeps up with training. Figure 3a measures a typical image pipeline (decode a JPEG, random crop, flip, normalize) on a server CPU. The main process alone loads about 740 images per second. One worker is slightly slower (630), because every batch now has to be handed over from another process, but from there throughput grows almost linearly: 1,280 images per second with 2 workers, 2,620 with 4, 5,270 with 8 and 7,830 with 16. When each batch also needs a 50 ms training step, the loader only has to stay ahead of the step: from 2 workers on the loop runs at about 1,060 images per second, set by the step (plus about 10 ms that the main process spends taking each 38.5 MB batch from a worker), and more workers bring nothing. With `num_workers=0` the two costs add up instead of overlapping, and the same loop manages only 460 images per second. The quick check on a real job: if the GPU's utilization ([[Monitoring GPUs]]) drops periodically and rises when you add workers, loading was the bottleneck.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Two panels. a: images per second against num_workers (0, 1, 2, 4, 8, 16) on a log scale. Loader alone: 739, 632, 1,279, 2,616, 5,267 and 7,825, close to a dashed line of linear scaling from 1 worker. With a 50 ms training step per batch: 465 with 0 workers, 618 with 1, then flat at about 1,050 to 1,090 from 2 workers on, under a dotted ceiling at 1,280 images per second. b: extra process memory over 60 validation batches. With total += loss it rises in a straight line to 1,921 MiB; with total += loss.item() it moves between about 73 and 113 MiB, and with torch.no_grad() it stays flat at about 72 MiB." width="680" loading="lazy">
-<figcaption>Figure 3. Two measurements on a server CPU. (a) Images per second delivered by a <code>DataLoader</code> for a dataset of 2,000 JPEG images (256 × 256), where <code>__getitem__</code> decodes one image, takes a random 224 × 224 crop, flips it at random and normalises it; batches of 64, median of three runs, log scale. Blue: the loop does nothing with the batches. Orange: the loop waits 50 ms per batch, standing in for a training step on a GPU, which caps it at 64 / 0.05 = 1,280 images per second. Dashed: perfect linear scaling from one worker. (b) Extra memory of a validation loop over 60 batches of 512 examples through a three-layer MLP (1024-4096-4096-10) in eval mode, without <code>torch.no_grad()</code> unless stated. Adding each batch's loss tensor to a running total keeps every batch's graph, with its saved activations, alive: the process grows by about 32 MiB per batch, to 1,921 MiB after 60 batches. Adding <code>loss.item()</code> instead lets each graph be freed as soon as the next batch replaces it, so after the first few batches memory only moves between about 73 and 113 MiB. <code>torch.no_grad()</code> never builds a graph and stays at about 72 MiB.
+<figcaption>Figure 3. Two measurements on a server CPU. (a) Images per second from a <code>DataLoader</code> as workers are added. Blue: loading only. Orange: with a pretend training step of 50 ms, which caps the rate at 1,280. Dashed: perfect scaling. (b) Memory of a validation loop: adding up the loss <em>tensors</em> keeps every batch's graph alive (1,921 MiB after 60 batches); <code>loss.item()</code> or <code>torch.no_grad()</code> keeps memory flat. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data: synthetic images and inputs, timed on a server CPU (PyTorch 2.14, 128-core server, CPU only). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -258,7 +259,7 @@ How many workers? Enough that loading keeps up with training. Figure 3a measures
 Two common layers behave differently during training and evaluation, and `model.train()` / `model.eval()` switch them (recursively, for every submodule):
 
 - **Dropout** in training mode zeroes each activation with probability $$p$$ and multiplies the survivors by $$1/(1-p)$$, so the expected value is unchanged. In eval mode it does nothing. Evaluate in training mode and your predictions are noisy and slightly worse, and two evaluations of the same model disagree.
-- **Batch normalization** in training mode normalises with the mean and variance of the current batch, and updates running averages of them (with momentum 0.1 by default). In eval mode it uses the running averages, so a prediction does not depend on the other examples in the batch. Forget `eval()` and your validation results depend on the batch size and composition, and every validation pass also changes the running statistics.
+- **Batch normalization** in training mode normalizes with the mean and variance of the current batch, and updates running averages of them (with momentum 0.1 by default). In eval mode it uses the running averages, so a prediction does not depend on the other examples in the batch. Forget `eval()` and your validation results depend on the batch size and composition, and every validation pass also changes the running statistics.
 
 `model.eval()` does **not** turn off gradient tracking, and `torch.no_grad()` does **not** switch layers to eval mode. A validation loop needs both:
 
@@ -310,7 +311,7 @@ The device rule is simple: an operation runs where its inputs are, and all input
 - move every batch inside the loop;
 - create new tensors on the right device directly: `torch.zeros(n, device=device)`, or `torch.zeros_like(x)` to copy the device and dtype of `x`.
 
-GPU calls are **asynchronous**: Python queues kernels and moves on. The program only waits when it needs a result on the CPU: `.item()`, `.cpu()`, `print(tensor)`, or `torch.cuda.synchronize()`. Two consequences. A `.item()` in every step forces a wait every step, so log every few dozen steps instead. And timings without a synchronisation measure only how fast Python queued the work. Everything about setting up CUDA itself (drivers, versions, which wheel to install) is in [[CUDA, Drivers and Python Environments]]; running in 16-bit precision is [[Mixed-Precision Training]]; and `model = torch.compile(model)`, which often makes the same loop faster by merging small operations into larger kernels, is explained in [[Kernels and Compilers]].
+GPU calls are **asynchronous**: Python queues kernels and moves on. The program only waits when it needs a result on the CPU: `.item()`, `.cpu()`, `print(tensor)`, or `torch.cuda.synchronize()`. Two consequences. A `.item()` in every step forces a wait every step, so log every few dozen steps instead. And timings without a synchronization measure only how fast Python queued the work. Everything about setting up CUDA itself (drivers, versions, which wheel to install) is in [[CUDA, Drivers and Python Environments]]; running in 16-bit precision is [[Mixed-Precision Training]]; and `model = torch.compile(model)`, which often makes the same loop faster by merging small operations into larger kernels, is explained in [[Kernels and Compilers]].
 
 ## Common bugs
 
@@ -357,12 +358,12 @@ loss = ((pred.squeeze(1) - target) ** 2).mean()
 <details class="nb-check" markdown="1">
 <summary markdown="span">A colleague wraps their validation loop in `torch.no_grad()` but never calls `model.eval()`. Their model has dropout and batch norm. What goes wrong?</summary>
 
-No graph is built, so memory is fine, but dropout still drops activations and batch norm still normalises with batch statistics and updates its running averages. Validation scores are noisy, usually too low, depend on the batch size, and each validation pass changes the model's batch-norm state. `no_grad` and `eval` do different jobs; you need both.
+No graph is built, so memory is fine, but dropout still drops activations and batch norm still normalizes with batch statistics and updates its running averages. Validation scores are noisy, usually too low, depend on the batch size, and each validation pass changes the model's batch-norm state. `no_grad` and `eval` do different jobs; you need both.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Training is slow and `nvidia-smi` shows the GPU at 30% utilisation with dips to 0. The DataLoader has `num_workers=0`. What do you try first, and how do you know it helped?</summary>
+<summary markdown="span">Training is slow and `nvidia-smi` shows the GPU at 30% utilization with dips to 0. The DataLoader has `num_workers=0`. What do you try first, and how do you know it helped?</summary>
 
 Loading is likely the bottleneck: with 0 workers the main process decodes and augments each batch while the GPU waits. Set `num_workers` to several workers (and `pin_memory=True`); if the steps per second rise and the dips disappear, loading was the problem. Once loading outruns the step time, more workers add nothing (Figure 3a).
 
@@ -382,3 +383,13 @@ The optimizer state, most likely, and possibly the scheduler. Adam restarts with
 - [torch.utils.data documentation](https://pytorch.org/docs/stable/data.html): map-style and iterable datasets, samplers, collate functions, workers, memory pinning, and randomness in workers.
 - [Saving and loading models](https://pytorch.org/tutorials/beginner/saving_loading_models.html): state dicts, checkpoints for resuming, `map_location`, and loading across devices.
 - Paszke et al., [PyTorch: An Imperative Style, High-Performance Deep Learning Library](https://arxiv.org/abs/1912.01703) (NeurIPS 2019): the design behind eager execution, the autograd engine and the memory allocator.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** Two measurements on a server CPU.
+
+(a) Images per second delivered by a <code>DataLoader</code> for a dataset of 2,000 JPEG images (256 × 256), where <code>\_\_getitem\_\_</code> decodes one image, takes a random 224 × 224 crop, flips it at random and normalizes it; batches of 64, median of three runs, log scale. Blue: the loop does nothing with the batches. Orange: the loop waits 50 ms per batch, standing in for a training step on a GPU, which caps it at 64 / 0.05 = 1,280 images per second. Dashed: perfect linear scaling from one worker.
+
+(b) Extra memory of a validation loop over 60 batches of 512 examples through a three-layer MLP (1024-4096-4096-10) in eval mode, without <code>torch.no\_grad()</code> unless stated. Adding each batch's loss tensor to a running total keeps every batch's graph, with its saved activations, alive: the process grows by about 32 MiB per batch, to 1,921 MiB after 60 batches. Adding <code>loss.item()</code> instead lets each graph be freed as soon as the next batch replaces it, so after the first few batches memory only moves between about 73 and 113 MiB. <code>torch.no\_grad()</code> never builds a graph and stays at about 72 MiB.
+
+</div>

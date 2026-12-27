@@ -1,22 +1,25 @@
 ---
 title: Language Models
 subtitle: "Mô hình ngôn ngữ"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
 ---
+
 > **Vì sao quan trọng?** Một mô hình ngôn ngữ gán một xác suất cho mọi đoạn văn bản có thể có, và nó làm điều đó bằng cách trả lời đi trả lời lại một câu hỏi duy nhất: *tiếp theo là gì?* Chỉ cần huấn luyện bằng cross-entropy trên token kế tiếp với đủ nhiều văn bản, mục tiêu duy nhất ấy đã cho ta tính năng gợi ý tự động, dịch máy, sinh code và các trợ lý chat. Mọi bài khác trong chương này đều nói về cách huấn luyện, định hình hoặc sử dụng một mô hình như vậy.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Đọc tiếp:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
 
 ## Trò chơi đoán chữ {#the-guessing-game}
+
 Hãy che phần cuối của một câu và đoán từ tiếp theo: "the cat sat on the ..." (con mèo ngồi trên ...). Bạn sẽ không khẳng định chắc chắn một từ duy nhất; bạn sẽ chia niềm tin của mình cho *mat* (tấm thảm), *floor* (sàn nhà), *sofa*, ... Một mô hình ngôn ngữ làm đúng như vậy, tại mọi vị trí trong mọi tài liệu nó đọc, và nó được chấm điểm dựa trên lượng xác suất nó đã dành cho từ thực sự xuất hiện tiếp theo.
 
 Vì sao chỉ chừng đó là đủ? Vì xác suất của cả một đoạn văn bản tách được thành tích của những lần đoán từ kế tiếp này. Vì vậy, một mô hình chơi giỏi trò đoán chữ tự động trở thành một mô hình của văn bản, và nó có thể *viết* văn bản bằng cách tự chơi trò này với chính mình, mỗi lần một token.
 
 ## Văn bản là một chuỗi các dự đoán token kế tiếp {#text-as-a-chain-of-next-token-predictions}
+
 Văn bản là một dãy token $$x_1, \dots, x_T$$ lấy từ một bộ từ vựng kích thước $$V$$ (xem [[Tokenization]]). Theo **quy tắc chuỗi của xác suất**, mọi phân phối đồng thời đều viết được chính xác dưới dạng
 
 $$
@@ -26,6 +29,7 @@ $$
 Ở đây không có giả định nào cả: đây chỉ là định nghĩa xác suất có điều kiện áp dụng $$T - 1$$ lần. Toàn bộ việc mô hình hóa nằm ở cách ta tính từng thừa số. Mô hình *n-gram* cắt bớt lịch sử, chỉ giữ $$n - 1$$ token cuối rồi đếm; một [[RNN]] nén lịch sử vào một trạng thái ẩn; một [[Transformer]] chỉ có decoder thì nhìn toàn bộ tiền tố bằng [[Attention]] nhân quả (causal).
 
 ## Từ một tiền tố đến một phân phối {#from-a-prefix-to-a-distribution}
+
 Tại vị trí $$t$$, mạng biến tiền tố thành một vector $$h_t \in \mathbb{R}^d$$, nhân với một ma trận đầu ra để được một logit cho mỗi mục trong bộ từ vựng, rồi áp dụng [[Softmax]]:
 
 $$
@@ -46,6 +50,7 @@ $$
 Logit của token đúng được đẩy lên một lượng $$1 - p$$, còn mọi logit khác bị đẩy xuống đúng bằng xác suất mà nó nhận được. Ở trạng thái ban đầu của widget, các xác suất là 0.578 (mat), 0.235 (floor), 0.158 (sofa) và 0.029 (roof); nếu "mat" là đúng, logit của nó được đẩy lên 0.422, "floor" bị đẩy xuống 0.235, và cứ thế. Một dự đoán đúng và tự tin ($$p \to 1$$) tạo ra gradient gần như bằng 0; một dự đoán sai mà tự tin tạo ra gradient lớn nhất.
 
 ## Hàm mất mát: cross-entropy trên token kế tiếp {#the-loss-next-token-cross-entropy}
+
 Huấn luyện là cực đại hóa log-likelihood của dữ liệu ([[Maximum Likelihood Estimation]]), tức là cực tiểu hóa trung bình của log-xác suất âm của từng token kế tiếp đúng:
 
 $$
@@ -67,6 +72,7 @@ $$
 Số hạng thứ nhất, entropy của chính văn bản, không phụ thuộc vào $$\theta$$. Số hạng thứ hai, [[KL Divergence]], luôn lớn hơn hoặc bằng 0 và chỉ bằng 0 khi $$p_\theta = p^*$$. Vì vậy cực tiểu hóa loss (ước lượng hợp lý cực đại) cũng chính là cực tiểu hóa KL divergence so với phân phối thật, và loss tốt nhất có thể đạt được là entropy của ngôn ngữ chứ không phải 0: câu "the cat sat on the ..." thực sự có nhiều cách viết tiếp hợp lý. Đây cũng là lý do một giá trị loss đứng riêng lẻ nói lên rất ít: bạn thấy entropy cộng với khoảng cách, và không biết bao nhiêu trong đó là khoảng cách. Để hình dung độ lớn: Shannon (1951) dùng trò đoán chữ ở đầu bài, nhưng người chơi phải đoán từng chữ cái một. Khi biết 100 chữ cái đứng trước, các lượt đoán cho thấy entropy của văn bản tiếng Anh nằm giữa 0.6 và 1.3 bit mỗi chữ cái. Mô hình đếm tốt nhất trong Hình 2 cần 2.41 bit mỗi ký tự, trên một bảng ký tự lớn hơn.
 
 ## Teacher forcing: mọi vị trí trong một lượt {#teacher-forcing-every-position-in-one-pass}
+
 Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một vị trí (thêm một token bắt đầu), còn đích là chính chuỗi đó (Hình 1). Vì mặt nạ nhân quả (causal mask) ngăn vị trí $$t$$ nhìn thấy các token sau $$t$$, cả $$T$$ dự đoán được tính trong *một* forward pass song song, và luôn dựa trên tiền tố thật chứ không dựa trên những gì mô hình tự đoán ra.
 
 <figure class="nb-fig">
@@ -117,6 +123,7 @@ Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một
 Cách thiết lập này dẫn đến hai hệ quả. Thứ nhất, phải dịch chuỗi đi đúng một vị trí: logit tính tại một token đầu vào được chấm theo token *kế tiếp*; nếu quên dịch vị trí, bạn sẽ huấn luyện ra một mô hình chỉ biết chép lại đầu vào và đạt loss gần bằng 0. Thứ hai, loss huấn luyện thấp không đảm bảo mô hình sinh văn bản tốt: mô hình chỉ được huấn luyện trên các tiền tố thật, nhưng khi sinh văn bản nó lại dựa trên chính những lựa chọn trước đó *của nó*, nên lỗi có thể tích tụ dần (sự lệch này gọi là *exposure bias*). Ngoài ra, chuỗi có xác suất cao nhất thường nhạt nhẽo và lặp đi lặp lại.
 
 ## Perplexity: loss dưới dạng số lựa chọn {#perplexity-the-loss-as-a-number-of-choices}
+
 **Perplexity** (độ bối rối) là hàm mũ của loss. Vì sao lại chọn đúng phép biến đổi này? Hãy theo dõi các bước biến đổi đại số, với $$p_t = p_\theta(x_t \mid x_{<t})$$:
 
 $$
@@ -144,6 +151,7 @@ $$
 Ví dụ, loss 2.0 nat mỗi token với khoảng 4 byte mỗi token tương ứng $$2.0 / (4 \cdot 0.693) \approx 0.72$$ bit trên byte.
 
 ## Tính tay điểm số của một câu {#scoring-a-sentence-by-hand}
+
 Hãy chấm điểm câu "the cat sat on the mat" (sáu token) theo một mô hình gán các xác suất sau cho các token kế tiếp đúng (Hình 1):
 
 | t | tiền tố | đích | $$p_\theta(x_t \mid x_{<t})$$ | $$-\log p$$ |
@@ -166,11 +174,12 @@ Ta có thể đo những đại lượng này trên một mô hình thật. Hìn
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Ba ô hình về mô hình ngôn ngữ n-gram theo ký tự huấn luyện trên tiny-shakespeare. a: perplexity trên mỗi ký tự trên trục log theo n từ 1 đến 8; trên văn bản huấn luyện (xanh dương) nó giảm đều từ khoảng 26 xuống 1.9, trên văn bản giữ riêng (cam) nó giảm từ 28 xuống cực tiểu 5.31 tại n = 5 rồi tăng trở lại 6.5 tại n = 8. b: văn bản lấy mẫu từ các mô hình với n = 2, 4, 6 và 8; mẫu n = 2 là một mớ chữ cái lộn xộn xen vài từ thật ngắn, n = 4 cho ra định dạng kịch và phần lớn là từ thật, n = 6 và n = 8 cho ra những cụm trông đúng ngữ pháp như 'Relate your peace shall not stay longer stay'. c: biểu đồ cột độ bất ngờ tính bằng bit của từng ký tự trong dòng giữ riêng 'If you accept them, then their worth is great.' theo mô hình n = 5; dấu cách và chữ cái cuối của accept, worth và great tốn rất ít, các chữ m, n và i biến the thành them, then và their tốn khoảng 4 bit mỗi chữ, còn chữ c đầu tiên của accept, chữ g của great và dấu chấm cuối câu tốn 5.4 đến 7.6 bit." loading="lazy">
-<figcaption>Hình 2. Mô hình ngôn ngữ n-gram theo ký tự trên tiny-shakespeare: 1.00 triệu ký tự (65 ký hiệu khác nhau) để đếm, 112 nghìn ký tự cuối được giữ riêng. Mỗi mô hình dự đoán ký tự tiếp theo từ n − 1 ký tự trước đó, với số đếm được làm trơn bằng nội suy Witten–Bell để các cách viết tiếp chưa gặp vẫn còn chút xác suất. (a) Perplexity trên mỗi ký tự. Mô hình unigram phân vân như khi chọn giữa 28 ký tự; ba ký tự ngữ cảnh kéo con số này xuống 5.9. Trên văn bản giữ riêng, tốt nhất là n = 5 với 5.31 (1.67 nat, 2.41 bit mỗi ký tự); ngữ cảnh dài hơn xuất hiện quá ít để đếm cho đáng tin (đã có tới 559,503 8-gram khác nhau), nên perplexity trên văn bản giữ riêng tăng trở lại, trong khi perplexity trên văn bản huấn luyện tiếp tục giảm xuống 1.9: đây là phiên bản "đếm" của overfitting. (b) Sinh văn bản bằng cách lấy mẫu từ p(x_t | x_<t) rồi đưa kết quả trở lại làm đầu vào. Ngữ cảnh ngắn cho ra một mớ chữ cái lộn xộn; ngữ cảnh dài hơn cho ra bố cục của vở kịch, từ thật và những cụm từ đúng ngữ pháp ở phạm vi hẹp, nhưng không có nghĩa gì quá vài từ. (c) Loss là trung bình của những số hạng rất chênh lệch. Theo mô hình n = 5, dấu cách và chữ cái cuối của "accept", "worth" và "great" tốn rất ít, vì lúc đó đã rõ là từ nào. Số bit dồn vào những chữ cái quyết định đó là từ nào: khoảng 4 bit cho mỗi chữ m, n và i biến "the" thành "them", "then" và "their", 5.4 cho chữ g của "great" và 6.3 cho chữ c đầu tiên của "accept". Dấu chấm cuối câu tốn 7.6. Giống như câu tính tay ở trên, thông tin nằm ở những chỗ văn bản khó đoán nhất.
+<figcaption>Hình 2. Các mô hình ngôn ngữ tạo ra bằng cách đếm ký tự trong văn bản của Shakespeare; mô hình n-gram nhìn thấy n − 1 ký tự gần nhất. (a) Perplexity trên mỗi ký tự: thêm ngữ cảnh có ích trên văn bản giữ riêng cho đến n = 5, sau đó ngữ cảnh dài quá hiếm để đếm, trong khi điểm trên văn bản huấn luyện vẫn tiếp tục tốt lên. (b) Văn bản lấy mẫu từ từng mô hình: ban đầu là một mớ chữ cái, về sau là từ thật. (c) Cái giá của từng ký tự: phần cuối từ gần như miễn phí, những chữ cái quyết định đó là từ nào thì đắt. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: tiny-shakespeare (Karpathy, char-rnn, giấy phép MIT; các vở kịch của Shakespeare, phạm vi công cộng). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Sinh văn bản, mỗi lần một token {#generating-text-one-token-at-a-time}
+
 Để viết văn bản (*autoregressive generation*, sinh tự hồi quy), ta lấy mẫu từ chính các dự đoán của mô hình rồi đưa chúng trở lại làm đầu vào:
 
 1. bắt đầu với một prompt $$x_{1:t}$$;
@@ -217,9 +226,22 @@ Khi huấn luyện, toàn bộ chuỗi đúng đã có sẵn, và causal mask ng
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng về mô hình ngôn ngữ (n-gram, mô hình ngôn ngữ RNN, perplexity) và về Transformer.
 - [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): "makemore" (từ bigram đến mô hình ký tự dùng MLP, kèm loss và vòng lặp lấy mẫu) và "Let's build GPT".
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài tập 1 cho bạn tự xây dựng tokenizer, mô hình ngôn ngữ Transformer, cross-entropy loss và vòng lặp huấn luyện.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 10 (mô hình hóa chuỗi) về mô hình ngôn ngữ RNN và teacher forcing.
 - [GPT-3 paper (Brown et al., 2020)](https://arxiv.org/abs/2005.14165): việc dự đoán token kế tiếp thuần túy có thể làm được gì ở quy mô lớn.
 - [Shannon, Prediction and Entropy of Printed English (1951)](https://archive.org/details/bstj30-1-50): trò đoán chữ, dùng để ước lượng entropy của tiếng Anh.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Mô hình ngôn ngữ n-gram theo ký tự trên tiny-shakespeare: 1.00 triệu ký tự (65 ký hiệu khác nhau) để đếm, 112 nghìn ký tự cuối được giữ riêng. Mỗi mô hình dự đoán ký tự tiếp theo từ n − 1 ký tự trước đó, với số đếm được làm trơn bằng nội suy Witten–Bell để các cách viết tiếp chưa gặp vẫn còn chút xác suất.
+
+(a) Perplexity trên mỗi ký tự. Mô hình unigram phân vân như khi chọn giữa 28 ký tự; ba ký tự ngữ cảnh kéo con số này xuống 5.9. Trên văn bản giữ riêng, tốt nhất là n = 5 với 5.31 (1.67 nat, 2.41 bit mỗi ký tự); ngữ cảnh dài hơn xuất hiện quá ít để đếm cho đáng tin (đã có tới 559,503 8-gram khác nhau), nên perplexity trên văn bản giữ riêng tăng trở lại, trong khi perplexity trên văn bản huấn luyện tiếp tục giảm xuống 1.9: đây là phiên bản "đếm" của overfitting.
+
+(b) Sinh văn bản bằng cách lấy mẫu từ p(x\_t \| x\_<t) rồi đưa kết quả trở lại làm đầu vào. Ngữ cảnh ngắn cho ra một mớ chữ cái lộn xộn; ngữ cảnh dài hơn cho ra bố cục của vở kịch, từ thật và những cụm từ đúng ngữ pháp ở phạm vi hẹp, nhưng không có nghĩa gì quá vài từ.
+
+(c) Loss là trung bình của những số hạng rất chênh lệch. Theo mô hình n = 5, dấu cách và chữ cái cuối của "accept", "worth" và "great" tốn rất ít, vì lúc đó đã rõ là từ nào. Số bit dồn vào những chữ cái quyết định đó là từ nào: khoảng 4 bit cho mỗi chữ m, n và i biến "the" thành "them", "then" và "their", 5.4 cho chữ g của "great" và 6.3 cho chữ c đầu tiên của "accept". Dấu chấm cuối câu tốn 7.6. Giống như câu tính tay ở trên, thông tin nằm ở những chỗ văn bản khó đoán nhất.
+
+</div>

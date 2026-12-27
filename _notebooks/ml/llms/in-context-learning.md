@@ -1,6 +1,6 @@
 ---
 title: In-Context Learning and Prompting
-updated: 2026-12-26
+updated: 2026-12-27
 order: 9
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -145,7 +145,7 @@ Which part of a [[Transformer]] could do this? The best understood piece is the 
 
 Olsson et al. (2022) found that these heads form in a narrow window early in training, about 2.5 to 5 billion tokens in, at the same moment that models start to benefit from a long context. One-layer models, which cannot build the two-step circuit, never show the jump. Some of the same heads also match by meaning rather than by exact token, for example across translations.
 
-Copying is not the whole story for few-shot prompts. In larger models, a small set of heads summarises the demonstrations into a vector that says which task this is: a **task vector** or **function vector**. Hendel et al. (2023) took such a vector from a few-shot prompt and inserted it into a prompt with *no* demonstrations. The model kept about 80–90% of its few-shot accuracy, against 10–20% without the vector. Across 12 models, disabling these heads hurt few-shot accuracy much more than disabling induction heads (Yin and Steinhardt, 2025). So the demonstrations work much like evidence compressed into "the task is X", as the Bayesian view suggests.
+Copying is not the whole story for few-shot prompts. In larger models, a small set of heads summarizes the demonstrations into a vector that says which task this is: a **task vector** or **function vector**. Hendel et al. (2023) took such a vector from a few-shot prompt and inserted it into a prompt with *no* demonstrations. The model kept about 80–90% of its few-shot accuracy, against 10–20% without the vector. Across 12 models, disabling these heads hurt few-shot accuracy much more than disabling induction heads (Yin and Steinhardt, 2025). So the demonstrations work much like evidence compressed into "the task is X", as the Bayesian view suggests.
 
 ### Is it gradient descent in disguise?
 Attention can also *run* a learning algorithm. Take a linear model $$\hat y = W x$$, start at $$W = 0$$, and make one [[Gradient Descent|gradient step]] of size $$\eta$$ on the squared error $$\frac{1}{2N}\sum_i \lVert W x_i - y_i \rVert^2$$ of the demonstrations. The new weights are $$W_1 = \frac{\eta}{N}\sum_i y_i x_i^\top$$, so the prediction for the query is
@@ -188,7 +188,7 @@ If you have a metric and a set of labelled inputs, choosing a prompt is an optim
 The feedback in words is the point: it says *what* went wrong, where a reward is only a number. On six tasks GEPA beat [[Reinforcement Learning for Reasoning|reinforcement learning]] by 6% on average, with up to 35 times fewer runs. It is not a sure win. In a 2026 test on two newer reasoning models, GEPA raised one model from 0.828 to 0.904 on math problems but improved neither on multi-step question answering, and one gain made on validation data (with another optimizer) turned into a loss on held-out data (Giummarra, 2026). An optimized prompt is a fitted model: it can overfit, so keep a test set it never saw ([[Train, Validation and Test Sets]]).
 
 ### From prompts to context engineering
-In an application, the text you type is a small part of what the model reads. The rest is retrieved documents, tool descriptions and results, conversation history and notes. **Context engineering** is deciding, at every call, which tokens go in. Anthropic's guide states the goal as the smallest set of high-signal tokens that gives the desired result, because irrelevant tokens compete for attention ([[Long Context]]). In practice: retrieve only what the step needs, drop old tool outputs, summarise a long history, and put the fixed part first so that it can be cached.
+In an application, the text you type is a small part of what the model reads. The rest is retrieved documents, tool descriptions and results, conversation history and notes. **Context engineering** is deciding, at every call, which tokens go in. Anthropic's guide states the goal as the smallest set of high-signal tokens that gives the desired result, because irrelevant tokens compete for attention ([[Long Context]]). In practice: retrieve only what the step needs, drop old tool outputs, summarize a long history, and put the fixed part first so that it can be cached.
 
 ## What a prompt costs
 In-context learning is not free; it moves the cost from training time to every inference call.

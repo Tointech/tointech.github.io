@@ -1,11 +1,12 @@
 ---
 title: Regularization
 subtitle: "Chính quy hóa"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
 ---
+
 > **Vì sao quan trọng?** Chính quy hóa (regularization) là mọi thay đổi giúp mô hình tổng quát hóa tốt hơn mà không cần thêm dữ liệu, thường gặp nhất là một khoản phạt giữ cho các trọng số nhỏ. Đây là cần gạt chính để chống overfitting, từ ridge regression cho đến weight decay khi huấn luyện LLM, và dropout là dạng nổi tiếng nhất của nó trong mạng nơ-ron.
 
 **Cần biết trước:** [[Overfitting and Generalization]] · [[Loss Functions]] · [[Dot Product and Norms]] · [[MAP Estimation]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Linear Regression]] · [[Neural Networks]] · [[Momentum and Adam]] · [[Initialization and Normalization]] · [[Transformer]]
@@ -317,7 +318,12 @@ tức bằng $$a_i^2$$ khi $$p = 0.5$$: độ lệch chuẩn lớn ngang chính 
 
 **Không có co-adaptation (đồng thích nghi).** Một đơn vị không thể trông cậy vào việc một đơn vị cụ thể nào khác luôn có mặt, nên nó không thể học một đặc trưng mong manh chỉ hoạt động khi đi cùng vài "đồng đội" nhất định. Mỗi đơn vị phải hữu ích trong nhiều hoàn cảnh, và điều này thường cho ra các đặc trưng bền vững hơn, có tính dư thừa hơn.
 
-**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Lấy linear regression với dropout trên đầu vào: dự đoán là $$\hat y = \sum_j w_j x_j \tilde m_j$$ với $$\tilde m_j = m_j / (1 - p)$$, nên $$\mathbb{E}[\tilde m_j] = 1$$ và $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. Sai số bình phương kỳ vọng của một ví dụ tách thành bình phương độ chệch và phương sai (như trong [[Expectation and Variance]]):
+**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Bỏ ngẫu nhiên các đầu vào làm dự đoán bị nhiễu, và trọng số càng lớn thì nhiễu càng lớn. Vì vậy, huấn luyện để giữ sai số trung bình thấp cũng giữ cho trọng số nhỏ, giống như ridge.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính cho linear regression</summary>
+
+Lấy linear regression với dropout trên đầu vào: dự đoán là $$\hat y = \sum_j w_j x_j \tilde m_j$$ với $$\tilde m_j = m_j / (1 - p)$$, nên $$\mathbb{E}[\tilde m_j] = 1$$ và $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. Sai số bình phương kỳ vọng của một ví dụ tách thành bình phương độ chệch và phương sai (như trong [[Expectation and Variance]]):
 
 $$
 \mathbb{E}\big[(y - \hat y)^2\big] = \big(y - \mathbb{E}[\hat y]\big)^2 + \operatorname{Var}[\hat y]
@@ -328,6 +334,8 @@ $$
 $$
 
 với các mặt nạ độc lập nên các phương sai cộng lại được. Cộng trên toàn bộ dữ liệu, dropout cực tiểu hóa loss bình phương thông thường cộng với $$\frac{p}{1 - p} \sum_j w_j^2 \sum_i x_{ij}^2$$: một khoản phạt ridge trong đó mỗi trọng số bị phạt tỉ lệ với độ lớn của đặc trưng tương ứng. Khi $$p = 0.5$$, hệ số $$p/(1-p)$$ bằng 1; khi $$p = 0.1$$, nó bằng 0.11.
+
+</details>
 
 ### Dropout trong thực tế {#dropout-in-practice}
 

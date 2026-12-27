@@ -1,10 +1,11 @@
 ---
 title: Job Schedulers and Slurm
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
 ---
+
 > **Why it matters.** On a university or company cluster, hundreds of people share a few hundred GPUs. You do not log into a GPU machine and start Python; you describe the job (how many GPUs, CPUs, how much memory, for how long) and a scheduler decides when and where it runs. Slurm is the scheduler on most academic clusters. Knowing it well means your jobs start sooner, sweeps of 50 runs take one command, multi-node training launches correctly, and a 24-hour time limit no longer kills a 3-day run.
 
 **Builds on:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]] · [[Containers and Docker]]
@@ -148,8 +149,8 @@ The job starts in the directory you submitted from, with a copy of your environm
 
 Each request is a trade-off between your job's needs and how soon it starts:
 
-- **`--gres=gpu:N`**: only what the code will really use. A job asking for 8 GPUs waits until one node has 8 free; a job asking for 1 often starts at once. Measure scaling first ([[Data Parallelism]]): two GPUs at 60% utilisation each is worse for everyone than one GPU at 100%.
-- **`--cpus-per-task`**: data loading runs on CPU. A common starting point is 4 to 8 cores per GPU, and the same number for `num_workers` in the DataLoader. Reading `SLURM_CPUS_PER_TASK` in the script, as above, keeps the two in sync. If [[Monitoring GPUs]] shows low GPU utilisation, more cores is one of the first things to try.
+- **`--gres=gpu:N`**: only what the code will really use. A job asking for 8 GPUs waits until one node has 8 free; a job asking for 1 often starts at once. Measure scaling first ([[Data Parallelism]]): two GPUs at 60% utilization each is worse for everyone than one GPU at 100%.
+- **`--cpus-per-task`**: data loading runs on CPU. A common starting point is 4 to 8 cores per GPU, and the same number for `num_workers` in the DataLoader. Reading `SLURM_CPUS_PER_TASK` in the script, as above, keeps the two in sync. If [[Monitoring GPUs]] shows low GPU utilization, more cores is one of the first things to try.
 - **`--mem`**: host RAM per node (use `--mem-per-cpu` for a per-core amount). Look at `MaxRSS` of a previous run and add a margin of about 20%. Too low and the job dies with `OUT_OF_MEMORY`; too high and it waits for a node with that much free RAM. Note this is not GPU memory; the GPU's memory comes with the GPU.
 - **`--time`**: a realistic estimate plus a margin, never "the maximum just in case". The reason is **backfill**: when the scheduler is holding nodes free for a big job that will start in 3 hours, it lets smaller jobs run on those nodes now *if they promise to finish within 3 hours*. A job with an honest 2-hour limit gets backfilled and starts immediately; the same job with a 72-hour limit waits its turn.
 
@@ -157,7 +158,7 @@ Figure 2 shows both effects in a small simulated cluster: what backfill does to 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/slurm-backfill-simulation.png" alt="Three panels. a and b: Gantt charts of the same 60 jobs on 16 GPUs over 80 hours, one row per GPU, each job a bar coloured by how many GPUs it uses (1, 2, 4, 8 or 16). Under FIFO (a) there are long white gaps while the queue waits for a large job, and the last job ends at 78 hours, with a mean wait of 22.9 hours. Under backfill (b) small jobs fill the gaps and everything is done at 64 hours, with a mean wait of 8.9 hours. c: mean wait against the percentage of jobs that ask for the 72-hour maximum instead of an honest limit; FIFO stays at 20.5 hours, backfill rises from 7.1 hours at 0% to 17.4 hours at 100%, and for 1 to 2 GPU jobs from 4.8 to 15.6 hours." loading="lazy">
-<figcaption>Figure 2. FIFO against backfill on a simulated 16-GPU partition. Sixty jobs arrive at random over 36 hours, ask for 1 to 16 GPUs (mostly 1 or 2), run between 15 minutes and 24 hours (median 3 hours) and set <code>--time</code> to 1.3 times their real runtime. (a) Strict first-in, first-out: when the job at the head of the queue needs more GPUs than are free, everything behind it waits, and GPUs sit idle (white). Mean wait 22.9 h; the last job ends at 78 h; the GPUs are busy 63% of the time. (b) Backfill on the same jobs: the scheduler still reserves GPUs for the head job, but starts later jobs in the gaps when their time limit says they will be finished before that reservation. Mean wait 8.9 h; done at 64 h; GPUs busy 75% of the time. (c) The same comparison averaged over 200 random job mixes, while more and more jobs ask for the 72-hour partition maximum. Backfill can only use a gap if a job's limit fits into it, so its mean wait rises from 7.1 h (FIFO: 20.5 h) to 17.4 h when every job over-asks, and the mean wait of 1 to 2 GPU jobs, the ones backfill helps most, grows from 4.8 h to 15.6 h.
+<figcaption>Figure 2. Sixty simulated jobs on 16 GPUs; white is idle. (a) First in, first out: when the first job in the queue needs more GPUs than are free, everyone behind it waits (22.9 h on average). (b) Backfill: small jobs run in the gaps while the big one keeps its reservation (8.9 h). (c) Backfill needs honest time limits: the more jobs ask for the 72-hour maximum, the longer everyone waits, small jobs most of all. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation with fixed random seeds; a simplified scheduler, not Slurm itself).</span></figcaption>
 </figure>
 
@@ -381,3 +382,15 @@ Backfill. While the scheduler holds nodes free for a big job that will start lat
 - [PyTorch: torchrun (Elastic Launch)](https://pytorch.org/docs/stable/elastic/run.html): the rendezvous options and the environment variables each worker receives.
 - Your own cluster's user guide: partition names, accounts, GPU types, scratch paths and policies differ everywhere, and it is the only authoritative source for them.
 - [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the introduction to the shell covers the bash you need for batch scripts.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** FIFO against backfill on a simulated 16-GPU partition. Sixty jobs arrive at random over 36 hours, ask for 1 to 16 GPUs (mostly 1 or 2), run between 15 minutes and 24 hours (median 3 hours) and set <code>--time</code> to 1.3 times their real runtime.
+
+(a) Strict first-in, first-out: when the job at the head of the queue needs more GPUs than are free, everything behind it waits, and GPUs sit idle (white). Mean wait 22.9 h; the last job ends at 78 h; the GPUs are busy 63% of the time.
+
+(b) Backfill on the same jobs: the scheduler still reserves GPUs for the head job, but starts later jobs in the gaps when their time limit says they will be finished before that reservation. Mean wait 8.9 h; done at 64 h; GPUs busy 75% of the time.
+
+(c) The same comparison averaged over 200 random job mixes, while more and more jobs ask for the 72-hour partition maximum. Backfill can only use a gap if a job's limit fits into it, so its mean wait rises from 7.1 h (FIFO: 20.5 h) to 17.4 h when every job over-asks, and the mean wait of 1 to 2 GPU jobs, the ones backfill helps most, grows from 4.8 h to 15.6 h.
+
+</div>

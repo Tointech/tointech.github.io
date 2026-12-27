@@ -1,17 +1,18 @@
 ---
 title: Overfitting and Generalization
 subtitle: "Quá khớp và khả năng tổng quát hóa"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
 ---
+
 > **Vì sao quan trọng?** Đưa sai số huấn luyện về 0 thì dễ; điều ta quan tâm là sai số trên dữ liệu mới, và hai đại lượng này có thể đi theo hai hướng ngược nhau. Hiểu vì sao (độ chệch, phương sai, năng lực của mô hình) sẽ cho bạn biết khi nào nên làm mô hình lớn hơn, khi nào nên chính quy hóa, và vì sao luôn phải giữ riêng một tập validation.
 
 **Cần biết trước:** [[What Is Machine Learning]] · [[Loss Functions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Regularization]] · [[Train, Validation and Test Sets]] · [[Decision Trees and Ensembles]] · [[Neural Networks]]
 {: .nb-path}
 
-## Học thuộc lòng và học thật {#memorising-versus-learning}
+## Học thuộc lòng và học thật {#memorizing-versus-learning}
 
 Một sinh viên học thuộc từng chữ đáp án của các đề cũ sẽ được 100% trên chính các đề đó nhưng trượt khi gặp đề mới: đó là **overfitting** (quá khớp). Một sinh viên chỉ học được mẹo "đáp án thường là C" thì làm kém ở cả hai loại đề: đó là **underfitting** (chưa khớp). Tổng quát hóa là con đường ở giữa: học được quy luật, chứ không học thuộc nhiễu.
 
@@ -63,7 +64,12 @@ $$
 \mathbb{E}\big[(y - \hat f_{\mathcal{D}}(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f_{\mathcal{D}}(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f_{\mathcal{D}}(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.
 $$
 
-**Chứng minh.** Viết gọn $$f = f(x)$$, $$\hat f = \hat f_{\mathcal{D}}(x)$$ và $$\bar f = \mathbb{E}_{\mathcal{D}}[\hat f]$$, tức dự đoán trung bình qua các tập huấn luyện. Nhiễu kiểm tra $$\varepsilon$$ độc lập với tập huấn luyện.
+Chứng minh tách sai số hai lần: trước hết tách phần nhiễu, sau đó so mô hình với trung bình của chính nó qua các tập huấn luyện. Cả hai lần, số hạng chéo đều có trung bình bằng 0, nên chỉ còn lại các bình phương.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh, qua hai bước</summary>
+
+Viết gọn $$f = f(x)$$, $$\hat f = \hat f_{\mathcal{D}}(x)$$ và $$\bar f = \mathbb{E}_{\mathcal{D}}[\hat f]$$, tức dự đoán trung bình qua các tập huấn luyện. Nhiễu kiểm tra $$\varepsilon$$ độc lập với tập huấn luyện.
 
 Bước 1, tách phần nhiễu ra. Thay $$y = f + \varepsilon$$ rồi khai triển bình phương:
 
@@ -84,6 +90,8 @@ $$
 $$
 
 $$f - \bar f$$ là một hằng số, và $$\mathbb{E}[\bar f - \hat f] = \bar f - \bar f = 0$$, nên số hạng chéo biến mất. Phần còn lại là $$(f - \bar f)^2$$, tức bình phương độ chệch, cộng với $$\mathbb{E}[(\hat f - \bar f)^2]$$, tức phương sai. Lấy trung bình thêm theo $$x$$, ta được phép phân tách của MSE kiểm tra kỳ vọng.
+
+</details>
 
 **Ý nghĩa của các số hạng.** Độ chệch là sai số của mô hình *trung bình*, tức mô hình bạn sẽ có nếu lấy trung bình các lần khớp trên vô số tập huấn luyện. Phương sai đo mức mô hình sẽ thay đổi nếu bạn lấy một tập huấn luyện khác; với chỉ một tập dữ liệu, bạn không bao giờ nhìn thấy nó, nên rất dễ đánh giá thấp nó. Đây cũng là lý do lấy trung bình lại có ích: trung bình của $$M$$ mô hình huấn luyện độc lập giữ nguyên độ chệch nhưng chia phương sai cho tối đa $$M$$ (ít hơn nếu các mô hình tương quan với nhau). Mô hình lớn hơn làm giảm độ chệch và tăng phương sai; số hạng nhiễu là mức sàn mà không mô hình nào vượt qua được.
 
@@ -123,7 +131,7 @@ Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường c
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/generalization-real-data.png" alt="Ba hình con. a: sai số bình phương trung bình trên tập huấn luyện và trên dữ liệu giữ lại của các cây hồi quy (regression tree) dự đoán cân nặng chim cánh cụt, theo độ sâu cây từ 1 đến 12; sai số huấn luyện giảm về 0, còn sai số trên dữ liệu giữ lại thấp nhất ở độ sâu 3 rồi tăng lên. b: với cùng bài toán, sai số kiểm tra kỳ vọng của một cây, sai số của trung bình 200 cây, và phương sai giữa các tập huấn luyện, theo độ sâu; phương sai tăng từ 0.04 lên 0.12, còn sai số của mô hình trung bình giảm rồi đi ngang quanh 0.11. c: sai số phân loại trên tập test của minimum-norm least squares (bình phương tối thiểu chuẩn nhỏ nhất) trên đặc trưng ngẫu nhiên của 150 ảnh chữ số, theo số đặc trưng trên trục log; sai số giảm xuống 0.16, tăng lên một đỉnh nhọn 0.82 tại 150 đặc trưng, rồi giảm lại còn 0.066 tại 4,000 đặc trưng." loading="lazy">
-<figcaption>Hình 3. Đo khả năng tổng quát hóa trên dữ liệu thật. (a) Cây hồi quy dự đoán cân nặng của chim cánh cụt từ chiều dài mỏ, độ dày mỏ và chiều dài vây, lấy trung bình qua 50 lần chia ngẫu nhiên 333 con thành hai nửa. MSE huấn luyện giảm mỗi khi cây sâu thêm một tầng và đạt 0.001 kg² ở độ sâu 12; MSE trên dữ liệu giữ lại thấp nhất ở độ sâu 3 (0.161) rồi tăng trở lại 0.232. (b) Đo phép phân tách. Một tập test cố định gồm 111 con; 200 tập huấn luyện, mỗi tập 111 con rút từ 222 con còn lại. Phương sai của dự đoán giữa các tập huấn luyện tăng từ 0.041 ở độ sâu 1 lên 0.118 ở độ sâu 12. Trung bình của 200 cây gần như không còn phương sai, nên sai số của nó ước lượng bias² + nhiễu: giảm từ 0.193 xuống khoảng 0.11 rồi giữ nguyên. Đường màu đen, MSE kiểm tra của một cây, là tổng của hai phần, và hình chữ U của nó đến từ việc độ chệch giảm trước, phương sai tăng sau. Lấy trung bình các cây sâu làm sai số giảm một nửa (0.228 xuống 0.110), đó là ý tưởng đằng sau bagging và random forest. (c) Double descent. Minimum-norm least squares trên p đặc trưng ReLU ngẫu nhiên của 150 ảnh chữ số, kiểm tra trên 1,647 ảnh còn lại (trung bình qua 10 bộ đặc trưng ngẫu nhiên). Chữ U cổ điển chạm đáy ở 0.16 gần p = 80 và lên đỉnh 0.82 tại p = n = 150, nơi dữ liệu huấn luyện lần đầu được khớp chính xác. Qua điểm đó, sai số lại giảm, xuống 0.066 tại p = 4,000, thấp hơn nhiều so với đáy chữ U.
+<figcaption>Hình 3. Đo khả năng tổng quát hóa trên dữ liệu thật. (a) Cây hồi quy trên dữ liệu chim cánh cụt: sai số huấn luyện giảm theo từng tầng, còn sai số trên dữ liệu giữ lại thấp nhất ở độ sâu 3 rồi tăng lên. (b) Hai phần của đường cong đó: độ chệch giảm trước, phương sai tăng sau, và tổng của chúng (đen) là hình chữ U. (c) Double descent trên ảnh chữ số: sai số lên đỉnh ở nơi mô hình lần đầu khớp chính xác dữ liệu huấn luyện (p = n = 150), rồi giảm xuống thấp hơn nhiều so với đáy chữ U. <a href="#figure-3-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -201,3 +209,15 @@ MSE kiểm tra bằng $$\sigma^2(1 + d/n)$$, nên cần $$d/n \le 0.1$$, tức $
 - [Wilson, Deep Learning is Not So Mysterious or Different](https://arxiv.org/abs/2503.02113): bài viết dễ đọc năm 2025, lập luận rằng soft inductive bias giải thích được benign overfitting và double descent, với các ví dụ tuyến tính đơn giản.
 - [Nakkiran et al., Deep Double Descent](https://arxiv.org/abs/1912.02292): double descent theo kích thước mô hình, thời gian huấn luyện và lượng dữ liệu.
 - [Power et al., Grokking](https://arxiv.org/abs/2201.02177) và [Nanda et al., Progress measures for grokking](https://arxiv.org/abs/2301.05217): sự chậm trễ này, và những gì diễn ra bên trong mạng trong lúc đó.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Hình 3: toàn bộ số đo.** Đo khả năng tổng quát hóa trên dữ liệu thật.
+
+(a) Cây hồi quy dự đoán cân nặng của chim cánh cụt từ chiều dài mỏ, độ dày mỏ và chiều dài vây, lấy trung bình qua 50 lần chia ngẫu nhiên 333 con thành hai nửa. MSE huấn luyện giảm mỗi khi cây sâu thêm một tầng và đạt 0.001 kg² ở độ sâu 12; MSE trên dữ liệu giữ lại thấp nhất ở độ sâu 3 (0.161) rồi tăng trở lại 0.232.
+
+(b) Đo phép phân tách. Một tập test cố định gồm 111 con; 200 tập huấn luyện, mỗi tập 111 con rút từ 222 con còn lại. Phương sai của dự đoán giữa các tập huấn luyện tăng từ 0.041 ở độ sâu 1 lên 0.118 ở độ sâu 12. Trung bình của 200 cây gần như không còn phương sai, nên sai số của nó ước lượng bias² + nhiễu: giảm từ 0.193 xuống khoảng 0.11 rồi giữ nguyên. Đường màu đen, MSE kiểm tra của một cây, là tổng của hai phần, và hình chữ U của nó đến từ việc độ chệch giảm trước, phương sai tăng sau. Lấy trung bình các cây sâu làm sai số giảm một nửa (0.228 xuống 0.110), đó là ý tưởng đằng sau bagging và random forest.
+
+(c) Double descent. Minimum-norm least squares trên p đặc trưng ReLU ngẫu nhiên của 150 ảnh chữ số, kiểm tra trên 1,647 ảnh còn lại (trung bình qua 10 bộ đặc trưng ngẫu nhiên). Chữ U cổ điển chạm đáy ở 0.16 gần p = 80 và lên đỉnh 0.82 tại p = n = 150, nơi dữ liệu huấn luyện lần đầu được khớp chính xác. Qua điểm đó, sai số lại giảm, xuống 0.066 tại p = 4,000, thấp hơn nhiều so với đáy chữ U.
+
+</div>

@@ -1,7 +1,7 @@
 ---
 title: Profiling and Speeding Up Training
 subtitle: "Tìm chỗ chậm và tăng tốc huấn luyện"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [scaling, performance]
 aliases: [Profiling, Performance Profiling, PyTorch Profiler, Amdahl's Law]
@@ -121,11 +121,11 @@ Chỉ dùng đoạn này để chẩn đoán: các lần đồng bộ khiến CP
 
 ## Bạn còn cách giới hạn bao xa? {#how-far-from-the-limit-are-you}
 
-### Vì sao utilisation 100% chẳng chứng minh được bao nhiêu {#why-100-utilisation-proves-little}
+### Vì sao utilization 100% chẳng chứng minh được bao nhiêu {#why-100-utilization-proves-little}
 
-`nvidia-smi` định nghĩa GPU utilisation là phần trăm thời gian có *một hoặc nhiều kernel* đang chạy. Nó không nói gì về việc kernel đó dùng bao nhiêu phần của chip. Giá trị thấp là báo động đáng tin; giá trị cao chẳng chứng minh được bao nhiêu ([[Monitoring GPUs]]).
+`nvidia-smi` định nghĩa GPU utilization là phần trăm thời gian có *một hoặc nhiều kernel* đang chạy. Nó không nói gì về việc kernel đó dùng bao nhiêu phần của chip. Giá trị thấp là báo động đáng tin; giá trị cao chẳng chứng minh được bao nhiêu ([[Monitoring GPUs]]).
 
-Nó thậm chí có thể chỉ sai hướng. Hao et al. (2023) profile các mô hình của TorchBench, một bộ 84 mô hình dùng để kiểm thử PyTorch. Một mô hình văn bản giữ GPU hoạt động 98.0% thời gian khi huấn luyện và 44.7% khi inference trên cùng một đầu vào. Các tác giả lần ra nguyên nhân là độ chính xác: inference dùng số 16-bit nên các kernel xong sớm hơn, và GPU ngồi không trong lúc CPU đuổi theo. Cấu hình *chậm hơn* lại có utilisation đẹp hơn.
+Nó thậm chí có thể chỉ sai hướng. Hao et al. (2023) profile các mô hình của TorchBench, một bộ 84 mô hình dùng để kiểm thử PyTorch. Một mô hình văn bản giữ GPU hoạt động 98.0% thời gian khi huấn luyện và 44.7% khi inference trên cùng một đầu vào. Các tác giả lần ra nguyên nhân là độ chính xác: inference dùng số 16-bit nên các kernel xong sớm hơn, và GPU ngồi không trong lúc CPU đuổi theo. Cấu hình *chậm hơn* lại có utilization đẹp hơn.
 
 Hình 2 cho thấy cả bộ. Phần nạp dữ liệu đã được loại ra, nên phần màu xám chủ yếu là chi phí phụ: GPU chờ Python, chờ framework, hoặc chờ phần việc làm trên CPU. Trung bình GPU chỉ hoạt động 56.8% thời gian huấn luyện.
 
@@ -137,7 +137,7 @@ Hình 2 cho thấy cả bộ. Phần nạp dữ liệu đã được loại ra, 
 
 ### Một thước đo tốt hơn: MFU {#a-better-yardstick-mfu}
 
-**Model FLOPs utilisation** (MFU), được đưa ra cùng PaLM (Chowdhery et al., 2022), lấy số FLOP mỗi giây mà mô hình cần ở tốc độ hiện tại chia cho mức đỉnh của phần cứng:
+**Model FLOPs utilization** (MFU), được đưa ra cùng PaLM (Chowdhery et al., 2022), lấy số FLOP mỗi giây mà mô hình cần ở tốc độ hiện tại chia cho mức đỉnh của phần cứng:
 
 $$
 \text{MFU} = \frac{\text{FLOPs per token} \times \text{tokens per second}}{\text{number of GPUs} \times \text{peak FLOP/s}} .
@@ -299,7 +299,7 @@ Hai điều cần cẩn thận. Hãy dùng đỉnh *dense* của đúng độ ch
 
 Một ô `cudaDeviceSynchronize` dài trên hàng CPU không phải là làm việc: CPU đang chờ GPU. Ở cuối bước, đó là điều bạn muốn. Ở giữa bước, nó đánh dấu một lần **đồng bộ ẩn**, tức một dòng code nào đó cần giá trị của tensor trên CPU: `.item()`, `.cpu()`, `print(loss)`, hay một `if` dựa trên tensor. Mỗi bước một lần thì vô hại. Mỗi lớp một lần thì không, vì CPU không bao giờ chạy trước được. Hãy giữ các thống kê dưới dạng tensor GPU và đọc chúng mỗi 50 bước.
 
-Nếu hàng GPU đã kín, hãy đọc tên kernel. Trên A100, `s16816gemm` là phép nhân ma trận 16-bit trên Tensor Core, đơn vị được làm riêng cho việc này; `sgemm` trơn là phép nhân 32-bit trên các nhân thường, chậm hơn nhiều lần. Cách này bắt được lỗi sai độ chính xác mà không biểu đồ utilisation nào cho thấy.
+Nếu hàng GPU đã kín, hãy đọc tên kernel. Trên A100, `s16816gemm` là phép nhân ma trận 16-bit trên Tensor Core, đơn vị được làm riêng cho việc này; `sgemm` trơn là phép nhân 32-bit trên các nhân thường, chậm hơn nhiều lần. Cách này bắt được lỗi sai độ chính xác mà không biểu đồ utilization nào cho thấy.
 
 Profiler là lựa chọn đầu tiên, nhưng không phải duy nhất:
 
@@ -459,4 +459,4 @@ Amdahl dự đoán $$1/(0.7 + 0.1) = 1.25$$×, tức bước ngắn đi 20%. Cá
 - [Bekman, Machine Learning Engineering](https://github.com/stas00/ml-engineering/blob/master/training/performance/README.md): sổ tay của người làm thực tế, có câu chuyện BLOOM.
 - [PyTorch Performance Tuning Guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html): danh sách kiểm tra chính thức.
 - [Maximizing Training Throughput with FSDP](https://pytorch.org/blog/maximizing-training/) và [phần tiếp theo với torch.compile](https://pytorch.org/blog/maximizing-training-throughput/) (2024): bảng MFU cho các mô hình 7B đến 70B.
-- Các phép đo được trích trong bài: [TorchBench](https://arxiv.org/abs/2304.14226) (Hao et al., 2023), [PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf) (Ansel et al., 2024), [straggler ở ByteDance](https://arxiv.org/abs/2505.05713) (Lin et al., 2025), [sequence packing](https://arxiv.org/abs/2107.02027) (Krell et al., 2021), [PaLM](https://arxiv.org/abs/2204.02311) (Chowdhery et al., 2022), [utilisation trên cả một cụm máy](https://developer.nvidia.com/blog/measure-gpu-compute-efficiency-at-scale-with-nvidia-tensor-flop-utilization/) (NVIDIA, 2026).
+- Các phép đo được trích trong bài: [TorchBench](https://arxiv.org/abs/2304.14226) (Hao et al., 2023), [PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf) (Ansel et al., 2024), [straggler ở ByteDance](https://arxiv.org/abs/2505.05713) (Lin et al., 2025), [sequence packing](https://arxiv.org/abs/2107.02027) (Krell et al., 2021), [PaLM](https://arxiv.org/abs/2204.02311) (Chowdhery et al., 2022), [utilization trên cả một cụm máy](https://developer.nvidia.com/blog/measure-gpu-compute-efficiency-at-scale-with-nvidia-tensor-flop-utilization/) (NVIDIA, 2026).

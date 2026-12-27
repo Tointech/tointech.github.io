@@ -74,12 +74,7 @@ Here $$\delta_{ij}$$ is 1 if $$i = j$$ and 0 otherwise: the numerator of $$s_i$$
 
 For a composition, Jacobians multiply: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — the [[Chain Rule]]'s sum over paths, done by matrix multiplication. When the last function is a scalar loss $$L$$, the leftmost factor is a row vector $$\partial L / \partial \mathbf{y}$$, and the product $$\frac{\partial L}{\partial \mathbf{y}} J$$ is a **vector–Jacobian product**. [[Backpropagation]] computes exactly these, from the loss backward, and never builds a Jacobian: for ReLU the product is an element-wise mask, for a linear layer it is $$W^\top \boldsymbol\delta$$. (The ReLU Jacobian of a 4096-wide layer would have $$4096^2 \approx 16.8$$ million entries, all but 4096 of them zero.)
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Row or column? A warning about conventions</summary>
-
 **Row or column?** With one row per output, the derivative of a scalar loss is a $$1 \times n$$ row, and the chain rule reads $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. For a linear layer that is $$\boldsymbol\delta^\top W$$, where $$\boldsymbol\delta$$ is the column of the numbers $$\partial L / \partial y_i$$. A gradient is usually stored as a column, so you mostly see the transpose, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, here $$W^\top \boldsymbol\delta$$. Books differ: Mathematics for Machine Learning writes gradients as rows, the Deep Learning book as columns. The numbers are the same, so check shapes before you copy an identity. From here on, gradients are columns.
-
-</details>
 
 ## Gradients with respect to a weight matrix
 
@@ -231,9 +226,6 @@ $$
 
 Look along one eigenvector at a time. There the problem has a single variable, and every step multiplies the distance that is left by the same number, $$1 - \eta\lambda_i$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The calculation</summary>
-
 One step with learning rate $$\eta$$ is
 
 $$
@@ -246,20 +238,13 @@ $$
 y_{i,t+1} = (1 - \eta \lambda_i)\, y_{i,t}, \qquad \text{so} \qquad y_{i,t} = (1 - \eta \lambda_i)^t\, y_{i,0} .
 $$
 
-</details>
-
 Read off everything from the factor $$1 - \eta\lambda_i$$:
 
 - **Stability.** Every coordinate shrinks only if $$\lvert 1 - \eta \lambda_i \rvert < 1$$, i.e. $$0 < \eta < 2/\lambda_i$$, for every $$i$$. The steepest direction is the binding one: $$\eta < 2/\lambda_{\max}$$.
 - **Zig-zag.** If $$\eta\lambda_{\max} > 1$$, the factor for the steep direction is negative: the iterate overshoots and flips sides every step.
 - **Crawl.** The flattest direction shrinks by $$1 - \eta\lambda_{\min}$$ per step. With $$\eta$$ just under $$2/\lambda_{\max}$$ that is just above $$1 - 2\lambda_{\min}/\lambda_{\max} = 1 - 2/\kappa$$: close to 1 when $$\kappa$$ is large.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The best learning rate, and how many steps it needs</summary>
-
 The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, where both factors have size $$(\kappa - 1)/(\kappa + 1)$$. For $$\kappa = 10$$ that is $$9/11 \approx 0.82$$, and cutting the error by 100× takes about 23 steps. For $$\kappa = 1000$$ the factor is $$0.998$$ and it takes about 2,300 steps. This is the precise sense in which ill-conditioning makes training slow, and why input standardization, normalization layers and the per-coordinate rescaling of [[Momentum and Adam|Adam]] are partly motivated by making the effective $$\kappa$$ smaller.
-
-</details>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
@@ -270,19 +255,14 @@ The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} 
 
 **Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries — $$10^{18}$$ for a billion parameters — so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">What you can afford: a product with the Hessian</summary>
-
 What you can afford is a product with $$H$$. The Hessian is the Jacobian of the gradient, so $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: the **Hessian–vector product** $$H\mathbf{v}$$ says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$. Repeating $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, see [[Eigenvalues and Eigenvectors]]) then finds the eigenvalue of largest size, even for a large network. If it is positive, it is $$\lambda_{\max}$$. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$ and subtract $$c$$ from the result.
-
-</details>
 
 ### Least squares: gradient, Hessian and normal equations
 
 Fitting a line to three points is small enough to compute everything by hand: the gradient, the curvature, the best line, and how large a step may be.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The full calculation for three points</summary>
+<summary markdown="span">Try it by hand: what is the best line through $$(0, 1)$$, $$(1, 2)$$, $$(2, 4)$$?</summary>
 
 Fit a line $$\hat y = w_0 + w_1 x$$ to the points $$(0, 1), (1, 2), (2, 4)$$. With the design matrix $$X$$ (rows $$(1, x_i)$$) the loss is $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, so by the identity above
 
@@ -300,20 +280,9 @@ The same analysis works on a real regression with 12 features (Figure 2). The lo
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Three panels. a: the 12 eigenvalues of the least-squares Hessian for the wine data on a log scale, sorted; with raw units they fall from about 200,000 to 0.016, with standardized features from 9.3 to 0.21. b: absolute error of gradient descent along three eigenvectors against the step, on a log scale; measured circles sit exactly on straight lines; the largest- and smallest-eigenvalue directions shrink slowly with factors −0.96 and +0.96, the sixth direction quickly with factor 0.74. c: loss above its minimum against the step on a log scale; gradient descent drops fast at first and then falls along a slow straight line, staying below the dashed worst-case line; an arrow marks that Newton's method reaches the minimum after one step." loading="lazy">
-<figcaption>Figure 2. The curvature of a real loss: predicting the alcohol in 178 wines. (a) The eigenvalues of the Hessian: rescaling the features brings the condition number from 1.2·10⁷ down to 45. (b) Along each eigenvector the error shrinks by its own fixed factor per step. (c) Gradient descent needs many steps; one Newton step lands on the minimum.
+<figcaption>Figure 2. The curvature of a real loss: predicting the alcohol in 178 wines. (a) The eigenvalues of the Hessian: rescaling the features brings the condition number from 1.2·10⁷ down to 45. (b) Along each eigenvector the error shrinks by its own fixed factor per step. (c) Gradient descent needs many steps; one Newton step lands on the minimum. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-The Hessian of a real least-squares loss: predicting the alcohol content of 178 wines from their 12 other chemical measurements. (a) Eigenvalues of H = (2/n) XᵀX. In raw units the condition number is 1.2·10⁷: the largest eigenvalue comes almost entirely from proline, measured in mg/L with values in the hundreds. After standardizing each feature, κ = 45.
-
-(b) Gradient descent on the standardized loss with the best fixed step η = 2/(λ\_min + λ\_max) = 0.21, with the error w − w\* written in the eigenvector coordinates of H. Each coordinate shrinks by exactly its own factor 1 − ηλᵢ per step: −0.96 along the steepest direction (the error flips sign every step), +0.96 along the flattest, and +0.74 along a middle direction, which falls below 10⁻⁸ within 60 steps.
-
-(c) The loss therefore needs 25 steps to fall 100-fold and is still 1.6·10⁻⁴ above its minimum after 60 steps. The dashed line is the worst case ((κ − 1)/(κ + 1))²ᵗ. One Newton step, w = −H⁻¹∇L(0), lands on the minimum up to rounding error.
-
-</details>
 
 ## Check yourself
 
@@ -359,3 +328,13 @@ It never builds it. The Jacobian is diagonal, with 1 where the input was positiv
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian, useful identities).
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chapter 9 (Unconstrained Minimization), on gradient descent, condition number and Newton's method.
 - [JAX, The Autodiff Cookbook](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html): Jacobian–vector, vector–Jacobian and Hessian–vector products in a few lines of code.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** The Hessian of a real least-squares loss: predicting the alcohol content of 178 wines from their 12 other chemical measurements. (a) Eigenvalues of H = (2/n) XᵀX. In raw units the condition number is 1.2·10⁷: the largest eigenvalue comes almost entirely from proline, measured in mg/L with values in the hundreds. After standardizing each feature, κ = 45.
+
+(b) Gradient descent on the standardized loss with the best fixed step η = 2/(λ\_min + λ\_max) = 0.21, with the error w − w\* written in the eigenvector coordinates of H. Each coordinate shrinks by exactly its own factor 1 − ηλᵢ per step: −0.96 along the steepest direction (the error flips sign every step), +0.96 along the flattest, and +0.74 along a middle direction, which falls below 10⁻⁸ within 60 steps.
+
+(c) The loss therefore needs 25 steps to fall 100-fold and is still 1.6·10⁻⁴ above its minimum after 60 steps. The dashed line is the worst case ((κ − 1)/(κ + 1))²ᵗ. One Newton step, w = −H⁻¹∇L(0), lands on the minimum up to rounding error.
+
+</div>

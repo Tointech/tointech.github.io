@@ -1,7 +1,7 @@
 ---
 title: Object Detection
 subtitle: "Phát hiện đối tượng"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -35,7 +35,7 @@ IoU bằng 1 khi hai khung trùng nhau và bằng 0 khi chúng rời nhau, và n
 
 **Tính tay.** Lấy $$A = (0, 0, 4, 4)$$ và dịch một bản sao sang phải nửa chiều rộng: $$B = (2, 0, 6, 4)$$. Phần giao là $$2 \times 4 = 8$$, phần hợp là $$16 + 16 - 8 = 24$$, nên $$\mathrm{IoU} = 8/24 = 0.33$$. Một khung lệch nửa chiều rộng chỉ được một phần ba, dưới ngưỡng "trúng" thường dùng là 0.5. IoU là một thước đo khắt khe.
 
-IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho gradient khi hai khung không chồng nhau. **Generalised IoU** sửa điều đó bằng cách trừ đi phần của khung bao nhỏ nhất $$C$$ mà không khung nào phủ: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. Với $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, IoU bằng 0, $$C$$ là $$5 \times 2 = 10$$ và phần hợp là 8, nên $$\mathrm{GIoU} = -0.2$$; đưa hai khung lại gần nhau sẽ làm nó tăng ngay cả trước khi chúng chạm nhau.
+IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho gradient khi hai khung không chồng nhau. **Generalized IoU** sửa điều đó bằng cách trừ đi phần của khung bao nhỏ nhất $$C$$ mà không khung nào phủ: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. Với $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, IoU bằng 0, $$C$$ là $$5 \times 2 = 10$$ và phần hợp là 8, nên $$\mathrm{GIoU} = -0.2$$; đưa hai khung lại gần nhau sẽ làm nó tăng ngay cả trước khi chúng chạm nhau.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="Hình a: hai khung 4 nhân 4 là A và B chồng lên nhau một nửa chiều rộng, phần chung được tô màu; IoU bằng 8 chia 24, tức 0.33. Hình b: non-maximum suppression; trước, bốn khung ô tô A, B, C, D kèm điểm, ba khung gần như chồng khít lên nhau; sau, chỉ còn A và C.">

@@ -1,16 +1,18 @@
 ---
 title: Flow Matching
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
 ---
+
 > **Why it matters.** [[Diffusion Models]] generate by integrating a carefully derived stochastic process backwards. Flow matching gets the same kind of generator from a simpler idea: learn a velocity field that carries noise to data along chosen paths, by plain regression, and sample by integrating an ordinary differential equation. It gives a clean derivation, freedom to pick straight paths that need fewer sampling steps, and it is the training objective of Stable Diffusion 3 and many newer image, video and audio models.
 
 **Builds on:** [[Diffusion Models]] · [[Gaussian Distribution]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]] · [[Loss Functions]]<br>**Leads to:** [[Knowledge Distillation]] · [[Policy Gradients]]
 {: .nb-path}
 
 ## Generating by following a velocity field
+
 Picture every noise sample as a particle. A **velocity field** $$v(x, t)$$ tells each particle at position $$x$$ and time $$t$$ which way to move and how fast. Start the particles at $$t = 0$$ as samples from a simple distribution $$p_0 = \mathcal{N}(0, I)$$, let each follow the ordinary differential equation
 
 $$
@@ -19,9 +21,24 @@ $$
 
 until $$t = 1$$, and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a **continuous normalizing flow** (CNF): a deterministic, invertible map from noise to data, defined by a neural network $$v_\theta$$ and computed by an ODE solver. (Convention in this note: $$t = 0$$ is noise and $$t = 1$$ is data, as in the flow-matching papers; the [[Diffusion Models]] note runs time the other way, and so does the Stable Diffusion 3 paper.)
 
+Below, 260 noise particles follow such a field into two half-moons, in 100 small steps. What happens if each particle asks for its direction once and goes all the way in one step?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="flow" data-config='{}'></div>
+<figcaption>Blue: particles that start as noise. Orange: where the data live. No network here: for data this simple, the right field can be computed exactly. Press ▶, then try fewer steps.</figcaption>
+</figure>
+
+What to notice:
+
+- No particle is told where to end. Each one only follows the local direction, and together they form the two moons.
+- Switch on the paths: they bend, because the best direction changes on the way.
+- With one step, all particles land on the same point, the average of the data, where there is hardly any data. At the start every particle sees only the average direction.
+- So bent paths need many steps. This is why this note cares about straight ones.
+
 CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. The log density along a trajectory obeys $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (the divergence, the trace of the Jacobian of $$v$$), so evaluating the likelihood of one training example means solving an ODE and estimating traces at every solver step. That made training slow, and CNFs stayed niche. **Flow matching** (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model's noise predictor.
 
 ## Probability paths and the continuity equation
+
 As the particles move, their distribution changes: $$p_0$$ is the noise, $$p_t$$ is the cloud at time $$t$$, $$p_1$$ should be the data distribution $$q$$. The family $$(p_t)_{t \in [0,1]}$$ is a **probability path**. A field $$v$$ **generates** a path if moving particles along $$v$$ turns $$p_0$$ into exactly $$p_t$$ at every $$t$$. The condition is the **continuity equation**, conservation of probability mass:
 
 $$
@@ -31,6 +48,7 @@ $$
 In one dimension it reads $$\partial_t p = -\partial_x (p v)$$: the product $$p v$$ is the flux of mass through the point $$x$$, and the mass in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.
 
 ## The flow matching objective
+
 If we knew a field $$u_t(x)$$ that generates a path from noise to data, we could fit the network to it:
 
 $$
@@ -40,6 +58,7 @@ $$
 But we do not: $$u_t$$ depends on the whole unknown data distribution. The trick is to build the path out of pieces that are each simple.
 
 ### Conditional paths
+
 Fix one data point $$x_1$$ and choose a simple path from noise to that point. The most common choice is the straight line: draw $$x_0 \sim \mathcal{N}(0, I)$$ and set
 
 $$
@@ -61,6 +80,7 @@ $$
 point from where you are toward $$x_1$$, at the speed needed to arrive at $$t = 1$$. (Lipman et al. keep a tiny final width $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; with $$\sigma_{\min} = 0$$ it is the line above, the rectified-flow path.)
 
 ### The marginal path and field
+
 Averaging the conditional paths over the data gives the **marginal path**
 
 $$
@@ -73,7 +93,12 @@ $$
 u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .
 $$
 
-The guess is right. Each conditional pair satisfies its own continuity equation, $$\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)$$. Then, step by step,
+The guess is right: this average field carries the noise to the data. We still cannot compute it, because it averages over the whole data set. But it is an average of simple pieces, and averages are what regression learns.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof with the continuity equation</summary>
+
+Each conditional pair satisfies its own continuity equation, $$\partial_t p_t(x \mid x_1) = -\nabla \cdot \big( p_t(x \mid x_1) \, u_t(x \mid x_1) \big)$$. Then, step by step,
 
 $$
 \partial_t p_t(x) = \int \partial_t p_t(x \mid x_1) \, q(x_1) \, dx_1
@@ -93,12 +118,20 @@ $$
 
 where the last line uses the definition of $$u_t$$ (multiply both sides of it by $$p_t(x)$$). So $$u_t$$ generates the marginal path. It is still intractable, since it is a posterior average over the data, but now it is written as an expectation of something simple.
 
+</details>
+
 ### Why the conditional loss has the same gradient
+
 Define the **conditional flow matching** loss, which uses only quantities we can sample:
 
 $$
 L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .
 $$
+
+This loss asks the network to predict the velocity of one random pair. The surprise is that it differs from $$L_{\text{FM}}$$ only by a constant that does not depend on $$\theta$$. A constant has no slope, so training with either loss gives the same gradient.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof, term by term</summary>
 
 Claim: $$L_{\text{FM}}$$ and $$L_{\text{CFM}}$$ differ by a constant that does not depend on $$\theta$$, so they have the same gradient. Expand both squares. Write $$v = v_\theta(x, t)$$.
 
@@ -118,9 +151,12 @@ which is the cross term of $$L_{\text{CFM}}$$. Equal.
 
 **The rest.** The remaining terms, $$\lVert u_t(x) \rVert^2$$ and $$\lVert u_t(x \mid x_1) \rVert^2$$, do not involve $$\theta$$.
 
+</details>
+
 Hence $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. This is the familiar fact that squared-error regression on noisy targets learns their conditional mean ([[Loss Functions]], [[Expectation and Variance]]): we regress on the conditional velocity of a random pair, and the minimizer is its average given $$x$$, which is the marginal field. The same argument justifies the noise-prediction loss of diffusion models.
 
 ## The training recipe
+
 For the linear path the CFM target along the path is simply $$x_1 - x_0$$. One training step:
 
 1. sample data $$x_1 \sim q$$, noise $$x_0 \sim \mathcal{N}(0, I)$$ and a time $$t \in [0, 1]$$;
@@ -130,6 +166,7 @@ For the linear path the CFM target along the path is simply $$x_1 - x_0$$. One t
 That is the whole algorithm: no noise schedule to derive, no ELBO, no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling $$t$$ from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.
 
 ## A one-dimensional example
+
 Take the data to be two points, $$x_1 = -2$$ or $$x_1 = +2$$ with probability $$\tfrac12$$ each, and the linear path. Here the marginal field can be computed exactly.
 
 **The posterior.** Given $$x_1 = m$$, the particle at time $$t$$ is $$\mathcal{N}(t m, (1-t)^2)$$. The log-ratio of the two likelihoods at position $$x$$ is
@@ -192,6 +229,7 @@ At every point the field aims at the posterior-mean destination. Early on ($$t$$
 </svg>
 <figcaption>Figure 1. Noise x₀ ~ N(0, 1) (left) is carried to two data points ±2 (right) on the linear path. Dashed: conditional paths, straight lines that cross each other. Blue: trajectories of the learned marginal field, computed exactly for this toy; they bend and never cross, so each noise value has one destination. Orange: two Euler steps from x₀ = 0.5 land at 1.52, not at 2.</figcaption>
 </figure>
+
 Figure 1 shows the key geometric fact. The **conditional** paths are straight but cross each other: noise at $$x_0 = 0.6$$ might be paired with $$-2$$ and noise at $$-0.6$$ with $$+2$$. The **marginal** trajectories cannot cross, because an ODE gives each point one velocity; where conditional lines cross, the field averages them, and the trajectories bend. Noise above 0 goes to $$+2$$, noise below 0 to $$-2$$, and each half of the Gaussian is squeezed onto its point.
 
 **Sampling with few steps.** Integrate from $$x_0 = 0.5$$ with Euler steps $$x \leftarrow x + h \, u_t(x)$$.
@@ -203,13 +241,14 @@ Figure 1 shows the key geometric fact. The **conditional** paths are straight bu
 Notice that the last Euler step always lands on $$\hat{x}_1$$ at the last time visited: a step of size $$1 - t$$ along $$(\hat{x}_1 - x)/(1 - t)$$ jumps exactly to the predicted destination. Sampling is a sequence of "predict the destination, move part of the way, predict again".
 
 ## Straight paths and fewer steps
+
 The Euler error comes entirely from curvature. If every marginal trajectory were a straight line traversed at constant speed, one Euler step would be exact, and the model could generate in a single network evaluation. The linear conditional path makes *conditional* trajectories straight, but, as the example shows, the marginal ones bend wherever conditional paths cross. Two ideas reduce the crossing.
 
 **Reflow** (rectified flow, Liu et al.). Train a flow, then sample many pairs $$(x_0, \Phi(x_0))$$ where $$\Phi$$ is the trained ODE map from noise to data. These pairs come from non-crossing trajectories, so the straight lines between them cross much less than random pairs. Retrain on these pairs with the same linear-path loss. The new flow has straighter trajectories, and repeating the procedure straightens it further; Liu et al. show that reflow never increases the transport cost for any convex cost. A straightened flow can then be distilled into a one-step generator ([[Knowledge Distillation]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy">
-<figcaption>Figure 2. Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross. (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle). (c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and (d) the flow retrained on them is straight, so a single Euler step lands on the data.
+<figcaption>Figure 2. Making the paths straight ("reflow"), from noise (purple) to data (red). (a) Lines between random pairs cross. (b) A flow cannot cross, so its paths bend. (c) Pair each noise point with the place the flow took it to, and the lines no longer cross. (d) A flow retrained on these pairs is straight, so one step is enough. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Source: Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
 </figure>
 
@@ -220,6 +259,7 @@ The Euler error comes entirely from curvature. If every marginal trajectory were
 In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun's method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.
 
 ## Relation to diffusion
+
 Flow matching works for any conditional path, not only straight lines. The general **Gaussian path** is
 
 $$
@@ -235,6 +275,7 @@ with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx
 </figure>
 
 ### Converting between predictions
+
 On the linear path, the velocity, the noise and the clean data determine each other given $$x_t$$. From $$x_t = t x_1 + (1 - t) x_0$$ and $$v = x_1 - x_0$$:
 
 $$
@@ -248,6 +289,7 @@ $$
 $$
 
 ### Euler on the linear path is DDIM
+
 Take one Euler step from $$t$$ to a later time $$s$$, with the network's velocity $$v = \hat{x}_1 - \hat{x}_0$$. Using $$x_t = t \hat{x}_1 + (1 - t) \hat{x}_0$$ (which holds by the definitions above),
 
 $$
@@ -265,6 +307,7 @@ $$
 The Euler step predicts the clean sample and the noise, then re-mixes them at the new noise level with the *same* noise. That is exactly the deterministic DDIM update of [[Diffusion Models]], written for the linear path. DDIM's surprising few-step quality is Euler integration of a flow, and straighter paths make that integration more accurate.
 
 ## Likelihoods and other uses
+
 Because the sampler is an invertible ODE, a flow-matching model also gives exact log-likelihoods through the change-of-variables formula above (integrate the divergence of $$v_\theta$$ along the trajectory), which GANs cannot and diffusion models can only through their probability-flow ODE. The framework does not need Gaussian noise at $$t = 0$$ either: any source distribution and any coupling with the data work, so the same recipe learns maps between two data distributions (image-to-image translation, or moving cell-state distributions in biology), and it extends to data on manifolds and to discrete tokens. Like diffusion models, flow models can also be fine-tuned toward a reward by treating the sampling trajectory as a sequence of actions ([[Policy Gradients]]).
 
 ## Check yourself
@@ -305,6 +348,7 @@ It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories 
 </details>
 
 ## Learn more
+
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): the FM and CFM objectives, the equal-gradient theorem and Gaussian paths.
 - Liu, Gong and Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003): the linear path, reflow and its straightening.
 - Geng et al., [Mean Flows for One-step Generative Modeling](https://arxiv.org/abs/2505.13447): learning the average velocity instead of the instantaneous one.
@@ -312,3 +356,15 @@ It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories 
 - Lipman et al., [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) (2024): a long tutorial with derivations and a reference implementation.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): the notes on normalizing flows, the starting point for continuous flows.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapters on normalizing flows and diffusion models.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross.
+
+(b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle).
+
+(c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and
+
+(d) the flow retrained on them is straight, so a single Euler step lands on the data.
+
+</div>

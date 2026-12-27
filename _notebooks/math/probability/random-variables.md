@@ -112,18 +112,9 @@ Figure 2 builds a density as the limit of a PMF. Chop a waiting time into 5-minu
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. a: a bar chart of probability mass in 5-minute bins, 0.13, 0.32, 0.27, 0.15, 0.07 and 0.03, with the bin from 15 to 20 in orange. b: the same with 2.5-minute bins on the same scale, the bars about half as tall, with the two bins from 15 to 20 in orange, marked 0.09 + 0.06 = 0.15. c: each mass divided by its bin width, as grey steps for the 5-minute bins and blue steps for the 2.5-minute bins; both follow a smooth black density curve that peaks near t = 8 at about 0.068 per minute, and the area under the curve between 15 and 20 is orange and marked 0.15." loading="lazy">
-<figcaption>Figure 2. From bars to a curve: how long until the bus arrives? (a, b) Halve the width of the bins and every bar halves, but the orange total stays 0.15. (c) Divide each bar by its width and the heights stay put. With ever thinner bins they become the density curve, and the probability is the orange area.
+<figcaption>Figure 2. From bars to a curve: how long until the bus arrives? (a, b) Halve the width of the bins and every bar halves, but the orange total stays 0.15. (c) Divide each bar by its width and the heights stay put. With ever thinner bins they become the density curve, and the probability is the orange area. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (computed), after the bus example in Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-From mass to density for the arrival time T of a bus, an invented distribution with density p(t) = t² e<sup>−t/4</sup>/128. (a, b) Probability mass in 5-minute and 2.5-minute bins, on the same scale. The orange bars cover the same interval, 15 to 20 minutes, and their total stays at 0.15 even though each bar shrinks. (The bars add up to 0.98; the other 0.02 lies beyond 30 minutes.)
-
-(c) The same masses divided by their bin width no longer shrink: each step of the 5-minute bins (grey) is the average of the two 2.5-minute steps (blue) over the same interval. As the width goes to zero they become the density (black), in probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it, again 0.15.
-
-</details>
 
 **Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
 
@@ -154,9 +145,9 @@ Three operations come out of this one table.
 Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Turning one conditional into the other is the job of [[Bayes' Theorem]].
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The dice again: conditioning and independence</summary>
+<summary markdown="span">Try it: is the sum of two dice independent of the first die?</summary>
 
-**The dice again.** Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
+Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
 
 1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$ — the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
 2. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
@@ -246,9 +237,6 @@ Pass a random variable through a function and its density changes, even where th
 
 Probability cannot appear or disappear here. It can only be squeezed or stretched. Squeeze the same amount into a fifth of the width and it must stand five times as high.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The formula, and a check</summary>
-
 For a one-to-one $$g$$ and $$y = g(x)$$, equal mass in matching tiny intervals means $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, so
 
 $$
@@ -257,14 +245,7 @@ $$
 
 Here $$x = \sqrt{y}$$, so $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Check: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
 
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">The same idea in several dimensions</summary>
-
 In several dimensions the local stretch is no longer one slope. Near a point, $$\mathbf{y} = g(\mathbf{x})$$ acts like the matrix of its partial derivatives, the [[Jacobian and Hessian|Jacobian]] $$J$$, and a matrix scales volumes by its [[Matrices|determinant]]. So $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: where $$g$$ expands volume, the density thins out. Normalizing flows are built on this formula. For discrete variables there is no such factor, because their probabilities are masses, not masses per unit length.
-
-</details>
 
 ## Distributions as model outputs
 
@@ -281,19 +262,9 @@ Most named distributions come with a story. If the story fits your data, the for
 
 The [[Gaussian Distribution|Gaussian]], the story of a sum of many small effects, has its own note.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Where the Poisson comes from, with real counts</summary>
-
 **The Poisson is a binomial with many trials and a tiny $$p$$.** Cut an hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$, and let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the formula at $$k = 0$$. A classic data set counts Prussian cavalrymen killed by horse kicks, over 200 corps-years: 109 had no death, 65 had one, 22 two, 3 three and 1 four. The mean is 0.61, and a Poisson(0.61) predicts 108.7, 66.3, 20.2, 4.1 and 0.6. The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
 
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">The exponential has no memory</summary>
-
 **The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Having already waited $$s$$, you still face $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, as if you had just arrived. That suits radioactive decay, but not a machine that wears out.
-
-</details>
 
 Named distributions are the building blocks of ML models:
 
@@ -348,3 +319,11 @@ By the chain rule, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. No independence was assum
 - [CS229](https://cs229.stanford.edu/section/cs229-prob.pdf): the probability theory review handout that accompanies the lecture notes.
 - [MIT RES.6-012, Lecture 11](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/mitres_6_012s18_l11/) (Tsitsiklis): video and slides on derived distributions, the change of variables worked slowly. For its use in generative models, see the [Stanford CS236 notes on normalizing flows](https://deepgenerativemodels.github.io/notes/flow/).
 - [Horse-kick data](https://vincentarelbundock.github.io/Rdatasets/doc/vcd/HorseKicks.html): the counts used above, from von Bortkiewicz (1898).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** From mass to density for the arrival time T of a bus, an invented distribution with density p(t) = t² e<sup>−t/4</sup>/128. (a, b) Probability mass in 5-minute and 2.5-minute bins, on the same scale. The orange bars cover the same interval, 15 to 20 minutes, and their total stays at 0.15 even though each bar shrinks. (The bars add up to 0.98; the other 0.02 lies beyond 30 minutes.)
+
+(c) The same masses divided by their bin width no longer shrink: each step of the 5-minute bins (grey) is the average of the two 2.5-minute steps (blue) over the same interval. As the width goes to zero they become the density (black), in probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it, again 0.15.
+
+</div>

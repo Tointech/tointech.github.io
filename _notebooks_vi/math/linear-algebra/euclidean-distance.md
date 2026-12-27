@@ -155,12 +155,7 @@ Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay �
 
 Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Với dữ liệu thật thì tệ đến mức nào?</summary>
-
 Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của chúng phụ thuộc lẫn nhau. Với 1797 ảnh chữ số trong bài [[Vectors]], mỗi ảnh 64 điểm ảnh, khoảng chênh tương đối, định nghĩa như trong Hình 1, vào khoảng 3.1 (lần lượt lấy từng ảnh làm điểm truy vấn, rồi lấy trung vị); với 1797 điểm ngẫu nhiên phân bố đều trong 64 chiều, nó chỉ khoảng 0.6. Và với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải chúng có bao nhiêu tọa độ.
-
-</details>
 
 Điểm ảnh thô còn cho thấy một vấn đề thứ hai: khoảng cách giữa hai đầu vào không nhất thiết phản ánh điều ta hiểu là "giống nhau". Hình 2 cho thấy một bức ảnh và ba bản chỉnh sửa của nó, cả ba đều cách ảnh gốc cùng một khoảng cách Euclid, khi coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh.
 
@@ -174,15 +169,10 @@ Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của ch
 
 Nhiều phương pháp tối thiểu hóa hoặc so sánh bình phương khoảng cách Euclid, thường mà không nói ra.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Bốn phương pháp dựa trên khoảng cách này</summary>
-
 - [[Linear Regression]]: phương pháp bình phương tối thiểu cực tiểu hóa bình phương độ dài Euclid của vector phần dư $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] tìm không gian con làm cực tiểu sai số tái tạo theo bình phương khoảng cách Euclid.
 - [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$; lề (margin) cũng là một khoảng cách Euclid.
 - [[Gaussian Mixture Models and EM]]: một hàm mật độ Gauss đẳng hướng chỉ phụ thuộc vào $$x$$ thông qua $$\lVert x - \mu \rVert^2$$.
-
-</details>
 
 ## Tự kiểm tra {#check-yourself}
 

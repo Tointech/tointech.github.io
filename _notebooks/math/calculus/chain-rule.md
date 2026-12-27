@@ -5,7 +5,7 @@ order: 3
 tags: [calculus]
 ---
 
-> **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation — the algorithm that trains every deep network — is the chain rule, organised cleverly.
+> **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation — the algorithm that trains every deep network — is the chain rule, organized cleverly.
 
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
@@ -46,9 +46,6 @@ $$
 
 Zoom in far enough and every smooth curve looks like its tangent line, which just multiplies by a number. Two multiplications in a row multiply the numbers.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The two-line derivation</summary>
-
 The gear picture becomes a two-line derivation if you replace each function by its tangent line ([[Derivatives]]). Nudge $$x$$ by a small $$h$$. The inner function moves by
 
 $$
@@ -62,8 +59,6 @@ $$
 $$
 
 The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x)$$. Put differently, the tangent line of a composition is the composition of the tangent lines, and composing two "multiply by a number" maps multiplies the numbers. (A fully rigorous proof also handles the case where $$\Delta u$$ is exactly 0, but this is the whole idea.)
-
-</details>
 
 ### Example: sin(x²)
 
@@ -79,12 +74,7 @@ $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why the contributions add</summary>
-
 The same nudge argument explains the sum. Nudging $$x$$ by $$h$$ moves every $$u_j$$ by about $$\frac{\partial u_j}{\partial x} h$$. Then $$z$$, a function of all the $$u_j$$, changes by the gradient dotted with those moves ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Small effects through different routes simply add, because to first order they do not interact.
-
-</details>
 
 Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a value is used in two places (a shared weight, the input of a residual block), its gradient is the sum of both contributions.
 
@@ -100,16 +90,11 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 
 Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The derivation, entry by entry</summary>
-
 Apply the many-paths rule to one output $$z_i$$ and one input $$x_j$$. The paths go through each of the $$k$$ intermediate coordinates $$u_l$$:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
-
-</details>
 
 Each entry of the combined derivative adds up all paths from one input to one output. That sum is *literally* the row-times-column formula of matrix multiplication, so
 
@@ -117,12 +102,7 @@ $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why this is the composition rule of matrices again</summary>
-
 This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices. The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$; the order matters too, since $$J_f J_g$$ is not $$J_g J_f$$ (usually it does not even have valid shapes).
-
-</details>
 
 **By hand.** Take $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ and $$f(u_1, u_2) = u_1 u_2$$ at $$\mathbf{x} = (2, 1)$$, so $$\mathbf{u} = (2, 3)$$. Then
 
@@ -218,7 +198,7 @@ Matrix multiplication is associative, so the brackets can go anywhere and the an
 - **Forward mode** starts at the input and builds full square matrices: expensive at every step.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Counting the operations</summary>
+<summary markdown="span">Try it: with $$d = 1000$$, how many multiplications does each order need?</summary>
 
 - **Reverse mode** multiplies from the left, starting at the loss: row times $$J_3$$ is again a row, which times $$J_2$$ is again a row, and so on. Each step is a **vector–Jacobian product** of about $$d^2$$ multiply-adds, $$3d^2$$ in total.
 - **Forward mode** multiplies from the right, starting at the input: $$J_2 J_1$$ is a full $$d \times d$$ matrix ($$d^3$$ multiply-adds), then $$J_3 (J_2 J_1)$$ another $$d^3$$. Only the last step shrinks back to a row.
@@ -261,17 +241,12 @@ For $$d = 1000$$ that is $$3 \times 10^6$$ versus about $$2 \times 10^9$$ operat
 <figcaption>Figure 3. The same chain ∂L/∂h₃ · J₃ · J₂ · J₁, multiplied in two orders. Starting from the scalar loss (top) keeps a thin row vector at every step; starting from the input (bottom) builds full square matrices, d times more work per step.</figcaption>
 </figure>
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">What this means in practice: time, memory, and when forward mode wins</summary>
-
 Two practical consequences:
 
 - **The backward pass costs about twice the forward pass.** A linear layer's backward step does two matrix products of the forward one's size: one for the gradient of its input and one for the gradient of its weights ([[Jacobian, Hessian and Matrix Calculus]]). That is the origin of the usual estimate of about 6 FLOPs per parameter per training token: 2 forward, 4 backward ([[FLOPs and Memory of a Transformer]]).
 - **Reverse mode pays in memory.** The local derivatives depend on the forward values (the $$\times$$ node in Figure 2 needs $$x$$ and $$w$$), so the forward pass must store its activations until the backward pass reaches them. Activation memory, not parameter memory, often limits batch size; recomputing some activations instead of storing them (activation checkpointing) trades compute back for memory.
 
 Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as [[Jacobian, Hessian and Matrix Calculus|Hessian–vector products]]; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
-
-</details>
 
 ## Long chains in real networks
 

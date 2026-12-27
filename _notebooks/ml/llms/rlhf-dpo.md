@@ -1,16 +1,18 @@
 ---
 title: RLHF and DPO
-updated: 2026-12-25
+updated: 2026-12-27
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
 ---
+
 > **Why it matters.** Supervised fine-tuning teaches a model to imitate good answers, but "helpful, honest, harmless" is easier to *judge* than to write down. People can compare two answers and say which is better. Preference optimization turns those comparisons into a training signal: RLHF via a learned reward model and reinforcement learning, DPO via a single classification-style loss. This is the step that turned GPT-3 into an assistant.
 
 **Builds on:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Judging is easier than writing
+
 Picture training a dog with treats instead of with demonstrations. First, learn what earns a treat: show people pairs of answers to the same prompt, ask which one they prefer, and fit a **reward model** that scores answers the way they do. Then let the model practise: it generates answers, the reward model scores them, and [[Policy Gradients|reinforcement learning]] makes high-scoring answers more likely. A leash keeps it from drifting too far from the SFT model, otherwise it finds strange text that fools the reward model.
 
 DPO's insight is that the leash and the reward are tied together mathematically, so the reward model and the RL loop can be skipped: one can directly raise the probability of the preferred answer relative to the rejected one.
@@ -63,9 +65,11 @@ The payoff can be large. In InstructGPT (Ouyang et al., 2022), human raters pref
 </figure>
 
 ## Step 1: supervised fine-tuning
+
 Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$.
 
 ## Step 2: a reward model from comparisons
+
 Data: prompts $$x$$ with a preferred answer $$y_w$$ ("win") and a rejected one $$y_l$$ ("lose"). We want a scalar score $$r(x, y)$$, but people give only comparisons. The **Bradley–Terry** model connects the two. Give each answer a "strength" $$e^{r}$$ and say an answer wins with probability proportional to its strength:
 
 $$
@@ -83,6 +87,7 @@ $$
 For example, if for one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$, the predicted preference is $$\sigma(0.8) = 0.690$$ and the loss $$-\log 0.690 = 0.371$$. With equal scores it would be $$\log 2 = 0.693$$, a coin flip.
 
 ### Check the reward model before you use it
+
 RL will search for the reward model's mistakes, so look for them first, on prompts it has not seen:
 
 - **Held-out pairs.** Guessing agrees with people 50% of the time, and 100% is out of reach because people disagree. In InstructGPT, two labellers agreed 73 to 77% of the time; the reward model agreed 70% of the time with labellers it had never seen.
@@ -91,6 +96,7 @@ RL will search for the reward model's mistakes, so look for them first, on promp
 - **Pressure.** Sample $$n$$ answers and let people judge the one with the highest score. If the score rises with $$n$$ but their verdict does not, RL will probably find the same hole.
 
 ## Step 3: RL with a KL leash
+
 Maximize reward while staying close to the reference:
 
 $$
@@ -114,7 +120,17 @@ Even with the leash, **reward hacking** is the main failure: the policy exploits
 PPO with a KL penalty is the classic RLHF optimizer ([[Policy Gradients]]); GRPO and other variants drop the value network.
 
 ## The optimal policy is a tilted reference
-DPO starts from a fact about step 3: for a fixed reward $$r$$, its best policy has a closed form. Fix one prompt $$x$$ (dropped from the notation) and write the objective as a sum over all possible responses $$y$$:
+
+DPO starts from a fact about step 3: for a fixed reward $$r$$, its best policy has a closed form, where $$Z(x)$$ is the constant that makes the probabilities sum to 1:
+
+$$
+\pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\big(r(x, y) / \beta\big) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Derivation: why this policy is the best one</summary>
+
+Fix one prompt $$x$$ (dropped from the notation) and write the objective as a sum over all possible responses $$y$$:
 
 $$
 J(\pi) = \sum_y \pi(y)\, r(y) - \beta \sum_y \pi(y) \log \frac{\pi(y)}{\pi_{\text{ref}}(y)} .
@@ -138,11 +154,9 @@ $$
 J(\pi) = -\beta \sum_y \pi(y) \log \frac{\pi(y)}{\pi^*(y)} + \beta \log Z \sum_y \pi(y) = -\beta\, \mathrm{KL}(\pi \,\Vert\, \pi^*) + \beta \log Z .
 $$
 
-$$\beta \log Z$$ does not depend on $$\pi$$, and a [[KL Divergence]] is never negative and is zero only when the two distributions are equal. So $$J$$ is maximized exactly at $$\pi = \pi^*$$:
+$$\beta \log Z$$ does not depend on $$\pi$$, and a [[KL Divergence]] is never negative and is zero only when the two distributions are equal. So $$J$$ is maximized exactly at $$\pi = \pi^*$$.
 
-$$
-\pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\big(r(x, y) / \beta\big) .
-$$
+</details>
 
 In words: **take the reference model and tilt it toward high reward**, multiplying each answer's probability by $$e^{r/\beta}$$. Small $$\beta$$ tilts hard; large $$\beta$$ barely moves from $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ sums over every possible response, an astronomically large set.
 
@@ -155,6 +169,7 @@ In words: **take the reference model and tilt it toward high reward**, multiplyi
 With $$\beta = 0.5$$ the tilt is $$e^{2r}$$ and $$\pi^* = (0.037, 0.163, 0.801)$$; with $$\beta = 10$$ it is $$(0.465, 0.308, 0.227)$$, almost the reference.
 
 ## Deriving the DPO loss
+
 **DPO (Rafailov et al., 2023)** turns the formula around. Take logs and solve for the reward:
 
 $$
@@ -180,6 +195,7 @@ $$
 If the policy reaches the minimum, its implicit reward fits the preferences as well as the best reward model could, and the policy is by construction the KL-regularized optimum for that reward. Steps 2 and 3 have collapsed into one supervised loss.
 
 ## Reading the DPO loss
+
 - $$\pi_\theta(y \mid x)$$ is the probability the model being trained gives the whole response, a product over its tokens; in practice we sum token log-probabilities, exactly as in the [[Language Models]] loss.
 - $$\pi_{\text{ref}}(y \mid x)$$ is the same quantity under the frozen SFT model. It is computed once and never updated.
 - $$\hat r(y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ is the **implicit reward**: how much more likely the policy has made $$y$$ than the reference did. The language model *is* the reward model.
@@ -196,6 +212,7 @@ Since DPO and RLHF optimize the same KL-regularized objective, they can be compa
 </figure>
 
 ## One DPO step by hand
+
 Take $$\beta = 0.1$$ and summed log-probabilities
 
 | | $$\log \pi_\theta$$ | $$\log \pi_{\text{ref}}$$ | log-ratio | implicit reward $$\hat r$$ |
@@ -211,11 +228,13 @@ Take $$\beta = 0.1$$ and summed log-probabilities
 Note that DPO only cares about the *relative* change: both responses may become less likely in absolute terms as long as the rejected one drops faster.
 
 ## What the DPO loss does not tell you
+
 - **The loss is not a quality metric.** A low loss means the policy separates the training pairs, not that its sampled answers are better; evaluate generations.
 - **Its data is off-policy.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small (see the next section).
 - **Lost probability goes somewhere.** When both answers become less likely, others gain, and the loss does not say which. Training a model to prefer "No" over "Never" often made "Yes" much more likely (Razin et al., 2024). Adding the SFT loss on $$y_w$$ is a common guard.
 
 ## Offline and online training
+
 DPO as described is **offline**: the pairs are collected once, before training. RL is **online**: at every step the policy writes new answers, and these are scored. With the same loss and the same KL from the reference, Tang et al. (2024) got better policies from online training. Missing data is only part of the reason: offline training on all the answers saved from the online runs still did worse on most of their tasks.
 
 So bring the data closer to the policy, from cheap to expensive:
@@ -227,6 +246,7 @@ So bring the data closer to the policy, from cheap to expensive:
 Neither family always wins: the Llama 3 authors found DPO cheaper and better than PPO, while Xu et al. (2024) found well-tuned PPO better on dialogue and code.
 
 ## What the DPO variants change
+
 Write $$m$$ for the margin, so that the loss is $$-\log \sigma(m)$$. Each main variant changes one or a few choices.
 
 - **Where to stop.** If a fraction $$p$$ of people prefer $$y_w$$, the loss is smallest at $$m = \log \frac{p}{1 - p}$$: 1.1 for $$p = 0.75$$, infinity for $$p = 1$$. Most pairs are labelled once, so the data says $$p = 1$$: the margin should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
@@ -234,9 +254,11 @@ Write $$m$$ for the margin, so that the loss is $$-\log \sigma(m)$$. Each main v
 - **What an answer is compared with.** Users often rate a single answer, not a pair. **KTO** (Ethayarajh et al., 2024) compares each answer's log-ratio with the policy's average: good answers should lie above it, bad ones below.
 
 ## When a model gives the feedback
+
 Human comparisons are slow and expensive, so the judge is often a model. **Constitutional AI** (Bai et al., 2022) writes the goals down as principles, such as "Which of these assistant responses is less harmful?" A model rewrites its own answers to fit them (SFT data), then a model picks the better of two answers (preference pairs). The rest is RLHF, now called **RLAIF** (RL from AI feedback); on summarization and dialogue, raters liked it about as much as RLHF (Lee et al., 2023). To change the behaviour you edit a sentence instead of relabelling thousands of pairs, but the judge's biases become the policy's ([[Evaluating LLMs]]).
 
 ### Rubric rewards
+
 One overall grade hides what the judge looked at. A **rubric** replaces it with yes/no criteria written for the prompt, each with a weight $$w_k$$. The judge sets $$c_k = 1$$ if criterion $$k$$ is met and 0 if not, and the reward is the share of the weight earned (Gunjal et al., 2025):
 
 $$
@@ -258,6 +280,7 @@ This score drives RL, for example GRPO ([[Policy Gradients]]). With one criterio
 | **Reward** | | **0.7** | **1.0** | **0.5** |
 
 ### How a rubric is gamed
+
 Answer B shows the two ways to score without being better:
 
 1. **Fool the judge.** B names scattering but never says what it does to blue light. A careless judge ticks the box anyway, and B beats A.
@@ -346,6 +369,7 @@ A stronger judge does not cure the second. Compared *without* the rubric, the po
 What should help, though the evidence is still thin: one fact per criterion, criteria for what must not appear, a program wherever one can decide, and people who compare samples without the rubric and say when to stop.
 
 ## Beyond chat: reasoning and agents
+
 The same machinery trains more than chat behaviour.
 
 - [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
@@ -400,6 +424,7 @@ Either the judge is fooled or the rubric is incomplete. Re-score some answers wi
 </details>
 
 ## Learn more
+
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): the three-step SFT, reward model, PPO pipeline and its human evaluations.
 - [Rafailov et al., Direct Preference Optimization](https://arxiv.org/abs/2305.18290): the derivation of the DPO loss from the KL-regularized objective, and its gradient.
 - [Bai et al., Constitutional AI](https://arxiv.org/abs/2212.08073): feedback from a model that follows written principles.

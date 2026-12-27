@@ -1,10 +1,11 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
 ---
+
 > **Vì sao quan trọng?** [[SGD]] thông thường đi zig-zag qua các thung lũng hẹp và bò chậm chạp dọc các vùng phẳng, và một learning rate duy nhất không thể hợp với mọi tham số khi gradient của chúng chênh nhau nhiều bậc độ lớn. Momentum giải quyết vấn đề thứ nhất bằng cách lấy trung bình các gradient trong quá khứ; Adam thêm vào một kích thước bước riêng cho từng tham số. AdamW, tức Adam với weight decay tách rời, là optimizer mặc định để huấn luyện [[Transformer]].
 
 **Cần biết trước:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Neural Networks]] · [[Transformer]]
@@ -156,7 +157,7 @@ Cái bát chỉ là đồ chơi. Hình 2 chạy cùng ba optimizer đó trên m�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Ba ô hình cho bài toán logistic regression dự đoán giới tính chim cánh cụt từ chiều dài mỏ, độ dày mỏ, chiều dài vây và cân nặng, dùng toàn bộ dữ liệu mỗi bước, xuất phát từ trọng số bằng 0. a: phần loss còn dư (so với cực tiểu) trên thang log qua 2000 bước với đặc trưng thô; gradient descent (xanh dương) và momentum (xanh lá) đi ngang gần mức ban đầu khoảng 0.45 sau một lần giảm ngắn lúc đầu, còn Adam (cam) tiếp tục giảm tới khoảng 0.12, kèm những gai nhỏ. b: tương tự với đặc trưng đã chuẩn hóa qua 300 bước; cả ba đều giảm nhiều bậc độ lớn, momentum nhanh nhất, rồi đến gradient descent, rồi Adam. c: phần loss còn dư sau 2000 bước theo learning rate từ 10 mũ trừ 9 đến 1, với đặc trưng thô; gradient descent và momentum gần như không cải thiện khi dưới khoảng 3 nhân 10 mũ trừ 7 và bùng nổ ngay phía trên mức đó, trong khi Adam cải thiện trên một dải learning rate rộng tới 10 mũ trừ 2, với giá trị tốt nhất gần 3 nhân 10 mũ trừ 3." loading="lazy">
-<figcaption>Hình 2. Gradient descent, heavy-ball momentum và Adam trên bài toán logistic regression dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo (toàn bộ dữ liệu mỗi bước, xuất phát từ θ = 0). Mỗi optimizer được dùng learning rate tốt nhất của nó trên một lưới giá trị cách nhau nửa bậc thập phân, và momentum còn được chọn β tốt nhất trong 0.5, 0.7 và 0.9. (a) Đặc trưng giữ nguyên như khi ghi: cân nặng tính bằng gam lên tới hàng nghìn, độ dày mỏ cỡ hàng chục, và tính cả cột hệ số chặn thì số điều kiện của XᵀX vào khoảng 2 × 10¹⁰. Gradient descent và momentum phải dùng η ≈ 3 × 10⁻⁷ để không phân kỳ theo hướng cân nặng, và rồi gần như không nhúc nhích theo các hướng khác: sau 2000 bước, phần loss còn dư vẫn là 0.43 và 0.35, so với 0.45 lúc bắt đầu. Adam, vốn co giãn mỗi tọa độ theo độ lớn gradient của chính nó, giảm được xuống 0.12 (kèm những gai nhỏ do bước cố định), nhưng cũng không hội tụ. (b) Sau khi chuẩn hóa, κ giảm xuống 25 và cả ba đều hội tụ: phần loss còn dư xuống dưới 10⁻⁶ sau 45 bước với momentum (β = 0.7), 76 bước với gradient descent và 104 bước với Adam. (c) Với đặc trưng thô, gradient descent và momentum không có learning rate nào dùng được: mọi giá trị trên khoảng 10⁻⁶ đều kết thúc tệ hơn lúc bắt đầu. Adam cải thiện so với lúc bắt đầu với mọi η từ 10⁻⁹ đến 10⁻², rõ rệt nhất trong khoảng 10⁻⁴ đến 10⁻²: η của nó là độ dài bước theo đơn vị của tham số, chứ không phải hệ số nhân với những gradient có thang đo chênh lệch dữ dội. Co giãn theo từng tọa độ giúp ích rất nhiều, nhưng đó chỉ là cách sửa theo đường chéo; chuẩn hóa đầu vào trước giúp mọi optimizer nhiều hơn.
+<figcaption>Hình 2. Ba optimizer trên một bài toán thật, mỗi cái dùng learning rate tốt nhất của nó: dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo. (a) Đặc trưng giữ đơn vị gốc, cái cỡ hàng nghìn, cái cỡ hàng chục: gradient descent và momentum gần như không nhúc nhích, Adam đi xa hơn nhiều nhưng không hội tụ. (b) Sau khi chuẩn hóa đặc trưng, cả ba đều hội tụ, momentum về trước (45 bước). (c) Với đặc trưng thô, chỉ Adam có một khoảng rộng các learning rate dùng được. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -278,3 +279,15 @@ $$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa tính activation: nhiều 
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): các mục về Momentum, Nesterov, Adagrad, RMSprop và Adam.
 - [Dive into Deep Learning](https://d2l.ai/): chương Optimization Algorithms (các mục Momentum, Adam and AdamW, và Muon, kèm code).
 - [Keller Jordan, Muon: An optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/): bài viết gốc; phép cập nhật, phép lặp Newton–Schulz và mối liên hệ với Shampoo.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Gradient descent, heavy-ball momentum và Adam trên bài toán logistic regression dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo (toàn bộ dữ liệu mỗi bước, xuất phát từ θ = 0). Mỗi optimizer được dùng learning rate tốt nhất của nó trên một lưới giá trị cách nhau nửa bậc thập phân, và momentum còn được chọn β tốt nhất trong 0.5, 0.7 và 0.9.
+
+(a) Đặc trưng giữ nguyên như khi ghi: cân nặng tính bằng gam lên tới hàng nghìn, độ dày mỏ cỡ hàng chục, và tính cả cột hệ số chặn thì số điều kiện của XᵀX vào khoảng 2 × 10¹⁰. Gradient descent và momentum phải dùng η ≈ 3 × 10⁻⁷ để không phân kỳ theo hướng cân nặng, và rồi gần như không nhúc nhích theo các hướng khác: sau 2000 bước, phần loss còn dư vẫn là 0.43 và 0.35, so với 0.45 lúc bắt đầu. Adam, vốn co giãn mỗi tọa độ theo độ lớn gradient của chính nó, giảm được xuống 0.12 (kèm những gai nhỏ do bước cố định), nhưng cũng không hội tụ.
+
+(b) Sau khi chuẩn hóa, κ giảm xuống 25 và cả ba đều hội tụ: phần loss còn dư xuống dưới 10⁻⁶ sau 45 bước với momentum (β = 0.7), 76 bước với gradient descent và 104 bước với Adam.
+
+(c) Với đặc trưng thô, gradient descent và momentum không có learning rate nào dùng được: mọi giá trị trên khoảng 10⁻⁶ đều kết thúc tệ hơn lúc bắt đầu. Adam cải thiện so với lúc bắt đầu với mọi η từ 10⁻⁹ đến 10⁻², rõ rệt nhất trong khoảng 10⁻⁴ đến 10⁻²: η của nó là độ dài bước theo đơn vị của tham số, chứ không phải hệ số nhân với những gradient có thang đo chênh lệch dữ dội. Co giãn theo từng tọa độ giúp ích rất nhiều, nhưng đó chỉ là cách sửa theo đường chéo; chuẩn hóa đầu vào trước giúp mọi optimizer nhiều hơn.
+
+</div>

@@ -1,6 +1,6 @@
 ---
 title: Reading Papers
-updated: 2026-12-25
+updated: 2026-12-27
 subcategory: craft
 order: 1
 tags: [experiments, papers]
@@ -27,7 +27,7 @@ The order of writing is not the order of reading. You read the parts that carry 
 
 ## The three-pass method
 
-S. Keshav's two-page note "How to Read a Paper" (2007) proposes reading a paper in up to three passes, each deeper than the last, and stopping as soon as you know enough. Figure 1 summarises what each pass reads.
+S. Keshav's two-page note "How to Read a Paper" (2007) proposes reading a paper in up to three passes, each deeper than the last, and stopping as soon as you know enough. Figure 1 summarizes what each pass reads.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 340" width="640" role="img" aria-label="Which parts of a paper each of the three passes reads, from title and abstract to appendix">
@@ -97,7 +97,7 @@ Then decide: stop here (most papers), read on now, or put it on a list. A first 
 
 Read the whole paper with care but skip proofs and derivations. Write short notes in the margin: the key points, the questions, the terms you do not know. Spend real time on the figures and tables, which is where the evidence is (see [Reading figures and tables](#reading-figures-and-tables)). Mark the cited papers you need to read for background.
 
-After the second pass you should be able to summarise the paper's argument, with its supporting evidence, to someone else. If parts stay unclear, the cause may be unfamiliar background, an unproven claim, or simply bad writing; decide which before you invest more time.
+After the second pass you should be able to summarize the paper's argument, with its supporting evidence, to someone else. If parts stay unclear, the cause may be unfamiliar background, an unproven claim, or simply bad writing; decide which before you invest more time.
 
 ### Third pass: rebuild it
 
@@ -210,7 +210,7 @@ The paper and its repository often disagree, and the repository is usually what 
 
 - **Defaults** in the code differ from the hyperparameters in the paper, or the paper's appendix lists values for a different dataset.
 - **Unmentioned tricks**: an exponential moving average of the weights, gradient clipping, a learning-rate warmup, label smoothing, test-time augmentation, a different input resolution.
-- **Evaluation details**: a different metric implementation, tokenisation or post-processing; evaluation on the validation split; a checkpoint chosen by test score.
+- **Evaluation details**: a different metric implementation, tokenization or post-processing; evaluation on the validation split; a checkpoint chosen by test score.
 - **Scale**: a different number of GPUs changes the global batch size and therefore the right learning rate.
 - **Software**: library versions change defaults, numerics and sometimes results.
 

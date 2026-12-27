@@ -1,10 +1,11 @@
 ---
 title: CUDA, Drivers and Python Environments
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
 ---
+
 > **Why it matters.** "It worked yesterday", "it works on my laptop", "`torch.cuda.is_available()` is False": most lost days on a new server are version problems, not ML problems. They become easy once you see the CUDA stack as layers with different owners: the driver belongs to the machine, everything above it belongs to your project environment. With one environment per project, pinned versions and a container when needed, a result from last year can be rerun next year.
 
 **Builds on:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
@@ -20,7 +21,6 @@ When `model.cuda()` runs, your request passes down through several pieces of sof
 - **The CUDA runtime** (`libcudart.so`) is a friendlier layer over the driver API, and the **CUDA libraries** sit beside it: cuBLAS (matrix multiplication), cuDNN (convolutions, attention and other neural-network kernels), NCCL (communication between GPUs, see [[Collective Communication]]). These are the "CUDA 12.1" or "CUDA 11.8" that people talk about.
 - **The CUDA toolkit** is the developer kit: the runtime and libraries plus the compiler `nvcc` and headers. You need `nvcc` only to *compile* CUDA code: a custom CUDA extension, or a package such as flash-attn built from source.
 - **PyTorch** is compiled against one specific CUDA version, and the PyTorch wheels you install with pip **bring their own copy** of the runtime, cuBLAS, cuDNN and NCCL as Python packages (named like `nvidia-cublas-cu12`).
-
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 324" width="600" role="img" aria-label="The CUDA software stack from GPU hardware up to your code, with who installs each layer">
@@ -66,7 +66,7 @@ The price is size: those bundled libraries are large, and every environment that
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Two panels. a: horizontal bars of the download size of each wheel that pip install torch==2.5.1 fetches on Linux x86_64: torch itself 906 MB, then the nvidia CUDA libraries cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 and several small ones, plus triton 210 MB; 3.00 GB in total, 1.88 GB of it nvidia libraries. b: stacked bars of the same total for every release from 2.0 to 2.15, split into the torch wheel, the nvidia libraries and triton, each bar labelled with the CUDA version it bundles; totals rise from 2.3 GB for 2.0 (CUDA 11.7) to between 3.9 and 4.1 GB for 2.8 to 2.10 (CUDA 12.8), drop to 2.7 GB with the CUDA 13.0 builds of 2.11 and reach 3.0 GB for 2.15 (CUDA 13.2)." loading="lazy">
-<figcaption>Figure 2. What <code>pip install torch</code> downloads on Linux x86_64 (Python 3.11 wheels, compressed sizes as PyPI lists them; installed sizes are larger). (a) For 2.5.1, the version in this note's examples: the torch wheel is 906 MB, and the CUDA runtime and libraries it depends on as separate <code>nvidia-*</code> packages add 1.88 GB, led by cuDNN (665 MB) and cuBLAS (363 MB); with the Triton compiler the total is 3.00 GB. These are the green layers of Figure 1, and none of them needs a CUDA toolkit on the machine. The default PyPI build of 2.5.1 bundles CUDA 12.4; the <code>+cu121</code> build in the examples below comes from PyTorch's own package index and bundles CUDA 12.1 instead. (b) The same lookup for every 2.y.0 release. A fresh environment cost 2.3 GB for 2.0 (CUDA 11.7) and 3.9 to 4.1 GB for the CUDA 12.8 builds of 2.8 to 2.10, then 2.7 GB when 2.11 moved to CUDA 13.0, and 3.0 GB for 2.15. With one environment per project, this is multiplied by the number of projects, which is one reason to keep caches and environments on a large disk and to delete old ones.
+<figcaption>Figure 2. What <code>pip install torch</code> downloads on Linux. (a) Version 2.5.1: PyTorch itself is 906 MB, and the CUDA libraries that come with it add 1.88 GB. These are the green layers of Figure 1, so no CUDA toolkit is needed on the machine. (b) The same total for every release from 2.0 on: between 2.3 and 4.1 GB for each new environment, which is one reason to delete old ones. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: PyPI package metadata for torch, nvidia-* and triton (public JSON API and wheel metadata files), retrieved 6 December 2026. Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
@@ -349,3 +349,13 @@ The PyTorch wheels bring their own CUDA runtime, cuBLAS, cuDNN and NCCL as `nvid
 - [NVIDIA Container Toolkit install guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html): how Docker gets GPU access, and the `--gpus` options.
 - [Apptainer](https://apptainer.org/): the user guide for building and running containers on clusters, including `--nv` and bind mounts.
 - [MIT, The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): the lecture on the shell environment and `PATH`, background for how activation works.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** What <code>pip install torch</code> downloads on Linux x86\_64 (Python 3.11 wheels, compressed sizes as PyPI lists them; installed sizes are larger).
+
+(a) For 2.5.1, the version in this note's examples: the torch wheel is 906 MB, and the CUDA runtime and libraries it depends on as separate <code>nvidia-\*</code> packages add 1.88 GB, led by cuDNN (665 MB) and cuBLAS (363 MB); with the Triton compiler the total is 3.00 GB. These are the green layers of Figure 1, and none of them needs a CUDA toolkit on the machine. The default PyPI build of 2.5.1 bundles CUDA 12.4; the <code>+cu121</code> build in the examples below comes from PyTorch's own package index and bundles CUDA 12.1 instead.
+
+(b) The same lookup for every 2.y.0 release. A fresh environment cost 2.3 GB for 2.0 (CUDA 11.7) and 3.9 to 4.1 GB for the CUDA 12.8 builds of 2.8 to 2.10, then 2.7 GB when 2.11 moved to CUDA 13.0, and 3.0 GB for 2.15. With one environment per project, this is multiplied by the number of projects, which is one reason to keep caches and environments on a large disk and to delete old ones.
+
+</div>

@@ -1,6 +1,6 @@
 ---
 title: Softmax
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [supervised, classification]
 aliases: [Softmax Regression]
@@ -71,7 +71,7 @@ Every output is positive and they sum to 1.
 <rect class="f2" x="445" y="230" width="10" height="10"/>
 <text class="ts" x="459" y="239">T = 2</text>
 </svg>
-<figcaption>Figure 1. Softmax exponentiates the logits and normalises them to sum to 1: z = (2.0, 1.0, 0.1) becomes (0.66, 0.24, 0.10) at T = 1. A low temperature (green, T = 0.5) sharpens the distribution toward the top class; a high one (orange, T = 2) flattens it.</figcaption>
+<figcaption>Figure 1. Softmax exponentiates the logits and normalizes them to sum to 1: z = (2.0, 1.0, 0.1) becomes (0.66, 0.24, 0.10) at T = 1. A low temperature (green, T = 0.5) sharpens the distribution toward the top class; a high one (orange, T = 2) flattens it.</figcaption>
 </figure>
 
 ## Shift, temperature and the two-class case

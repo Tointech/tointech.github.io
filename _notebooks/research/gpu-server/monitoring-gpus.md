@@ -1,6 +1,6 @@
 ---
 title: Monitoring GPUs
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
@@ -63,12 +63,12 @@ The output below is an example from a server with two A100 80GB SXM cards, one b
 Each GPU gets three lines. Going left to right, top to bottom:
 
 - **GPU** is the index (0, 1, ...) in PCI bus order. **Name** is the model. **Bus-Id** is its PCI address. It belongs to the slot, which helps when indices get renumbered. The card itself has a permanent ID, the UUID that `nvidia-smi -L` prints.
-- **Persistence-M** (persistence mode). Normally the driver unloads its state when no program uses the GPU, and the next program waits a second or more while it is set up again. With persistence mode **On** the driver keeps the GPU initialised. Servers usually turn it on at boot (via the `nvidia-persistenced` daemon); you do not need to touch it.
+- **Persistence-M** (persistence mode). Normally the driver unloads its state when no program uses the GPU, and the next program waits a second or more while it is set up again. With persistence mode **On** the driver keeps the GPU initialized. Servers usually turn it on at boot (via the `nvidia-persistenced` daemon); you do not need to touch it.
 - **Disp.A** (display active) says whether a display is set up on the GPU. On a server it is Off.
 - **Volatile Uncorr. ECC** counts *uncorrectable* memory errors since the driver was loaded. ECC (error-correcting code) memory detects and fixes single-bit flips; uncorrectable ones mean data was corrupted. Datacenter cards (A100, H100) have ECC on; workstation cards often show Off or N/A. Anything other than 0 here means hardware trouble: tell the admin and do not trust results computed on that card.
 - **Fan** is N/A on passively cooled datacenter cards (the server's fans cool them). **Temp** is the GPU die temperature. When a card gets too hot it lowers its clocks to protect itself, and your job slows down without any error message. `nvidia-smi -q -d TEMPERATURE` prints your card's own slowdown and shutdown thresholds.
 - **Perf** is the performance state, from P0 (maximum performance) to P8 or P12 (idle, low clocks). A working datacenter card sits in P0, while a GeForce card usually runs CUDA programs in P2. Both are normal, and so is an idle GPU in P8.
-- **Pwr:Usage/Cap** is the current power draw and the limit. This is a better "is it really working" signal than GPU-Util: dense matrix multiplications on Tensor Cores make a card draw close to its cap (the A100 SXM is a 400 W card), while a GPU that is "100% utilised" by small or memory-bound kernels draws much less.
+- **Pwr:Usage/Cap** is the current power draw and the limit. This is a better "is it really working" signal than GPU-Util: dense matrix multiplications on Tensor Cores make a card draw close to its cap (the A100 SXM is a 400 W card), while a GPU that is "100% utilized" by small or memory-bound kernels draws much less.
 - **Memory-Usage** is device memory in use out of the total, in MiB (1 MiB = 2²⁰ bytes, so 81920 MiB = 80 GiB). It counts everything every process has reserved, including PyTorch's cache (see below), so it is an upper bound on what your tensors need.
 - **GPU-Util** is explained in its own section, because it is the most misread number on the screen.
 - **Compute M.** (compute mode). *Default* lets several processes share the GPU. *Exclusive_Process* allows only one process at a time; some clusters set it so jobs cannot collide.
@@ -260,7 +260,7 @@ CUDA_VISIBLE_DEVICES=$gpu python train.py
 `sort -t, -k2 -n` sorts the lines numerically by the second comma-separated field (memory used), `head -n 1` keeps the least-used GPU, and `cut -d, -f1` keeps its index. On a cluster with a scheduler you never do this: Slurm sets `CUDA_VISIBLE_DEVICES` for you to the GPUs it gave your job ([[Job Schedulers and Slurm]]).
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Show the GPUs and the processes running on them.","hint":"nvidia-smi","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi\\s*$"},{"type":"output_contains","text":"48213"}]},{"prompt":"GPU 1 is busy. Find out who owns its process and how long it has been running.","hint":"ps -o user,pid,etime,cmd -p 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b"},{"type":"output_contains","text":"bob"}]},{"prompt":"Print index, memory used and utilisation of every GPU as CSV.","hint":"nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv","check":[{"type":"command_matches","regex":"--query-gpu=\\S*memory\\.used"},{"type":"command_matches","regex":"--query-gpu=\\S*utilization\\.gpu"},{"type":"command_matches","regex":"--format=csv"}]},{"prompt":"Make only the free GPU visible to programs you start from this shell.","hint":"export CUDA_VISIBLE_DEVICES=0","check":{"type":"env","name":"CUDA_VISIBLE_DEVICES","value":"0"}},{"prompt":"Check with PyTorch how many GPUs it now sees, and which.","hint":"python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\"","check":[{"type":"command_matches","regex":"^\\s*python3?\\s+-c"},{"type":"output_contains","text":"1 NVIDIA"}]},{"prompt":"Try to stop the process on GPU 1.","hint":"kill 48213","check":[{"type":"command_matches","regex":"^\\s*kill\\b.*48213"},{"type":"output_contains","text":"Operation not permitted"}]}]}'></div>
+<div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Show the GPUs and the processes running on them.","hint":"nvidia-smi","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi\\s*$"},{"type":"output_contains","text":"48213"}]},{"prompt":"GPU 1 is busy. Find out who owns its process and how long it has been running.","hint":"ps -o user,pid,etime,cmd -p 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b"},{"type":"output_contains","text":"bob"}]},{"prompt":"Print index, memory used and utilization of every GPU as CSV.","hint":"nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv","check":[{"type":"command_matches","regex":"--query-gpu=\\S*memory\\.used"},{"type":"command_matches","regex":"--query-gpu=\\S*utilization\\.gpu"},{"type":"command_matches","regex":"--format=csv"}]},{"prompt":"Make only the free GPU visible to programs you start from this shell.","hint":"export CUDA_VISIBLE_DEVICES=0","check":{"type":"env","name":"CUDA_VISIBLE_DEVICES","value":"0"}},{"prompt":"Check with PyTorch how many GPUs it now sees, and which.","hint":"python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\"","check":[{"type":"command_matches","regex":"^\\s*python3?\\s+-c"},{"type":"output_contains","text":"1 NVIDIA"}]},{"prompt":"Try to stop the process on GPU 1.","hint":"kill 48213","check":[{"type":"command_matches","regex":"^\\s*kill\\b.*48213"},{"type":"output_contains","text":"Operation not permitted"}]}]}'></div>
 <figcaption>Try it: a simulated shared server with two GPUs, one of them taken by another user. Watch it with nvidia-smi, gpustat or watch -n 1 nvidia-smi (Ctrl-C stops it), then pick the free GPU for your own work.</figcaption>
 </figure>
 
@@ -268,7 +268,7 @@ CUDA_VISIBLE_DEVICES=$gpu python train.py
 
 ### PyTorch's caching allocator
 
-Asking the driver for GPU memory (`cudaMalloc`) is slow and can force the GPU to synchronise. So PyTorch keeps memory it has used in a **cache**: when a tensor is freed, its block stays reserved by your process and is reused for the next tensor of a similar size. That is why nvidia-smi shows your process holding, say, 60 GB even when your live tensors need 35 GB. On top of that, each process pays a fixed cost for its **CUDA context** (the driver's state for that process, plus loaded kernels), typically a few hundred MB per GPU it touches.
+Asking the driver for GPU memory (`cudaMalloc`) is slow and can force the GPU to synchronize. So PyTorch keeps memory it has used in a **cache**: when a tensor is freed, its block stays reserved by your process and is reused for the next tensor of a similar size. That is why nvidia-smi shows your process holding, say, 60 GB even when your live tensors need 35 GB. On top of that, each process pays a fixed cost for its **CUDA context** (the driver's state for that process, plus loaded kernels), typically a few hundred MB per GPU it touches.
 
 PyTorch tells you the real split:
 
@@ -330,7 +330,7 @@ for step, (x, y) in enumerate(loader):
     t0 = t2
 ```
 
-The `synchronize` matters because CUDA calls are *asynchronous*: Python queues the kernels and moves on immediately, so without it you would time only the queuing. (Use this only for diagnosis; the synchronisation itself costs a little.) If "waiting for data" is comparable to "compute", the input pipeline is the bottleneck. Two more checks narrow it down:
+The `synchronize` matters because CUDA calls are *asynchronous*: Python queues the kernels and moves on immediately, so without it you would time only the queuing. (Use this only for diagnosis; the synchronization itself costs a little.) If "waiting for data" is comparable to "compute", the input pipeline is the bottleneck. Two more checks narrow it down:
 
 - **Feed the model a fixed batch** (load one batch, then train on it repeatedly). If the step time and GPU-Util jump up, the model is fine and the data path is slow.
 - **Watch `htop` while training.** If the data loader worker processes sit at 100% CPU each, you are **CPU bound**: decoding JPEGs, resizing, augmenting. If the CPUs are mostly idle but the step still waits, you are **I/O bound**: reading files is slow. Processes in state `D` and a high `wa` (I/O wait) value in `top` confirm it. `iostat -x 1` (package `sysstat`) shows how busy each disk is.

@@ -1,6 +1,6 @@
 ---
 title: Vision Transformer
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]
@@ -13,7 +13,7 @@ aliases: [ViT]
 ## An image as a sentence of patches
 A Transformer eats a sequence of vectors. A sentence is easy: one vector per token. An image is a grid of pixels, and one token per pixel would be far too many: a 224×224 image has 50,176 pixels, and attention cost grows with the square of the sequence length.
 
-The ViT trick is to **tile** the image like a mosaic. Cut it into 16×16 squares, flatten each square into one long vector, and map that vector linearly to the model width. A 224×224 image becomes a "sentence" of (224/16)² = 196 "visual words". Add a learned position vector to each so the model knows where the patch came from, prepend one extra learnable token ([CLS]) whose final state summarises the image, and run a standard Transformer encoder. That is the whole model.
+The ViT trick is to **tile** the image like a mosaic. Cut it into 16×16 squares, flatten each square into one long vector, and map that vector linearly to the model width. A 224×224 image becomes a "sentence" of (224/16)² = 196 "visual words". Add a learned position vector to each so the model knows where the patch came from, prepend one extra learnable token ([CLS]) whose final state summarizes the image, and run a standard Transformer encoder. That is the whole model.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 230" width="620" role="img" aria-label="ViT pipeline: image cut into 9 patches, each projected to a token, CLS token prepended, position embeddings added, Transformer encoder, head on the CLS output">
@@ -132,7 +132,7 @@ Models are often pre-trained at 224×224 and fine-tuned at a higher resolution w
 
 Skipping this step silently breaks a pre-trained model (or crashes it on a shape mismatch).
 
-The same care applies to preprocessing: each checkpoint expects its own resize, crop and normalisation; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
+The same care applies to preprocessing: each checkpoint expects its own resize, crop and normalization; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
 
 Many newer ViTs need no resizing of position embeddings, because they drop the learned table and use rotary embeddings (RoPE, see [[Positional Encoding]]) in two dimensions. In every attention layer, half of the coordinate pairs of each query and key are rotated by an angle set by the patch's row, the other half by one set by its column. The angles are computed, not looked up, so any grid size works. DINOv3 (2025) is built this way.
 
@@ -141,11 +141,11 @@ A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **loc
 
 Think of an inductive bias as knowledge the architecture gets for free. A CNN filter that learns to detect an edge in the top-left corner detects it everywhere, because the same weights slide over the whole image; one example teaches every location. A ViT has to discover from examples that nearby pixels matter more than distant ones and that a cat in the corner is still a cat. Its hypothesis class is larger, so (as in the [[Bias-Variance Tradeoff]]) it has lower bias but higher variance, and it needs more data to pin down the right function. The paper shows that with enough data it does learn these priors: the learned position embeddings end up encoding rows and columns (nearby patches get similar embeddings), and in early layers some heads attend only locally, like a convolution, while others already attend across the whole image.
 
-In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularisation, or with self-supervised pre-training ([[Contrastive Learning]]).
+In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularization, or with self-supervised pre-training ([[Contrastive Learning]]).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/vision-transformer-data-scaling.svg" alt="Scatter plot of ImageNet top-1 accuracy (70 to 90 percent) against pre-training dataset: ImageNet, ImageNet-21k and JFT-300M. A gray band shows the range of BiT ResNets, from about 77 to 81 on ImageNet up to about 79 to 88 on JFT-300M. ViT models of five sizes are circles: on ImageNet most lie below the band, on ImageNet-21k the largest reach its top, and on JFT-300M ViT-H/14 lies above it at about 88." width="480" loading="lazy">
-<figcaption>Figure 3. ImageNet accuracy after pre-training on datasets of increasing size (ImageNet, 1.3M images; ImageNet-21k, 14M; JFT-300M, 300M) and fine-tuning on ImageNet; the gray band spans the BiT ResNets. Pre-trained on ImageNet alone, the large ViTs fall below the ResNets; with ImageNet-21k they catch up; with JFT-300M the largest ViT comes out on top.
+<img src="/assets/img/notebook/vision-transformer-data-scaling.svg" alt="Scatter plot of ImageNet top-1 accuracy (70 to 90 percent) against pre-training dataset: ImageNet, ImageNet-21k and JFT-300M. A grey band shows the range of BiT ResNets, from about 77 to 81 on ImageNet up to about 79 to 88 on JFT-300M. ViT models of five sizes are circles: on ImageNet most lie below the band, on ImageNet-21k the largest reach its top, and on JFT-300M ViT-H/14 lies above it at about 88." width="480" loading="lazy">
+<figcaption>Figure 3. ImageNet accuracy after pre-training on datasets of increasing size (ImageNet, 1.3M images; ImageNet-21k, 14M; JFT-300M, 300M) and fine-tuning on ImageNet; the grey band spans the BiT ResNets. Pre-trained on ImageNet alone, the large ViTs fall below the ResNets; with ImageNet-21k they catch up; with JFT-300M the largest ViT comes out on top.
 <span class="nb-credit">Source: Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 3.</span></figcaption>
 </figure>
 

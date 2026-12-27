@@ -140,12 +140,7 @@ The first step applies the increasing function $$F$$ to both sides; the second u
 
 A language model outputs a categorical distribution over its vocabulary. The discrete version of inverse-CDF sampling: lay the probabilities end to end on $$[0, 1]$$ and see where $$u$$ falls. For tokens (cat, dog, bird) with probabilities $$(0.66, 0.24, 0.10)$$, the cumulative sums are $$(0.66, 0.90, 1.00)$$. A draw $$u = 0.8$$ lands in $$(0.66, 0.90]$$, so the sample is *dog*. Each token is chosen with probability equal to the length of its interval. [[Decoding and Sampling]] modifies the distribution first (temperature, top-k, top-p) and then does exactly this.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Another way: the Gumbel-max trick</summary>
-
 An equivalent trick, useful because it avoids normalizing: with logits $$z_k$$, add independent Gumbel noise $$g_k = -\ln(-\ln u_k)$$ and take $$\arg\max_k (z_k + g_k)$$. The result is distributed as $$\operatorname{softmax}(z)$$ (the **Gumbel-max trick**).
-
-</details>
 
 ### Gaussians and the reparameterization trick
 
@@ -157,9 +152,6 @@ $$
 
 The noise $$\varepsilon$$ is drawn first, without knowing $$\mu$$ or $$\sigma$$. The two parameters only shift and stretch it. So you can ask how the sample would move if you nudged a parameter. This is the **reparameterization trick**.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why this small formula lets a network learn through randomness</summary>
-
 Scaling by $$\sigma$$ multiplies the variance by $$\sigma^2$$ and shifting by $$\mu$$ moves the mean, so $$x \sim \mathcal{N}(\mu, \sigma^2)$$. This innocent formula matters for learning. Suppose $$\mu$$ and $$\sigma$$ are outputs of a network and you want the gradient of $$\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]$$ with respect to them. Written as $$\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]$$, the randomness no longer depends on the parameters, so the gradient moves inside the expectation:
 
 $$
@@ -167,8 +159,6 @@ $$
 $$
 
 which a single sample estimates without bias. This **reparameterization trick** is how [[Autoencoders and VAEs|VAEs]] backpropagate through their sampled latent code.
-
-</details>
 
 ## The score-function estimator
 
@@ -206,12 +196,7 @@ With the same 10,000 samples, the relative standard error drops to about 2%. Tha
 
 The variance of the importance-sampling estimator is governed by $$\mathbb{E}_q[w^2 f^2]$$. If $$q$$ is small where $$p\,\lvert f \rvert$$ is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: $$q$$ should have heavier tails than $$p$$, not lighter; the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$; and the **effective sample size** $$(\sum_i w_i)^2 / \sum_i w_i^2$$ tells you how many samples from $$p$$ your weighted set is worth. This number ignores $$f$$: it says how well $$q$$ stands in for $$p$$ as a whole. In the rare-event example it is only about 10 out of 10,000, yet the estimate of $$P(X > 4)$$ is good to 2%. To judge the estimate of one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">When p is known only up to a constant</summary>
-
 If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias. Now $$q$$ has to cover all of $$p$$, not only the part where $$f$$ matters, because the average weight must estimate $$Z$$.
-
-</details>
 
 Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, which can be trusted only while the two policies stay close. PPO clips that ratio: once it leaves a small range around 1, the objective stops rewarding any further change.
 
@@ -238,20 +223,9 @@ Figure 2 measures the three main claims of this note: the $$1/\sqrt{n}$$ law, th
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Three panels. a: log-log plot of the root-mean-square error of the dart estimate of pi against the number of darts from 10 to 100,000; the measured points lie on the line 1.64 over root n, fitted slope minus 0.502. b: bar chart of 2,000 estimates of P(X greater than 4) from 10,000 samples each; plain Monte Carlo returns 0 in 74% of runs, 10 to the minus 4 in 22%, 2 times 10 to the minus 4 in 4% and 3 times 10 to the minus 4 in 0.4%, while every importance-sampling run lands within 0.24 times 10 to the minus 5 of the true 3.17 times 10 to the minus 5. c: traces of two Metropolis-Hastings chains on a two-bump density; with step 2.5 the chain jumps between the bumps near minus 2 and plus 2 constantly, while with step 0.2 it stays near minus 2 for all 1,500 steps shown." loading="lazy">
-<figcaption>Figure 2. Monte Carlo error, measured. (a) Over 2,000 repeated games the error falls exactly like 1/√n. (b) A rare event: plain sampling usually answers 0, importance sampling is right every time. (c) A random walk between two bumps: steps that are too small stay stuck at the first bump.
+<figcaption>Figure 2. Monte Carlo error, measured. (a) Over 2,000 repeated games the error falls exactly like 1/√n. (b) A rare event: plain sampling usually answers 0, importance sampling is right every time. (c) A random walk between two bumps: steps that are too small stay stuck at the first bump. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-Monte Carlo error, measured. (a) The root-mean-square error of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes.
-
-(b) The rare event P(X > 4) = 3.17 × 10⁻⁵, estimated 2,000 times with 10,000 samples each. Plain Monte Carlo can only return a multiple of 10⁻⁴: it says 0 in 74% of runs and overshoots threefold in most of the rest, a relative standard deviation of 176%. Importance sampling from N(4, 1) has a relative standard deviation of 2.2%, a variance about 6,600 times smaller, and no run is off by more than 0.24 × 10⁻⁵.
-
-(c) Metropolis–Hastings on a density with 30% of its mass near −2 and 70% near +2, both chains started at −2. With Gaussian proposal steps of standard deviation 2.5, 37% of proposals are accepted and the chain hops between the bumps; over 5,000 steps its effective sample size is about 311. With steps of 0.2, 90% are accepted, yet the chain creeps around the first bump for the 1,500 steps shown, and its 5,000 steps are worth about 4 independent samples. A high acceptance rate is not a sign of a good sampler.
-
-</details>
 
 ## Check yourself
 
@@ -295,3 +269,13 @@ No. A very high acceptance rate usually means the proposal steps are tiny: almos
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 17 (Monte Carlo Methods), sampling, importance sampling and Markov chain Monte Carlo.
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on sampling and simulation, and the central limit theorem behind the $$1/\sqrt{n}$$ error.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): the Monte Carlo inference chapters of book 2.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Monte Carlo error, measured. (a) The root-mean-square error of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes.
+
+(b) The rare event P(X > 4) = 3.17 × 10⁻⁵, estimated 2,000 times with 10,000 samples each. Plain Monte Carlo can only return a multiple of 10⁻⁴: it says 0 in 74% of runs and overshoots threefold in most of the rest, a relative standard deviation of 176%. Importance sampling from N(4, 1) has a relative standard deviation of 2.2%, a variance about 6,600 times smaller, and no run is off by more than 0.24 × 10⁻⁵.
+
+(c) Metropolis–Hastings on a density with 30% of its mass near −2 and 70% near +2, both chains started at −2. With Gaussian proposal steps of standard deviation 2.5, 37% of proposals are accepted and the chain hops between the bumps; over 5,000 steps its effective sample size is about 311. With steps of 0.2, 90% are accepted, yet the chain creeps around the first bump for the 1,500 steps shown, and its 5,000 steps are worth about 4 independent samples. A high acceptance rate is not a sign of a good sampler.
+
+</div>

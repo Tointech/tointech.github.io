@@ -1,10 +1,11 @@
 ---
 title: Stochastic Gradient Descent
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
 ---
+
 > **Why it matters.** The exact gradient of a training loss is an average over *every* example, and with millions of examples one exact step costs a full pass over the data. Stochastic gradient descent estimates the gradient from a small random **mini-batch** instead, so it takes thousands of cheap, noisy steps in the time [[Gradient Descent]] takes one. It is how essentially every deep network is trained.
 
 **Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]] · [[PyTorch Essentials]]
@@ -28,7 +29,23 @@ In practice the data are shuffled once per **epoch** (one pass over the data) an
 
 The price is noise. Each step points *roughly* downhill rather than exactly downhill, so the path wobbles. Two facts make the trade worth it: the estimate is right on average, and its noise shrinks in a predictable way with $$b$$.
 
+The two walkers below take the same number of steps, but orange looks at one example per step and blue at all 40. Orange does 40 times less work. What does it lose?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":1,"steps":60,"play":true}'></div>
+<figcaption>Figure 1. Fitting a line ŷ = w·x + b to 40 points. Blue looks at all 40 points before every step; orange looks at one random point. Both start at the same place, and the green dot is the minimum. Press ▶, then change the batch size and η. Click the plot to start elsewhere.</figcaption>
+</figure>
+
+What to notice:
+
+- Orange reaches the neighbourhood of the minimum in about as many steps as blue.
+- Then it never settles. It keeps jittering around the minimum, and its loss (right) stops falling.
+- A larger batch makes the jitter smaller. At batch size 40 the two paths are the same.
+- A smaller η also makes the jitter smaller, but the start is slower.
+
 ## Why the mini-batch gradient is unbiased
+
+If every example is equally likely to be picked, then the average over all possible picks is the average over the data, and that average is the full gradient. So a single step may point the wrong way, but the steps are right on average: $$\mathbb{E}[\hat g] = \nabla L(\theta)$$. This is what **unbiased** means.
 
 Draw one index $$i$$ uniformly from $$\{1, \dots, N\}$$. Each example has probability $$1/N$$, so the expected gradient is ([[Expectation and Variance|expectation]])
 
@@ -45,6 +62,8 @@ $$
 This only needs each drawn index to be uniform on its own, so it also holds when the batch is drawn without replacement (as with a shuffled epoch). On average, an SGD step is the full gradient step.
 
 ## How the noise scales with batch size
+
+Averaging cancels noise: when one example pulls too far left and another too far right, the pulls partly cancel. Call $$\sigma^2$$ the spread of the single-example gradients around their mean. For a batch of $$b$$ examples drawn independently, the spread is $$b$$ times smaller, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$.
 
 Let $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ be the spread of the per-example gradients around their mean (the total variance over all coordinates). If the $$b$$ indices are drawn independently (with replacement), the variance of a sum of independent terms is the sum of their variances:
 
@@ -81,6 +100,11 @@ The least-squares answer is $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \appro
 
 ## The noise ball: why SGD never quite settles
 
+The jitter in Figure 1 has a simple cause. Near the minimum the true slope is almost zero, but the noise is not, so every step still kicks the point a little. With a constant $$\eta$$, SGD ends up moving around inside a **noise ball** around the minimum. In one dimension, for a valley of curvature $$a$$ and gradient noise of variance $$s^2/b$$, the variance of the position is about $$\eta s^2 / (2ab)$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">How big is the ball? The 1-D calculation</summary>
+
 With a constant $$\eta$$, SGD does not converge to the minimum; it ends up jittering inside a **noise ball** around it. A 1-D quadratic shows how big the ball is. Let $$L(w) = \tfrac{a}{2} w^2$$ (minimum at 0, curvature $$a$$), and model the mini-batch gradient as the true gradient plus independent noise, $$\hat g = a w + \xi$$ with $$\mathbb{E}[\xi] = 0$$ and $$\operatorname{Var}[\xi] = s^2 / b$$. One step:
 
 $$
@@ -99,20 +123,17 @@ $$
 v = \frac{\eta^2 s^2 / b}{1 - (1 - \eta a)^2} = \frac{\eta^2 s^2 / b}{\eta a\,(2 - \eta a)} = \frac{\eta\, s^2}{a\, b\,(2 - \eta a)} \approx \frac{\eta\, s^2}{2 a b} \quad (\eta a \ll 1).
 $$
 
+</details>
+
 The size of the ball grows with the learning rate and shrinks with the batch size, through the ratio $$\eta / b$$. Halving $$\eta$$ or doubling $$b$$ halves the variance. In the three-point example ($$a = 28/3$$, $$s^2 = 2.57$$ at $$w^\star$$, $$\eta = 0.05$$, $$b = 1$$) the formula predicts a spread of about $$0.09$$ around $$w^\star = 1.786$$; a simulation gives about $$0.10$$ (the formula ignores that the noise also depends on $$w$$).
 
 This is also why mini-batch losses look noisy even when training is going well: judge progress by a moving average or by the full validation loss, not step by step.
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":1,"steps":60}'></div>
-<figcaption>Figure 1. Fitting ŷ = w·x + b to 40 points by squared loss, from the same start. Full-batch gradient descent (blue) follows a smooth path to the minimum (green); SGD with one random example per step (orange) gets to the same region about as fast, at 1/40 of the cost per step, but then keeps jittering around the minimum, and its loss curve (right) stalls on a noisy plateau. Try it: raise the batch size and the jitter shrinks (at 40 the two paths coincide); lower η and the plateau drops, at the price of a slower start. Click the plot to start elsewhere.</figcaption>
-</figure>
 
 Figure 2 checks both formulas, the $$\sigma^2/b$$ noise and the $$\eta/b$$ noise ball, on a real model: softmax regression on 1797 handwritten digits.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/stochastic-gradient-descent-digits.png" alt="Three panels for softmax regression on the scikit-learn digits. a: log-log plot of the mean squared error of the mini-batch gradient against batch size from 1 to 1797, measured at the optimum; points sampled with replacement lie on the line sigma squared over b, and points sampled without replacement follow a dashed curve that bends down to zero at the full dataset. b: training loss gap on a log scale over 30 epochs from zero weights at learning rate 0.2; batch size 1 (orange) drops fast and then fluctuates around 0.2, batch size 16 (green) drops and fluctuates around 0.01, and full-batch gradient descent (blue) declines slowly in a straight line to about 0.7. c: log-log plot of the stationary loss gap against eta over b for 16 runs with four learning rates and four batch sizes; the points from all batch sizes fall on one line, eta sigma squared over 4b, bending above it only at the largest eta over b." loading="lazy">
-<figcaption>Figure 2. Mini-batch noise measured on softmax regression for the 1797 scikit-learn digits (64 pixels plus a bias, L2 penalty 0.01). (a) At the optimum W*, the per-example gradients have total variance σ² = 2.60. Averaging 400 random mini-batches of each size, the squared error of ĝ follows σ²/b within a few percent from b = 1 to b = 1797 when sampling with replacement; without replacement it follows σ²/b · (N − b)/(N − 1) and is exactly zero for the full batch. (b) The trade-off in training, all three at η = 0.2, against epochs (equal compute). One example per step gets close fastest but then fluctuates around a loss gap of about 0.2; b = 16 settles around 0.01; full-batch gradient descent takes only 30 steps in 30 epochs and is still at 0.74. (c) The noise ball: runs started at W* with η from 0.05 to 0.4 and b from 1 to 64. Summing the 1-D result over directions (each contributes a·v/2 = ηs²/(4b) to the loss) predicts a stationary excess loss of ησ²/(4b), whatever the curvature; the measurements from all four batch sizes fall on that one line, within 13% for every run with η/b ≤ 0.025: to first order only η/b matters. At the largest step (η = 0.4, b = 1) the measured excess is 2.8 times the prediction, where the small-step approximation and the assumption of noise independent of W both fail.
+<figcaption>Figure 2. The two formulas measured on 1797 handwritten digits. (a) The noise falls as 1/b, as predicted. (b) For the same amount of computing, one example per step gets close fastest but stays noisy; batch size 16 settles much lower; full batch has hardly started. (c) How far training stays above the minimum depends only on η/b, as long as the steps are small. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -202,7 +223,18 @@ At initialization gradients and curvature can be large, and a step is stable onl
 </details>
 
 ## Learn more
+
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): batch vs stochastic gradient descent for least squares, in the linear regression chapter.
 - [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): sections on batch, stochastic and mini-batch gradient descent and their challenges.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 8 (Optimization for Training Deep Models), the sections on mini-batch algorithms and SGD.
 - [Dive into Deep Learning](https://d2l.ai/): the Optimization Algorithms chapter, with runnable SGD and minibatch SGD code.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Mini-batch noise measured on softmax regression for the 1797 scikit-learn digits (64 pixels plus a bias, L2 penalty 0.01). (a) At the optimum W\*, the per-example gradients have total variance σ² = 2.60. Averaging 400 random mini-batches of each size, the squared error of ĝ follows σ²/b within a few percent from b = 1 to b = 1797 when sampling with replacement; without replacement it follows σ²/b · (N − b)/(N − 1) and is exactly zero for the full batch.
+
+(b) The trade-off in training, all three at η = 0.2, against epochs (equal compute). One example per step gets close fastest but then fluctuates around a loss gap of about 0.2; b = 16 settles around 0.01; full-batch gradient descent takes only 30 steps in 30 epochs and is still at 0.74.
+
+(c) The noise ball: runs started at W\* with η from 0.05 to 0.4 and b from 1 to 64. Summing the 1-D result over directions (each contributes a·v/2 = ηs²/(4b) to the loss) predicts a stationary excess loss of ησ²/(4b), whatever the curvature; the measurements from all four batch sizes fall on that one line, within 13% for every run with η/b ≤ 0.025: to first order only η/b matters. At the largest step (η = 0.4, b = 1) the measured excess is 2.8 times the prediction, where the small-step approximation and the assumption of noise independent of W both fail.
+
+</div>

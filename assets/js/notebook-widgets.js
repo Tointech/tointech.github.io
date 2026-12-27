@@ -352,7 +352,30 @@
     function sy(y) {
       return Hd / 2 - (y / Y) * (Hd / 2);
     }
-    var box = controls(root);
+    var box = controls(root),
+      turn = 0,
+      input;
+    if (c.play)
+      button(htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box), "▶ Take the steps", function () {
+        var id = ++turn,
+          t0 = null,
+          goal = c.steps || 25;
+        function set(v) {
+          input.value = v;
+          input.parentNode.querySelector("b").textContent = v;
+          steps = v;
+          draw();
+        }
+        if (!window.requestAnimationFrame) return set(goal);
+        set(1);
+        window.requestAnimationFrame(function step(now) {
+          if (id !== turn) return;
+          if (t0 === null) t0 = now;
+          var u = Math.min(1, (now - t0) / 6000);
+          set(Math.max(1, Math.round(u * goal)));
+          if (u < 1) window.requestAnimationFrame(step);
+        });
+      });
     slider(box, {
       label: "learning rate η",
       min: 0.005,
@@ -381,13 +404,14 @@
         draw();
       },
     });
-    slider(box, {
+    input = slider(box, {
       label: "steps",
       min: 1,
       max: 100,
       step: 1,
       value: steps,
       oninput: function (v) {
+        turn++;
         steps = v;
         draw();
       },

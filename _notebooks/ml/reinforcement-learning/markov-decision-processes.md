@@ -1,21 +1,24 @@
 ---
 title: Markov Decision Processes
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
 ---
+
 > **Why it matters.** The MDP is the standard language of reinforcement learning: an agent sees a state, takes an action, gets a reward and lands in a new state. Every RL algorithm, from game-playing agents to RLHF for language models, is a way to find a good policy in some MDP.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Leads to:** [[Q-Learning]] · [[Policy Gradients]]
 {: .nb-path}
 
 ## An agent in a loop
+
 A robot vacuum must decide where to go next. A game-playing program must pick a move. A language model must pick the next token of a reply that a reward model will score. All three share one structure: at each step the agent **observes a state**, **chooses an action**, receives a **reward**, and the world moves to a **new state**, partly at random. The agent wants to collect as much reward as possible over time, not just right now.
 
 The difficulty is the "over time". A move that costs something now (paying to cross to a better room, sacrificing a piece) can pay off later. A Markov decision process (MDP) is the minimal mathematical model in which this trade-off can be stated precisely, and in which "the best way to act" has a clean answer.
 
 ## The five ingredients
+
 An MDP is a tuple $$(\mathcal{S}, \mathcal{A}, P, R, \gamma)$$:
 
 - $$\mathcal{S}$$, the set of **states**: everything the agent needs to know about the situation.
@@ -76,6 +79,7 @@ This is a statement about what we put in the state, not about the world. A chess
 Figure 1 is the running example. In A the agent can *stay* (reward 0, stay in A) or *go* (pay 1, reach B with probability 0.8). In B it can *stay* (earn 2, but slip back to A with probability 0.1) or *go* back to A (reward 0). The obvious policy (go to B, then stay) is right, but we want a method that would find it in a million-state MDP.
 
 ## Policies and returns
+
 A **policy** $$\pi(a \mid s)$$ is the agent's rule for choosing actions: a distribution over actions for each state. A deterministic policy puts probability 1 on one action.
 
 Running a policy produces a trajectory $$s_0, a_0, r_1, s_1, a_1, r_2, \dots$$. The **return** from time $$t$$ is the discounted sum of future rewards:
@@ -99,6 +103,7 @@ G_t = r_{t+1} + \gamma \big( r_{t+2} + \gamma r_{t+3} + \dots \big) = r_{t+1} + 
 $$
 
 ## Value functions
+
 The return is random: it depends on which actions the policy samples and where the transitions land. Its [[Expectation|expected value]] is what we can optimize. Two versions are useful:
 
 $$
@@ -114,6 +119,7 @@ $$
 The first says: the value of a state is the policy-weighted average of its action values. The second says: the value of an action is its immediate reward plus the discounted value of where it lands, averaged over landing spots. $$Q$$ is the more practical object, because it lets you compare actions without knowing $$P$$; that is the basis of [[Q-Learning]].
 
 ## The Bellman equation
+
 Value now = immediate reward + discounted value of where you land. Here is the derivation, one step per line. Start from the definition and use the return recursion:
 
 $$
@@ -141,6 +147,7 @@ $$
 The inverse exists because every row of $$P^\pi$$ sums to 1, so every eigenvalue of $$\gamma P^\pi$$ has modulus at most $$\gamma < 1$$ and $$I - \gamma P^\pi$$ cannot have a zero eigenvalue.
 
 ### Evaluating a policy on the two-state MDP
+
 Take the policy "go in A, stay in B" with $$\gamma = 0.9$$. Writing out the Bellman equation for each state:
 
 $$
@@ -162,6 +169,7 @@ $$
 Sanity check: in B the agent earns 2 per step for about 10 effective steps, so a value near 20 is expected; occasional slips back to A, where it must pay to return, pull it down to 17. The lazy policy "stay everywhere" gives $$V_A = 0$$ and $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: it never pays the cost of leaving A, and in B it eventually slips into A and stays there.
 
 ## Optimal values and the Bellman optimality equation
+
 A policy $$\pi$$ is at least as good as $$\pi'$$ if $$V^\pi(s) \ge V^{\pi'}(s)$$ in *every* state. A finite MDP always has an optimal policy $$\pi^*$$ that is best in every state at once, and it can be taken deterministic. Its values are written $$V^*$$ and $$Q^*$$.
 
 The optimal agent picks the best action instead of averaging over a policy, so the average over $$a$$ in the Bellman equation becomes a maximum:
@@ -173,6 +181,7 @@ $$
 Once $$Q^*$$ is known, acting optimally is trivial: $$\pi^*(s) = \arg\max_a Q^*(s, a)$$. This is why so much of RL is about estimating $$Q^*$$. The max makes the equation nonlinear, so there is no matrix inverse; instead we iterate.
 
 ## Value iteration
+
 Turn the optimality equation into an update. Start from any $$V_0$$ (say all zeros) and repeat for every state:
 
 $$
@@ -182,6 +191,7 @@ $$
 Write this as $$V_{k+1} = \mathcal{T} V_k$$, where $$\mathcal{T}$$ is the **Bellman optimality operator**. After $$k$$ sweeps, $$V_k(s)$$ is the best expected return achievable in $$k$$ steps (plus a discounted $$V_0$$ at the end), so information about rewards spreads outward from where they occur, one step per sweep.
 
 ### Three sweeps on a 2×2 gridworld
+
 Four cells: A (top left), B (top right), C (bottom left) and the goal G (bottom right). Actions are up, down, left, right. A move succeeds with probability 0.8; otherwise the agent stays where it is (slippery floor). Entering G pays +1 and ends the episode, so $$V(G) = 0$$; every other reward is 0; $$\gamma = 0.9$$.
 
 By symmetry B and C have the same value; their best move is into G. A's best move is toward B (or C). The two updates are:
@@ -203,13 +213,19 @@ The table lists values after each synchronous sweep, starting from zeros.
 After sweep 1 only the cells next to the goal know about it; after sweep 2 the news has reached A. The remaining sweeps refine numbers for the slip probability, with the error shrinking by roughly a constant factor each time. Taking the argmax at any sweep from 2 on already gives the optimal policy, long before the values have converged; that observation motivates policy iteration below.
 
 ## Why value iteration converges
+
 The claim: $$\mathcal{T}$$ is a **contraction** in the max norm $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. For any two value vectors $$V$$ and $$U$$:
 
 $$
 \lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .
 $$
 
-Proof for one state $$s$$. Write $$f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')$$ and $$g(a)$$ the same with $$U$$. A maximum cannot move more than the largest pointwise change, $$\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert$$. The rewards cancel in $$f - g$$:
+In words: one sweep replaces each value by an average over next states, multiplied by $$\gamma$$. An average of gaps is never larger than the largest gap, and $$\gamma$$ shrinks it further.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Proof: why one sweep shrinks the gap</summary>
+
+Take one state $$s$$. Write $$f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')$$ and $$g(a)$$ the same with $$U$$. A maximum cannot move more than the largest pointwise change, $$\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert$$. The rewards cancel in $$f - g$$:
 
 $$
 \lvert (\mathcal{T}V)(s) - (\mathcal{T}U)(s) \rvert \le \max_a \Big\lvert \gamma \sum_{s'} P(s' \mid s, a) \big( V(s') - U(s') \big) \Big\rvert
@@ -225,6 +241,8 @@ $$
 
 The last step uses that the probabilities sum to 1: an average of numbers is no bigger than their maximum. Taking the max over $$s$$ on the left gives the claim.
 
+</details>
+
 By the Banach fixed-point theorem, a contraction has exactly one fixed point, and iterating it from anywhere converges there. The fixed point of $$\mathcal{T}$$ is $$V^*$$, since $$V^*$$ satisfies the optimality equation. Applying the inequality with $$U = V^*$$ (so $$\mathcal{T}U = U$$) $$k$$ times gives a concrete rate:
 
 $$
@@ -237,11 +255,12 @@ Figure 2 runs value iteration to the end, on a gridworld large enough to watch t
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/markov-decision-processes-value-iteration.png" alt="Three panels. a: a 5 by 7 gridworld with walls, a +1 goal and a −1 pit on the right edge, coloured by the value after 4 sweeps of value iteration; only nine cells near the goal are nonzero, with greedy arrows pointing toward the goal. b: the same grid after convergence, every cell coloured from 0.30 to 0.98 with arrows forming paths to the goal that avoid the pit; the bottom-left cell is worth 0.34. c: max-norm error against sweep number on a log scale for the two-state MDP: straight lines for gamma 0.9 and 0.99 lying on their dashed contraction bounds, with circles where the error reaches 1 percent at sweeps 44 and 458, and a grey gridworld curve that drops much faster." loading="lazy">
-<figcaption>Figure 2. Value iteration computed end to end. (a) A 5×7 gridworld with walls (dark grey), a goal worth +1 and a pit worth −1, both ending the episode. As in the 2×2 example, a move succeeds with probability 0.8 and otherwise leaves the agent in place; γ = 0.9. After 4 sweeps from V₀ = 0 only the 9 cells within four moves of the goal have a nonzero value; the arrows show the greedy action there. (b) The converged V* and the optimal policy. Cells next to the pit route around it, and the bottom-left cell is worth 0.34. The greedy policy stops changing after 9 sweeps, while the values keep being refined. (c) The max-norm error on the two-state MDP of Figure 1. It lies on the contraction bound γᵏ‖V₀ − V*‖∞ (dashed) and reaches 1% of its initial value after 44 sweeps for γ = 0.9 and 458 for γ = 0.99. The gridworld (grey) gets there in 16 sweeps because its episodes end: the bound is the worst case, met by tasks that go on forever.
+<figcaption>Figure 2. Value iteration from start to finish. (a) A gridworld with walls (dark grey), a goal (+1) and a pit (−1). After 4 sweeps, value has spread only to the cells within four moves of the goal; arrows show the greedy action. (b) The final values and the optimal policy, which walks around the pit. (c) The error on the two-state MDP of Figure 1 shrinks by the factor γ per sweep (dashed: the bound); the gridworld (grey) is faster because its episodes end. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
 ## Policy iteration
+
 Value iteration mixes evaluation and improvement in every sweep. **Policy iteration** separates them:
 
 1. **Evaluate**: compute $$V^\pi$$ exactly (solve the linear system, or iterate the expectation operator).
@@ -258,6 +277,7 @@ On the two-state MDP, start from the lazy policy "stay, stay" with $$V = (0, 10.
 Evaluating "go, stay" gives $$V = (13.74, 17.03)$$, as computed above. Improving again: $$Q(A, \text{stay}) = 0.9 \cdot 13.736 = 12.36 < 13.74$$ and $$Q(B, \text{go}) = 12.36 < 17.03$$, so nothing changes and "go in A, stay in B" is optimal after two rounds. Value iteration from zeros, by contrast, gives $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ after three sweeps, still far from $$(13.74, 17.03)$$, because with $$\gamma = 0.9$$ the error shrinks by only 10% per sweep.
 
 ## When the model is unknown
+
 Value and policy iteration are **planning**: they need $$P$$ and $$R$$ written down, and they sweep over every state. Both assumptions fail in most interesting problems. Nobody hands you the transition probabilities of Atari or of a human conversation, and Go has more states than could ever be enumerated.
 
 Reinforcement learning keeps the Bellman equations but replaces the sums over $$s'$$ by **samples** from experience, and the tables by function approximators such as [[Neural Networks]]. Two families follow:
@@ -303,6 +323,19 @@ To act greedily from $$V^*$$ you must look one step ahead, $$\max_a [R(s,a) + \g
 </details>
 
 ## Learn more
+
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the opening lectures on MDPs, policy evaluation and planning.
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the reinforcement learning and control notes (MDPs, value and policy iteration).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Value iteration computed end to end.
+
+(a) A 5×7 gridworld with walls (dark grey), a goal worth +1 and a pit worth −1, both ending the episode. As in the 2×2 example, a move succeeds with probability 0.8 and otherwise leaves the agent in place; γ = 0.9. After 4 sweeps from V₀ = 0 only the 9 cells within four moves of the goal have a nonzero value; the arrows show the greedy action there.
+
+(b) The converged V\* and the optimal policy. Cells next to the pit route around it, and the bottom-left cell is worth 0.34. The greedy policy stops changing after 9 sweeps, while the values keep being refined.
+
+(c) The max-norm error on the two-state MDP of Figure 1. It lies on the contraction bound γᵏ‖V₀ − V\*‖∞ (dashed) and reaches 1% of its initial value after 44 sweeps for γ = 0.9 and 458 for γ = 0.99. The gridworld (grey) gets there in 16 sweeps because its episodes end: the bound is the worst case, met by tasks that go on forever.
+
+</div>

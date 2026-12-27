@@ -1,20 +1,37 @@
 ---
 title: Q-Learning
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [reinforcement-learning]
 ---
+
 > **Vì sao quan trọng?** Q-learning tìm ra policy tối ưu mà không cần biết xác suất chuyển trạng thái của môi trường: nó học giá trị của từng hành động chỉ từ những bước chuyển đã trải qua. Khi thay bảng giá trị bằng một mạng nơ-ron, nó trở thành DQN, thuật toán đã tự học chơi các game Atari từ điểm ảnh.
 
 **Cần biết trước:** [[Markov Decision Processes]] · [[Stochastic Gradient Descent]] · [[Neural Networks]]<br>**Đọc tiếp:** [[Policy Gradients]]
 {: .nb-path}
 
 ## Học từ các bước chuyển thay vì từ mô hình {#learning-from-transitions-instead-of-a-model}
+
 [[Markov Decision Processes|Value iteration]] tìm các giá trị hành động tối ưu $$Q^*$$ bằng cách quét qua mọi trạng thái, với các xác suất chuyển $$P(s' \mid s, a)$$ có sẵn trong tay. Một robot hay một agent chơi game không có cả hai thứ đó: nó chỉ có thể thử một hành động và xem chuyện gì xảy ra. Mỗi trải nghiệm là một **bước chuyển (transition)** $$(s, a, r, s')$$: ở trạng thái $$s$$, tôi đã làm $$a$$, nhận phần thưởng $$r$$, và rơi vào $$s'$$.
 
 Câu hỏi của bài này: liệu ta có thể tìm ra $$Q^*$$ chỉ từ một chuỗi các bước chuyển như vậy không? Q-learning trả lời là có, với một phép cập nhật chỉ một dòng, miễn là mọi hành động vẫn tiếp tục được thử ở mọi trạng thái.
 
+Một robot nhỏ đi trên lưới ô dưới đây mà không có bản đồ. Lần đầu tiên nó may mắn tới được +1, có bao nhiêu ô học được điều gì đó từ chuyến đi ấy?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gridworld" data-config='{}'></div>
+<figcaption>Q-learning trong một thế giới 3×4. Tới +1 hoặc −1 là kết thúc một episode (một chuyến đi). Lúc đầu robot đi mò; về sau nó chọn nước đi tốt nhất mà nó biết, trừ một tỉ lệ ε nước đi ngẫu nhiên. Màu nền và con số cho biết giá trị nó đã học được ở mỗi ô. Bấm nút Cho nó luyện tập.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- Sau lần thành công đầu tiên, chỉ một ô có giá trị: ô ngay trước đích.
+- Ở các chuyến đi sau, một ô học được điều gì đó khi robot bước từ ô ấy sang một ô đã có giá trị. Vì thế hiểu biết lan ngược từ đích ra.
+- Cuối cùng, ô càng xa đích thì giá trị càng nhỏ. Mỗi nước đi thêm nhân giá trị với 0.9.
+- Các chuyến đi ngắn dần. Nếu đi ngẫu nhiên 100% thì các giá trị vẫn được học, nhưng chuyến đi vẫn dài, vì robot không bao giờ dùng điều nó biết.
+
 ## Từ phương trình Bellman đến một mẫu {#from-the-bellman-equation-to-a-sample}
+
 Bắt đầu từ phương trình tối ưu Bellman cho $$Q^*$$, viết dưới dạng kỳ vọng theo trạng thái kế tiếp:
 
 $$
@@ -24,6 +41,7 @@ $$
 Vế phải là một trung bình mà ta không tính được (vì không biết $$P$$), nhưng mỗi bước chuyển $$(s, a, r, s')$$ cho ta một *mẫu* của đại lượng trong ngoặc. Mà ước lượng một trung bình bằng cách nhận từng mẫu một thì rất dễ.
 
 ### Trung bình chạy {#running-averages}
+
 Giả sử ta nhận lần lượt các số $$x_1, x_2, \dots$$ và muốn tính trung bình của chúng. Trung bình của $$n$$ số đầu có thể cập nhật từ trung bình của $$n - 1$$ số đầu:
 
 $$
@@ -39,6 +57,7 @@ $$
 (Tức là: ước lượng ← ước lượng + α (mẫu − ước lượng).)
 
 ### Temporal-difference learning {#temporal-difference-learning}
+
 Áp dụng điều này cho các giá trị. Để ước lượng $$V^\pi$$ trong khi đi theo $$\pi$$, "mẫu" của $$V^\pi(s)$$ có thể là toàn bộ return $$G_t$$ quan sát được cho đến khi episode kết thúc (target **Monte Carlo**), hoặc có thể là một phần thưởng thật cộng với dự đoán hiện tại của ta cho phần còn lại, $$r + \gamma V(s')$$ (target **temporal-difference**, viết tắt TD, tức sai phân thời gian):
 
 $$
@@ -48,6 +67,7 @@ $$
 Phần trong ngoặc là **TD error** $$\delta$$: bước vừa rồi diễn ra tốt hơn hay tệ hơn dự kiến bao nhiêu. Việc dùng chính ước lượng của mình bên trong target được gọi là **bootstrapping**. Cách này vừa có giá phải trả vừa có lợi. Target bị chệch khi $$V$$ còn sai, nhưng nó chỉ phụ thuộc vào một bước chuyển ngẫu nhiên thay vì cả một tương lai ngẫu nhiên, nên [[Variance|phương sai]] của nó thấp hơn nhiều; và agent có thể học sau mỗi bước thay vì phải đợi episode kết thúc.
 
 ## Phép cập nhật Q-learning {#the-q-learning-update}
+
 Q-learning (Watkins, 1989) là TD learning áp dụng cho phương trình *tối ưu* Bellman. Sau mỗi bước chuyển $$(s, a, r, s')$$:
 
 $$
@@ -64,6 +84,7 @@ Q-learning dạng bảng chắc chắn hội tụ (Watkins và Dayan, 1992) nế
 Trong thực tế người ta thường dùng một $$\alpha$$ nhỏ cố định; khi đó các ước lượng dao động quanh $$Q^*$$ thay vì hội tụ chính xác.
 
 ## Tính tay: một hành lang, ba episode {#a-corridor-three-episodes-by-hand}
+
 Một hành lang gồm bốn ô S1, S2, S3, S4. Agent bắt đầu ở S1; các hành động là sang trái (L) và sang phải (R); đi sang trái từ S1 thì đụng tường và đứng yên. Đi vào S4 được +1 và kết thúc episode; mọi phần thưởng khác bằng 0. Chọn $$\alpha = 0.5$$, $$\gamma = 0.9$$ và khởi tạo $$Q = 0$$ ở mọi nơi.
 
 **Episode 1**, một chuyến đi khám phá: S1 →R S2 →L S1 →R S2 →R S3 →R S4. Mọi phép cập nhật trừ cái cuối đều có target $$0 + 0.9 \cdot 0 = 0$$, nên không có gì thay đổi. Bước chuyển cuối có target $$r = 1$$ (trạng thái kết thúc):
@@ -206,11 +227,13 @@ Có hai điều đáng chú ý. Phần thưởng lan **ngược lại, mỗi epi
 </figure>
 
 ## Khám phá: ε-greedy {#exploration-ε-greedy}
+
 Nếu agent luôn chọn hành động tốt nhất hiện tại, nó sẽ không bao giờ thử những hành động mà nó đang đánh giá thấp, và điều kiện hội tụ "mọi cặp được cập nhật vô hạn lần" sẽ không thỏa. Trong ví dụ hành lang, một agent chỉ từng đi sang trái từ S2 sẽ không có bằng chứng nào cho thấy sang phải tốt hơn.
 
 Cách khắc phục chuẩn là hành vi **ε-greedy**: với xác suất $$\varepsilon$$, chọn một hành động ngẫu nhiên đều, còn lại thì chọn $$\arg\max_a Q(s, a)$$. Thông thường $$\varepsilon$$ bắt đầu gần 1 và giảm dần về một giá trị nhỏ như 0.05 hoặc 0.01 khi các ước lượng tốt dần lên. Mọi hành động luôn giữ một xác suất khác 0, nên mọi cặp vẫn tiếp tục được ghé thăm. Một mẹo rẻ khác là **khởi tạo lạc quan (optimistic initialization)**: khởi tạo $$Q$$ cao hơn mọi giá trị có thể đạt được, để các hành động chưa thử trông hấp dẫn cho đến khi được thử và gây thất vọng.
 
 ## Học off-policy: Q-learning và SARSA {#off-policy-learning-q-learning-versus-sarsa}
+
 Q-learning hành động theo một policy (ε-greedy) nhưng lại học giá trị của một policy khác (tham lam). Vì vậy nó là **off-policy**: phép $$\max_{a'}$$ trong target đánh giá hành động tham lam ở $$s'$$, bất kể agent thực sự làm gì ở đó. Thêm một lợi ích: nó có thể học từ các bước chuyển do bất kỳ ai tạo ra, kể cả các phiên bản cũ của chính nó hay một người làm mẫu.
 
 Phương án **on-policy**, SARSA (đặt tên theo bộ $$s, a, r, s', a'$$ mà nó dùng), thay phép max bằng hành động mà agent thực sự chọn tiếp theo:
@@ -225,11 +248,12 @@ Hình 2 chạy lại thí nghiệm đó: cả hai thuật toán với cùng bư�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/q-learning-cliff-walking.png" alt="Ba panel. a: return mỗi episode qua 500 episode cho Q-learning và SARSA với epsilon 0.1; cả hai tăng từ dưới −100 trong khoảng 100 episode, sau đó SARSA ổn định gần −27 và Q-learning gần −50 với dải dao động rộng hơn nhiều. b: hai lưới 4 x 12 với vách đá dọc hàng dưới cùng giữa điểm xuất phát và đích; đường tham lam của Q-learning chạy dọc hàng ngay trên vách đá ở cả 50 lần chạy, đường của SARSA leo lên hàng trên cùng rồi đi xuống lại. c: return trung bình trên 100 episode cuối theo epsilon từ 0 đến 0.3; cả hai bằng −13 tại epsilon 0, Q-learning giảm xuống khoảng −195 tại 0.3 trong khi SARSA chỉ giảm xuống khoảng −59." loading="lazy">
-<figcaption>Hình 2. Q-learning và SARSA trên bài toán đi dọc vách đá của Sutton và Barto (mô phỏng): −1 cho mỗi bước, −100 và bị đưa về điểm xuất phát khi bước xuống vách đá; α = 0.5, γ = 1. (a) Return trực tuyến trong lúc học với ε = 0.1, làm trơn trên 10 episode. Trên 100 episode cuối, SARSA trung bình được −27.6 mỗi episode và Q-learning được −50.2: Q-learning đi sát mép, và các hành động ngẫu nhiên cứ đẩy nó rơi xuống. (b) Các đường đi tham lam sau 500 episode. Q-learning tìm ra đường tối ưu 13 bước dọc vách đá ở cả 50 lần chạy. SARSA học một đường vòng tránh xa mép; đường tham lam phổ biến nhất của nó dài 17 bước (37 trên 50 lần chạy). (c) Khoảng chênh lệch chính là cái giá của việc khám phá. Tại ε = 0, cả hai đều đạt mức tối ưu −13; khi ε tăng, return trực tuyến của Q-learning giảm nhanh hơn nhiều (−195 tại ε = 0.3, so với −59 của SARSA). Q-learning học giá trị của policy tham lam, còn SARSA học giá trị của policy mà nó thực sự đi theo.
+<figcaption>Hình 2. Q-learning và SARSA đi dọc một vách đá (mô phỏng). (a) Trong lúc học, Q-learning nhận được ít hơn, vì các nước đi ngẫu nhiên cứ đẩy nó rơi khỏi mép. (b) Khi không còn nước đi ngẫu nhiên, đường của nó là ngắn nhất; SARSA thích đi vòng xa mép hơn. (c) Càng nhiều nước đi ngẫu nhiên, khoảng cách càng lớn. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
 
 ## Deep Q-network {#deep-q-networks}
+
 Một bảng cần một ô cho mỗi cặp trạng thái–hành động, điều không thể làm được với ảnh: một màn hình Atari có nhiều trạng thái khả dĩ hơn mức có thể ghé thăm hết. Cách giải quyết là xấp xỉ $$Q^*$$ bằng một [[Neural Networks|mạng nơ-ron]] $$Q_\theta(s, a)$$ có khả năng tổng quát hóa giữa các trạng thái tương tự nhau. Với hành động rời rạc, mạng nhận trạng thái và cho ra một giá trị cho mỗi hành động, nên một lượt forward cho cả một hàng của bảng Q.
 
 Biến phép cập nhật dạng bảng thành một bài toán hồi quy: TD target là nhãn và bình phương TD error là [[Loss Functions|loss]], được cực tiểu hóa bằng [[SGD]] trên các bước chuyển được lấy mẫu:
@@ -244,6 +268,7 @@ $$
 - **Target network (mạng mục tiêu).** Target dùng một bản sao đóng băng $$\theta^-$$ của trọng số, được làm mới sau mỗi vài nghìn bước (hoặc cho tiến chậm dần về $$\theta$$ bằng trung bình trượt). Không có nó, mỗi bước cập nhật lại làm dịch chuyển chính cái nhãn mà nó đang đuổi theo, vì target và dự đoán dùng chung trọng số, và sai số có thể tự khuếch đại chính nó.
 
 ## Ước lượng quá cao và Double DQN {#overestimation-and-double-dqn}
+
 Phép max trong target có một độ chệch có hệ thống. Giả sử các ước lượng nhiễu nhưng không chệch, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ với $$\mathbb{E}[\epsilon_{a'}] = 0$$. Vì max là một hàm lồi, bất đẳng thức Jensen cho
 
 $$
@@ -261,6 +286,7 @@ $$
 Nếu sai số của hai mạng gần như độc lập, hành động trông có vẻ tốt nhất do nhiễu trong $$Q_\theta$$ sẽ không bị $$Q_{\theta^-}$$ đánh giá cao một cách có hệ thống, và phần lớn độ chệch hướng lên sẽ biến mất. Đây là một thay đổi chỉ một dòng và đã thành tiêu chuẩn trong các agent dựa trên giá trị hiện đại.
 
 ## Những chỗ phương pháp dựa trên giá trị gặp khó {#where-value-based-methods-struggle}
+
 - **Kết hợp cùng lúc hàm xấp xỉ, bootstrapping và dữ liệu off-policy** ("bộ ba chết người", deadly triad, theo Sutton và Barto) có thể khiến các ước lượng giá trị phân kỳ; replay và target network giảm rủi ro nhưng không loại bỏ được nó.
 - **Không gian hành động liên tục hoặc cực lớn**: lấy $$\max_{a'}$$ trên các mô-men xoắn ở khớp của robot, hay trên mọi câu có thể viết ra, tự nó đã là một bài toán tối ưu.
 - **Policy ngẫu nhiên**: policy tham lam là tất định, nhưng trong các game có đối thủ, hoặc khi ta muốn đầu ra đa dạng, thứ ta cần lại là một policy ngẫu nhiên.
@@ -305,6 +331,17 @@ Phần thưởng lan ngược mỗi episode một ô: $$Q(S9, R)$$ khác 0 từ 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): chương 6 (Temporal-Difference Learning), phần về Q-learning; chương 5 về các phương pháp Monte Carlo làm kiến thức nền.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về điều khiển không cần mô hình (model-free control) và deep Q-learning.
 - [Lilian Weng, "A (Long) Peek into Reinforcement Learning"](https://lilianweng.github.io/posts/2018-02-19-rl-overview/): một bản đồ ngắn gọn đi từ MDP đến TD, Q-learning và DQN.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Q-learning và SARSA trên bài toán đi dọc vách đá của Sutton và Barto (mô phỏng): −1 cho mỗi bước, −100 và bị đưa về điểm xuất phát khi bước xuống vách đá; α = 0.5, γ = 1. (a) Return trực tuyến trong lúc học với ε = 0.1, làm trơn trên 10 episode. Trên 100 episode cuối, SARSA trung bình được −27.6 mỗi episode và Q-learning được −50.2: Q-learning đi sát mép, và các hành động ngẫu nhiên cứ đẩy nó rơi xuống.
+
+(b) Các đường đi tham lam sau 500 episode. Q-learning tìm ra đường tối ưu 13 bước dọc vách đá ở cả 50 lần chạy. SARSA học một đường vòng tránh xa mép; đường tham lam phổ biến nhất của nó dài 17 bước (37 trên 50 lần chạy).
+
+(c) Khoảng chênh lệch chính là cái giá của việc khám phá. Tại ε = 0, cả hai đều đạt mức tối ưu −13; khi ε tăng, return trực tuyến của Q-learning giảm nhanh hơn nhiều (−195 tại ε = 0.3, so với −59 của SARSA). Q-learning học giá trị của policy tham lam, còn SARSA học giá trị của policy mà nó thực sự đi theo.
+
+</div>

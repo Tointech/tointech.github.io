@@ -1,11 +1,12 @@
 ---
 title: Gaussian Processes
 subtitle: "Quá trình Gauss"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
 ---
+
 > **Vì sao quan trọng?** Hầu hết mô hình chỉ cho một câu trả lời. Một Gaussian process cho cả một phân phối các hàm phù hợp với dữ liệu, nên mỗi dự đoán đi kèm một thanh sai số, và thanh này rộng ra ở những chỗ thiếu dữ liệu. Nó chỉ cần một khái niệm về độ tương đồng giữa các đầu vào (một kernel), hoạt động tốt với vài chục điểm, và tự khớp các siêu tham số của mình từ dữ liệu. Vì thế nó là mô hình tiêu chuẩn đứng sau Bayesian optimization cho các thí nghiệm tốn kém, kể cả việc tinh chỉnh mạng nơ-ron.
 
 **Cần biết trước:** [[Gaussian Distribution]] · [[Bayes' Theorem]] · [[Linear Regression]] · [[Support Vector Machines]] · [[Matrices]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Calibration and Uncertainty]] · [[Active Learning]]
@@ -44,7 +45,7 @@ với hai siêu tham số.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-prior-posterior.png" alt="Ba khung với x từ −5 đến 5. a: năm đường cong ngẫu nhiên trơn, phần lớn nằm trong một dải xám từ −2 đến 2. b: hai điểm dữ liệu đen tại (0, 1) và (2, −1); một đường trung bình xanh đi qua cả hai và trở về 0 ở xa; một dải xanh nhạt thu hẹp về độ rộng bằng 0 tại dữ liệu và mở rộng đến ±2 ở xa chúng; một thanh sai số màu cam tại x = 1 trải từ khoảng −1.19 đến 1.19 quanh 0; ba đường mẫu màu xám đều đi qua hai điểm. c: mười hai điểm đen có nhiễu giữa x = −4.5 và 2, một đường thật nét đứt và một đường trung bình xanh bám sát nó ở chỗ có dữ liệu; sau x = 2 đường trung bình trôi về 0 và dải mở rộng, trong khi đường nét đứt hạ xuống khoảng −1.4." loading="lazy">
-<figcaption>Hình 1. Hồi quy Gaussian process với kernel RBF, tính chính xác. (a) Năm lần rút từ prior (ℓ = 1, σ_f = 1); dải xám là trung bình prior ± 2 độ lệch chuẩn. (b) Posterior sau hai điểm không nhiễu của ví dụ tính tay bên dưới: trung bình (xanh) nội suy qua dữ liệu, dải ± 2 sd (xanh nhạt) bằng 0 tại dữ liệu và trở lại độ rộng của prior khi ra xa, còn thanh màu cam đánh dấu dự đoán tại x = 1 đã tính tay. Xám: ba lần rút từ posterior, mỗi đường đều đi qua cả hai điểm. (c) Mười hai quan sát có nhiễu của f(x) = sin x + 0.4 sin 2.5x (nét đứt; độ lệch chuẩn nhiễu 0.15), với ℓ, σ_f và σ_n được khớp bằng cách cực đại hóa marginal likelihood. Dải hẹp ở giữa dữ liệu và rộng sau x = 2, nơi trung bình rơi về 0 và lệch khỏi đường thật, nhưng mô hình có nói ra điều đó.
+<figcaption>Hình 1. Hồi quy Gaussian process, trước và sau khi thấy dữ liệu. (a) Năm hàm rút từ prior; dải xám là ± 2 độ lệch chuẩn. (b) Sau hai quan sát chính xác: mọi đường đều đi qua cả hai điểm, dải xanh nhạt khép lại tại dữ liệu và mở ra khi đi xa. Thanh màu cam là dự đoán tại x = 1 được tính tay bên dưới. (c) Mười hai quan sát có nhiễu của đường nét đứt: dải hẹp ở giữa dữ liệu và rộng sau x = 2, nơi mô hình đoán sai nhưng có nói rằng nó không chắc. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: mô phỏng có seed. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -201,3 +202,15 @@ Phân tích Cholesky là $$O(n^3)$$, nên gấp bốn dữ liệu thì lâu hơn
 - Görtler, Kehlbeck và Deussen, [A Visual Exploration of Gaussian Processes](https://distill.pub/2019/visual-exploration-gaussian-processes/) (Distill, 2019): các hình tương tác về prior, điều kiện hóa và kernel.
 - Snoek, Larochelle và Adams, [Practical Bayesian Optimization of Machine Learning Algorithms](https://arxiv.org/abs/1206.2944) (NeurIPS 2012): tinh chỉnh siêu tham số của mạng nơ-ron bằng GP với expected improvement.
 - scikit-learn, [Gaussian Processes](https://scikit-learn.org/stable/modules/gaussian_process.html): `GaussianProcessRegressor`, các kernel và việc khớp bằng marginal likelihood, kèm ví dụ.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Hồi quy Gaussian process với kernel RBF, tính chính xác.
+
+(a) Năm lần rút từ prior (ℓ = 1, σ\_f = 1); dải xám là trung bình prior ± 2 độ lệch chuẩn.
+
+(b) Posterior sau hai điểm không nhiễu của ví dụ tính tay bên dưới: trung bình (xanh) nội suy qua dữ liệu, dải ± 2 sd (xanh nhạt) bằng 0 tại dữ liệu và trở lại độ rộng của prior khi ra xa, còn thanh màu cam đánh dấu dự đoán tại x = 1 đã tính tay. Xám: ba lần rút từ posterior, mỗi đường đều đi qua cả hai điểm.
+
+(c) Mười hai quan sát có nhiễu của f(x) = sin x + 0.4 sin 2.5x (nét đứt; độ lệch chuẩn nhiễu 0.15), với ℓ, σ\_f và σ\_n được khớp bằng cách cực đại hóa marginal likelihood. Dải hẹp ở giữa dữ liệu và rộng sau x = 2, nơi trung bình rơi về 0 và lệch khỏi đường thật, nhưng mô hình có nói ra điều đó.
+
+</div>

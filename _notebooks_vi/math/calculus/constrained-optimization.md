@@ -130,14 +130,7 @@ $$
 
 ### Điểm dừng là một ứng viên, chưa phải đáp án {#a-stationary-point-is-a-candidate-not-an-answer}
 
-Hai mũi tên cũng thẳng hàng ở điểm tệ nhất, không chỉ ở điểm tốt nhất. Vì vậy phương pháp này cho bạn một danh sách ngắn các ứng viên, và bạn vẫn phải so sánh chúng.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Khi các điều kiện này chưa đủ</summary>
-
 Các điều kiện Lagrange là điều kiện cần, không phải điều kiện đủ: chúng tìm ra cực đại, cực tiểu và điểm yên ngựa trên ràng buộc như nhau, và bạn vẫn phải so sánh các ứng viên (hoặc dùng [[Convexity|tính lồi]] để biết chỉ có một ứng viên). Chúng cũng cần $$\nabla g \neq 0$$ tại điểm tối ưu; nếu mặt ràng buộc có chỗ gãy hay chỗ nhọn tại đó, lập luận tiếp xúc sẽ không còn đúng.
-
-</details>
 
 ## Ba kết quả từ một phương pháp {#three-results-from-one-method}
 
@@ -147,10 +140,7 @@ Ba kết quả được dùng khắp notebook này đều suy ra được chỉ 
 
 Nếu bạn chỉ biết các xác suất cộng lại bằng 1, không có lý do gì để ưu ái kết quả nào. Lựa chọn bất định nhất là đối xử với mọi kết quả như nhau: mỗi cái $$1/K$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính với một nhân tử</summary>
-
-Phân phối $$p = (p_1, \dots, p_K)$$ nào trên $$K$$ kết quả có thể xảy ra có [[Entropy|entropy]] $$H(p) = -\sum_k p_k \log p_k$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
+Viết bằng ký hiệu: phân phối $$p = (p_1, \dots, p_K)$$ nào trên $$K$$ kết quả có thể xảy ra có [[Entropy|entropy]] $$H(p) = -\sum_k p_k \log p_k$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
 
 $$
 \frac{\partial \mathcal{L}}{\partial p_k} = -\log p_k - 1 + \lambda = 0 \quad \Rightarrow \quad p_k = e^{\lambda - 1} .
@@ -158,14 +148,9 @@ $$
 
 Vế phải không phụ thuộc vào $$k$$, nên mọi $$p_k$$ đều bằng nhau, và ràng buộc cho $$p_k = 1/K$$, với $$H = \log K$$. (Ta đã bỏ qua $$p_k \ge 0$$; hóa ra ràng buộc này không hoạt động (inactive), điều mà mục KKT bên dưới sẽ nói rõ.)
 
-</details>
-
 ### Softmax là một lựa chọn entropy cực đại {#softmax-is-a-maximum-entropy-choice}
 
 Hãy thưởng cho điểm số cao, nhưng cũng thưởng cho việc trải đều xác suất. Thỏa hiệp tốt nhất giữa hai mong muốn đó chính là softmax. Nhiệt độ $$T$$ cho biết việc trải đều đáng giá bao nhiêu.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính, và những nơi nó xuất hiện lại</summary>
 
 Thêm một phần thưởng (reward): cực đại hóa $$\sum_k p_k z_k + T\, H(p)$$ trên các phân phối $$p$$, trong đó $$z_k$$ là các điểm số và $$T > 0$$ là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Điều kiện điểm dừng cho $$z_k - T(\log p_k + 1) + \lambda = 0$$, nên $$\log p_k = z_k / T + \text{const}$$ và, sau khi chuẩn hóa,
 
@@ -175,14 +160,9 @@ $$
 
 Đây là [[Softmax]] có nhiệt độ: phân phối gom được nhiều điểm số nhất ứng với một mức độ ngẫu nhiên cho trước. Cùng phép tính này cho ra policy tối ưu của RL có chính quy hóa bằng entropy, và công thức dạng đóng (closed form) đằng sau [[RLHF and DPO|DPO]].
 
-</details>
-
 ### Hướng có phương sai lớn nhất là vector riêng đầu tiên {#the-direction-of-maximum-variance-is-the-top-eigenvector}
 
 Hãy xoay một mũi tên đơn vị $$\mathbf{w}$$ cho tới khi dữ liệu trải rộng nhất dọc theo nó. Ở góc tốt nhất, hai gradient lại thẳng hàng, và ở đây điều kiện đó viết là $$\Sigma\mathbf{w} = \lambda\mathbf{w}$$: một vector riêng.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính</summary>
 
 [[Principal Component Analysis]] tìm vector đơn vị $$\mathbf{w}$$ sao cho dữ liệu (với ma trận hiệp phương sai $$\Sigma$$) biến thiên nhiều nhất theo hướng đó: cực đại hóa $$\mathbf{w}^\top \Sigma \mathbf{w}$$ với ràng buộc $$\mathbf{w}^\top \mathbf{w} = 1$$. Nếu không có ràng buộc, chỉ cần phóng to $$\mathbf{w}$$ là hàm mục tiêu tăng vô hạn. Với $$\mathcal{L} = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda(\mathbf{w}^\top \mathbf{w} - 1)$$ và các đẳng thức trong [[Jacobian, Hessian and Matrix Calculus]]:
 
@@ -191,8 +171,6 @@ $$
 $$
 
 Các điểm dừng là các [[Eigenvectors|vector riêng]] của $$\Sigma$$, và tại mỗi điểm, hàm mục tiêu bằng $$\mathbf{w}^\top \Sigma \mathbf{w} = \lambda\, \mathbf{w}^\top \mathbf{w} = \lambda$$. Vậy cực đại là vector riêng ứng với **trị riêng lớn nhất**, và nhân tử chính là phương sai giữ lại được. Với $$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$, đáp án là $$\mathbf{w} = (1, 1)/\sqrt2$$ với phương sai 3; điểm dừng còn lại, $$(1, -1)/\sqrt2$$ với phương sai 1, là cực tiểu.
-
-</details>
 
 ## Ràng buộc bất đẳng thức: các điều kiện KKT {#inequality-constraints-the-kkt-conditions}
 
@@ -225,20 +203,9 @@ Hình 2 kiểm tra các điều kiện này trên dữ liệu thật: bài toán
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c = 0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c = 0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c = 0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy">
-<figcaption>Hình 2. Khớp dữ liệu chim cánh cụt với một ngân sách cho độ lớn của trọng số. (a) Điểm tốt nhất được phép là nơi một đường mức của loss lần đầu chạm vào hình tròn, và ở đó hai gradient lại thẳng hàng. (b) Nhân tử chính là độ dốc của đường cong này: lợi ích của việc nới ngân sách thêm một chút. (c) Khi ngân sách đủ lớn, ràng buộc không còn tác dụng và nhân tử bằng 0.
+<figcaption>Hình 2. Khớp dữ liệu chim cánh cụt với một ngân sách cho độ lớn của trọng số. (a) Điểm tốt nhất được phép là nơi một đường mức của loss lần đầu chạm vào hình tròn, và ở đó hai gradient lại thẳng hàng. (b) Nhân tử chính là độ dốc của đường cong này: lợi ích của việc nới ngân sách thêm một chút. (c) Khi ngân sách đủ lớn, ràng buộc không còn tác dụng và nhân tử bằng 0. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
-
-Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w\* = (0.37, 0.14) là nơi một đường mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách.
-
-(b) Loss tốt nhất f\*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01.
-
-(c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df\*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của ridge regression (thường viết là λ): chọn nó là chọn cái giá thay vì chọn ngân sách.
-
-</details>
 
 ## Đối ngẫu: chặn dưới cho đáp án {#duality-bounding-the-answer-from-below}
 
@@ -265,12 +232,7 @@ Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá tr
 
 **Đối ngẫu mạnh.** Với các bài toán [[Convexity|lồi]] ($$f$$ và $$h_j$$ lồi, $$g_i$$ affine) và có một điểm thỏa mãn chặt mọi bất đẳng thức (điều kiện Slater), khoảng cách bằng 0: $$d^\ast = p^\ast$$, và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Một phép kiểm tra nhỏ bằng tay</summary>
-
 Một phép kiểm tra nhỏ: cực tiểu hóa $$x^2$$ với ràng buộc $$x \ge 1$$, tức là $$h = 1 - x \le 0$$. Đáp án là $$p^\ast = 1$$ tại $$x = 1$$. Hàm Lagrange $$x^2 + \mu(1 - x)$$ đạt cực tiểu theo $$x$$ tại $$x = \mu/2$$, nên $$q(\mu) = \mu - \mu^2/4$$. Hàm này đạt cực đại tại $$\mu = 2$$ với $$q = 1$$: khoảng cách bằng 0, và điểm cực đại $$\mu = 2$$ của bài toán đối ngẫu đúng bằng nhân tử trong các điều kiện KKT.
-
-</details>
 
 ## Bài toán đối ngẫu của SVM chỉ cần tích vô hướng {#the-svm-dual-only-needs-dot-products}
 
@@ -315,9 +277,9 @@ Hai hệ quả sau là nền tảng của cả chương SVM.
 - **Kernel.** Dữ liệu chỉ xuất hiện qua các tích vô hướng $$\mathbf{x}_i^\top \mathbf{x}_j$$, và phép dự đoán cũng vậy, vì $$\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}$$. Thay mọi tích vô hướng bằng một kernel $$k(\mathbf{x}_i, \mathbf{x}_j)$$, tức một tích vô hướng trong một không gian đặc trưng nào đó, và bạn có một bộ phân loại phi tuyến mà không bao giờ phải tính các đặc trưng.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Hai điểm, tính bằng tay</summary>
+<summary markdown="span">Thử tính tay: đường nào tách $$(1, 1)$$ khỏi $$(-1, -1)$$ với lề rộng nhất?</summary>
 
-**Tính tay với hai điểm.** Lấy $$\mathbf{x}_1 = (1, 1)$$ với $$y_1 = +1$$ và $$\mathbf{x}_2 = (-1, -1)$$ với $$y_2 = -1$$. Ràng buộc $$\alpha_1 y_1 + \alpha_2 y_2 = 0$$ buộc $$\alpha_1 = \alpha_2 = \alpha$$. Bốn số hạng $$y_i y_j \mathbf{x}_i^\top \mathbf{x}_j$$ đều bằng $$2$$, nên hàm mục tiêu đối ngẫu là $$2\alpha - \tfrac12 \cdot 8\alpha^2 = 2\alpha - 4\alpha^2$$, đạt cực đại tại $$\alpha = 1/4$$ với giá trị $$1/4$$. Khi đó $$\mathbf{w} = \tfrac14 (1, 1) - \tfrac14 (-1, -1) = (\tfrac12, \tfrac12)$$ và $$b = 0$$. Kiểm tra: giá trị bài toán gốc $$\tfrac12 \lVert \mathbf{w} \rVert^2 = \tfrac14$$ bằng giá trị đối ngẫu (khoảng cách bằng 0); cả hai điểm đều có $$y_i \mathbf{w}^\top \mathbf{x}_i = 1$$, nên cả hai đều là vector hỗ trợ; và bề rộng lề $$2/\lVert \mathbf{w} \rVert = 2\sqrt2$$ đúng bằng khoảng cách giữa hai điểm.
+Lấy $$\mathbf{x}_1 = (1, 1)$$ với $$y_1 = +1$$ và $$\mathbf{x}_2 = (-1, -1)$$ với $$y_2 = -1$$. Ràng buộc $$\alpha_1 y_1 + \alpha_2 y_2 = 0$$ buộc $$\alpha_1 = \alpha_2 = \alpha$$. Bốn số hạng $$y_i y_j \mathbf{x}_i^\top \mathbf{x}_j$$ đều bằng $$2$$, nên hàm mục tiêu đối ngẫu là $$2\alpha - \tfrac12 \cdot 8\alpha^2 = 2\alpha - 4\alpha^2$$, đạt cực đại tại $$\alpha = 1/4$$ với giá trị $$1/4$$. Khi đó $$\mathbf{w} = \tfrac14 (1, 1) - \tfrac14 (-1, -1) = (\tfrac12, \tfrac12)$$ và $$b = 0$$. Kiểm tra: giá trị bài toán gốc $$\tfrac12 \lVert \mathbf{w} \rVert^2 = \tfrac14$$ bằng giá trị đối ngẫu (khoảng cách bằng 0); cả hai điểm đều có $$y_i \mathbf{w}^\top \mathbf{x}_i = 1$$, nên cả hai đều là vector hỗ trợ; và bề rộng lề $$2/\lVert \mathbf{w} \rVert = 2\sqrt2$$ đúng bằng khoảng cách giữa hai điểm.
 
 </details>
 
@@ -371,3 +333,13 @@ Không có gì thay đổi. Điểm có $$\alpha_i = 0$$ không phải vector h�
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.2 về tối ưu có ràng buộc và nhân tử Lagrange.
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chương 5 (Duality), về hàm Lagrange, bài toán đối ngẫu và các điều kiện KKT.
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương về Support Vector Machine, mục về đối ngẫu Lagrange (Lagrange duality).
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w\* = (0.37, 0.14) là nơi một đường mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách.
+
+(b) Loss tốt nhất f\*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01.
+
+(c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df\*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của ridge regression (thường viết là λ): chọn nó là chọn cái giá thay vì chọn ngân sách.
+
+</div>

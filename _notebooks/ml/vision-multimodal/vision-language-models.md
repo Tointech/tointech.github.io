@@ -1,6 +1,6 @@
 ---
 title: Vision-Language Models
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
@@ -124,7 +124,7 @@ Each index needs pairs that rotate fast, to separate neighbours, and pairs that 
 
 Later recipes keep this shape but scale it up: more and more varied data (documents, charts, OCR, interleaved image–text pages) and often a stage in which the vision encoder is unfrozen too, so it can adapt to what the LLM needs.
 
-In [[Fine-Tuning and LoRA|fine-tuning]] terms, stage 2 is instruction tuning, often with LoRA to keep memory low; [[RLHF and DPO|preference optimisation]] is also used to reduce hallucinated answers.
+In [[Fine-Tuning and LoRA|fine-tuning]] terms, stage 2 is instruction tuning, often with LoRA to keep memory low; [[RLHF and DPO|preference optimization]] is also used to reduce hallucinated answers.
 
 ### Training on images from the start
 Gluing two finished models together is cheap. The alternative puts images into pre-training itself: plain text, captioned images, and pages where images and text alternate, usually with one next-token loss. The alternating pages are what teaches a model to learn from examples in the prompt ([ablation](https://arxiv.org/abs/2403.09611), [[In-Context Learning]]).

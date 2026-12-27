@@ -1,10 +1,11 @@
 ---
 title: Gaussian Mixture Models and EM
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
 ---
+
 > **Why it matters.** A Gaussian mixture is a soft, probabilistic k-means: each point belongs to each cluster with some probability, and clusters can be elongated. Fitting it introduces the EM algorithm, the template for learning any model with hidden variables, and the idea behind the evidence lower bound used in VAEs and diffusion models.
 
 **Builds on:** [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Bayes' Theorem]] · [[k-Means Clustering]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
@@ -140,7 +141,12 @@ Component 1 moved toward the point 1, which it now mostly owns; component 2 move
 
 ## Why EM never decreases the likelihood
 
-EM looks like a heuristic, but it is a principled ascent method. Take one data point $$x$$ (sum over points at the end) and any distribution $$q(z)$$ over its label. Multiply and divide by $$q$$ inside the sum:
+EM looks like a heuristic, but it is a principled ascent method. The log-likelihood is hard to maximize directly, so EM works with a lower bound $$\mathcal{F}(q, \theta)$$, where $$q$$ is any guess about the hidden labels. The E-step chooses $$q$$ so that the bound touches the log-likelihood at the current parameters. The M-step moves the parameters to raise the bound. The log-likelihood lies above the bound, so it rises by at least as much.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The full argument: the bound, the two steps and the KL gap</summary>
+
+Take one data point $$x$$ (sum over points at the end) and any distribution $$q(z)$$ over its label. Multiply and divide by $$q$$ inside the sum:
 
 $$
 \log p(x \mid \theta) = \log \sum_z q(z)\, \frac{p(x, z \mid \theta)}{q(z)} .
@@ -169,7 +175,11 @@ $$
 \log p(x \mid \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{old}}) \ =\ \log p(x \mid \theta^{\text{old}}) .
 $$
 
-The first inequality is the bound, the second is the M-step, the equality is the E-step. The likelihood never decreases, and EM converges to a stationary point (usually a local maximum). In the run behind Figure 1, the log-likelihood rose from $$-1019$$ at the first iteration to $$-768$$, and every single iteration increased it.
+The first inequality is the bound, the second is the M-step, the equality is the E-step.
+
+</details>
+
+The likelihood never decreases, and EM converges to a stationary point (usually a local maximum). In the run behind Figure 1, the log-likelihood rose from $$-1019$$ at the first iteration to $$-768$$, and every single iteration increased it.
 
 The recipe is general: for any model with latent variables, alternate "posterior over the hidden variables" and "maximize the expected complete-data log-likelihood". When the exact posterior is intractable, restrict $$q$$ to a simple family and maximize $$\mathcal{F}$$ over both: this is variational inference. A VAE ([[Autoencoders and VAEs]]) maximizes the same ELBO with $$q$$ produced by a neural encoder, and [[Diffusion Models]] are trained with an ELBO over a long chain of latent noisy images.
 

@@ -1,10 +1,11 @@
 ---
 title: Gaussian Processes
-updated: 2026-12-25
+updated: 2026-12-27
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
 ---
+
 > **Why it matters.** Most models give one answer. A Gaussian process gives a whole distribution of functions consistent with the data, so every prediction comes with an error bar that grows where data are missing. It needs only a notion of similarity between inputs (a kernel), works well with a few dozen points, and fits its own hyperparameters from the data. That makes it the standard model behind Bayesian optimization of expensive experiments, including the tuning of neural networks.
 
 **Builds on:** [[Gaussian Distribution]] · [[Bayes' Theorem]] · [[Linear Regression]] · [[Support Vector Machines]] · [[Matrices]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Calibration and Uncertainty]] · [[Active Learning]]
@@ -43,7 +44,7 @@ To see what a GP believes before any data, draw from it. Choose a grid of inputs
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-prior-posterior.png" alt="Three panels with x from −5 to 5. a: five smooth random curves, mostly inside a grey band from −2 to 2. b: two black data points at (0, 1) and (2, −1); a blue mean curve passes through both and returns to zero far away; a light-blue band pinches to zero width at the data and widens to ±2 far from them; an orange error bar at x = 1 spans about −1.19 to 1.19 around 0; three grey sample curves all pass through the two points. c: twelve noisy black points between x = −4.5 and 2, a dashed true curve and a blue mean curve that follows it closely where there are data; beyond x = 2 the mean drifts back to zero and the band widens, while the dashed curve dips to about −1.4." loading="lazy">
-<figcaption>Figure 1. Gaussian-process regression with an RBF kernel, computed exactly. (a) Five draws from the prior (ℓ = 1, σ_f = 1); the grey band is the prior mean ± 2 standard deviations. (b) The posterior after the two noise-free points of the worked example below: the mean (blue) interpolates the data, the ± 2 sd band (light blue) is zero at the data and returns to the prior's width away from them, and the orange bar marks the prediction at x = 1 computed by hand. Grey: three draws from the posterior, each passing through both points. (c) Twelve noisy observations of f(x) = sin x + 0.4 sin 2.5x (dashed; noise sd 0.15), with ℓ, σ_f and σ_n fitted by maximizing the marginal likelihood. The band is narrow among the data and wide beyond x = 2, where the mean falls back to 0 and misses the true curve, but says so.
+<figcaption>Figure 1. Gaussian-process regression, before and after seeing data. (a) Five functions drawn from the prior; the grey band covers ± 2 standard deviations. (b) After two exact observations: every curve passes through both points, and the light blue band closes at the data and opens away from them. The orange bar is the prediction at x = 1 worked out below. (c) Twelve noisy observations of the dashed curve: the band is narrow among the data and wide beyond x = 2, where the model guesses wrong but says it is unsure. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: seeded simulation. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -200,3 +201,15 @@ The Cholesky factorization is $$O(n^3)$$, so four times the data costs $$4^3 = 6
 - Görtler, Kehlbeck and Deussen, [A Visual Exploration of Gaussian Processes](https://distill.pub/2019/visual-exploration-gaussian-processes/) (Distill, 2019): interactive figures of priors, conditioning and kernels.
 - Snoek, Larochelle and Adams, [Practical Bayesian Optimization of Machine Learning Algorithms](https://arxiv.org/abs/1206.2944) (NeurIPS 2012): GP-based tuning of neural-network hyperparameters with expected improvement.
 - scikit-learn, [Gaussian Processes](https://scikit-learn.org/stable/modules/gaussian_process.html): `GaussianProcessRegressor`, the kernels and marginal-likelihood fitting, with examples.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Gaussian-process regression with an RBF kernel, computed exactly.
+
+(a) Five draws from the prior (ℓ = 1, σ\_f = 1); the grey band is the prior mean ± 2 standard deviations.
+
+(b) The posterior after the two noise-free points of the worked example below: the mean (blue) interpolates the data, the ± 2 sd band (light blue) is zero at the data and returns to the prior's width away from them, and the orange bar marks the prediction at x = 1 computed by hand. Grey: three draws from the posterior, each passing through both points.
+
+(c) Twelve noisy observations of f(x) = sin x + 0.4 sin 2.5x (dashed; noise sd 0.15), with ℓ, σ\_f and σ\_n fitted by maximizing the marginal likelihood. The band is narrow among the data and wide beyond x = 2, where the mean falls back to 0 and misses the true curve, but says so.
+
+</div>

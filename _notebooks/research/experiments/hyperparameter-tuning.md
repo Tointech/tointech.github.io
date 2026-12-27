@@ -1,6 +1,6 @@
 ---
 title: Hyperparameter Tuning
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -16,7 +16,7 @@ A hyperparameter is any choice the training loop does not make for you. A typica
 
 - **The learning rate matters most**, almost always. Its good range is narrow (often within a factor of 3) and it moves when nearly anything else changes: the batch size, the width, the optimizer, the schedule.
 - **Then come the settings that interact with it**: the schedule and warmup, the batch size, weight decay.
-- **Then regularisation**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (many medical and scientific datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
+- **Then regularization**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (many medical and scientific datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
 - **Many settings matter less** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults while you can afford only a few trials. They are not irrelevant: Google's *Deep Learning Tuning Playbook* tunes only the learning rate with fewer than 10 trials, adds $$\beta_1$$ from 10 trials and $$\epsilon$$ from 25.
 
 The playbook also adds a useful distinction for experiments. When you compare two designs (say, two pooling heads for document-level classification), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
@@ -101,7 +101,7 @@ The stability limit is not a property of the learning rate alone. Figure 2 shows
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Line plot of validation loss at step 76,619 against base learning rate on a log axis from 1e-4 to 1e-2, for a 6-layer Transformer on WMT14 English-German. Four curves: PostLN, PostLN with warmup, PreLN, PreLN with warmup. Each stays near a loss of 2 up to some learning rate and then jumps to between 6 and 11 (PreLN with warmup only to 4.4 at the largest rate), with crosses marking poorly optimized runs and stars marking the best rate. PostLN jumps just above 1e-4, PostLN with warmup near 8e-4, PreLN near 2e-3, and PreLN with warmup only at about 6e-3." width="660" loading="lazy">
-<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one run per point; crosses mark runs that failed to optimise, stars the best rate of each curve. Three of the four curves are flat and then jump several-fold (PreLN with warmup rises in steps): the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
+<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one run per point; crosses mark runs that failed to optimize, stars the best rate of each curve. Three of the four curves are flat and then jump several-fold (PreLN with warmup rises in steps): the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
 <span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -194,7 +194,7 @@ $$
 
 For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% configuration with about 95% probability, whatever the number of dimensions. A grid has no such guarantee: its points can all miss a narrow good region, as in Figure 3. This argument and the low-effective-dimension observation are from Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
-Two refinements are common. **Quasi-random** sequences (such as Sobol sequences) spread points more evenly than independent draws while keeping the many-distinct-values property; the Tuning Playbook recommends them for exploration. **Bayesian optimisation** fits a model of score versus hyperparameters (a Gaussian process, or a tree-structured density estimator) to the trials so far and proposes the next trial where improvement looks likely. It helps most when trials are expensive and the search space is small; for a first exploration of an unfamiliar problem, quasi-random search is simpler and easier to analyse.
+Two refinements are common. **Quasi-random** sequences (such as Sobol sequences) spread points more evenly than independent draws while keeping the many-distinct-values property; the Tuning Playbook recommends them for exploration. **Bayesian optimization** fits a model of score versus hyperparameters (a Gaussian process, or a tree-structured density estimator) to the trials so far and proposes the next trial where improvement looks likely. It helps most when trials are expensive and the search space is small; for a first exploration of an unfamiliar problem, quasi-random search is simpler and easier to analyse.
 
 ## Stop bad trials early: successive halving
 
@@ -251,11 +251,11 @@ Far below $$B_{\text{noise}}$$, doubling $$b$$ halves the number of steps at no 
 <figcaption>Try it: batch size 4 at η = 0.15. Double the batch to 8 and the jitter around the minimum shrinks; now double η to 0.3 as well and the jitter comes back to about its old size while the early progress gets faster. The noise depends on η / b, which is why the two must be tuned together.</figcaption>
 </figure>
 
-**Weight decay is tied to the learning rate too.** In AdamW the decay step is $$\theta \leftarrow \theta - \eta \lambda \theta$$, so a weight shrinks by a factor $$(1 - \eta\lambda)$$ per step and forgets its past on a timescale of about $$1/(\eta\lambda)$$ steps. Changing $$\eta$$ at a fixed $$\lambda$$ also changes the effective regularisation; keep $$\eta\lambda$$ in mind when you move either.
+**Weight decay is tied to the learning rate too.** In AdamW the decay step is $$\theta \leftarrow \theta - \eta \lambda \theta$$, so a weight shrinks by a factor $$(1 - \eta\lambda)$$ per step and forgets its past on a timescale of about $$1/(\eta\lambda)$$ steps. Changing $$\eta$$ at a fixed $$\lambda$$ also changes the effective regularization; keep $$\eta\lambda$$ in mind when you move either.
 
 ## Transferring hyperparameters across width: μP
 
-Tuning a 7-billion-parameter model directly is not affordable. The hope is to tune a small proxy model and reuse its settings. In the standard parametrisation (the usual initialisation, one global learning rate), this does not work: the best learning rate shifts as the model gets wider, so the proxy's optimum is wrong for the large model.
+Tuning a 7-billion-parameter model directly is not affordable. The hope is to tune a small proxy model and reuse its settings. In the standard parametrisation (the usual initialization, one global learning rate), this does not work: the best learning rate shifts as the model gets wider, so the proxy's optimum is wrong for the large model.
 
 ### Why the best learning rate moves with width
 
@@ -265,7 +265,7 @@ $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
 $$
 
-All $$n$$ terms have the same sign, because the update is aligned with $$x$$. So they add up coherently, and the change grows linearly with the width $$n$$. (A quick numpy check with $$x \sim \mathcal{N}(0, 1)$$ and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.) Contrast the initial weights: random signs give a sum of order $$\sqrt{n}$$, which initialisation scales away with its $$1/\sqrt{n}$$ standard deviation. Updates are correlated with the input; initial weights are not. So with one global $$\eta$$, wider models take effectively larger steps in their hidden layers, and the best $$\eta$$ must shrink as width grows.
+All $$n$$ terms have the same sign, because the update is aligned with $$x$$. So they add up coherently, and the change grows linearly with the width $$n$$. (A quick numpy check with $$x \sim \mathcal{N}(0, 1)$$ and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.) Contrast the initial weights: random signs give a sum of order $$\sqrt{n}$$, which initialization scales away with its $$1/\sqrt{n}$$ standard deviation. Updates are correlated with the input; initial weights are not. So with one global $$\eta$$, wider models take effectively larger steps in their hidden layers, and the best $$\eta$$ must shrink as width grows.
 
 ### The μP fix
 
@@ -276,7 +276,7 @@ The **maximal update parametrisation** (μP, from Yang et al., "Tensor Programs 
 - input-layer weights and biases keep a width-independent learning rate;
 - in a Transformer whose head size $$d_k$$ grows with the width, the attention scores are $$q^\top k / d_k$$ instead of $$q^\top k / \sqrt{d_k}$$, because trained queries and keys are correlated and their product grows like $$d_k$$.
 
-Under μP the optimal learning rate, initialisation scale and similar settings stay roughly fixed as the width grows. The recipe ("μTransfer") is then: tune a narrow proxy model thoroughly, scale up the width, and reuse the settings. The transfer is designed for width. Depth needs further adjustments (for example scaling residual branches), and settings tied to the data and the training length, such as regularisation strength and the number of steps, do not transfer automatically.
+Under μP the optimal learning rate, initialization scale and similar settings stay roughly fixed as the width grows. The recipe ("μTransfer") is then: tune a narrow proxy model thoroughly, scale up the width, and reuse the settings. The transfer is designed for width. Depth needs further adjustments (for example scaling residual branches), and settings tied to the data and the training length, such as regularization strength and the number of steps, do not transfer automatically.
 
 ## A tuning workflow
 
@@ -338,7 +338,7 @@ Usually only a few hyperparameters matter, and you do not know which in advance.
 ## Learn more
 
 - [Google Research, Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook): scientific, nuisance and fixed hyperparameters; quasi-random search; how to choose batch size and the number of training steps.
-- [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): the hyperparameter optimisation section (random search over grid search, log scales, coarse-to-fine search).
+- [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): the hyperparameter optimization section (random search over grid search, log scales, coarse-to-fine search).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 11 "Practical Methodology", section 11.4 on selecting hyperparameters (manual tuning, grid and random search).
 - [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677): the linear scaling rule and gradual warmup.
 - Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): the low-effective-dimension argument for random search.

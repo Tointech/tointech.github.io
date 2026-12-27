@@ -1,16 +1,18 @@
 ---
 title: Numerical Stability
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
 ---
+
 > **Why it matters.** Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns `NaN` three hours into a training run. Numerically stable rewrites — above all the log-sum-exp trick — are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.
 
 **Builds on:** [[Floating-Point Numbers]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Logistic Regression]]<br>**Leads to:** [[Mixed-Precision Training]] · [[Quantization]] · [[FlashAttention]]
 {: .nb-path}
 
 ## Three ways floats fail
+
 A floating-point computation can go wrong in three ways:
 
 - **Overflow:** a result is bigger than the largest float and becomes `inf` (then `inf − inf` or `inf / inf` gives `NaN`).
@@ -20,6 +22,7 @@ A floating-point computation can go wrong in three ways:
 The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.
 
 ## Softmax without overflow: the max-shift
+
 Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up when a model is badly scaled or diverging, and the textbook formula for their softmax returns `NaN`:
 
 <figure class="nb-fig">
@@ -97,6 +100,7 @@ Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up
 </figure>
 
 ### Why the shift is exact
+
 For logits $$z \in \mathbb{R}^K$$ pick any constant $$c$$. Multiply the numerator and the denominator of softmax by the same number $$e^{-c}$$:
 
 $$
@@ -111,11 +115,13 @@ The result is exact for every $$c$$, so we choose the $$c$$ that is best for flo
 Terms that do underflow to 0 belong to logits more than about 104 below the max (in fp32, counting subnormals), whose true probability is below $$10^{-45}$$ anyway. Nothing of value is lost.
 
 ### Where overflow starts
+
 The largest argument $$e^x$$ can take before overflowing is $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and bf16, and only 11.1 in fp16, so in fp16 even modest logits overflow without the shift.
 
 The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
 
 ## Log-sum-exp
+
 Taking the log of the denominator gives the **log-sum-exp**. Pull out $$e^{m}$$ in the same way:
 
 $$
@@ -138,6 +144,7 @@ The large part, $$m$$, is added outside the exponential; only moderate numbers a
 </figure>
 
 ### LSE is a smooth maximum
+
 Write the sum after the shift as $$S = \sum_j e^{z_j - m}$$. One term (the max) equals 1 and each of the $$K$$ terms is at most 1, so
 
 $$
@@ -186,11 +193,13 @@ The upper bound is reached when all logits tie; when one logit dominates, LSE is
 </figure>
 
 ## Stay in log space
+
 A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
 
 The same habit appears all over ML: KL divergences are computed from log-probabilities, and [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
 
 ## Online softmax: the shift in streaming form
+
 Sometimes the logits arrive in chunks and you cannot see the global max in advance: [[FlashAttention]] processes each row of [[Attention|attention]] scores block by block. Keep two running numbers, the max so far $$m$$ and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block arrives with its own max $$m_B$$:
 
 $$
@@ -206,6 +215,7 @@ $$
 For $$z = (1000, 1001 \mid 1002)$$ in two blocks: after the first block $$m = 1001$$ and $$\ell = e^{-1} + 1 = 1.3679$$; the second block gives $$m' = 1002$$ and $$\ell' = 1.3679\, e^{-1} + 1 = 1.5032$$, the same sum as in Figure 1. FlashAttention rescales its running output vector by the same factor $$e^{m - m'}$$.
 
 ## Catastrophic cancellation
+
 Overflow and underflow are loud: you see `inf` or `NaN`. Cancellation is quiet: you get a wrong number. The [[Floating-Point Numbers#Machine epsilon and the rounding error|rounding model]] shows why.
 
 Suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ with $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Subtract:
@@ -230,11 +240,12 @@ Figure 3 runs these rewrites against their naive versions over a whole range of 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Three panels. a: relative error of log(1 + x) against x from 1e-18 to 1 on log axes; the direct formula is 100 percent wrong below about 6e-8 in fp32 and 1e-16 in fp64 and its error falls like u over x above that, while log1p stays below the unit roundoff of each format. b: relative error of the variance of penguin body masses against an offset added to every mass, from 1 to 10 million grams; the one-pass formula follows a dashed condition-number line up to more than 100 percent error, Welford rises to about 0.2 percent, the two-pass formula stays near 1e-7. c: cross-entropy loss for logits (0, m) against m from 0 to 120; the log-sum-exp form follows the true loss, about m, all the way; the naive softmax becomes infinite at 88.8 and the max-shifted softmax at 104; clamping p with 1e-8 flattens the loss at 18.4." loading="lazy">
-<figcaption>Figure 3. Naive formulas against their stable rewrites (computed). (a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32). (b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E[x²], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g, and near the largest offsets the result means nothing: it is negative at 4.2 × 10⁶ g, 13 times the true variance at 7.5 × 10⁶ g and 0 at 10⁷ g. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³. (c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z_y is right everywhere (within 5 × 10⁻⁷).
+<figcaption>Figure 3. Naive formulas against their stable rewrites. (a) The error of log(1 + x): the direct form fails for small x, log1p never does. (b) The variance of 342 penguin masses in fp32, after adding the same offset to all of them: the one-pass formula breaks down as the offset grows (dashed: the predicted error), the two-pass formula does not. (c) The loss for logits (0, m), which should be about m: the textbook softmax overflows at m = 88.8, clamping is silently wrong above about 18, and only LSE(z) − z_y is right everywhere. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## What stays in fp32
+
 Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] runs softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16, and [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
 
 ## Check yourself
@@ -275,6 +286,19 @@ Both terms are near $$10^6$$, where the gap between fp32 numbers is $$2^{-4} = 0
 </details>
 
 ## Learn more
+
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation), section 4.1 (Overflow and Underflow): the softmax shift explained in two paragraphs.
 - [CS231n notes, Linear Classification](https://cs231n.github.io/linear-classify/): the "Practical issues: Numeric stability" box for the softmax classifier.
 - [FlashAttention (Dao et al.)](https://arxiv.org/abs/2205.14135): section 3.1 shows how the max-shifted softmax is computed block by block.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** Naive formulas against their stable rewrites (computed).
+
+(a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32).
+
+(b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E\[x²\], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g, and near the largest offsets the result means nothing: it is negative at 4.2 × 10⁶ g, 13 times the true variance at 7.5 × 10⁶ g and 0 at 10⁷ g. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³.
+
+(c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z\_y is right everywhere (within 5 × 10⁻⁷).
+
+</div>

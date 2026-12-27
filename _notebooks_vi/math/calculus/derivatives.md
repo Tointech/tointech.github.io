@@ -90,9 +90,6 @@ $$
 
 Rất tốt, miễn là bước đi nhỏ. Giảm bước đi một nửa thì sai số nhỏ đi khoảng bốn lần: nó thay đổi theo $$h^2$$, còn bản thân mức thay đổi thì theo $$h$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Sai số, tính chính xác</summary>
-
 Chữ "xấp xỉ" có thể phát biểu một cách chặt chẽ, và phát biểu chặt chẽ đó cũng chính là định nghĩa đạo hàm dùng được cho nhiều biến. Ta viết sai số của tiếp tuyến thành
 
 $$
@@ -106,8 +103,6 @@ $$
 $$
 
 nên phần tiếp tuyến là $$2x\,h$$ và sai số là $$h^2$$. Giảm bước đi một nửa thì sai số giảm 4 lần. Tổng quát, với một hàm $$f$$ trơn, sai số vào khoảng $$\tfrac12 f''(x)\, h^2$$ (số hạng tiếp theo của [[Taylor Series|chuỗi Taylor]]). Tính chất then chốt: sai số co lại **nhanh hơn** $$h$$, tức là $$\text{error}(h) / h \to 0$$. Chính điều này làm cho $$f'(x)$$ là độ dốc *tốt nhất*: mọi độ dốc khác đều để lại một sai số tỉ lệ với $$h$$.
-
-</details>
 
 Điều này có ý nghĩa thực tế trực tiếp. Một bước gradient dựa vào tiếp tuyến, và chỉ đáng tin khi số hạng $$h^2$$ còn nhỏ so với số hạng $$h$$. Độ cong lớn hoặc bước đi lớn sẽ làm xấp xỉ này hỏng; đó là lý do learning rate không thể lớn tùy ý.
 
@@ -133,7 +128,7 @@ Những quy tắc bạn cần:
 Hãy hình dung quy tắc tích như một hình chữ nhật có hai cạnh $$f$$ và $$g$$. Kéo dài cả hai cạnh thêm một chút. Diện tích tăng thêm hai dải mỏng, cộng một góc nhỏ xíu không đáng kể. Hai dải đó chính là hai số hạng của quy tắc.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao: quy tắc tích và quy tắc lũy thừa</summary>
+<summary markdown="span">Các quy tắc này từ đâu ra</summary>
 
 Các quy tắc này suy ra được từ xấp xỉ tuyến tính: thay mỗi hàm bằng tiếp tuyến của nó, khai triển tích, rồi chỉ giữ các số hạng tỉ lệ với $$h$$. Ví dụ với quy tắc tích:
 
@@ -147,11 +142,6 @@ $$
 
 Hệ số của $$h$$ chính là đạo hàm, $$f'g + fg'$$; số hạng $$h^2$$ tiến về 0 nhanh hơn $$h$$ nên bị loại. Hãy hình dung một hình chữ nhật có hai cạnh $$f$$ và $$g$$: khi cả hai cạnh cùng dài thêm, diện tích tăng thêm hai dải mỏng ($$f'h \cdot g$$ và $$f \cdot g'h$$) cùng một ô chữ nhật nhỏ ở góc ($$f'g'h^2$$), và ô này không đáng kể khi lấy giới hạn. Quy tắc lũy thừa là cùng phép khai triển đó với $$n$$ thừa số: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
 
-</details>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Vì sao: hàm mũ và hàm logarit</summary>
-
 Hàm mũ và logarit cần thêm một điều nữa: $$e^h \approx 1 + h$$ khi $$h$$ nhỏ, chính tính chất này làm cho số $$e$$ đặc biệt. Từ đó $$e^{x+h} = e^x e^h \approx e^x + e^x h$$, nên đạo hàm của $$e^x$$ là $$e^x$$. Với logarit, lấy đạo hàm hai vế của $$e^{\ln x} = x$$ bằng quy tắc chuỗi: $$e^{\ln x}\, (\ln x)' = 1$$, nên $$(\ln x)' = 1/x$$. Hai kết quả này còn mở rộng quy tắc lũy thừa cho mọi số mũ, chẳng hạn $$-1$$ trong ví dụ tiếp theo: với $$x > 0$$, $$x^n = e^{n \ln x}$$ có đạo hàm $$e^{n \ln x} \cdot n/x = n x^{n-1}$$.
 
 </details>
@@ -161,7 +151,7 @@ Hàm mũ và logarit cần thêm một điều nữa: $$e^h \approx 1 + h$$ khi 
 Hàm sigmoid ép mọi số vào khoảng từ 0 tới 1. Độ dốc của nó có công thức ngắn đến bất ngờ, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. Nó dốc nhất ở giữa, với độ dốc 0.25 tại $$z = 0$$, và gần như phẳng khi đi xa về hai phía. Ở những đoạn phẳng đó, việc học chậm lại.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Phép tính</summary>
+<summary markdown="span">Thử làm: bạn có suy ra được công thức này từ các quy tắc ở trên không?</summary>
 
 Lấy $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, hàm "nén" giá trị (squashing function) của [[Logistic Regression]]. Áp dụng quy tắc lũy thừa cho phần bên ngoài và quy tắc chuỗi cho phần bên trong ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
 

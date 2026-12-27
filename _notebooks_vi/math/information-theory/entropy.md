@@ -59,9 +59,6 @@ $$
 
 - Với $$\log_2$$ thì đơn vị là **bit**; với log tự nhiên thì đơn vị là **nat** ($$1 \text{ bit} = \ln 2 \approx 0.693$$ nat). Code ML (các hàm loss của PyTorch) dùng nat; sách lý thuyết thông tin thường dùng bit. Chia số nat cho $$\ln 2$$ để ra số bit.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Bốn quy tắc nhỏ, và trường hợp biến liên tục</summary>
-
 - Quy ước: $$0 \log 0 = 0$$ (kết quả không thể xảy ra thì không đóng góp gì; $$p \log p \to 0$$ khi $$p \to 0$$).
 - $$H(p) \ge 0$$, và chỉ bằng 0 khi có một kết quả chắc chắn xảy ra. Lý do: mọi $$p(x) \le 1$$, nên mọi độ bất ngờ $$-\log p(x) \ge 0$$, và trung bình của các số không âm thì không âm.
 - Với các biến độc lập, entropy cộng lại: $$H(X, Y) = H(X) + H(Y)$$. Lý do: $$-\log p(x)p(y) = -\log p(x) - \log p(y)$$; lấy kỳ vọng hai vế và dùng tính tuyến tính.
@@ -69,8 +66,6 @@ $$
 Entropy chỉ nhìn vào các xác suất, không quan tâm kết quả là gì: đổi tên các kết quả không làm nó thay đổi.
 
 Với biến liên tục, đại lượng tương tự là entropy *vi phân* (differential entropy) $$h(p) = -\int p \log p\, dx$$. Nó không còn là số bit theo nghĩa ở trên: nó có thể âm, và thay đổi khi bạn đổi thang đo của $$x$$. Dù vậy nó vẫn hữu ích để so sánh, ví dụ [[Gaussian Distribution]] có entropy vi phân lớn nhất trong số mọi hàm mật độ cùng phương sai.
-
-</details>
 
 ### Đồng xu: entropy nhị phân {#a-coin-binary-entropy}
 
@@ -89,9 +84,6 @@ $$
 
 Với $$K$$ kết quả, $$H(p) \le \log K$$, và dấu bằng chỉ xảy ra với phân phối đều $$u(x) = 1/K$$. Nếu không biết điều gì khiến một kết quả dễ xảy ra hơn các kết quả khác, bạn bất định đến mức tối đa.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chứng minh trong một dòng</summary>
-
 Chứng minh dùng KL divergence trong [[Cross-Entropy and KL Divergence]], đại lượng không bao giờ âm:
 
 $$
@@ -99,8 +91,6 @@ $$
 $$
 
 Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đúng bằng KL divergence của nó so với phân phối đều.
-
-</details>
 
 - **Xúc xắc cân đối:** $$H = \log_2 6 \approx 2.585$$ bit ($$= \ln 6 \approx 1.792$$ nat).
 - **Đầu ra của một bộ phân loại** $$(0.7, 0.2, 0.1)$$ có entropy $$\approx 0.80$$ nat ($$1.16$$ bit), so với mức tối đa $$\ln 3 \approx 1.10$$ nat cho 3 lớp: khá tự tin, nhưng chưa chắc chắn.
@@ -118,17 +108,12 @@ Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tf
 
 Mỗi từ mã dài đúng bằng độ bất ngờ của chữ đó. **Độ bất ngờ và độ dài mã là cùng một con số**, và entropy là độ dài trung bình của bộ mã tốt nhất có thể.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Định lý mã hóa nguồn của Shannon, và vì sao mô hình ngôn ngữ tốt cũng nén tốt</summary>
-
 Cách hiểu "số câu hỏi có/không trung bình" thực ra là một định lý. Giả sử bạn phải gửi các kết quả của $$X$$ dưới dạng từ mã nhị phân, và không từ mã nào được là phần đầu của từ mã khác (nhờ vậy một chuỗi từ mã có thể giải mã mà không cần dấu phân cách). **Định lý mã hóa nguồn** (source coding theorem) của Shannon nói rằng:
 
 - Không có mã nào như vậy có độ dài trung bình dưới $$H(p)$$ bit.
 - Bạn có thể đạt độ dài trung bình cách nó không quá 1 bit (ví dụ với mã Huffman); nếu mã hóa cả những khối dài gồm nhiều kết quả cùng lúc thì số bit trên mỗi ký hiệu tiến sát tùy ý tới mức đó.
 
 Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay gặp được mã ngắn, kết quả hiếm được mã dài (như ví dụ ở trên). Vậy "độ bất ngờ" và "độ dài mã" là cùng một con số, và entropy là độ dài mã trung bình khi mã được thiết kế theo đúng phân phối thật. Nếu thiết kế mã theo một phân phối *sai* $$q$$ thì mỗi kết quả tốn $$-\log_2 q(x)$$ bit; trung bình của nó là cross-entropy, và phần tốn thêm chính là KL divergence ([[Cross-Entropy and KL Divergence]]). Đây cũng là lý do một mô hình ngôn ngữ tốt cũng là một bộ nén tốt: loss của nó tính bằng bit trên mỗi token chính là độ dài của mã mà nó sẽ gán cho văn bản.
-
-</details>
 
 ## Entropy đồng thời và entropy có điều kiện {#joint-and-conditional-entropy}
 
@@ -149,7 +134,7 @@ $$
 Chẳng hạn, nhìn xem người ta có mang ô hay không đã xóa đi khoảng 40% độ bất định về thời tiết.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Ví dụ tính đầy đủ: chiếc ô và trời mưa</summary>
+<summary markdown="span">Thử tính: con số 40% này từ đâu ra?</summary>
 
 Ví dụ cụ thể: lấy bảng phân phối đồng thời của thời tiết $$W$$ và chiếc ô $$U$$ trong [[Random Variables and Distributions]]: $$P(\text{rain}) = 0.30$$, $$P(\text{umbrella}) = 0.31$$, $$P(\text{rain} \mid \text{umbrella}) = 0.24/0.31 \approx 0.774$$, $$P(\text{rain} \mid \text{no umbrella}) = 0.06/0.69 \approx 0.087$$. Tính bằng bit:
 
@@ -165,22 +150,9 @@ Hình 1 đo các ý tưởng của bài này trên văn bản thật: entropy c�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/entropy-shakespeare-letters.png" alt="Ba ô hình. a: biểu đồ cột xác suất của 27 ký hiệu (dấu cách và a đến z) trong văn bản Shakespeare, đã sắp xếp: dấu cách khoảng 0.20, e khoảng 0.095, rồi t, o, a giảm dần đến j, q, x, z gần bằng 0, với một đường nét đứt ở mức đều 1/27; chữ ghi H = 4.08 bit so với 4.75 của phân phối đều. b: biểu đồ điểm độ dài từ mã Huffman của mỗi ký hiệu theo độ bất ngờ −log₂ p của nó, nằm sát đường chéo: dấu cách 2 bit, e 4 bit, j, q, x, z 10 bit; độ dài trung bình 4.13 bit so với entropy 4.08. c: số bit trên mỗi ký tự theo số ký tự đứng trước k từ 0 đến 6; entropy có điều kiện tính trên chính dữ liệu giảm đều từ 4.08 xuống 1.27, còn cross-entropy trên phần dữ liệu giữ lại giảm xuống 2.20 tại k = 4 rồi tăng trở lại." loading="lazy">
-<figcaption>Hình 1. Các chữ cái trong 1.06 triệu ký tự Shakespeare. (a) Một số chữ hay gặp hơn hẳn các chữ khác, nên entropy là 4.08 bit, thấp hơn mức 4.75 của 27 ký hiệu đồng khả năng. (b) Bộ mã dựng riêng cho các chữ này gán cho mỗi chữ một từ mã dài xấp xỉ độ bất ngờ của nó. (c) Biết càng nhiều chữ đứng trước thì càng bớt bất định về chữ tiếp theo; đường cam, phép thử trung thực trên văn bản chưa từng thấy, ngừng cải thiện sau bốn chữ.
+<figcaption>Hình 1. Các chữ cái trong 1.06 triệu ký tự Shakespeare. (a) Một số chữ hay gặp hơn hẳn các chữ khác, nên entropy là 4.08 bit, thấp hơn mức 4.75 của 27 ký hiệu đồng khả năng. (b) Bộ mã dựng riêng cho các chữ này gán cho mỗi chữ một từ mã dài xấp xỉ độ bất ngờ của nó. (c) Biết càng nhiều chữ đứng trước thì càng bớt bất định về chữ tiếp theo; đường cam, phép thử trung thực trên văn bản chưa từng thấy, ngừng cải thiện sau bốn chữ. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: các vở kịch của Shakespeare (phạm vi công cộng), theo bản tổng hợp tiny-shakespeare của Karpathy (char-rnn, giấy phép MIT). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Thống kê chữ cái của 1.06 triệu ký tự Shakespeare, đã chuyển về chữ thường, mỗi đoạn ký tự không phải chữ cái được gộp thành một dấu cách (27 ký hiệu).
-
-(a) Dấu cách (0.197) và e (0.095) chiếm ưu thế, còn z chỉ xuất hiện 5 lần trong 10,000 ký tự. Entropy là 4.08 bit, thấp hơn 0.67 bit so với mức tối đa của phân phối đều log₂ 27 = 4.75.
-
-(b) Một mã Huffman dựng từ các tần suất này gán cho mỗi ký hiệu một từ mã dài xấp xỉ độ bất ngờ của nó: 2 bit cho dấu cách, 4 cho e, 10 cho z. Độ dài trung bình của nó, 4.13 bit, chỉ cách entropy 0.05 bit, đúng như định lý mã hóa nguồn cho phép.
-
-(c) Entropy có điều kiện của ký tự tiếp theo khi biết k ký tự trước đó. Đếm trên toàn bộ văn bản (xanh dương), nó giảm từ 4.08 bit xuống 1.27 tại k = 6: biết thêm thì không bao giờ làm tăng độ bất định. Một phần của mức giảm đó là do học thuộc, vì các ngữ cảnh dài chỉ xuất hiện vài lần. Cách đo trung thực hơn (cam) dựng mô hình trên 90% đầu và đo cross-entropy trên 10% cuối (làm trơn bằng cách cộng 0.05). Nó thấp nhất tại k = 4, 2.20 bit mỗi ký tự, và tăng lên với các ngữ cảnh dài hơn vốn hiếm khi hoặc chưa từng xuất hiện.
-
-</details>
 
 ## Entropy trong ML {#entropy-across-ml}
 
@@ -231,3 +203,15 @@ Perplexity là $$e^{2.0} \approx 7.4$$: trung bình, mô hình bất định nh�
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory) — lượng thông tin riêng (self-information), entropy Shannon, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về entropy.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chương 2 (Probabilities), mục về lý thuyết thông tin.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Thống kê chữ cái của 1.06 triệu ký tự Shakespeare, đã chuyển về chữ thường, mỗi đoạn ký tự không phải chữ cái được gộp thành một dấu cách (27 ký hiệu).
+
+(a) Dấu cách (0.197) và e (0.095) chiếm ưu thế, còn z chỉ xuất hiện 5 lần trong 10,000 ký tự. Entropy là 4.08 bit, thấp hơn 0.67 bit so với mức tối đa của phân phối đều log₂ 27 = 4.75.
+
+(b) Một mã Huffman dựng từ các tần suất này gán cho mỗi ký hiệu một từ mã dài xấp xỉ độ bất ngờ của nó: 2 bit cho dấu cách, 4 cho e, 10 cho z. Độ dài trung bình của nó, 4.13 bit, chỉ cách entropy 0.05 bit, đúng như định lý mã hóa nguồn cho phép.
+
+(c) Entropy có điều kiện của ký tự tiếp theo khi biết k ký tự trước đó. Đếm trên toàn bộ văn bản (xanh dương), nó giảm từ 4.08 bit xuống 1.27 tại k = 6: biết thêm thì không bao giờ làm tăng độ bất định. Một phần của mức giảm đó là do học thuộc, vì các ngữ cảnh dài chỉ xuất hiện vài lần. Cách đo trung thực hơn (cam) dựng mô hình trên 90% đầu và đo cross-entropy trên 10% cuối (làm trơn bằng cách cộng 0.05). Nó thấp nhất tại k = 4, 2.20 bit mỗi ký tự, và tăng lên với các ngữ cảnh dài hơn vốn hiếm khi hoặc chưa từng xuất hiện.
+
+</div>

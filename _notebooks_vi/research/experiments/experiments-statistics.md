@@ -1,11 +1,12 @@
 ---
 title: Experiments and Statistics
 subtitle: "Thí nghiệm và thống kê"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
 ---
+
 > **Vì sao quan trọng?** Huấn luyện cùng một mô hình hai lần với hai random seed khác nhau, accuracy trên tập test sẽ thay đổi, và mức thay đổi thường còn lớn hơn mức cải thiện mà một bài báo tuyên bố. Thiếu một chút thống kê, bạn không thể phân biệt một cải thiện thật với một seed may mắn, một tập test may mắn, hay một lựa chọn may mắn trong số rất nhiều lần thử. Bài này trình bày vài công cụ giải quyết được phần lớn các câu hỏi đó: sai số chuẩn qua nhiều seed, so sánh ghép cặp, bootstrap, hiệu chỉnh khi so sánh nhiều lần, và cách thiết kế cũng như báo cáo ablation.
 
 **Cần biết trước:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Đọc tiếp:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
@@ -240,7 +241,7 @@ Hình 2 kiểm chứng ba khẳng định của bài này (hai loại nhiễu, s
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/experiments-statistics-seeds.png" alt="Ba panel. a: histogram accuracy kiểm tra của một mạng nhỏ, một lần qua 200 random seed (độ lệch chuẩn 0.34 điểm) và một lần qua 200 mẫu bootstrap rút lại từ 719 ca kiểm tra cho một mô hình đã huấn luyện (độ lệch chuẩn 0.62 điểm). b: xác suất để kiểm định t không ghép cặp phát hiện được mức cải thiện 0.53 điểm với p dưới 0.05, theo số seed mỗi phương pháp; giá trị đo được tăng từ 0.08 ở 2 seed lên 0.65 ở 5, 0.89 ở 8 và 1.0 ở 20, thấp hơn xấp xỉ chuẩn khi n nhỏ. c: histogram của 5,000 p-value khi so sánh hai nhóm 5 seed của cùng một phương pháp; histogram phẳng, 4.0% p-value nhỏ hơn 0.05, và 60% các lô 20 phép so sánh có ít nhất một kết quả như vậy." loading="lazy">
-<figcaption>Hình 2. Seed, ca kiểm tra và p-value, đo thực tế. Phương pháp A là một mạng có một lớp ẩn 16 đơn vị, phương pháp B là mạng có 32 đơn vị (MLP của scikit-learn), mỗi phương pháp được huấn luyện với 200 seed trên cùng 1,078 ảnh chữ số và kiểm tra trên cùng 719 ảnh. (a) Hai loại nhiễu của phương pháp A. Qua các seed, accuracy kiểm tra có độ lệch chuẩn 0.34 điểm (trung bình 96.91%). Rút lại 719 ca kiểm tra của một mô hình đã huấn luyện cho 0.62 điểm, đúng như √(p(1 − p)/n) dự đoán (0.64). Ở đây tập test là nguồn nhiễu lớn hơn. (b) Kiểm định t Welch không ghép cặp cần bao nhiêu seed để phát hiện được ưu thế thật 0.53 điểm của B (độ lệch chuẩn theo seed 0.31), từ 2,000 thí nghiệm mô phỏng cho mỗi giá trị n, rút từ 200 lần chạy. Xấp xỉ chuẩn n ≈ 15.7σ²/δ² cho 5.3 seed để đạt lực kiểm định 80%. Lực kiểm định đo được thấp hơn khi n nhỏ, vì kiểm định t phải trả giá cho việc ước lượng σ: 0.65 ở 5 seed, 0.89 ở 8, và 0.08 ở 2. (c) Kiểm định A/A: 5,000 phép so sánh 5 seed của A với 5 seed khác của A. Các p-value trải đều, 4.0% nhỏ hơn 0.05, và trong 60% các lô 20 phép so sánh như vậy có ít nhất một phép "có ý nghĩa thống kê" (công thức 1 − 0.95²⁰ cho 64%).
+<figcaption>Hình 2. Ba nhận định của bài này, đo bằng 200 seed của hai mạng nhỏ. (a) Hai loại nhiễu: ở đây, lấy các ca kiểm tra khác làm accuracy thay đổi nhiều hơn (0.62 điểm) so với đổi seed (0.34). (b) Khả năng phát hiện ưu thế thật 0.53 điểm của B: 5 seed phát hiện được 65% số lần, 8 seed được 89%. (c) So A với chính nó 5,000 lần: vẫn có 4% số p-value nhỏ hơn 0.05, và phần lớn các lô 20 phép so sánh có ít nhất một báo động giả. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin và Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, bản đóng gói sẵn trong scikit-learn. Hình vẽ riêng cho notebook này (mô hình được huấn luyện trên CPU của máy chủ).</span></figcaption>
 </figure>
 
@@ -333,3 +334,15 @@ $$\operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x
 - Dror và cộng sự, "The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing" (ACL 2018): dùng kiểm định nào cho thước đo nào, kiểm định ghép cặp và bootstrap.
 - Bouthillier và cộng sự, "Accounting for Variance in Machine Learning Benchmarks" (MLSys 2021): thứ tự dữ liệu, cách khởi tạo và cách lấy mẫu dữ liệu mỗi thứ đóng góp bao nhiêu vào phương sai của benchmark, và cách so sánh các phương pháp khi có phương sai đó.
 - Henderson và cộng sự, "Deep Reinforcement Learning that Matters" (AAAI 2018): một nghiên cứu mang tính cảnh tỉnh về việc seed và các chi tiết cài đặt làm thay đổi kết quả được báo cáo ra sao.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Seed, ca kiểm tra và p-value, đo thực tế. Phương pháp A là một mạng có một lớp ẩn 16 đơn vị, phương pháp B là mạng có 32 đơn vị (MLP của scikit-learn), mỗi phương pháp được huấn luyện với 200 seed trên cùng 1,078 ảnh chữ số và kiểm tra trên cùng 719 ảnh.
+
+(a) Hai loại nhiễu của phương pháp A. Qua các seed, accuracy kiểm tra có độ lệch chuẩn 0.34 điểm (trung bình 96.91%). Rút lại 719 ca kiểm tra của một mô hình đã huấn luyện cho 0.62 điểm, đúng như √(p(1 − p)/n) dự đoán (0.64). Ở đây tập test là nguồn nhiễu lớn hơn.
+
+(b) Kiểm định t Welch không ghép cặp cần bao nhiêu seed để phát hiện được ưu thế thật 0.53 điểm của B (độ lệch chuẩn theo seed 0.31), từ 2,000 thí nghiệm mô phỏng cho mỗi giá trị n, rút từ 200 lần chạy. Xấp xỉ chuẩn n ≈ 15.7σ²/δ² cho 5.3 seed để đạt lực kiểm định 80%. Lực kiểm định đo được thấp hơn khi n nhỏ, vì kiểm định t phải trả giá cho việc ước lượng σ: 0.65 ở 5 seed, 0.89 ở 8, và 0.08 ở 2.
+
+(c) Kiểm định A/A: 5,000 phép so sánh 5 seed của A với 5 seed khác của A. Các p-value trải đều, 4.0% nhỏ hơn 0.05, và trong 60% các lô 20 phép so sánh như vậy có ít nhất một phép "có ý nghĩa thống kê" (công thức 1 − 0.95²⁰ cho 64%).
+
+</div>

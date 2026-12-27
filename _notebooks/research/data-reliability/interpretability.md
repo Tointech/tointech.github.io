@@ -1,11 +1,12 @@
 ---
 title: Interpretability
-updated: 2026-12-25
+updated: 2026-12-27
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
 ---
+
 > **Why it matters.** A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as an animal classifier that recognizes wolves by the snow behind them, or an X-ray classifier that reads the hospital's text marker in the corner of the image. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.
 
 **Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Practice]]
@@ -53,7 +54,12 @@ $$
 \sum_i \mathrm{IG}_i(x) = f(x) - f(x') .
 $$
 
-The proof is the fundamental theorem of calculus plus the [[Chain Rule]]. Define $$g(\alpha) = f(\gamma(\alpha))$$. Then
+Completeness means the attribution accounts for the whole prediction, nothing more and nothing less. For a linear model it reduces to $$w_i (x_i - x'_i)$$, the exact contribution.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Proof</summary>
+
+The tools are the fundamental theorem of calculus plus the [[Chain Rule]]. Define $$g(\alpha) = f(\gamma(\alpha))$$. Then
 
 $$
 f(x) - f(x') = g(1) - g(0) = \int_0^1 g'(\alpha)\, d\alpha ,
@@ -65,7 +71,9 @@ $$
 g'(\alpha) = \sum_i \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, (x_i - x'_i) .
 $$
 
-Putting the sum outside the integral gives exactly $$\sum_i \mathrm{IG}_i$$. Completeness means the attribution accounts for the whole prediction, nothing more and nothing less. For a linear model it reduces to $$w_i (x_i - x'_i)$$, the exact contribution.
+Putting the sum outside the integral gives exactly $$\sum_i \mathrm{IG}_i$$.
+
+</details>
 
 ### The saturating example by hand
 

@@ -1,16 +1,18 @@
 ---
 title: Floating-Point Numbers
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
 ---
+
 > **Why it matters.** Every weight, activation and gradient in a neural network is a floating-point number, and the format you pick decides how much memory the model takes, how fast the GPU runs, and whether training quietly diverges. Knowing what fp32, fp16, bf16 and fp8 can and cannot represent explains why LLMs train in bf16, why fp16 needs loss scaling, and why some updates silently vanish.
 
 **Builds on:** [[Neural Networks]] · [[Gradient Descent]] · [[Momentum and Adam]]<br>**Leads to:** [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Quantization]] · [[Tensor Cores]]
 {: .nb-path}
 
 ## Scientific notation in base 2
+
 A float is **scientific notation in base 2 with a fixed number of digits**. Just as $$6.25 = 6.25 \times 10^0$$, in binary $$6.25 = 110.01_2 = 1.1001_2 \times 2^2$$. The computer stores three things:
 
 - a **sign** (+ or −),
@@ -20,6 +22,7 @@ A float is **scientific notation in base 2 with a fixed number of digits**. Just
 Because the number of significant digits is fixed, floats have a roughly constant *relative* error: they are dense near 0 and sparse for big numbers. Between 1 and 2 there are as many floats as between 1024 and 2048.
 
 ## Sign, exponent and mantissa
+
 A normal float with sign bit $$s$$, exponent field $$E$$ ($$k$$ bits, read as an unsigned integer) and mantissa field $$f$$ ($$p$$ bits, also read as an unsigned integer) stores
 
 $$
@@ -93,6 +96,7 @@ In words: the mantissa bits are the binary digits after the point, $$1 + f/2^p =
 </figure>
 
 ### Decoding a float bit by bit
+
 Take the fp16 pattern `0 10010 1001000000` ($$k = 5$$, $$p = 10$$, bias $$= 2^4 - 1 = 15$$):
 
 1. Sign bit 0: the number is positive.
@@ -103,6 +107,7 @@ Take the fp16 pattern `0 10010 1001000000` ($$k = 5$$, $$p = 10$$, bias $$= 2^4 
 The same steps work for every format; only $$k$$, $$p$$ and the bias change. bf16 is special in one way: it is exactly the **top 16 bits of an fp32** (1 sign, 8 exponent, the first 7 mantissa bits). For example fp32 π is `0x40490FDB` and bf16 π is `0x4049`, which decodes to 3.140625. Converting fp32 to bf16 is therefore just rounding away the low 16 bits, and bf16 inherits fp32's range unchanged.
 
 ### Encoding −6.25 by hand
+
 Going the other way, write the magnitude in base-2 scientific notation: $$6.25 = 1.5625 \times 2^2$$ and $$0.5625 = 0.1001_2$$. So: sign 1; exponent $$2 + 127 = 129 = 10000001_2$$; mantissa $$1001$$ followed by 19 zeros. The 32 bits are `1 10000001 10010000000000000000000` = `0xC0C80000`.
 
 <figure class="nb-fig">
@@ -111,6 +116,7 @@ Going the other way, write the magnitude in base-2 scientific notation: $$6.25 =
 </figure>
 
 ### Why the exponent is biased
+
 The exponent can be negative, but it is stored as an unsigned field with an offset (the bias) instead of in two's complement. Two reasons:
 
 - With the exponent in the high bits and stored this way, larger positive floats have larger bit patterns, so hardware can compare floats almost like integers.
@@ -125,6 +131,7 @@ $$
 just under $$2^{\text{bias}+1} = 2^{16}$$. The smallest normal value uses $$E = 1$$ and $$f = 0$$: $$2^{1 - \text{bias}} = 2^{-14} \approx 6.1 \times 10^{-5}$$.
 
 ### Zero, subnormals, infinity and NaN
+
 - **$$E$$ all ones** encodes $$\pm\infty$$ (when $$f = 0$$) and NaN (when $$f \ne 0$$). Overflow produces `inf`; undefined results such as $$\infty - \infty$$ or $$0/0$$ produce NaN.
 - **$$E$$ all zeros** encodes 0 (when $$f = 0$$) and the **subnormal** numbers. For them the hidden bit is 0 instead of 1 and the exponent is pinned at its minimum:
 
@@ -139,6 +146,7 @@ The fp8 formats bend these rules. E4M3 has no infinities and only one NaN patter
 **fp16's narrow range in practice.** $$300 \times 300 = 90{,}000 > 65{,}504$$ overflows to `inf`. At the other end, the smallest fp16 subnormal is $$2^{-24} \approx 6.0 \times 10^{-8}$$, so a gradient of $$10^{-8}$$ — or Adam's default $$\epsilon = 10^{-8}$$ — rounds to 0.
 
 ## The gap between floats
+
 Because the mantissa has a fixed number of bits, every power of two starts a new block with the same number of evenly spaced values: the **absolute** gap doubles at each power of two, the **relative** gap stays about $$\varepsilon$$. Near 0 the subnormals take over and the gap stops shrinking.
 
 <figure class="nb-fig">
@@ -147,6 +155,7 @@ Because the mantissa has a fixed number of bits, every power of two starts a new
 </figure>
 
 ### Machine epsilon and the rounding error
+
 Look at one "binade", the floats between $$2^e$$ and $$2^{e+1}$$. The exponent is fixed and the mantissa takes all $$2^p$$ values, so there are $$2^p$$ evenly spaced floats with gap
 
 $$
@@ -169,11 +178,13 @@ The bound does not depend on $$e$$: every float carries the same *relative* prec
 $$p + 1$$ bits are worth $$(p+1) \log_{10} 2$$ decimal digits: about 7.2 for fp32, 3.3 for fp16 and 2.4 for bf16.
 
 ### Numbers that do not fit: 0.1, π and big integers
+
 In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, so it gets rounded: fp32 stores $$0.100000001490116\ldots$$ and fp64 stores $$0.1000000000000000055511\ldots$$ That is why, in Python (fp64), `0.1 + 0.2` gives `0.30000000000000004` and `0.1 + 0.2 == 0.3` is `False`. Never test floats with `==`; compare with a tolerance, e.g. $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
 
 π fares no better: fp32 stores $$3.1415927$$; fp16 and bf16 both store $$3.140625$$. Integers are exact in fp32 only up to $$2^{24} = 16{,}777{,}216$$ (so $$16{,}777{,}217$$ becomes $$16{,}777{,}216$$), and in bf16 only up to 256 (so 257 becomes 256).
 
 ### Lost updates and non-associative sums
+
 A weight $$w = 1.0$$ receives an update of $$0.001$$. In bf16 the gap above 1 is $$\varepsilon = 2^{-7} = 0.0078125$$, and $$0.001 < \varepsilon/2 = 0.0039$$, so $$1.0 + 0.001$$ rounds to exactly $$1.0$$: the update vanishes. In fp32 the same sum is $$1.001$$. This is why [[Mixed-Precision Training]] keeps an fp32 master copy of the weights.
 
 Rounding after every operation also breaks the laws of algebra. Float addition is not associative: in fp32, $$(10^8 + 1) - 10^8 = 0$$ but $$(10^8 - 10^8) + 1 = 1$$ (the gap between floats near $$10^8$$ is 8). Different reduction orders on a GPU therefore give slightly different results run to run.
@@ -182,11 +193,12 @@ Figure 2 shows what these rounding effects add up to over many operations.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Three panels. a: log-log plot of a running sum of 0.01 against the number of additions; the fp32 sum follows the exact line to about 10,000, the fp16 sum goes flat at 32 after 2,799 additions and the bf16 sum goes flat at 4 after 351 additions. b: error of dot products of bf16 inputs against their length from 16 to 16,384 on log axes; with a bf16 accumulator the error grows from 0.5 to 9 percent, with fp16 from 0.06 to 1.1 percent, with fp32 it stays between 1e-8 and 1.3e-6. c: excess training loss on a log scale over 3000 gradient steps of linear regression on penguins; fp32 weights fall below 1e-8, bf16 compute with fp32 master weights levels off near 2e-6, and weights stored in bf16 stop improving after about 200 steps at 0.17." loading="lazy">
-<figcaption>Figure 2. Rounding at work over many operations (computed). (a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 351 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,799 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000. (b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 accumulator, 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32. (c) Gradient descent (η = 0.01) on a linear regression predicting body mass from three measurements of 342 penguins. With the weights stored in bf16 the small updates round away: the weights stop moving after about 200 steps with the loss still 0.17 kg² above the optimum (the optimal loss is 0.15 kg², so the error has doubled). Computing in bf16 but adding the updates to an fp32 master copy, as in mixed-precision training, levels off only about 2 × 10⁻⁶ kg² above the optimum.
+<figcaption>Figure 2. What rounding does over many operations. (a) Add 0.01 again and again: bf16 gets stuck at 4 and fp16 at 32, where 0.01 is less than half the gap between floats; fp32 keeps going but drifts. (b) The error of long dot products of bf16 vectors, by the format of the running sum: up to 8.8% in bf16, almost nothing in fp32. (c) Training with bf16 weights stops early, because small updates round away; keeping an fp32 master copy fixes it. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## Range versus precision: choosing a format
+
 The formats used in deep learning, side by side:
 
 | format | bits (s/e/m) | largest value | smallest normal | $$\varepsilon$$ | bytes per 7B params |
@@ -204,6 +216,7 @@ For training this is the right trade. Activations and gradients span many orders
 Recent GPUs go one step further and multiply 4-bit floats: 1 sign, 2 exponent and 1 mantissa bit, with no codes spent on infinity or NaN. Their only magnitudes are 0, 0.5, 1, 1.5, 2, 3, 4 and 6, so these formats need a separate scale factor for every block of 16 or 32 values ([[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|MXFP4 and NVFP4]]).
 
 ## What the formats mean for training and serving
+
 - [[Mixed-Precision Training]] computes in bf16/fp16 but keeps fp32 master weights (see lost updates above) and, for fp16, scales the loss so small gradients do not underflow (see fp16's range above).
 - [[Numerical Stability]]: $$e^{x}$$ overflows fp32 already for $$x > 88.7$$, so softmax and cross-entropy need the log-sum-exp trick.
 - [[How a GPU Works#Tensor Cores|Tensor Cores]] multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.
@@ -247,6 +260,19 @@ Not necessarily. Float addition is not associative, and parallel reductions on a
 </details>
 
 ## Learn more
+
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation): overflow, underflow and conditioning in ML terms.
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): sections on fp16 range, master weights and loss scaling, with gradient histograms.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lecture on resource accounting covers fp32/fp16/bf16/fp8 and their memory cost.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Rounding at work over many operations (computed).
+
+(a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 351 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,799 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000.
+
+(b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 accumulator, 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32.
+
+(c) Gradient descent (η = 0.01) on a linear regression predicting body mass from three measurements of 342 penguins. With the weights stored in bf16 the small updates round away: the weights stop moving after about 200 steps with the loss still 0.17 kg² above the optimum (the optimal loss is 0.15 kg², so the error has doubled). Computing in bf16 but adding the updates to an fp32 master copy, as in mixed-precision training, levels off only about 2 × 10⁻⁶ kg² above the optimum.
+
+</div>

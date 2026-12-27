@@ -1,6 +1,6 @@
 ---
 title: Semi-Supervised Learning
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [limited-labels, semi-supervised]
 aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]
@@ -185,7 +185,7 @@ Under the cluster assumption the ideal is simple: find the clusters without labe
 </figure>
 
 ### When it cannot help
-Unlabelled data only tell us about $$p(x)$$. If $$p(x)$$ carries no information about $$p(y \mid x)$$, they are useless. A short Bayesian argument makes this exact. Suppose the model has parameters $$\theta$$ for $$p(y \mid x, \theta)$$ and separate parameters $$\mu$$ for $$p(x \mid \mu)$$, with independent priors $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. The joint posterior given both sets factorises:
+Unlabelled data only tell us about $$p(x)$$. If $$p(x)$$ carries no information about $$p(y \mid x)$$, they are useless. A short Bayesian argument makes this exact. Suppose the model has parameters $$\theta$$ for $$p(y \mid x, \theta)$$ and separate parameters $$\mu$$ for $$p(x \mid \mu)$$, with independent priors $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. The joint posterior given both sets factorizes:
 
 $$
 p(\theta, \mu \mid D_l, D_u) \propto p(\theta)\, p(\mu) \prod_{i=1}^{n_l} p(y_i \mid x_i, \theta)\, p(x_i \mid \mu) \prod_{j=1}^{n_u} p(u_j \mid \mu)
@@ -206,7 +206,7 @@ $$
 \mathcal{L} = \frac{1}{n_l} \sum_{i=1}^{n_l} \ell_{\text{CE}}\big(y_i, p_\theta(\cdot \mid x_i)\big) + \lambda\, \frac{1}{n_u} \sum_{j=1}^{n_u} H\big(p_\theta(\cdot \mid u_j)\big), \qquad H(p) = -\sum_{c=1}^{C} p_c \log p_c .
 $$
 
-The [[Entropy]] term is 0 for a one-hot prediction and $$\log C$$ for a uniform one. Minimising it pushes every unlabelled point away from the boundary, so the boundary moves to where there are no points. The same idea underlies transductive SVMs, which maximise the margin over the unlabelled points too ([[Support Vector Machines]]). The risk is plain: entropy can also be minimised by being confidently wrong, and a flexible network can make every unlabelled prediction confident early in training, locking in its first guesses. Entropy minimisation is rarely used alone today, but it reappears inside pseudo-labelling and the sharpening step of MixMatch.
+The [[Entropy]] term is 0 for a one-hot prediction and $$\log C$$ for a uniform one. Minimizing it pushes every unlabelled point away from the boundary, so the boundary moves to where there are no points. The same idea underlies transductive SVMs, which maximize the margin over the unlabelled points too ([[Support Vector Machines]]). The risk is plain: entropy can also be minimized by being confidently wrong, and a flexible network can make every unlabelled prediction confident early in training, locking in its first guesses. Entropy minimization is rarely used alone today, but it reappears inside pseudo-labelling and the sharpening step of MixMatch.
 
 ## Pseudo-labelling and self-training
 The simplest method of all, and one of the oldest: train on the labelled data, predict the unlabelled data, treat confident predictions as labels, retrain, repeat. In its modern deep form (**pseudo-labelling**, Lee 2013) this happens on the fly: in each batch, for each unlabelled example the current model's most likely class $$\hat y_j = \arg\max_c p_\theta(c \mid u_j)$$ becomes a target if the model is confident enough,
@@ -215,11 +215,11 @@ $$
 \mathcal{L}_u = \frac{1}{n_u} \sum_{j=1}^{n_u} \mathbb{1}\big[\max_c p_\theta(c \mid u_j) \ge \tau\big]\; \ell_{\text{CE}}\big(\hat y_j, p_\theta(\cdot \mid u_j)\big) .
 $$
 
-Lee's original version had no threshold: it used every unlabelled example and raised the weight of $$\mathcal{L}_u$$ slowly from zero. The confidence threshold was added in later work and is now standard. Training on a hard label equal to the model's own argmax lowers the entropy of that prediction, so pseudo-labelling is a form of entropy minimisation; with the threshold it acts only on confident points.
+Lee's original version had no threshold: it used every unlabelled example and raised the weight of $$\mathcal{L}_u$$ slowly from zero. The confidence threshold was added in later work and is now standard. Training on a hard label equal to the model's own argmax lowers the entropy of that prediction, so pseudo-labelling is a form of entropy minimization; with the threshold it acts only on confident points.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/semi-supervised-learning-unlabelled-losses.png" alt="Three bell-shaped curves of loss on an unlabelled example, from 0 to 0.7, against the logit of a binary classifier from -8 to 8. All three peak at 0.69 at logit 0. Entropy minimization (blue) is the widest and smooth at the top; self-training (red) has a sharp cusp at 0 and falls fastest; the sharpened target with T = 1/2 (green) lies between them, smooth at the top." width="480" loading="lazy">
-<figcaption>Figure 2. The loss that three methods put on one unlabelled example of a binary classifier, against its logit (0 is the decision boundary). All three are largest, log 2 ≈ 0.69, on the boundary and vanish as the prediction becomes confident in either direction, so each pushes unlabelled points away from the boundary. Entropy minimisation (blue) reaches furthest; self-training on the model's own hard label, here without a threshold (red), has a cusp at 0 and acts mostly near the boundary; a target sharpened with temperature ½, as in MixMatch (green), lies in between.
+<figcaption>Figure 2. The loss that three methods put on one unlabelled example of a binary classifier, against its logit (0 is the decision boundary). All three are largest, log 2 ≈ 0.69, on the boundary and vanish as the prediction becomes confident in either direction, so each pushes unlabelled points away from the boundary. Entropy minimization (blue) reaches furthest; self-training on the model's own hard label, here without a threshold (red), has a cusp at 0 and acts mostly near the boundary; a target sharpened with temperature ½, as in MixMatch (green), lies in between.
 <span class="nb-credit">Source: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 19.9. Figure file MIT licence (probml/pml-book).</span></figcaption>
 </figure>
 
@@ -236,7 +236,7 @@ Confidence must also be meaningful: overconfident networks pass the threshold wi
 A different way to use unlabelled data: the prediction should not change under perturbations that do not change the label. Add noise, dropout or augmentation to an unlabelled example twice; the two predictions should agree. This uses no labels and enforces smoothness: the function must be flat along the directions the perturbations explore, which, for good augmentations, are directions along the data manifold.
 
 ### The Π-model
-The Π-model (Laine and Aila 2017; Sajjadi et al. 2016 proposed the same idea) passes each unlabelled example through the network twice with different random augmentation and dropout, $$\tilde u, \tilde u'$$, and penalises the squared difference of the predicted distributions:
+The Π-model (Laine and Aila 2017; Sajjadi et al. 2016 proposed the same idea) passes each unlabelled example through the network twice with different random augmentation and dropout, $$\tilde u, \tilde u'$$, and penalizes the squared difference of the predicted distributions:
 
 $$
 \mathcal{L}_u = \frac{1}{n_u} \sum_{j} \big\lVert p_\theta(\cdot \mid \tilde u_j) - p_\theta(\cdot \mid \tilde u'_j) \big\rVert^2 .
@@ -287,9 +287,9 @@ $$
 \mathcal{L} = \ell_s + \lambda_u\, \ell_u .
 $$
 
-The paper uses $$\tau = 0.95$$, $$\mu = 7$$ (seven unlabelled images per labelled one) and $$\lambda_u = 1$$. The pseudo-label $$\hat q_b$$ is treated as a constant: no gradient flows through the weak branch. Note the normaliser: $$\ell_u$$ is divided by the full unlabelled batch size, not by the number of examples that pass the threshold, so early in training, when few pass, the unsupervised term is small automatically; no ramp-up schedule is needed.
+The paper uses $$\tau = 0.95$$, $$\mu = 7$$ (seven unlabelled images per labelled one) and $$\lambda_u = 1$$. The pseudo-label $$\hat q_b$$ is treated as a constant: no gradient flows through the weak branch. Note the normalizer: $$\ell_u$$ is divided by the full unlabelled batch size, not by the number of examples that pass the threshold, so early in training, when few pass, the unsupervised term is small automatically; no ramp-up schedule is needed.
 
-Why the asymmetry works: the weak view is close to the training distribution, so its prediction is the most trustworthy pseudo-label the model can produce. The strong view is hard, so matching the label there forces the model to become invariant to large distortions, which is the consistency regularisation. Predicting the label of a hard view from the label of an easy view is also exactly what prevents the model from simply confirming itself on the same input.
+Why the asymmetry works: the weak view is close to the training distribution, so its prediction is the most trustworthy pseudo-label the model can produce. The strong view is hard, so matching the label there forces the model to become invariant to large distortions, which is the consistency regularization. Predicting the label of a hard view from the label of an easy view is also exactly what prevents the model from simply confirming itself on the same input.
 
 Figure 4 shows the whole method for one unlabelled image.
 
@@ -332,10 +332,10 @@ $$
 \mathrm{Sharpen}(p, T)_c = \frac{p_c^{1/T}}{\sum_{c'} p_{c'}^{1/T}} .
 $$
 
-With $$T = 0.5$$, the average $$(0.6, 0.3, 0.1)$$ becomes $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: lower entropy, as entropy minimisation asks, but still soft. Labelled and unlabelled examples with their (pseudo-)labels are then combined with MixUp, which trains on convex combinations of pairs of inputs and of their labels. FixMatch showed that most of this machinery can be replaced by a threshold and a strong augmentation.
+With $$T = 0.5$$, the average $$(0.6, 0.3, 0.1)$$ becomes $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: lower entropy, as entropy minimization asks, but still soft. Labelled and unlabelled examples with their (pseudo-)labels are then combined with MixUp, which trains on convex combinations of pairs of inputs and of their labels. FixMatch showed that most of this machinery can be replaced by a threshold and a strong augmentation.
 
 ## Label propagation on a graph
-The graph view makes the smoothness assumption explicit. Build a graph whose nodes are all $$n = n_l + n_u$$ points, labelled and unlabelled, with edge weights $$W_{ij}$$ that are large for nearby points, for example $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ for each point's $$k$$ nearest neighbours and 0 otherwise (in practice the points are embeddings from a pretrained encoder, not raw pixels). Let $$f_i$$ be a score for class 1 at node $$i$$, fixed to $$f_i = y_i \in \{0, 1\}$$ on labelled nodes. Smoothness says connected nodes should have similar scores, so minimise
+The graph view makes the smoothness assumption explicit. Build a graph whose nodes are all $$n = n_l + n_u$$ points, labelled and unlabelled, with edge weights $$W_{ij}$$ that are large for nearby points, for example $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ for each point's $$k$$ nearest neighbours and 0 otherwise (in practice the points are embeddings from a pretrained encoder, not raw pixels). Let $$f_i$$ be a score for class 1 at node $$i$$, fixed to $$f_i = y_i \in \{0, 1\}$$ on labelled nodes. Smoothness says connected nodes should have similar scores, so minimize
 
 $$
 E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 .
@@ -356,7 +356,7 @@ $$
 f_i = \frac{1}{d_i} \sum_j W_{ij} f_j .
 $$
 
-Each unlabelled score is the weighted average of its neighbours' scores: $$f$$ is a **harmonic function** on the graph (Zhu, Ghahramani and Lafferty 2003). This suggests an iteration: with the row-normalised matrix $$P = D^{-1} W$$ ($$D$$ the diagonal matrix of degrees $$d_i$$), repeat
+Each unlabelled score is the weighted average of its neighbours' scores: $$f$$ is a **harmonic function** on the graph (Zhu, Ghahramani and Lafferty 2003). This suggests an iteration: with the row-normalized matrix $$P = D^{-1} W$$ ($$D$$ the diagonal matrix of degrees $$d_i$$), repeat
 
 $$
 f \leftarrow P f, \quad \text{then reset } f_i = y_i \text{ on the labelled nodes} .
@@ -381,7 +381,7 @@ $$
 f_u = (I - P_{uu})^{-1} P_{ul}\, f_l .
 $$
 
-$$I - P_{uu}$$ is invertible when every unlabelled node is connected to some labelled node, because then the random walk restricted to unlabelled nodes leaks probability and $$P_{uu}^t \to 0$$; the iteration converges to this solution for the same reason. A check on a path of four nodes $$1 - 2 - 3 - 4$$ with unit weights, $$f_1 = 1$$ and $$f_4 = 0$$ labelled: the harmonic conditions are $$f_2 = (1 + f_3)/2$$ and $$f_3 = (f_2 + 0)/2$$, so $$f_2 = 2/3$$ and $$f_3 = 1/3$$: the labels interpolate linearly along the chain. The closed form costs a solve with an $$n_u \times n_u$$ matrix; for large graphs the sparse iteration is used. A popular variant, label spreading (Zhou et al. 2004), lets labelled nodes change too: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ with the symmetrically normalised $$S = D^{-1/2} W D^{-1/2}$$ and $$0 < \alpha < 1$$, converging to $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, which tolerates a few wrong labels.
+$$I - P_{uu}$$ is invertible when every unlabelled node is connected to some labelled node, because then the random walk restricted to unlabelled nodes leaks probability and $$P_{uu}^t \to 0$$; the iteration converges to this solution for the same reason. A check on a path of four nodes $$1 - 2 - 3 - 4$$ with unit weights, $$f_1 = 1$$ and $$f_4 = 0$$ labelled: the harmonic conditions are $$f_2 = (1 + f_3)/2$$ and $$f_3 = (f_2 + 0)/2$$, so $$f_2 = 2/3$$ and $$f_3 = 1/3$$: the labels interpolate linearly along the chain. The closed form costs a solve with an $$n_u \times n_u$$ matrix; for large graphs the sparse iteration is used. A popular variant, label spreading (Zhou et al. 2004), lets labelled nodes change too: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ with the symmetrically normalized $$S = D^{-1/2} W D^{-1/2}$$ and $$0 < \alpha < 1$$, converging to $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, which tolerates a few wrong labels.
 
 Graph methods are only as good as the graph. On raw pixels, nearest neighbours reflect colour and background more than class; on features from a good pretrained encoder, they work well, and propagation on such features is a cheap and strong baseline.
 
@@ -394,7 +394,7 @@ Noisy Student (Xie et al. 2020) showed that plain self-training works at very la
 ## Evaluating semi-supervised methods fairly
 Semi-supervised papers are easy to over-read. Oliver et al. (2018), "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms", gave the supervised baseline the same tuning budget as the methods, and the gains shrank. For the Π-model on CIFAR-10 with 4,000 labels, the original paper reported an error falling from 34.85% to 12.36%; Oliver et al. measured 20.26% to 16.37%. Unlabelled data from classes outside the labelled set could even make a method worse than using the labels alone. The checklist:
 
-- **Same labelled split, same backbone, same training budget** for every method and for the supervised baseline. The baseline must be tuned as carefully as the method; with good augmentation and regularisation it is often much stronger than reported.
+- **Same labelled split, same backbone, same training budget** for every method and for the supervised baseline. The baseline must be tuned as carefully as the method; with good augmentation and regularization it is often much stronger than reported.
 - **A realistic validation set.** If only 250 labels exist, there is no 5,000-image labelled validation set to tune hyperparameters on. Tuning on a large validation set quietly uses far more labels than the method claims. Use a validation set no larger than the labelled set allows, or cross-validation on it ([[Train, Validation and Test Sets]]), and report how hyperparameters were chosen.
 - **Several labelled splits.** With 25 labels per class, which 25 matters a lot. Report the mean and spread over several random draws of the labelled set, not one seed ([[Experiments and Statistics]]).
 - **Compare against transfer.** Fine-tuning a pretrained model on the same labels is the baseline to beat in practice.

@@ -37,12 +37,7 @@ What to notice:
 - **The numbers simply add.** 3 + 1 = 4 steps east, 1 + 2 = 3 steps north.
 - **A detour is never shorter.** ‖a + b‖ never exceeds ‖a‖ + ‖b‖. The two are equal only when the arrows point the same way.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Does this still work in 768 dimensions?</summary>
-
 The magic of linear algebra is that intuition built on 2-D arrows keeps working in 768 dimensions: lengths, angles and projections follow the same formulas. What changes is what is typical. Two random directions in 768 dimensions are almost perpendicular ([[Dot Product and Norms]]), and random points are all about equally far apart ([[Euclidean Distance]]).
-
-</details>
 
 ## Writing a vector down
 
@@ -54,12 +49,7 @@ $$
 
 $$n$$ is the **dimension**, $$x_i$$ is the $$i$$-th **component**. In ML code a vector is a 1-D array; by convention in math it is a **column**, and $$\mathbf{x}^\top$$ (transpose) is the same numbers as a row.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">A warning for code: arrays, columns and rows</summary>
-
 **Shape bugs.** A length-3 array, a 3×1 column and a 1×3 row are different objects in NumPy/PyTorch; broadcasting can silently turn a bug into a 3×3 matrix.
-
-</details>
 
 ## Adding and scaling
 
@@ -81,21 +71,10 @@ A mini "model": with weights $$\mathbf{w} = (0.5, -1)$$, the linear combination 
 The same operations work unchanged on vectors far too long to draw. Figure 1 treats small images of handwritten digits as vectors with 64 entries each.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/vectors-digits.png" alt="Three panels. a: a small 8 by 8 pixel image of a handwritten 3, and below it a bar chart of the same 64 pixel values in reading order, each between 0 and 16, in groups of eight separated by grey lines. b: top two rows, the average image of each digit class 0 to 9, each a blurry but recognisable digit, labelled with the number of images averaged (174 to 183); bottom row, five mixtures: the 3 from panel a, halfway between it and the average 3, the average 3, halfway between the average 3 and the average 8, and the average 8. c: histogram of the distances from the 3 in panel a to every other image; the other 3s (blue) sit at smaller distances, mostly 20 to 40, than the other digits (grey), mostly 40 to 60." loading="lazy">
-<figcaption>Figure 1. A digit image is a list of 64 numbers. (a) Reading the pixels row by row gives the vector. (b) Averages and mixtures of images are images again. (c) Similar things are nearby vectors: the other 3s lie closer to this 3 than other digits do.
+<img src="/assets/img/notebook/vectors-digits.png" alt="Three panels. a: a small 8 by 8 pixel image of a handwritten 3, and below it a bar chart of the same 64 pixel values in reading order, each between 0 and 16, in groups of eight separated by grey lines. b: top two rows, the average image of each digit class 0 to 9, each a blurry but recognizable digit, labelled with the number of images averaged (174 to 183); bottom row, five mixtures: the 3 from panel a, halfway between it and the average 3, the average 3, halfway between the average 3 and the average 8, and the average 8. c: histogram of the distances from the 3 in panel a to every other image; the other 3s (blue) sit at smaller distances, mostly 20 to 40, than the other digits (grey), mostly 40 to 60." loading="lazy">
+<figcaption>Figure 1. A digit image is a list of 64 numbers. (a) Reading the pixels row by row gives the vector. (b) Averages and mixtures of images are images again. (c) Similar things are nearby vectors: the other 3s lie closer to this 3 than other digits do. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 1 in detail: all the measurements</summary>
-
-Vectors with 64 entries: the 1797 handwritten digits bundled with scikit-learn, 8 × 8 grey-level images. (a) An image is a list of numbers: read the pixels row by row and the 3 becomes x ∈ ℝ⁶⁴, with length ‖x‖ = 54.3.
-
-(b) Adding and scaling work entry by entry, so averages and mixtures of images are again images. Each class mean mₖ = (1/n)(x₁ + … + xₙ) is a linear combination with all weights 1/n. The bottom row moves along straight lines in ℝ⁶⁴: from x to the average 3, then to the average 8.
-
-(c) Similar things become nearby vectors. The other 3s are closer to x (median distance 32.9) than the other digits are (median 47.4), and for 98.8% of all images the nearest other image is the same digit.
-
-</details>
 
 ## Length and the triangle inequality
 
@@ -157,3 +136,13 @@ It has $$28 \cdot 28 = 784$$ entries. The average, $$\tfrac{1}{100}(\mathbf{x}_1
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 2 (Linear Algebra), section 2.4 on vector spaces.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.1 (scalars, vectors, matrices and tensors).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 1, "Vectors and Matrices" ("Introduction to Vectors" in the 5th edition).
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Figure 1: all the numbers.** Vectors with 64 entries: the 1797 handwritten digits bundled with scikit-learn, 8 × 8 grey-level images. (a) An image is a list of numbers: read the pixels row by row and the 3 becomes x ∈ ℝ⁶⁴, with length ‖x‖ = 54.3.
+
+(b) Adding and scaling work entry by entry, so averages and mixtures of images are again images. Each class mean mₖ = (1/n)(x₁ + … + xₙ) is a linear combination with all weights 1/n. The bottom row moves along straight lines in ℝ⁶⁴: from x to the average 3, then to the average 8.
+
+(c) Similar things become nearby vectors. The other 3s are closer to x (median distance 32.9) than the other digits are (median 47.4), and for 98.8% of all images the nearest other image is the same digit.
+
+</div>

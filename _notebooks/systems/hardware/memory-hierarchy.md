@@ -1,16 +1,18 @@
 ---
 title: Memory Hierarchy and Bandwidth
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [hardware, memory]
 aliases: [HBM, SRAM, Memory Bandwidth]
 ---
+
 > **Why it matters.** On a modern GPU, moving a number usually costs far more time than computing with it. Memory comes in levels, from tiny and fast (registers, on-chip SRAM) to huge and slow (HBM, then CPU memory), and fast ML code is mostly the art of keeping data in the fast levels. That one idea explains tiling, kernel fusion, [[FlashAttention]], why LLM decoding speed is set by HBM bandwidth, and why the [[KV Cache]] budget rules LLM serving.
 
 **Builds on:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Arithmetic Intensity and the Roofline Model]] · [[Kernels and Compilers]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
 
 ## How fast can a 7B model talk?
+
 Start with a question that has nothing to do with FLOPs. A 7B-parameter language model is served in [[Floating-Point Numbers|bf16]] on one A100 80GB, answering one user at a time. How many tokens per second can it generate at most?
 
 To produce one token, the model runs one forward pass. Every weight matrix multiplies the current token's vector, so every one of the $$7 \times 10^9$$ weights must travel from GPU memory to the compute units once per token. In bf16 that is
@@ -30,6 +32,7 @@ which caps generation at about $$1 / 7\ \text{ms} \approx 140$$ tokens per secon
 Nothing about the math would change this answer. A GPU twice as fast at FLOPs gives the same 140 tokens/s; a GPU with more bandwidth helps directly (an H100 SXM at about 3.35 TB/s reads the 14 GB in about 4.2 ms, roughly 240 tokens/s); storing the weights in 4 bits ([[Quantization|int4]], 3.5 GB) cuts the read to about 1.75 ms. This note is about the machinery behind that calculation: where data lives on a GPU, how fast each place is, and how kernels are written to read slow memory as rarely as possible.
 
 ## The levels of memory on a GPU
+
 A number used by a Tensor Core may come from five places. The closer to the cores, the smaller and faster. Approximate figures for an NVIDIA A100 80GB (SXM), as in [[How a GPU Works]]:
 
 <figure class="nb-fig">
@@ -77,6 +80,7 @@ Two more links matter once there are several GPUs. GPUs in one server talk over 
 </figure>
 
 ## Bandwidth and latency are different limits
+
 Two numbers describe a memory, and they fail in different ways.
 
 - **Latency** is how long one request waits for its first byte. A load from HBM takes several hundred clock cycles.
@@ -85,6 +89,7 @@ Two numbers describe a memory, and they fail in different ways.
 A highway is the usual picture: latency is how long the drive takes, bandwidth is how many cars per hour pass a point. Adding lanes does not shorten the drive, and a short drive does not help if there is one lane.
 
 ### Hiding latency needs bytes in flight
+
 GPUs deal with latency by not waiting for it. An SM keeps many warps resident (up to 64 warps, 2048 threads, on an A100) and switches to a warp whose data has arrived while others wait ([[How a GPU Works#Hiding latency|hiding latency]]). How much parallel work is enough? **Little's law** from queueing theory says that a pipe with bandwidth $$\beta$$ and latency $$\lambda$$ is full only if
 
 $$
@@ -100,20 +105,23 @@ $$
 or about 7.9 KB per SM. That is one 4-byte load outstanding for each of an SM's 2048 threads. A kernel with too few threads, or threads that issue one load and then wait for it, cannot reach full bandwidth even though the bandwidth exists. This is one reason small kernels on small tensors run far below every roof.
 
 ### What latency hiding cannot fix
+
 Once enough requests are in flight, latency is hidden and bandwidth is the limit. No amount of thread switching helps then: if a kernel needs 14 GB per step and the pipe carries 2.0 TB/s, it takes 7 ms. Latency is a problem of too little parallelism; bandwidth is a problem of too many bytes. The fixes differ: more warps or more independent work for the first, *fewer bytes* for the second. The rest of this note is about fewer bytes.
 
 Both limits are easy to measure on any computer. Figure 2 does it on one core of a server CPU, whose caches (L1, L2, L3) play the part of the GPU's SRAM and L2, and whose DRAM plays the part of HBM.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/memory-hierarchy-cpu-cliffs.png" alt="Three panels measured on one CPU core, with dashed lines at the L1, L2 and L3 cache sizes. a: time per load of a random pointer chase on a log scale against working-set size from 4 KB to 1 GB, a staircase of plateaus at 1.1 ns, 3.3 ns, 14 ns and 109 ns. b: read bandwidth of a sequential sum against working-set size, 80 GB/s in L1, about 52 to 56 GB/s in L2 and L3, 22 GB/s from DRAM. c: useful bandwidth against the stride between the 8-byte words read from a 256 MB array, falling from 20 GB/s at stride 8 to 3.7 GB/s at 64 bytes, about 2 GB/s beyond and 1.1 GB/s at 4,096 bytes, close to a dashed line for 22 GB/s times the used share of each 64-byte cache line." loading="lazy">
-<figcaption>Figure 2. Latency and bandwidth measured on one core of a server CPU (32 KB L1 and 512 KB L2 per core, 32 MB L3 shared by 8 cores). (a) Latency: each load's address comes from the previous load, in random order, so nothing can overlap. The time per load steps up at every cache size, from 1.1 ns in L1 to 109 ns from DRAM, a factor of 100. (b) Bandwidth: a sequential sum issues independent loads that the core and its prefetchers keep in flight. It falls only from 80 GB/s in L1 to 22 GB/s from DRAM, a factor of 3.6. By Little's law, 22 GB/s × 109 ns ≈ 2.4 KB, about 38 cache lines, must be in flight to get there. (c) The CPU version of coalescing (below): memory moves whole 64-byte lines, so reading one 8-byte word per stride wastes the rest of each line. Useful bandwidth drops from 20 GB/s for contiguous words to 3.7 GB/s at a 64-byte stride, close to the dashed line (DRAM rate × share of each line used), and to about 2 GB/s for larger strides (1.1 GB/s at 4,096 bytes).
+<figcaption>Figure 2. Latency and bandwidth on one CPU core. (a) Latency, when each load must wait for the one before: it steps up at every cache size, from 1.1 ns to 109 ns, a factor of 100. (b) Bandwidth, when the loads can overlap: it falls only from 80 to 22 GB/s. (c) Memory always moves whole 64-byte lines, so reading one 8-byte word per stride wastes the rest: useful bandwidth drops from 20 to 3.7 GB/s at a 64-byte stride. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
 ## Reuse: the whole game
+
 Compare the two headline numbers of the A100: about $$312 \times 10^{12}$$ FLOP/s and $$2.0 \times 10^{12}$$ B/s of HBM. In the time one byte arrives from HBM, the Tensor Cores could do about 156 FLOPs. A kernel that does less work than that per HBM byte leaves the cores idle. The [[Arithmetic Intensity and the Roofline Model|Roofline Model]] turns this ratio into a rule; here we look at the three techniques that raise it.
 
 ### Tiling: load once, use many times
+
 In a matrix multiplication every entry of $$A$$ is needed by a whole row of outputs. A kernel that fetches it from HBM separately for each output does 1 multiply-add per number loaded. A **tiled** kernel loads a $$T \times k_t$$ slice of $$A$$ and a $$k_t \times T$$ slice of $$B$$ into shared memory and lets all $$T^2$$ outputs of its tile use them. Each loaded number is then used $$T$$ times:
 
 $$
@@ -123,6 +131,7 @@ $$
 The larger the tile, the more reuse, but a tile must fit in shared memory and its accumulators in registers, so the size of SRAM sets the ceiling on reuse. [[How a GPU Works#Tiling: how a matmul reuses data|How a GPU Works]] works through $$T = 128$$ in detail. The same pattern, sized to the same SRAM, is the core of [[FlashAttention]], where the "tile" is a block of queries and the data reused is a block of keys and values.
 
 ### Fusion: don't write what you will read right back
+
 Elementwise operations cannot reuse data: each input element is used once. What they can avoid is *round trips*. Take a bias add, a scale and a GELU applied to an activation tensor of $$M$$ elements in bf16. As three separate kernels, each reads $$2M$$ bytes and writes $$2M$$:
 
 $$
@@ -132,9 +141,11 @@ $$
 The fused kernel keeps the intermediate values in registers, does the same FLOPs and runs about 3× faster, because the time was all in the bytes. This is what `torch.compile`, XLA and hand-written fused kernels (fused LayerNorm, fused softmax, fused Adam) do. Fusion also saves the per-kernel launch overhead of a few microseconds, which matters for small tensors.
 
 ### Recompute instead of store
+
 Sometimes the cheapest way to get a number back is to compute it again. If a value costs a few FLOPs per byte to recompute but would cost a round trip through HBM to store and reload, recomputing wins whenever the kernel is memory-bound. FlashAttention's backward pass recomputes the attention scores instead of saving them, and activation checkpointing ([[FLOPs and Memory of a Transformer#Activation memory|Activation memory]]) recomputes a whole layer's forward pass to save memory capacity.
 
 ## Access patterns: coalescing
+
 HBM delivers data in chunks. On NVIDIA GPUs a global-memory access is served in 32-byte *sectors*, and the memory system combines the requests of the 32 threads of a warp into as few sectors as possible. So *which* addresses a warp reads matters, not just how many bytes it uses.
 
 **Coalesced.** Thread $$i$$ reads element $$i$$ of an fp32 array. The 32 threads read 32 consecutive 4-byte words, 128 contiguous bytes: exactly 4 sectors. Every byte fetched is used.
@@ -144,6 +155,7 @@ HBM delivers data in chunks. On NVIDIA GPUs a global-memory access is served in 
 This is why tensor layout matters in practice. A PyTorch `.transpose()` or `.permute()` only changes strides; the next kernel may then read memory in a strided pattern. Calling `.contiguous()` pays one copy to put the elements back in row-major order so later kernels read them coalesced. Kernels that must read a matrix "the wrong way", such as a transpose, stage tiles through shared memory: read rows coalesced from HBM, then read columns from SRAM, where strided access is cheap (as long as it avoids *bank conflicts*, threads of a warp hitting the same one of shared memory's 32 banks).
 
 ## Capacity: what has to fit where
+
 Bandwidth sets how fast a step runs; capacity sets whether it runs at all. At each level the question is the same: does the working set fit?
 
 - **In SRAM**, per thread block: a matmul tile or a FlashAttention block must fit in about 100–200 KB, which caps the tile size and therefore the reuse.
@@ -151,6 +163,7 @@ Bandwidth sets how fast a step runs; capacity sets whether it runs at all. At ea
 - **In host memory**: offloading optimizer state or KV cache blocks to the CPU is possible and used in practice, but only when the transfer can overlap with other work, since every byte crosses a 32 GB/s link.
 
 ## Back to decoding
+
 The opening example is now a one-line roofline argument. Batch-1 decoding multiplies each weight matrix by a single vector: about 2 FLOPs per 2-byte weight, an intensity near 1 FLOP/byte, two orders of magnitude below the 156 the chip needs. Its speed is therefore
 
 $$
@@ -203,7 +216,20 @@ By Little's law, $$3.35 \times 10^{12} \times 425 \times 10^{-9} \approx 1.4$$ M
 </details>
 
 ## Learn more
+
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): the "memory bandwidth" section and why operator fusion helps.
 - [FlashAttention paper](https://arxiv.org/abs/2205.14135): Figure 1 (left) and Section 2.1 summarize the GPU memory hierarchy and how IO-awareness exploits it.
 - [NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/): the "GPU Memory" section of the programming model, and the "Memory Performance" section on access patterns (coalescing, shared memory bank conflicts).
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on GPU architecture, latency hiding and bandwidth-bound programs.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Latency and bandwidth measured on one core of a server CPU (32 KB L1 and 512 KB L2 per core, 32 MB L3 shared by 8 cores).
+
+(a) Latency: each load's address comes from the previous load, in random order, so nothing can overlap. The time per load steps up at every cache size, from 1.1 ns in L1 to 109 ns from DRAM, a factor of 100.
+
+(b) Bandwidth: a sequential sum issues independent loads that the core and its prefetchers keep in flight. It falls only from 80 GB/s in L1 to 22 GB/s from DRAM, a factor of 3.6. By Little's law, 22 GB/s × 109 ns ≈ 2.4 KB, about 38 cache lines, must be in flight to get there.
+
+(c) The CPU version of coalescing (below): memory moves whole 64-byte lines, so reading one 8-byte word per stride wastes the rest of each line. Useful bandwidth drops from 20 GB/s for contiguous words to 3.7 GB/s at a 64-byte stride, close to the dashed line (DRAM rate × share of each line used), and to about 2 GB/s for larger strides (1.1 GB/s at 4,096 bytes).
+
+</div>

@@ -1,5 +1,5 @@
 // Interactive figures: ml widgets (Part II, chapters 1–4). Registered with the core in notebook-widgets.js.
-// regression · bias-variance · logistic · knn · kmeans · pca · sgd
+// regression · bias-variance · logistic · knn · kmeans · pca · sgd · threshold · valley · gridworld · bandit · flow
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -1757,6 +1757,24 @@
       e2 = (A11 + 1) / 2 - disc,
       ang = Math.atan2(e1 - A11, A12); // eigenvector (A12, e1 − A11)
     var box = H.controls(root);
+    var mo = c.play
+      ? player(box, {
+          play: "▶ Take the steps",
+          label: "steps",
+          min: 1,
+          max: 200,
+          step: 1,
+          value: T,
+          ms: 7000,
+          path: function (u) {
+            return Math.max(1, Math.round(u * (c.steps || 60)));
+          },
+          show: function (v) {
+            T = v;
+            draw();
+          },
+        })
+      : null;
     H.slider(box, {
       label: "learning rate η",
       min: 0.01,
@@ -1785,17 +1803,18 @@
         draw();
       },
     });
-    H.slider(box, {
-      label: "steps",
-      min: 1,
-      max: 200,
-      step: 1,
-      value: T,
-      oninput: function (v) {
-        T = v;
-        draw();
-      },
-    });
+    if (!mo)
+      H.slider(box, {
+        label: "steps",
+        min: 1,
+        max: 200,
+        step: 1,
+        value: T,
+        oninput: function (v) {
+          T = v;
+          draw();
+        },
+      });
     var btns = H.htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box);
     H.button(btns, "New random batches", function () {
       seed++;
@@ -1888,8 +1907,12 @@
       var vals = lf.concat(ls).map(lg),
         lo = Math.floor(Math.min.apply(null, vals)),
         hi = Math.ceil(Math.max.apply(null, vals));
+      if (mo) {
+        lo = Math.min(lo, -4);
+        hi = Math.max(hi, 1);
+      }
       if (hi - lo < 2) lo = hi - 2;
-      var P = frame(392, 530, 30, 250, 0, Math.max(1, T), lo, hi);
+      var P = frame(392, 530, 30, 250, 0, mo ? Math.max(c.steps || 60, T) : Math.max(1, T), lo, hi);
       text(svg, 461, 16, "L − L* (log scale)", "ts tc");
       for (var e = lo; e <= hi; e++) {
         svgEl("line", { class: "grid", x1: P.px0, y1: P.Y(e), x2: P.px1, y2: P.Y(e) }, svg);
@@ -1897,7 +1920,7 @@
       }
       svgEl("line", { class: "ax", x1: P.px0, y1: P.py1, x2: P.px1, y2: P.py1 }, svg);
       text(svg, P.px0, P.py1 + 14, "0", "ts tc");
-      text(svg, P.px1, P.py1 + 14, String(T), "ts tc");
+      text(svg, P.px1, P.py1 + 14, String(P.x1), "ts tc");
       text(svg, 461, P.py1 + 28, "step", "ts tc");
       function curve(arr, cls) {
         svgEl("path", {
@@ -1947,6 +1970,735 @@
         }
       },
     });
+    draw();
+  });
+
+  // ---------- helpers for the moving figures ----------
+  function buttonRow(box) {
+    return H.htmlEl("div", { class: "nbw-ctl nbw-buttons" }, box);
+  }
+  function mid(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  // A Play button and a slider that share one value. Moving the slider, or any other control, stops the motion.
+  // o: play (button label), label, min, max, step, value, fmt, ms, path(u) -> value for u from 0 to 1, show(value)
+  function player(box, o) {
+    var turn = 0,
+      row = buttonRow(box);
+    H.button(row, o.play, function () {
+      if (!window.requestAnimationFrame) return seek(o.path(1));
+      var id = ++turn,
+        t0 = null;
+      show(o.path(0));
+      window.requestAnimationFrame(function step(now) {
+        if (id !== turn) return;
+        if (t0 === null) t0 = now;
+        var u = mid((now - t0) / o.ms, 0, 1);
+        show(o.path(u));
+        if (u < 1) window.requestAnimationFrame(step);
+      });
+    });
+    var input = H.slider(box, { label: o.label, min: o.min || 0, max: o.max, step: o.step, value: o.value, fmt: o.fmt, oninput: seek });
+    var val = input.parentNode && input.parentNode.querySelector ? input.parentNode.querySelector("b") : null;
+    function show(v) {
+      input.value = v;
+      if (val) val.textContent = (o.fmt || String)(parseFloat(input.value));
+      o.show(v);
+    }
+    function seek(v) {
+      turn++;
+      show(v);
+    }
+    return { seek: seek, buttons: row };
+  }
+  function lineOf(pts) {
+    return pts
+      .map(function (p, i) {
+        return (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1);
+      })
+      .join(" ");
+  }
+  function arrowTo(g, x1, y1, x2, y2, line, fill, size) {
+    var a = Math.atan2(y2 - y1, x2 - x1),
+      s = size || 7;
+    svgEl("line", { class: line, x1: x1, y1: y1, x2: x2 - s * 0.7 * Math.cos(a), y2: y2 - s * 0.7 * Math.sin(a) }, g);
+    svgEl("path", { class: fill, d: "M" + x2.toFixed(1) + "," + y2.toFixed(1) + " L" + (x2 - s * Math.cos(a - 0.45)).toFixed(1) + "," + (y2 - s * Math.sin(a - 0.45)).toFixed(1) + " L" + (x2 - s * Math.cos(a + 0.45)).toFixed(1) + "," + (y2 - s * Math.sin(a + 0.45)).toFixed(1) + " Z" }, g);
+  }
+
+  // ---------- threshold: 1,000 patients, 10 of them sick, sorted by a sliding threshold ----------
+  window.NBWidgets.register("threshold", function (root, c) {
+    var N = 990,
+      r = H.rng(11),
+      i,
+      z = [];
+    for (i = 0; i < N; i++) z.push(gauss(r) * 1.1);
+    var top = z.slice().sort(function (a, b) {
+      return b - a;
+    });
+    var cut = (top[21] + top[22]) / 2; // exactly 22 healthy people score at least 0.5
+    var well = z.map(function (v) {
+      return { s: 1 / (1 + Math.exp(cut - v)), y: r() };
+    });
+    var sick = [0.97, 0.93, 0.9, 0.84, 0.79, 0.71, 0.63, 0.55, 0.38, 0.21];
+    function count(t) {
+      var tp = 0,
+        fp = 0;
+      sick.forEach(function (s) {
+        if (s >= t) tp++;
+      });
+      well.forEach(function (p) {
+        if (p.s >= t) fp++;
+      });
+      return { tp: tp, fp: fp, fn: 10 - tp, tn: N - fp };
+    }
+    var t = c.t || 0.5;
+    var box = H.controls(root);
+    var pl = player(box, {
+      play: "▶ Lower the threshold",
+      label: "raise the alarm from score",
+      max: 1,
+      step: 0.01,
+      value: t,
+      ms: 9000,
+      fmt: function (v) {
+        return v.toFixed(2);
+      },
+      path: function (u) {
+        return 1 - u;
+      },
+      show: function (v) {
+        t = v;
+        draw();
+      },
+    });
+    [
+      ["alarm for nobody", 1],
+      ["30 alarms", 0.5],
+      ["alarm for everybody", 0],
+    ].forEach(function (b) {
+      H.button(pl.buttons, b[0], function () {
+        pl.seek(b[1]);
+      });
+    });
+    var svg = H.makeSvg(root, 640, 330, "sick and healthy patients on a score axis with a movable threshold, and precision and recall below");
+    var out = H.readout(root);
+    var F = frame(74, 414, 214, 296, 0, 1, 0, 1);
+    var curve = [];
+    for (i = 0; i <= 100; i++) {
+      var k = count(i / 100);
+      curve.push({ t: i / 100, r: k.tp / 10, p: k.tp + k.fp ? k.tp / (k.tp + k.fp) : null });
+    }
+    function draw() {
+      clear(svg);
+      var k = count(t),
+        x = F.X(t),
+        flagged = k.tp + k.fp;
+      svgEl("rect", { x: x, y: 22, width: Math.max(0, F.px1 - x), height: 170, class: "f2", "fill-opacity": 0.08 }, svg);
+      text(svg, 66, 48, "sick", "ts", { "text-anchor": "end" });
+      text(svg, 66, 126, "healthy", "ts", { "text-anchor": "end" });
+      well.forEach(function (p) {
+        var on = p.s >= t;
+        svgEl("circle", { cx: F.X(p.s).toFixed(1), cy: (72 + p.y * 112).toFixed(1), r: on ? 2.6 : 1.7, class: on ? "f1" : "fm", style: "fill-opacity:" + (on ? 0.9 : 0.35) }, svg);
+      });
+      sick.forEach(function (s, j) {
+        var on = s >= t;
+        svgEl("circle", { cx: F.X(s), cy: 40 + (j % 2) * 10, r: 5, class: on ? "f3" : "c2 thick" }, svg);
+      });
+      svgEl("line", { class: "c2 thick", x1: x, y1: 18, x2: x, y2: F.py1 }, svg);
+      text(svg, mid(x, 110, 380), 13, "alarm →", "ts tc");
+      // precision and recall for every threshold
+      [0, 0.5, 1].forEach(function (v) {
+        svgEl("line", { class: "grid", x1: F.px0, y1: F.Y(v), x2: F.px1, y2: F.Y(v) }, svg);
+        text(svg, F.px0 - 5, F.Y(v) + 4, 100 * v + "%", "ts", { "text-anchor": "end" });
+        text(svg, F.X(v), F.py1 + 14, String(v), "ts tc");
+      });
+      text(svg, F.px1, F.py1 + 28, "score given by the model", "ts", { "text-anchor": "end" });
+      svgEl("path", { class: "c3 thick", fill: "none", d: lineOf(curve.map(function (q) {
+        return [F.X(q.t), F.Y(q.r)];
+      })) }, svg);
+      svgEl("path", { class: "c1 thick", fill: "none", d: lineOf(curve.filter(function (q) {
+        return q.p !== null;
+      }).map(function (q) {
+        return [F.X(q.t), F.Y(q.p)];
+      })) }, svg);
+      svgEl("circle", { cx: x, cy: F.Y(k.tp / 10), r: 4.5, class: "f3" }, svg);
+      if (flagged) svgEl("circle", { cx: x, cy: F.Y(k.tp / flagged), r: 4.5, class: "f1" }, svg);
+      // panel
+      var P = 440;
+      function row(y, cls, s, n) {
+        svgEl("circle", { cx: P + 5, cy: y - 4, r: 5, class: cls, style: cls === "fm" ? "fill-opacity:0.35" : "" }, svg);
+        text(svg, P + 18, y, T(s) + ": " + n, "t", { "font-size": 13 });
+      }
+      row(40, "f3", "sick, caught", k.tp);
+      row(62, "c2 thick", "sick, missed", k.fn);
+      row(84, "f1", "healthy, false alarm", k.fp);
+      row(106, "fm", "healthy, left alone", k.tn);
+      text(svg, P, 146, T("sick people caught: ") + 10 * k.tp + "%", "f3", { "font-size": 13, "font-weight": 700 });
+      text(svg, P, 162, "(recall)", "ts");
+      text(svg, P, 190, T("alarms that are right: ") + (flagged ? Math.round((100 * k.tp) / flagged) + "%" : "–"), "f1", { "font-size": 13, "font-weight": 700 });
+      text(svg, P, 206, "(precision)", "ts");
+      text(svg, P, 236, T("correct answers: ") + ((k.tp + k.tn) / 10).toFixed(1) + "%", "t", { "font-size": 13 });
+      text(svg, P, 252, "(accuracy)", "ts");
+      out.textContent = !flagged
+        ? T("No alarm at all: 99% of the answers are correct, and not one sick person is found.")
+        : flagged === 1000
+          ? T("Everybody gets an alarm: no sick person is missed, but 99 alarms out of 100 are false.")
+          : flagged + T(flagged === 1 ? " alarm, " : " alarms, ") + k.tp + T(k.tp === 1 ? " of them for a sick person. " : " of them for sick people. ") + (k.fn ? T("Lower the threshold to miss fewer, at the price of more false alarms.") : T("Nobody sick is missed, but healthy people pay for it with false alarms."));
+    }
+    draw();
+  });
+
+  // ---------- valley: gradient descent on (w − 3)², one step at a time ----------
+  window.NBWidgets.register("valley", function (root, c) {
+    var n = 12,
+      lr = c.lr || 0.1,
+      at = 0;
+    function dist(k) {
+      return -3 * Math.pow(1 - 2 * lr, k);
+    }
+    function loss(d) {
+      return d * d;
+    }
+    var box = H.controls(root);
+    var pl = player(box, {
+      play: "▶ Walk downhill",
+      label: "steps taken",
+      max: n,
+      step: 0.05,
+      value: 0,
+      ms: 7000,
+      fmt: function (v) {
+        return String(Math.floor(v + 1e-9));
+      },
+      path: function (u) {
+        var x = u * n,
+          k = Math.min(Math.floor(x), n - 1);
+        return u >= 1 ? n : k + mid((x - k) / 0.7, 0, 1);
+      },
+      show: function (v) {
+        at = v;
+        draw();
+      },
+    });
+    var eta = H.slider(box, {
+      label: "step size η",
+      min: 0.02,
+      max: 1.2,
+      step: 0.01,
+      value: lr,
+      fmt: function (v) {
+        return v.toFixed(2);
+      },
+      oninput: function (v) {
+        lr = v;
+        pl.seek(0);
+      },
+    });
+    var val = eta.parentNode && eta.parentNode.querySelector ? eta.parentNode.querySelector("b") : null;
+    [
+      ["small: 0.1", 0.1],
+      ["just right: 0.5", 0.5],
+      ["large: 0.9", 0.9],
+      ["too large: 1.1", 1.1],
+    ].forEach(function (b) {
+      H.button(pl.buttons, b[0], function () {
+        lr = b[1];
+        eta.value = lr;
+        if (val) val.textContent = lr.toFixed(2);
+        pl.seek(0);
+      });
+    });
+    var svg = H.makeSvg(root, 640, 300, "a ball stepping down a valley, and its height after each step");
+    var out = H.readout(root);
+    var F = frame(16, 376, 16, 262, -2.7, 8.7, 0, 30),
+      P = frame(440, 624, 34, 250, 0, n, 0, 30),
+      clipA = newId();
+    function draw() {
+      clear(svg);
+      var g = svgEl("g", { "clip-path": clipRect(svg, F, clipA) }, svg),
+        pts = [],
+        i;
+      for (i = 0; i <= 90; i++) {
+        var w = F.x0 + ((F.x1 - F.x0) * i) / 90;
+        pts.push([F.X(w), F.Y(loss(w - 3))]);
+      }
+      svgEl("path", { class: "c1 thick", fill: "none", d: lineOf(pts) }, g);
+      var k = Math.min(n, Math.floor(at + 1e-9)),
+        part = at - k,
+        here = dist(k) + (k < n ? part * (dist(k + 1) - dist(k)) : 0);
+      for (i = 0; i <= k; i++) {
+        var a = dist(i);
+        if (loss(a) > 200) break;
+        if (i < k) svgEl("line", { class: "c2 dash", x1: F.X(3 + a), y1: F.Y(loss(a)), x2: F.X(3 + dist(i + 1)), y2: F.Y(loss(dist(i + 1))) }, g);
+        svgEl("circle", { cx: F.X(3 + a), cy: F.Y(loss(a)), r: 3, class: "f2", "fill-opacity": 0.5 }, g);
+      }
+      svgEl("line", { class: "ax", x1: F.px0, y1: F.py1, x2: F.px1, y2: F.py1 }, svg);
+      [0, 3, 6].forEach(function (v) {
+        text(svg, F.X(v), F.py1 + 14, String(v).replace("-", "−"), "ts tc");
+      });
+      text(svg, F.px1, F.py1 + 28, "position w", "ts", { "text-anchor": "end" });
+      svgEl("circle", { cx: F.X(3), cy: F.Y(0), r: 4, class: "f3" }, svg);
+      text(svg, F.X(3), F.py1 + 28, "lowest point", "ts tc");
+      svgEl("circle", { cx: F.X(3 + here), cy: F.Y(loss(here)), r: 7, class: "f2" }, g);
+      // height after each step
+      text(svg, P.px0, 20, "height after each step", "tb");
+      [0, 10, 20, 30].forEach(function (v) {
+        svgEl("line", { class: "grid", x1: P.px0, y1: P.Y(v), x2: P.px1, y2: P.Y(v) }, svg);
+        text(svg, P.px0 - 5, P.Y(v) + 4, String(v), "ts", { "text-anchor": "end" });
+      });
+      var bw = (P.px1 - P.px0) / (n + 1);
+      for (i = 0; i <= k; i++) {
+        var L = loss(dist(i)),
+          h = P.py1 - P.Y(Math.min(L, 30));
+        svgEl("rect", { x: P.px0 + i * bw + 1.5, y: P.py1 - h, width: bw - 3, height: h, class: "f2", "fill-opacity": 0.8 }, svg);
+        if (i % 3 === 0) text(svg, P.px0 + (i + 0.5) * bw, P.py1 + 14, String(i), "ts tc");
+      }
+      text(svg, P.px1, P.py1 + 28, "step", "ts", { "text-anchor": "end" });
+      var f = 1 - 2 * lr,
+        now = loss(dist(k));
+      var msg = T("After ") + k + T(k === 1 ? " step: w = " : " steps: w = ") + (3 + dist(k)).toFixed(2).replace("-", "−") + T(", height ") + (now < 0.005 ? now.toFixed(4) : now.toFixed(2)) + ". ";
+      if (Math.abs(f) < 1e-9) msg += T("This step size lands on the lowest point in one step.");
+      else if (Math.abs(Math.abs(f) - 1) < 1e-9) msg += T("The ball jumps from one side to the other and never gets lower.");
+      else if (f > 0) msg += T("Every step covers the same share of the remaining distance: ") + Math.round(100 * (1 - f)) + "%.";
+      else if (f > -1) msg += T("Every step jumps over the lowest point, but lands a little lower on the other side.");
+      else msg += T("Every step jumps over the lowest point and lands higher than before.");
+      if (Math.abs(here) > 5.6) msg += " " + T("The ball has left the picture.");
+      out.textContent = msg;
+    }
+    draw();
+  });
+
+  // ---------- gridworld: tabular Q-learning, one episode after another ----------
+  window.NBWidgets.register("gridworld", function (root, c) {
+    var R = 3,
+      C = 4,
+      WALL = 5,
+      GOAL = 3,
+      PIT = 7,
+      START = 8,
+      MAX = c.episodes || 150,
+      gamma = 0.9,
+      alpha = 0.5,
+      eps = c.eps === undefined ? 0.3 : c.eps,
+      seed = c.seed || 9,
+      ep = 0,
+      log;
+    var MOVE = [
+      [-1, 0],
+      [0, 1],
+      [1, 0],
+      [0, -1],
+    ];
+    function next(s, a) {
+      var i = Math.floor(s / C) + MOVE[a][0],
+        j = (s % C) + MOVE[a][1];
+      if (i < 0 || j < 0 || i >= R || j >= C || i * C + j === WALL) return s;
+      return i * C + j;
+    }
+    function learn() {
+      var r = H.rng(seed * 7919 + 13),
+        Q = [],
+        s,
+        a;
+      for (var i = 0; i < 20; i++) r();
+      for (s = 0; s < R * C; s++) Q.push([0, 0, 0, 0]);
+      log = [{ Q: copy(Q), path: [START], end: null }];
+      for (var e = 0; e < MAX; e++) {
+        s = START;
+        var path = [s];
+        while (s !== GOAL && s !== PIT && path.length < 200) {
+          var m = Math.max.apply(null, Q[s]),
+            best = [0, 1, 2, 3].filter(function (b) {
+              return Q[s][b] > m - 1e-12;
+            });
+          a = r() < eps ? Math.min(3, Math.floor(r() * 4)) : best[Math.min(best.length - 1, Math.floor(r() * best.length))];
+          var t = next(s, a),
+            target = t === GOAL ? 1 : t === PIT ? -1 : gamma * Math.max.apply(null, Q[t]);
+          Q[s][a] += alpha * (target - Q[s][a]);
+          s = t;
+          path.push(s);
+        }
+        log.push({ Q: copy(Q), path: path, end: s });
+      }
+    }
+    function copy(Q) {
+      return Q.map(function (q) {
+        return q.slice();
+      });
+    }
+    learn();
+    var box = H.controls(root);
+    // the first episodes are the interesting ones, so the motion starts slowly
+    var pl = player(box, {
+      play: "▶ Let it practise",
+      label: "episodes played",
+      max: MAX,
+      step: 1,
+      value: 0,
+      ms: 11000,
+      path: function (u) {
+        return Math.round(MAX * u * u * u + Math.min(1, 1.5 * u) * 6 * (1 - u * u * u));
+      },
+      show: function (v) {
+        ep = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "random moves ε",
+      min: 0,
+      max: 1,
+      step: 0.1,
+      value: eps,
+      fmt: function (v) {
+        return Math.round(100 * v) + "%";
+      },
+      oninput: function (v) {
+        eps = v;
+        learn();
+        pl.seek(ep);
+      },
+    });
+    H.button(pl.buttons, "new run", function () {
+      seed++;
+      learn();
+      pl.seek(0);
+    });
+    var S = 88,
+      X0 = 14,
+      Y0 = 14;
+    var svg = H.makeSvg(root, 640, 296, "a grid of cells whose learned values spread back from the goal");
+    var out = H.readout(root);
+    function cx(s) {
+      return X0 + ((s % C) + 0.5) * S;
+    }
+    function cy(s) {
+      return Y0 + (Math.floor(s / C) + 0.5) * S;
+    }
+    function draw() {
+      clear(svg);
+      var now = log[ep],
+        known = 0,
+        s;
+      for (s = 0; s < R * C; s++) {
+        var x = cx(s) - S / 2,
+          y = cy(s) - S / 2;
+        if (s === WALL) {
+          svgEl("rect", { x: x, y: y, width: S, height: S, class: "fm", style: "fill-opacity:0.3" }, svg);
+          text(svg, cx(s), cy(s) + 4, "wall", "ts tc");
+          continue;
+        }
+        if (s === GOAL || s === PIT) {
+          svgEl("rect", { x: x, y: y, width: S, height: S, class: s === GOAL ? "f3" : "f2", "fill-opacity": 0.35 }, svg);
+          text(svg, cx(s), cy(s) + 7, s === GOAL ? "+1" : "−1", "tb tc", { "font-size": 20 });
+          continue;
+        }
+        var q = now.Q[s],
+          v = Math.max.apply(null, q),
+          a = q.indexOf(v);
+        if (v > 5e-4) {
+          known++;
+          svgEl("rect", { x: x, y: y, width: S, height: S, class: "f1", "fill-opacity": (0.08 + 0.55 * v).toFixed(3) }, svg);
+          var dx = MOVE[a][1],
+            dy = MOVE[a][0];
+          arrowTo(svg, cx(s) - dx * 13, cy(s) + 6 - dy * 13, cx(s) + dx * 17, cy(s) + 6 + dy * 17, "c3 thick", "f3", 9);
+        }
+        text(svg, x + 6, y + 15, v > 5e-4 ? v.toFixed(2) : "0", v > 5e-4 ? "tb" : "ts", { "font-size": 12 });
+      }
+      for (var i = 0; i <= C; i++) svgEl("line", { class: "cm thin", x1: X0 + i * S, y1: Y0, x2: X0 + i * S, y2: Y0 + R * S }, svg);
+      for (i = 0; i <= R; i++) svgEl("line", { class: "cm thin", x1: X0, y1: Y0 + i * S, x2: X0 + C * S, y2: Y0 + i * S }, svg);
+      text(svg, X0 + 6, Y0 + R * S - 7, "start here", "ts");
+      if (ep) {
+        svgEl("path", { class: "c2", fill: "none", "stroke-opacity": 0.75, d: lineOf(now.path.map(function (p, k) {
+          var w = k * 2.4;
+          return [cx(p) + 7 * Math.sin(w), cy(p) + 24 + 6 * Math.cos(w)];
+        })) }, svg);
+      }
+      var P = 392;
+      text(svg, P, 32, "number: value learned so far", "ts");
+      text(svg, P, 50, "green arrow: best move so far", "ts");
+      text(svg, P, 68, "orange line: the last walk", "ts");
+      text(svg, P, 104, T("cells with a value: ") + known + T(" of 9"), "tb");
+      text(svg, P, 134, "moves in the last 60 episodes", "ts");
+      // length of each episode
+      var F = frame(P + 22, 626, 144, 262, 0, 60, 0, 40),
+        lo = Math.max(1, ep - 59);
+      [0, 20, 40].forEach(function (v) {
+        svgEl("line", { class: "grid", x1: F.px0, y1: F.Y(v), x2: F.px1, y2: F.Y(v) }, svg);
+        text(svg, F.px0 - 4, F.Y(v) + 4, v === 40 ? "40+" : String(v), "ts", { "text-anchor": "end" });
+      });
+      for (i = lo; i <= ep; i++) {
+        var m = Math.min(40, log[i].path.length - 1);
+        svgEl("rect", { x: F.X(i - lo) + 0.4, y: F.Y(m), width: 2.6, height: F.py1 - F.Y(m), class: log[i].end === GOAL ? "f3" : "f2" }, svg);
+      }
+      svgEl("rect", { x: F.px0, y: 274, width: 9, height: 9, class: "f3" }, svg);
+      text(svg, F.px0 + 13, 283, "reached +1", "ts");
+      svgEl("rect", { x: F.px0 + 98, y: 274, width: 9, height: 9, class: "f2" }, svg);
+      text(svg, F.px0 + 111, 283, "did not", "ts");
+      if (!ep) out.textContent = T("Nothing is known yet: every value is 0, so the first walk is blind.");
+      else {
+        var n = now.path.length - 1;
+        out.textContent = T("Episode ") + ep + ": " + n + T(now.end === GOAL ? " moves, reached +1. " : now.end === PIT ? " moves, fell into −1. " : " moves, gave up. ") + (known === 9 ? T("Every cell now knows a way towards the goal.") : known ? T("Values appear next to the goal first and spread back from there.") : T("Still no cell has a positive value."));
+      }
+    }
+    draw();
+  });
+
+  // ---------- bandit: a softmax policy that learns from one try at a time ----------
+  window.NBWidgets.register("bandit", function (root, c) {
+    var rew = c.rewards || [1, 2, 4],
+      MAX = c.tries || 80,
+      lr = c.lr || 0.2,
+      base = !!c.baseline,
+      seed = c.seed || 1,
+      at = 0,
+      log;
+    var LINE = ["c1 thick", "c2 thick", "c3 thick"],
+      FILL = ["f1", "f2", "f3"];
+    function learn() {
+      var r = H.rng(seed * 6101 + 5),
+        th = [0, 0, 0];
+      for (var i = 0; i < 20; i++) r();
+      log = [{ p: H.softmax(th, 1), a: -1 }];
+      for (var k = 0; k < MAX; k++) {
+        var p = H.softmax(th, 1),
+          u = r(),
+          a = u < p[0] ? 0 : u < p[0] + p[1] ? 1 : 2,
+          b = base
+            ? p.reduce(function (s, v, j) {
+                return s + v * rew[j];
+              }, 0)
+            : 0;
+        for (var j = 0; j < 3; j++) th[j] += lr * (rew[a] - b) * ((j === a ? 1 : 0) - p[j]);
+        log.push({ p: H.softmax(th, 1), a: a, w: rew[a] - b });
+      }
+    }
+    learn();
+    var box = H.controls(root);
+    var pl = player(box, {
+      play: "▶ Try, then adjust",
+      label: "tries",
+      max: MAX,
+      step: 1,
+      value: 0,
+      ms: 11000,
+      path: function (u) {
+        return Math.round(MAX * u * u * 0.8 + MAX * u * 0.2);
+      },
+      show: function (v) {
+        at = v;
+        draw();
+      },
+    });
+    H.slider(box, {
+      label: "step size η",
+      min: 0.05,
+      max: 2,
+      step: 0.05,
+      value: lr,
+      fmt: function (v) {
+        return v.toFixed(2);
+      },
+      oninput: function (v) {
+        lr = v;
+        learn();
+        pl.seek(at);
+      },
+    });
+    H.button(pl.buttons, "new run", function () {
+      seed++;
+      learn();
+      pl.seek(0);
+    });
+    H.toggle(box, "judge each reward against the current average (a baseline)", base, function (v) {
+      base = v;
+      learn();
+      pl.seek(at);
+    });
+    var svg = H.makeSvg(root, 640, 290, "the probability of three actions while the policy learns from its own tries");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var now = log[at],
+        was = log[Math.max(0, at - 1)],
+        F = frame(40, 280, 46, 232, 0, 3, 0, 1),
+        G = frame(350, 590, 46, 232, 0, MAX, 0, 1),
+        j;
+      text(svg, F.px0, 18, "chance of choosing each action", "tb");
+      text(svg, G.px0, 18, "the same chances, try by try", "tb");
+      [0, 0.5, 1].forEach(function (v) {
+        [F, G].forEach(function (Z) {
+          svgEl("line", { class: "grid", x1: Z.px0, y1: Z.Y(v), x2: Z.px1, y2: Z.Y(v) }, svg);
+          text(svg, Z.px0 - 5, Z.Y(v) + 4, 100 * v + "%", "ts", { "text-anchor": "end" });
+        });
+      });
+      for (j = 0; j < 3; j++) {
+        var x = F.X(j + 0.5),
+          y = F.Y(now.p[j]);
+        svgEl("rect", { x: x - 24, y: y, width: 48, height: F.py1 - y, class: FILL[j], "fill-opacity": 0.75 }, svg);
+        text(svg, x, y - 6, Math.round(100 * now.p[j]) + "%", "t tc", { "font-size": 12 });
+        if (now.a === j) svgEl("rect", { x: x - 38, y: F.py1 + 3, width: 76, height: 36, rx: 5, class: "cm thick", fill: "none" }, svg);
+        text(svg, x, F.py1 + 18, T("action ") + (j + 1), "t tc", { "font-size": 12 });
+        text(svg, x, F.py1 + 33, T("reward ") + rew[j], "ts tc");
+        svgEl("path", { class: LINE[j], fill: "none", d: lineOf(log.slice(0, at + 1).map(function (q, i) {
+          return [G.X(i), G.Y(q.p[j])];
+        })) }, svg);
+        svgEl("circle", { cx: G.X(at), cy: G.Y(now.p[j]), r: 3.5, class: FILL[j] }, svg);
+      }
+      text(svg, G.px0, G.py1 + 16, "0", "ts tc");
+      text(svg, G.px1, G.py1 + 16, String(MAX), "ts tc");
+      text(svg, G.px1, G.py1 + 32, "tries", "ts", { "text-anchor": "end" });
+      var mean = now.p.reduce(function (s, v, i) {
+        return s + v * rew[i];
+      }, 0);
+      if (!at) out.textContent = T("Before the first try all three actions are equally likely. Average reward: ") + mean.toFixed(2) + ".";
+      else {
+        var up = now.p[now.a] >= was.p[now.a];
+        out.textContent = T("Try ") + at + T(": action ") + (now.a + 1) + T(" was chosen and paid ") + rew[now.a] + T(up ? ", so it becomes more likely (" : ", less than the average, so it becomes less likely (") + (100 * was.p[now.a]).toFixed(1) + "% → " + (100 * now.p[now.a]).toFixed(1) + T("%). Average reward now: ") + mean.toFixed(2) + ".";
+      }
+    }
+    draw();
+  });
+
+  // ---------- flow: noise carried to data by the exact marginal velocity field ----------
+  window.NBWidgets.register("flow", function (root, c) {
+    var n = c.n || 260,
+      SD = 0.13,
+      cen = [],
+      i;
+    // data: two interleaved half-moons, drawn as many small Gaussians so that the field has a closed form
+    for (i = 0; i < 14; i++) {
+      var a = (Math.PI * i) / 13;
+      cen.push([1.5 * Math.cos(a) - 0.75, 1.5 * Math.sin(a) - 0.4]);
+      cen.push([0.75 - 1.5 * Math.cos(a), 0.4 - 1.5 * Math.sin(a)]);
+    }
+    // E[x1 − x0 | x_t = x] for x_t = (1 − t) x0 + t x1, with x0 ~ N(0, I) and x1 ~ mixture of N(m, SD² I)
+    function field(x, y, t) {
+      var v = (1 - t) * (1 - t) + t * t * SD * SD,
+        k = (t * SD * SD - (1 - t)) / v,
+        best = Infinity,
+        d = cen.map(function (m) {
+          var u = x - t * m[0],
+            w = y - t * m[1],
+            e = (u * u + w * w) / (2 * v);
+          if (e < best) best = e;
+          return e;
+        }),
+        s = 0,
+        fx = 0,
+        fy = 0;
+      cen.forEach(function (m, j) {
+        var q = Math.exp(best - d[j]);
+        s += q;
+        fx += q * (m[0] + k * (x - t * m[0]));
+        fy += q * (m[1] + k * (y - t * m[1]));
+      });
+      return [fx / s, fy / s];
+    }
+    var r = H.rng(23),
+      from = [],
+      steps = c.steps || 100,
+      tm = 0,
+      showPath = false,
+      showField = false,
+      runs = {};
+    for (i = 0; i < n; i++) from.push([gauss(r), gauss(r)]);
+    function solveAll(m) {
+      if (!runs[m])
+        runs[m] = from.map(function (p) {
+          var q = [p],
+            x = p[0],
+            y = p[1];
+          for (var k = 0; k < m; k++) {
+            var u = field(x, y, k / m);
+            x += u[0] / m;
+            y += u[1] / m;
+            q.push([x, y]);
+          }
+          return q;
+        });
+      return runs[m];
+    }
+    function where(q, t) {
+      var x = t * steps,
+        k = Math.min(steps - 1, Math.floor(x)),
+        f = x - k;
+      return [q[k][0] + f * (q[k + 1][0] - q[k][0]), q[k][1] + f * (q[k + 1][1] - q[k][1])];
+    }
+    var box = H.controls(root);
+    var pl = player(box, {
+      play: "▶ Let the noise flow",
+      label: "time t (0 = noise, 1 = data)",
+      max: 1,
+      step: 0.01,
+      value: 0,
+      ms: 6000,
+      fmt: function (v) {
+        return v.toFixed(2);
+      },
+      path: function (u) {
+        return u;
+      },
+      show: function (v) {
+        tm = v;
+        draw();
+      },
+    });
+    var row = buttonRow(box);
+    [100, 8, 2, 1].forEach(function (m) {
+      H.button(row, m === 1 ? "1 step" : m + T(" steps"), function () {
+        steps = m;
+        pl.seek(1);
+      });
+    });
+    H.toggle(box, "show the paths of 40 points", showPath, function (v) {
+      showPath = v;
+      draw();
+    });
+    H.toggle(box, "show the velocity field", showField, function (v) {
+      showField = v;
+      draw();
+    });
+    var svg = H.makeSvg(root, 560, 330, "a cloud of random points flowing into two half-moons");
+    var out = H.readout(root);
+    var F = frame(10, 550, 10, 320, -4.18, 4.18, -2.4, 2.4),
+      clipId = newId();
+    function draw() {
+      clear(svg);
+      var g = svgEl("g", { "clip-path": clipRect(svg, F, clipId) }, svg);
+      svgEl("rect", { x: F.px0, y: F.py0, width: F.px1 - F.px0, height: F.py1 - F.py0, class: "cm thin", "stroke-opacity": 0.25 }, svg);
+      cen.forEach(function (m) {
+        svgEl("circle", { cx: F.X(m[0]), cy: F.Y(m[1]), r: 13, class: "f2", "fill-opacity": 0.13 }, g);
+      });
+      var all = solveAll(steps);
+      if (showField) {
+        var t = Math.min(tm, 0.97);
+        for (var x = -3.75; x < 4; x += 0.5)
+          for (var y = -2; y < 2.3; y += 0.5) {
+            var u = field(x, y, t),
+              l = Math.sqrt(u[0] * u[0] + u[1] * u[1]) || 1,
+              z = Math.min(0.4, 0.16 * l) / l;
+            arrowTo(g, F.X(x), F.Y(y), F.X(x + z * u[0]), F.Y(y + z * u[1]), "cm thin", "cm", 5);
+          }
+      }
+      if (showPath)
+        all.slice(0, 40).forEach(function (q) {
+          var pts = q.slice(0, Math.floor(tm * steps + 1e-9) + 1).concat([where(q, tm)]);
+          svgEl("path", { class: "c1 thin", fill: "none", "stroke-opacity": 0.6, d: lineOf(pts.map(function (p) {
+            return [F.X(p[0]), F.Y(p[1])];
+          })) }, g);
+        });
+      all.forEach(function (q) {
+        var p = where(q, tm);
+        svgEl("circle", { cx: F.X(p[0]).toFixed(1), cy: F.Y(p[1]).toFixed(1), r: 2.6, class: "f1", "fill-opacity": 0.8 }, g);
+      });
+      text(svg, 20, 28, "orange: where the data live", "f2", { "font-size": 12 });
+      var msg = tm < 0.005 ? T("Pure noise: 260 random points, with no trace of the shape.") : tm < 0.995 ? T("Each point asks the field for its direction, moves a little, and asks again.") : T("Arrived.");
+      if (steps === 1) msg += " " + T("With a single step every point follows its first direction all the way, and that direction leads to the average of the data, where there is hardly any data.");
+      else if (steps === 2) msg += " " + T("With two steps the cloud leans the right way, but most points still land between the moons.");
+      else msg += " " + T("Steps used: ") + steps + ".";
+      out.textContent = msg;
+    }
     draw();
   });
 })();

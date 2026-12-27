@@ -1,11 +1,12 @@
 ---
 title: PyTorch Essentials
 subtitle: "Những kiến thức PyTorch cốt lõi"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [tools, pytorch, training]
 aliases: [PyTorch, Autograd, Training Loop, DataLoader]
 ---
+
 > **Vì sao quan trọng?** Gần như mọi mô hình trong notebook này đều được huấn luyện bằng vài chục dòng PyTorch: tensor, một module, một hàm mất mát, một optimizer, một data loader và một vòng lặp. Mấy dòng đó che giấu khá nhiều cơ chế. Autograd ghi lại mọi phép tính để chỉ một lệnh là tính được tất cả gradient; data loader chạy các tiến trình worker ở phía sau; một module đổi cách hoạt động giữa lúc huấn luyện và lúc đánh giá. Khi bạn hiểu từng dòng làm gì, phần lớn bug khi huấn luyện trở nên dễ nhận ra, và nhiều bug trong số đó chỉ là thiếu một dòng.
 
 **Cần biết trước:** [[Backpropagation]] · [[Stochastic Gradient Descent]] · [[Neural Networks]] · [[Matrices]]<br>**Đọc tiếp:** [[Debugging Training]] · [[Experiment Tracking and Reproducibility]] · [[Mixed-Precision Training]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]]
@@ -250,7 +251,7 @@ Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp vi�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Hai panel. a: số ảnh mỗi giây theo num_workers (0, 1, 2, 4, 8, 16), thang log. Chỉ riêng loader: 739, 632, 1,279, 2,616, 5,267 và 7,825, sát đường nét đứt của mức tăng tuyến tính tính từ 1 worker. Với một bước huấn luyện 50 ms cho mỗi batch: 465 với 0 worker, 618 với 1, rồi đi ngang ở khoảng 1,050 đến 1,090 từ 2 worker trở lên, dưới trần chấm chấm 1,280 ảnh mỗi giây. b: bộ nhớ tăng thêm của tiến trình qua 60 batch validation. Với total += loss nó tăng theo đường thẳng tới 1,921 MiB; với total += loss.item() nó dao động trong khoảng 73 đến 113 MiB, còn với torch.no_grad() nó đi ngang ở khoảng 72 MiB." width="680" loading="lazy">
-<figcaption>Hình 3. Hai phép đo trên CPU của máy chủ. (a) Số ảnh mỗi giây mà một <code>DataLoader</code> cung cấp cho một dataset gồm 2,000 ảnh JPEG (256 × 256), trong đó <code>__getitem__</code> giải mã một ảnh, cắt ngẫu nhiên một vùng 224 × 224, lật ngẫu nhiên và chuẩn hóa; batch 64 ảnh, trung vị của ba lần chạy, thang log. Xanh: vòng lặp không làm gì với các batch. Cam: vòng lặp chờ 50 ms mỗi batch, thay cho một bước huấn luyện trên GPU, nên bị chặn trên ở 64 / 0.05 = 1,280 ảnh mỗi giây. Nét đứt: mức tăng tuyến tính lý tưởng tính từ một worker. (b) Bộ nhớ tăng thêm của một vòng lặp validation qua 60 batch, mỗi batch 512 mẫu, chạy qua một MLP ba lớp (1024-4096-4096-10) ở chế độ eval, không có <code>torch.no_grad()</code> trừ khi ghi rõ. Cộng tensor loss của mỗi batch vào một biến tổng sẽ giữ sống đồ thị của mọi batch, cùng các activation đã lưu: tiến trình phình thêm khoảng 32 MiB mỗi batch, tới 1,921 MiB sau 60 batch. Cộng <code>loss.item()</code> thay vào đó cho phép mỗi đồ thị được giải phóng ngay khi batch tiếp theo thế chỗ, nên sau vài batch đầu bộ nhớ chỉ dao động trong khoảng 73 đến 113 MiB. <code>torch.no_grad()</code> thì không bao giờ dựng đồ thị và giữ ở mức khoảng 72 MiB.
+<figcaption>Hình 3. Hai phép đo trên CPU của máy chủ. (a) Số ảnh mỗi giây từ một <code>DataLoader</code> khi thêm worker. Xanh: chỉ nạp dữ liệu. Cam: kèm một bước huấn luyện giả 50 ms, nên bị chặn ở 1,280. Nét đứt: mức tăng lý tưởng. (b) Bộ nhớ của một vòng lặp validation: cộng dồn các <em>tensor</em> loss giữ sống đồ thị của mọi batch (1,921 MiB sau 60 batch); dùng <code>loss.item()</code> hoặc <code>torch.no_grad()</code> thì bộ nhớ gần như không tăng. <a href="#figure-3-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: ảnh và đầu vào tổng hợp, đo thời gian trên CPU của máy chủ (PyTorch 2.14, máy chủ 128 lõi, chỉ dùng CPU). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -383,3 +384,13 @@ Nhiều khả năng là trạng thái của optimizer, và có thể cả schedu
 - [torch.utils.data documentation](https://pytorch.org/docs/stable/data.html): dataset kiểu map và kiểu iterable, sampler, hàm collate, worker, ghim bộ nhớ (memory pinning), và tính ngẫu nhiên trong worker.
 - [Saving and loading models](https://pytorch.org/tutorials/beginner/saving_loading_models.html): state dict, checkpoint để tiếp tục huấn luyện, `map_location`, và nạp qua các device khác nhau.
 - Paszke et al., [PyTorch: An Imperative Style, High-Performance Deep Learning Library](https://arxiv.org/abs/1912.01703) (NeurIPS 2019): thiết kế đằng sau eager execution, engine autograd và bộ cấp phát bộ nhớ.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Hình 3: toàn bộ số đo.** Hai phép đo trên CPU của máy chủ.
+
+(a) Số ảnh mỗi giây mà một <code>DataLoader</code> cung cấp cho một dataset gồm 2,000 ảnh JPEG (256 × 256), trong đó <code>\_\_getitem\_\_</code> giải mã một ảnh, cắt ngẫu nhiên một vùng 224 × 224, lật ngẫu nhiên và chuẩn hóa; batch 64 ảnh, trung vị của ba lần chạy, thang log. Xanh: vòng lặp không làm gì với các batch. Cam: vòng lặp chờ 50 ms mỗi batch, thay cho một bước huấn luyện trên GPU, nên bị chặn trên ở 64 / 0.05 = 1,280 ảnh mỗi giây. Nét đứt: mức tăng tuyến tính lý tưởng tính từ một worker.
+
+(b) Bộ nhớ tăng thêm của một vòng lặp validation qua 60 batch, mỗi batch 512 mẫu, chạy qua một MLP ba lớp (1024-4096-4096-10) ở chế độ eval, không có <code>torch.no\_grad()</code> trừ khi ghi rõ. Cộng tensor loss của mỗi batch vào một biến tổng sẽ giữ sống đồ thị của mọi batch, cùng các activation đã lưu: tiến trình phình thêm khoảng 32 MiB mỗi batch, tới 1,921 MiB sau 60 batch. Cộng <code>loss.item()</code> thay vào đó cho phép mỗi đồ thị được giải phóng ngay khi batch tiếp theo thế chỗ, nên sau vài batch đầu bộ nhớ chỉ dao động trong khoảng 73 đến 113 MiB. <code>torch.no\_grad()</code> thì không bao giờ dựng đồ thị và giữ ở mức khoảng 72 MiB.
+
+</div>

@@ -1,20 +1,36 @@
 ---
 title: Policy Gradients
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
+
 > **Why it matters.** Instead of learning values and acting greedily, policy-gradient methods directly adjust a parameterized policy by [[Gradient Descent|gradient ascent]] on expected return. They handle continuous and huge action spaces, and PPO-style policy gradients are how language models are fine-tuned with human feedback (RLHF).
 
 **Builds on:** [[Markov Decision Processes]] · [[Q-Learning]] · [[Partial Derivatives and Gradients]] · [[Expectation and Variance]]<br>**Leads to:** [[RLHF and DPO]] · [[Reasoning and Chain-of-Thought]]
 {: .nb-path}
 
 ## Why optimize the policy directly
+
 [[Q-Learning]] learns how good each action is and then acts greedily. That works when actions are a short list, but it struggles in three common situations. If the action is continuous (the torque on each joint of a robot arm), "take the max over actions" is itself an optimization problem at every step. If we want a *stochastic* policy (to keep a game opponent guessing, or to sample diverse replies from a language model), a greedy policy is the wrong object. And with function approximation, a tiny change in estimated values can flip the argmax, so the behaviour jumps around even when the values barely move.
 
 Policy-gradient methods skip the detour. Write the policy as a differentiable function $$\pi_\theta(a \mid s)$$, for instance a network whose [[Softmax]] output is a distribution over actions, or one that outputs the mean and variance of a [[Gaussian]] over torques. Then do [[Gradient Descent|gradient ascent]] on the expected return. Small steps in $$\theta$$ give small changes in behaviour.
 
+Take the smallest possible case: three actions that pay 1, 2 and 4. The policy does not know these numbers. It tries one action at a time and makes that action more likely, in proportion to the reward. Will it always end up at the action that pays 4?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="bandit" data-config='{}'></div>
+<figcaption>A policy learning from its own tries. The box marks the action that was just tried. Press ▶, press "new run" for different luck, and try a larger step size η.</figcaption>
+</figure>
+
+What to notice:
+
+- Every reward here is positive, so every action that is tried becomes more likely, even the worst one. The best action wins only because its pushes are bigger.
+- With a small η this nearly always works. With η = 1, luck can decide: in 82 of 300 simulated runs the average reward was still below 3 after 80 tries, usually because an early favourite had crowded out the others.
+- Now switch on the baseline, which compares each reward with the current average. A reward below the average now makes its action less likely. In the same 300 runs, none got stuck.
+
 ## The objective
+
 A **trajectory** $$\tau = (s_0, a_0, r_1, s_1, a_1, r_2, \dots, s_T)$$ is one episode. Its total reward is $$R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_{t+1}$$. The objective is the expected total reward when acting with $$\pi_\theta$$:
 
 $$
@@ -30,6 +46,18 @@ $$
 The problem: $$\theta$$ sits inside the distribution we are averaging over, and $$P$$ is unknown, so we cannot differentiate the sum directly. We need a gradient we can estimate from sampled episodes alone.
 
 ## The log-derivative trick
+
+The idea is the one in the figure above: run the policy, see how much reward an episode got, and push up the probability of the actions taken, in proportion to that reward. The derivation shows that this is exactly the gradient we want, on average:
+
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \Big[ \Big( \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \Big)\, R(\tau) \Big] .
+$$
+
+Each $$\nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ is the direction that makes action $$a_t$$ more likely, and $$R(\tau)$$ says how hard to push.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation, one step at a time</summary>
+
 For any positive function, the chain rule for the logarithm gives $$\nabla_\theta \log p_\theta = \nabla_\theta p_\theta / p_\theta$$, i.e.
 
 $$
@@ -60,9 +88,12 @@ $$
 \nabla_\theta \log p_\theta(\tau) = \nabla_\theta \Big[ \log p(s_0) + \sum_t \log \pi_\theta(a_t \mid s_t) + \sum_t \log P(s_{t+1} \mid s_t, a_t) \Big] = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) .
 $$
 
+</details>
+
 The unknown dynamics have dropped out. We never need $$P$$, only the ability to run the policy in the environment and to differentiate its log-probabilities. Note that the reward is never differentiated either: it can be a non-differentiable score such as "the unit tests passed".
 
 ## REINFORCE and reward-to-go
+
 Putting the two pieces together gives $$\nabla_\theta J = \mathbb{E}\big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau) \big]$$: every action in the episode is credited with the episode's total reward. One refinement: an action at time $$t$$ cannot affect rewards that came before it. Those earlier rewards only add noise, and one can show their terms have expectation zero (by the same argument as the baseline result below). Dropping them replaces $$R(\tau)$$ by the **reward-to-go** $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$:
 
 $$
@@ -79,6 +110,7 @@ $$
 Read the update next to [[Maximum Likelihood Estimation|maximum likelihood]]. If we had expert actions, behaviour cloning would ascend $$\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, the gradient of the log-likelihood of the expert's actions. REINFORCE ascends the same thing for the agent's *own* actions, **weighted by how well things went afterwards**. Actions followed by high return become more likely; with negative weights, actions become less likely. It is supervised learning on self-generated labels with a reward-dependent loss weight.
 
 ## A three-armed bandit by hand
+
 The smallest example has one state and three actions with fixed rewards $$r = (1, 2, 4)$$, and episodes of a single step. The policy is a softmax over logits $$\theta \in \mathbb{R}^3$$, $$\pi_\theta(a) = e^{\theta_a} / \sum_b e^{\theta_b}$$, starting at $$\theta = 0$$, i.e. $$\pi = (1/3, 1/3, 1/3)$$.
 
 First the score function. Since $$\log \pi_\theta(a) = \theta_a - \log \sum_b e^{\theta_b}$$, its gradient with respect to $$\theta$$ is
@@ -146,13 +178,16 @@ where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$
 </figure>
 
 ## Baselines: same mean, less variance
+
 The bandit shows the core weakness of REINFORCE: single-sample gradients point in noisy directions, and the noise grows with the scale of the rewards. Fix: subtract a **baseline** $$b(s)$$ that may depend on the state but not on the action,
 
 $$
 \nabla_\theta J = \mathbb{E}\Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, \big( G_t - b(s_t) \big) \Big] .
 $$
 
-This leaves the expected gradient unchanged, because the extra term has mean zero in every state:
+Subtracting $$b$$ does not change the gradient on average. The probabilities of all actions must add up to 1, so pushing every action by the same amount moves nothing.
+
+In symbols, the extra term has mean zero in every state:
 
 $$
 \mathbb{E}_{a \sim \pi_\theta}\big[ \nabla_\theta \log \pi_\theta(a \mid s)\, b(s) \big] = b(s) \sum_a \pi_\theta(a \mid s)\, \frac{\nabla_\theta \pi_\theta(a \mid s)}{\pi_\theta(a \mid s)} = b(s)\, \nabla_\theta \sum_a \pi_\theta(a \mid s) = b(s)\, \nabla_\theta 1 = 0 .
@@ -166,11 +201,12 @@ Figure 2 replaces the exact gradient of Figure 1 by REINFORCE's one-sample estim
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/policy-gradients-reinforce-baselines.png" alt="Three panels. a: expected reward over 60 sampled REINFORCE updates on the three-armed bandit; with the value baseline the mean curve follows the exact-gradient curve up to about 3.97, without a baseline the mean reaches only 3.72 and the worst 10 percent of runs stay at 2.0, and with baseline 10 the mean is 2.75 and the worst 10 percent sit at 1.0. b: variance of the one-sample gradient against the baseline on a log scale, a valley with its minimum of 0.52 at the average reward 2.33, 4.15 at baseline 0 and 39.7 at baseline 10. c: percentage of runs stuck below an expected reward of 3 after 100 updates against step size from 0.1 to 4; no baseline rises from under 1 to 63 percent, baseline 10 from 23 to 64 percent, the value baseline stays at 0." loading="lazy">
-<figcaption>Figure 2. Sampled REINFORCE on the three-armed bandit above (rewards 1, 2, 4; softmax policy from θ = 0; one sampled action per update; simulated). (a) Expected reward J(θ) over 60 updates with step size 0.5, averaged over 500 runs; dotted lines show the worst 10% of runs. With the baseline b = r̄ the noisy updates track the exact gradient of Figure 1 (mean 3.97 after 60 updates). Without a baseline the mean reaches only 3.72, because some runs lock onto the middle action (J = 2); with b = 10 the mean is 2.75 and many runs lock onto the worst action. (b) The variance of the single-sample gradient at the uniform policy, computed exactly for every baseline: 4.15 at b = 0, 0.52 at b = r̄ = 2.33 (the minimum here) and 39.7 at b = 10, the values quoted in the text. (c) The share of runs still stuck below J = 3 after 100 updates, out of 300 per point. Without a baseline it grows from 0.7% at η = 0.1 to 63% at η = 4; with b = 10 it is 23% even at η = 0.1. With b = r̄ no run got stuck: an action is pushed up only when it beats the average, so one unlucky sample cannot promote the worst action. The collapse in the other two is the failure taken up in "Why big steps break the policy" below.
+<figcaption>Figure 2. The same three actions, over hundreds of simulated runs. (a) With the baseline b = r̄ (the average reward) learning is fast and safe; without one, some runs lock onto the wrong action; with a bad baseline, many do. (b) The noise of one sample is smallest near the average reward. (c) The larger the step, the more runs get stuck, except with b = r̄. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
 </figure>
 
 ## Advantage and actor–critic
+
 With $$b(s) = V^\pi(s)$$, the weight $$G_t - V^\pi(s_t)$$ is an unbiased estimate of the **advantage**
 
 $$
@@ -188,11 +224,13 @@ $$
 which needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong; the full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. **Generalized advantage estimation** (GAE) interpolates between the two with an exponentially weighted sum of TD errors, $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l}$$, controlled by a parameter $$\lambda \in [0, 1]$$: $$\lambda = 0$$ gives $$\delta_t$$, and $$\lambda = 1$$ gives $$G_t - V_\phi(s_t)$$. This bias–variance dial is the same trade-off as Monte Carlo versus TD in [[Q-Learning]].
 
 ## Why big steps break the policy
+
 Supervised learning tolerates an occasional bad step: the data stay the same, and the next gradient repairs it. In RL the policy *generates* its own data. Take the bandit, a single sample of $$a_1$$ (reward 1, no baseline) and a large step size $$\eta = 10$$. The logits become $$(6.67, -3.33, -3.33)$$ and $$\pi(a_1) = 0.9999$$. From now on the agent almost never tries $$a_3$$, so it almost never gets the evidence that would undo the step. One unlucky step has collapsed the policy.
 
 The deeper issue is that distance in parameter space is a poor measure of how much the behaviour changed. **Trust-region** methods limit the change in the *distribution* instead, measured by the [[KL Divergence]] between the old and new policy. TRPO does this with a hard KL constraint and second-order machinery; PPO gets most of the benefit with a first-order trick.
 
 ### PPO's clipped objective
+
 Collect a batch with the old policy $$\pi_{\text{old}}$$ and estimate advantages $$\hat A_t$$. To reuse that batch for several gradient steps, write the objective in terms of the probability ratio
 
 $$
@@ -214,6 +252,7 @@ with $$\epsilon$$ typically 0.2. Read it case by case, with $$\epsilon = 0.2$$:
 The min makes the objective a pessimistic bound: improvements are capped, regressions are not. An alternative (or addition) is to subtract a KL penalty $$\beta\, \mathrm{KL}(\pi_{\text{old}} \,\Vert\, \pi_\theta)$$ from the surrogate. PPO-style methods also add the critic's regression loss and often an entropy bonus that discourages premature collapse.
 
 ## Policy gradients for language models
+
 A language model is already a policy: the state is the prompt plus the tokens written so far, the action is the next token, and $$\pi_\theta(a \mid s)$$ is the model's next-token [[Softmax|softmax]]. The probability of a whole response $$y$$ to prompt $$x$$ is a product over tokens, so
 
 $$
@@ -234,11 +273,17 @@ which is the group-average baseline from above, plus a rescaling. With a PPO-sty
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/policy-gradients-grpo.png" alt="Two pipeline diagrams separated by a dashed line. Top, PPO: a question q goes to the Policy Model, giving an output o, which goes to a Reference Model, a Reward Model and a Value Model; the KL to the reference and the reward combine into r, the value model gives v, and GAE turns r and v into an advantage A that returns to the policy. Bottom, GRPO: the Policy Model produces a group of outputs o1 to oG, which go to the Reference Model and Reward Model, giving rewards r1 to rG; a Group Computation turns them into advantages A1 to AG that return to the policy, with a KL arrow from the reference model. Legend: yellow boxes are trained models, blue boxes are frozen models." loading="lazy">
-<figcaption>Figure 3. PPO versus GRPO for language models. PPO (top) trains a value model next to the policy and computes each token's advantage A with GAE from the value v and the reward r (the reward model's score minus a KL penalty to the frozen reference model). GRPO (bottom) has no value model: it samples a group of G outputs o₁ … o_G for the same question q, scores them, and turns the rewards into advantages A₁ … A_G by standardizing within the group, the formula above; the KL to the reference model is added to the loss directly. Yellow: trained; blue: frozen.
+<figcaption>Figure 3. PPO (top) trains a second model, the value model, to judge each token. GRPO (bottom) has no such model: it samples several answers to the same question and compares their rewards with each other. Yellow: trained; blue: frozen. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Source: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
 </figure>
 
 ### The full GRPO objective
+
+GRPO keeps the clipped objective of PPO, uses the advantages standardized within the group, and subtracts a penalty $$\beta\,\mathrm{KL}$$ that keeps the policy close to the reference model.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The formula, term by term</summary>
+
 Written out for one prompt, GRPO maximizes
 
 $$
@@ -248,6 +293,8 @@ $$
 where $$\rho_{i,t}$$ is PPO's ratio $$\pi_\theta / \pi_{\text{old}}$$ at token $$t$$ of response $$y_i$$, which has $$\lvert y_i \rvert$$ tokens. The KL is estimated at each sampled token by $$u - \log u - 1$$ with $$u = \pi_{\text{ref}} / \pi_\theta$$. This is never negative, and for tokens drawn from $$\pi_\theta$$ it averages to the KL.
 
 Subtracting the mean and dividing by the standard deviation do different jobs. The mean is the baseline, with one subtlety: it contains $$r_i$$ itself, so it depends on the action, which the proof for baselines above does not allow. This costs only a constant factor. The share $$r_i / G$$ scales the expected gradient by $$1 - 1/G$$, and the other $$G - 1$$ rewards are independent of response $$i$$, so they drop out as before. (RLOO averages only the other $$G - 1$$ rewards and avoids the factor; [Ahmadian et al., 2024](https://arxiv.org/abs/2402.14740), use it for language models.) The division is not a baseline: it changes how much each prompt counts. With the population standard deviation, if 4 of 8 responses are correct, each correct one gets $$+1$$; if only one is correct, it gets $$+2.65$$. So prompts that the model almost always fails, or almost always solves, weigh more than their rewards alone would give them. PPO code also standardizes advantages, but usually over a batch of many prompts, which scales them all alike.
+
+</details>
 
 **What has changed since.** Later papers found weak spots in this objective, and the common training libraries no longer use it unchanged (their defaults below are those of December 2026):
 
@@ -296,7 +343,24 @@ The mean is 0.25 and the standard deviation is $$\sqrt{0.25 \cdot 0.75} \approx 
 </details>
 
 ## Learn more
+
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 13 (Policy Gradient Methods): REINFORCE, baselines, actor–critic.
 - [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): the policy gradient lectures (REINFORCE, baselines, PPO).
 - [Lilian Weng, "Policy Gradient Algorithms"](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/): derivation of the theorem and a survey from REINFORCE to PPO and SAC.
 - [Nathan Lambert, RLHF Book, "Reinforcement Learning"](https://rlhfbook.com/c/06-policy-gradients): the same algorithms for language models, from REINFORCE and RLOO to PPO, GRPO and GSPO, with code for the losses.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Sampled REINFORCE on the three-armed bandit above (rewards 1, 2, 4; softmax policy from θ = 0; one sampled action per update; simulated). (a) Expected reward J(θ) over 60 updates with step size 0.5, averaged over 500 runs; dotted lines show the worst 10% of runs. With the baseline b = r̄ the noisy updates track the exact gradient of Figure 1 (mean 3.97 after 60 updates). Without a baseline the mean reaches only 3.72, because some runs lock onto the middle action (J = 2); with b = 10 the mean is 2.75 and many runs lock onto the worst action.
+
+(b) The variance of the single-sample gradient at the uniform policy, computed exactly for every baseline: 4.15 at b = 0, 0.52 at b = r̄ = 2.33 (the minimum here) and 39.7 at b = 10, the values quoted in the text.
+
+(c) The share of runs still stuck below J = 3 after 100 updates, out of 300 per point. Without a baseline it grows from 0.7% at η = 0.1 to 63% at η = 4; with b = 10 it is 23% even at η = 0.1. With b = r̄ no run got stuck: an action is pushed up only when it beats the average, so one unlucky sample cannot promote the worst action. The collapse in the other two is the failure taken up in "Why big steps break the policy" below.
+
+</div>
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Figure 3: all the numbers.** PPO versus GRPO for language models. PPO (top) trains a value model next to the policy and computes each token's advantage A with GAE from the value v and the reward r (the reward model's score minus a KL penalty to the frozen reference model). GRPO (bottom) has no value model: it samples a group of G outputs o₁ … o\_G for the same question q, scores them, and turns the rewards into advantages A₁ … A\_G by standardizing within the group, the formula above; the KL to the reference model is added to the loss directly. Yellow: trained; blue: frozen.
+
+</div>

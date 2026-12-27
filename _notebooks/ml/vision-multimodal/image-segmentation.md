@@ -1,6 +1,6 @@
 ---
 title: Image Segmentation
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]
@@ -64,7 +64,7 @@ Deep layers know *what* is in a region but have lost precise position; early lay
 - The **decoder** mirrors it: upsampling stages that double resolution back to the input size.
 - **Skip connections** carry each encoder stage's feature map across to the decoder stage of the same resolution, so the decoder can recover sharp boundaries that the bottleneck has blurred.
 
-The **U-Net** (2015) is the standard form; it was designed for biomedical microscopy images, where training sets were tiny, and became the default architecture for segmentation in every field. Its skips **concatenate** encoder features with upsampled decoder features along the channel axis, followed by convolutions that learn how to combine them. This differs from the [[Residual Connections]] of a ResNet, which *add* a layer's input to its output to ease optimisation; U-Net skips exist to bring back spatial detail.
+The **U-Net** (2015) is the standard form; it was designed for biomedical microscopy images, where training sets were tiny, and became the default architecture for segmentation in every field. Its skips **concatenate** encoder features with upsampled decoder features along the channel axis, followed by convolutions that learn how to combine them. This differs from the [[Residual Connections]] of a ResNet, which *add* a layer's input to its output to ease optimization; U-Net skips exist to bring back spatial detail.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/image-segmentation-unet.png" alt="U-shaped network diagram. Blue bars are feature maps labelled with channel counts (1, 64, 128, 256, 512, 1024) and spatial sizes (572 by 572 down to 28 by 28). The left side goes down with red max-pool arrows, the right side goes up with green up-convolution arrows, and long grey copy-and-crop arrows join each left level to the right level at the same height. Legend: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
@@ -235,7 +235,7 @@ $$\mathrm{Dice} = 2\,\mathrm{IoU}/(1 + \mathrm{IoU})$$: $$1/1.5 = 0.67$$ for IoU
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why do U-Net skips concatenate encoder features instead of adding them, as a ResNet's residual connections do?</summary>
 
-The two have different jobs. A residual connection adds a layer's input to its output to make deep networks easy to optimise; input and output have the same meaning. A U-Net skip brings fine spatial detail (edges, exact positions) from the encoder into a decoder whose features carry coarse semantic information. Concatenating keeps both sets of channels side by side and lets the next convolutions learn how to combine them.
+The two have different jobs. A residual connection adds a layer's input to its output to make deep networks easy to optimize; input and output have the same meaning. A U-Net skip brings fine spatial detail (edges, exact positions) from the encoder into a decoder whose features carry coarse semantic information. Concatenating keeps both sets of channels side by side and lets the next convolutions learn how to combine them.
 
 </details>
 

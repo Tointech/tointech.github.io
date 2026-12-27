@@ -1,19 +1,34 @@
 ---
 title: Gradient Descent
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [optimization]
 aliases: [GD]
 ---
+
 > **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là tìm các tham số làm cho loss nhỏ, và với gần như mọi mô hình đáng quan tâm, không có công thức nào cho ra đáp án. Gradient descent (hạ gradient) là cách làm dùng được cho mọi trường hợp như vậy: bắt đầu từ đâu đó, tính xem hướng nào đi xuống dốc, bước một bước nhỏ, rồi lặp lại. Mọi mạng nơ-ron bạn sẽ gặp đều được huấn luyện bằng một phiên bản nào đó của nó.
 
 **Cần biết trước:** [[Derivatives]] · [[Gradients]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Stochastic Gradient Descent]] · [[Momentum and Adam]] · [[Convexity]] · [[Backpropagation]]
 {: .nb-path}
 
 ## Đi xuống dốc {#walking-downhill}
+
 Bạn đang đứng trên một sườn đồi đầy sương mù và muốn xuống tới đáy thung lũng. Bạn không nhìn thấy thung lũng, nhưng cảm nhận được độ dốc dưới chân. Kế hoạch hợp lý: quay mặt về hướng dốc xuống nhất, bước một bước, cảm nhận lại độ dốc, rồi lặp lại.
 
 Loss $$L(\theta)$$ là độ cao của ngọn đồi, các tham số $$\theta$$ là vị trí của bạn, và [[Gradient]] $$\nabla_\theta L$$ chỉ thẳng *lên dốc*. Vì vậy bạn bước theo hướng $$-\nabla_\theta L$$. Quyết định thực sự duy nhất là **kích thước bước**: bước quá nhỏ thì phí thời gian, bước quá lớn thì vọt qua thung lũng và đáp xuống chỗ còn cao hơn ở sườn bên kia.
+
+Trong thung lũng dưới đây, bước 0.1 thì chậm, còn 0.5 đáp đúng điểm thấp nhất. Vậy 0.9 sẽ ra sao: văng ra khỏi thung lũng, hay vẫn tới nơi?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="valley" data-config='{"lr":0.1}'></div>
+<figcaption>Một quả bóng trong thung lũng L(w) = (w − 3)², xuất phát tại w = 0. Mỗi bước bằng kích thước bước nhân với độ dốc ngay dưới quả bóng. Chọn một kích thước bước, rồi bấm nút Đi xuống dốc.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- Gần đáy, các bước tự ngắn lại, vì độ dốc thoải dần. Không ai phải hãm quả bóng lại.
+- Với 0.9, lần nào quả bóng cũng nhảy qua điểm thấp nhất mà vẫn tới nơi. Sau mỗi bước, nó ở đúng độ cao như khi dùng 0.1.
+- Với 1.1, cú nhảy nào cũng đáp xuống chỗ cao hơn cú trước. Khi bước lớn hơn 1 thì không thể nào xuống được thung lũng này.
 
 Lặp lại cho đến khi loss không giảm được nữa:
 
@@ -32,6 +47,8 @@ Thuật toán đầy đủ:
 3. Dừng khi $$\lVert g_t \rVert$$ rất nhỏ, khi loss trên tập validation không giảm nữa, hoặc khi hết ngân sách tính toán.
 
 ## Vì sao một bước nhỏ luôn có ích {#why-a-small-step-always-helps}
+
+Nhìn đủ gần thì ngọn đồi trơn nào cũng giống một con dốc thẳng. Trên một con dốc thẳng, bước xuống dốc luôn đưa ta xuống thấp hơn. Vì vậy, chỉ cần bước đủ nhỏ để đoạn đồi đó trông như thẳng, loss chắc chắn giảm.
 
 [[Taylor Expansion|Khai triển Taylor]] bậc nhất quanh $$\theta$$ với bước $$-\eta g$$, trong đó $$g = \nabla_\theta L(\theta)$$, cho ta
 
@@ -77,7 +94,14 @@ $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
 $$
 
-trong đó $$A$$ là [[Hessian]], đối xứng và có các [[Eigenvalues|trị riêng]] dương $$\lambda_1 \ge \dots \ge \lambda_d > 0$$. Gradient là $$A(\theta - \theta^\ast)$$. Theo dõi sai số $$e_t = \theta_t - \theta^\ast$$ qua một bước:
+trong đó $$A$$ là [[Hessian]], đối xứng và có các [[Eigenvalues|trị riêng]] dương $$\lambda_1 \ge \dots \ge \lambda_d > 0$$. Gradient là $$A(\theta - \theta^\ast)$$.
+
+Ta có thể cắt cái bát này theo các trục của chính nó, tức các vector riêng của $$A$$, và dọc theo mỗi trục, gradient descent diễn ra đúng như trong thung lũng một chiều ở trên. Theo hướng thứ $$i$$, mỗi bước nhân khoảng cách còn lại với $$1 - \eta\lambda_i$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao các hướng không ảnh hưởng lẫn nhau</summary>
+
+Theo dõi sai số $$e_t = \theta_t - \theta^\ast$$ qua một bước:
 
 $$
 e_{t+1} = e_t - \eta A e_t = (I - \eta A)\, e_t.
@@ -90,6 +114,8 @@ c_{t+1} = Q^\top (I - \eta Q \Lambda Q^\top)\, Q\, c_t = (I - \eta \Lambda)\, c_
 $$
 
 $$I - \eta\Lambda$$ là ma trận đường chéo, nên các tọa độ không ảnh hưởng lẫn nhau: dọc theo vector riêng thứ $$i$$, sai số bị nhân với $$1 - \eta\lambda_i$$ sau mỗi bước, đúng như câu chuyện một chiều ở trên với $$a = \lambda_i$$. Sau $$t$$ bước, $$c_{t,i} = (1 - \eta\lambda_i)^t\, c_{0,i}$$.
+
+</details>
 
 **Tính ổn định.** Mọi hệ số đều phải thỏa $$\lvert 1 - \eta\lambda_i \rvert < 1$$, và điều kiện khắt khe nhất đến từ hướng dốc nhất:
 
@@ -186,8 +212,8 @@ trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiệ
 </figure>
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"start":[-4,2.5]}'></div>
-<figcaption>Thử xem: vẫn là cái bát ở Hình 1, L = ½(x² + 10y²). Với η = 0.19, đường đi zig-zag qua lại theo hướng y dốc; giảm η xuống 0.03 thì hết zig-zag nhưng bò rất chậm theo x; đẩy η vượt quá 0.2 một chút thì nó phân kỳ. Sau đó, ở một η nhỏ, tăng momentum lên 0.9 và xem hướng thoải được đi hết nhanh hơn nhiều. Bấm vào hình để chọn điểm xuất phát khác.</figcaption>
+<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
+<figcaption>Thử xem: vẫn là cái bát ở Hình 1, L = ½(x² + 10y²). Bấm nút Đi từng bước và xem đường zig-zag ở η = 0.19. Sau đó thử η = 0.03 (hết zig-zag, nhưng chậm) và η lớn hơn 0.2 một chút (nó văng ra xa). Ở một η nhỏ, momentum 0.9 giúp đi hết hướng thoải nhanh hơn nhiều. Bấm vào hình để chọn điểm xuất phát khác.</figcaption>
 </figure>
 
 Đây cũng là lý do chuẩn hóa thang đo đặc trưng lại quan trọng. Nếu một đặc trưng đo bằng mét còn đặc trưng khác đo bằng milimét, mặt loss sẽ là một thung lũng rất hẹp ($$\kappa$$ khổng lồ). Hãy chuẩn hóa đầu vào trước.
@@ -196,7 +222,7 @@ Hình 2 đo hiện tượng này trên một bài toán bình phương tối thi
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Ba ô hình cho bài toán hồi quy bình phương tối thiểu dự đoán cân nặng chim cánh cụt từ chiều dài vây và độ dày mỏ. a: các đường đồng mức của loss theo hai trọng số ở đơn vị gốc là những elip dọc dài và mảnh; đường đi của gradient descent từ gốc tọa độ nhảy một bước dài xuống đáy thung lũng rồi bò một đoạn ngắn dọc thung lũng, sau 40 bước vẫn dừng ở khá xa phía dưới điểm cực tiểu (dấu chéo đen). b: sau khi chuẩn hóa đặc trưng, các đường đồng mức là những elip hơi nghiêng; đường đi tới điểm cực tiểu trong khoảng mười bước nhìn thấy được. c: phần loss còn dư (so với cực tiểu), tính tương đối so với lúc bắt đầu, trên thang log theo số bước, tới 300 bước; lần chạy đã chuẩn hóa (xanh) giảm xuống dưới 10 mũ trừ 12 trong khoảng 45 bước, còn lần chạy ở đơn vị gốc (đỏ) giảm mạnh một lần rồi đi xuống theo một đường thẳng, chỉ tới khoảng 10 mũ trừ 6 ở bước 300; các đường nét đứt là tốc độ dự đoán, song song với tốc độ đo được." loading="lazy">
-<figcaption>Hình 2. Gradient descent trên một hàm bậc hai thật: dự đoán cân nặng (kg) của 342 con chim cánh cụt từ chiều dài vây và độ dày mỏ bằng bình phương tối thiểu, đặc trưng đã trừ trung bình, xuất phát từ w = 0, với η = 1/λmax. (a) Tính bằng milimét, chiều dài vây dao động khoảng 14 mm còn độ dày mỏ khoảng 2 mm, nên các trị riêng của Hessian là 198 và 2.5, và κ = 78. Bước đầu tiên xóa sạch sai số theo hướng dốc; sau đó mỗi bước chỉ làm phần còn lại co theo hệ số 1 − 1/κ = 0.987, và sau 40 bước, trọng số của độ dày mỏ mới đi được chưa tới một phần ba quãng đường tới giá trị tối ưu. (b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới thẳng điểm cực tiểu. (c) Phần loss còn dư so với cực tiểu: khi đã chuẩn hóa, nó giảm một triệu lần chỉ trong 21 bước; ở đơn vị gốc, phải mất 300 bước mới xuống tới 1.6 × 10⁻⁶. Độ dốc đo được khớp với tốc độ dự đoán (1 − 1/κ)²ᵗ (nét đứt), một đường thẳng trên thang log này.
+<figcaption>Hình 2. Dự đoán cân nặng của 342 con chim cánh cụt từ hai số đo. (a) Tính bằng milimét, thung lũng dài và hẹp: sau 40 bước, một trọng số vẫn chưa đi được một phần ba quãng đường. (b) Khi đầu vào đã chuẩn hóa, đường đi tới thẳng điểm cực tiểu. (c) Đã chuẩn hóa thì phần loss còn dư giảm một triệu lần trong 21 bước; ở đơn vị gốc phải mất khoảng 300 bước. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -207,6 +233,11 @@ Hàm loss thực tế không phải hàm bậc hai, nhưng cận trên vẫn đ�
 $$
 L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
 $$
+
+Chừng đó là đủ để có một bảo đảm. Với mọi kích thước bước $$\eta < 2/\beta$$, bước **nào** cũng làm loss giảm, trừ khi mặt đất đã bằng phẳng. Lựa chọn an toàn nhất là $$\eta = 1/\beta$$, vì nó cho mức giảm được bảo đảm lớn nhất.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh, và gradient nhỏ dần nhanh đến đâu</summary>
 
 Thay bước GD $$\theta' = \theta - \eta g$$ vào:
 
@@ -220,7 +251,9 @@ $$
 \min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
 $$
 
-nên gradient buộc phải trở nên nhỏ. Điều này đúng cả với loss không lồi: GD luôn tới được một điểm bằng phẳng. Còn điểm đó có phải cực tiểu toàn cục hay không thì cần thêm điều kiện, chẳng hạn [[Convexity|tính lồi]]. Với mạng nơ-ron, GD tìm ra *một* điểm thấp, chứ không phải điểm *thấp nhất*; trong không gian nhiều chiều, điểm yên ngựa và các vùng phẳng là vấn đề thực tế lớn hơn so với các cực tiểu cục bộ tồi.
+</details>
+
+Loss không thể giảm mãi, nên qua nhiều bước, gradient buộc phải trở nên nhỏ. Điều này đúng cả với loss không lồi: GD luôn tới được một điểm bằng phẳng. Còn điểm đó có phải cực tiểu toàn cục hay không thì cần thêm điều kiện, chẳng hạn [[Convexity|tính lồi]]. Với mạng nơ-ron, GD tìm ra *một* điểm thấp, chứ không phải điểm *thấp nhất*; trong không gian nhiều chiều, điểm yên ngựa và các vùng phẳng là vấn đề thực tế lớn hơn so với các cực tiểu cục bộ tồi.
 
 ## Chọn learning rate, và tiếp theo là gì {#setting-the-learning-rate-and-what-comes-next}
 
@@ -272,8 +305,19 @@ Loss cong dốc hơn nhiều theo trọng số của đặc trưng có giá tr�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.1 về gradient descent và kích thước bước.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4 (Numerical Computation) giải thích tối ưu dựa trên gradient, Hessian và số điều kiện.
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): phiên bản tương tác của Hình 1; thử chỉnh kích thước bước và xem GD phân kỳ.
 - [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): chương "Gradient descent, how neural networks learn" cho hình ảnh trực quan.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Gradient descent trên một hàm bậc hai thật: dự đoán cân nặng (kg) của 342 con chim cánh cụt từ chiều dài vây và độ dày mỏ bằng bình phương tối thiểu, đặc trưng đã trừ trung bình, xuất phát từ w = 0, với η = 1/λmax. (a) Tính bằng milimét, chiều dài vây dao động khoảng 14 mm còn độ dày mỏ khoảng 2 mm, nên các trị riêng của Hessian là 198 và 2.5, và κ = 78. Bước đầu tiên xóa sạch sai số theo hướng dốc; sau đó mỗi bước chỉ làm phần còn lại co theo hệ số 1 − 1/κ = 0.987, và sau 40 bước, trọng số của độ dày mỏ mới đi được chưa tới một phần ba quãng đường tới giá trị tối ưu.
+
+(b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới thẳng điểm cực tiểu.
+
+(c) Phần loss còn dư so với cực tiểu: khi đã chuẩn hóa, nó giảm một triệu lần chỉ trong 21 bước; ở đơn vị gốc, phải mất 300 bước mới xuống tới 1.6 × 10⁻⁶. Độ dốc đo được khớp với tốc độ dự đoán (1 − 1/κ)²ᵗ (nét đứt), một đường thẳng trên thang log này.
+
+</div>

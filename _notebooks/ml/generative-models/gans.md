@@ -1,16 +1,18 @@
 ---
 title: Generative Adversarial Networks
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
 ---
+
 > **Why it matters.** A GAN learns to generate data without ever writing down a likelihood: a generator tries to fool a discriminator, and the discriminator tries not to be fooled. This two-player game produced the first photorealistic generated faces, and adversarial losses still sharpen image autoencoders, super-resolution models and fast few-step generators. Its training difficulties are also a lesson in why the field moved to [[Diffusion Models]].
 
 **Builds on:** [[Neural Networks]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Autoencoders and VAEs]]<br>**Leads to:** [[Diffusion Models]]
 {: .nb-path}
 
 ## A forger and a detective
+
 A [[VAE]] generates blurry images because its training signal is a pixel-wise likelihood: when several sharp images are plausible, the average of them scores best. What if, instead of a fixed formula, the training signal came from a *learned critic* that judges whether an image looks real? That is the idea of the generative adversarial network (Goodfellow et al., 2014).
 
 Two networks play against each other:
@@ -21,6 +23,7 @@ Two networks play against each other:
 The discriminator is trained to tell real data from generated samples; the generator is trained to make the discriminator wrong. Like a forger and a detective improving each other, the hope is that the game ends when the forgeries are indistinguishable from the real thing.
 
 ## The minimax objective
+
 Label real data 1 and generated data 0. The discriminator's natural loss is binary [[Cross-Entropy|cross-entropy]]; written as a quantity to *maximize*, its value is
 
 $$
@@ -36,9 +39,11 @@ $$
 In practice the two are trained by alternating gradient steps on mini-batches: one (or a few) ascent steps on $$\psi$$ with real and fake examples, then one descent step on $$\theta$$, backpropagating through $$D$$ into $$G$$. The generator never sees a real image; everything it learns about the data arrives through the discriminator's gradient $$\nabla_x D(x)$$, which says how to change a sample to make it look more real.
 
 ## What the game optimizes
+
 To see what this achieves, solve the inner maximization exactly, for a fixed $$G$$ and a discriminator that can be any function.
 
 ### The optimal discriminator
+
 Write both expectations as integrals over $$x$$ (the second one over the generator's distribution $$p_g$$):
 
 $$
@@ -60,7 +65,17 @@ $$
 It is the probability that $$x$$ came from the data, if real and fake examples are equally common. Where the data density is 0.3 and the model density 0.1, $$D^* = 0.3 / 0.4 = 0.75$$. Where the two densities are equal, $$D^* = 1/2$$: the discriminator cannot tell.
 
 ### The generator minimizes a Jensen–Shannon divergence
-Substitute $$D^*$$ back into $$V$$. Let $$m = \tfrac12 (p_{\text{data}} + p_g)$$ be the mixture of the two distributions, so $$p_{\text{data}} + p_g = 2m$$:
+
+Put $$D^*$$ back into $$V$$, and what the generator minimizes turns out to be a distance between the two distributions:
+
+$$
+V(D^*, G) = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The substitution, line by line</summary>
+
+Let $$m = \tfrac12 (p_{\text{data}} + p_g)$$ be the mixture of the two distributions, so $$p_{\text{data}} + p_g = 2m$$:
 
 $$
 V(D^*, G) = \mathbb{E}_{p_{\text{data}}} \left[ \log \frac{p_{\text{data}}}{2m} \right] + \mathbb{E}_{p_g} \left[ \log \frac{p_g}{2m} \right]
@@ -78,7 +93,9 @@ $$
 = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
 $$
 
-The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$ is a symmetric, bounded relative of the [[KL Divergence]]: it lies between 0 and $$\log 2$$ and is 0 only when $$p = q$$. So, *if* the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data, and the unique global optimum is $$p_g = p_{\text{data}}$$, with $$D^* = 1/2$$ everywhere and $$V = -\log 4$$. Figure 1 shows the picture in one dimension.
+</details>
+
+The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$, where $$m = \tfrac12(p + q)$$ is the mixture of the two, is a symmetric, bounded relative of the [[KL Divergence]]: it lies between 0 and $$\log 2$$ and is 0 only when $$p = q$$. So, *if* the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data, and the unique global optimum is $$p_g = p_{\text{data}}$$, with $$D^* = 1/2$$ everywhere and $$V = -\log 4$$. Figure 1 shows the picture in one dimension.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Two panels: early in training the generated density is far from the data density and the optimal discriminator is near 0 or 1; late in training the densities nearly match and the discriminator is close to one half">
@@ -108,6 +125,7 @@ The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \ma
 Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is *no* data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below). This is at most part of the story: GANs trained to approximate the maximum-likelihood KL still give sharp samples and still drop modes ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). That points to the training procedure as the cause of the dropped modes; why the samples are sharp is not entirely clear.
 
 ## The non-saturating generator loss
+
 Theory says the generator should minimize $$\mathbb{E}_z \log(1 - D(G(z)))$$. In practice this fails at the start of training, and the reason is a derivative.
 
 Write the discriminator's output on a fake as $$D = \sigma(a)$$, where $$a$$ is its logit. Early on, fakes are obviously fake, so $$a$$ is very negative and $$D \approx 0$$. Differentiate both candidate generator losses with respect to $$a$$:
@@ -129,6 +147,7 @@ $$
 This is the same cancellation as in [[Logistic Regression]]: the log of a sigmoid has a gradient that does not vanish when the prediction is confidently wrong.
 
 ## Why GANs are hard to train
+
 The derivation assumed an optimal discriminator and a generator moving in the space of all distributions. Real training alternates small steps on two finite networks, and three problems follow.
 
 **Disjoint supports.** Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator's outputs (they are a $$k$$-dimensional noise vector pushed through a network). Two such sets typically barely overlap. Then a discriminator can separate them almost perfectly, the JSD sits at its maximum $$\log 2$$ no matter how close the two sets are, and its gradient tells the generator nothing about which way to move. In practice the discriminator must be kept from winning too easily.
@@ -158,6 +177,7 @@ $$
 Lower is better. With a single feature it is $$(\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$$: a generator with the right mean but half the spread, $$\sigma_g = 1$$ against $$\sigma_r = 2$$, still has an FID of 1, so lost diversity is penalized as well as poor images. The estimate is biased for any finite number of images, and most when there are few, so compare only FIDs computed from the same number of images (50,000 is usual). Even then small differences can be bias, because its size depends on the model ([Chong and Forsyth, 2020](https://arxiv.org/abs/1911.07023)).
 
 ## Fixes that made GANs work
+
 - **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance (Figure 4), which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a *critic* (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
 - **Spectral normalization.** Divide each discriminator weight matrix by its largest singular value (estimated cheaply by power iteration). Each linear layer then has Lipschitz constant 1, and with 1-Lipschitz activations such as ReLU so does the whole discriminator, which keeps its gradients well-behaved.
 - **Architecture and conditioning.** Convolutional GANs (DCGAN, Figure 5) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).
@@ -175,6 +195,7 @@ Lower is better. With a single feature it is $$(\mu_r - \mu_g)^2 + (\sigma_r - \
 </figure>
 
 ## Where adversarial training lives today
+
 For general-purpose image generation, [[Diffusion Models]] have largely replaced GANs: they train with a stable regression loss, cover the data distribution better and scale more predictably. The adversarial idea survives as a component. The autoencoders of latent diffusion are trained with an adversarial loss so that decoded images are sharp ([[Autoencoders and VAEs]]); super-resolution and audio vocoders use discriminators for the same reason; and several methods distil a many-step diffusion model into a one- or few-step generator with an adversarial loss. The lesson carries over too: a learned critic can provide a training signal that a fixed likelihood cannot.
 
 ## Check yourself
@@ -215,6 +236,7 @@ Real and generated images lie on thin sets that barely overlap, so a strong disc
 </details>
 
 ## Learn more
+
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): the notes on generative adversarial networks.
 - [Lilian Weng, "From GAN to WGAN"](https://lilianweng.github.io/posts/2017-08-20-gan/): the JS-divergence view, training problems, and the Wasserstein fix.
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): the chapter on generative adversarial networks, with clear figures.

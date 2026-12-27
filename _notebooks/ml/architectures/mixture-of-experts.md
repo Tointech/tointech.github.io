@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-25
+updated: 2026-12-27
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
@@ -162,7 +162,7 @@ $$
 ### Other balancing schemes
 - **Router z-loss** (ST-MoE): a penalty on the squared log-sum-exp of the router logits, which keeps logits small. Large logits make the router softmax brittle in low precision ([[Numerical Stability]]); for the same reason the Switch Transformer computes the router in fp32 even when the rest runs in bf16 ([[Mixed-Precision Training]]).
 - **Expert-choice routing**: invert the selection, so each expert picks its top tokens from the batch. Load is balanced by construction, but a token may get zero or many experts, and the choice depends on other tokens in the batch, which is awkward for autoregressive decoding.
-- **Bias-based balancing** (DeepSeek-V3): add a per-expert bias to the scores used *only for choosing* the top $$k$$, nudged up for underloaded experts and down for overloaded ones after each step. The gate values still come from the unbiased scores, so balancing does not fight the language-modeling loss through a gradient. DeepSeek-V3 also scores each expert with its own sigmoid instead of one softmax over all experts, so one expert's score does not depend on the others; the chosen scores are then renormalized as above. Most models that adopted the scheme do the same, but DeepSeek-V4 uses the square root of a softplus and ERNIE 4.5 a softmax.
+- **Bias-based balancing** (DeepSeek-V3): add a per-expert bias to the scores used *only for choosing* the top $$k$$, nudged up for underloaded experts and down for overloaded ones after each step. The gate values still come from the unbiased scores, so balancing does not fight the language-modelling loss through a gradient. DeepSeek-V3 also scores each expert with its own sigmoid instead of one softmax over all experts, so one expert's score does not depend on the others; the chosen scores are then renormalized as above. Most models that adopted the scheme do the same, but DeepSeek-V4 uses the square root of a softplus and ERNIE 4.5 a softmax.
 
 ## Capacity factor and dropped tokens
 Accelerators want static shapes: each expert processes a fixed-size buffer of tokens. With $$T$$ tokens, top-$$k$$ and $$E$$ experts, the average load is $$kT/E$$ routing slots per expert, and the buffer size is set to

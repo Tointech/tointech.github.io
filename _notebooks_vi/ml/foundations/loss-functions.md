@@ -1,11 +1,12 @@
 ---
 title: Loss Functions
 subtitle: "Hàm mất mát"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
 ---
+
 > **Vì sao quan trọng?** Mô hình chỉ học những gì hàm mất mát của nó khen thưởng. Hàm mất mát biến "dự đoán tốt" thành một con số mà ta có thể lấy đạo hàm và cực tiểu hóa. Lựa chọn hàm nào (bình phương, trị tuyệt đối, cross-entropy) âm thầm quyết định cách đối xử với các điểm ngoại lai, mức phạt cho những lỗi sai mà mô hình rất tự tin, và mô hình nhiễu mà ta đang giả định.
 
 **Cần biết trước:** [[What Is Machine Learning]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]]<br>**Đọc tiếp:** [[Linear Regression]] · [[Logistic Regression]] · [[Softmax]] · [[Gradient Descent]]
@@ -143,7 +144,7 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/loss-functions-robustness.png" alt="Ba hình con. a: cân nặng chim cánh cụt theo chiều dài vây, trong đó 17 trên 342 giá trị cân nặng bị thay bằng giá trị tính theo pound, nằm cao hẳn so với phần còn lại; đường khớp theo loss bình phương bị kéo lên, còn đường theo trị tuyệt đối và Huber nằm chồng lên đường bình phương tối thiểu khớp trên dữ liệu sạch. b: sai số của từng đường khớp so với cân nặng thật khi tỉ lệ dòng ghi theo pound tăng từ 0 đến 30%; sai số của loss bình phương tăng từ 0.39 lên 1.61 kg, còn sai số của trị tuyệt đối và Huber luôn dưới 0.49 kg. c: accuracy huấn luyện của logistic regression trên chữ số 3 và 8 theo số bước gradient, bắt đầu từ bộ trọng số đoán sai mọi ảnh một cách tự tin; với cross-entropy, accuracy vượt 90% sau 10 bước ở learning rate 1 và 2 bước ở learning rate 10, với sai số bình phương trên xác suất thì cần 106 và 13 bước." loading="lazy">
-<figcaption>Hình 2. Lựa chọn loss tác động thế nào, trên dữ liệu thật. (a) Cân nặng theo chiều dài vây của 342 con chim cánh cụt Palmer, trong đó 17 giá trị cân nặng (5%) bị thay bằng giá trị tính theo pound, mô phỏng lỗi nhập liệu. Đường bình phương tối thiểu bị kéo về phía các dòng sai (độ dốc 51.5 g/mm thay vì 49.7 trên dữ liệu sạch); loss trị tuyệt đối và Huber (δ = 0.5 kg) cho các đường gần như trùng với đường khớp trên dữ liệu sạch. (b) Mức ảnh hưởng khi ngày càng nhiều dòng bị sai, đo bằng RMSE của từng đường khớp so với cân nặng thật (trung bình qua 20 lần chọn ngẫu nhiên các dòng sai). Bình phương tối thiểu đi từ 0.39 kg lên 0.48 khi 5% dòng sai, 0.66 khi 10% và 1.61 khi 30%. Trị tuyệt đối luôn ở mức 0.45 trở xuống, Huber ở mức 0.48 trở xuống. (c) Logistic regression phân biệt chữ số 3 với 8 trên 357 ảnh chữ số của scikit-learn, bắt đầu từ bộ trọng số gán cho lớp đúng xác suất trung bình chỉ 0.008. Với cross-entropy, accuracy huấn luyện vượt 90% sau 10 bước gradient ở learning rate 1 (2 bước ở learning rate 10). Sai số bình phương trên xác suất cần 106 bước (13 bước ở learning rate 10), vì gradient của nó mang thừa số p(1 − p), gần như bằng 0 với các lỗi sai tự tin.
+<figcaption>Hình 2. Lựa chọn loss tác động thế nào, trên dữ liệu thật. (a) Cân nặng của 342 con chim cánh cụt, trong đó 5% bị nhập nhầm theo pound: đường bình phương tối thiểu bị kéo về phía các dòng sai, còn loss trị tuyệt đối và Huber hầu như không đổi. (b) Mức ảnh hưởng khi ngày càng nhiều dòng bị sai: bình phương tối thiểu tệ dần, hai loss kia vẫn giữ vững. (c) Một bộ phân loại bắt đầu ở trạng thái sai mà rất tự tin: với cross-entropy nó sửa được sau 10 bước, với sai số bình phương cần tới 106 bước. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (lỗi nhập liệu là mô phỏng); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -239,3 +240,15 @@ Nhiễu Gauss, $$y = \hat y + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}
 - [Kendall and Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?](https://arxiv.org/abs/1703.04977): mức nhiễu được học, và nó khác độ bất định của mô hình ở chỗ nào.
 - [Seitzer et al., On the Pitfalls of Heteroscedastic Uncertainty Estimation](https://arxiv.org/abs/2203.09168): vì sao loss với phương sai được học có thể bị kẹt, và một cách đánh lại trọng số đơn giản giúp khắc phục.
 - [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): nguồn của các con số về focal loss ở trên.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Lựa chọn loss tác động thế nào, trên dữ liệu thật.
+
+(a) Cân nặng theo chiều dài vây của 342 con chim cánh cụt Palmer, trong đó 17 giá trị cân nặng (5%) bị thay bằng giá trị tính theo pound, mô phỏng lỗi nhập liệu. Đường bình phương tối thiểu bị kéo về phía các dòng sai (độ dốc 51.5 g/mm thay vì 49.7 trên dữ liệu sạch); loss trị tuyệt đối và Huber (δ = 0.5 kg) cho các đường gần như trùng với đường khớp trên dữ liệu sạch.
+
+(b) Mức ảnh hưởng khi ngày càng nhiều dòng bị sai, đo bằng RMSE của từng đường khớp so với cân nặng thật (trung bình qua 20 lần chọn ngẫu nhiên các dòng sai). Bình phương tối thiểu đi từ 0.39 kg lên 0.48 khi 5% dòng sai, 0.66 khi 10% và 1.61 khi 30%. Trị tuyệt đối luôn ở mức 0.45 trở xuống, Huber ở mức 0.48 trở xuống.
+
+(c) Logistic regression phân biệt chữ số 3 với 8 trên 357 ảnh chữ số của scikit-learn, bắt đầu từ bộ trọng số gán cho lớp đúng xác suất trung bình chỉ 0.008. Với cross-entropy, accuracy huấn luyện vượt 90% sau 10 bước gradient ở learning rate 1 (2 bước ở learning rate 10). Sai số bình phương trên xác suất cần 106 bước (13 bước ở learning rate 10), vì gradient của nó mang thừa số p(1 − p), gần như bằng 0 với các lỗi sai tự tin.
+
+</div>

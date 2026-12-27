@@ -1,6 +1,6 @@
 ---
 title: State-Space Models
-updated: 2026-12-25
+updated: 2026-12-27
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -237,7 +237,7 @@ $$
 With a unit-length key and $$a_t$$, $$\beta_t$$ close to 1, reading with the same key returns the new value, $$S_t k_t \approx v_t$$, and whatever is stored under orthogonal keys is left alone. Say the state holds 5 under $$k = (1, 0)$$ and 2 is then written under the same key: adding leaves about 7 there, the delta rule about 2. The update is still linear in $$S$$, so it can be trained in parallel, in chunks. This layer is **Gated DeltaNet** (Yang, Kautz and Hatamizadeh, 2024).
 
 ## Hybrids
-Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with [[Mixture of Experts|MoE]] MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer's. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. In later models there are three to nine recurrent layers per attention layer, the recurrent ones being Mamba-2 or of the delta-rule kind. The consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose. In one controlled comparison, language-modeling quality hardly depended on the ratio, while recall improved with more attention; with a recurrent layer that can gate or overwrite its state, it reached Transformer level at three to six recurrent layers per attention layer (Wang et al., 2025). Whether hybrids will replace Transformers is still open: other large models of the same years keep attention in every layer and make it sparse instead ([[Long Context]]).
+Since attention is good at exact recall and SSM layers are cheap, many recent models mix them: mostly SSM (or other linear-recurrent) layers, with a few attention layers that provide precise lookup. Jamba (AI21, 2024), for example, uses one attention layer for every seven Mamba layers, together with [[Mixture of Experts|MoE]] MLPs. The few attention layers still keep a KV cache, but a cache for one layer in eight is eight times smaller than a full Transformer's. Other hybrids pair linear-recurrent layers with sliding-window attention, which caps the cache at a fixed window. In later models there are three to nine recurrent layers per attention layer, the recurrent ones being Mamba-2 or of the delta-rule kind. The consistent finding is that a small fraction of attention recovers most of the recall that pure SSMs lose. In one controlled comparison, language-modelling quality hardly depended on the ratio, while recall improved with more attention; with a recurrent layer that can gate or overwrite its state, it reached Transformer level at three to six recurrent layers per attention layer (Wang et al., 2025). Whether hybrids will replace Transformers is still open: other large models of the same years keep attention in every layer and make it sparse instead ([[Long Context]]).
 
 ## Check yourself
 

@@ -1,6 +1,6 @@
 ---
 title: Fairness in Machine Learning
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: trust
 order: 2
 tags: [data-reliability, fairness, ethics]
@@ -42,7 +42,7 @@ Each one speaks for a different person. Equalized odds speaks for the person bei
 
 ### A real dispute: COMPAS
 
-COMPAS is a score used in some US courts to estimate whether a defendant will commit a new offence. In 2016 the news organisation ProPublica compared scores in one Florida county with new arrests over the next two years, and published the counts. Here "flagged" means a medium or high score:
+COMPAS is a score used in some US courts to estimate whether a defendant will commit a new offence. In 2016 the news organization ProPublica compared scores in one Florida county with new arrests over the next two years, and published the counts. Here "flagged" means a medium or high score:
 
 | | Black defendants | White defendants |
 |---|---|---|
@@ -132,12 +132,12 @@ Fixes can enter at three points.
 | Where | What you do | Main limit |
 |---|---|---|
 | Data | Fix the label, collect more from groups that are missing, balance the groups | Slow, but it treats the cause |
-| Training | Add a penalty for the gap, or minimise the loss of the worst group | Can hurt every group |
+| Training | Add a penalty for the gap, or minimize the loss of the worst group | Can hurt every group |
 | Decision | Choose a separate threshold for each group | Needs the group at decision time; may be illegal |
 
 **Simple methods are hard to beat.** Cruz and Hardt (2024) ran more than ten thousand training and evaluation runs on tabular data. Their winner was the oldest recipe: train the most accurate model you can, then set one threshold per group. Every point on the accuracy-fairness trade-off that a complicated method reached, this one reached too.
 
-The picture is similar for methods that protect the worst group. The best known, **group DRO**, minimises the largest group loss instead of the average loss. It helped only with strong regularisation (Sagawa et al., 2020), because a large network can fit all its training data, and then every group's training loss is already near zero and there is no worst group left to work on. Later comparisons found that simply balancing the data does about as well (Idrissi et al., 2022), also on chest X-rays (Zhang et al., 2022).
+The picture is similar for methods that protect the worst group. The best known, **group DRO**, minimizes the largest group loss instead of the average loss. It helped only with strong regularization (Sagawa et al., 2020), because a large network can fit all its training data, and then every group's training loss is already near zero and there is no worst group left to work on. Later comparisons found that simply balancing the data does about as well (Idrissi et al., 2022), also on chest X-rays (Zhang et al., 2022).
 
 **Watch for levelling down.** A gap can close in two ways: the worse-off group rises, or the better-off group falls. Suppose a screening test finds 90% of the sick people in group A and 70% in group B. Reach 70% in both, and the gap is zero. Nobody in B was helped, and more sick people in A are missed. This happens in practice: in computer vision, many fairness methods made the model worse for *all* groups, just more so for the best one (Zietlow et al., 2022). Mittelstadt et al. (2023) suggest a better goal: set a minimum level that every group must reach, and raise the groups below it. So always report the performance of each group before and after, never only the difference.
 

@@ -1,10 +1,11 @@
 ---
 title: Evaluation Metrics
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
 ---
+
 > **Why it matters.** The loss you train on is rarely the number you care about. A cancer screen that is 99% accurate can still miss every patient when only 1% are sick; precision, recall and the ROC curve say what a model actually gets right, and picking the wrong metric is one of the most common ways to fool yourself.
 
 **Builds on:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Leads to:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]] · [[Object Detection]]
@@ -15,6 +16,20 @@ aliases: [Precision and Recall, ROC, AUC]
 A screening test is run on 1,000 patients, of whom 10 are sick. A model that answers "healthy" for everyone is right 990 times: **accuracy** 0.99. It never finds a single sick patient. Accuracy, the fraction of correct predictions, counts every example equally, so when one class makes up 99% of the data it mostly measures how well you predict that class. Fraud detection, disease screening, defect detection and information retrieval all look like this.
 
 The fix is to count the two kinds of mistakes separately, and to ask which one you care about. Missing a cancer (a false negative) and sending a healthy patient for a biopsy (a false positive) have very different costs. A single number cannot know which matters more; you have to tell it.
+
+Suppose the model gives every patient a score between 0 and 1, and we raise the alarm above some threshold. How low must the threshold go to catch all 10 sick patients, and how many healthy people get a false alarm on the way?
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="threshold" data-config='{}'></div>
+<figcaption>1,000 simulated patients, 10 of them sick, placed by the score the model gives them. Everybody to the right of the orange line gets an alarm. Below: how both percentages change with the threshold. Press ▶, or drag the slider.</figcaption>
+</figure>
+
+What to notice:
+
+- With no alarms at all, 99% of the answers are correct and nobody is helped.
+- At 0.5 there are 30 alarms: 8 sick people are found, 2 are missed, and 22 healthy people are alarmed.
+- To catch the last sick person the threshold has to drop to 0.21, and by then 211 healthy people have a false alarm.
+- The green number (how many of the sick are caught) can only rise as the threshold falls. The blue number (how many alarms are right) mostly falls. No threshold is best at both, so somebody has to choose.
 
 ## The confusion matrix
 
@@ -57,6 +72,11 @@ The calculation assumes that each class looks the same in both populations and o
 
 ### Each rate has its own sample size
 
+The screen covered 1,000 people, but its recall rests on only the 10 who are sick. With so few, 8 out of 10 is a rough estimate: the true recall could reasonably be anywhere from 0.49 to 0.94 (a 95% interval).
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">How the intervals are computed (Wilson interval)</summary>
+
 The screen covered 1,000 cases, but its recall rests on only the 10 positives and its precision on the 30 alarms. A rate $$\hat p$$ measured on $$n$$ independent cases has standard error $$\sqrt{\hat p (1 - \hat p) / n}$$, where $$n$$ is the denominator of that rate, not the size of the test set. With counts this small, the usual "plus or minus 1.96 standard errors" breaks down: for the recall it gives 0.55 to 1.05, and a recall cannot exceed 1. The **Wilson interval** stays between 0 and 1 and holds up for small counts. With $$z = 1.96$$ for 95%, its two ends are
 
 $$
@@ -69,6 +89,8 @@ $$
 | precision | 8 of 30 | 0.27 | 0.14 to 0.44 |
 | FPR | 22 of 990 | 0.022 | 0.015 to 0.033 |
 | accuracy | 976 of 1,000 | 0.976 | 0.965 to 0.984 |
+
+</details>
 
 The accuracy is known to about one point, the recall only to within a factor of two. Testing 1,000 more negatives would not help the recall; only more positives narrow it. So plan a test set by counting positives: it takes about 100 of them to know a recall near 0.8 to within 8 points.
 
@@ -146,7 +168,12 @@ $$
 
 the probability that a randomly chosen positive gets a higher score than a randomly chosen negative ($$S^{+}$$ and $$S^{-}$$ are their scores; ties count one half).
 
-Derivation. At threshold $$t$$, $$\mathrm{TPR}(t) = P(S^{+} > t)$$ and $$\mathrm{FPR}(t) = P(S^{-} > t)$$. Let $$f^{-}$$ be the density of negative scores. As $$t$$ decreases by $$dt$$, FPR grows by $$f^{-}(t)\, dt$$, so
+Here is the reason in one sentence: every time the falling threshold passes a negative, the curve moves one step to the right, and its height at that moment is the share of positives that scored higher than that negative.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why the area equals this probability</summary>
+
+At threshold $$t$$, $$\mathrm{TPR}(t) = P(S^{+} > t)$$ and $$\mathrm{FPR}(t) = P(S^{-} > t)$$. Let $$f^{-}$$ be the density of negative scores. As $$t$$ decreases by $$dt$$, FPR grows by $$f^{-}(t)\, dt$$, so
 
 $$
 \mathrm{AUC} = \int \mathrm{TPR}\; d\,\mathrm{FPR} = \int_{-\infty}^{\infty} P(S^{+} > t)\, f^{-}(t)\, dt .
@@ -157,6 +184,8 @@ The integrand is "the negative's score is $$t$$, and the positive beats it". Int
 $$
 \mathrm{AUC} = \mathbb{E}_{S^{-}}\big[P(S^{+} > S^{-} \mid S^{-})\big] = P(S^{+} > S^{-}) .
 $$
+
+</details>
 
 **Check by counting pairs.** There are $$4 \times 6 = 24$$ positive-negative pairs. The positive 0.9 beats all 6 negatives, 0.8 beats 6, 0.55 beats 5 (all but 0.7), 0.4 beats 4. Total $$21$$, so $$\mathrm{AUC} = 21/24 = 0.875$$: exactly the shaded area in Figure 1.
 
@@ -188,7 +217,7 @@ Figure 2 puts the last three sections together on a real task: deciding whether 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Three panels. a: ROC curves of logistic regression (AUC 0.977) and a random forest (AUC 0.996) for detecting the digit 8 among 899 test digits, both hugging the top-left corner, with the threshold 0.5 of logistic regression marked at a true-positive rate of 0.71. b: precision-recall curves of logistic regression at the test prevalence of 9.7% (average precision 0.84) and recomputed for a prevalence of 1% (average precision 0.49); at threshold 0.5 the precision drops from 0.84 to 0.33. c: reliability diagram; logistic regression follows the diagonal (ECE 0.011), while the random forest lies above it, with every digit it gives a probability between about 0.5 and 0.9 actually an 8 (ECE 0.062)." loading="lazy">
-<figcaption>Figure 2. Three views of two classifiers that answer "is this digit an 8?", trained on half of the 1,797 scikit-learn digits and tested on the other 899, of which 87 are 8s. (a) ROC curves. The random forest ranks better than logistic regression (AUC 0.996 against 0.977). At t = 0.5 logistic regression flags 74 digits: TP = 62, FP = 12, FN = 25, TN = 800, so recall 0.71 at an FPR of 0.015. (b) Precision-recall curves for logistic regression. At the test prevalence of 9.7% its precision at t = 0.5 is 0.84 and its AP 0.84. The lighter curve takes the same TPR and FPR at every threshold and applies the prevalence formula above for a deployment where only 1% of digits are 8s. The ROC curve would not move, but precision at t = 0.5 falls to 0.33 and AP to 0.49. The dotted lines are the AP of a random scorer, which equals the prevalence. (c) Reliability diagrams. Logistic regression is close to calibrated (ECE 0.011). The forest is underconfident: of the digits it gives a probability between 0.5 and 0.9, every one is an 8 (ECE 0.062). The model with the better AUC is the worse calibrated one, and the AUC cannot show it. The Brier score, which rewards ranking as well as calibration, still prefers the forest (0.026 against 0.031, lower is better).
+<figcaption>Figure 2. Two classifiers answer "is this digit an 8?" on 899 test digits. (a) The random forest ranks better than logistic regression. (b) If 8s were only 1% of the digits, the ROC curve would stay the same, but precision would drop a lot (lighter curve). (c) The better ranker gives the less honest probabilities. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -273,3 +302,13 @@ Count positive-negative pairs in which the positive scores higher. There are $$2
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, the decision theory chapter (ROC and precision–recall curves).
 - Davis and Goadrich (2006), [The Relationship Between Precision-Recall and ROC Curves](https://doi.org/10.1145/1143844.1143874): when the two curves agree and when their areas do not.
 - McDermott et al. (2024), [A Closer Look at AUROC and AUPRC under Class Imbalance](https://arxiv.org/abs/2401.06091): how the two areas weigh mistakes, and why AP is not automatically the better choice when positives are rare.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Three views of two classifiers that answer "is this digit an 8?", trained on half of the 1,797 scikit-learn digits and tested on the other 899, of which 87 are 8s. (a) ROC curves. The random forest ranks better than logistic regression (AUC 0.996 against 0.977). At t = 0.5 logistic regression flags 74 digits: TP = 62, FP = 12, FN = 25, TN = 800, so recall 0.71 at an FPR of 0.015.
+
+(b) Precision-recall curves for logistic regression. At the test prevalence of 9.7% its precision at t = 0.5 is 0.84 and its AP 0.84. The lighter curve takes the same TPR and FPR at every threshold and applies the prevalence formula above for a deployment where only 1% of digits are 8s. The ROC curve would not move, but precision at t = 0.5 falls to 0.33 and AP to 0.49. The dotted lines are the AP of a random scorer, which equals the prevalence.
+
+(c) Reliability diagrams. Logistic regression is close to calibrated (ECE 0.011). The forest is underconfident: of the digits it gives a probability between 0.5 and 0.9, every one is an 8 (ECE 0.062). The model with the better AUC is the worse calibrated one, and the AUC cannot show it. The Brier score, which rewards ranking as well as calibration, still prefers the forest (0.026 against 0.031, lower is better).
+
+</div>

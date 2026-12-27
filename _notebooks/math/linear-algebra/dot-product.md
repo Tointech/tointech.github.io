@@ -164,14 +164,7 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. For $$\mathbf{a} = (3, 1)$$: $$\lVe
 
 ### Why L1 gives sparse weights
 
-Both penalties pull every weight toward 0. The L2 pull fades as the weight gets small, so the weight shrinks but almost never reaches 0. The L1 pull stays equally strong all the way down, so weak weights land exactly on 0.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">The full argument</summary>
-
 [[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss. A penalty pulls every weight toward 0, and the two norms pull differently. The L2 penalty $$\lambda \lVert \mathbf{w} \rVert_2^2$$ has derivative $$2\lambda w_i$$ in coordinate $$i$$: the pull fades as $$w_i$$ gets small, so weights shrink but almost never reach exactly 0. The L1 penalty $$\lambda \lVert \mathbf{w} \rVert_1$$ has derivative $$\lambda \cdot \mathrm{sign}(w_i)$$: a constant pull no matter how small $$w_i$$ is, so a weight whose loss gradient is weaker than $$\lambda$$ is driven all the way to 0 and stays there. In the picture: the loss contours usually first touch the L1 diamond at a corner, where some coordinates are exactly zero; the round L2 ball has no corners to catch them. Figure 2a–b shows the difference on a real regression.
-
-</details>
 
 ## Distance and similarity from dot products
 
@@ -187,31 +180,15 @@ The dot product is not a similarity by itself: a long vector has large dot produ
 
 The long ones, but only 16 times bigger, not 256 times. Positive and negative terms partly cancel, so the typical size grows like $$\sqrt{d}$$: about 2 for 4 entries and 32 for 1,024. Attention divides by $$\sqrt{d}$$ to undo exactly this growth.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The calculation</summary>
-
 [[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Dot products grow with dimension. If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. Why: each product $$q_i k_i$$ has mean 0 and variance $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, and the variances of $$d$$ independent terms add up to $$d$$. Dividing by $$\sqrt{d}$$ brings the scores back to variance 1. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
-
-</details>
 
 Figure 2c checks this by simulation. Figure 2a–b shows the two penalty paths from [Why L1 gives sparse weights](#why-l1-gives-sparse-weights).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Three panels. a: the 12 weights of a linear regression on wine data against the strength of an L2 penalty on a log axis; the curves glide smoothly toward zero and come close to it only at the far right. b: the same weights against the strength of an L1 penalty; curves hit zero one by one and stay there, with counts of non-zero weights 11, 11, 6, 2 and 0 written along the bottom; colour intensity and proline survive longest. c: log–log plot of the standard deviation of the dot product of two random vectors against their dimension from 2 to 2048; the raw dot product lies on the √d line, the dot product divided by √d stays flat at 1." loading="lazy">
-<figcaption>Figure 2. Norms and dot products at work. (a) With an L2 penalty the weights shrink smoothly, but none reaches zero. (b) With an L1 penalty they reach exactly zero one after another. (c) The spread of random dot products grows like √d; dividing by √d keeps it at 1.
+<figcaption>Figure 2. Norms and dot products at work. (a) With an L2 penalty the weights shrink smoothly, but none reaches zero. (b) With an L1 penalty they reach exactly zero one after another. (c) The spread of random dot products grows like √d; dividing by √d keeps it at 1. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook (c: simulation).</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Figure 2 in detail: all the measurements</summary>
-
-Norms and dot products at work. (a) Predicting the alcohol content of 178 wines from 12 standardized measurements, with the penalty (λ/2)‖w‖₂² added to half the mean squared error. As λ grows the weights shrink smoothly toward zero. A few small ones first grow or change sign; what always falls is the length ‖w‖. Even at λ = 1000 none is exactly zero (the smallest is 6·10⁻⁵). The four coloured weights are the largest without a penalty: colour intensity 0.38, proline 0.32, malic acid 0.15 and alkalinity of ash −0.13 (% alcohol per standard deviation).
-
-(b) The same data with the penalty λ‖w‖₁. Weights reach exactly zero one after another, and from λ ≈ 0.1 only colour intensity and proline are left.
-
-(c) For q and k with d independent standard normal entries (simulated, 20,000 pairs per d), the spread of q·k grows exactly like √d, from 1.4 at d = 2 to 45 at d = 2048. Dividing by √d keeps it within 1% of 1 in every dimension, the scaling used in attention.
-
-</details>
 
 ## Check yourself
 
@@ -256,3 +233,13 @@ The score has variance $$d = 64$$, so a typical size of $$\sqrt{64} = 8$$. Score
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 3 (Analytic Geometry) — norms, inner products, lengths, angles and orthogonal projections.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.5 (Norms).
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): the "Linear algebra and calculus refresher".
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Figure 2: all the numbers.** Norms and dot products at work. (a) Predicting the alcohol content of 178 wines from 12 standardized measurements, with the penalty (λ/2)‖w‖₂² added to half the mean squared error. As λ grows the weights shrink smoothly toward zero. A few small ones first grow or change sign; what always falls is the length ‖w‖. Even at λ = 1000 none is exactly zero (the smallest is 6·10⁻⁵). The four coloured weights are the largest without a penalty: colour intensity 0.38, proline 0.32, malic acid 0.15 and alkalinity of ash −0.13 (% alcohol per standard deviation).
+
+(b) The same data with the penalty λ‖w‖₁. Weights reach exactly zero one after another, and from λ ≈ 0.1 only colour intensity and proline are left.
+
+(c) For q and k with d independent standard normal entries (simulated, 20,000 pairs per d), the spread of q·k grows exactly like √d, from 1.4 at d = 2 to 45 at d = 2048. Dividing by √d keeps it within 1% of 1 in every dimension, the scaling used in attention.
+
+</div>

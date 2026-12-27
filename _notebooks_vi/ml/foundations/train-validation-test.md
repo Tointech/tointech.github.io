@@ -1,11 +1,12 @@
 ---
 title: Train, Validation and Test Sets
 subtitle: "Tập huấn luyện, tập validation và tập test"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [foundations, evaluation]
 aliases: [Cross-Validation]
 ---
+
 > **Vì sao quan trọng?** Sai số huấn luyện luôn lạc quan, nên ta cần dữ liệu giữ lại để ước lượng mô hình sẽ làm tốt đến đâu trên đầu vào mới, và cần thêm một tập giữ lại thứ hai để chọn siêu tham số mà không tự lừa mình.
 
 **Cần biết trước:** [[Overfitting and Generalization]] · [[Regularization]]<br>**Đọc tiếp:** [[Evaluation Metrics]] · [[k-Nearest Neighbors]] · [[Decision Trees and Ensembles]] · [[Stochastic Gradient Descent]] · [[Data Quality]] · [[Distribution Shift]] · [[Hyperparameter Tuning]] · [[Experiments and Statistics]]
@@ -172,7 +173,7 @@ Hình 2 đo ba hiệu ứng ở trên: độ nhiễu của điểm số trên d�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/train-validation-test-holdout.png" alt="Ba hình con. a: độ lệch chuẩn của accuracy đo được của một bộ phân loại chữ số theo số ví dụ giữ lại, từ 25 đến 800 trên trục log; các điểm đo giảm từ 0.067 xuống 0.008 và bám theo công thức nhị thức có hiệu chỉnh cho tập hữu hạn. b: độ lạc quan của người thắng, tức accuracy validation của mô hình được chọn trừ đi accuracy của nó trên các chữ số còn lại, theo số mô hình ứng viên từ 1 đến 40; với 100 ví dụ validation, nó tăng lên 5.5 điểm, với 400 ví dụ, nó chững lại quanh 1.5 điểm. c: histogram accuracy của cross-validation 5-fold trên 200 tập dữ liệu thuần nhiễu; khi chọn đặc trưng bên trong vòng lặp, accuracy tập trung quanh 0.51, khi chọn trên toàn bộ dữ liệu, mọi tập dữ liệu đều đạt 1.00." loading="lazy">
-<figcaption>Hình 2. Dữ liệu giữ lại trong thực tế. Hình con a và b dùng 40 bộ phân loại thật: logistic regression trên 40 bộ ngẫu nhiên gồm 20 pixel của tập chữ số scikit-learn, mỗi bộ huấn luyện trên cùng 500 ảnh và chấm điểm trên 1,297 ảnh còn lại, với accuracy từ 0.711 đến 0.862. (a) Điểm số trên dữ liệu giữ lại nhiễu đến mức nào. Lấy ngẫu nhiên n trong 1,297 chữ số, 4,000 lần, và đo accuracy của mô hình tốt nhất trên mỗi lần lấy. Độ lệch chuẩn của nó tuân theo √(p(1 − p)/n): 0.033 khi n = 100, so với 0.0345 theo công thức. Khi n lớn, các lần lấy trùng nhau nhiều trong tập hữu hạn nên chúng khớp nhau hơn (nét đứt: công thức khi không có hiệu chỉnh đó). (b) Đo lời nguyền của người thắng. Chia 1,297 chữ số thành một tập validation và phần còn lại, chọn ứng viên có accuracy validation tốt nhất, rồi so accuracy đó với accuracy của người thắng trên phần còn lại. Với 100 chữ số validation, điểm của người thắng bị thổi phồng 1.6 điểm khi chọn từ 2 ứng viên, 4.0 điểm từ 10 và 5.5 điểm từ 40. Với 400 chữ số validation, độ lạc quan luôn dưới 1.6 điểm. (c) Rò rỉ dữ liệu (mô phỏng). 200 tập dữ liệu, mỗi tập 50 mẫu với nhãn ngẫu nhiên và 10,000 đặc trưng nhiễu Gauss. Giữ lại 100 đặc trưng tương quan mạnh nhất với nhãn và chạy CV 5-fold cho logistic regression. Chọn đặc trưng trên toàn bộ dữ liệu cho accuracy CV bằng 1.00 trên mọi tập dữ liệu thuần nhiễu này; chọn bên trong từng fold huấn luyện cho câu trả lời trung thực, trung bình 0.51.
+<figcaption>Hình 2. Dữ liệu giữ lại trong thực tế. (a) Điểm số trên dữ liệu giữ lại nhiễu đến mức nào: độ phân tán giảm theo 1/√n, đúng như công thức (nét đứt). (b) Lời nguyền của người thắng: càng chọn từ nhiều ứng viên, điểm validation của người thắng càng bị thổi phồng, tới 5.5 điểm khi có 40 ứng viên và 100 chữ số validation. (c) Rò rỉ trên dữ liệu thuần nhiễu: chọn đặc trưng trên toàn bộ dữ liệu cho điểm tuyệt đối, chọn bên trong từng fold cho câu trả lời trung thực là 0.51. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn; hình con c là mô phỏng. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -227,3 +228,15 @@ Không phải mô hình nào trong năm mô hình của các fold. Hãy huấn l
 - Kapoor và Narayanan (2023), [Leakage and the Reproducibility Crisis in ML-based Science](https://arxiv.org/abs/2207.07048): tám kiểu rò rỉ dữ liệu tìm thấy trong các nghiên cứu đã công bố ở nhiều lĩnh vực, và một bản khai giúp loại trừ chúng.
 - Zhang và Yang (2015), [Cross-validation for selecting a model selection procedure](https://doi.org/10.1016/j.jeconom.2015.02.006): mục 7 sửa những hiểu lầm phổ biến về CV, trong đó có phương sai của leave-one-out.
 - Recht et al. (2019), [Do ImageNet Classifiers Generalize to ImageNet?](https://arxiv.org/abs/1902.10811): các tập test mới cho CIFAR-10 và ImageNet, và chúng nói gì về nhiều năm dùng lại tập test.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** Dữ liệu giữ lại trong thực tế. Hình con a và b dùng 40 bộ phân loại thật: logistic regression trên 40 bộ ngẫu nhiên gồm 20 pixel của tập chữ số scikit-learn, mỗi bộ huấn luyện trên cùng 500 ảnh và chấm điểm trên 1,297 ảnh còn lại, với accuracy từ 0.711 đến 0.862.
+
+(a) Điểm số trên dữ liệu giữ lại nhiễu đến mức nào. Lấy ngẫu nhiên n trong 1,297 chữ số, 4,000 lần, và đo accuracy của mô hình tốt nhất trên mỗi lần lấy. Độ lệch chuẩn của nó tuân theo √(p(1 − p)/n): 0.033 khi n = 100, so với 0.0345 theo công thức. Khi n lớn, các lần lấy trùng nhau nhiều trong tập hữu hạn nên chúng khớp nhau hơn (nét đứt: công thức khi không có hiệu chỉnh đó).
+
+(b) Đo lời nguyền của người thắng. Chia 1,297 chữ số thành một tập validation và phần còn lại, chọn ứng viên có accuracy validation tốt nhất, rồi so accuracy đó với accuracy của người thắng trên phần còn lại. Với 100 chữ số validation, điểm của người thắng bị thổi phồng 1.6 điểm khi chọn từ 2 ứng viên, 4.0 điểm từ 10 và 5.5 điểm từ 40. Với 400 chữ số validation, độ lạc quan luôn dưới 1.6 điểm.
+
+(c) Rò rỉ dữ liệu (mô phỏng). 200 tập dữ liệu, mỗi tập 50 mẫu với nhãn ngẫu nhiên và 10,000 đặc trưng nhiễu Gauss. Giữ lại 100 đặc trưng tương quan mạnh nhất với nhãn và chạy CV 5-fold cho logistic regression. Chọn đặc trưng trên toàn bộ dữ liệu cho accuracy CV bằng 1.00 trên mọi tập dữ liệu thuần nhiễu này; chọn bên trong từng fold huấn luyện cho câu trả lời trung thực, trung bình 0.51.
+
+</div>

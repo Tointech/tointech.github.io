@@ -1,6 +1,6 @@
 ---
 title: Profiling and Speeding Up Training
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [scaling, performance]
 aliases: [Profiling, Performance Profiling, PyTorch Profiler, Amdahl's Law]
@@ -94,7 +94,7 @@ The distinction matters because the cures do not transfer. A GPU with twice the 
 
 **The clock lies.** A **kernel** is one function that runs on the GPU. When Python calls a PyTorch operation on a GPU tensor, the CPU only puts the kernel in a queue and returns at once. A clock read right afterwards measures how fast you can *queue* work, not how fast it runs. Call `torch.cuda.synchronize()` before every clock read, so that the CPU waits until the queue is empty.
 
-The mistake has a typical disguise. Time the forward pass, the backward pass and `loss.item()` separately without synchronising: the first two look nearly free, and `.item()` seems to take 80 ms. Nothing is wrong with `.item()`. It is the first call that needs a result, so the whole wait lands on it.
+The mistake has a typical disguise. Time the forward pass, the backward pass and `loss.item()` separately without synchronizing: the first two look nearly free, and `.item()` seems to take 80 ms. Nothing is wrong with `.item()`. It is the first call that needs a result, so the whole wait lands on it.
 
 **The first steps are not typical.** Memory is allocated for the first time, libraries load, and `torch.compile` may spend minutes compiling. Skip them.
 
@@ -116,15 +116,15 @@ def time_steps(step_fn, warmup=20, steps=100):
     return q[0].item(), q[1].item()    # median and 95th percentile, in ms
 ```
 
-Use this for diagnosis only: the synchronisations stop the CPU from working ahead, so the loop can be a little slower than the real one.
+Use this for diagnosis only: the synchronizations stop the CPU from working ahead, so the loop can be a little slower than the real one.
 
 ## How far from the limit are you?
 
-### Why 100% utilisation proves little
+### Why 100% utilization proves little
 
-`nvidia-smi` defines GPU utilisation as the percentage of time during which *one or more kernels* was executing. It says nothing about how much of the chip that kernel used. A low value is a reliable alarm; a high value proves little ([[Monitoring GPUs]]).
+`nvidia-smi` defines GPU utilization as the percentage of time during which *one or more kernels* was executing. It says nothing about how much of the chip that kernel used. A low value is a reliable alarm; a high value proves little ([[Monitoring GPUs]]).
 
-It can even point the wrong way. Hao et al. (2023) profiled the models of TorchBench, a suite of 84 models used to test PyTorch. One text model kept the GPU active 98.0% of the time in training and 44.7% in inference on the same input. The authors traced this to precision: inference used 16-bit numbers, so its kernels finished earlier and the GPU sat idle while the CPU caught up. The *slower* configuration had the better-looking utilisation.
+It can even point the wrong way. Hao et al. (2023) profiled the models of TorchBench, a suite of 84 models used to test PyTorch. One text model kept the GPU active 98.0% of the time in training and 44.7% in inference on the same input. The authors traced this to precision: inference used 16-bit numbers, so its kernels finished earlier and the GPU sat idle while the CPU caught up. The *slower* configuration had the better-looking utilization.
 
 Figure 2 shows the whole suite. Data loading was excluded, so the grey part is mostly overhead: the GPU waiting for Python, the framework, or work done on the CPU. On average the GPU was active only 56.8% of the training time.
 
@@ -136,7 +136,7 @@ Figure 2 shows the whole suite. Data loading was excluded, so the grey part is m
 
 ### A better yardstick: MFU
 
-**Model FLOPs utilisation** (MFU), introduced with PaLM (Chowdhery et al., 2022), divides the FLOPs per second your model needs at its current speed by the peak of the hardware:
+**Model FLOPs utilization** (MFU), introduced with PaLM (Chowdhery et al., 2022), divides the FLOPs per second your model needs at its current speed by the peak of the hardware:
 
 $$
 \text{MFU} = \frac{\text{FLOPs per token} \times \text{tokens per second}}{\text{number of GPUs} \times \text{peak FLOP/s}} .
@@ -153,7 +153,7 @@ Two cautions. Use the *dense* peak for your precision, not the "with sparsity" f
 A **trace** is a timeline of everything the CPU and the GPU did during a few steps. [[Monitoring GPUs]] has a ready recipe for recording one with `torch.profiler`; open the file at ui.perfetto.dev. Look at the GPU row first, and only at its gaps. Figure 3 shows the shapes that matter.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 660 384" width="660" role="img" aria-label="Five schematic traces of one training step: healthy, data stall, overhead, hidden synchronisation, straggler">
+<svg viewBox="0 0 660 384" width="660" role="img" aria-label="Five schematic traces of one training step: healthy, data stall, overhead, hidden synchronization, straggler">
 <text class="tb" x="8" y="14">healthy</text>
 <text class="ts" x="650" y="14" text-anchor="end">CPU runs ahead, GPU row full</text>
 <text class="ts" x="142" y="35" text-anchor="end">CPU</text>
@@ -296,9 +296,9 @@ A **trace** is a timeline of everything the CPU and the GPU did during a few ste
 <figcaption>Figure 3. What the usual problems look like in a trace of one step. White boxes are waiting. In the healthy step the CPU finishes launching early and the GPU row has no gaps. In the last pair the two GPUs (called <strong>ranks</strong>) take the same total time, and the culprit is rank 1, the one that waits least. (schematic)</figcaption>
 </figure>
 
-A long `cudaDeviceSynchronize` box on the CPU row is not work: the CPU is waiting for the GPU. At the end of a step that is what you want. In the middle of a step it marks a **hidden synchronisation**, some line that needs a tensor's value on the CPU: `.item()`, `.cpu()`, `print(loss)`, or an `if` on a tensor. Once per step is harmless. Once per layer is not, because the CPU can never get ahead. Keep statistics as GPU tensors and read them every 50 steps.
+A long `cudaDeviceSynchronize` box on the CPU row is not work: the CPU is waiting for the GPU. At the end of a step that is what you want. In the middle of a step it marks a **hidden synchronization**, some line that needs a tensor's value on the CPU: `.item()`, `.cpu()`, `print(loss)`, or an `if` on a tensor. Once per step is harmless. Once per layer is not, because the CPU can never get ahead. Keep statistics as GPU tensors and read them every 50 steps.
 
-If the GPU row is full, read the kernel names. On an A100, `s16816gemm` is a 16-bit matrix multiplication on the Tensor Cores, the units built for it; a plain `sgemm` is a 32-bit one on the ordinary cores, many times slower. This catches a wrong precision that no utilisation graph shows.
+If the GPU row is full, read the kernel names. On an A100, `s16816gemm` is a 16-bit matrix multiplication on the Tensor Cores, the units built for it; a plain `sgemm` is a 32-bit one on the ordinary cores, many times slower. This catches a wrong precision that no utilization graph shows.
 
 The profiler is the first choice, not the only one:
 
@@ -370,7 +370,7 @@ Do not expect the same factors elsewhere. Across more than 180 models, `torch.co
 Two more fixes matter often.
 
 - **Variable-length sequences.** A batch is as expensive as its longest member. With lengths 100, 120, 130 and 900, padding to 900 means 3,600 positions for 1,250 real tokens: 65% of the work is wasted. Batch similar lengths together (**bucketing**) or put several sequences in one row (**packing**), which doubled the speed of one BERT pretraining phase (Krell et al., 2021).
-- **A larger batch.** It raises throughput until the matrices are large enough. But it also changes the optimisation: 30% more images per second is a loss if you then need 40% more epochs.
+- **A larger batch.** It raises throughput until the matrices are large enough. But it also changes the optimization: 30% more images per second is a loss if you then need 40% more epochs.
 
 If the fast configuration does not fit in memory, [[Activation Checkpointing]] trades time for space. Use the least that lets you reach the batch you need.
 
@@ -424,7 +424,7 @@ A routine for a new project:
 <details class="nb-check" markdown="1">
 <summary markdown="span">You time the forward pass at 3 ms, the backward pass at 5 ms and `loss.item()` at 110 ms. A colleague suggests removing `loss.item()` to make training 14 times faster. What will happen?</summary>
 
-Almost nothing. The first two numbers are the time to *queue* the kernels; `.item()` is the first call that must wait for them, so the GPU time of the whole step lands on it. Without it the wait moves to the next synchronisation, and the step still takes about as long. Put `torch.cuda.synchronize()` before each clock read to get the true split ([Measure correctly](#measure-correctly)).
+Almost nothing. The first two numbers are the time to *queue* the kernels; `.item()` is the first call that must wait for them, so the GPU time of the whole step lands on it. Without it the wait moves to the next synchronization, and the step still takes about as long. Put `torch.cuda.synchronize()` before each clock read to get the true split ([Measure correctly](#measure-correctly)).
 
 </details>
 
@@ -458,4 +458,4 @@ Amdahl predicts $$1/(0.7 + 0.1) = 1.25$$×, a step 20% shorter. Possible reasons
 - [Bekman, Machine Learning Engineering](https://github.com/stas00/ml-engineering/blob/master/training/performance/README.md): a practitioner's handbook, with the BLOOM story.
 - [PyTorch Performance Tuning Guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html): the official checklist.
 - [Maximizing Training Throughput with FSDP](https://pytorch.org/blog/maximizing-training/) and its [sequel with torch.compile](https://pytorch.org/blog/maximizing-training-throughput/) (2024): MFU tables for 7B to 70B models.
-- Measurements quoted here: [TorchBench](https://arxiv.org/abs/2304.14226) (Hao et al., 2023), [PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf) (Ansel et al., 2024), [stragglers at ByteDance](https://arxiv.org/abs/2505.05713) (Lin et al., 2025), [sequence packing](https://arxiv.org/abs/2107.02027) (Krell et al., 2021), [PaLM](https://arxiv.org/abs/2204.02311) (Chowdhery et al., 2022), [utilisation across a fleet](https://developer.nvidia.com/blog/measure-gpu-compute-efficiency-at-scale-with-nvidia-tensor-flop-utilization/) (NVIDIA, 2026).
+- Measurements quoted here: [TorchBench](https://arxiv.org/abs/2304.14226) (Hao et al., 2023), [PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf) (Ansel et al., 2024), [stragglers at ByteDance](https://arxiv.org/abs/2505.05713) (Lin et al., 2025), [sequence packing](https://arxiv.org/abs/2107.02027) (Krell et al., 2021), [PaLM](https://arxiv.org/abs/2204.02311) (Chowdhery et al., 2022), [utilization across a fleet](https://developer.nvidia.com/blog/measure-gpu-compute-efficiency-at-scale-with-nvidia-tensor-flop-utilization/) (NVIDIA, 2026).

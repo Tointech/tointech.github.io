@@ -1,23 +1,26 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
 ---
+
 > **Why it matters.** Pretraining a large model costs millions of GPU-hours, so you get one shot. Scaling laws are the empirical finding that the loss of a [[Language Model]] falls as a smooth, predictable power law in model size, data and compute. That lets you run small experiments, fit a curve, and decide *before* the big run how large the model should be and how many tokens to feed it.
 
 **Builds on:** [[Language Models]] · [[Tokenization]] · [[Transformer]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Fine-Tuning and LoRA]] · [[In-Context Learning]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Mixed Precision]] · [[Long Context]]
 {: .nb-path}
 
 ## One budget, two ways to spend it
-**Pretraining** is plain next-token prediction on a huge, mostly unlabeled corpus (web pages, books, code, papers), typically trillions of tokens, for a single pass or close to it. The objective is nothing special; the scale is, and so is the work that goes into the corpus.
+
+**Pretraining** is plain next-token prediction on a huge, mostly unlabelled corpus (web pages, books, code, papers), typically trillions of tokens, for a single pass or close to it. The objective is nothing special; the scale is, and so is the work that goes into the corpus.
 
 **Making the corpus.** Raw web text is not used as it comes. Pages are stripped down to their text, near-duplicates are removed ([[Data Quality]]), poor pages are filtered out by rules or by a small classifier, and the sources are mixed in chosen proportions. At a fixed budget this changes the result a lot. In one controlled test, the same 7B model was trained twice on 138B tokens with the same settings. Keeping only the 10% of web pages that a small classifier scored best raised its accuracy on MMLU, a set of four-option exam questions, from 25.5% (chance is 25%) to 38.3% (DCLM, Li et al., 2024). At a lower learning rate the same filter gained less, reaching 29.2%. The scaling laws below hold for one fixed corpus.
 
 With a fixed compute budget you face a trade-off: a bigger model learns more per token but sees fewer tokens; a smaller model sees more tokens but saturates sooner. Too big and you stop while it is still badly undertrained; too small and extra data stops helping. Scaling laws tell you where the sweet spot is, and the surprising part is how *regular* the curves are: straight lines on log-log plots over many orders of magnitude.
 
 ## Counting compute: where C ≈ 6ND comes from
+
 Training a dense Transformer with $$N$$ parameters on $$D$$ tokens costs about
 
 $$
@@ -33,6 +36,7 @@ Almost all parameters sit in weight matrices, and almost all work is matrix mult
 Total $$2 + 2 + 2 = 6$$ FLOPs per parameter per token; multiply by $$N$$ parameters and $$D$$ tokens. Two things are left out: the attention scores $$QK^\top$$ and their product with $$V$$ have no parameters, and they are small unless the context is very long; the optimizer update costs a few FLOPs per parameter per *step*, not per token, so it is negligible. For a [[Mixture of Experts]] model, $$N$$ is the number of parameters active for each token, not the total. See [[FLOPs and Memory of a Transformer]] for the full count.
 
 ## Kaplan's power laws
+
 **Kaplan et al. (2020).** Fitting many runs, OpenAI found power laws such as $$L(N) \propto N^{-0.076}$$ (enough data), $$L(D) \propto D^{-0.095}$$ (big enough model) and, along the best runs, $$L(C) \propto C^{-0.050}$$. A power law is a straight line on a log-log plot: $$\log L = \text{const} - 0.076 \log N$$. Read the exponent as "10× more parameters multiplies the loss by $$10^{-0.076} = 0.84$$". Their recommendation for spending compute was
 
 $$
@@ -48,6 +52,7 @@ i.e. put most of a bigger budget into a bigger model. GPT-3 (175B parameters, 30
 </figure>
 
 ## Chinchilla's loss surface
+
 **Chinchilla (Hoffmann et al., 2022).** DeepMind redid the analysis with three methods. The most direct is the **iso-FLOP** method: fix a budget $$C$$, train several model sizes, each on $$D = C / 6N$$ tokens, and plot final loss against $$N$$. The curve is U-shaped (too small a model underfits, too big a model sees too few tokens); its minimum is the best $$N$$ for that budget. Repeat for several budgets and fit a line through the minima on a log-log plot (Figure 2). The third method fits one formula to all runs:
 
 $$
@@ -67,6 +72,7 @@ The numbers in this note and in the widget below use Chinchilla's fitted loss as
 Why not the constants printed in the Chinchilla paper? The values in Hoffmann et al. (E = 1.69, A = 406.4, B = 410.7, α = 0.34, β = 0.28) imply about 90 tokens per parameter at Chinchilla's budget, contradicting the paper's own ~20. (The green line in Figure 4 gives about 70 for the same fit; the result is that sensitive to rounding.) The optimizer that fitted them had stopped before it converged, as the authors later confirmed. The Besiroglu et al. replication refits the data and recovers ~18–20; use its constants (as here) whenever you plug numbers into the formula.
 
 ## Deriving the compute-optimal model size
+
 The question is: for a fixed budget, which $$N$$ and $$D$$ give the lowest loss?
 
 $$
@@ -87,7 +93,16 @@ $$
 
 This is the whole answer in words: **spend compute until the two penalties, weighted by their exponents, are equal.** If the model term were larger, moving a little compute from tokens to parameters would lower the loss, and vice versa. (Substituting $$D = C / 6N$$ and setting $$dL/dN = 0$$ gives the same condition.)
 
-Now solve for $$N$$. Substitute $$D = C / (6N)$$, so $$D^{-\beta} = (C/6)^{-\beta} N^{\beta}$$:
+Solving this condition together with the budget gives two power laws:
+
+$$
+N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Solving for N</summary>
+
+Substitute $$D = C / (6N)$$, so $$D^{-\beta} = (C/6)^{-\beta} N^{\beta}$$:
 
 $$
 \alpha A N^{-\alpha} = \beta B \left(\tfrac{C}{6}\right)^{-\beta} N^{\beta}
@@ -97,9 +112,9 @@ $$
 N^{\alpha + \beta} = \frac{\alpha A}{\beta B} \left(\tfrac{C}{6}\right)^{\beta}
 $$
 
-$$
-N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .
-$$
+Take the $$(\alpha + \beta)$$-th root to get $$N_{\text{opt}}$$; the budget then gives $$D_{\text{opt}}$$.
+
+</details>
 
 The exponents add up to 1, as they must since $$N D = C/6$$. Chinchilla's fits gave both exponents about **0.5**, so parameters and tokens should grow *equally*, at roughly
 
@@ -110,6 +125,7 @@ $$
 The ratio is not exactly constant: $$D_{\text{opt}} / N_{\text{opt}} = G^{-2} (C/6)^{(\alpha - \beta)/(\alpha + \beta)}$$, and with the refitted $$\alpha = 0.348$$, $$\beta = 0.366$$ (above) the exponent is $$-0.025$$, so it drifts slowly from about 22 tokens per parameter at $$10^{21}$$ FLOPs to 18 at $$10^{24}$$.
 
 ## Sizing a model for 10²¹ FLOPs
+
 With $$C = 10^{21}$$ FLOPs and the rule of thumb $$D = 20N$$: $$C = 6 \cdot N \cdot 20N = 120 N^2$$, so
 
 $$
@@ -126,6 +142,7 @@ A 2.9B model on 58B tokens. Numerically minimizing the fitted $$L$$ along $$6ND 
 </figure>
 
 ## Why Kaplan got a different answer
+
 The two prescriptions differ sharply. Figure 3 shows how each would spend a 100× larger budget.
 
 <figure class="nb-fig">
@@ -167,11 +184,13 @@ Why the difference? The Chinchilla authors blamed the learning-rate schedule: Ka
 The fixes that matter most all concern the small runs. The output layer is a large share of a small model, so leaving it out made small models look cheaper than they are. One long warmup and one large batch size for every run made small models need more tokens than they should. Either way, the best model at a small budget came out too small, while the large budgets were hardly affected, so the fitted line was too steep. The lesson holds for any scaling study: tune the small runs as carefully as the large ones, and count all of their compute.
 
 ## Chinchilla versus Gopher
+
 To test the 20:1 rule, DeepMind trained Chinchilla, 70B parameters on 1.4T tokens, with the same compute as their 280B-parameter Gopher trained on 300B tokens, and Chinchilla was better on nearly every benchmark. Many earlier large models had been heavily undertrained.
 
 Plugging both into the fitted law: Chinchilla (70B, 1.4T tokens, $$C \approx 5.9 \times 10^{23}$$) gets $$L = 1.976$$; Gopher (280B, 300B tokens, $$C \approx 5.0 \times 10^{23}$$) gets $$L = 2.001$$. Four times fewer parameters, lower loss, and 4× cheaper to run afterwards.
 
 ## Costing a training run in GPU-hours
+
 A 7B model at 20 tokens per parameter needs $$D = 140$$B tokens and
 
 $$
@@ -183,11 +202,13 @@ An A100 delivers roughly 312 TFLOP/s in bf16 at peak; at a realistic 40% utiliza
 [[FLOPs and Memory of a Transformer]] refines this count and adds the memory a run needs; [[Data Parallelism]] and [[Mixed Precision]] are how you actually spend $$10^{21}$$+ FLOPs on a cluster.
 
 ## Over-training for cheaper inference
+
 Chinchilla minimizes *training* compute for a given loss. But a deployed model also pays for every token it generates, and a smaller model is cheaper per token. Training a 7B model on 15T tokens (about 2,100 tokens per parameter) costs $$C = 6.3 \times 10^{23}$$, Chinchilla's budget. The compute-optimal model for that budget (about 76B on 1.4T tokens) reaches $$L = 1.974$$; the 7B model reaches 2.032, only 0.06 nats worse, yet every generated token costs about 10× less. Since a deployed model serves far more tokens than it was trained on, modern open models (e.g. Llama 3 8B on over 15T tokens) are deliberately trained far past the 20:1 point.
 
 In short, compute-optimal is not deployment-optimal: when inference dominates the cost, a smaller model trained longer is better.
 
 ## What scaling laws do not tell you
+
 The laws hold for a fixed architecture, data mix and well-tuned hyperparameters; changing any of these (or running out of unique data and repeating epochs) shifts the curves, so extrapolating far beyond the fitted range is risky. Repeating data is nearly harmless at first: in one study, up to about four passes over the same text were almost as good as new text, and further passes were worth less and less (Muennighoff et al., 2023).
 
 Even within the fitted range, the constants are uncertain. A replication that refitted Chinchilla's parametric law to data points read off the paper's own plots found that the published fit implies a tokens-per-parameter ratio that keeps rising with compute, at odds with the 20:1 that Chinchilla's other two methods give; the refitted law agrees with 20:1, but with a wide confidence band (Figure 4).
@@ -240,6 +261,7 @@ Mostly choices that distorted the small runs. The output layer was left out of t
 </details>
 
 ## Learn more
+
 - [Kaplan et al., Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361): the power-law plots and the original compute-allocation rule.
 - [Hoffmann et al., Training Compute-Optimal Large Language Models (Chinchilla)](https://arxiv.org/abs/2203.15556): the three estimation approaches, iso-FLOP curves and the 70B vs 280B comparison.
 - [Besiroglu et al., Chinchilla Scaling: A replication attempt](https://arxiv.org/abs/2404.10102): the refitted constants used above and why the originals disagree with the 20:1 rule.

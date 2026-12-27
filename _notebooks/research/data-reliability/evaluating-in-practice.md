@@ -1,6 +1,6 @@
 ---
 title: Evaluating Prediction Models in Practice
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
@@ -12,7 +12,7 @@ aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 
 ## A better score is not a better outcome
 
-Booking.com compared 23 pairs of models, a current one and its proposed successor. For each pair the team knew how much the offline score improved, and how much the business result changed in a randomised experiment. The correlation between the two was $$-0.1$$, with a 90% interval from $$-0.45$$ to $$0.27$$ (Bernardi et al., 2019). A better score did not predict a better result. This was one website, so it need not hold everywhere, but it is a good warning.
+Booking.com compared 23 pairs of models, a current one and its proposed successor. For each pair the team knew how much the offline score improved, and how much the business result changed in a randomized experiment. The correlation between the two was $$-0.1$$, with a 90% interval from $$-0.45$$ to $$0.27$$ (Bernardi et al., 2019). A better score did not predict a better result. This was one website, so it need not hold everywhere, but it is a good warning.
 
 The gap is easy to understand if you write down what must happen before a prediction helps anyone:
 
@@ -45,7 +45,7 @@ Leakage, information in the test that will not exist in real use, makes a test t
 
 The maker of the sepsis alert had reported AUCs of 0.76 to 0.83. Independent researchers at one university hospital measured 0.63. At the alert level they studied, it missed 67% of the patients with sepsis while flagging 18% of all patients (Wong et al., 2021).
 
-One reason for such drops is that the model learned the place instead of the task. Zech et al. (2018) trained a pneumonia detector on X-rays from two hospital systems. In one, 34% of the images showed pneumonia; in the other, 1%. Just sorting the images by hospital, without looking at any lung, gives an AUC of 0.861 on the pooled data. The trained model reached 0.931 on pooled test images, but 0.815 at a third hospital. So **report the score inside each site**. A pooled score can reward a model for recognising where a case came from.
+One reason for such drops is that the model learned the place instead of the task. Zech et al. (2018) trained a pneumonia detector on X-rays from two hospital systems. In one, 34% of the images showed pneumonia; in the other, 1%. Just sorting the images by hospital, without looking at any lung, gives an AUC of 0.861 on the pooled data. The trained model reached 0.931 on pooled test images, but 0.815 at a third hospital. So **report the score inside each site**. A pooled score can reward a model for recognizing where a case came from.
 
 Size matters too. For one hospital risk model, Riley et al. (2024) calculated that 347 patients were enough to measure the AUC, but 949 (408 of them with the outcome) to check calibration properly. A common rule of thumb asks for 100 cases with the outcome and 100 without. If your set is small, say so and show the intervals.
 
@@ -147,10 +147,10 @@ So measure three things: the person, the model, and the person *with* the model.
 
 **First, silently.** In a *silent trial*, or *shadow deployment*, the model runs on live data and nobody sees its output. This shows whether inputs arrive in time, how many alerts there would be, and how the model does on cases nobody selected. It cannot show how people will react.
 
-**Then, with a control group.** Only a comparison with and without the model, ideally randomised, shows its effect ([[Causal Inference]]). Recent trials show three patterns:
+**Then, with a control group.** Only a comparison with and without the model, ideally randomized, shows its effect ([[Causal Inference]]). Recent trials show three patterns:
 
 - **The value can lie somewhere unexpected.** In a Swedish trial with 105,934 women, AI helped decide whether one or two radiologists should read each mammogram. Cancers that surfaced between screenings were no more frequent, 1.55 against 1.76 per 1,000 (Gommers et al., 2026), and there were 44% fewer readings to do (Hernström et al., 2025).
-- **A good score can change nothing.** On one hospital ward, 10,422 visits were randomised to beds with or without a display of predicted risk. A large jump in the risk score did go with a hospital stay twice as long. Outcomes did not improve (Keim-Malpass et al., 2026). The display did not ask anyone to do anything in particular.
+- **A good score can change nothing.** On one hospital ward, 10,422 visits were randomized to beds with or without a display of predicted risk. A large jump in the risk score did go with a hospital stay twice as long. Outcomes did not improve (Keim-Malpass et al., 2026). The display did not ask anyone to do anything in particular.
 - **Strong alone, weak in use.** Language models given written medical cases named a relevant condition in 95% of them. Members of the public using the *same* models did so in fewer than 35%, no better than people using whatever source they liked (Bean et al., 2026). They left out details or did not follow correct suggestions. Benchmarks ([[Evaluating LLMs]]) did not predict this.
 
 Choose the outcome with care. In a trial of a language-model assistant in Kenyan clinics, with 9,691 patients, records and treatment plans were clearly better, but the number of failed treatments did not clearly fall: the odds ratio was 0.77, with an interval from 0.55 to 1.08 (Agweyu et al., 2026). Only about 2% of treatments failed, so proving a modest benefit needs a far larger trial. This is the usual dilemma: the outcome people care about is rare, and the one that is easy to measure may not matter. Report both, and say in advance which one decides.
@@ -208,10 +208,10 @@ In daily monitoring, start with the fast and simple signals: missing fields, cha
 | 3. External validation | Calibrated and useful *here*? | Net benefit is below the simple policies |
 | 4. Silent run | Do inputs arrive in time? How many alerts? | More alerts than people can handle |
 | 5. Test with users | Is the person better with the model? | People cannot catch its errors |
-| 6. Randomised rollout | Does the outcome improve? | Harm, or too little gain for the cost |
+| 6. Randomized rollout | Does the outcome improve? | Harm, or too little gain for the cost |
 | 7. Monitoring | Does it still help? | A limit agreed in advance is crossed |
 
-Not every model needs all seven. A film recommender can go from step 2 to a randomised test quickly; a model that decides on treatment or credit should earn every step. When you report, include the moment of prediction, who was left out, the number of cases *with* the outcome, results per site and per group ([[Fairness in Machine Learning]]), and uses you have *not* tested.
+Not every model needs all seven. A film recommender can go from step 2 to a randomized test quickly; a model that decides on treatment or credit should earn every step. When you report, include the moment of prediction, who was left out, the number of cases *with* the outcome, results per site and per group ([[Fairness in Machine Learning]]), and uses you have *not* tested.
 
 ## Check yourself
 <details class="nb-check" markdown="1">
@@ -232,7 +232,7 @@ Perhaps the alert works: people act on it, the bad outcome is prevented, and tru
 <details class="nb-check" markdown="1">
 <summary markdown="span">A chatbot scores 95% on a professional exam. Your company wants to offer it to customers for advice. Which study would you run?</summary>
 
-The 95% says that the model knows the answers when the question is complete. Customers forget details, misread replies and may ignore good advice. Run a randomised study with real users and realistic problems: one group with the chatbot, one with the sources they use now. Measure what the users *decide*.
+The 95% says that the model knows the answers when the question is complete. Customers forget details, misread replies and may ignore good advice. Run a randomized study with real users and realistic problems: one group with the chatbot, one with the sources they use now. Measure what the users *decide*.
 </details>
 
 ## Learn more
@@ -244,6 +244,6 @@ The 95% says that the model knows the answers when the question is complete. Cus
 - Tests that misled: [Kapoor and Narayanan (2023)](https://doi.org/10.1016/j.patter.2023.100804) on leakage, [Usher-Smith et al. (2016)](https://doi.org/10.1136/bmj.i3139) on the spectrum effect, [Wong et al. (2021)](https://doi.org/10.1001/jamainternmed.2021.2626) and [Kamran et al. (2024)](https://doi.org/10.1056/aioa2300032) on the sepsis alert, [Zech et al. (2018)](https://arxiv.org/abs/1807.00431) on X-rays.
 - Good scores, unclear benefit: [Bernardi et al. (2019)](https://doi.org/10.1145/3292500.3330744) at Booking.com, [Perdomo et al. (2023)](https://arxiv.org/abs/2304.06205) in schools.
 - People and AI: [Vaccaro et al. (2024)](https://doi.org/10.1038/s41562-024-02024-1), [Dratsch et al. (2023)](https://doi.org/10.1148/radiol.222176).
-- Randomised trials: [Hernström et al. (2025)](https://doi.org/10.1016/S2589-7500(24)00267-X) and [Gommers et al. (2026)](https://doi.org/10.1016/S0140-6736(25)02464-X) on mammography, [Keim-Malpass et al. (2026)](https://doi.org/10.1038/s41598-026-39051-z) on a hospital ward, [Bean et al. (2026)](https://doi.org/10.1038/s41591-025-04074-y) on the public using LLMs, [Agweyu et al. (2026)](https://doi.org/10.1038/s41591-026-04503-6) in Kenyan clinics.
+- Randomized trials: [Hernström et al. (2025)](https://doi.org/10.1016/S2589-7500(24)00267-X) and [Gommers et al. (2026)](https://doi.org/10.1016/S0140-6736(25)02464-X) on mammography, [Keim-Malpass et al. (2026)](https://doi.org/10.1038/s41598-026-39051-z) on a hospital ward, [Bean et al. (2026)](https://doi.org/10.1038/s41591-025-04074-y) on the public using LLMs, [Agweyu et al. (2026)](https://doi.org/10.1038/s41591-026-04503-6) in Kenyan clinics.
 - After launch: [Perdomo et al. (2020)](https://arxiv.org/abs/2002.06673) on performative prediction, [Van Amsterdam et al. (2025)](https://doi.org/10.1016/j.patter.2025.101229) on self-fulfilling prophecies, [Lakkaraju et al. (2017)](https://doi.org/10.1145/3097983.3098066) on selective labels, and [Stripe's slides](https://www.slideshare.net/MichaelManapat/counterfactual-evaluation-of-machine-learning-models) on random holdouts.
 - What to report: [TRIPOD+AI](https://doi.org/10.1136/bmj-2023-078378) for clinical models, and [Model Cards](https://arxiv.org/abs/1810.03993) (Mitchell et al., 2019) for any model.

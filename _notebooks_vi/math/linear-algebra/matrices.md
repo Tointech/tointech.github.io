@@ -111,12 +111,7 @@ $$
 
 Trong tổng $$\sum_l A_{il} B_{lj}$$, chỉ số $$l$$ chạy qua $$k$$ tọa độ trung gian: nếu kích thước không khớp thì ta sẽ ghép cặp những con số không tương ứng với nhau. Khi viết code, hãy ghi ra kích thước trước khi nhân; phần lớn bug là do thiếu một phép chuyển vị. Và lưu ý rằng `A * B` trong NumPy/PyTorch là phép nhân từng phần tử, còn `A @ B` mới là phép nhân ma trận.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Một phép nhân tốn bao nhiêu công?</summary>
-
 **Chi phí.** Kết quả có $$m \cdot n$$ phần tử, mỗi phần tử là một tích vô hướng độ dài $$k$$, nên một phép nhân tốn $$m k n$$ phép nhân-cộng, thường được tính là $$2mkn$$ FLOP. Nhân hai ma trận $$4096 \times 4096$$ tốn $$2 \cdot 4096^3 \approx 1.4 \times 10^{11}$$ FLOP. Cách đếm này là đơn vị cơ bản của gần như mọi ước lượng chi phí trong [[FLOPs and Memory of a Transformer]].
-
-</details>
 
 ### Góc nhìn tích ngoài {#the-outer-product-view}
 
@@ -129,7 +124,7 @@ $$
 Mỗi số hạng là một cột nhân một hàng, tức một ma trận $$m \times n$$ có hạng 1 (gọi là tích ngoài, outer product). Vậy một tích có kích thước bên trong $$k$$ là tổng của $$k$$ mảnh hạng 1, và hạng của nó tối đa là $$k$$. Đó là ý tưởng đằng sau [[Fine-Tuning and LoRA|LoRA]] (một bản cập nhật $$d \times d$$ được viết thành $$(d \times r)(r \times d)$$ với $$r$$ nhỏ) và đằng sau gradient của trọng số theo batch trong [[Jacobian, Hessian and Matrix Calculus]] (tổng của một tích ngoài cho mỗi mẫu).
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">Kiểm tra trên ví dụ đang dùng</summary>
+<summary markdown="span">Thử tính: các mảnh hạng 1 của ví dụ đang dùng có cộng lại thành $$AB$$ không?</summary>
 
 Kiểm tra trên ví dụ xuyên suốt: cột 1 của $$A$$, $$(2, 1)$$, nhân hàng 1 của $$B$$, $$(0, -1)$$, cho $$\begin{bmatrix} 0 & -2 \\ 0 & -1 \end{bmatrix}$$; cột 2 của $$A$$, $$(-1, 1)$$, nhân hàng 2 của $$B$$, $$(1, 0)$$, cho $$\begin{bmatrix} -1 & 0 \\ 1 & 0 \end{bmatrix}$$. Tổng của chúng là $$\begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$, đúng bằng $$AB$$ được tính từng phần tử ở mục tiếp theo.
 
@@ -145,29 +140,13 @@ Hình 1 áp các ánh xạ này lên một bức ảnh. Đặt ảnh vào hình 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/matrices-photo-transforms.png" alt="Bốn ô hình cùng tỉ lệ. a: một bức ảnh ngôi chùa tháp lấp đầy hình vuông đơn vị, với một mũi tên cam dọc theo e₁ ở cạnh dưới và một mũi tên xanh dương dọc theo e₂ ở cạnh trái. b: bức ảnh sau khi áp A = [2 −1; 1 1], bị làm trượt thành một hình bình hành có các đỉnh tại 0, (2, 1), (1, 2) và (−1, 1); mũi tên cam giờ kết thúc tại (2, 1), mũi tên xanh dương tại (−1, 1). c: bức ảnh sau khi áp AB, một hình bình hành nằm bên trái gốc tọa độ với ngôi chùa bị lộn ngược và nghiêng. d: bức ảnh sau khi áp BA, một hình bình hành khác đứng thẳng bên trái gốc tọa độ, ngôi chùa nằm nghiêng. Các ô b đến d ghi chú rằng diện tích được nhân 3; hình vuông đơn vị nét đứt đánh dấu vị trí ban đầu của bức ảnh." loading="lazy">
-<figcaption>Hình 1. Các ma trận của ví dụ đang dùng áp lên một bức ảnh. (a) Ảnh gốc. (b) Sau A: đường thẳng vẫn thẳng, diện tích lớn gấp 3 lần. (c) Xoay trước, rồi A. (d) A trước, rồi xoay. Hai kết quả khác nhau, nên thứ tự có ý nghĩa.
+<figcaption>Hình 1. Các ma trận của ví dụ đang dùng áp lên một bức ảnh. (a) Ảnh gốc. (b) Sau A: đường thẳng vẫn thẳng, diện tích lớn gấp 3 lần. (c) Xoay trước, rồi A. (d) A trước, rồi xoay. Hai kết quả khác nhau, nên thứ tự có ý nghĩa. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Ảnh: Daniel Buechele, CC BY 2.0 (ảnh mẫu china.jpg của scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Các ma trận của ví dụ xuyên suốt áp lên một bức ảnh. (a) Bức ảnh lấp đầy hình vuông đơn vị; các mũi tên là e₁ (cam) và e₂ (xanh dương).
-
-(b) A đưa e₁ đến cột thứ nhất (2, 1) và e₂ đến cột thứ hai (−1, 1), và phần còn lại của bức ảnh đi theo: đường thẳng vẫn thẳng, đường song song vẫn song song, và diện tích tăng lên det A = 3 lần.
-
-(c, d) Hợp theo cả hai thứ tự. AB = \[−1 −2; 1 −1\] xoay bức ảnh 90° trước rồi mới áp A; BA = \[−1 −1; 2 −1\] áp A rồi mới xoay. Hai bức ảnh khác nhau, nên AB ≠ BA, nhưng cả hai đều có diện tích 3, vì det(AB) = det(BA) = det A · det B = 3.
-
-</details>
-
 Phép hợp cũng giải thích quy tắc nhân $$\det(AB) = \det A \cdot \det B$$: nhân diện tích với $$\det B$$ rồi với $$\det A$$ thì cũng là nhân với tích của chúng. Cả $$AB$$ và $$BA$$ ở trên đều có định thức $$3 \cdot 1 = 3$$: thứ tự làm thay đổi ánh xạ, chứ không thay đổi hệ số diện tích.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Phép chuyển vị đảo ngược thứ tự: vì sao</summary>
-
 Phép chuyển vị đảo ngược thứ tự: $$(AB)^\top = B^\top A^\top$$. Phần tử $$(i, j)$$ của vế trái là $$(AB)_{ji} = \sum_l A_{jl} B_{li} = \sum_l (B^\top)_{il} (A^\top)_{lj}$$, đúng bằng phần tử $$(i, j)$$ của vế phải. Kích thước cũng khớp: $$(n \times k)(k \times m)$$.
-
-</details>
 
 ## Lớp, batch và phần còn lại của ML {#layers-batches-and-the-rest-of-ml}
 
@@ -222,3 +201,13 @@ $$XW^\top$$: $$(32 \times 768)(768 \times 256) \to 32 \times 256$$, mỗi mẫu 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2, mục 2.2 (ma trận) và 2.7 (ánh xạ tuyến tính).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.2–2.3 (nhân ma trận và vector; ma trận đơn vị và ma trận nghịch đảo).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 2, "Solving Linear Equations" (phép khử); phép nhân ma trận nằm ở mục 1.4 của ấn bản thứ 6 và mục 2.4 của ấn bản thứ 5.
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Các ma trận của ví dụ xuyên suốt áp lên một bức ảnh. (a) Bức ảnh lấp đầy hình vuông đơn vị; các mũi tên là e₁ (cam) và e₂ (xanh dương).
+
+(b) A đưa e₁ đến cột thứ nhất (2, 1) và e₂ đến cột thứ hai (−1, 1), và phần còn lại của bức ảnh đi theo: đường thẳng vẫn thẳng, đường song song vẫn song song, và diện tích tăng lên det A = 3 lần.
+
+(c, d) Hợp theo cả hai thứ tự. AB = \[−1 −2; 1 −1\] xoay bức ảnh 90° trước rồi mới áp A; BA = \[−1 −1; 2 −1\] áp A rồi mới xoay. Hai bức ảnh khác nhau, nên AB ≠ BA, nhưng cả hai đều có diện tích 3, vì det(AB) = det(BA) = det A · det B = 3.
+
+</div>

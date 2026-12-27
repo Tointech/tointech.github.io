@@ -58,9 +58,6 @@ Why squared distance and not absolute distance? Squares make the algebra clean: 
 
 In practice you compute a variance with a shortcut, $$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$$.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Where the shortcut comes from</summary>
-
 To compute a variance, expand the square and use linearity (proved below):
 
 $$
@@ -74,8 +71,6 @@ $$
 $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
-
-</details>
 
 "Mean of the square minus square of the mean." Since a variance cannot be negative, this also proves $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. In general $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ when $$g$$ is not linear, and for $$g(x) = x^2$$ the gap is exactly the variance. For a convex $$g$$, such as $$x^2$$, the gap always has the same sign, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: this is Jensen's inequality ([[Convexity]]).
 
@@ -142,9 +137,9 @@ $$
 3. Variance: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, so $$\sigma \approx 1.71$$.
 
 <details class="nb-more" markdown="1">
-<summary markdown="span">The same calculation for the peaked die</summary>
+<summary markdown="span">Try it: what are the mean and variance of the peaked die?</summary>
 
-**Peaked die.** $$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
+$$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
 
 1. Mean: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, so $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ and $$\sigma \approx 0.81$$.
@@ -165,9 +160,6 @@ The mean and the variance answer different questions about a measurement: where 
 
 Why does it always hold? Adding up a whole table by rows of (x + y) gives the same total as adding all the x parts first and all the y parts afterwards.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The proof</summary>
-
 The proof for a sum uses only the joint distribution $$p(x, y)$$ and marginalization (from [[Random Variables and Distributions]]):
 
 $$
@@ -181,8 +173,6 @@ $$
 $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
-
-</details>
 
 The simplest use: the expected sum of two dice is $$3.5 + 3.5 = 7$$ — no need to list the 36 outcomes.
 
@@ -214,27 +204,17 @@ The same centring gives the scaling rule. $$aX + c$$ minus its mean is $$a(X - \
 
 When $$X$$ and $$Y$$ are independent, being above average in one says nothing about the other. The products of the two deviations cancel out on average.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why independence removes the cross term</summary>
-
 **Why independence removes the cross term.** If $$p(x, y) = p(x)\,p(y)$$, the double sum factorizes:
 
 $$
 \mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .
 $$
 
-</details>
-
 So $$\operatorname{Cov}(X, Y) = 0$$ and **the variances of independent variables add**: $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$$. Standard deviations do not add. They combine like the sides of a right triangle, $$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$, because independent errors partly cancel.
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Zero covariance is not independence, and sums of many variables</summary>
 
 The converse is false: zero covariance does not imply independence. Take $$X$$ uniform on $$\{-1, 0, 1\}$$ and $$Y = X^2$$. Then $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$$, so the covariance is 0, yet $$Y$$ is completely determined by $$X$$. Covariance only sees *linear* association.
 
 For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ variances on the diagonal and $$n(n - 1)$$ covariances off it, all of which vanish under independence.
-
-</details>
 
 ## Conditional expectation: averaging in two stages
 
@@ -252,12 +232,7 @@ $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
 $$
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Why the variance splits this way</summary>
-
 To see why, write $$m(Y) = \mathbb{E}[X \mid Y]$$. Inside a group, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Average over groups and subtract $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: what remains is the average within-group variance plus the variance of $$m(Y)$$.
-
-</details>
 
 **By hand.** 40% of deliveries go by bike, with mean 20 minutes and standard deviation 5; 60% go by car, with mean 35 and standard deviation 10.
 
@@ -344,15 +319,10 @@ A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initializ
 
 Add up 512 independent terms and the variance is 512 times that of one term. Repeat this layer after layer and the numbers explode. If you give each weight a variance of $$1/512$$, the two effects cancel and the signal keeps its size.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">The calculation in four steps</summary>
-
 1. Each term has mean $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ and variance $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. The terms are uncorrelated (for $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), so their variances add: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
 3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). At that rate the activations pass the largest float16 number, 65,504, at the 4th layer, and the largest float32 number, about $$3.4 \times 10^{38}$$, after about 28 layers.
 4. Choosing $$s^2 = 1/n$$ keeps $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0. A ReLU zeroes half of a symmetric input, halving $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate.
-
-</details>
 
 The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors whose entries are independent, with mean 0 and variance 1, has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
 

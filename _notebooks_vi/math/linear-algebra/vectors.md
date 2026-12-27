@@ -37,12 +37,7 @@ Bạn thấy gì?
 - **Các con số chỉ việc cộng lại.** 3 + 1 = 4 bước về phía đông, 1 + 2 = 3 bước về phía bắc.
 - **Đi vòng không bao giờ ngắn hơn.** ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖. Hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Trong 768 chiều thì có còn đúng không?</summary>
-
 Điều kỳ diệu của đại số tuyến tính là trực giác xây dựng từ mũi tên 2 chiều vẫn dùng được trong 768 chiều: độ dài, góc và phép chiếu vẫn theo đúng các công thức đó. Điều thay đổi là những gì được coi là điển hình. Hai hướng ngẫu nhiên trong 768 chiều gần như vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
-
-</details>
 
 ## Cách viết một vector {#writing-a-vector-down}
 
@@ -54,12 +49,7 @@ $$
 
 $$n$$ là **số chiều**, $$x_i$$ là **thành phần** thứ $$i$$. Trong code học máy, vector là một mảng 1 chiều; theo quy ước trong toán, vector là một **cột**, còn $$\mathbf{x}^\top$$ (chuyển vị) là cùng các số đó nhưng xếp thành hàng.
 
-<details class="nb-more" markdown="1">
-<summary markdown="span">Lưu ý khi viết code: mảng, cột và hàng</summary>
-
 **Bug về shape.** Một mảng độ dài 3, một cột 3×1 và một hàng 1×3 là ba đối tượng khác nhau trong NumPy/PyTorch; cơ chế broadcasting có thể âm thầm biến một bug thành một ma trận 3×3 mà không báo lỗi.
-
-</details>
 
 ## Cộng và nhân với số {#adding-and-scaling}
 
@@ -82,20 +72,9 @@ Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vectors-digits.png" alt="Ba ô hình. a: một ảnh nhỏ 8 x 8 pixel của chữ số 3 viết tay, bên dưới là biểu đồ cột của chính 64 giá trị pixel đó theo thứ tự đọc, mỗi giá trị từ 0 đến 16, chia thành các nhóm tám giá trị cách nhau bởi vạch xám. b: hai hàng trên là ảnh trung bình của từng lớp chữ số 0 đến 9, mỗi ảnh hơi nhòe nhưng vẫn nhận ra được chữ số, kèm số ảnh đã lấy trung bình (174 đến 183); hàng dưới là năm ảnh pha trộn: chữ số 3 ở ô a, điểm giữa của nó và chữ số 3 trung bình, chữ số 3 trung bình, điểm giữa của chữ số 3 trung bình và chữ số 8 trung bình, và chữ số 8 trung bình. c: histogram khoảng cách từ chữ số 3 ở ô a đến mọi ảnh khác; các chữ số 3 khác (màu xanh) nằm ở khoảng cách nhỏ hơn, phần lớn từ 20 đến 40, so với các chữ số còn lại (màu xám), phần lớn từ 40 đến 60." loading="lazy">
-<figcaption>Hình 1. Một ảnh chữ số là một danh sách 64 con số. (a) Đọc các điểm ảnh theo từng hàng ta được vector. (b) Trung bình và pha trộn của các ảnh vẫn là ảnh. (c) Những thứ giống nhau là những vector gần nhau: các số 3 khác nằm gần số 3 này hơn các chữ số còn lại.
+<figcaption>Hình 1. Một ảnh chữ số là một danh sách 64 con số. (a) Đọc các điểm ảnh theo từng hàng ta được vector. (b) Trung bình và pha trộn của các ảnh vẫn là ảnh. (c) Những thứ giống nhau là những vector gần nhau: các số 3 khác nằm gần số 3 này hơn các chữ số còn lại. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Chi tiết Hình 1: toàn bộ số đo</summary>
-
-Vector có 64 thành phần: 1797 chữ số viết tay đi kèm scikit-learn, mỗi chữ số là một ảnh xám 8 × 8. (a) Một bức ảnh là một danh sách số: đọc các pixel lần lượt từng hàng, chữ số 3 trở thành x ∈ ℝ⁶⁴, có độ dài ‖x‖ = 54.3.
-
-(b) Phép cộng và phép nhân với số được thực hiện theo từng thành phần, nên trung bình hay pha trộn của các ảnh vẫn là ảnh. Mỗi trung bình lớp mₖ = (1/n)(x₁ + … + xₙ) là một tổ hợp tuyến tính với mọi trọng số bằng 1/n. Hàng dưới cùng di chuyển dọc theo các đường thẳng trong ℝ⁶⁴: từ x đến chữ số 3 trung bình, rồi đến chữ số 8 trung bình.
-
-(c) Những thứ giống nhau trở thành những vector gần nhau. Các chữ số 3 khác nằm gần x hơn (khoảng cách trung vị 32.9) so với các chữ số còn lại (trung vị 47.4), và với 98.8% số ảnh, ảnh gần nó nhất (không kể chính nó) là cùng một chữ số.
-
-</details>
 
 ## Độ dài và bất đẳng thức tam giác {#length-and-the-triangle-inequality}
 
@@ -157,3 +136,13 @@ Nó có $$28 \cdot 28 = 784$$ thành phần. Trung bình, $$\tfrac{1}{100}(\math
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2 (Linear Algebra), mục 2.4 về không gian vector.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.1 (số vô hướng, vector, ma trận và tensor).
 - [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 1, "Vectors and Matrices" (trong ấn bản thứ 5 là "Introduction to Vectors").
+
+<div class="nb-fignote" id="figure-1-numbers" markdown="1">
+
+**Hình 1: toàn bộ số đo.** Vector có 64 thành phần: 1797 chữ số viết tay đi kèm scikit-learn, mỗi chữ số là một ảnh xám 8 × 8. (a) Một bức ảnh là một danh sách số: đọc các pixel lần lượt từng hàng, chữ số 3 trở thành x ∈ ℝ⁶⁴, có độ dài ‖x‖ = 54.3.
+
+(b) Phép cộng và phép nhân với số được thực hiện theo từng thành phần, nên trung bình hay pha trộn của các ảnh vẫn là ảnh. Mỗi trung bình lớp mₖ = (1/n)(x₁ + … + xₙ) là một tổ hợp tuyến tính với mọi trọng số bằng 1/n. Hàng dưới cùng di chuyển dọc theo các đường thẳng trong ℝ⁶⁴: từ x đến chữ số 3 trung bình, rồi đến chữ số 8 trung bình.
+
+(c) Những thứ giống nhau trở thành những vector gần nhau. Các chữ số 3 khác nằm gần x hơn (khoảng cách trung vị 32.9) so với các chữ số còn lại (trung vị 47.4), và với 98.8% số ảnh, ảnh gần nó nhất (không kể chính nó) là cùng một chữ số.
+
+</div>

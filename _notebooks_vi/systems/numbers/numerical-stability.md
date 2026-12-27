@@ -1,17 +1,19 @@
 ---
 title: Numerical Stability
 subtitle: "Ổn định số học"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
 ---
+
 > **Vì sao quan trọng?** Hai công thức bằng nhau trên giấy có thể cho kết quả hoàn toàn khác nhau khi tính bằng số dấu phẩy động (floating-point): một công thức trả về đúng xác suất, công thức kia trả về `NaN` sau ba tiếng huấn luyện. Những cách viết lại ổn định về số học (numerically stable), mà nổi bật nhất là mẹo log-sum-exp, chính là lý do mọi framework tính softmax, cross-entropy và log-likelihood trực tiếp từ logit, và là lý do các kernel attention luôn cập nhật một giá trị max tạm thời (running max).
 
 **Cần biết trước:** [[Floating-Point Numbers]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Logistic Regression]]<br>**Đọc tiếp:** [[Mixed-Precision Training]] · [[Quantization]] · [[FlashAttention]]
 {: .nb-path}
 
 ## Ba cách số float bị hỏng {#three-ways-floats-fail}
+
 Một phép tính dấu phẩy động có thể sai theo ba cách:
 
 - **Tràn trên (overflow):** kết quả lớn hơn số float lớn nhất và trở thành `inf` (sau đó `inf − inf` hay `inf / inf` cho ra `NaN`).
@@ -21,6 +23,7 @@ Một phép tính dấu phẩy động có thể sai theo ba cách:
 Cách chữa gần như không bao giờ là "dùng thêm bit". Cách chữa là **viết lại công thức để các giá trị trung gian luôn ở mức vừa phải**, dựa vào một đẳng thức đúng tuyệt đối khi tính trên số thực. Ví dụ tiêu biểu nhất: softmax không đổi khi ta trừ cùng một hằng số khỏi mọi logit, vậy hãy trừ đi logit lớn nhất.
 
 ## Softmax không tràn: dịch theo max {#softmax-without-overflow-the-max-shift}
+
 Bắt đầu bằng một trường hợp hỏng cụ thể. Những logit như $$z = (1000, 1001, 1002)$$ xuất hiện khi mô hình có thang giá trị (scale) không tốt hoặc đang phân kỳ, và công thức sách giáo khoa cho softmax của chúng trả về `NaN`:
 
 <figure class="nb-fig">
@@ -98,6 +101,7 @@ Bắt đầu bằng một trường hợp hỏng cụ thể. Những logit như 
 </figure>
 
 ### Vì sao phép dịch là chính xác {#why-the-shift-is-exact}
+
 Với các logit $$z \in \mathbb{R}^K$$, chọn một hằng số $$c$$ bất kỳ. Nhân cả tử và mẫu của softmax với cùng một số $$e^{-c}$$:
 
 $$
@@ -112,11 +116,13 @@ Kết quả đúng với mọi $$c$$, nên ta chọn $$c$$ có lợi nhất khi 
 Những số hạng thực sự tràn dưới về 0 là của các logit thấp hơn max khoảng 104 trở lên (trong fp32, tính cả số subnormal), mà xác suất thật của chúng vốn đã nhỏ hơn $$10^{-45}$$. Không mất gì đáng kể.
 
 ### Tràn bắt đầu từ đâu {#where-overflow-starts}
+
 Đối số lớn nhất mà $$e^x$$ nhận được trước khi tràn là $$\log(1.8 \times 10^{308}) \approx 709.8$$ trong fp64, 88.7 trong fp32 và bf16, và chỉ 11.1 trong fp16. Vì vậy, ở fp16, chỉ cần logit cỡ vừa phải là đã tràn nếu không dịch.
 
 Vấn đề ngược lại: với $$z = (-1000, -1001, -1002)$$, mọi $$e^{z_j}$$ đều tràn dưới về 0 và softmax tính trực tiếp thành $$0/0$$ = `NaN`; bản đã dịch vẫn cho đúng $$(0.6652, 0.2447, 0.0900)$$, chỉ theo thứ tự ngược lại.
 
 ## Log-sum-exp {#log-sum-exp}
+
 Lấy log của mẫu số ta được **log-sum-exp**. Rút $$e^{m}$$ ra ngoài theo cùng cách:
 
 $$
@@ -139,6 +145,7 @@ Phần giá trị lớn là $$m$$ được cộng ở ngoài hàm mũ; chỉ nh�
 </figure>
 
 ### LSE là một hàm max trơn {#lse-is-a-smooth-maximum}
+
 Gọi tổng sau khi dịch là $$S = \sum_j e^{z_j - m}$$. Một số hạng (số hạng ứng với max) bằng 1 và mỗi số hạng trong $$K$$ số hạng đều không quá 1, nên
 
 $$
@@ -187,11 +194,13 @@ Cận trên đạt được khi mọi logit bằng nhau; khi một logit vượt
 </figure>
 
 ## Làm việc trong không gian log {#stay-in-log-space}
+
 Một [[Language Models|mô hình ngôn ngữ]] gán cho mỗi token trong 1000 token xác suất 0.1. Tích $$0.1^{1000} = 10^{-1000}$$ tràn dưới về 0 ngay cả với fp64 (số dương nhỏ nhất $$\approx 5 \times 10^{-324}$$). Còn tổng các log, $$1000 \log 0.1 = -2302.59$$, thì biểu diễn được hoàn toàn bình thường. Vì vậy hãy luôn làm việc với log-xác suất.
 
 Thói quen này có mặt khắp nơi trong ML: KL divergence được tính từ log-xác suất, và [[VAE]] dự đoán $$\log \sigma^2$$ chứ không phải $$\sigma^2$$, nhờ vậy phương sai luôn dương và chỉ lấy mũ khi thật sự cần.
 
 ## Online softmax: phép dịch khi dữ liệu đến dần {#online-softmax-the-shift-in-streaming-form}
+
 Đôi khi các logit đến theo từng khối và bạn không thể biết max toàn cục từ trước: [[FlashAttention]] xử lý mỗi hàng điểm số [[Attention|attention]] theo từng khối một. Ta duy trì hai con số được cập nhật dần: max tính đến hiện tại $$m$$, và tổng đã dịch tính đến hiện tại $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. Khi một khối mới đến với max riêng $$m_B$$:
 
 $$
@@ -207,6 +216,7 @@ $$
 Với $$z = (1000, 1001 \mid 1002)$$ chia thành hai khối: sau khối đầu $$m = 1001$$ và $$\ell = e^{-1} + 1 = 1.3679$$; khối thứ hai cho $$m' = 1002$$ và $$\ell' = 1.3679\, e^{-1} + 1 = 1.5032$$, đúng bằng tổng ở Hình 1. FlashAttention cũng nhân lại vector đầu ra đang tích lũy với cùng hệ số $$e^{m - m'}$$.
 
 ## Triệt tiêu nghiêm trọng (catastrophic cancellation) {#catastrophic-cancellation}
+
 Tràn trên và tràn dưới thì dễ thấy: bạn thấy ngay `inf` hoặc `NaN`. Triệt tiêu thì lặng lẽ: bạn nhận về một con số sai. [[Floating-Point Numbers#Machine epsilon and the rounding error|Mô hình sai số làm tròn]] cho thấy vì sao.
 
 Giả sử $$a$$ và $$b$$ đã bị làm tròn, nên thứ ta đang giữ là $$\hat a = a(1 + \delta_a)$$ và $$\hat b = b(1 + \delta_b)$$ với $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Trừ hai số:
@@ -231,11 +241,12 @@ Hình 3 so sánh các cách viết lại này với cách tính trực tiếp tr
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Ba khung. a: sai số tương đối của log(1 + x) theo x từ 1e-18 đến 1, trên trục log; công thức trực tiếp sai 100 phần trăm khi x dưới khoảng 6e-8 trong fp32 và 1e-16 trong fp64, phía trên đó sai số giảm theo u chia x, còn log1p luôn dưới đơn vị làm tròn của từng định dạng. b: sai số tương đối của phương sai khối lượng cơ thể chim cánh cụt theo một độ dịch cộng vào mọi khối lượng, từ 1 đến 10 triệu gam; công thức một lượt bám theo đường số điều kiện nét đứt, lên tới hơn 100 phần trăm sai số, Welford tăng tới khoảng 0.2 phần trăm, công thức hai lượt giữ quanh 1e-7. c: loss cross-entropy cho các logit (0, m) theo m từ 0 đến 120; dạng log-sum-exp bám theo loss thật, khoảng bằng m, suốt cả dải; softmax trực tiếp thành vô cùng ở 88.8 và softmax đã dịch theo max thành vô cùng ở 104; kẹp p với 1e-8 làm loss phẳng ở 18.4." loading="lazy">
-<figcaption>Hình 3. Công thức trực tiếp so với cách viết lại ổn định (tính toán). (a) log(1 + x) tính trực tiếp và bằng log1p. Dạng trực tiếp trả về đúng 0 khi x nhỏ hơn đơn vị làm tròn u (khoảng 6 × 10⁻⁸ trong fp32, 1.1 × 10⁻¹⁶ trong fp64), và phía trên đó sai số tương đối của nó khoảng u/x: đó là sự triệt tiêu trong 1 + x. log1p luôn dưới u (trường hợp xấu nhất là 5.6 × 10⁻⁸ trong fp32). (b) Phương sai khối lượng cơ thể của 342 con chim cánh cụt (trung bình 4,202 g, độ lệch chuẩn 801 g) tính bằng fp32 sau khi cộng cùng một độ dịch vào mọi khối lượng; việc này không làm đổi phương sai thật. Sai số của công thức một lượt bám theo u·(x̄² + s²)/s² (nét đứt): đó là sai số làm tròn của E[x²], bị khuếch đại vì kết quả nhỏ hơn rất nhiều. Nó vượt 10% ở độ dịch 7.5 × 10⁵ g, và ở gần những độ dịch lớn nhất thì kết quả không còn ý nghĩa gì: âm ở 4.2 × 10⁶ g, gấp 13 lần phương sai thật ở 7.5 × 10⁶ g và bằng 0 ở 10⁷ g. Công thức hai lượt giữ sai số trong khoảng 1.2 × 10⁻⁷ suốt cả dải; cách cập nhật dần (streaming) của Welford giữ trong khoảng 2.5 × 10⁻³. (c) Cross-entropy cho hai logit z = (0, m) với lớp đầu là lớp đúng, trong fp32; loss thật là log(1 + eᵐ) ≈ m. Softmax sách giáo khoa bị tràn ở m = 88.8 và loss thành inf; softmax đã dịch theo max rồi lấy log vẫn đúng cho tới khi p tràn dưới ở m = 104. Kẹp bằng log(p + 10⁻⁸) không bao giờ hỏng một cách lộ liễu, nhưng chặn loss ở 18.4, sai một cách lặng lẽ với mọi m lớn hơn khoảng 18. Chỉ có LSE(z) − z_y là đúng ở mọi nơi (sai số trong khoảng 5 × 10⁻⁷).
+<figcaption>Hình 3. Công thức trực tiếp so với cách viết lại ổn định. (a) Sai số của log(1 + x): dạng trực tiếp hỏng khi x nhỏ, log1p thì không bao giờ. (b) Phương sai khối lượng của 342 con chim cánh cụt trong fp32, sau khi cộng cùng một độ dịch vào mọi giá trị: công thức một lượt hỏng dần khi độ dịch tăng (nét đứt: sai số dự đoán), công thức hai lượt thì không. (c) Loss với logit (0, m), đáng lẽ phải khoảng m: softmax sách giáo khoa bị tràn ở m = 88.8, kẹp giá trị sai một cách lặng lẽ khi m lớn hơn khoảng 18, và chỉ có LSE(z) − z_y là đúng ở mọi nơi. <a href="#figure-3-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Những gì vẫn giữ ở fp32 {#what-stays-in-fp32}
+
 Các cách viết lại loại bỏ được phần lớn lỗi, nhưng một số phép toán vẫn được giữ ở độ chính xác cao hơn. [[Mixed-Precision Training|Huấn luyện mixed precision]] chạy softmax, thống kê của bước chuẩn hóa và loss bằng fp32 kể cả khi matmul chạy bằng bf16, còn [[Initialization and Normalization|LayerNorm]] cộng thêm một $$\epsilon$$ bên trong căn bậc hai để tránh chia cho 0.
 
 ## Tự kiểm tra {#check-yourself}
@@ -276,6 +287,19 @@ Cả hai số hạng đều quanh $$10^6$$, nơi khoảng cách giữa hai số 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 4 (Numerical Computation), mục 4.1 (Overflow and Underflow): phép dịch softmax được giải thích gọn trong hai đoạn văn.
 - [CS231n notes, Linear Classification](https://cs231n.github.io/linear-classify/): khung "Practical issues: Numeric stability" cho bộ phân loại softmax.
 - [FlashAttention (Dao et al.)](https://arxiv.org/abs/2205.14135): mục 3.1 cho thấy cách tính softmax đã dịch theo max theo từng khối.
+
+<div class="nb-fignote" id="figure-3-numbers" markdown="1">
+
+**Hình 3: toàn bộ số đo.** Công thức trực tiếp so với cách viết lại ổn định (tính toán).
+
+(a) log(1 + x) tính trực tiếp và bằng log1p. Dạng trực tiếp trả về đúng 0 khi x nhỏ hơn đơn vị làm tròn u (khoảng 6 × 10⁻⁸ trong fp32, 1.1 × 10⁻¹⁶ trong fp64), và phía trên đó sai số tương đối của nó khoảng u/x: đó là sự triệt tiêu trong 1 + x. log1p luôn dưới u (trường hợp xấu nhất là 5.6 × 10⁻⁸ trong fp32).
+
+(b) Phương sai khối lượng cơ thể của 342 con chim cánh cụt (trung bình 4,202 g, độ lệch chuẩn 801 g) tính bằng fp32 sau khi cộng cùng một độ dịch vào mọi khối lượng; việc này không làm đổi phương sai thật. Sai số của công thức một lượt bám theo u·(x̄² + s²)/s² (nét đứt): đó là sai số làm tròn của E\[x²\], bị khuếch đại vì kết quả nhỏ hơn rất nhiều. Nó vượt 10% ở độ dịch 7.5 × 10⁵ g, và ở gần những độ dịch lớn nhất thì kết quả không còn ý nghĩa gì: âm ở 4.2 × 10⁶ g, gấp 13 lần phương sai thật ở 7.5 × 10⁶ g và bằng 0 ở 10⁷ g. Công thức hai lượt giữ sai số trong khoảng 1.2 × 10⁻⁷ suốt cả dải; cách cập nhật dần (streaming) của Welford giữ trong khoảng 2.5 × 10⁻³.
+
+(c) Cross-entropy cho hai logit z = (0, m) với lớp đầu là lớp đúng, trong fp32; loss thật là log(1 + eᵐ) ≈ m. Softmax sách giáo khoa bị tràn ở m = 88.8 và loss thành inf; softmax đã dịch theo max rồi lấy log vẫn đúng cho tới khi p tràn dưới ở m = 104. Kẹp bằng log(p + 10⁻⁸) không bao giờ hỏng một cách lộ liễu, nhưng chặn loss ở 18.4, sai một cách lặng lẽ với mọi m lớn hơn khoảng 18. Chỉ có LSE(z) − z\_y là đúng ở mọi nơi (sai số trong khoảng 5 × 10⁻⁷).
+
+</div>

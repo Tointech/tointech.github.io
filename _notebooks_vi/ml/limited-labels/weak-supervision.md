@@ -1,7 +1,7 @@
 ---
 title: Weak Supervision
 subtitle: "Giám sát yếu"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -21,10 +21,10 @@ Zhou (2018) chia weak supervision thành ba loại, dựa trên việc các nhã
 Tập dữ liệu thật pha trộn cả ba kiểu, và mỗi kiểu có bộ công cụ riêng. Nhãn không đầy đủ chủ yếu thuộc về [[Semi-Supervised Learning]] và active learning; bài này chỉ điểm qua nó, và dành phần lớn thời lượng cho nhãn thô và nhãn sai, cho việc gán nhãn bằng chương trình (cố ý tạo ra nhãn sai lệch ở quy mô lớn), và cho trường hợp đặc biệt khi chỉ các ví dụ dương được gán nhãn.
 
 ## Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán {#incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label}
-Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining self-supervised, consistency regularisation hoặc pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: **active learning** (học chủ động) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Active learning có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong [[Active Learning]].
+Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining self-supervised, consistency regularization hoặc pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: **active learning** (học chủ động) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Active learning có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong [[Active Learning]].
 
 ## Nhãn thô: học bài toán chi tiết từ nhãn thô {#inexact-labels-learn-the-fine-task-from-coarse-labels}
-Bài toán nhãn thô điển hình là **định vị từ tag** (localisation from tags): ta có nhãn ở mức ảnh ("ảnh này có một chiếc xe đạp") và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag "chó sủa", cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một **túi** (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết [[Multiple Instance Learning]], bài đó trình bày chi tiết các phép pooling và giả định "có ít nhất một thể hiện (instance) dương".
+Bài toán nhãn thô điển hình là **định vị từ tag** (localization from tags): ta có nhãn ở mức ảnh ("ảnh này có một chiếc xe đạp") và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag "chó sủa", cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một **túi** (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết [[Multiple Instance Learning]], bài đó trình bày chi tiết các phép pooling và giả định "có ít nhất một thể hiện (instance) dương".
 
 ### Class activation map {#class-activation-maps}
 Với ảnh, có một mẹo đơn giản biến một bộ phân loại bình thường thành một bộ định vị. Lấy một [[Convolutional Neural Networks|CNN]] có lớp tích chập cuối cùng tạo ra $$K$$ bản đồ đặc trưng (feature map) $$A_k(u)$$, trong đó $$u$$ chạy trên các vị trí không gian $$U$$, tiếp theo là global average pooling và một lớp tuyến tính. Điểm số của lớp $$c$$ là
@@ -238,7 +238,7 @@ $$
 = \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .
 $$
 
-Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là $$\eta < (C - 1)/C$$, nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, là đối xứng với $$A = 2(C - 1)$$. Cross-entropy thì không: $$-\log \hat p_k$$ không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. **Generalised cross-entropy** (GCE, cross-entropy tổng quát, Zhang và Sabuncu 2018) nội suy giữa hai loss này:
+Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là $$\eta < (C - 1)/C$$, nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, là đối xứng với $$A = 2(C - 1)$$. Cross-entropy thì không: $$-\log \hat p_k$$ không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. **Generalized cross-entropy** (GCE, cross-entropy tổng quát, Zhang và Sabuncu 2018) nội suy giữa hai loss này:
 
 $$
 \ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 < q \le 1 .
@@ -246,12 +246,12 @@ $$
 
 Khi $$q \to 0$$, nó tiến tới $$-\log \hat p_y$$ (cross-entropy); với $$q = 1$$, nó là $$1 - \hat p_y$$ (MAE, sai khác một hệ số 2). Gradient của nó là $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$: gradient của cross-entropy được nhân trọng số $$\hat p_y^{\,q}$$, nên những ví dụ mà mô hình gán xác suất thấp cho nhãn đã cho, tức những ví dụ nhiều khả năng bị gán nhãn sai, bị giảm trọng số.
 
-### Học sớm, học thuộc và chọn mẫu loss nhỏ {#early-learning-memorisation-and-small-loss-selection}
+### Học sớm, học thuộc và chọn mẫu loss nhỏ {#early-learning-memorization-and-small-loss-selection}
 Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn ngẫu nhiên (Zhang và cộng sự 2017), nên nếu huấn luyện đủ lâu, chúng cũng sẽ học thuộc cả những nhãn sai. Nhưng chúng không học mọi thứ cùng một lúc. Arpit và cộng sự (2017) chỉ ra rằng mạng trước tiên khớp những khuôn mẫu đơn giản chung cho nhiều ví dụ, rồi mới học thuộc từng ngoại lệ riêng lẻ. Với nhãn nhiễu, điều này tạo ra một đường cong đặc trưng: độ chính xác trên tập test sạch tăng lên trong giai đoạn **học sớm** (early learning), đạt đỉnh, rồi giảm xuống khi mạng bắt đầu khớp các nhãn sai. Có ba hệ quả thực tế:
 
 - **Dừng sớm** (early stopping) dựa trên một tập validation sạch (hoặc sạch hơn) sẽ bắt được đỉnh.
 - **Chọn mẫu loss nhỏ** (small-loss selection). Trong giai đoạn học sớm, các ví dụ bị gán nhãn sai có loss cao, vì mô hình dự đoán lớp thật và mâu thuẫn với nhãn. Chỉ huấn luyện trên phần ví dụ có loss nhỏ nhất trong mỗi batch sẽ lọc được phần lớn chúng. **Co-teaching** (Han và cộng sự 2018) huấn luyện hai mạng; mỗi mạng chọn các ví dụ loss nhỏ của mình cho mạng **kia** học, để hai mạng không tự củng cố lỗi chọn của chính mình, và tỷ lệ giữ lại được giảm dần từ 100% xuống $$1 - \hat\eta$$ với tỷ lệ nhiễu ước lượng $$\hat\eta$$.
-- **Giữ ví dụ, bỏ nhãn.** DivideMix (Li và cộng sự 2020) khớp một Gaussian Mixture Model hai thành phần lên loss của từng ví dụ để tách ví dụ sạch khỏi ví dụ nhiễu, sau đó coi các ví dụ nhiễu là **chưa gán nhãn** và huấn luyện bằng một phương pháp semi-supervised ([[Semi-Supervised Learning]]): nhãn sai trở thành nhãn không đầy đủ. Early-learning regularisation (chính quy hóa học sớm) kéo các dự đoán về phía trung bình trượt của chính chúng từ giai đoạn đầu huấn luyện để chống lại việc học thuộc.
+- **Giữ ví dụ, bỏ nhãn.** DivideMix (Li và cộng sự 2020) khớp một Gaussian Mixture Model hai thành phần lên loss của từng ví dụ để tách ví dụ sạch khỏi ví dụ nhiễu, sau đó coi các ví dụ nhiễu là **chưa gán nhãn** và huấn luyện bằng một phương pháp semi-supervised ([[Semi-Supervised Learning]]): nhãn sai trở thành nhãn không đầy đủ. Early-learning regularization (chính quy hóa học sớm) kéo các dự đoán về phía trung bình trượt của chính chúng từ giai đoạn đầu huấn luyện để chống lại việc học thuộc.
 
 ## Positive-unlabelled learning {#positive-unlabelled-learning}
 Đôi khi chỉ có một lớp được gán nhãn. Người dùng đánh dấu những trang họ thích nhưng không bao giờ đánh dấu những trang họ không thích; một cơ sở dữ liệu liệt kê các vụ gian lận đã biết nhưng các giao dịch còn lại chưa được xác minh là sạch; một khảo sát sinh thái ghi lại nơi đã thấy một loài, chứ không ghi nơi loài đó vắng mặt. Ta có một tập ví dụ dương có nhãn và một tập lớn chưa gán nhãn chứa cả ví dụ dương lẫn âm (positive-unlabelled, PU). Coi mọi ví dụ chưa gán nhãn là âm sẽ làm bộ phân loại bị chệch: các ví dụ dương ẩn trong đó bị huấn luyện như ví dụ âm, nên mô hình đánh giá thấp lớp dương ở mọi nơi.
@@ -343,7 +343,7 @@ Một số giao dịch chưa kiểm tra thực ra là gian lận, nên các mẫ
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với nhãn thu thập từ web có khoảng 30% nhiễu, accuracy trên tập validation sạch đạt đỉnh sau vài epoch rồi giảm dần. Chuyện gì đang xảy ra, và bạn có thể làm gì?</summary>
 
-Mạng học trước những quy luật chung của nhiều ví dụ, rồi sau đó mới học thuộc từng nhãn riêng lẻ, kể cả những nhãn sai. Hãy dừng sớm ở đỉnh validation, hoặc chỉ huấn luyện trên phần có loss nhỏ của mỗi batch (co-teaching), hoặc coi các ví dụ có loss lớn là chưa gán nhãn và dùng một phương pháp semi-supervised (xem [Học sớm, học thuộc và chọn mẫu loss nhỏ](#early-learning-memorisation-and-small-loss-selection)).
+Mạng học trước những quy luật chung của nhiều ví dụ, rồi sau đó mới học thuộc từng nhãn riêng lẻ, kể cả những nhãn sai. Hãy dừng sớm ở đỉnh validation, hoặc chỉ huấn luyện trên phần có loss nhỏ của mỗi batch (co-teaching), hoặc coi các ví dụ có loss lớn là chưa gán nhãn và dùng một phương pháp semi-supervised (xem [Học sớm, học thuộc và chọn mẫu loss nhỏ](#early-learning-memorization-and-small-loss-selection)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Vision-Language Models
 subtitle: "Mô hình thị giác–ngôn ngữ"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
@@ -125,7 +125,7 @@ Mỗi chỉ số cần cả những cặp xoay nhanh, để phân biệt các v�
 
 Các công thức về sau giữ nguyên khung này nhưng mở rộng quy mô: nhiều dữ liệu hơn và đa dạng hơn (tài liệu, biểu đồ, OCR, các trang xen kẽ ảnh và văn bản), và thường có thêm một giai đoạn bỏ đóng băng cả vision encoder, để nó thích nghi với những gì LLM cần.
 
-Nói theo ngôn ngữ [[Fine-Tuning and LoRA|fine-tuning]], giai đoạn 2 là instruction tuning, thường dùng LoRA để tiết kiệm bộ nhớ; [[RLHF and DPO|tối ưu theo sở thích (preference optimisation)]] cũng được dùng để giảm các câu trả lời bịa đặt.
+Nói theo ngôn ngữ [[Fine-Tuning and LoRA|fine-tuning]], giai đoạn 2 là instruction tuning, thường dùng LoRA để tiết kiệm bộ nhớ; [[RLHF and DPO|tối ưu theo sở thích (preference optimization)]] cũng được dùng để giảm các câu trả lời bịa đặt.
 
 ### Huấn luyện với ảnh ngay từ đầu {#training-on-images-from-the-start}
 Ghép hai mô hình có sẵn thì rẻ. Cách còn lại là đưa ảnh vào chính quá trình pretraining: văn bản thuần, ảnh kèm chú thích, và các trang có ảnh và văn bản xen kẽ, thường dùng chung một loss dự đoán token tiếp theo. Chính các trang xen kẽ dạy mô hình học từ những ví dụ nằm trong prompt ([thí nghiệm ablation](https://arxiv.org/abs/2403.09611), [[In-Context Learning]]).

@@ -1,11 +1,12 @@
 ---
 title: Job Schedulers and Slurm
 subtitle: "Bộ lập lịch job và Slurm"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
 ---
+
 > **Vì sao quan trọng?** Trên cluster của trường đại học hay công ty, hàng trăm người dùng chung vài trăm GPU. Bạn không đăng nhập vào một máy GPU rồi chạy Python; bạn mô tả job (bao nhiêu GPU, bao nhiêu CPU, bao nhiêu bộ nhớ, chạy trong bao lâu) và một bộ lập lịch (scheduler) quyết định job chạy khi nào và ở đâu. Slurm là bộ lập lịch trên hầu hết các cluster học thuật. Nắm vững nó thì job của bạn bắt đầu sớm hơn, một đợt quét 50 lần chạy chỉ cần một lệnh, huấn luyện nhiều node khởi động đúng cách, và giới hạn thời gian 24 giờ không còn giết chết một lần chạy kéo dài 3 ngày.
 
 **Cần biết trước:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]] · [[Containers and Docker]]
@@ -158,7 +159,7 @@ Hình 2 cho thấy cả hai hiệu ứng trên một cluster mô phỏng nhỏ: 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/slurm-backfill-simulation.png" alt="Ba panel. a và b: biểu đồ Gantt của cùng 60 job trên 16 GPU trong 80 giờ, mỗi GPU một hàng, mỗi job là một thanh có màu theo số GPU nó dùng (1, 2, 4, 8 hoặc 16). Với FIFO (a) có những khoảng trắng dài trong khi hàng đợi chờ một job lớn, job cuối kết thúc ở giờ thứ 78, thời gian chờ trung bình 22.9 giờ. Với backfill (b) các job nhỏ lấp vào các khoảng trống và mọi thứ xong ở giờ thứ 64, thời gian chờ trung bình 8.9 giờ. c: thời gian chờ trung bình theo phần trăm số job xin mức tối đa 72 giờ thay vì một giới hạn sát với thời gian chạy thật; FIFO giữ ở 20.5 giờ, backfill tăng từ 7.1 giờ ở 0% lên 17.4 giờ ở 100%, và với job 1 đến 2 GPU thì từ 4.8 lên 15.6 giờ." loading="lazy">
-<figcaption>Hình 2. FIFO so với backfill trên một partition 16 GPU mô phỏng. Sáu mươi job đến ngẫu nhiên trong 36 giờ, xin từ 1 đến 16 GPU (phần lớn là 1 hoặc 2), chạy từ 15 phút đến 24 giờ (trung vị 3 giờ) và đặt <code>--time</code> bằng 1.3 lần thời gian chạy thật. (a) Vào trước, ra trước (FIFO) nghiêm ngặt: khi job ở đầu hàng đợi cần nhiều GPU hơn số đang trống, mọi job phía sau đều phải chờ, và GPU ngồi không (màu trắng). Thời gian chờ trung bình 22.9 h; job cuối kết thúc ở 78 h; GPU bận 63% thời gian. (b) Backfill trên cùng các job đó: bộ lập lịch vẫn giữ chỗ GPU cho job ở đầu hàng, nhưng cho các job phía sau chạy vào các khoảng trống khi giới hạn thời gian của chúng cho thấy chúng sẽ xong trước thời điểm đã giữ chỗ. Thời gian chờ trung bình 8.9 h; xong ở 64 h; GPU bận 75% thời gian. (c) Cùng phép so sánh, lấy trung bình trên 200 tổ hợp job ngẫu nhiên, khi ngày càng nhiều job xin mức tối đa 72 giờ của partition. Backfill chỉ tận dụng được một khoảng trống nếu giới hạn của job vừa với nó, nên thời gian chờ trung bình tăng từ 7.1 h (FIFO: 20.5 h) lên 17.4 h khi mọi job đều xin thừa, và thời gian chờ trung bình của các job 1 đến 2 GPU, chính là những job được backfill giúp nhiều nhất, tăng từ 4.8 h lên 15.6 h.
+<figcaption>Hình 2. Sáu mươi job mô phỏng trên 16 GPU; màu trắng là GPU rảnh. (a) Vào trước, ra trước: khi job đầu hàng cần nhiều GPU hơn số đang trống, mọi job phía sau đều phải chờ (trung bình 22.9 h). (b) Backfill: các job nhỏ chạy vào khoảng trống trong khi job lớn vẫn được giữ chỗ (8.9 h). (c) Backfill cần giới hạn thời gian trung thực: càng nhiều job xin mức tối đa 72 giờ, mọi job càng phải chờ lâu, nhất là các job nhỏ. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng với random seed cố định; một bộ lập lịch đơn giản hóa, không phải bản thân Slurm).</span></figcaption>
 </figure>
 
@@ -382,3 +383,15 @@ Nhờ backfill. Khi bộ lập lịch đang giữ trống các node cho một jo
 - [PyTorch: torchrun (Elastic Launch)](https://pytorch.org/docs/stable/elastic/run.html): các tùy chọn rendezvous và các biến môi trường mà mỗi worker nhận được.
 - Hướng dẫn sử dụng của chính cluster bạn dùng: tên partition, account, loại GPU, đường dẫn scratch và chính sách mỗi nơi một khác, và đó là nguồn chính thức duy nhất cho những thông tin này.
 - [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng mở đầu về shell trình bày phần bash bạn cần cho batch script.
+
+<div class="nb-fignote" id="figure-2-numbers" markdown="1">
+
+**Hình 2: toàn bộ số đo.** FIFO so với backfill trên một partition 16 GPU mô phỏng. Sáu mươi job đến ngẫu nhiên trong 36 giờ, xin từ 1 đến 16 GPU (phần lớn là 1 hoặc 2), chạy từ 15 phút đến 24 giờ (trung vị 3 giờ) và đặt <code>--time</code> bằng 1.3 lần thời gian chạy thật.
+
+(a) Vào trước, ra trước (FIFO) nghiêm ngặt: khi job ở đầu hàng đợi cần nhiều GPU hơn số đang trống, mọi job phía sau đều phải chờ, và GPU ngồi không (màu trắng). Thời gian chờ trung bình 22.9 h; job cuối kết thúc ở 78 h; GPU bận 63% thời gian.
+
+(b) Backfill trên cùng các job đó: bộ lập lịch vẫn giữ chỗ GPU cho job ở đầu hàng, nhưng cho các job phía sau chạy vào các khoảng trống khi giới hạn thời gian của chúng cho thấy chúng sẽ xong trước thời điểm đã giữ chỗ. Thời gian chờ trung bình 8.9 h; xong ở 64 h; GPU bận 75% thời gian.
+
+(c) Cùng phép so sánh, lấy trung bình trên 200 tổ hợp job ngẫu nhiên, khi ngày càng nhiều job xin mức tối đa 72 giờ của partition. Backfill chỉ tận dụng được một khoảng trống nếu giới hạn của job vừa với nó, nên thời gian chờ trung bình tăng từ 7.1 h (FIFO: 20.5 h) lên 17.4 h khi mọi job đều xin thừa, và thời gian chờ trung bình của các job 1 đến 2 GPU, chính là những job được backfill giúp nhiều nhất, tăng từ 4.8 h lên 15.6 h.
+
+</div>

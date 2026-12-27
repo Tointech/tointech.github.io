@@ -1,10 +1,11 @@
 ---
 title: Calibration and Uncertainty
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
+
 > **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but often overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, turning scores into guarantees, and doing the same for text that a model generates.
 
 **Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
@@ -134,6 +135,11 @@ Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation se
 
 ### Why fitting T is easy
 
+There is only one number to find, and the loss has a single valley. As a function of $$\beta = 1/T$$ the NLL is convex, because its second derivative is a variance and so never negative. A one-dimensional search (Newton steps, or L-BFGS) finds the global optimum in a few iterations.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The two derivatives</summary>
+
 Write $$\beta = 1 / T$$. For one example with true class $$y$$, the NLL as a function of $$\beta$$ is
 
 $$
@@ -152,7 +158,9 @@ $$
 \ell''(\beta) = \sum_j \hat p_j z_j^2 - \Big(\sum_j \hat p_j z_j\Big)^2 = \mathrm{Var}_{\hat p}(z) \ \ge 0 .
 $$
 
-So the summed NLL is convex in $$\beta$$, and a one-dimensional search (Newton steps, or L-BFGS) finds the global optimum in a few iterations. Setting the summed derivative to zero gives the optimality condition
+</details>
+
+Setting the derivative of the summed NLL to zero gives the optimality condition
 
 $$
 \sum_{i} z_{i, y_i} = \sum_{i} \mathbb{E}_{\hat p_i}\big[z_i\big] :
@@ -207,8 +215,8 @@ Both produce the member predictions needed for the decomposition above. Cheaper 
 Figure 3 shows what the disagreement between members looks like on a regression problem, where epistemic uncertainty is easy to see: inside the training range the members agree, outside it they fan out.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/calibration-uncertainty-mc-dropout-extrapolation.png" alt="Two stacked line plots of a normalised time series, x from about -1.7 to 3.7, with a vertical dashed blue line at x of about 1.7 marking the end of the training data. In both, the red observed series and the blue model prediction oscillate together to the left of the line. Top (a): to the right, a single network's prediction continues as a flat line with no uncertainty band, up to a point x-star marked by a dashed red line. Bottom (b): to the right, the predictive mean rises slowly while shaded blue bands widen steadily, reaching from about -20 to 20 at the right edge." width="640" loading="lazy">
-<figcaption>Figure 3. A network fitted to atmospheric CO<sub>2</sub> measurements (normalised), with training data only left of the dashed blue line. (a) Standard dropout used deterministically gives one confident prediction everywhere, including at a point x* far from the data. (b) MC dropout averages many stochastic passes: shades of blue mark the mean plus or minus up to two standard deviations, and the band grows with the distance from the training data. That growth is epistemic uncertainty; the mean itself is no better than in (a).
+<img src="/assets/img/notebook/calibration-uncertainty-mc-dropout-extrapolation.png" alt="Two stacked line plots of a normalized time series, x from about -1.7 to 3.7, with a vertical dashed blue line at x of about 1.7 marking the end of the training data. In both, the red observed series and the blue model prediction oscillate together to the left of the line. Top (a): to the right, a single network's prediction continues as a flat line with no uncertainty band, up to a point x-star marked by a dashed red line. Bottom (b): to the right, the predictive mean rises slowly while shaded blue bands widen steadily, reaching from about -20 to 20 at the right edge." width="640" loading="lazy">
+<figcaption>Figure 3. A network fitted to atmospheric CO<sub>2</sub> measurements (normalized), with training data only left of the dashed blue line. (a) Standard dropout used deterministically gives one confident prediction everywhere, including at a point x* far from the data. (b) MC dropout averages many stochastic passes: shades of blue mark the mean plus or minus up to two standard deviations, and the band grows with the distance from the training data. That growth is epistemic uncertainty; the mean itself is no better than in (a).
 <span class="nb-credit">Source: Gal and Ghahramani (2016), <a href="https://arxiv.org/abs/1506.02142">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning</a>, Fig. 2 (panels a and c, stacked).</span></figcaption>
 </figure>
 
