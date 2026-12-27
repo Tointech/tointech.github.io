@@ -13,8 +13,14 @@ parents: [Distance Measures]
 
 ## Direction, not length
 
-**Guess first.** You stretch one of two arrows to more than twice its length. What changes: the angle between them, or the distance between their tips?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/cosine-similarity.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A stretched arrow.** You stretch one of two arrows to more than twice its length. What changes: the angle between them, or the distance between their tips?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,1.5],"show":"cosine","difference":true,"play":"stretch"}'></div>
@@ -73,8 +79,7 @@ It comes straight from the geometric form of the dot product, $$x^\top y = \lVer
 
 ## A short note, a long paper and a cat note
 
-**Guess first.** A short note about learning, a long paper on the same topic, and a short note about cats. Which one is "closest" to the first note if you compare word counts?
-{: .nb-ask}
+**Three texts.** A short note about learning, a long paper on the same topic, and a short note about cats. Which one is "closest" to the first note if you compare word counts?
 
 Word counts over the vocabulary (*learning*, *model*, *cat*):
 

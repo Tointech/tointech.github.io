@@ -10,8 +10,14 @@ tags: [information-theory]
 {: .nb-path}
 
 ## Độ bất ngờ, đo bằng bit {#surprise-measured-in-bits}
-**Hãy đoán trước.** Một đồng xu cân đối. Một đồng xu khác ra mặt ngửa 90% số lần. Trước mỗi lần tung, đồng xu nào khiến bạn khó đoán hơn? Và một kết quả phải hiếm đến mức nào thì mới bất ngờ gấp đôi?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/entropy.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Hai đồng xu.** Một đồng xu cân đối. Một đồng xu khác ra mặt ngửa 90% số lần. Trước mỗi lần tung, đồng xu nào khiến bạn khó đoán hơn? Và một kết quả phải hiếm đến mức nào thì mới bất ngờ gấp đôi?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="entropy" data-config='{"p":0.5}'></div>
@@ -98,8 +104,7 @@ Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đ
 </figure>
 
 ## Entropy là độ dài của mã tốt nhất {#entropy-is-the-length-of-the-best-code}
-**Hãy đoán trước.** Bạn phải gửi một danh sách dài gồm các chữ A, B, C mà chỉ dùng số 0 và 1. A chiếm một nửa, B và C mỗi chữ một phần tư. Ba chữ có nên dùng từ mã dài bằng nhau không?
-{: .nb-ask}
+**Ba chữ cái, hai ký hiệu.** Bạn phải gửi một danh sách dài gồm các chữ A, B, C mà chỉ dùng số 0 và 1. A chiếm một nửa, B và C mỗi chữ một phần tư. Ba chữ có nên dùng từ mã dài bằng nhau không?
 
 Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bit. Một mã đạt được mức này: A → `0`, B → `10`, C → `11`. Độ dài trung bình $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit — tính trung bình, không mã nào làm tốt hơn được.
 

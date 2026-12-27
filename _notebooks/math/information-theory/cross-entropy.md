@@ -14,8 +14,14 @@ parents: [Loss Functions]
 
 ## Surprise under the wrong belief
 
-**Guess first.** The blue bars are what really happens. The orange bars are what you believe. What does a wrong belief cost you, and when does the cost disappear?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/cross-entropy.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**The price of a wrong belief.** The blue bars are what really happens. The orange bars are what you believe. What does a wrong belief cost you, and when does the cost disappear?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5],"play":true}'></div>

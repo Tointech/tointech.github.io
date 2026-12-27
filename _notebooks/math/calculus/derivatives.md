@@ -13,8 +13,14 @@ aliases: [Derivative]
 
 ## Zoom in until the curve is straight
 
-**Guess first.** Draw a line through two points of the curve $$y = x^2$$. Now slide the second point toward the first one. Does the slope of the line run away, jump around, or settle on one number?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Two points, moving closer.** Draw a line through two points of the curve $$y = x^2$$. Now slide the second point toward the first one. Does the slope of the line run away, jump around, or settle on one number?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>

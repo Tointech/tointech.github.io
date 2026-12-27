@@ -1739,11 +1739,29 @@ details.nb-more > :last-child {
     transition: none;
   }
 }
-// A question to think about before looking at the figure below it
-.nb-ask {
-  padding: 0.8rem 1.1rem;
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--global-theme-color) 8%, transparent);
+// Opening of a note: a small drawing of the scene beside the question it raises
+.nb-scene {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  margin: 1.2rem 0 1.5rem;
+
+  > img {
+    flex: 0 0 auto;
+    width: 120px;
+    height: auto;
+    margin: 0;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
 }
 
 // Full-text search on the front page: under a note found by its text, the section and the words around the match

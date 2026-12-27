@@ -12,8 +12,14 @@ tags: [linear-algebra]
 
 ## Two pictures: an arrow and a list of features
 
-**Guess first.** You walk 3 steps east and 1 step north. Then you walk 1 step east and 2 steps north. If you had done the second walk first, would you end up somewhere else?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Two walks.** You walk 3 steps east and 1 step north. Then you walk 1 step east and 2 steps north. If you had done the second walk first, would you end up somewhere else?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"sum","play":"walk"}'></div>

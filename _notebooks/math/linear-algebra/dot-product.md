@@ -13,8 +13,14 @@ aliases: [Dot Product, Norm, Norms]
 
 ## An alignment score
 
-**Guess first.** Two arrows start at the same point. You keep their lengths and turn one of them. In which position do they "agree" the most? When do they not agree at all?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**One arrow turns.** Two arrows start at the same point. You keep their lengths and turn one of them. In which position do they "agree" the most? When do they not agree at all?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true,"play":"turn"}'></div>
@@ -177,8 +183,7 @@ The dot product is not a similarity by itself: a long vector has large dot produ
 
 ## Why attention divides by √d
 
-**Guess first.** Take two random vectors with 4 entries each, then two with 1,024 entries each. The entries are equally large. Whose dot product is typically bigger, and by how much?
-{: .nb-ask}
+**4 entries or 1,024.** Take two random vectors with 4 entries each, then two with 1,024 entries each. The entries are equally large. Whose dot product is typically bigger, and by how much?
 
 The long ones, but only 16 times bigger, not 256 times. Positive and negative terms partly cancel, so the typical size grows like $$\sqrt{d}$$: about 2 for 4 entries and 32 for 1,024. Attention divides by $$\sqrt{d}$$ to undo exactly this growth.
 

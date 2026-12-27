@@ -13,8 +13,14 @@ aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estim
 
 ## Which parameter makes the data most probable?
 
-**Guess first.** A coin shows 7 heads in 10 flips. Could a fair coin do that? And which coin would do it most often?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/maximum-likelihood.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**7 heads in 10 flips.** A coin shows 7 heads in 10 flips. Could a fair coin do that? And which coin would do it most often?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="likelihood" data-config='{"n":10,"k":7,"play":true}'></div>

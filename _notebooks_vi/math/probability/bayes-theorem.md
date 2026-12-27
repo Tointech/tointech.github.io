@@ -14,8 +14,14 @@ aliases: [Bayes]
 
 ## Cập nhật niềm tin bằng bằng chứng {#updating-a-belief-with-evidence}
 
-**Hãy đoán trước.** Một căn bệnh gặp ở 1 trong 100 người. Một xét nghiệm phát hiện được 99% người bệnh và báo nhầm 5% người khỏe. Kết quả của bạn là dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Một kết quả dương tính.** Một căn bệnh gặp ở 1 trong 100 người. Một xét nghiệm phát hiện được 99% người bệnh và báo nhầm 5% người khỏe. Kết quả của bạn là dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000,"play":true}'></div>

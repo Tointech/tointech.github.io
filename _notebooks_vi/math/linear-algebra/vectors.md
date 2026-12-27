@@ -12,8 +12,14 @@ tags: [linear-algebra]
 
 ## Hai cách hình dung: mũi tên và danh sách đặc trưng {#two-pictures-an-arrow-and-a-list-of-features}
 
-**Hãy đoán trước.** Bạn đi 3 bước về phía đông và 1 bước về phía bắc. Sau đó đi tiếp 1 bước về phía đông và 2 bước về phía bắc. Nếu đi chặng thứ hai trước, bạn có tới một chỗ khác không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Hai chặng đi bộ.** Bạn đi 3 bước về phía đông và 1 bước về phía bắc. Sau đó đi tiếp 1 bước về phía đông và 2 bước về phía bắc. Nếu đi chặng thứ hai trước, bạn có tới một chỗ khác không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"sum","play":"walk"}'></div>

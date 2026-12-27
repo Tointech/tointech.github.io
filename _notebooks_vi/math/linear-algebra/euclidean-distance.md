@@ -14,8 +14,14 @@ parents: [Distance Measures]
 
 ## Định lý Pythagoras trong d chiều {#pythagoras-in-d-dimensions}
 
-**Hãy đoán trước.** Để đi từ góc phố này tới góc phố kia, bạn đi 3 khối nhà theo chiều ngang và 4 khối lên trên. Đường thẳng nối hai điểm dài bao nhiêu: 7, 5, hay một số khác?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Băng qua phố.** Để đi từ góc phố này tới góc phố kia, bạn đi 3 khối nhà theo chiều ngang và 4 khối lên trên. Đường thẳng nối hai điểm dài bao nhiêu: 7, 5, hay một số khác?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[1,1],"b":[4,5],"show":"distance","play":"legs"}'></div>
@@ -134,8 +140,7 @@ Kiểm tra đẳng thức thứ nhất trên ví dụ ở trên: $$\lVert x \rVe
 
 ## Điểm yếu 1: đơn vị quyết định láng giềng {#weak-spot-1-units-decide-the-neighbour}
 
-**Hãy đoán trước.** Chỉ cần ghi chiều cao bằng mét thay vì xentimét, bạn có thể làm thay đổi người "gần" mình nhất không?
-{: .nb-ask}
+**Mét hay xentimét.** Chỉ cần ghi chiều cao bằng mét thay vì xentimét, bạn có thể làm thay đổi người "gần" mình nhất không?
 
 Mỗi tọa độ được tính theo đơn vị riêng của nó, nên một đặc trưng đo bằng những con số lớn sẽ lấn át các đặc trưng khác. Cách khắc phục: chuẩn hóa từng đặc trưng, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, trước khi tính khoảng cách. (Khoảng cách Mahalanobis còn đi xa hơn và loại bỏ cả tương quan giữa các đặc trưng.)
 

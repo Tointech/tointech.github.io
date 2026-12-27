@@ -14,8 +14,14 @@ aliases: [Random Variable, Probability Distribution]
 
 ## Một con số do may rủi quyết định {#a-number-decided-by-chance}
 
-**Hãy đoán trước.** Bạn tung hai viên xúc xắc rồi cộng lại, lặp đi lặp lại. Tổng nào xuất hiện nhiều nhất? Và chỉ sau 10 lần tung, bạn có biết được không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/random-variables.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Hai xúc xắc, rất nhiều lần tung.** Bạn tung hai viên xúc xắc rồi cộng lại, lặp đi lặp lại. Tổng nào xuất hiện nhiều nhất? Và chỉ sau 10 lần tung, bạn có biết được không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":2,"choices":[1,2,3]}'></div>

@@ -14,8 +14,14 @@ This is an index note: the notes that use a distance measure are listed below it
 
 ## Closeness depends on what you measure
 
-**Guess first.** Mark every point that is exactly one kilometre from your home. If you can fly, you get a circle. What shape do you get if you may only walk along the streets of a square grid?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/distance-measures.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**One kilometre from home.** Mark every point that is exactly one kilometre from your home. If you can fly, you get a circle. What shape do you get if you may only walk along the streets of a square grid?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="lp-ball" data-config='{"v":[3,4]}'></div>

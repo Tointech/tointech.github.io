@@ -14,8 +14,14 @@ parents: [Distance Measures]
 
 ## Hướng, không phải độ dài {#direction-not-length}
 
-**Hãy đoán trước.** Bạn kéo một trong hai mũi tên dài ra hơn gấp đôi. Điều gì thay đổi: góc giữa chúng, hay khoảng cách giữa hai đầu mũi tên?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/cosine-similarity.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Mũi tên bị kéo dài.** Bạn kéo một trong hai mũi tên dài ra hơn gấp đôi. Điều gì thay đổi: góc giữa chúng, hay khoảng cách giữa hai đầu mũi tên?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,1.5],"show":"cosine","difference":true,"play":"stretch"}'></div>
@@ -74,8 +80,7 @@ Công thức này suy ra trực tiếp từ dạng hình học của tích vô h
 
 ## Một ghi chú ngắn, một bài báo dài và một ghi chú về mèo {#a-short-note-a-long-paper-and-a-cat-note}
 
-**Hãy đoán trước.** Một ghi chú ngắn về học máy, một bài báo dài về cùng chủ đề, và một ghi chú ngắn về mèo. Nếu so số lần xuất hiện của các từ, bài nào "gần" ghi chú đầu tiên nhất?
-{: .nb-ask}
+**Ba bài viết.** Một ghi chú ngắn về học máy, một bài báo dài về cùng chủ đề, và một ghi chú ngắn về mèo. Nếu so số lần xuất hiện của các từ, bài nào "gần" ghi chú đầu tiên nhất?
 
 Số lần xuất hiện của các từ trong bộ từ vựng (*learning*, *model*, *cat*):
 

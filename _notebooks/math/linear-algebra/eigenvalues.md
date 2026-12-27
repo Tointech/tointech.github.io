@@ -13,8 +13,14 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Directions that only get stretched
 
-**Guess first.** A matrix moves every arrow. Turn an arrow x slowly through all directions and watch where the matrix sends it. Is there any direction in which the arrow stays on its own line?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/eigenvalues.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Looking for a special arrow.** A matrix moves every arrow. Turn an arrow x slowly through all directions and watch where the matrix sends it. Is there any direction in which the arrow stays on its own line?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="eigen-spin" data-config='{"m":[[2,1],[1,2]]}'></div>

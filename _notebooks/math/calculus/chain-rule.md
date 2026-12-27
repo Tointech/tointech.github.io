@@ -12,8 +12,14 @@ tags: [calculus]
 ## Rates multiply
 Take $$z = \sin(x^2)$$. It is two machines in a row: the first squares $$x$$ to make $$u$$, the second takes the sine of $$u$$ to make $$z$$.
 
-**Guess first.** Push $$x$$ a little to the right, from 1 to 1.3. How far does $$u$$ move? And how far does $$z$$ move?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/chain-rule.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**One small push.** Push $$x$$ a little to the right, from 1 to 1.3. How far does $$u$$ move? And how far does $$z$$ move?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="chain" data-config='{"fn":"sin","x":1,"h":0.3}'></div>
@@ -60,8 +66,7 @@ The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x
 Now put numbers on the animation. $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
 
 ## Many paths: add them up
-**Guess first.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
-{: .nb-ask}
+**Two machines.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
 
 If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
 

@@ -13,8 +13,14 @@ aliases: [Matrix, Matrix Multiplication]
 
 ## A matrix is a function that moves space
 
-**Guess first.** Imagine the plane printed with a square grid. A 2 × 2 matrix is only four numbers. Can four numbers tell you where **every** point of the plane goes?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Four numbers, a whole plane.** Imagine the plane printed with a square grid. A 2 × 2 matrix is only four numbers. Can four numbers tell you where **every** point of the plane goes?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,-1],[1,1]],"x":[2,1]}'></div>
@@ -130,8 +136,7 @@ Check on the running example: column 1 of $$A$$, $$(2, 1)$$, times row 1 of $$B$
 
 ### Order matters, and the transpose reverses it
 
-**Guess first.** Turn a photo by 90° and then stretch it. Or stretch it first and then turn it. Do you get the same picture?
-{: .nb-ask}
+**Turn first or stretch first.** Turn a photo by 90° and then stretch it. Or stretch it first and then turn it. Do you get the same picture?
 
 $$AB \ne BA$$ in general, because "rotate, then stretch" is a different map from "stretch, then rotate". With the running example, $$AB = \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$ but $$BA = \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}$$. Check one entry: $$(AB)_{11} = (\text{row 1 of } A)\cdot(\text{column 1 of } B) = 2\cdot 0 + (-1)\cdot 1 = -1$$. "Rotate, then apply $$A$$" is not "apply $$A$$, then rotate".
 

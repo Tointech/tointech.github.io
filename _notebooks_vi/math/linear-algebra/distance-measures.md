@@ -15,8 +15,14 @@ tags: [foundations, geometry]
 
 ## Gần hay xa tùy vào cách bạn đo {#closeness-depends-on-what-you-measure}
 
-**Hãy đoán trước.** Hãy đánh dấu mọi điểm cách nhà bạn đúng một kilômét. Nếu bay được, bạn có một hình tròn. Nếu chỉ được đi dọc theo các con phố ô vuông, bạn có hình gì?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/distance-measures.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Cách nhà một kilômét.** Hãy đánh dấu mọi điểm cách nhà bạn đúng một kilômét. Nếu bay được, bạn có một hình tròn. Nếu chỉ được đi dọc theo các con phố ô vuông, bạn có hình gì?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="lp-ball" data-config='{"v":[3,4]}'></div>

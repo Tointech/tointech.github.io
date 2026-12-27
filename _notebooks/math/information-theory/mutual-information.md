@@ -10,8 +10,14 @@ tags: [information-theory]
 **Builds on:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Leads to:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
 
-**Guess first.** You sit in a room without windows and see people come in, some with an umbrella. How much does an umbrella tell you about the weather? And in what kind of town would it tell you nothing at all?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/mutual-information.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A room without windows.** You sit in a room without windows and see people come in, some with an umbrella. How much does an umbrella tell you about the weather? And in what kind of town would it tell you nothing at all?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="mutual" data-config='{}'></div>

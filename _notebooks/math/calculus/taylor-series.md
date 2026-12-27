@@ -14,8 +14,14 @@ aliases: [Taylor Expansion]
 
 A calculator cannot bend a wire into a cosine. It can only add and multiply. So how does it get $$\cos 2$$?
 
-**Guess first.** Suppose you may only use $$1, x, x^2, x^3, \dots$$, and you want to copy $$\cos x$$ near $$x = 0$$. Which curve would you start with, and what would you fix next?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/taylor-series.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Copying a curve.** Suppose you may only use $$1, x, x^2, x^3, \dots$$, and you want to copy $$\cos x$$ near $$x = 0$$. Which curve would you start with, and what would you fix next?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="taylor" data-config='{"fn":"cos","order":0}'></div>
@@ -179,8 +185,7 @@ The linear guess is off by $$0.011$$, the quadratic one by $$0.00004$$.
 
 ## Why gradient descent works, and how far it may step
 
-**Guess first.** You stand on a hillside in fog and can feel only the slope under your feet. How far dare you step downhill before you might end up higher?
-{: .nb-ask}
+**Downhill in fog.** You stand on a hillside in fog and can feel only the slope under your feet. How far dare you step downhill before you might end up higher?
 
 [[Gradient Descent]] moves from $$\theta$$ to $$\theta - \eta g$$, where $$g = \nabla L(\theta)$$ and $$\eta > 0$$ is the learning rate. Put $$\mathbf{h} = -\eta g$$ in the expansion, first to order 1:
 

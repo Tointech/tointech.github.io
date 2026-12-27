@@ -10,8 +10,14 @@ tags: [information-theory]
 {: .nb-path}
 
 ## Surprise, measured in bits
-**Guess first.** One coin is fair. Another lands heads 90% of the time. Before each flip, which coin leaves you more uncertain? And how rare must an outcome be before it feels twice as surprising?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/entropy.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Two coins.** One coin is fair. Another lands heads 90% of the time. Before each flip, which coin leaves you more uncertain? And how rare must an outcome be before it feels twice as surprising?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="entropy" data-config='{"p":0.5}'></div>
@@ -98,8 +104,7 @@ So the entropy of any distribution falls short of $$\log K$$ by exactly its KL d
 </figure>
 
 ## Entropy is the length of the best code
-**Guess first.** You must send a long list of A, B and C using only 0s and 1s. A comes up half the time, B and C a quarter each. Should all three get codewords of the same length?
-{: .nb-ask}
+**Three letters, two symbols.** You must send a long list of A, B and C using only 0s and 1s. A comes up half the time, B and C a quarter each. Should all three get codewords of the same length?
 
 No: give the common letter the short word. With probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits — no code can do better on average.
 

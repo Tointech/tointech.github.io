@@ -14,8 +14,14 @@ aliases: [Expectation, Variance]
 
 ## Điểm cân bằng và độ phân tán {#balance-point-and-spread}
 
-**Hãy đoán trước.** Một viên xúc xắc có thể ra bất kỳ số nào từ 1 tới 6. Bây giờ hãy tung mười viên và lấy **trung bình**. Bạn có dám cược rằng trung bình là 6? Là 1? Hay là một số gần giữa?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Trung bình của mười xúc xắc.** Một viên xúc xắc có thể ra bất kỳ số nào từ 1 tới 6. Bây giờ hãy tung mười viên và lấy **trung bình**. Bạn có dám cược rằng trung bình là 6? Là 1? Hay là một số gần giữa?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":1,"mode":"mean"}'></div>

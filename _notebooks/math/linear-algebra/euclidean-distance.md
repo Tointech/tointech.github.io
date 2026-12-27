@@ -13,8 +13,14 @@ parents: [Distance Measures]
 
 ## Pythagoras in d dimensions
 
-**Guess first.** To get from one corner to another you walk 3 blocks across and 4 blocks up. How long is the straight line between them: 7, 5, or something else?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Across town.** To get from one corner to another you walk 3 blocks across and 4 blocks up. How long is the straight line between them: 7, 5, or something else?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[1,1],"b":[4,5],"show":"distance","play":"legs"}'></div>
@@ -133,8 +139,7 @@ The **squared** distance is usually what is minimized (it is smooth and its grad
 
 ## Weak spot 1: units decide the neighbour
 
-**Guess first.** Can you change who is "closest" to you just by writing heights in metres instead of centimetres?
-{: .nb-ask}
+**Metres or centimetres.** Can you change who is "closest" to you just by writing heights in metres instead of centimetres?
 
 Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
 

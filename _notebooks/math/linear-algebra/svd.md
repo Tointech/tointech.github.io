@@ -20,8 +20,14 @@ $$
 
 and apply it to every point of the unit circle.
 
-**Guess first.** What shape comes out? And if you draw two perpendicular arrows inside the circle, can they still be perpendicular afterwards?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/svd.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A circle goes in.** What shape comes out? And if you draw two perpendicular arrows inside the circle, can they still be perpendicular afterwards?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="svd" data-config='{"m":[[3,0],[4,5]]}'></div>
@@ -170,8 +176,7 @@ General SVD routines do not form $$A^\top A$$, because that squares the conditio
 
 ## The best low-rank approximation
 
-**Guess first.** A photograph is just a big matrix of brightness values. If you keep only its 20 strongest rank-one pieces out of 427, will you still recognise the picture?
-{: .nb-ask}
+**A photo in 20 pieces.** A photograph is just a big matrix of brightness values. If you keep only its 20 strongest rank-one pieces out of 427, will you still recognise the picture?
 
 Cut the sum after $$k$$ terms:
 

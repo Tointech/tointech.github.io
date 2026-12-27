@@ -14,8 +14,14 @@ aliases: [Derivative]
 
 ## Phóng to đến khi đường cong thành đường thẳng {#zoom-in-until-the-curve-is-straight}
 
-**Hãy đoán trước.** Kẻ một đường thẳng qua hai điểm của đường cong $$y = x^2$$. Bây giờ trượt điểm thứ hai về phía điểm thứ nhất. Độ dốc của đường thẳng sẽ tăng vọt, nhảy lung tung, hay ổn định ở một con số?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Hai điểm tiến lại gần nhau.** Kẻ một đường thẳng qua hai điểm của đường cong $$y = x^2$$. Bây giờ trượt điểm thứ hai về phía điểm thứ nhất. Độ dốc của đường thẳng sẽ tăng vọt, nhảy lung tung, hay ổn định ở một con số?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>

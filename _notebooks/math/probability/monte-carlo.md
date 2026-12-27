@@ -13,8 +13,14 @@ aliases: [Monte Carlo]
 
 ## Estimating π with random darts
 
-**Guess first.** You throw darts at a square without aiming at all. Can such blind darts measure π? And how many would you need to get 3.14 right?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/monte-carlo.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Blind darts.** You throw darts at a square without aiming at all. Can such blind darts measure π? And how many would you need to get 3.14 right?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="darts" data-config='{}'></div>

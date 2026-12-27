@@ -13,8 +13,14 @@ aliases: [Bayes]
 
 ## Updating a belief with evidence
 
-**Guess first.** A disease affects 1 person in 100. A test finds 99% of the sick, and wrongly alarms 5% of the healthy. Your test is positive. Are you more likely to be sick or healthy?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A positive test.** A disease affects 1 person in 100. A test finds 99% of the sick, and wrongly alarms 5% of the healthy. Your test is positive. Are you more likely to be sick or healthy?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000,"play":true}'></div>

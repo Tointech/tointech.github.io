@@ -13,8 +13,14 @@ aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 
 ## From slope to gradient to Jacobian
 
-**Guess first.** A function bends a neat square grid into curves. Now zoom in on one point, further and further. Do the lines stay curved?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Under the magnifying glass.** A function bends a neat square grid into curves. Now zoom in on one point, further and further. Do the lines stay curved?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="jacobian" data-config='{"p":[-2,1]}'></div>
@@ -215,8 +221,7 @@ At a point where the gradient is zero, the linear term drops out and the Hessian
 
 ### Why a large condition number slows gradient descent
 
-**Guess first.** Two valleys: one round like a bowl, one long and narrow like a canyon. You walk downhill with steps of a fixed size rule. In which valley do you reach the bottom sooner?
-{: .nb-ask}
+**A bowl and a canyon.** Two valleys: one round like a bowl, one long and narrow like a canyon. You walk downhill with steps of a fixed size rule. In which valley do you reach the bottom sooner?
 
 The **condition number** $$\kappa = \lambda_{\max} / \lambda_{\min}$$ measures how elongated the bowl is. To see exactly what it does, run gradient descent on a quadratic bowl with its minimum at $$\mathbf{0}$$:
 

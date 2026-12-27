@@ -13,8 +13,14 @@ aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 
 ## One question, two answers
 
-**Guess first.** Treatment A works better than B for small kidney stones. It also works better for large ones. Can B still come out ahead when you count all patients together?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A wins twice.** Treatment A works better than B for small kidney stones. It also works better for large ones. Can B still come out ahead when you count all patients together?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="simpson" data-config='{}'></div>

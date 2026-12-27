@@ -13,8 +13,14 @@ aliases: [Random Variable, Probability Distribution]
 
 ## A number decided by chance
 
-**Guess first.** You roll two dice and add them, again and again. Which total comes up most often? And could you tell after only 10 rolls?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/random-variables.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Two dice, many rolls.** You roll two dice and add them, again and again. Which total comes up most often? And could you tell after only 10 rolls?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":2,"choices":[1,2,3]}'></div>

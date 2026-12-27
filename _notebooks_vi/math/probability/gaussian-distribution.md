@@ -14,8 +14,14 @@ aliases: [Gaussian, Normal Distribution]
 
 ## Hình chuông từ nhiều tác động nhỏ {#a-bell-from-many-small-effects}
 
-**Hãy đoán trước.** Một viên xúc xắc cho hình phẳng: mặt nào cũng có khả năng như nhau. Bây giờ cộng số chấm của mười viên. Các tổng tạo thành hình gì: vẫn phẳng, một tam giác, hay một hình khác?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/gaussian-distribution.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Mười xúc xắc trong một chiếc cốc.** Một viên xúc xắc cho hình phẳng: mặt nào cũng có khả năng như nhau. Bây giờ cộng số chấm của mười viên. Các tổng tạo thành hình gì: vẫn phẳng, một tam giác, hay một hình khác?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":1}'></div>

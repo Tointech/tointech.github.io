@@ -14,8 +14,14 @@ aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estim
 
 ## Tham số nào làm dữ liệu có xác suất cao nhất? {#which-parameter-makes-the-data-most-probable}
 
-**Hãy đoán trước.** Một đồng xu cho 7 lần ngửa trong 10 lần tung. Một đồng xu cân đối có làm được vậy không? Và đồng xu nào làm được điều đó thường xuyên nhất?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/maximum-likelihood.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**7 lần ngửa trong 10 lần tung.** Một đồng xu cho 7 lần ngửa trong 10 lần tung. Một đồng xu cân đối có làm được vậy không? Và đồng xu nào làm được điều đó thường xuyên nhất?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="likelihood" data-config='{"n":10,"k":7,"play":true}'></div>

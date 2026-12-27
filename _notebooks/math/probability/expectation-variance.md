@@ -13,8 +13,14 @@ aliases: [Expectation, Variance]
 
 ## Balance point and spread
 
-**Guess first.** One die can show anything from 1 to 6. Now roll ten dice and take their **average**. Would you bet on an average of 6? Of 1? Or on something close to the middle?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**The average of ten dice.** One die can show anything from 1 to 6. Now roll ten dice and take their **average**. Would you bet on an average of 6? Of 1? Or on something close to the middle?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":1,"mode":"mean"}'></div>

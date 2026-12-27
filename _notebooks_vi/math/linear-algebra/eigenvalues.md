@@ -14,8 +14,14 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Những hướng chỉ bị kéo giãn {#directions-that-only-get-stretched}
 
-**Hãy đoán trước.** Một ma trận làm mọi mũi tên thay đổi. Hãy xoay chậm một mũi tên x qua mọi hướng và xem ma trận đưa nó đi đâu. Có hướng nào mà mũi tên vẫn nằm trên đường thẳng của chính nó không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/eigenvalues.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Đi tìm một mũi tên đặc biệt.** Một ma trận làm mọi mũi tên thay đổi. Hãy xoay chậm một mũi tên x qua mọi hướng và xem ma trận đưa nó đi đâu. Có hướng nào mà mũi tên vẫn nằm trên đường thẳng của chính nó không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="eigen-spin" data-config='{"m":[[2,1],[1,2]]}'></div>

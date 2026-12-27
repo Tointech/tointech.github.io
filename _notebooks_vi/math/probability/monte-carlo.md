@@ -14,8 +14,14 @@ aliases: [Monte Carlo]
 
 ## Ước lượng π bằng cách ném phi tiêu ngẫu nhiên {#estimating-π-with-random-darts}
 
-**Hãy đoán trước.** Bạn ném phi tiêu vào một hình vuông mà không hề ngắm. Những mũi phi tiêu ném bừa như vậy có đo được π không? Và cần bao nhiêu mũi để ra đúng 3.14?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/monte-carlo.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Phi tiêu ném bừa.** Bạn ném phi tiêu vào một hình vuông mà không hề ngắm. Những mũi phi tiêu ném bừa như vậy có đo được π không? Và cần bao nhiêu mũi để ra đúng 3.14?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="darts" data-config='{}'></div>

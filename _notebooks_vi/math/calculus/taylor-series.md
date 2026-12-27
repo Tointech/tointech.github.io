@@ -15,8 +15,14 @@ aliases: [Taylor Expansion]
 
 Máy tính không thể uốn một sợi dây thành đường cos. Nó chỉ biết cộng và nhân. Vậy nó tính $$\cos 2$$ bằng cách nào?
 
-**Hãy đoán trước.** Giả sử bạn chỉ được dùng $$1, x, x^2, x^3, \dots$$ và muốn sao chép $$\cos x$$ ở gần $$x = 0$$. Bạn sẽ bắt đầu bằng đường nào, rồi sửa điều gì tiếp theo?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/taylor-series.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Sao chép một đường cong.** Giả sử bạn chỉ được dùng $$1, x, x^2, x^3, \dots$$ và muốn sao chép $$\cos x$$ ở gần $$x = 0$$. Bạn sẽ bắt đầu bằng đường nào, rồi sửa điều gì tiếp theo?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="taylor" data-config='{"fn":"cos","order":0}'></div>
@@ -180,8 +186,7 @@ Phỏng đoán tuyến tính lệch $$0.011$$, phỏng đoán bậc hai chỉ l�
 
 ## Vì sao gradient descent chạy được, và được phép bước xa đến đâu {#why-gradient-descent-works-and-how-far-it-may-step}
 
-**Hãy đoán trước.** Bạn đứng trên sườn đồi trong sương mù và chỉ cảm nhận được độ dốc dưới chân. Bạn dám bước xuống dốc bao xa trước khi có nguy cơ lại ở chỗ cao hơn?
-{: .nb-ask}
+**Xuống dốc trong sương mù.** Bạn đứng trên sườn đồi trong sương mù và chỉ cảm nhận được độ dốc dưới chân. Bạn dám bước xuống dốc bao xa trước khi có nguy cơ lại ở chỗ cao hơn?
 
 [[Gradient Descent]] di chuyển từ $$\theta$$ đến $$\theta - \eta g$$, trong đó $$g = \nabla L(\theta)$$ và $$\eta > 0$$ là learning rate. Thay $$\mathbf{h} = -\eta g$$ vào khai triển, trước hết đến bậc 1:
 

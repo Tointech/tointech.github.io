@@ -14,8 +14,14 @@ aliases: [Dot Product, Norm, Norms]
 
 ## Một điểm số đo độ khớp hướng {#an-alignment-score}
 
-**Hãy đoán trước.** Hai mũi tên xuất phát từ cùng một điểm. Bạn giữ nguyên độ dài và xoay một mũi tên. Ở vị trí nào chúng "đồng ý" với nhau nhất? Khi nào chúng hoàn toàn không đồng ý?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Một mũi tên xoay.** Hai mũi tên xuất phát từ cùng một điểm. Bạn giữ nguyên độ dài và xoay một mũi tên. Ở vị trí nào chúng "đồng ý" với nhau nhất? Khi nào chúng hoàn toàn không đồng ý?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true,"play":"turn"}'></div>
@@ -178,8 +184,7 @@ Bản thân tích vô hướng chưa phải là độ tương đồng: một vec
 
 ## Vì sao attention chia cho √d {#why-attention-divides-by-d}
 
-**Hãy đoán trước.** Lấy hai vector ngẫu nhiên, mỗi vector 4 phần tử, rồi hai vector khác, mỗi vector 1,024 phần tử. Các phần tử có độ lớn như nhau. Tích vô hướng của cặp nào thường lớn hơn, và lớn hơn bao nhiêu?
-{: .nb-ask}
+**4 hay 1,024 phần tử.** Lấy hai vector ngẫu nhiên, mỗi vector 4 phần tử, rồi hai vector khác, mỗi vector 1,024 phần tử. Các phần tử có độ lớn như nhau. Tích vô hướng của cặp nào thường lớn hơn, và lớn hơn bao nhiêu?
 
 Cặp dài hơn, nhưng chỉ lớn hơn 16 lần, không phải 256 lần. Các số hạng dương và âm triệt tiêu nhau một phần, nên độ lớn điển hình tăng theo $$\sqrt{d}$$: khoảng 2 với 4 phần tử và 32 với 1,024 phần tử. Attention chia cho $$\sqrt{d}$$ để khử đúng mức tăng này.
 

@@ -14,8 +14,14 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 
 ## Loss như một địa hình {#the-loss-as-a-landscape}
 
-**Hãy đoán trước.** Bạn đứng trên sườn đồi và xoay chậm tại chỗ, đủ một vòng. Có bao nhiêu hướng mà mặt đất bằng phẳng? Và hướng nào dốc nhất?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Trên một sườn đồi.** Bạn đứng trên sườn đồi và xoay chậm tại chỗ, đủ một vòng. Có bao nhiêu hướng mà mặt đất bằng phẳng? Và hướng nào dốc nhất?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="slope-dial" data-config='{}'></div>

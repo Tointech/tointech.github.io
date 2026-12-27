@@ -14,8 +14,14 @@ aliases: [Matrix, Matrix Multiplication]
 
 ## Ma trận là một hàm biến đổi không gian {#a-matrix-is-a-function-that-moves-space}
 
-**Hãy đoán trước.** Hãy tưởng tượng mặt phẳng được in một lưới ô vuông. Một ma trận 2 × 2 chỉ có bốn con số. Bốn con số có đủ để cho biết **mọi** điểm của mặt phẳng đi về đâu không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Bốn con số, cả mặt phẳng.** Hãy tưởng tượng mặt phẳng được in một lưới ô vuông. Một ma trận 2 × 2 chỉ có bốn con số. Bốn con số có đủ để cho biết **mọi** điểm của mặt phẳng đi về đâu không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,-1],[1,1]],"x":[2,1]}'></div>
@@ -131,8 +137,7 @@ Kiểm tra trên ví dụ xuyên suốt: cột 1 của $$A$$, $$(2, 1)$$, nhân 
 
 ### Thứ tự là quan trọng, và chuyển vị đảo ngược thứ tự {#order-matters-and-the-transpose-reverses-it}
 
-**Hãy đoán trước.** Xoay một bức ảnh 90° rồi kéo giãn nó. Hoặc kéo giãn trước rồi mới xoay. Hai bức ảnh có giống nhau không?
-{: .nb-ask}
+**Xoay trước hay kéo giãn trước.** Xoay một bức ảnh 90° rồi kéo giãn nó. Hoặc kéo giãn trước rồi mới xoay. Hai bức ảnh có giống nhau không?
 
 Nói chung $$AB \ne BA$$, vì "xoay rồi kéo giãn" là một ánh xạ khác với "kéo giãn rồi xoay". Với ví dụ xuyên suốt, $$AB = \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$ nhưng $$BA = \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}$$. Kiểm tra một phần tử: $$(AB)_{11} = (\text{row 1 of } A)\cdot(\text{column 1 of } B) = 2\cdot 0 + (-1)\cdot 1 = -1$$. "Xoay rồi áp $$A$$" không giống "áp $$A$$ rồi xoay".
 

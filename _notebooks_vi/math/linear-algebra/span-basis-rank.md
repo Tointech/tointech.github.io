@@ -14,8 +14,14 @@ aliases: [Rank, Basis, Linear Independence]
 
 ## Bạn có thể đến được những điểm nào? {#which-points-can-you-reach}
 
-**Hãy đoán trước.** Bạn chỉ được đi dọc theo hai mũi tên, xa bao nhiêu tùy ý, tiến hay lùi đều được. Bạn có tới được mọi điểm của mặt phẳng không? Và nếu cả hai mũi tên nằm dọc theo cùng một đường thẳng thì sao?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/span-basis-rank.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Chỉ có hai hướng đi.** Bạn chỉ được đi dọc theo hai mũi tên, xa bao nhiêu tùy ý, tiến hay lùi đều được. Bạn có tới được mọi điểm của mặt phẳng không? Và nếu cả hai mũi tên nằm dọc theo cùng một đường thẳng thì sao?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="span" data-config='{"a":[2,1],"b":[-1,1]}'></div>

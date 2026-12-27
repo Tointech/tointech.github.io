@@ -13,8 +13,14 @@ aliases: [Rank, Basis, Linear Independence]
 
 ## Which points can you reach?
 
-**Guess first.** You may walk only along two arrows, as far as you like, forwards or backwards. Can you reach every point of the plane? And what if both arrows point along the same line?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/span-basis-rank.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Only two directions.** You may walk only along two arrows, as far as you like, forwards or backwards. Can you reach every point of the plane? And what if both arrows point along the same line?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="span" data-config='{"a":[2,1],"b":[-1,1]}'></div>

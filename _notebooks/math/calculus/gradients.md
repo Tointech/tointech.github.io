@@ -13,8 +13,14 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 
 ## The loss as a landscape
 
-**Guess first.** You stand on a hillside and turn slowly on the spot, all the way round. In how many directions is the ground level? And in which direction is it steepest?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**On a hillside.** You stand on a hillside and turn slowly on the spot, all the way round. In how many directions is the ground level? And in which direction is it steepest?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="slope-dial" data-config='{}'></div>

@@ -13,8 +13,14 @@ tags: [calculus]
 ## Tốc độ thay đổi thì nhân với nhau {#rates-multiply}
 Lấy $$z = \sin(x^2)$$. Đó là hai cỗ máy nối tiếp: máy thứ nhất bình phương $$x$$ để ra $$u$$, máy thứ hai lấy sin của $$u$$ để ra $$z$$.
 
-**Hãy đoán trước.** Đẩy $$x$$ sang phải một chút, từ 1 đến 1.3. $$u$$ dịch đi bao xa? Còn $$z$$ thì sao?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/chain-rule.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Một cú đẩy nhẹ.** Đẩy $$x$$ sang phải một chút, từ 1 đến 1.3. $$u$$ dịch đi bao xa? Còn $$z$$ thì sao?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="chain" data-config='{"fn":"sin","x":1,"h":0.3}'></div>
@@ -61,8 +67,7 @@ Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. N�
 Giờ hãy gắn con số vào hình động. $$h(x) = \sin(x^2)$$. Hàm ngoài $$f(u) = \sin u$$, hàm trong $$u = x^2$$. Vậy $$h'(x) = \cos(x^2) \cdot 2x$$. Tại $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Kiểm tra bằng sai phân hữu hạn: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, chứ không phải $$e^{3x}$$.
 
 ## Nhiều đường đi: cộng tất cả lại {#many-paths-add-them-up}
-**Hãy đoán trước.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
-{: .nb-ask}
+**Hai cỗ máy.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
 
 Nếu $$x$$ ảnh hưởng đến $$z$$ qua nhiều biến trung gian $$u_1, \dots, u_k$$, ta cộng đóng góp của mọi đường đi:
 

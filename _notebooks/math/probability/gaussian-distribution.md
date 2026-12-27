@@ -13,8 +13,14 @@ aliases: [Gaussian, Normal Distribution]
 
 ## A bell from many small effects
 
-**Guess first.** One die is flat: every face is equally likely. Now add up the faces of ten dice. What shape do the totals make: still flat, a triangle, or something else?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/gaussian-distribution.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Ten dice in a cup.** One die is flat: every face is equally likely. Now add up the faces of ten dice. What shape do the totals make: still flat, a triangle, or something else?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dice" data-config='{"n":1}'></div>

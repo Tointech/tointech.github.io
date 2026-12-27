@@ -11,8 +11,14 @@ tags: [information-theory]
 **Cần biết trước:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
 
-**Hãy đoán trước.** Bạn ngồi trong một căn phòng không có cửa sổ và thấy người ta bước vào, vài người mang ô. Một chiếc ô cho bạn biết bao nhiêu về thời tiết? Và ở một thành phố như thế nào thì nó không cho biết gì cả?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/mutual-information.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Căn phòng không cửa sổ.** Bạn ngồi trong một căn phòng không có cửa sổ và thấy người ta bước vào, vài người mang ô. Một chiếc ô cho bạn biết bao nhiêu về thời tiết? Và ở một thành phố như thế nào thì nó không cho biết gì cả?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="mutual" data-config='{}'></div>

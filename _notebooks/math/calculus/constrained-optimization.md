@@ -19,8 +19,14 @@ $$
 \text{maximize } xy \quad \text{subject to} \quad x + y = 10 .
 $$
 
-**Guess first.** Should the pen be long and thin, or square? And suppose you stand at one point of the line $$x + y = 10$$: how could you tell, without trying the others, that you cannot do better?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/constrained-optimization.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**The shape of the pen.** Should the pen be long and thin, or square? And suppose you stand at one point of the line $$x + y = 10$$: how could you tell, without trying the others, that you cannot do better?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="constrained" data-config='{"x":1}'></div>

@@ -14,8 +14,14 @@ aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 
 ## Từ độ dốc đến gradient đến ma trận Jacobian {#from-slope-to-gradient-to-jacobian}
 
-**Hãy đoán trước.** Một hàm số bẻ cong một lưới ô vuông ngay ngắn. Bây giờ hãy phóng to vào một điểm, mỗi lúc một gần hơn. Các đường có còn cong không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Dưới kính lúp.** Một hàm số bẻ cong một lưới ô vuông ngay ngắn. Bây giờ hãy phóng to vào một điểm, mỗi lúc một gần hơn. Các đường có còn cong không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="jacobian" data-config='{"p":[-2,1]}'></div>
@@ -216,8 +222,7 @@ Tại một điểm có gradient bằng 0, số hạng tuyến tính biến mấ
 
 ### Vì sao số điều kiện lớn làm gradient descent chậm lại {#why-a-large-condition-number-slows-gradient-descent}
 
-**Hãy đoán trước.** Có hai thung lũng: một cái tròn như cái bát, một cái dài và hẹp như hẻm núi. Bạn đi xuống theo cùng một quy tắc chọn độ dài bước. Ở thung lũng nào bạn tới đáy sớm hơn?
-{: .nb-ask}
+**Cái bát và hẻm núi.** Có hai thung lũng: một cái tròn như cái bát, một cái dài và hẹp như hẻm núi. Bạn đi xuống theo cùng một quy tắc chọn độ dài bước. Ở thung lũng nào bạn tới đáy sớm hơn?
 
 **Số điều kiện** (condition number) $$\kappa = \lambda_{\max} / \lambda_{\min}$$ đo cái bát bị kéo dài đến mức nào. Để thấy chính xác tác động của nó, hãy chạy gradient descent trên một cái bát bậc hai có cực tiểu tại $$\mathbf{0}$$:
 

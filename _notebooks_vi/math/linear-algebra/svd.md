@@ -21,8 +21,14 @@ $$
 
 và áp nó lên mọi điểm của đường tròn đơn vị.
 
-**Hãy đoán trước.** Hình thu được trông thế nào? Và nếu vẽ hai mũi tên vuông góc bên trong đường tròn, sau khi biến đổi chúng có thể vẫn vuông góc không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/svd.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Đưa vào một đường tròn.** Hình thu được trông thế nào? Và nếu vẽ hai mũi tên vuông góc bên trong đường tròn, sau khi biến đổi chúng có thể vẫn vuông góc không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="svd" data-config='{"m":[[3,0],[4,5]]}'></div>
@@ -171,8 +177,7 @@ Các hàm tính SVD tổng quát không lập $$A^\top A$$, vì làm vậy sẽ 
 
 ## Xấp xỉ hạng thấp tốt nhất {#the-best-low-rank-approximation}
 
-**Hãy đoán trước.** Một bức ảnh chỉ là một ma trận lớn chứa các giá trị độ sáng. Nếu chỉ giữ 20 mảnh hạng một mạnh nhất trong số 427 mảnh, bạn có còn nhận ra bức ảnh không?
-{: .nb-ask}
+**Bức ảnh từ 20 mảnh.** Một bức ảnh chỉ là một ma trận lớn chứa các giá trị độ sáng. Nếu chỉ giữ 20 mảnh hạng một mạnh nhất trong số 427 mảnh, bạn có còn nhận ra bức ảnh không?
 
 Chỉ giữ $$k$$ số hạng đầu của tổng:
 

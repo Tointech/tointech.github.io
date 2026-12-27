@@ -20,8 +20,14 @@ $$
 \text{maximize } xy \quad \text{subject to} \quad x + y = 10 .
 $$
 
-**Hãy đoán trước.** Chuồng nên dài và hẹp, hay vuông? Và giả sử bạn đang đứng tại một điểm của đường thẳng $$x + y = 10$$: làm sao biết được, mà không cần thử các điểm khác, rằng không thể làm tốt hơn nữa?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/constrained-optimization.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Hình dạng của cái chuồng.** Chuồng nên dài và hẹp, hay vuông? Và giả sử bạn đang đứng tại một điểm của đường thẳng $$x + y = 10$$: làm sao biết được, mà không cần thử các điểm khác, rằng không thể làm tốt hơn nữa?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="constrained" data-config='{"x":1}'></div>

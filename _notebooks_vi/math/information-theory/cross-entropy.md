@@ -14,8 +14,14 @@ parents: [Loss Functions]
 
 ## Độ bất ngờ khi tin sai {#surprise-under-the-wrong-belief}
 
-**Hãy đoán trước.** Các cột xanh dương là điều thật sự xảy ra. Các cột cam là điều bạn tin. Một niềm tin sai khiến bạn trả giá bao nhiêu, và khi nào cái giá đó biến mất?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/cross-entropy.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**Cái giá của một niềm tin sai.** Các cột xanh dương là điều thật sự xảy ra. Các cột cam là điều bạn tin. Một niềm tin sai khiến bạn trả giá bao nhiêu, và khi nào cái giá đó biến mất?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5],"play":true}'></div>

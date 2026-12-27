@@ -14,8 +14,14 @@ aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 
 ## Một câu hỏi, hai câu trả lời {#one-question-two-answers}
 
-**Hãy đoán trước.** Cách chữa A tốt hơn B với sỏi thận nhỏ. Nó cũng tốt hơn với sỏi lớn. Khi tính chung mọi bệnh nhân, B vẫn có thể vượt lên không?
-{: .nb-ask}
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A thắng cả hai lần.** Cách chữa A tốt hơn B với sỏi thận nhỏ. Nó cũng tốt hơn với sỏi lớn. Khi tính chung mọi bệnh nhân, B vẫn có thể vượt lên không?
+
+</div>
+</div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="simpson" data-config='{}'></div>
