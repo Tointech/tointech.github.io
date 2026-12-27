@@ -1,7 +1,7 @@
 ---
 title: Chain Rule
 subtitle: "Quy tắc chuỗi"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [calculus]
 ---
@@ -11,7 +11,23 @@ tags: [calculus]
 {: .nb-path}
 
 ## Tốc độ thay đổi thì nhân với nhau {#rates-multiply}
-Các tốc độ thay đổi nhân với nhau. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$.
+Lấy $$z = \sin(x^2)$$. Đó là hai cỗ máy nối tiếp: máy thứ nhất bình phương $$x$$ để ra $$u$$, máy thứ hai lấy sin của $$u$$ để ra $$z$$.
+
+**Hãy đoán trước.** Đẩy $$x$$ sang phải một chút, từ 1 đến 1.3. $$u$$ dịch đi bao xa? Còn $$z$$ thì sao?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="chain" data-config='{"fn":"sin","x":1,"h":0.3}'></div>
+<figcaption>Bấm nút và theo dõi thanh màu. Ba trục số có cùng tỉ lệ, nên độ dài của thanh chính là độ lớn của cú nhích. Sau đó cho Δx nhỏ lại và so sánh hai con số ở dưới cùng.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Cú nhích đổi độ dài ở mỗi cỗ máy.** Máy thứ nhất kéo dài nó, máy thứ hai thu ngắn nó.
+- **Các hệ số nhân với nhau.** Cú nhích tới được $$z$$ bằng cú nhích ban đầu nhân hệ số thứ nhất rồi nhân hệ số thứ hai.
+- **Khi cú nhích nhỏ dần, mỗi hệ số tiến về một đạo hàm**: $$2x$$ ở máy thứ nhất, $$\cos u$$ ở máy thứ hai.
+
+Bánh răng cũng vậy. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$.
 
 Với một hàm hợp $$z = f(u)$$, trong đó $$u = g(x)$$: nhích $$x$$ một chút thì $$u$$ nhích theo, gấp $$g'(x)$$ lần; rồi thay đổi đó của $$u$$ lại làm $$z$$ thay đổi gấp $$f'(u)$$ lần nữa:
 
@@ -20,6 +36,11 @@ $$
 $$
 
 ### Vì sao: ghép các tiếp tuyến lại {#why-compose-the-tangent-lines}
+Phóng to đủ gần thì mọi đường cong trơn đều trông như tiếp tuyến của nó, mà tiếp tuyến chỉ là phép nhân với một số. Hai phép nhân nối tiếp thì các số nhân với nhau.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh hai dòng</summary>
+
 Hình ảnh bánh răng trở thành một chứng minh hai dòng nếu ta thay mỗi hàm bằng tiếp tuyến của nó ([[Derivatives]]). Nhích $$x$$ một lượng nhỏ $$h$$. Hàm bên trong thay đổi một lượng
 
 $$
@@ -34,17 +55,27 @@ $$
 
 Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép "nhân với một số" thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp $$\Delta u$$ đúng bằng 0, nhưng toàn bộ ý tưởng nằm ở đây.)
 
+</details>
+
 ### Ví dụ: sin(x²) {#example-sinx}
-$$h(x) = \sin(x^2)$$. Hàm ngoài $$f(u) = \sin u$$, hàm trong $$u = x^2$$. Vậy $$h'(x) = \cos(x^2) \cdot 2x$$. Tại $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Kiểm tra bằng sai phân hữu hạn: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, chứ không phải $$e^{3x}$$.
+Giờ hãy gắn con số vào hình động. $$h(x) = \sin(x^2)$$. Hàm ngoài $$f(u) = \sin u$$, hàm trong $$u = x^2$$. Vậy $$h'(x) = \cos(x^2) \cdot 2x$$. Tại $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Kiểm tra bằng sai phân hữu hạn: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, chứ không phải $$e^{3x}$$.
 
 ## Nhiều đường đi: cộng tất cả lại {#many-paths-add-them-up}
+**Hãy đoán trước.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
+{: .nb-ask}
+
 Nếu $$x$$ ảnh hưởng đến $$z$$ qua nhiều biến trung gian $$u_1, \dots, u_k$$, ta cộng đóng góp của mọi đường đi:
 
 $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao các đóng góp cộng lại</summary>
+
 Lập luận "nhích một chút" ở trên cũng giải thích vì sao phải cộng. Nhích $$x$$ một lượng $$h$$ làm mỗi $$u_j$$ thay đổi khoảng $$\frac{\partial u_j}{\partial x} h$$. Khi đó $$z$$, vốn là hàm của tất cả các $$u_j$$, thay đổi một lượng bằng tích vô hướng của gradient với các thay đổi đó ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Các thay đổi nhỏ đi theo những đường khác nhau chỉ đơn giản cộng lại, vì ở bậc nhất chúng không ảnh hưởng lẫn nhau.
+
+</details>
 
 Ví dụ: nếu $$L = (wx)^2 + wx$$, thì $$w$$ đến được $$L$$ qua một nút $$u = wx$$ được dùng hai lần. $$\partial L/\partial u = 2u + 1$$, nên $$\partial L / \partial w = (2u + 1)\,x$$. Tại $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Bỏ sót một đường đi là một bug thật sự, rất dễ mắc: mỗi khi một giá trị được dùng ở hai chỗ (một trọng số dùng chung, đầu vào của một khối có kết nối tắt), gradient của nó là tổng của cả hai đóng góp.
 
@@ -59,19 +90,29 @@ Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân,
 ## Với vector: tích của các ma trận Jacobian {#vectors-a-product-of-jacobians}
 Bây giờ cho mọi thứ là vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Đạo hàm của $$g$$ là **ma trận Jacobian** $$J_g$$ của nó, ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$ (chi tiết trong [[Jacobian, Hessian and Matrix Calculus]]).
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh theo từng phần tử</summary>
+
 Áp dụng quy tắc nhiều đường đi cho một đầu ra $$z_i$$ và một đầu vào $$x_j$$. Các đường đi lần lượt qua từng tọa độ trung gian $$u_l$$ trong $$k$$ tọa độ:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
 
-Tổng theo các đường đi *chính xác là* công thức "hàng nhân cột" của phép nhân ma trận, nên
+</details>
+
+Mỗi phần tử của đạo hàm chung cộng mọi đường đi từ một đầu vào đến một đầu ra. Tổng đó *chính xác là* công thức "hàng nhân cột" của phép nhân ma trận, nên
 
 $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao đây lại là quy tắc hợp thành của ma trận</summary>
+
 Đây lại là quy tắc hợp thành trong [[Matrices]]: xấp xỉ tuyến tính tốt nhất của $$g$$ là $$\mathbf{h} \mapsto J_g \mathbf{h}$$, của $$f$$ là $$J_f$$, và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước $$(m \times k)(k \times n)$$ khớp nhau vì đầu ra của $$g$$ là đầu vào của $$f$$; thứ tự cũng quan trọng, vì $$J_f J_g$$ không phải là $$J_g J_f$$ (thường thì tích sau thậm chí còn không có kích thước hợp lệ).
+
+</details>
 
 **Tính tay.** Lấy $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ và $$f(u_1, u_2) = u_1 u_2$$ tại $$\mathbf{x} = (2, 1)$$, nên $$\mathbf{u} = (2, 3)$$. Khi đó
 
@@ -160,10 +201,18 @@ $$
 
 Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng được và kết quả không đổi. Nhưng **chi phí** thì khác nhau. Giả sử mọi lớp đều có độ rộng $$d$$, nên mỗi $$J$$ có kích thước $$d \times d$$, và thừa số đầu tiên $$\partial L / \partial \mathbf{h}_3$$ là một hàng $$1 \times d$$ (một đầu ra, $$d$$ đầu vào).
 
+- **Chế độ ngược** (reverse mode) bắt đầu ở loss và luôn chỉ mang theo một hàng số mỏng: bước nào cũng rẻ.
+- **Chế độ xuôi** (forward mode) bắt đầu ở đầu vào và phải dựng các ma trận vuông đầy đủ: bước nào cũng đắt.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Đếm số phép tính</summary>
+
 - **Chế độ ngược** (reverse mode) nhân từ bên trái, bắt đầu ở loss: hàng nhân $$J_3$$ lại là một hàng, hàng đó nhân $$J_2$$ lại là một hàng, cứ thế tiếp tục. Mỗi bước là một **tích vector–Jacobian** (vector–Jacobian product) tốn khoảng $$d^2$$ phép nhân-cộng, tổng cộng $$3d^2$$.
 - **Chế độ xuôi** (forward mode) nhân từ bên phải, bắt đầu ở đầu vào: $$J_2 J_1$$ là một ma trận $$d \times d$$ đầy đủ ($$d^3$$ phép nhân-cộng), rồi $$J_3 (J_2 J_1)$$ thêm $$d^3$$ nữa. Chỉ đến bước cuối kết quả mới co lại thành một hàng.
 
 Với $$d = 1000$$, đó là $$3 \times 10^6$$ so với khoảng $$2 \times 10^9$$ phép tính. Quy tắc chung: chế độ xuôi tốn khoảng một lượt tính **cho mỗi đầu vào** mà bạn cần đạo hàm, chế độ ngược tốn khoảng một lượt **cho mỗi đầu ra**. Một loss có một đầu ra và hàng triệu hay hàng tỷ đầu vào (các tham số), nên chế độ ngược nhanh hơn đúng chừng ấy lần. [[Backpropagation]] chính là chế độ ngược.
+
+</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 250" width="560" role="img" aria-label="Chế độ ngược nhân một vector hàng với một ma trận Jacobian vuông và được một vector hàng; chế độ xuôi nhân hai ma trận Jacobian vuông và được một ma trận vuông">
@@ -199,6 +248,9 @@ Với $$d = 1000$$, đó là $$3 \times 10^6$$ so với khoảng $$2 \times 10^9
 <figcaption>Hình 3. Cùng một chuỗi ∂L/∂h₃ · J₃ · J₂ · J₁, nhân theo hai thứ tự. Bắt đầu từ loss vô hướng (trên) thì ở mỗi bước ta chỉ phải giữ một vector hàng; bắt đầu từ đầu vào (dưới) thì phải dựng các ma trận vuông đầy đủ, tốn gấp d lần công sức ở mỗi bước.</figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Ý nghĩa thực tế: thời gian, bộ nhớ, và khi nào nên dùng chế độ xuôi</summary>
+
 Hai hệ quả thực tế:
 
 - **Backward pass tốn khoảng gấp đôi forward pass.** Ở lượt ngược, một lớp tuyến tính làm hai phép nhân ma trận, mỗi phép cùng cỡ với phép nhân ở lượt xuôi: một cho gradient theo đầu vào và một cho gradient theo trọng số ([[Jacobian, Hessian and Matrix Calculus]]). Đó là nguồn gốc của ước lượng quen thuộc khoảng 6 FLOP cho mỗi tham số trên mỗi token huấn luyện: 2 cho lượt xuôi, 4 cho lượt ngược ([[FLOPs and Memory of a Transformer]]).
@@ -206,7 +258,11 @@ Hai hệ quả thực tế:
 
 Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như [[Jacobian, Hessian and Matrix Calculus|tích Hessian–vector]]; các framework cung cấp cả hai (ví dụ `jax.jvp` và `jax.vjp`).
 
+</details>
+
 ## Chuỗi dài trong các mạng thực tế {#long-chains-in-real-networks}
+Huấn luyện một mạng sâu nghĩa là truyền các cú nhích qua một chuỗi hàng trăm cỗ máy. Nếu phần lớn hệ số nhỏ hơn 1, tín hiệu tắt dần; nếu phần lớn lớn hơn 1, nó bùng nổ.
+
 - [[Neural Networks]]: gradient theo trọng số của một lớp là "gradient từ phía trên × đạo hàm cục bộ của lớp", ví dụ $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ với $$\mathbf{z} = W\mathbf{x}$$.
 - [[Recurrent Neural Networks]]: chuỗi theo thời gian nhân rất nhiều ma trận Jacobian với nhau — gốc rễ của hiện tượng gradient biến mất (vanishing) và bùng nổ (exploding).
 - [[VAE|VAE]] dựa vào reparameterization trick (thủ thuật tái tham số hóa) để quy tắc chuỗi đi xuyên qua được bước lấy mẫu ngẫu nhiên.

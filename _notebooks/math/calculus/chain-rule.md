@@ -1,6 +1,6 @@
 ---
 title: Chain Rule
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [calculus]
 ---
@@ -10,7 +10,23 @@ tags: [calculus]
 {: .nb-path}
 
 ## Rates multiply
-Rates of change multiply. If a gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$.
+Take $$z = \sin(x^2)$$. It is two machines in a row: the first squares $$x$$ to make $$u$$, the second takes the sine of $$u$$ to make $$z$$.
+
+**Guess first.** Push $$x$$ a little to the right, from 1 to 1.3. How far does $$u$$ move? And how far does $$z$$ move?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="chain" data-config='{"fn":"sin","x":1,"h":0.3}'></div>
+<figcaption>Press the button and follow the coloured bar. All three rulers have the same scale, so its length is the size of the nudge. Then make Δx smaller and compare the two numbers at the bottom.</figcaption>
+</figure>
+
+What to notice:
+
+- **The nudge changes length at each machine.** The first stretches it, the second shrinks it.
+- **The stretch factors multiply.** The nudge that reaches $$z$$ is the original one times the first factor times the second.
+- **As the nudge gets smaller, each factor settles to a derivative**: $$2x$$ for the first machine, $$\cos u$$ for the second.
+
+Gears do the same. If a gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$.
 
 For a composition $$z = f(u)$$ with $$u = g(x)$$: wiggle $$x$$ a little, $$u$$ wiggles $$g'(x)$$ times as much, and that wiggle in $$u$$ makes $$z$$ wiggle $$f'(u)$$ times as much again:
 
@@ -19,6 +35,11 @@ $$
 $$
 
 ### Why: compose the tangent lines
+Zoom in far enough and every smooth curve looks like its tangent line, which just multiplies by a number. Two multiplications in a row multiply the numbers.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The two-line derivation</summary>
+
 The gear picture becomes a two-line derivation if you replace each function by its tangent line ([[Derivatives]]). Nudge $$x$$ by a small $$h$$. The inner function moves by
 
 $$
@@ -33,17 +54,27 @@ $$
 
 The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x)$$. Put differently, the tangent line of a composition is the composition of the tangent lines, and composing two "multiply by a number" maps multiplies the numbers. (A fully rigorous proof also handles the case where $$\Delta u$$ is exactly 0, but this is the whole idea.)
 
+</details>
+
 ### Example: sin(x²)
-$$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
+Now put numbers on the animation. $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
 
 ## Many paths: add them up
+**Guess first.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
+{: .nb-ask}
+
 If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
 
 $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why the contributions add</summary>
+
 The same nudge argument explains the sum. Nudging $$x$$ by $$h$$ moves every $$u_j$$ by about $$\frac{\partial u_j}{\partial x} h$$. Then $$z$$, a function of all the $$u_j$$, changes by the gradient dotted with those moves ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Small effects through different routes simply add, because to first order they do not interact.
+
+</details>
 
 Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a value is used in two places (a shared weight, the input of a residual block), its gradient is the sum of both contributions.
 
@@ -58,19 +89,29 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 ## Vectors: a product of Jacobians
 Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation, entry by entry</summary>
+
 Apply the many-paths rule to one output $$z_i$$ and one input $$x_j$$. The paths go through each of the $$k$$ intermediate coordinates $$u_l$$:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
 
-The sum over paths is *literally* the row-times-column formula of matrix multiplication, so
+</details>
+
+Each entry of the combined derivative adds up all paths from one input to one output. That sum is *literally* the row-times-column formula of matrix multiplication, so
 
 $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why this is the composition rule of matrices again</summary>
+
 This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices. The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$; the order matters too, since $$J_f J_g$$ is not $$J_g J_f$$ (usually it does not even have valid shapes).
+
+</details>
 
 **By hand.** Take $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ and $$f(u_1, u_2) = u_1 u_2$$ at $$\mathbf{x} = (2, 1)$$, so $$\mathbf{u} = (2, 3)$$. Then
 
@@ -159,10 +200,18 @@ $$
 
 Matrix multiplication is associative, so the brackets can go anywhere and the answer is the same. The **cost** is not. Say every layer has width $$d$$, so each $$J$$ is $$d \times d$$, and the first factor $$\partial L / \partial \mathbf{h}_3$$ is a $$1 \times d$$ row (one output, $$d$$ inputs).
 
+- **Reverse mode** starts at the loss and always carries a thin row of numbers: cheap at every step.
+- **Forward mode** starts at the input and builds full square matrices: expensive at every step.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Counting the operations</summary>
+
 - **Reverse mode** multiplies from the left, starting at the loss: row times $$J_3$$ is again a row, which times $$J_2$$ is again a row, and so on. Each step is a **vector–Jacobian product** of about $$d^2$$ multiply-adds, $$3d^2$$ in total.
 - **Forward mode** multiplies from the right, starting at the input: $$J_2 J_1$$ is a full $$d \times d$$ matrix ($$d^3$$ multiply-adds), then $$J_3 (J_2 J_1)$$ another $$d^3$$. Only the last step shrinks back to a row.
 
 For $$d = 1000$$ that is $$3 \times 10^6$$ versus about $$2 \times 10^9$$ operations. The general rule: forward mode costs about one pass **per input** you want derivatives for, reverse mode about one pass **per output**. A loss has one output and millions or billions of inputs (the parameters), so reverse mode wins by that factor. [[Backpropagation]] is reverse mode.
+
+</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 250" width="560" role="img" aria-label="Reverse mode multiplies a row vector by a square Jacobian and gets a row vector; forward mode multiplies two square Jacobians and gets a square matrix">
@@ -198,6 +247,9 @@ For $$d = 1000$$ that is $$3 \times 10^6$$ versus about $$2 \times 10^9$$ operat
 <figcaption>Figure 3. The same chain ∂L/∂h₃ · J₃ · J₂ · J₁, multiplied in two orders. Starting from the scalar loss (top) keeps a thin row vector at every step; starting from the input (bottom) builds full square matrices, d times more work per step.</figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">What this means in practice: time, memory, and when forward mode wins</summary>
+
 Two practical consequences:
 
 - **The backward pass costs about twice the forward pass.** A linear layer's backward step does two matrix products of the forward one's size: one for the gradient of its input and one for the gradient of its weights ([[Jacobian, Hessian and Matrix Calculus]]). That is the origin of the usual estimate of about 6 FLOPs per parameter per training token: 2 forward, 4 backward ([[FLOPs and Memory of a Transformer]]).
@@ -205,7 +257,11 @@ Two practical consequences:
 
 Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as [[Jacobian, Hessian and Matrix Calculus|Hessian–vector products]]; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
 
+</details>
+
 ## Long chains in real networks
+Training a deep network means sending nudges through a chain of hundreds of machines. If most factors are below 1 the signal dies out; if most are above 1 it explodes.
+
 - [[Neural Networks]]: the gradient of a layer's weights is "gradient from above × local derivative of the layer", e.g. $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ for $$\mathbf{z} = W\mathbf{x}$$.
 - [[Recurrent Neural Networks]]: the chain through time multiplies many Jacobians — the root of vanishing and exploding gradients.
 - [[VAE|VAEs]] rely on the reparameterization trick so that the chain rule can pass through random sampling.

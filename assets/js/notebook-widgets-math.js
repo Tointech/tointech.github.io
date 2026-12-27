@@ -1,5 +1,5 @@
 // Interactive figures: math widgets (Part I). Registered with the core in notebook-widgets.js.
-// vectors · matrix-transform · derivative · bayes · likelihood · divergence
+// vectors · matrix-transform · derivative · bayes · likelihood · divergence · svd · chain · taylor · entropy
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -376,7 +376,7 @@
         },
         oninput: function (v) {
           A[i] = v;
-          draw();
+          seek(1);
         },
       });
     });
@@ -398,9 +398,62 @@
           A[i] = p[1][i]; // exact, so that a rotation has determinant 1; sliders and labels round it
           setSlider(inputs[i], A[i], false);
         }
-        draw();
+        play();
       });
     });
+    // Motion: M is the map drawn right now, on the way from the identity (t = 0) to A (t = 1).
+    // Each point moves in a straight line, M = I + t(A − I), so eigenvectors never leave their lines;
+    // a rotation (with scaling) turns instead, so that it does not seem to shrink on the way.
+    var t = 1,
+      M = A.slice(),
+      run = 0;
+    var bm = buttons(box);
+    H.button(bm, "▶ Play the move", function () {
+      play();
+    });
+    var tIn = slider(box, {
+      label: "progress (0 = before, 1 = after)",
+      min: 0,
+      max: 1,
+      step: 0.01,
+      value: 1,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      oninput: function (v) {
+        seek(v);
+      },
+    });
+    function show(v) {
+      t = v;
+      if (t === 1) M = A.slice();
+      else if (Math.abs(A[2]) > 1e-9 && Math.abs(A[0] - A[3]) < 1e-9 && Math.abs(A[1] + A[2]) < 1e-9) {
+        var ang = t * Math.atan2(A[2], A[0]),
+          len = Math.pow(Math.hypot(A[0], A[2]), t);
+        M = [len * Math.cos(ang), -len * Math.sin(ang), len * Math.sin(ang), len * Math.cos(ang)];
+      } else M = [1 + t * (A[0] - 1), t * A[1], t * A[2], 1 + t * (A[3] - 1)];
+      setSlider(tIn, t, false);
+      draw();
+    }
+    // Jump to one moment and stop any motion under way.
+    function seek(v) {
+      run++;
+      show(v);
+    }
+    function play() {
+      if (!window.requestAnimationFrame) return seek(1);
+      var id = ++run,
+        t0 = null;
+      show(0);
+      function step(now) {
+        if (id !== run) return;
+        if (t0 === null) t0 = now;
+        var u = clamp((now - t0) / 2200, 0, 1);
+        show(u * u * (3 - 2 * u)); // ease in and out
+        if (u < 1) window.requestAnimationFrame(step);
+      }
+      window.requestAnimationFrame(step);
+    }
     H.toggle(box, "show eigenvectors (directions that only get stretched)", eig, function (v) {
       eig = v;
       draw();
@@ -419,7 +472,7 @@
       return T0 + (R - y) * U;
     }
     function ap(x, y) {
-      return [A[0] * x + A[1] * y, A[2] * x + A[3] * y];
+      return [M[0] * x + M[1] * y, M[2] * x + M[3] * y];
     }
     var svg = H.makeSvg(root, Wd, Hd, "a 2 by 2 matrix transforming the grid and the unit square");
     var out = H.readout(root);
@@ -471,7 +524,8 @@
         svgEl("line", { class: "c1 thin", "stroke-opacity": axis ? 0.8 : 0.35, x1: sx(p1[0]).toFixed(1), y1: sy(p1[1]).toFixed(1), x2: sx(p2[0]).toFixed(1), y2: sy(p2[1]).toFixed(1) }, g);
         svgEl("line", { class: "c1 thin", "stroke-opacity": axis ? 0.8 : 0.35, x1: sx(q1[0]).toFixed(1), y1: sy(q1[1]).toFixed(1), x2: sx(q2[0]).toFixed(1), y2: sy(q2[1]).toFixed(1) }, g);
       }
-      var det = A[0] * A[3] - A[1] * A[2];
+      var det = A[0] * A[3] - A[1] * A[2],
+        now = M[0] * M[3] - M[1] * M[2]; // the same as det once the move is finished
       // unit square before and after
       svgEl("rect", { x: sx(0), y: sy(1), width: U, height: U, class: "fm" }, g);
       svgEl("rect", { x: sx(0), y: sy(1), width: U, height: U, class: "cm thin dash" }, g);
@@ -487,8 +541,8 @@
           return sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1);
         })
         .join(" ");
-      svgEl("polygon", { points: poly, class: det < 0 ? "f2" : "f1", "fill-opacity": 0.22 }, g);
-      svgEl("polygon", { points: poly, class: det < 0 ? "c2" : "c1" }, g);
+      svgEl("polygon", { points: poly, class: now < 0 ? "f2" : "f1", "fill-opacity": 0.22 }, g);
+      svgEl("polygon", { points: poly, class: now < 0 ? "c2" : "c1" }, g);
       // eigenvectors
       var E = eigen();
       if (eig && E.real) {
@@ -496,7 +550,8 @@
         dirs.forEach(function (v, i) {
           var l = E.all ? E.ls[0] : E.ls[i];
           svgEl("line", { class: "c3 dash", x1: sx(-far * v[0]), y1: sy(-far * v[1]), x2: sx(far * v[0]), y2: sy(far * v[1]) }, g);
-          arrow(g, sx(0), sy(0), sx(l * v[0]), sy(l * v[1]), "c3 thick", "f3", 10);
+          var lt = 1 + t * (l - 1); // the stretch so far
+          arrow(g, sx(0), sy(0), sx(lt * v[0]), sy(lt * v[1]), "c3 thick", "f3", 10);
           var lx = clamp(sx(-3.3 * v[0]) + 6, L0 + 6, L0 + S - 60),
             ly = clamp(sy(-3.3 * v[1]) - 6, T0 + 16, T0 + S - 8);
           text(g, lx, ly, "λ = " + short(l, 2), "f3", { "font-size": 12, "font-weight": 700 });
@@ -534,8 +589,8 @@
       var y = 108;
       text(svg, P, y, "det A = ad − bc = " + fmt(det, 2), "tb");
       y += 20;
-      var area = Math.abs(det) < 1e-9 ? T("squashed flat: no inverse") : det < 0 ? T("areas ×") + fmt(-det, 2) + T(", orientation flipped") : T("areas ×") + fmt(det, 2);
-      text(svg, P, y, area, "ts");
+      var area = Math.abs(now) < 1e-9 ? T("squashed flat: no inverse") : now < 0 ? T("areas ×") + fmt(-now, 2) + T(", orientation flipped") : T("areas ×") + fmt(now, 2);
+      text(svg, P, y, (t < 1 ? T("so far: ") : "") + area, "ts");
       y += 30;
       if (eig) {
         text(svg, P, y, "trace = a + d = " + fmt(A[0] + A[3], 2), "t");
@@ -559,7 +614,7 @@
         text(svg, P, y, "Ae₁ = (" + fmt(A[0], 2) + ", " + fmt(A[2], 2) + ")", "f2", { "font-size": 12 });
         text(svg, P, y + 20, "Ae₂ = (" + fmt(A[1], 2) + ", " + fmt(A[3], 2) + ")", "f3", { "font-size": 12 });
         if (xv) {
-          var xa = ap(xv[0], xv[1]);
+          var xa = [A[0] * xv[0] + A[1] * xv[1], A[2] * xv[0] + A[3] * xv[1]]; // the final answer, even mid-move
           text(svg, P, y + 40, "A(" + short(xv[0]) + ", " + short(xv[1]) + ") = (" + short(xa[0], 2) + ", " + short(xa[1], 2) + ")", "t", { "font-size": 12 });
         }
       }
@@ -1223,6 +1278,639 @@
       else if (isFinite(klpq) && isFinite(klqp) && Math.abs(klpq - klqp) < 5e-4) msg += T("The other direction, KL(q ‖ p), happens to be equal here; drag any bar and the two separate: KL is not symmetric in general, so it is not a true distance.");
       else msg += T("The other direction, KL(q ‖ p) = ") + fmt(klqp, 3) + T(", is a different number: KL is not symmetric, so it is not a true distance.");
       out.textContent = msg;
+    }
+    draw();
+  });
+
+  // A Play button and a progress slider that share one value, from 0 to o.max. Moving the slider stops the motion.
+  // o: play (button label), label, max, step, value, fmt, ms, path(u) -> value for u from 0 to 1, show(value)
+  function motion(box, o) {
+    var run = 0;
+    var bt = buttons(box);
+    H.button(bt, o.play, play);
+    var input = slider(box, {
+      label: o.label,
+      min: o.min || 0,
+      max: o.max,
+      step: o.step,
+      value: o.value,
+      fmt: o.fmt,
+      oninput: seek,
+    });
+    function show(v) {
+      setSlider(input, v, false);
+      o.show(v);
+    }
+    function seek(v) {
+      run++;
+      show(v);
+    }
+    function play() {
+      if (!window.requestAnimationFrame) return seek(o.path(1));
+      var id = ++run,
+        t0 = null;
+      show(o.path(0));
+      function step(now) {
+        if (id !== run) return;
+        if (t0 === null) t0 = now;
+        var u = clamp((now - t0) / o.ms, 0, 1);
+        show(o.path(u));
+        if (u < 1) window.requestAnimationFrame(step);
+      }
+      window.requestAnimationFrame(step);
+    }
+    return { seek: seek, play: play, buttons: bt, input: input };
+  }
+  function ease(u) {
+    return u * u * (3 - 2 * u);
+  }
+  // n stages one after another, each eased, with a short rest after each: 0 -> n
+  function stages(n) {
+    return function (u) {
+      var x = u * n,
+        k = Math.min(Math.floor(x), n - 1);
+      return k + ease(clamp((x - k) / 0.8, 0, 1));
+    };
+  }
+
+  // =====================================================================
+  // svd: the unit circle rotated by Vᵀ, stretched by Σ, rotated by U
+  // =====================================================================
+  window.NBWidgets.register("svd", function (root, c) {
+    var m = c.m || [
+      [3, 0],
+      [4, 5],
+    ];
+    var A, th, ph, s1, s2, R;
+    var t = 0;
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Play: rotate, stretch, rotate",
+      label: "progress (0 = circle, 3 = A applied)",
+      max: 3,
+      step: 0.01,
+      value: 0,
+      ms: 6000,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: stages(3),
+      show: function (v) {
+        t = v;
+        draw();
+      },
+    });
+    [
+      ["start", [m[0][0], m[0][1], m[1][0], m[1][1]]],
+      ["shear", [1, 1, 0, 1]],
+      ["rank 1", [2, 1, 4, 2]],
+    ].forEach(function (p) {
+      H.button(mo.buttons, p[0], function () {
+        set(p[1]);
+        mo.seek(0);
+      });
+    });
+    // A = Rot(ph) · diag(s1, s2) · Rot(th), with s1 ≥ |s2| (s2 < 0 only when A flips the plane)
+    function set(a) {
+      A = a;
+      var E = (a[0] + a[3]) / 2,
+        F = (a[0] - a[3]) / 2,
+        G = (a[2] + a[1]) / 2,
+        K = (a[2] - a[1]) / 2;
+      var q = Math.hypot(E, K),
+        r = Math.hypot(F, G);
+      s1 = q + r;
+      s2 = q - r;
+      if (Math.abs(s2) < 1e-9) s2 = 0;
+      var a1 = Math.atan2(G, F),
+        a2 = Math.atan2(K, E);
+      ph = (a2 + a1) / 2;
+      th = (a2 - a1) / 2;
+      R = Math.max(1.7, s1 * 1.12);
+    }
+    var Wd = 620,
+      S = 360,
+      L0 = 10,
+      T0 = 10;
+    var svg = H.makeSvg(root, Wd, S + 20, "the unit circle turning into an ellipse in three steps: rotate, stretch, rotate");
+    var out = H.readout(root);
+    function sx(x) {
+      return L0 + ((x + R) / (2 * R)) * S;
+    }
+    function sy(y) {
+      return T0 + ((R - y) / (2 * R)) * S;
+    }
+    function draw() {
+      clear(svg);
+      var g = svgEl("g", { "clip-path": clipRect(svg, L0, T0, S, S) }, svg);
+      for (var k = -Math.floor(R); k <= R; k++) {
+        svgEl("line", { class: "grid", x1: sx(k), y1: T0, x2: sx(k), y2: T0 + S }, g);
+        svgEl("line", { class: "grid", x1: L0, y1: sy(k), x2: L0 + S, y2: sy(k) }, g);
+      }
+      svgEl("line", { class: "ax", x1: L0, y1: sy(0), x2: L0 + S, y2: sy(0), "stroke-opacity": 0.35 }, g);
+      svgEl("line", { class: "ax", x1: sx(0), y1: T0, x2: sx(0), y2: T0 + S, "stroke-opacity": 0.35 }, g);
+      var a = clamp(t, 0, 1) * th,
+        b = clamp(t - 1, 0, 1),
+        d = clamp(t - 2, 0, 1) * ph;
+      var k1 = 1 + b * (s1 - 1),
+        k2 = 1 + b * (s2 - 1);
+      function at(x, y) {
+        var x1 = k1 * (Math.cos(a) * x - Math.sin(a) * y),
+          y1 = k2 * (Math.sin(a) * x + Math.cos(a) * y);
+        return [Math.cos(d) * x1 - Math.sin(d) * y1, Math.sin(d) * x1 + Math.cos(d) * y1];
+      }
+      var pts = [],
+        i,
+        q;
+      for (i = 0; i <= 120; i++) {
+        q = at(Math.cos((i * Math.PI) / 60), Math.sin((i * Math.PI) / 60));
+        pts.push(sx(q[0]).toFixed(1) + "," + sy(q[1]).toFixed(1));
+      }
+      svgEl("circle", { class: "cm thin dash", cx: sx(0), cy: sy(0), r: S / (2 * R) }, g);
+      svgEl("polygon", { class: "f1", "fill-opacity": 0.12, points: pts.join(" ") }, g);
+      svgEl("polygon", { class: "c1 thick", points: pts.join(" ") }, g);
+      // dots glued to the circle, so that a turn can be seen
+      for (i = 0; i < 12; i++) {
+        q = at(Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6));
+        svgEl("circle", { class: "f1", cx: sx(q[0]).toFixed(1), cy: sy(q[1]).toFixed(1), r: 2.4 }, g);
+      }
+      var p1 = at(Math.cos(th), -Math.sin(th)),
+        p2 = at(Math.sin(th), Math.cos(th));
+      arrow(g, sx(0), sy(0), sx(p1[0]), sy(p1[1]), "c2 thick", "f2", 10);
+      arrow(g, sx(0), sy(0), sx(p2[0]), sy(p2[1]), "c3 thick", "f3", 10);
+      function name(p, str, cls) {
+        var n = Math.hypot(p[0], p[1]);
+        if (n < 0.05) return;
+        var off = 15;
+        text(g, sx(p[0]) + (p[0] / n) * off, sy(p[1]) - (p[1] / n) * off + 4, str, cls + " tc", { "font-size": 13, "font-weight": 700 });
+      }
+      var end = t > 2.995;
+      name(p1, t < 0.005 ? "v₁" : end ? "σ₁u₁" : "", "f2");
+      name(p2, t < 0.005 ? "v₂" : end ? "σ₂u₂" : "", "f3");
+      svgEl("rect", { x: L0, y: T0, width: S, height: S, class: "cm thin", "stroke-opacity": 0.4 }, svg);
+      // side panel
+      var P = L0 + S + 24;
+      text(svg, P, 40, "A =", "t");
+      svgEl("path", { class: "ax", d: "M" + (P + 38) + ",18 h-5 v38 h5" }, svg);
+      svgEl("path", { class: "ax", d: "M" + (P + 108) + ",18 h5 v38 h-5" }, svg);
+      text(svg, P + 56, 33, short(A[0], 2), "t tc");
+      text(svg, P + 92, 33, short(A[1], 2), "t tc");
+      text(svg, P + 56, 51, short(A[2], 2), "t tc");
+      text(svg, P + 92, 51, short(A[3], 2), "t tc");
+      var now = t < 0.005 || end ? 0 : t <= 1 ? 1 : t <= 2 ? 2 : 3;
+      [
+        ["1. Vᵀ: rotate", "v₁, v₂ turn onto the axes"],
+        ["2. Σ: stretch", "each axis by its own σ"],
+        ["3. U: rotate", "into the final position"],
+      ].forEach(function (r, i) {
+        var y = 96 + i * 52,
+          on = now === i + 1;
+        if (on) svgEl("rect", { x: P - 8, y: y - 18, width: 206, height: 44, rx: 6, class: "f1", "fill-opacity": 0.12 }, svg);
+        text(svg, P, y, r[0], on ? "tb" : "t");
+        text(svg, P, y + 17, r[1], "ts");
+      });
+      text(svg, P, 268, "σ₁ = " + fmt(s1, 2), "f2", { "font-size": 14, "font-weight": 700 });
+      text(svg, P + 96, 268, "σ₂ = " + fmt(Math.abs(s2), 2), "f3", { "font-size": 14, "font-weight": 700 });
+      text(svg, P, 296, T("angle between the arrows: ") + angle(p1, p2), "ts");
+      text(svg, P, 316, "dashed: the circle at the start", "ts");
+      out.textContent =
+        s2 === 0
+          ? T("Here σ₂ = 0: the circle is squashed onto a line. Only one direction survives, so A has rank 1.")
+          : T("The two arrows start perpendicular and end perpendicular. In between, the only change of shape is step 2, a stretch along the axes; steps 1 and 3 just turn the picture.");
+    }
+    function angle(p, q) {
+      var n = Math.hypot(p[0], p[1]) * Math.hypot(q[0], q[1]);
+      if (n < 1e-9) return "–";
+      return fmt((Math.acos(clamp((p[0] * q[0] + p[1] * q[1]) / n, -1, 1)) * 180) / Math.PI, 0) + "°";
+    }
+    set([m[0][0], m[0][1], m[1][0], m[1][1]]);
+    draw();
+  });
+
+  // =====================================================================
+  // chain: a nudge travelling through two functions, on three number lines with the same scale
+  // =====================================================================
+  window.NBWidgets.register("chain", function (root, c) {
+    var F = {
+      sin: {
+        g: function (x) {
+          return x * x;
+        },
+        dg: function (x) {
+          return 2 * x;
+        },
+        f: Math.sin,
+        df: Math.cos,
+        names: ["x", "u = x²", "z = sin u"],
+      },
+      gears: {
+        g: function (x) {
+          return 2 * x;
+        },
+        dg: function () {
+          return 2;
+        },
+        f: function (u) {
+          return 1.5 * u;
+        },
+        df: function () {
+          return 1.5;
+        },
+        names: ["x", "u = 2x", "z = 1.5u"],
+      },
+    };
+    var fn = F[c.fn] || F.sin,
+      x = c.x === undefined ? 1 : c.x,
+      h = c.h === undefined ? 0.3 : c.h,
+      t = 0;
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Send the nudge through",
+      label: "progress (0 = x, 1 = u, 2 = z)",
+      max: 2,
+      step: 0.01,
+      value: 0,
+      ms: 4000,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: stages(2),
+      show: function (v) {
+        t = v;
+        draw();
+      },
+    });
+    H.button(mo.buttons, "sin(x²)", function () {
+      fn = F.sin;
+      mo.seek(0);
+    });
+    H.button(mo.buttons, "gears: ×2, then ×1.5", function () {
+      fn = F.gears;
+      mo.seek(0);
+    });
+    slider(box, {
+      label: "point x",
+      min: 0,
+      max: 1.4,
+      step: 0.01,
+      value: x,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      oninput: function (v) {
+        x = v;
+        draw();
+      },
+    });
+    slider(box, {
+      label: "nudge Δx",
+      min: 0.01,
+      max: 0.4,
+      step: 0.01,
+      value: h,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      oninput: function (v) {
+        h = v;
+        draw();
+      },
+    });
+    var Wd = 640,
+      Hd = 285,
+      U = 74;
+    var svg = H.makeSvg(root, Wd, Hd, "three number lines for x, u and z; a small nudge of x becomes a nudge of u and then of z");
+    var out = H.readout(root);
+    var Y = [48, 138, 228];
+    function sx(v) {
+      return 100 + v * U;
+    }
+    function draw() {
+      clear(svg);
+      var u0 = fn.g(x),
+        u1 = fn.g(x + h),
+        z0 = fn.f(u0),
+        z1 = fn.f(u1);
+      var P = [
+        [x, x + h],
+        [u0, u1],
+        [z0, z1],
+      ];
+      var cls = ["1", "2", "3"];
+      var D = ["Δx", "Δu", "Δz"];
+      Y.forEach(function (y, i) {
+        svgEl("line", { class: "ax", x1: sx(-0.3), y1: y, x2: sx(5.5), y2: y }, svg);
+        for (var k = 0; k <= 5; k++) {
+          svgEl("line", { class: "ax", x1: sx(k), y1: y - 4, x2: sx(k), y2: y + 4 }, svg);
+          text(svg, sx(k), y + 17, String(k), "ts tc");
+        }
+        text(svg, 4, y + 4, fn.names[i], "tb");
+      });
+      function bar(lo, hi, y, n, op) {
+        svgEl("line", { x1: sx(lo).toFixed(1), y1: y, x2: sx(hi).toFixed(1), y2: y, class: "c" + n, "stroke-width": 7, "stroke-opacity": op, style: "stroke-width:7" }, svg);
+        svgEl("circle", { cx: sx(lo).toFixed(1), cy: y, r: 4.5, class: "f" + n, "fill-opacity": op }, svg);
+      }
+      for (var i = 0; i < 3; i++) {
+        if (t < i - 0.005) continue;
+        bar(P[i][0], P[i][1], Y[i], cls[i], 1);
+        text(svg, sx(Math.max(P[i][0], P[i][1])) + 8, Y[i] - 9, D[i] + " = " + fmt(P[i][1] - P[i][0], 3), "f" + cls[i], { "font-size": 13, "font-weight": 700 });
+        if (i) {
+          [0, 1].forEach(function (e) {
+            svgEl("line", { class: "cm thin dash", x1: sx(P[i - 1][e]), y1: Y[i - 1], x2: sx(P[i][e]), y2: Y[i] }, svg);
+          });
+          var rate = (P[i][1] - P[i][0]) / (P[i - 1][1] - P[i - 1][0]);
+          text(svg, 440, Y[i] - 40, T("nudge ×") + fmt(rate, 2), "tb");
+          text(svg, 440, Y[i] - 24, (i === 1 ? "g′(x) = " : "f′(u) = ") + fmt(i === 1 ? fn.dg(x) : fn.df(u0), 2), "ts");
+        }
+      }
+      var k0 = Math.min(1, Math.floor(t)),
+        w = t - k0;
+      if (w > 0.005 && w < 0.995) {
+        bar(P[k0][0] + w * (P[k0 + 1][0] - P[k0][0]), P[k0][1] + w * (P[k0 + 1][1] - P[k0][1]), Y[k0] + w * (Y[k0 + 1] - Y[k0]), cls[k0 + 1], 0.55);
+      }
+      if (t > 1.995) {
+        text(svg, 100, Hd - 8, "Δz / Δx = " + fmt((z1 - z0) / h, 3), "tb");
+        text(svg, 262, Hd - 8, "f′(u) · g′(x) = " + fmt(fn.df(u0) * fn.dg(x), 3), "tb");
+      }
+      out.textContent =
+        t < 1.995
+          ? T("All three rulers have the same scale. Watch the length of the coloured bar: each function stretches or shrinks the nudge it receives.")
+          : fn === F.gears
+            ? T("Constant rates: the nudge is always doubled, then multiplied by 1.5, so it grows ×3 whatever its size.")
+            : T("The two numbers at the bottom differ, because x² and sin bend along the way. Make Δx smaller and they come together: that limit is the chain rule.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // taylor: a function and its Taylor polynomial around 0, one term at a time
+  // =====================================================================
+  window.NBWidgets.register("taylor", function (root, c) {
+    function fact(k) {
+      return k < 2 ? 1 : k * fact(k - 1);
+    }
+    var F = {
+      cos: {
+        f: Math.cos,
+        a: function (k) {
+          return k % 2 ? 0 : (k % 4 ? -1 : 1) / fact(k);
+        },
+        den: function (k) {
+          return k + "!";
+        },
+        name: "cos x",
+        x: [-7, 7],
+        y: [-2.4, 2.4],
+        at: 2,
+      },
+      exp: {
+        f: Math.exp,
+        a: function (k) {
+          return 1 / fact(k);
+        },
+        den: function (k) {
+          return k + "!";
+        },
+        name: "eˣ",
+        x: [-4, 3],
+        y: [-3, 12],
+        at: 1,
+      },
+      log: {
+        f: function (x) {
+          return x > -1 ? Math.log(1 + x) : NaN;
+        },
+        a: function (k) {
+          return k ? (k % 2 ? 1 : -1) / k : 0;
+        },
+        den: function (k) {
+          return String(k);
+        },
+        name: "ln(1 + x)",
+        x: [-1.3, 2.6],
+        y: [-3, 3],
+        at: 1.5,
+      },
+    };
+    var N = 12;
+    var fn = F[c.fn] || F.cos,
+      n = c.order || 0,
+      at = fn.at;
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Add terms one by one",
+      label: "order (highest power kept)",
+      max: N,
+      step: 1,
+      value: n,
+      ms: 11000,
+      fmt: function (v) {
+        return String(Math.floor(v + 1e-6));
+      },
+      path: stages(N),
+      show: function (v) {
+        n = v;
+        draw();
+      },
+    });
+    [F.cos, F.exp, F.log].forEach(function (k) {
+      H.button(mo.buttons, k.name, function () {
+        fn = k;
+        probe.min = fn.x[0] < -1 && fn === F.log ? -0.95 : fn.x[0];
+        probe.max = fn.x[1];
+        at = fn.at;
+        setSlider(probe, at, false);
+        mo.seek(0);
+      });
+    });
+    var probe = slider(box, {
+      label: "compare at x",
+      min: fn.x[0],
+      max: fn.x[1],
+      step: 0.05,
+      value: at,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      oninput: function (v) {
+        at = v;
+        draw();
+      },
+    });
+    var Wd = 640,
+      Hd = 350,
+      L0 = 10,
+      T0 = 40,
+      PW = 620,
+      PH = 262;
+    var svg = H.makeSvg(root, Wd, Hd, "a function and its Taylor polynomial around 0, which hugs it over a wider range as terms are added");
+    var out = H.readout(root);
+    function sx(x) {
+      return L0 + ((x - fn.x[0]) / (fn.x[1] - fn.x[0])) * PW;
+    }
+    function sy(y) {
+      return T0 + ((fn.y[1] - clamp(y, fn.y[0] - 50, fn.y[1] + 50)) / (fn.y[1] - fn.y[0])) * PH;
+    }
+    // Between two orders the next term fades in, so the curve bends instead of jumping.
+    function poly(x) {
+      var whole = Math.floor(n + 1e-6),
+        s = 0;
+      for (var k = 0; k <= whole; k++) s += fn.a(k) * Math.pow(x, k);
+      if (whole < N) s += Math.max(0, n - whole) * fn.a(whole + 1) * Math.pow(x, whole + 1);
+      return s;
+    }
+    function path(f) {
+      var d = "",
+        pen = false;
+      for (var i = 0; i <= 310; i++) {
+        var x = fn.x[0] + (i / 310) * (fn.x[1] - fn.x[0]),
+          y = f(x);
+        if (!isFinite(y)) {
+          pen = false;
+          continue;
+        }
+        d += (pen ? "L" : "M") + sx(x).toFixed(1) + "," + sy(y).toFixed(1) + " ";
+        pen = true;
+      }
+      return d;
+    }
+    function formula() {
+      var parts = [],
+        whole = Math.floor(n + 1e-6);
+      for (var k = 0; k <= whole; k++) {
+        var a = fn.a(k);
+        if (!a) continue;
+        var body = k === 0 ? "1" : (k === 1 ? "x" : "x" + sup(k)) + (k < 2 ? "" : "/" + fn.den(k));
+        parts.push((a < 0 ? " − " : parts.length ? " + " : "") + body);
+      }
+      if (!parts.length) return "0";
+      if (parts.length > 7) parts = parts.slice(0, 5).concat([" + …"], parts.slice(-1));
+      return parts.join("");
+    }
+    function draw() {
+      clear(svg);
+      var g = svgEl("g", { "clip-path": clipRect(svg, L0, T0, PW, PH) }, svg);
+      for (var k = Math.ceil(fn.x[0]); k <= fn.x[1]; k++) {
+        svgEl("line", { class: "grid", x1: sx(k), y1: T0, x2: sx(k), y2: T0 + PH }, g);
+        text(svg, sx(k), T0 + PH + 16, fmt(k, 0), "ts tc");
+      }
+      svgEl("line", { class: "ax", x1: L0, y1: sy(0), x2: L0 + PW, y2: sy(0), "stroke-opacity": 0.4 }, g);
+      // where the polynomial is within 0.1 of the function
+      var dx = (fn.x[1] - fn.x[0]) / 1000,
+        lo = 0,
+        hi = 0;
+      function ok(x) {
+        return x >= fn.x[0] && x <= fn.x[1] && Math.abs(fn.f(x) - poly(x)) <= 0.1;
+      }
+      while (ok(hi + dx)) hi += dx;
+      while (ok(lo - dx)) lo -= dx;
+      svgEl("rect", { x: sx(lo).toFixed(1), y: T0, width: Math.max(1, sx(hi) - sx(lo)).toFixed(1), height: PH, class: "f3", "fill-opacity": 0.13 }, g);
+      svgEl("path", { class: "ax thick", d: path(fn.f), "stroke-opacity": 0.85 }, g);
+      svgEl("path", { class: "c2 thick", d: path(poly) }, g);
+      svgEl("circle", { class: "f2", cx: sx(0), cy: sy(fn.f(0)), r: 5 }, g);
+      var tv = fn.f(at),
+        pv = poly(at);
+      svgEl("line", { class: "c1 dash thin", x1: sx(at), y1: T0, x2: sx(at), y2: T0 + PH }, g);
+      if (isFinite(tv)) {
+        svgEl("line", { class: "c1 thick", x1: sx(at), y1: sy(tv), x2: sx(at), y2: sy(pv) }, g);
+        svgEl("circle", { class: "f1", cx: sx(at), cy: sy(tv), r: 4 }, g);
+        svgEl("circle", { class: "f1", cx: sx(at), cy: sy(pv), r: 4 }, g);
+      }
+      svgEl("rect", { x: L0, y: T0, width: PW, height: PH, class: "cm thin", "stroke-opacity": 0.4 }, svg);
+      text(svg, L0, 24, "p(x) = " + formula(), "f2", { "font-size": 14, "font-weight": 700 });
+      text(svg, L0, Hd - 8, T("at x = ") + fmt(at, 2) + ":  " + fn.name + " = " + fmt(tv, 4) + ",  p(x) = " + fmt(pv, 4) + T(",  error ") + fmt(Math.abs(tv - pv), 4), "t");
+      out.textContent =
+        fn === F.log
+          ? T("Uncoloured line: the function. Orange: the polynomial. Green band: where they differ by at most 0.1. For ln(1 + x) the band never gets past x = 1, however many terms you add: beyond it, extra terms make things worse.")
+          : T("Uncoloured line: the function. Orange: the polynomial. Green band: where they differ by at most 0.1. Each new term leaves the match at 0 untouched and widens the band.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // entropy: a biased coin; each outcome is a box p wide and −log₂ p tall, and the total area is the entropy
+  // =====================================================================
+  window.NBWidgets.register("entropy", function (root, c) {
+    var p = c.p || 0.5;
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Bend the coin",
+      label: "P(heads)",
+      min: 0.01,
+      max: 0.99,
+      step: 0.01,
+      value: p,
+      ms: 9000,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: function (u) {
+        return 0.5 + 0.49 * Math.sin(2 * Math.PI * ease(u));
+      },
+      show: function (v) {
+        p = v;
+        draw();
+      },
+    });
+    [
+      ["fair coin", 0.5],
+      ["heads 90%", 0.9],
+      ["heads 99%", 0.99],
+    ].forEach(function (b) {
+      H.button(mo.buttons, b[0], function () {
+        mo.seek(b[1]);
+      });
+    });
+    var Wd = 640,
+      Hd = 300,
+      B = 250; // baseline
+    var svg = H.makeSvg(root, Wd, Hd, "left: two boxes, as wide as the probability and as tall as the surprise of heads and tails; right: the entropy curve");
+    var out = H.readout(root);
+    function lg(q) {
+      return -Math.log(q) / Math.LN2;
+    }
+    function ent(q) {
+      return q <= 0 || q >= 1 ? 0 : q * lg(q) + (1 - q) * lg(1 - q);
+    }
+    function draw() {
+      clear(svg);
+      var X = 44,
+        W = 250,
+        V = 30; // units per bit
+      var e = ent(p),
+        sh = lg(p),
+        st = lg(1 - p),
+        k;
+      for (k = 0; k <= 7; k++) {
+        svgEl("line", { class: k ? "grid" : "ax", x1: X, y1: B - k * V, x2: X + W, y2: B - k * V }, svg);
+        text(svg, X - 8, B - k * V + 4, String(k), "ts", { "text-anchor": "end" });
+      }
+      text(svg, X - 30, 22, "surprise (bits)", "ts");
+      var xm = X + p * W;
+      svgEl("rect", { x: X, y: B - sh * V, width: p * W, height: sh * V, class: "f2", "fill-opacity": 0.55 }, svg);
+      svgEl("rect", { x: xm, y: B - st * V, width: (1 - p) * W, height: st * V, class: "f1", "fill-opacity": 0.55 }, svg);
+      svgEl("line", { class: "c3 thick dash", x1: X, y1: B - e * V, x2: X + W, y2: B - e * V }, svg);
+      text(svg, X + W + 6, B - e * V + 4, T("average ") + fmt(e, 2), "f3", { "font-size": 12, "font-weight": 700 });
+      text(svg, X, B + 20, T("heads: width ") + fmt(p, 2) + T(", height ") + fmt(sh, 2), "f2", { "font-size": 12 });
+      text(svg, X, B + 37, T("tails: width ") + fmt(1 - p, 2) + T(", height ") + fmt(st, 2), "f1", { "font-size": 12 });
+      // the curve
+      var CX = 410,
+        CW = 210,
+        CH = 180;
+      var d = "";
+      for (k = 0; k <= 100; k++) d += (k ? "L" : "M") + (CX + (k / 100) * CW).toFixed(1) + "," + (B - ent(k / 100) * CH).toFixed(1) + " ";
+      svgEl("path", { class: "ax", d: "M" + CX + "," + (B - CH - 8) + " V" + B + " H" + (CX + CW) }, svg);
+      svgEl("path", { class: "c3 thick", d: d }, svg);
+      svgEl("line", { class: "cm dash thin", x1: CX + p * CW, y1: B, x2: CX + p * CW, y2: B - e * CH }, svg);
+      svgEl("circle", { class: "f3", cx: CX + p * CW, cy: B - e * CH, r: 5.5 }, svg);
+      [0, 0.5, 1].forEach(function (q) {
+        text(svg, CX + q * CW, B + 16, String(q), "ts tc");
+      });
+      text(svg, CX - 7, B - CH + 4, "1", "ts", { "text-anchor": "end" });
+      text(svg, CX + CW / 2, B + 34, "P(heads)", "ts tc");
+      text(svg, CX, 34, T("entropy H = ") + fmt(e, 2) + T(" bits"), "tb");
+      out.textContent =
+        T("Heads: ") + fmt(p, 2) + " × " + fmt(sh, 2) + " = " + fmt(p * sh, 2) + T(". Tails: ") + fmt(1 - p, 2) + " × " + fmt(st, 2) + " = " + fmt((1 - p) * st, 2) + T(". The coloured area is their sum, the average surprise: ") + fmt(e, 2) + T(" bits") + ".";
     }
     draw();
   });
