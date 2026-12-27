@@ -13,6 +13,11 @@ aliases: [Expectation, Variance]
 
 ## Balance point and spread
 
+Two numbers say most of what you want to know about a random quantity: where its centre is, and how far it usually strays from there.
+
+- The **expectation** (mean) is the balance point of the distribution: if the PMF were weights on a ruler, it is where the ruler balances. It is also the long-run average of many independent draws.
+- The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data — "a typical distance from the mean".
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -32,11 +37,6 @@ What to notice:
 - **The balance point never moves.** It is 3.5 for 1, 2, 4 or 10 dice.
 - **The spread shrinks.** σ goes from 1.71 with one die to 0.85 with four and 0.54 with ten: high and low rolls cancel out.
 - **Four times as many dice, half the spread.** Remember this rule; it returns at the end of the note.
-
-The two green marks have names:
-
-- The **expectation** (mean) is the balance point of the distribution: if the PMF were weights on a ruler, it is where the ruler balances. It is also the long-run average of many independent draws.
-- The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data — "a typical distance from the mean".
 
 Two distributions can have the same mean and very different spreads (Figure 1).
 

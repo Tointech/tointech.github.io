@@ -14,11 +14,17 @@ parents: [Loss Functions]
 
 ## Surprise under the wrong belief
 
+Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$ — believing the wrong thing always costs extra surprise.
+
+That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
+
+In training, $$p$$ is the data (often a one-hot label) and $$q$$ is the model's prediction. Minimizing cross-entropy pushes the model's distribution toward the data's.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/cross-entropy.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**The price of a wrong belief.** The blue bars are what really happens. The orange bars are what you believe. What does a wrong belief cost you, and when does the cost disappear?
+**The price of a wrong belief.** The blue bars are what really happens, $$p$$. The orange bars are what you believe, $$q$$. How does the extra cost change while the belief moves toward the truth? And is the cost the same if you swap the two?
 
 </div>
 </div>
@@ -34,12 +40,6 @@ What to notice:
 - **It is 0 only when the two sets of bars are equal.**
 - **Never say never.** Drag an orange bar to 0 while its blue bar is positive, and the cost becomes infinite.
 - **The two directions differ.** KL(p ‖ q) and KL(q ‖ p) happen to be equal at the start; drag any bar and they separate.
-
-Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$ — believing the wrong thing always costs extra surprise.
-
-That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
-
-In training, $$p$$ is the data (often a one-hot label) and $$q$$ is the model's prediction. Minimizing cross-entropy pushes the model's distribution toward the data's.
 
 ## Cross-entropy = entropy + KL
 

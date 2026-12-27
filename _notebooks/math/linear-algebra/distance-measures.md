@@ -14,6 +14,8 @@ This is an index note: the notes that use a distance measure are listed below it
 
 ## Closeness depends on what you measure
 
+Ask "how far is the café?" and you get different answers on foot through a street grid (Manhattan), as the crow flies (Euclidean) or "it's the same direction as the station" (cosine). None is wrong; each measures a different notion of closeness. In ML the right one depends on what the features mean: magnitudes (use a norm of the difference), or only directions (use an angle).
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/distance-measures.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,8 +35,6 @@ What to notice:
 - **The point never moves.** Only the ruler changes, and the "distance" goes from 7 to 5 to 4.
 - **Each ruler has its own circle:** a diamond, a circle, a square.
 - **So "nearest" can change too.** Two points can swap places when you change the ruler.
-
-Ask "how far is the café?" and you get different answers on foot through a street grid (Manhattan), as the crow flies (Euclidean) or "it's the same direction as the station" (cosine). None is wrong; each measures a different notion of closeness. In ML the right one depends on what the features mean: magnitudes (use a norm of the difference), or only directions (use an angle).
 
 ## What makes a distance a metric
 

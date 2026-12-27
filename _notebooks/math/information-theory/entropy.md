@@ -4,17 +4,23 @@ updated: 2026-12-27
 order: 1
 tags: [information-theory]
 ---
+
 > **Why it matters.** Entropy measures how uncertain a distribution is — how surprised you expect to be by the outcome. It is the yardstick behind the cross-entropy loss used to train classifiers and language models, the information gain used to grow decision trees, and the entropy bonus that keeps reinforcement-learning policies exploring.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Decision Trees and Ensembles]] · [[Language Models]]
 {: .nb-path}
 
 ## Surprise, measured in bits
+
+**Surprise** can be measured. If an event was certain, seeing it tells you nothing (surprise 0). If it had probability 1/2, seeing it is like learning one yes/no answer — **1 bit**. Probability 1/4 is like two yes/no answers — 2 bits. In general an outcome of probability $$p$$ carries $$-\log_2 p$$ bits of surprise.
+
+**Entropy is the average surprise.** A fair coin is maximally unpredictable (1 bit per flip). A coin that lands heads 90% of the time is boring: you are rarely surprised, so its entropy is low (0.47 bits). A two-headed coin has entropy 0.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/entropy.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Two coins.** One coin is fair. Another lands heads 90% of the time. Before each flip, which coin leaves you more uncertain? And how rare must an outcome be before it feels twice as surprising?
+**Two coins.** One coin is fair. The other lands heads 90% of the time. The second coin can give you the bigger surprise: a rare tails. So why is its *average* surprise lower?
 
 </div>
 </div>
@@ -31,13 +37,10 @@ What to notice:
 - **The average is highest for the fair coin**: 1 bit. For 90% heads it is 0.47 bits, and 10% heads gives the same, because only the probabilities matter.
 - **At the ends it falls to 0.** A certain outcome never surprises you.
 
-Now put numbers on **surprise**. If an event was certain, seeing it tells you nothing (surprise 0). If it had probability 1/2, seeing it is like learning one yes/no answer — **1 bit**. Probability 1/4 is like two yes/no answers — 2 bits. In general an outcome of probability $$p$$ carries $$-\log_2 p$$ bits of surprise.
-
-**Entropy is the average surprise.** A fair coin is maximally unpredictable (1 bit per flip). A coin that lands heads 90% of the time is boring: you are rarely surprised, so its entropy is low (0.47 bits). A two-headed coin has entropy 0.
-
 Another reading: entropy is the smallest average number of yes/no questions (bits) per outcome, if you may encode many outcomes together. A single flip of the 90% coin still takes one question, but a long run of flips can be coded in about 0.47 bits per flip (see [the length of the best code](#entropy-is-the-length-of-the-best-code)).
 
 ## Why surprise is a logarithm
+
 Why $$-\log p$$ and not, say, $$1/p$$ or $$1 - p$$? Write down what a measure of surprise $$s(p)$$ should do:
 
 1. A certain event is no surprise: $$s(1) = 0$$.
@@ -47,6 +50,7 @@ Why $$-\log p$$ and not, say, $$1/p$$ or $$1 - p$$? Write down what a measure of
 Rule 3 turns products into sums, which is what logarithms do. In fact the only continuous functions with all three properties are $$s(p) = -c \log p$$ for some $$c > 0$$, and choosing $$c$$ is the same as choosing the base of the log, i.e. the unit. With base 2 the unit is the **bit**, and the "yes/no question" reading becomes exact: if there are 8 equally likely outcomes, each has $$p = 1/8$$ and surprise $$\log_2 8 = 3$$ bits, and indeed 3 yes/no questions (is it in the first half? then which quarter? then which one?) pin down the answer.
 
 ## Entropy: the average surprise
+
 For a discrete random variable with distribution $$p$$, the entropy is the expected surprise:
 
 $$
@@ -54,6 +58,7 @@ H(p) = -\sum_x p(x) \log p(x) = \mathbb{E}_{x \sim p}\big[ -\log p(x) \big].
 $$
 
 - With $$\log_2$$ the unit is **bits**; with the natural log it is **nats** ($$1 \text{ bit} = \ln 2 \approx 0.693$$ nats). ML code (PyTorch losses) uses nats; information-theory books often use bits. Divide nats by $$\ln 2$$ to get bits.
+
 <details class="nb-more" markdown="1">
 <summary markdown="span">Four small print rules, and the continuous case</summary>
 
@@ -68,6 +73,7 @@ For a continuous variable the analogue is the *differential* entropy $$h(p) = -\
 </details>
 
 ### A coin: binary entropy
+
 For a coin with $$P(\text{heads}) = p$$, the **binary entropy** is
 
 $$
@@ -80,6 +86,7 @@ This is the curve on the right of the figure above.
 - **Biased coin, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1$$ $$\approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322$$ $$\approx 0.137 + 0.332 = 0.469$$ bits.
 
 ### The uniform distribution is the most uncertain
+
 For $$K$$ outcomes, $$H(p) \le \log K$$, with equality only for the uniform distribution $$u(x) = 1/K$$. If you know nothing that favours one outcome, you are as unsure as you can be.
 
 <details class="nb-more" markdown="1">
@@ -104,6 +111,7 @@ So the entropy of any distribution falls short of $$\log K$$ by exactly its KL d
 </figure>
 
 ## Entropy is the length of the best code
+
 **Three letters, two symbols.** You must send a long list of A, B and C using only 0s and 1s. A comes up half the time, B and C a quarter each. Should all three get codewords of the same length?
 
 No: give the common letter the short word. With probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits — no code can do better on average.
@@ -123,6 +131,7 @@ The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get 
 </details>
 
 ## Joint and conditional entropy
+
 For two variables, the **joint entropy** $$H(X, Y)$$ is just the entropy of the pair. The **conditional entropy** is the uncertainty left in $$Y$$ once you know $$X$$, averaged over the values of $$X$$:
 
 $$
@@ -174,6 +183,7 @@ Letter statistics of 1.06 million characters of Shakespeare, lowercased, with ev
 </details>
 
 ## Entropy across ML
+
 - [[Cross-Entropy and KL Divergence]]: cross-entropy is the average surprise when you *expect* one distribution but data come from another; entropy is its lower bound.
 - [[Decision Trees and Ensembles]]: a split is chosen to maximize information gain, the drop in label entropy after the split.
 - [[Language Models]]: the loss per token is measured in nats (or bits); with the loss in nats, perplexity $$= e^{\text{loss}}$$ is the "effective number of choices" per token.
@@ -217,6 +227,7 @@ The perplexity is $$e^{2.0} \approx 7.4$$: on average the model is as uncertain 
 </details>
 
 ## Learn more
+
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory) — self-information, Shannon entropy, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), section on entropy.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chapter 2 (Probabilities), the section on information theory.

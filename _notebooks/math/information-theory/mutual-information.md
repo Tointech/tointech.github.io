@@ -10,6 +10,8 @@ tags: [information-theory]
 **Builds on:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Leads to:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
 
+Some things tell you about each other. Dark clouds tell you something about rain; the colour of your socks does not. **Mutual information** puts a number on this: it is how much of your uncertainty about one thing disappears, on average, once you see the other. If the two have nothing to do with each other, it is zero.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/mutual-information.svg" alt="" width="120" height="84">
 <div markdown="1">

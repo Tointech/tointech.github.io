@@ -14,27 +14,7 @@ aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 
 ## Một câu hỏi, hai câu trả lời {#one-question-two-answers}
 
-<div class="nb-scene">
-<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
-<div markdown="1">
-
-**A thắng cả hai lần.** Cách chữa A tốt hơn B với sỏi thận nhỏ. Nó cũng tốt hơn với sỏi lớn. Khi tính chung mọi bệnh nhân, B vẫn có thể vượt lên không?
-
-</div>
-</div>
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
-<figcaption>Số liệu thật từ 700 bệnh nhân. Mỗi khối cao bằng tỉ lệ thành công và rộng bằng tỉ lệ bệnh nhân của nó. Đường xanh lá là tỉ lệ của mọi bệnh nhân gộp lại. Bấm nút để cho hai cách chữa cùng một cơ cấu bệnh nhân.</figcaption>
-</figure>
-
-Bạn thấy gì?
-
-- **Có, B vẫn có thể.** Lúc đầu B dẫn trước, 83% so với 78%, dù A cao hơn ở cả khối xanh dương lẫn khối cam.
-- **Hãy nhìn độ rộng.** A chủ yếu được dùng cho sỏi lớn, tức các ca khó. B chủ yếu nhận sỏi nhỏ.
-- **Khi cơ cấu như nhau, A dẫn trước.** Không khối nào thay đổi chiều cao. Chỉ có phép so sánh trở nên công bằng.
-
-Bảng số liệu của hình này nằm [ở phần sau của bài](#adjusting-by-hand). Cũng cái bẫy đó có thể đảo ngược cả một kết luận y khoa.
+Hai nhóm người có thể khác nhau ở nhiều điểm, không chỉ ở cách điều trị họ nhận. Nếu chỉ so sánh trực tiếp, bạn có thể đang đo những khác biệt kia, dù có bao nhiêu dữ liệu đi nữa. Đây là một trường hợp có thật.
 
 Liệu pháp hormone sau mãn kinh có bảo vệ tim không? Các nghiên cứu quan sát lớn từng nói là có. Trong Nurses' Health Study, phụ nữ đang dùng liệu pháp có **tỉ số nguy cơ (hazard ratio)** mắc bệnh mạch vành là 0.68 so với phụ nữ chưa từng dùng: biến cố xảy ra với tốc độ thấp hơn 32%. Sau đó, một thử nghiệm tên là Women's Health Initiative chia ngẫu nhiên phụ nữ vào nhóm dùng liệu pháp hoặc giả dược. Trong hai năm đầu, tỉ số nguy cơ là 1.68: bệnh tim nhiều hơn chứ không ít hơn.
 
@@ -84,6 +64,28 @@ Lời giải thích quen thuộc là những người chọn liệu pháp vốn 
 </figure>
 
 Một vấn đề của phép so sánh ban đầu: nếu liệu pháp làm tăng nguy cơ ngay từ sớm, những phụ nữ gặp hại trong vài tháng đầu sẽ không còn là "người đang dùng", và những người vẫn dùng nhiều năm sau là những người đã vượt qua được. Thêm bao nhiêu biến cũng không sửa được điều đó. Phải đặt câu hỏi theo cách khác.
+
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A thắng cả hai lần.** Các nhóm không giống nhau thậm chí có thể đảo ngược câu trả lời. Trong một nghiên cứu khác, cách chữa A tốt hơn B với sỏi thận nhỏ. Nó cũng tốt hơn với sỏi lớn. Khi tính chung mọi bệnh nhân, B vẫn có thể vượt lên không?
+
+</div>
+</div>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
+<figcaption>Số liệu thật từ 700 bệnh nhân. Mỗi khối cao bằng tỉ lệ thành công và rộng bằng tỉ lệ bệnh nhân của nó. Đường xanh lá là tỉ lệ của mọi bệnh nhân gộp lại. Bấm nút để cho hai cách chữa cùng một cơ cấu bệnh nhân.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Có, B vẫn có thể.** Lúc đầu B dẫn trước, 83% so với 78%, dù A cao hơn ở cả khối xanh dương lẫn khối cam.
+- **Hãy nhìn độ rộng.** A chủ yếu được dùng cho sỏi lớn, tức các ca khó. B chủ yếu nhận sỏi nhỏ.
+- **Khi cơ cấu như nhau, A dẫn trước.** Không khối nào thay đổi chiều cao. Chỉ có phép so sánh trở nên công bằng.
+
+Bảng số liệu của hình này nằm [ở phần sau của bài](#adjusting-by-hand).
 
 ## Tác động là gì {#what-an-effect-is}
 

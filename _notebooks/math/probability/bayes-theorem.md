@@ -13,11 +13,13 @@ aliases: [Bayes]
 
 ## Updating a belief with evidence
 
+Start with a belief (the **prior**), see some evidence, and update. How much you update depends on how much more likely the evidence is under one hypothesis than under the other.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**A positive test.** A disease affects 1 person in 100. A test finds 99% of the sick, and wrongly alarms 5% of the healthy. Your test is positive. Are you more likely to be sick or healthy?
+**A positive test.** This is the running example. A disease affects 1% of people. The test catches 99% of sick people (sensitivity) and wrongly flags 5% of healthy people (false-positive rate). You test positive. Are you more likely to be sick or healthy?
 
 </div>
 </div>
@@ -34,11 +36,7 @@ What to notice:
 - **A positive test means: you are one of the coloured squares.** Only 1 in 6 of those is orange.
 - **Now change the starting point.** Raise the prior to 20%, or the specificity to 99.9%, and the answer jumps.
 
-Start with a belief (the **prior**), see some evidence, and update. How much you update depends on how much more likely the evidence is under one hypothesis than under the other.
-
 The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (see the figure above).
-
-The running example: a disease affects 1% of people. The test catches 99% of sick people (sensitivity) and wrongly flags 5% of healthy people (false-positive rate). You test positive. Are you sick?
 
 ## Deriving the theorem
 

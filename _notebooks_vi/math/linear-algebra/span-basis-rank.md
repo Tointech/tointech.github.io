@@ -14,11 +14,13 @@ aliases: [Rank, Basis, Linear Independence]
 
 ## Bạn có thể đến được những điểm nào? {#which-points-can-you-reach}
 
+Lấy vài mũi tên và đi dọc theo chúng, xa bao nhiêu tùy ý, tiến hay lùi đều được. Những nơi bạn tới được gọi là **không gian sinh** (span) của các mũi tên đó. Có những bộ mũi tên đưa bạn tới mọi nơi. Có những bộ khiến bạn mắc kẹt trên một đường thẳng, dù có bao nhiêu mũi tên đi nữa.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/span-basis-rank.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Chỉ có hai hướng đi.** Bạn chỉ được đi dọc theo hai mũi tên, xa bao nhiêu tùy ý, tiến hay lùi đều được. Bạn có tới được mọi điểm của mặt phẳng không? Và nếu cả hai mũi tên nằm dọc theo cùng một đường thẳng thì sao?
+**Chỉ có hai hướng đi.** Bắt đầu với hai mũi tên trong mặt phẳng. Bạn có tới được mọi điểm không? Và nếu cả hai nằm dọc theo cùng một đường thẳng thì sao?
 
 </div>
 </div>
@@ -34,7 +36,7 @@ Bạn thấy gì?
 - **Hai mũi tên trên cùng một đường thẳng chỉ tới được đường thẳng đó.** Mũi tên thứ hai chỉ là hành khách: nó không thêm được gì.
 - **Điều quan trọng là số hướng khác nhau**, không phải số mũi tên. Con số đó gọi là **hạng** (rank).
 
-Giả sử bạn chỉ được di chuyển theo hai hướng, $$\mathbf{a} = (1, 0, 1)$$ và $$\mathbf{b} = (0, 1, 1)$$ trong không gian 3 chiều, đi xa bao nhiêu tùy ý, tiến hay lùi đều được. Mọi nơi bạn có thể đến đều có dạng
+Trong không gian 3 chiều cũng vậy. Giả sử bạn chỉ được di chuyển theo hai hướng, $$\mathbf{a} = (1, 0, 1)$$ và $$\mathbf{b} = (0, 1, 1)$$ trong không gian 3 chiều, đi xa bao nhiêu tùy ý, tiến hay lùi đều được. Mọi nơi bạn có thể đến đều có dạng
 
 $$
 c_1 \mathbf{a} + c_2 \mathbf{b} = (c_1,\ c_2,\ c_1 + c_2), \qquad c_1, c_2 \in \mathbb{R}.

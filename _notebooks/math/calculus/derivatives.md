@@ -13,6 +13,12 @@ aliases: [Derivative]
 
 ## Zoom in until the curve is straight
 
+Zoom in far enough on a smooth curve and it looks like a straight line. The **derivative** at a point is the slope of that line: "if I move $$x$$ right by a tiny amount, the output moves by (slope) × (that amount)".
+
+- Positive slope: the function is going up — to decrease it, move left.
+- Negative slope: going down — move right.
+- Zero slope: a flat spot — maybe a minimum, maximum or plateau. Not necessarily a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -32,12 +38,6 @@ What to notice:
 - **The slope settles.** 3, then 2.1, then 2.01, and it never goes below 2.
 - **The two lines merge.** When the points almost touch, the orange line and the green one look the same.
 - **It works from the other side too.** Drag h to a small negative number: the slope comes up to 2 from below.
-
-Zoom in far enough on a smooth curve and it looks like a straight line. The **derivative** at a point is the slope of that line: "if I move $$x$$ right by a tiny amount, the output moves by (slope) × (that amount)".
-
-- Positive slope: the function is going up — to decrease it, move left.
-- Negative slope: going down — move right.
-- Zero slope: a flat spot — maybe a minimum, maximum or plateau. Not necessarily a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
 
 Figure 1 shows the zoom on a function that is anything but simple at first sight.
 

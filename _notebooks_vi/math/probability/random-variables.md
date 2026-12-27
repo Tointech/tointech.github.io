@@ -14,6 +14,13 @@ aliases: [Random Variable, Probability Distribution]
 
 ## Một con số do may rủi quyết định {#a-number-decided-by-chance}
 
+**Biến ngẫu nhiên** (random variable) là một con số mà giá trị của nó phụ thuộc vào may rủi: tổng hai viên xúc xắc, nhiệt độ ngày mai, token tiếp theo mà một mô hình ngôn ngữ sinh ra (dưới dạng chỉ số trong bộ từ vựng). Về mặt hình thức, nó là một hàm đi từ các kết cục tới các con số: "tổng hai xúc xắc" biến kết cục (3, 4) thành 7. Trước khi làm thí nghiệm, bạn không biết giá trị của nó, nhưng bạn biết mỗi giá trị có khả năng xảy ra đến đâu. Bảng hay đường cong mô tả "khả năng đến đâu" đó chính là **phân phối** (distribution).
+
+Có hai loại:
+
+- **Rời rạc** (giá trị đếm được: xúc xắc, lớp, token): mỗi giá trị có một xác suất, và tổng chiều cao các cột bằng 1.
+- **Liên tục** (số thực: chiều cao, một trọng số trong mạng nơ-ron): mỗi giá trị chính xác riêng lẻ có xác suất bằng 0; xác suất nằm ở các **khoảng**, dưới dạng diện tích dưới một đường cong mật độ.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/random-variables.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,13 +40,6 @@ Bạn thấy gì?
 - **Một lần tung thì không đoán trước được.** Sau 10 lần tung, các cột gần như chưa nói lên điều gì.
 - **Cả chồng thì đoán trước được.** Sau hàng nghìn lần tung, các cột nằm đúng trên các vạch cam.
 - **7 thắng, 2 và 12 thì hiếm.** Có sáu cách để ra 7 nhưng chỉ có một cách để ra 2 hoặc 12.
-
-**Biến ngẫu nhiên** (random variable) là một con số mà giá trị của nó phụ thuộc vào may rủi: tổng hai viên xúc xắc, nhiệt độ ngày mai, token tiếp theo mà một mô hình ngôn ngữ sinh ra (dưới dạng chỉ số trong bộ từ vựng). Về mặt hình thức, nó là một hàm đi từ các kết cục tới các con số: "tổng hai xúc xắc" biến kết cục (3, 4) thành 7. Trước khi làm thí nghiệm, bạn không biết giá trị của nó, nhưng bạn biết mỗi giá trị có khả năng xảy ra đến đâu. Bảng hay đường cong mô tả "khả năng đến đâu" đó chính là **phân phối** (distribution).
-
-Có hai loại:
-
-- **Rời rạc** (giá trị đếm được: xúc xắc, lớp, token): mỗi giá trị có một xác suất, và tổng chiều cao các cột bằng 1.
-- **Liên tục** (số thực: chiều cao, một trọng số trong mạng nơ-ron): mỗi giá trị chính xác riêng lẻ có xác suất bằng 0; xác suất nằm ở các **khoảng**, dưới dạng diện tích dưới một đường cong mật độ.
 
 ## Biến rời rạc: khối lượng xác suất {#discrete-variables-probability-mass}
 

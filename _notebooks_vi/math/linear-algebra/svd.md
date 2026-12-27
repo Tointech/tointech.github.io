@@ -6,12 +6,15 @@ order: 7
 tags: [linear-algebra]
 aliases: [SVD]
 ---
+
 > **Vì sao quan trọng?** Mọi ma trận, kể cả ma trận chữ nhật, đều là một phép xoay, một phép kéo giãn dọc theo các trục vuông góc, rồi thêm một phép xoay nữa. SVD tìm ra các trục đó và các hệ số kéo giãn đó. Chỉ riêng điều này đã cho ta: một cách đo hạng đáng tin cậy về mặt số học, xấp xỉ hạng thấp tốt nhất (nén dữ liệu, các phép phân tích kiểu LoRA), ma trận giả nghịch đảo dùng trong bình phương tối thiểu, và PCA.
 
 **Cần biết trước:** [[Eigenvalues and Eigenvectors]] · [[Span, Basis and Rank]]<br>**Đọc tiếp:** [[PCA]] · [[Linear Regression]] · [[Embeddings]]
 {: .nb-path}
 
 ## Mọi ma trận đều biến đường tròn thành elip {#every-matrix-turns-a-circle-into-an-ellipse}
+
+Một ma trận làm mọi điểm của mặt phẳng di chuyển, và kết quả có thể trông rất rối. **Phân tích giá trị kỳ dị** (singular value decomposition, SVD) nói rằng luôn chỉ có ba bước đơn giản: xoay, kéo giãn, rồi xoay lần nữa. Cách dễ thấy nhất là xem điều gì xảy ra với một đường tròn.
 
 Lấy ma trận
 

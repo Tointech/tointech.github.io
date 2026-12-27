@@ -13,6 +13,8 @@ aliases: [Monte Carlo]
 
 ## Estimating π with random darts
 
+Some quantities are hard to calculate but easy to sample. **Monte Carlo** methods use this: draw many random samples and take an average. The classic example measures the area of a quarter circle, and from it the number π.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/monte-carlo.svg" alt="" width="120" height="84">
 <div markdown="1">

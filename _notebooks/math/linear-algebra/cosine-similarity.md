@@ -13,11 +13,15 @@ parents: [Distance Measures]
 
 ## Direction, not length
 
+Two arrows from the origin are "similar" if they point the same way, however long they are. A one-page article about cats and a ten-page article about cats have word-count vectors of very different lengths but nearly the same direction; cosine calls them near-identical, while Euclidean distance calls them far apart.
+
+The score is the cosine of the angle between the arrows: $$1$$ for the same direction, $$0$$ for perpendicular (unrelated), $$-1$$ for opposite.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/cosine-similarity.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**A stretched arrow.** You stretch one of two arrows to more than twice its length. What changes: the angle between them, or the distance between their tips?
+**A stretched arrow.** Take two arrows and stretch one of them to more than twice its length. Watch two numbers, the cosine of the angle and the distance between the tips. Which one moves?
 
 </div>
 </div>
@@ -32,10 +36,6 @@ What to notice:
 - **The angle ignores length.** Stretching b does not turn it, so cos θ does not move.
 - **The distance does not ignore it.** The tips drift apart although the direction is the same.
 - **Drag b to turn it.** Only then does cos θ change: toward 1 when the arrows line up, 0 at a right angle, −1 when they are opposite.
-
-Two arrows from the origin are "similar" if they point the same way, however long they are. A one-page article about cats and a ten-page article about cats have word-count vectors of very different lengths but nearly the same direction; cosine calls them near-identical, while Euclidean distance calls them far apart.
-
-The score is the cosine of the angle between the arrows: $$1$$ for the same direction, $$0$$ for perpendicular (unrelated), $$-1$$ for opposite.
 
 ## The cosine of the angle
 

@@ -13,6 +13,8 @@ parents: [Distance Measures]
 
 ## Pythagoras in d dimensions
 
+It is the length of the straight line between two points, Pythagoras' theorem applied once per coordinate: walk the difference along each axis, square the legs, add them up, take the square root. Every coordinate counts equally, and big differences count more than small ones because they are squared.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -32,8 +34,6 @@ What to notice:
 - **The straight line is shorter than the walk.** 5, not 3 + 4 = 7.
 - **Squares add up, lengths do not.** 3² + 4² = 9 + 16 = 25 = 5².
 - **More dimensions, more legs.** With 100 coordinates there are 100 legs, and the rule stays the same.
-
-It is the length of the straight line between two points, Pythagoras' theorem applied once per coordinate: walk the difference along each axis, square the legs, add them up, take the square root. Every coordinate counts equally, and big differences count more than small ones because they are squared.
 
 For $$x, y \in \mathbb{R}^d$$,
 

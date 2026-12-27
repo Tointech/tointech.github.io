@@ -14,11 +14,15 @@ aliases: [Gaussian, Normal Distribution]
 
 ## Hình chuông từ nhiều tác động nhỏ {#a-bell-from-many-small-effects}
 
+Cộng thật nhiều tác động ngẫu nhiên nhỏ và độc lập với nhau, tổng thu được thường có dạng một đường cong hình chuông, bất kể từng tác động riêng lẻ trông ra sao (đó là **định lý giới hạn trung tâm**). Chiều cao, điểm thi hay nhiễu cảm biến đều là tổng của rất nhiều nguyên nhân nhỏ, nên chúng có phân phối xấp xỉ Gauss.
+
+Hình chuông được mô tả chỉ bằng hai con số: tâm của nó ở đâu (trung bình $$\mu$$) và nó rộng bao nhiêu (độ lệch chuẩn $$\sigma$$). Gần như toàn bộ xác suất nằm trong phạm vi 3 độ lệch chuẩn quanh tâm.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gaussian-distribution.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Mười xúc xắc trong một chiếc cốc.** Một viên xúc xắc cho hình phẳng: mặt nào cũng có khả năng như nhau. Bây giờ cộng số chấm của mười viên. Các tổng tạo thành hình gì: vẫn phẳng, một tam giác, hay một hình khác?
+**Mười xúc xắc trong một chiếc cốc.** Một viên xúc xắc cho hình phẳng: mặt nào cũng có khả năng như nhau. Bây giờ cộng số chấm của nhiều viên. Cần bao nhiêu viên thì các tổng bắt đầu trông giống hình chuông?
 
 </div>
 </div>
@@ -33,10 +37,6 @@ Bạn thấy gì?
 - **Một viên thì phẳng, hai viên thành tam giác, bốn viên đã trông như một cái chuông.**
 - **Với mười viên, đường cong hình chuông khớp gần như hoàn hảo.** Không ai đưa cái chuông vào; nó tự hiện ra từ phép cộng.
 - **Khoảng giữa thắng vì có nhiều cách để tới đó.** Một tổng rất lớn hay rất nhỏ đòi hỏi mọi viên xúc xắc phải cùng ra như vậy.
-
-Cộng thật nhiều tác động ngẫu nhiên nhỏ và độc lập với nhau, tổng thu được thường có dạng một đường cong hình chuông, bất kể từng tác động riêng lẻ trông ra sao (đó là **định lý giới hạn trung tâm**). Chiều cao, điểm thi hay nhiễu cảm biến đều là tổng của rất nhiều nguyên nhân nhỏ, nên chúng có phân phối xấp xỉ Gauss.
-
-Hình chuông được mô tả chỉ bằng hai con số: tâm của nó ở đâu (trung bình $$\mu$$) và nó rộng bao nhiêu (độ lệch chuẩn $$\sigma$$). Gần như toàn bộ xác suất nằm trong phạm vi 3 độ lệch chuẩn quanh tâm.
 
 ## Hàm mật độ và hai tham số {#the-density-and-its-two-parameters}
 

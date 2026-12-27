@@ -15,6 +15,8 @@ tags: [foundations, geometry]
 
 ## Gần hay xa tùy vào cách bạn đo {#closeness-depends-on-what-you-measure}
 
+Hỏi "quán cà phê cách bao xa?", bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong học máy, nên chọn thước đo nào là tùy vào ý nghĩa của các đặc trưng: nếu độ lớn có ý nghĩa, hãy dùng chuẩn của hiệu; nếu chỉ hướng có ý nghĩa, hãy dùng góc.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/distance-measures.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -34,8 +36,6 @@ Bạn thấy gì?
 - **Điểm đó không hề di chuyển.** Chỉ cái thước thay đổi, và "khoảng cách" đi từ 7 xuống 5 rồi xuống 4.
 - **Mỗi cái thước có "hình tròn" riêng:** một hình thoi, một hình tròn, một hình vuông.
 - **Vì vậy điểm "gần nhất" cũng có thể đổi.** Hai điểm có thể đổi thứ hạng khi bạn đổi thước.
-
-Hỏi "quán cà phê cách bao xa?", bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong học máy, nên chọn thước đo nào là tùy vào ý nghĩa của các đặc trưng: nếu độ lớn có ý nghĩa, hãy dùng chuẩn của hiệu; nếu chỉ hướng có ý nghĩa, hãy dùng góc.
 
 ## Điều kiện để một khoảng cách là metric {#what-makes-a-distance-a-metric}
 

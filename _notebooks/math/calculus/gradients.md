@@ -13,11 +13,17 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 
 ## The loss as a landscape
 
+Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:
+
+- A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
+- The **gradient** combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.
+- Walking **against** the gradient is the fastest way down — that is gradient descent.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**On a hillside.** You stand on a hillside and turn slowly on the spot, all the way round. In how many directions is the ground level? And in which direction is it steepest?
+**On a hillside.** Now stand on one spot of the hillside and turn slowly, all the way round. In how many directions is the ground level? And how does the slope change in between?
 
 </div>
 </div>
@@ -33,12 +39,6 @@ What to notice:
 - **Exactly the opposite direction is steepest down**, with slope −6.32.
 - **Two directions are level.** They run along the contour line, at a right angle to the orange arrow.
 - **All other slopes lie on one smooth wave.** Two numbers, the slope to the east (2) and to the north (6), fix the whole wave.
-
-Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:
-
-- A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
-- The **gradient** combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.
-- Walking **against** the gradient is the fastest way down — that is gradient descent.
 
 The rest of this note turns each of these three sentences into a short derivation, using the running example $$f(x, y) = x^2 + 3y^2$$ (Figure 1).
 

@@ -14,11 +14,17 @@ parents: [Loss Functions]
 
 ## Độ bất ngờ khi tin sai {#surprise-under-the-wrong-belief}
 
+Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$ — tin sai luôn khiến bạn phải chịu thêm bất ngờ.
+
+Phần chi phí thêm đó là **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. Nó chỉ bằng 0 khi $$q = p$$.
+
+Khi huấn luyện, $$p$$ là dữ liệu (thường là một nhãn one-hot) và $$q$$ là dự đoán của mô hình. Cực tiểu hóa cross-entropy đẩy phân phối của mô hình về phía phân phối của dữ liệu.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/cross-entropy.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Cái giá của một niềm tin sai.** Các cột xanh dương là điều thật sự xảy ra. Các cột cam là điều bạn tin. Một niềm tin sai khiến bạn trả giá bao nhiêu, và khi nào cái giá đó biến mất?
+**Cái giá của một niềm tin sai.** Các cột xanh dương là điều thật sự xảy ra, $$p$$. Các cột cam là điều bạn tin, $$q$$. Cái giá phải trả thêm thay đổi thế nào khi niềm tin tiến dần về sự thật? Và nếu đổi chỗ hai bên, cái giá có như cũ không?
 
 </div>
 </div>
@@ -34,12 +40,6 @@ Bạn thấy gì?
 - **Nó chỉ bằng 0 khi hai nhóm cột bằng nhau.**
 - **Đừng bao giờ nói không bao giờ.** Kéo một cột cam về 0 trong khi cột xanh dương của nó dương, cái giá trở thành vô hạn.
 - **Hai chiều cho hai kết quả khác nhau.** KL(p ‖ q) và KL(q ‖ p) tình cờ bằng nhau lúc đầu; kéo bất kỳ cột nào thì chúng tách ra.
-
-Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$ — tin sai luôn khiến bạn phải chịu thêm bất ngờ.
-
-Phần chi phí thêm đó là **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. Nó chỉ bằng 0 khi $$q = p$$.
-
-Khi huấn luyện, $$p$$ là dữ liệu (thường là một nhãn one-hot) và $$q$$ là dự đoán của mô hình. Cực tiểu hóa cross-entropy đẩy phân phối của mô hình về phía phân phối của dữ liệu.
 
 ## Cross-entropy = entropy + KL {#cross-entropy--entropy--kl}
 

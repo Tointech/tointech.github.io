@@ -12,6 +12,11 @@ tags: [linear-algebra]
 
 ## Two pictures: an arrow and a list of features
 
+There are two pictures of a vector, and ML uses both all the time.
+
+- **An arrow.** A vector in the plane is an arrow from the origin to a point. It has a direction and a length. Adding vectors means walking along one arrow and then the other.
+- **A list of features.** A house can be described by (floor area 120 m², 3 bedrooms, 15 years old). That is a vector with 3 entries. Nobody draws a 768-dimensional arrow, but the arithmetic is exactly the same as in 2-D.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -31,11 +36,6 @@ What to notice:
 - **The order does not matter.** Along a then b, or along b then a: the dashed lines meet at the same point.
 - **The numbers simply add.** 3 + 1 = 4 steps east, 1 + 2 = 3 steps north.
 - **A detour is never shorter.** ‖a + b‖ never exceeds ‖a‖ + ‖b‖. The two are equal only when the arrows point the same way.
-
-There are two pictures of a vector, and ML uses both all the time.
-
-- **An arrow.** A vector in the plane is an arrow from the origin to a point. It has a direction and a length. Adding vectors means walking along one arrow and then the other.
-- **A list of features.** A house can be described by (floor area 120 m², 3 bedrooms, 15 years old). That is a vector with 3 entries. Nobody draws a 768-dimensional arrow, but the arithmetic is exactly the same as in 2-D.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Does this still work in 768 dimensions?</summary>

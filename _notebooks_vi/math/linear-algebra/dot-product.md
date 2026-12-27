@@ -14,11 +14,15 @@ aliases: [Dot Product, Norm, Norms]
 
 ## Một điểm số đo độ khớp hướng {#an-alignment-score}
 
+Nhân hai vector theo từng thành phần rồi cộng các kết quả lại. Nếu hai vector chỉ cùng hướng, các thành phần lớn rơi vào cùng vị trí nên tổng lớn và dương. Nếu chúng vuông góc, các tích triệt tiêu nhau và tổng bằng 0. Nếu chúng chỉ ngược hướng, tổng sẽ âm.
+
+Vậy tích vô hướng là một **điểm số đo độ khớp hướng** (alignment score), đồng thời cũng tăng theo độ dài của các vector. Chia cho các độ dài để loại bỏ ảnh hưởng của chúng, bạn chỉ còn lại góc — đó chính là [[Cosine Similarity]].
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Một mũi tên xoay.** Hai mũi tên xuất phát từ cùng một điểm. Bạn giữ nguyên độ dài và xoay một mũi tên. Ở vị trí nào chúng "đồng ý" với nhau nhất? Khi nào chúng hoàn toàn không đồng ý?
+**Một mũi tên xoay.** Giữ nguyên độ dài của hai mũi tên và xoay một mũi tên đủ một vòng. Trên đường đi, tích vô hướng thay đổi thế nào, và nó đổi dấu ở góc nào?
 
 </div>
 </div>
@@ -33,10 +37,6 @@ Bạn thấy gì?
 - **Cùng hướng: giá trị lớn nhất.** Ở đây là ‖a‖‖b‖ ≈ 7.07.
 - **Vuông góc: đúng bằng 0.** Bấm “b ⟂ a” để thấy. Cái bóng đã co lại thành một điểm.
 - **Quá 90°: số âm.** Cái bóng chỉ ngược về phía sau.
-
-Nhân hai vector theo từng thành phần rồi cộng các kết quả lại. Nếu hai vector chỉ cùng hướng, các thành phần lớn rơi vào cùng vị trí nên tổng lớn và dương. Nếu chúng vuông góc, các tích triệt tiêu nhau và tổng bằng 0. Nếu chúng chỉ ngược hướng, tổng sẽ âm.
-
-Vậy tích vô hướng là một **điểm số đo độ khớp hướng** (alignment score), đồng thời cũng tăng theo độ dài của các vector. Chia cho các độ dài để loại bỏ ảnh hưởng của chúng, bạn chỉ còn lại góc — đó chính là [[Cosine Similarity]].
 
 ## Hai công thức cho cùng một con số {#two-formulas-for-one-number}
 

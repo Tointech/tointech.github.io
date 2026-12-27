@@ -14,11 +14,15 @@ parents: [Distance Measures]
 
 ## Hướng, không phải độ dài {#direction-not-length}
 
+Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ với độ dài rất khác nhau nhưng gần như cùng hướng; theo cosine hai bài gần như giống hệt nhau, còn theo khoảng cách Euclid chúng lại cách xa nhau.
+
+Điểm số là cosine của góc giữa hai mũi tên: $$1$$ khi cùng hướng, $$0$$ khi vuông góc (không liên quan), $$-1$$ khi ngược hướng.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/cosine-similarity.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Mũi tên bị kéo dài.** Bạn kéo một trong hai mũi tên dài ra hơn gấp đôi. Điều gì thay đổi: góc giữa chúng, hay khoảng cách giữa hai đầu mũi tên?
+**Mũi tên bị kéo dài.** Lấy hai mũi tên và kéo một mũi tên dài ra hơn gấp đôi. Hãy theo dõi hai con số: cos của góc giữa chúng và khoảng cách giữa hai đầu mũi tên. Con số nào thay đổi?
 
 </div>
 </div>
@@ -33,10 +37,6 @@ Bạn thấy gì?
 - **Góc không quan tâm tới độ dài.** Kéo dài b không làm nó xoay, nên cos θ đứng yên.
 - **Khoảng cách thì có quan tâm.** Hai đầu mũi tên rời xa nhau dù hướng vẫn như cũ.
 - **Hãy kéo b để xoay nó.** Chỉ khi đó cos θ mới đổi: tiến về 1 khi hai mũi tên thẳng hàng, bằng 0 khi vuông góc, bằng −1 khi ngược hướng.
-
-Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ với độ dài rất khác nhau nhưng gần như cùng hướng; theo cosine hai bài gần như giống hệt nhau, còn theo khoảng cách Euclid chúng lại cách xa nhau.
-
-Điểm số là cosine của góc giữa hai mũi tên: $$1$$ khi cùng hướng, $$0$$ khi vuông góc (không liên quan), $$-1$$ khi ngược hướng.
 
 ## Cosine của góc {#the-cosine-of-the-angle}
 

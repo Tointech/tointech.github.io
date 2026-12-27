@@ -14,6 +14,8 @@ aliases: [Monte Carlo]
 
 ## Ước lượng π bằng cách ném phi tiêu ngẫu nhiên {#estimating-π-with-random-darts}
 
+Có những đại lượng khó tính nhưng dễ lấy mẫu. Các phương pháp **Monte Carlo** tận dụng điều này: lấy thật nhiều mẫu ngẫu nhiên rồi tính trung bình. Ví dụ kinh điển là đo diện tích một phần tư hình tròn, và từ đó suy ra số π.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/monte-carlo.svg" alt="" width="120" height="84">
 <div markdown="1">

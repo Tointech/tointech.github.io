@@ -13,11 +13,13 @@ aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estim
 
 ## Which parameter makes the data most probable?
 
+You flip a coin 10 times and get 7 heads. What is the coin's probability of heads? Your gut says 0.7. Maximum likelihood makes that gut feeling a method: try every possible value of $$\theta$$, ask "how probable would my exact data be if this were the truth?", and pick the value that makes the data most probable.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/maximum-likelihood.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**7 heads in 10 flips.** A coin shows 7 heads in 10 flips. Could a fair coin do that? And which coin would do it most often?
+**7 heads in 10 flips.** Could a fair coin give 7 heads in 10 flips? And which coin would do it most often?
 
 </div>
 </div>
@@ -32,8 +34,6 @@ What to notice:
 - **A fair coin can do it**, with probability 0.00098 for these exact flips.
 - **The coin with θ = 0.7 does it 2.3 times more often**, with probability 0.00222. No other coin beats it.
 - **The hill is wide.** Coins with θ = 0.6 or 0.8 are almost as good. Raise n and keep k/n at 0.7: the hill gets narrow.
-
-You flip a coin 10 times and get 7 heads. What is the coin's probability of heads? Your gut says 0.7. Maximum likelihood makes that gut feeling a method: try every possible value of $$\theta$$, ask "how probable would my exact data be if this were the truth?", and pick the value that makes the data most probable.
 
 A coin with $$\theta = 0.5$$ could produce 7 heads, but a coin with $$\theta = 0.7$$ produces it more than twice as often (see the figure above).
 

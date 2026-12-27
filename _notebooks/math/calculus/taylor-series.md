@@ -5,6 +5,7 @@ order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
 ---
+
 > **Why it matters.** Near any point, a smooth function looks like a polynomial: a constant, then a line (the gradient), then a parabola (the curvature). Almost every argument about why an optimizer works, which learning rate is safe, or why Newton's method converges so fast is an argument about the first two or three terms of this polynomial.
 
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]]<br>**Leads to:** [[Gradient Descent]] · [[Convexity]] · [[Momentum and Adam]]
@@ -13,6 +14,8 @@ aliases: [Taylor Expansion]
 ## A polynomial that copies the function at one point
 
 A calculator cannot bend a wire into a cosine. It can only add and multiply. So how does it get $$\cos 2$$?
+
+The answer is a polynomial: a constant, plus a multiple of $$x$$, plus a multiple of $$x^2$$, and so on. It needs only adding and multiplying. With the right multiples it copies the cosine closely, and the more terms you add, the further the copy reaches.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/taylor-series.svg" alt="" width="120" height="84">

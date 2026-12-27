@@ -14,11 +14,13 @@ aliases: [Bayes]
 
 ## Cập nhật niềm tin bằng bằng chứng {#updating-a-belief-with-evidence}
 
+Bắt đầu với một niềm tin (gọi là **tiên nghiệm**, prior), quan sát một bằng chứng, rồi cập nhật. Cập nhật nhiều hay ít tùy vào việc bằng chứng đó dễ xảy ra khi giả thuyết này đúng hơn bao nhiêu lần so với khi giả thuyết kia đúng.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Một kết quả dương tính.** Một căn bệnh gặp ở 1 trong 100 người. Một xét nghiệm phát hiện được 99% người bệnh và báo nhầm 5% người khỏe. Kết quả của bạn là dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
+**Một kết quả dương tính.** Đây là ví dụ xuyên suốt của bài. Một căn bệnh xảy ra ở 1% dân số. Xét nghiệm phát hiện được 99% người bệnh (độ nhạy, sensitivity) và báo nhầm 5% người khỏe (tỉ lệ dương tính giả, false-positive rate). Bạn có kết quả dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
 
 </div>
 </div>
@@ -35,11 +37,7 @@ Bạn thấy gì?
 - **Dương tính nghĩa là: bạn là một trong các ô được tô màu.** Trong số đó chỉ có 1 trên 6 ô màu cam.
 - **Bây giờ hãy đổi điểm xuất phát.** Tăng xác suất tiên nghiệm lên 20%, hoặc độ đặc hiệu lên 99.9%, và câu trả lời nhảy vọt.
 
-Bắt đầu với một niềm tin (gọi là **tiên nghiệm**, prior), quan sát một bằng chứng, rồi cập nhật. Cập nhật nhiều hay ít tùy vào việc bằng chứng đó dễ xảy ra khi giả thuyết này đúng hơn bao nhiêu lần so với khi giả thuyết kia đúng.
-
 Một ví dụ kinh điển gây bất ngờ: xét nghiệm tốt cho một bệnh hiếm. Ngay cả khi kết quả dương tính, nhiều khả năng bạn vẫn khỏe mạnh — vì người khỏe đông đến mức số ít ca dương tính giả của họ còn nhiều hơn số ca dương tính thật từ nhóm người bệnh hiếm hoi. Nếu đếm số người thay vì loay hoay với các con số phần trăm, điều này sẽ trở nên hiển nhiên (xem hình ở trên).
-
-Ví dụ xuyên suốt: một căn bệnh xảy ra ở 1% dân số. Xét nghiệm phát hiện được 99% người bệnh (độ nhạy, sensitivity) và báo nhầm 5% người khỏe (tỉ lệ dương tính giả, false-positive rate). Bạn có kết quả dương tính. Bạn có bị bệnh không?
 
 ## Chứng minh định lý {#deriving-the-theorem}
 

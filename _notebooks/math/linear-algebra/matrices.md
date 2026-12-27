@@ -13,11 +13,15 @@ aliases: [Matrix, Matrix Multiplication]
 
 ## A matrix is a function that moves space
 
+A matrix is a rectangular table of numbers, but the useful picture is a **function**: feed in a vector, get out a vector. Matrices are exactly the functions that keep grid lines straight, parallel and evenly spaced, and keep the origin fixed — they stretch, rotate, shear and flip space, but never bend it.
+
+The whole transformation is pinned down by where the basis vectors go. In 2-D: wherever $$\mathbf{e}_1 = (1, 0)$$ lands is the **first column**, wherever $$\mathbf{e}_2 = (0, 1)$$ lands is the **second column**. Everything else follows by linearity.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Four numbers, a whole plane.** Imagine the plane printed with a square grid. A 2 × 2 matrix is only four numbers. Can four numbers tell you where **every** point of the plane goes?
+**Four numbers, a whole plane.** This matrix has just four numbers: the landing points of the two basic arrows. Pick any other point of the grid. Can you tell where it will land before you press Play?
 
 </div>
 </div>
@@ -32,10 +36,6 @@ What to notice:
 - **Straight lines stay straight** and parallel lines stay parallel. Nothing bends.
 - **The four numbers are two landing points.** The first column is where the arrow (1, 0) lands, the second column is where (0, 1) lands.
 - **Everything else follows.** The point (2, 1) is 2 steps of the first arrow and 1 of the second, before and after.
-
-A matrix is a rectangular table of numbers, but the useful picture is a **function**: feed in a vector, get out a vector. Matrices are exactly the functions that keep grid lines straight, parallel and evenly spaced, and keep the origin fixed — they stretch, rotate, shear and flip space, but never bend it.
-
-The whole transformation is pinned down by where the basis vectors go. In 2-D: wherever $$\mathbf{e}_1 = (1, 0)$$ lands is the **first column**, wherever $$\mathbf{e}_2 = (0, 1)$$ lands is the **second column**. Everything else follows by linearity.
 
 ## Computing Ax: rows or columns
 

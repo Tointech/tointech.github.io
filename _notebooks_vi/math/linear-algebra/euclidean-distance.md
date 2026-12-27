@@ -14,6 +14,8 @@ parents: [Distance Measures]
 
 ## Định lý Pythagoras trong d chiều {#pythagoras-in-d-dimensions}
 
+Đó là độ dài đoạn thẳng nối hai điểm, tính bằng định lý Pythagoras áp dụng cho từng tọa độ: lấy phần chênh lệch theo mỗi trục, bình phương lên, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,8 +35,6 @@ Bạn thấy gì?
 - **Đường thẳng ngắn hơn quãng đường đi bộ.** Là 5, không phải 3 + 4 = 7.
 - **Các bình phương cộng lại được, còn độ dài thì không.** 3² + 4² = 9 + 16 = 25 = 5².
 - **Thêm chiều thì thêm cạnh.** Có 100 tọa độ thì có 100 cạnh, và quy tắc vẫn như cũ.
-
-Đó là độ dài đoạn thẳng nối hai điểm, tính bằng định lý Pythagoras áp dụng cho từng tọa độ: lấy phần chênh lệch theo mỗi trục, bình phương lên, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương.
 
 Với $$x, y \in \mathbb{R}^d$$,
 

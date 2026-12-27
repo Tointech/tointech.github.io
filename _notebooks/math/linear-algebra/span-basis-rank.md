@@ -13,11 +13,13 @@ aliases: [Rank, Basis, Linear Independence]
 
 ## Which points can you reach?
 
+Take a few arrows and walk along them, as far as you like, forwards or backwards. The places you can reach are called the **span** of the arrows. Some sets of arrows reach everywhere. Others leave you stuck on a line, however many arrows you have.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/span-basis-rank.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Only two directions.** You may walk only along two arrows, as far as you like, forwards or backwards. Can you reach every point of the plane? And what if both arrows point along the same line?
+**Only two directions.** Start with two arrows in the plane. Can you reach every point? And what if both arrows point along the same line?
 
 </div>
 </div>
@@ -33,7 +35,7 @@ What to notice:
 - **Two arrows on one line reach only that line.** The second arrow is a passenger: it adds nothing.
 - **What counts is the number of different directions**, not the number of arrows. That number is the **rank**.
 
-Suppose you may move only along two directions, $$\mathbf{a} = (1, 0, 1)$$ and $$\mathbf{b} = (0, 1, 1)$$ in 3-D, as far as you like, forwards or backwards. Every place you can reach has the form
+The same works in 3-D. Suppose you may move only along two directions, $$\mathbf{a} = (1, 0, 1)$$ and $$\mathbf{b} = (0, 1, 1)$$ in 3-D, as far as you like, forwards or backwards. Every place you can reach has the form
 
 $$
 c_1 \mathbf{a} + c_2 \mathbf{b} = (c_1,\ c_2,\ c_1 + c_2), \qquad c_1, c_2 \in \mathbb{R}.

@@ -11,6 +11,8 @@ tags: [information-theory]
 **Cần biết trước:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
 
+Có những thứ cho ta biết điều gì đó về nhau. Mây đen cho bạn biết đôi điều về cơn mưa; màu đôi tất của bạn thì không. **Thông tin tương hỗ** (mutual information) biến điều này thành một con số: trung bình, độ bất định của bạn về thứ này giảm đi bao nhiêu khi bạn thấy thứ kia. Nếu hai thứ không liên quan gì đến nhau, nó bằng 0.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/mutual-information.svg" alt="" width="120" height="84">
 <div markdown="1">

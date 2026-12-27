@@ -4,13 +4,17 @@ updated: 2026-12-27
 order: 3
 tags: [calculus]
 ---
+
 > **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation — the algorithm that trains every deep network — is the chain rule, organised cleverly.
 
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Rates multiply
-Take $$z = \sin(x^2)$$. It is two machines in a row: the first squares $$x$$ to make $$u$$, the second takes the sine of $$u$$ to make $$z$$.
+
+A chain of functions works like a chain of gears. If gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$. The rates multiply. That is the whole chain rule.
+
+Functions do the same. Take $$z = \sin(x^2)$$. It is two machines in a row: the first squares $$x$$ to make $$u$$, the second takes the sine of $$u$$ to make $$z$$.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/chain-rule.svg" alt="" width="120" height="84">
@@ -32,8 +36,6 @@ What to notice:
 - **The stretch factors multiply.** The nudge that reaches $$z$$ is the original one times the first factor times the second.
 - **As the nudge gets smaller, each factor settles to a derivative**: $$2x$$ for the first machine, $$\cos u$$ for the second.
 
-Gears do the same. If a gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$.
-
 For a composition $$z = f(u)$$ with $$u = g(x)$$: wiggle $$x$$ a little, $$u$$ wiggles $$g'(x)$$ times as much, and that wiggle in $$u$$ makes $$z$$ wiggle $$f'(u)$$ times as much again:
 
 $$
@@ -41,6 +43,7 @@ $$
 $$
 
 ### Why: compose the tangent lines
+
 Zoom in far enough and every smooth curve looks like its tangent line, which just multiplies by a number. Two multiplications in a row multiply the numbers.
 
 <details class="nb-more" markdown="1">
@@ -63,9 +66,11 @@ The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x
 </details>
 
 ### Example: sin(x²)
+
 Now put numbers on the animation. $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
 
 ## Many paths: add them up
+
 **Two machines.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
 
 If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
@@ -92,6 +97,7 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 </figure>
 
 ## Vectors: a product of Jacobians
+
 Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
 
 <details class="nb-more" markdown="1">
@@ -129,6 +135,7 @@ $$
 The 5 is the sum of the two paths from $$x_1$$: $$3 \cdot 1$$ through $$u_1$$ plus $$2 \cdot 1$$ through $$u_2$$. Direct check: $$z = x_1^2 x_2 + x_1 x_2^2$$, so $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ and $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
 
 ## The backward pass on a computation graph
+
 Write the calculation as a graph: inputs on the left, each node a simple operation, the loss on the right. Then:
 
 - **Forward pass:** compute every node's value, left to right.
@@ -182,6 +189,7 @@ Write the calculation as a graph: inputs on the left, each node a simple operati
 </figure>
 
 ### A tiny model by hand
+
 Figure 2 in numbers. Prediction $$z = w x + b$$, squared loss $$L = (z - y)^2$$, with $$w = 3$$, $$x = 2$$, $$b = 1$$, target $$y = 5$$.
 
 Forward: $$u = w x = 6$$, $$z = u + b = 7$$, $$L = (7 - 5)^2 = 4$$.
@@ -197,6 +205,7 @@ Check $$\partial L / \partial w$$ numerically: with $$w = 3.001$$, $$z = 7.002$$
 A gradient step with $$\eta = 0.01$$ moves $$w$$ to $$3 - 0.08 = 2.92$$ and $$b$$ to $$1 - 0.04 = 0.96$$: the prediction drops toward the target, as it should.
 
 ## Forward mode and reverse mode: why backprop is cheap
+
 Take a network as a chain $$\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L$$, with Jacobians $$J_1, J_2, J_3$$ and a scalar loss at the end. The vector chain rule gives the gradient as one long product:
 
 $$
@@ -265,6 +274,7 @@ Forward mode is still useful when there are few inputs and many outputs, and for
 </details>
 
 ## Long chains in real networks
+
 Training a deep network means sending nudges through a chain of hundreds of machines. If most factors are below 1 the signal dies out; if most are above 1 it explodes.
 
 - [[Neural Networks]]: the gradient of a layer's weights is "gradient from above × local derivative of the layer", e.g. $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ for $$\mathbf{z} = W\mathbf{x}$$.
@@ -309,6 +319,7 @@ The local derivatives depend on forward values (the $$\times$$ node needs $$w$$ 
 </details>
 
 ## Learn more
+
 - [colah's blog](https://colah.github.io/): "Calculus on Computational Graphs: Backpropagation" — the clearest picture of forward vs. reverse mode and summing over paths.
 - [CS231n](https://cs231n.github.io/): the course notes "Backpropagation, Intuitions" (gates, local gradients, patterns in backward flow).
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chapter 4, "Visualizing the chain rule and product rule".

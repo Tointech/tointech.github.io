@@ -13,6 +13,13 @@ aliases: [Random Variable, Probability Distribution]
 
 ## A number decided by chance
 
+A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Formally it is a function from outcomes to numbers: the sum of two dice maps the outcome (3, 4) to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
+
+There are two flavours:
+
+- **Discrete** (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.
+- **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in **intervals**, as an area under a density curve.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/random-variables.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -32,13 +39,6 @@ What to notice:
 - **A single roll is unpredictable.** After 10 rolls the bars say almost nothing.
 - **The pile is predictable.** After thousands of rolls the bars sit on the orange marks.
 - **7 wins, 2 and 12 are rare.** There are six ways to make 7 but only one way to make 2 or 12.
-
-A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Formally it is a function from outcomes to numbers: the sum of two dice maps the outcome (3, 4) to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
-
-There are two flavours:
-
-- **Discrete** (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.
-- **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in **intervals**, as an area under a density curve.
 
 ## Discrete variables: probability mass
 

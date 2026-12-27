@@ -13,11 +13,15 @@ aliases: [Dot Product, Norm, Norms]
 
 ## An alignment score
 
+Multiply two vectors entry by entry and add up the results. If the two vectors point the same way, the big entries line up and the sum is large and positive. If they are perpendicular, the products cancel to zero. If they point in opposite directions, the sum is negative.
+
+So the dot product is an **alignment score** that also grows with the lengths of the vectors. Divide the lengths out and you get the pure angle — that is [[Cosine Similarity]].
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**One arrow turns.** Two arrows start at the same point. You keep their lengths and turn one of them. In which position do they "agree" the most? When do they not agree at all?
+**One arrow turns.** Keep the lengths of two arrows and turn one of them all the way round. How does the dot product change on the way, and at which angle does it switch sign?
 
 </div>
 </div>
@@ -32,10 +36,6 @@ What to notice:
 - **Same direction: the largest value.** Here that is ‖a‖‖b‖ ≈ 7.07.
 - **Right angle: exactly zero.** Press “b ⟂ a” to see it. The shadow has shrunk to a point.
 - **Past 90°: negative.** The shadow points backwards.
-
-Multiply two vectors entry by entry and add up the results. If the two vectors point the same way, the big entries line up and the sum is large and positive. If they are perpendicular, the products cancel to zero. If they point in opposite directions, the sum is negative.
-
-So the dot product is an **alignment score** that also grows with the lengths of the vectors. Divide the lengths out and you get the pure angle — that is [[Cosine Similarity]].
 
 ## Two formulas for one number
 

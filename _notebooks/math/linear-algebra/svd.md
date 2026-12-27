@@ -5,12 +5,15 @@ order: 7
 tags: [linear-algebra]
 aliases: [SVD]
 ---
+
 > **Why it matters.** Every matrix, even a rectangular one, is a rotation, a stretch along perpendicular axes, and another rotation. The SVD finds those axes and stretches. That one fact gives the rank of a matrix in a numerically honest way, the best low-rank approximation (compression, LoRA-style factorizations), the pseudo-inverse used in least squares, and PCA.
 
 **Builds on:** [[Eigenvalues and Eigenvectors]] · [[Span, Basis and Rank]]<br>**Leads to:** [[PCA]] · [[Linear Regression]] · [[Embeddings]]
 {: .nb-path}
 
 ## Every matrix turns a circle into an ellipse
+
+A matrix moves every point of the plane, and the result can look complicated. The **singular value decomposition** says it is always the same three simple steps: turn, stretch, turn again. The easiest way to see this is to watch what happens to a circle.
 
 Take the matrix
 

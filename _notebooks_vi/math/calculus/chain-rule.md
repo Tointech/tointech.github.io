@@ -5,13 +5,17 @@ updated: 2026-12-27
 order: 3
 tags: [calculus]
 ---
+
 > **Vì sao quan trọng?** Một mạng nơ-ron là một chuỗi dài các hàm đơn giản: nhân, cộng, áp một hàm phi tuyến, lặp lại, rồi tính loss. Quy tắc chuỗi (chain rule) cho biết cách lấy đạo hàm của cả chuỗi từ đạo hàm của từng mắt xích. Backpropagation (lan truyền ngược) — thuật toán dùng để huấn luyện mọi mạng sâu — thực chất là quy tắc chuỗi, được sắp xếp tính toán một cách khéo léo.
 
 **Cần biết trước:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Đọc tiếp:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Tốc độ thay đổi thì nhân với nhau {#rates-multiply}
-Lấy $$z = \sin(x^2)$$. Đó là hai cỗ máy nối tiếp: máy thứ nhất bình phương $$x$$ để ra $$u$$, máy thứ hai lấy sin của $$u$$ để ra $$z$$.
+
+Một chuỗi hàm số hoạt động như một chuỗi bánh răng. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$. Các tốc độ nhân với nhau. Quy tắc chuỗi chỉ có vậy.
+
+Hàm số cũng vậy. Lấy $$z = \sin(x^2)$$. Đó là hai cỗ máy nối tiếp: máy thứ nhất bình phương $$x$$ để ra $$u$$, máy thứ hai lấy sin của $$u$$ để ra $$z$$.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/chain-rule.svg" alt="" width="120" height="84">
@@ -33,8 +37,6 @@ Bạn thấy gì?
 - **Các hệ số nhân với nhau.** Cú nhích tới được $$z$$ bằng cú nhích ban đầu nhân hệ số thứ nhất rồi nhân hệ số thứ hai.
 - **Khi cú nhích nhỏ dần, mỗi hệ số tiến về một đạo hàm**: $$2x$$ ở máy thứ nhất, $$\cos u$$ ở máy thứ hai.
 
-Bánh răng cũng vậy. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$.
-
 Với một hàm hợp $$z = f(u)$$, trong đó $$u = g(x)$$: nhích $$x$$ một chút thì $$u$$ nhích theo, gấp $$g'(x)$$ lần; rồi thay đổi đó của $$u$$ lại làm $$z$$ thay đổi gấp $$f'(u)$$ lần nữa:
 
 $$
@@ -42,6 +44,7 @@ $$
 $$
 
 ### Vì sao: ghép các tiếp tuyến lại {#why-compose-the-tangent-lines}
+
 Phóng to đủ gần thì mọi đường cong trơn đều trông như tiếp tuyến của nó, mà tiếp tuyến chỉ là phép nhân với một số. Hai phép nhân nối tiếp thì các số nhân với nhau.
 
 <details class="nb-more" markdown="1">
@@ -64,9 +67,11 @@ Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. N�
 </details>
 
 ### Ví dụ: sin(x²) {#example-sinx}
+
 Giờ hãy gắn con số vào hình động. $$h(x) = \sin(x^2)$$. Hàm ngoài $$f(u) = \sin u$$, hàm trong $$u = x^2$$. Vậy $$h'(x) = \cos(x^2) \cdot 2x$$. Tại $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Kiểm tra bằng sai phân hữu hạn: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, chứ không phải $$e^{3x}$$.
 
 ## Nhiều đường đi: cộng tất cả lại {#many-paths-add-them-up}
+
 **Hai cỗ máy.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
 
 Nếu $$x$$ ảnh hưởng đến $$z$$ qua nhiều biến trung gian $$u_1, \dots, u_k$$, ta cộng đóng góp của mọi đường đi:
@@ -93,6 +98,7 @@ Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân,
 </figure>
 
 ## Với vector: tích của các ma trận Jacobian {#vectors-a-product-of-jacobians}
+
 Bây giờ cho mọi thứ là vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Đạo hàm của $$g$$ là **ma trận Jacobian** $$J_g$$ của nó, ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$ (chi tiết trong [[Jacobian, Hessian and Matrix Calculus]]).
 
 <details class="nb-more" markdown="1">
@@ -130,6 +136,7 @@ $$
 Số 5 là tổng của hai đường đi từ $$x_1$$: $$3 \cdot 1$$ qua $$u_1$$ cộng với $$2 \cdot 1$$ qua $$u_2$$. Kiểm tra trực tiếp: $$z = x_1^2 x_2 + x_1 x_2^2$$, nên $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ và $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
 
 ## Backward pass trên đồ thị tính toán {#the-backward-pass-on-a-computation-graph}
+
 Viết phép tính thành một đồ thị: đầu vào ở bên trái, mỗi nút là một phép toán đơn giản, loss ở bên phải. Khi đó:
 
 - **Forward pass (lượt xuôi):** tính giá trị của mọi nút, từ trái sang phải.
@@ -183,6 +190,7 @@ Viết phép tính thành một đồ thị: đầu vào ở bên trái, mỗi n
 </figure>
 
 ### Tính tay một mô hình tí hon {#a-tiny-model-by-hand}
+
 Tính lại Hình 2 bằng con số cụ thể. Dự đoán $$z = w x + b$$, loss bình phương $$L = (z - y)^2$$, với $$w = 3$$, $$x = 2$$, $$b = 1$$, giá trị đích $$y = 5$$.
 
 Lượt xuôi: $$u = w x = 6$$, $$z = u + b = 7$$, $$L = (7 - 5)^2 = 4$$.
@@ -198,6 +206,7 @@ Kiểm tra $$\partial L / \partial w$$ bằng số: với $$w = 3.001$$, $$z = 7
 Một bước gradient với $$\eta = 0.01$$ đưa $$w$$ về $$3 - 0.08 = 2.92$$ và $$b$$ về $$1 - 0.04 = 0.96$$: dự đoán giảm xuống, gần giá trị đích hơn, đúng như mong đợi.
 
 ## Chế độ xuôi và chế độ ngược: vì sao backprop rẻ {#forward-mode-and-reverse-mode-why-backprop-is-cheap}
+
 Xem một mạng như một chuỗi $$\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L$$, với các ma trận Jacobian $$J_1, J_2, J_3$$ và một loss vô hướng ở cuối. Quy tắc chuỗi dạng vector cho ta gradient dưới dạng một tích dài:
 
 $$
@@ -266,6 +275,7 @@ Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra
 </details>
 
 ## Chuỗi dài trong các mạng thực tế {#long-chains-in-real-networks}
+
 Huấn luyện một mạng sâu nghĩa là truyền các cú nhích qua một chuỗi hàng trăm cỗ máy. Nếu phần lớn hệ số nhỏ hơn 1, tín hiệu tắt dần; nếu phần lớn lớn hơn 1, nó bùng nổ.
 
 - [[Neural Networks]]: gradient theo trọng số của một lớp là "gradient từ phía trên × đạo hàm cục bộ của lớp", ví dụ $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ với $$\mathbf{z} = W\mathbf{x}$$.
@@ -310,6 +320,7 @@ Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (n
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [colah's blog](https://colah.github.io/): "Calculus on Computational Graphs: Backpropagation" — hình ảnh rõ ràng nhất về chế độ xuôi so với chế độ ngược và về việc cộng theo các đường đi.
 - [CS231n](https://cs231n.github.io/): bài giảng "Backpropagation, Intuitions" (các cổng, gradient cục bộ, những quy luật hay gặp khi gradient chảy ngược).
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chương 4, "Visualizing the chain rule and product rule".

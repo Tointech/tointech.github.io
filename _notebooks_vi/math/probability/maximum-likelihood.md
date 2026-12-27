@@ -14,11 +14,13 @@ aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estim
 
 ## Tham số nào làm dữ liệu có xác suất cao nhất? {#which-parameter-makes-the-data-most-probable}
 
+Bạn tung một đồng xu 10 lần và được 7 lần ngửa. Xác suất ra mặt ngửa của đồng xu là bao nhiêu? Trực giác mách bảo 0.7. Ước lượng hợp lý cực đại (maximum likelihood) biến trực giác đó thành một phương pháp: thử mọi giá trị có thể của $$\theta$$, hỏi "nếu đây là giá trị thật, thì xác suất ra đúng bộ dữ liệu của tôi là bao nhiêu?", rồi chọn giá trị làm cho xác suất đó cao nhất.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/maximum-likelihood.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**7 lần ngửa trong 10 lần tung.** Một đồng xu cho 7 lần ngửa trong 10 lần tung. Một đồng xu cân đối có làm được vậy không? Và đồng xu nào làm được điều đó thường xuyên nhất?
+**7 lần ngửa trong 10 lần tung.** Một đồng xu cân đối có thể cho 7 lần ngửa trong 10 lần tung không? Và đồng xu nào làm được điều đó thường xuyên nhất?
 
 </div>
 </div>
@@ -33,8 +35,6 @@ Bạn thấy gì?
 - **Đồng xu cân đối làm được**, với xác suất 0.00098 cho đúng chuỗi tung này.
 - **Đồng xu có θ = 0.7 làm được thường xuyên gấp 2.3 lần**, với xác suất 0.00222. Không đồng xu nào hơn nó.
 - **Ngọn đồi khá rộng.** Đồng xu có θ = 0.6 hay 0.8 cũng gần tốt bằng. Tăng n và giữ k/n ở 0.7: ngọn đồi hẹp lại.
-
-Bạn tung một đồng xu 10 lần và được 7 lần ngửa. Xác suất ra mặt ngửa của đồng xu là bao nhiêu? Trực giác mách bảo 0.7. Ước lượng hợp lý cực đại (maximum likelihood) biến trực giác đó thành một phương pháp: thử mọi giá trị có thể của $$\theta$$, hỏi "nếu đây là giá trị thật, thì xác suất ra đúng bộ dữ liệu của tôi là bao nhiêu?", rồi chọn giá trị làm cho xác suất đó cao nhất.
 
 Một đồng xu với $$\theta = 0.5$$ vẫn có thể cho ra 7 lần ngửa, nhưng một đồng xu với $$\theta = 0.7$$ cho ra kết quả đó với xác suất cao gấp hơn hai lần (xem hình ở trên).
 

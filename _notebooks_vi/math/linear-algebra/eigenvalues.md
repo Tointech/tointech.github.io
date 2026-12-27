@@ -14,11 +14,15 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Những hướng chỉ bị kéo giãn {#directions-that-only-get-stretched}
 
+Hãy áp một ma trận lên mọi vector trong mặt phẳng. Phần lớn các vector bị đẩy lệch khỏi đường thẳng chứa chúng. Nhưng có vài vector đặc biệt vẫn nằm trên đường thẳng của mình — ma trận chỉ kéo giãn chúng (hoặc co lại, hoặc lật ngược). Đó là các **vector riêng** (eigenvector), và hệ số kéo giãn là **trị riêng** (eigenvalue).
+
+Nếu bạn mô tả không gian bằng cách lấy các vector riêng làm trục, một ma trận phức tạp sẽ trở nên đơn giản: "kéo giãn 3 lần theo trục này, 1 lần theo trục kia".
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/eigenvalues.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Đi tìm một mũi tên đặc biệt.** Một ma trận làm mọi mũi tên thay đổi. Hãy xoay chậm một mũi tên x qua mọi hướng và xem ma trận đưa nó đi đâu. Có hướng nào mà mũi tên vẫn nằm trên đường thẳng của chính nó không?
+**Đi tìm một mũi tên đặc biệt.** Hãy xoay chậm một mũi tên x qua mọi hướng và so nó với Ax, nơi ma trận đưa nó tới. Ma trận này có bao nhiêu hướng đặc biệt?
 
 </div>
 </div>
@@ -33,10 +37,6 @@ Bạn thấy gì?
 - **Gần như mọi mũi tên đều bị đẩy khỏi đường thẳng của nó.** Mũi tên cam chỉ về một phía khác.
 - **Có hai hướng đặc biệt.** Ở 45°, mũi tên chỉ dài ra gấp 3 lần. Ở 135°, nó không thay đổi gì cả.
 - **Không phải ma trận nào cũng có những hướng như vậy.** Hãy thử phép xoay 90°: không bao giờ có lúc nào thẳng hàng.
-
-Hãy áp một ma trận lên mọi vector trong mặt phẳng. Phần lớn các vector bị đẩy lệch khỏi đường thẳng chứa chúng. Nhưng có vài vector đặc biệt vẫn nằm trên đường thẳng của mình — ma trận chỉ kéo giãn chúng (hoặc co lại, hoặc lật ngược). Đó là các **vector riêng** (eigenvector), và hệ số kéo giãn là **trị riêng** (eigenvalue).
-
-Nếu bạn mô tả không gian bằng cách lấy các vector riêng làm trục, một ma trận phức tạp sẽ trở nên đơn giản: "kéo giãn 3 lần theo trục này, 1 lần theo trục kia".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 330" width="520" role="img" aria-label="Ma trận biến đường tròn đơn vị thành một elip; các vector riêng giữ nguyên hướng">

@@ -14,6 +14,12 @@ aliases: [Derivative]
 
 ## Phóng to đến khi đường cong thành đường thẳng {#zoom-in-until-the-curve-is-straight}
 
+Phóng to đủ gần vào một đường cong trơn, bạn sẽ thấy nó trông như một đường thẳng. **Đạo hàm** tại một điểm là độ dốc của đường thẳng đó: "nếu dịch $$x$$ sang phải một lượng rất nhỏ, đầu ra sẽ thay đổi một lượng bằng (độ dốc) × (lượng đó)".
+
+- Độ dốc dương: hàm đang đi lên — muốn giảm nó thì dịch sang trái.
+- Độ dốc âm: hàm đang đi xuống — dịch sang phải.
+- Độ dốc bằng 0: một chỗ bằng phẳng — có thể là cực tiểu, cực đại hoặc một vùng phẳng (plateau). Không nhất thiết là cực tiểu: $$f(x) = x^3$$ có $$f'(0) = 0$$ tại một điểm uốn có tiếp tuyến nằm ngang.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,12 +39,6 @@ Bạn thấy gì?
 - **Độ dốc ổn định lại.** 3, rồi 2.1, rồi 2.01, và không bao giờ xuống dưới 2.
 - **Hai đường thẳng nhập làm một.** Khi hai điểm gần chạm nhau, đường cam và đường xanh lá trông như nhau.
 - **Từ phía bên kia cũng vậy.** Kéo h tới một số âm nhỏ: độ dốc tiến lên 2 từ bên dưới.
-
-Phóng to đủ gần vào một đường cong trơn, bạn sẽ thấy nó trông như một đường thẳng. **Đạo hàm** tại một điểm là độ dốc của đường thẳng đó: "nếu dịch $$x$$ sang phải một lượng rất nhỏ, đầu ra sẽ thay đổi một lượng bằng (độ dốc) × (lượng đó)".
-
-- Độ dốc dương: hàm đang đi lên — muốn giảm nó thì dịch sang trái.
-- Độ dốc âm: hàm đang đi xuống — dịch sang phải.
-- Độ dốc bằng 0: một chỗ bằng phẳng — có thể là cực tiểu, cực đại hoặc một vùng phẳng (plateau). Không nhất thiết là cực tiểu: $$f(x) = x^3$$ có $$f'(0) = 0$$ tại một điểm uốn có tiếp tuyến nằm ngang.
 
 Hình 1 cho thấy phép phóng to này trên một hàm thoạt nhìn chẳng hề đơn giản.
 

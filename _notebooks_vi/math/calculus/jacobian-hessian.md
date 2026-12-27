@@ -14,6 +14,8 @@ aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 
 ## Từ độ dốc đến gradient đến ma trận Jacobian {#from-slope-to-gradient-to-jacobian}
 
+Đạo hàm là xấp xỉ tuyến tính tốt nhất của một hàm ở gần một điểm. Với một đầu vào và một đầu ra, xấp xỉ đó là một con số (độ dốc). Với $$n$$ đầu vào và một đầu ra, nó là một vector (gradient). Với $$n$$ đầu vào và $$m$$ đầu ra, nó phải là một ánh xạ tuyến tính từ $$\mathbb{R}^n$$ vào $$\mathbb{R}^m$$ — tức là một ma trận: **ma trận Jacobian**.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,8 +35,6 @@ Bạn thấy gì?
 - **Nhìn từ xa, các đường bị cong**, và hai lưới khác nhau rõ rệt.
 - **Nhìn thật gần, chúng thẳng, song song và cách đều.** Đó đúng là điều một ma trận làm với một lưới.
 - **Mỗi điểm có ma trận riêng.** Chọn điểm khác thì J thay đổi.
-
-Đạo hàm là xấp xỉ tuyến tính tốt nhất của một hàm ở gần một điểm. Với một đầu vào và một đầu ra, xấp xỉ đó là một con số (độ dốc). Với $$n$$ đầu vào và một đầu ra, nó là một vector (gradient). Với $$n$$ đầu vào và $$m$$ đầu ra, nó phải là một ánh xạ tuyến tính từ $$\mathbb{R}^n$$ vào $$\mathbb{R}^m$$ — tức là một ma trận: **ma trận Jacobian**.
 
 ## Ma trận Jacobian của một lớp {#the-jacobian-of-a-layer}
 

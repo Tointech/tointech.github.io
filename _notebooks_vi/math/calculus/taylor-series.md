@@ -6,6 +6,7 @@ order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
 ---
+
 > **Vì sao quan trọng?** Ở gần bất kỳ điểm nào, một hàm trơn trông giống một đa thức: một hằng số, rồi một đường thẳng (gradient), rồi một parabol (độ cong). Gần như mọi lập luận về việc vì sao một optimizer chạy được, learning rate nào là an toàn, hay vì sao phương pháp Newton hội tụ nhanh đến thế đều là lập luận về hai hay ba số hạng đầu tiên của đa thức này.
 
 **Cần biết trước:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]]<br>**Đọc tiếp:** [[Gradient Descent]] · [[Convexity]] · [[Momentum and Adam]]
@@ -14,6 +15,8 @@ aliases: [Taylor Expansion]
 ## Một đa thức sao chép hàm số tại một điểm {#a-polynomial-that-copies-the-function-at-one-point}
 
 Máy tính không thể uốn một sợi dây thành đường cos. Nó chỉ biết cộng và nhân. Vậy nó tính $$\cos 2$$ bằng cách nào?
+
+Câu trả lời là một đa thức: một hằng số, cộng một bội số của $$x$$, cộng một bội số của $$x^2$$, và cứ thế tiếp tục. Tính nó chỉ cần cộng và nhân. Với các hệ số đúng, nó bám rất sát đường cos, và càng thêm nhiều số hạng thì phần bám sát càng rộng.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/taylor-series.svg" alt="" width="120" height="84">

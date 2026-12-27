@@ -12,6 +12,11 @@ tags: [linear-algebra]
 
 ## Hai cách hình dung: mũi tên và danh sách đặc trưng {#two-pictures-an-arrow-and-a-list-of-features}
 
+Có hai cách hình dung một vector, và học máy dùng cả hai liên tục.
+
+- **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
+- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Không ai vẽ một mũi tên 768 chiều, nhưng các phép tính thì giống hệt như trong 2 chiều.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -31,11 +36,6 @@ Bạn thấy gì?
 - **Thứ tự không quan trọng.** Đi theo a rồi b, hay theo b rồi a: các đường nét đứt gặp nhau tại cùng một điểm.
 - **Các con số chỉ việc cộng lại.** 3 + 1 = 4 bước về phía đông, 1 + 2 = 3 bước về phía bắc.
 - **Đi vòng không bao giờ ngắn hơn.** ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖. Hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.
-
-Có hai cách hình dung một vector, và học máy dùng cả hai liên tục.
-
-- **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
-- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Không ai vẽ một mũi tên 768 chiều, nhưng các phép tính thì giống hệt như trong 2 chiều.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Trong 768 chiều thì có còn đúng không?</summary>

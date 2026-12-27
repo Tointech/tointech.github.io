@@ -14,6 +14,11 @@ aliases: [Expectation, Variance]
 
 ## Điểm cân bằng và độ phân tán {#balance-point-and-spread}
 
+Hai con số cho biết gần hết những gì bạn muốn biết về một đại lượng ngẫu nhiên: tâm của nó ở đâu, và nó thường lệch khỏi đó bao xa.
+
+- **Kỳ vọng** (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình khi ta lấy mẫu độc lập rất nhiều lần.
+- **Phương sai** (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, **độ lệch chuẩn** (standard deviation) $$\sigma$$, có cùng đơn vị với dữ liệu — "khoảng cách điển hình tới giá trị trung bình".
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -33,11 +38,6 @@ Bạn thấy gì?
 - **Điểm cân bằng không hề di chuyển.** Nó là 3.5 dù có 1, 2, 4 hay 10 xúc xắc.
 - **Độ phân tán co lại.** σ đi từ 1.71 với một viên xuống 0.85 với bốn viên và 0.54 với mười viên: các lần ra cao và ra thấp bù trừ cho nhau.
 - **Gấp bốn lần số xúc xắc thì độ phân tán còn một nửa.** Hãy nhớ quy tắc này; nó sẽ trở lại ở cuối bài.
-
-Hai dấu màu xanh lá có tên gọi:
-
-- **Kỳ vọng** (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình khi ta lấy mẫu độc lập rất nhiều lần.
-- **Phương sai** (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, **độ lệch chuẩn** (standard deviation) $$\sigma$$, có cùng đơn vị với dữ liệu — "khoảng cách điển hình tới giá trị trung bình".
 
 Hai phân phối có thể có cùng giá trị trung bình nhưng độ phân tán rất khác nhau (Hình 1).
 

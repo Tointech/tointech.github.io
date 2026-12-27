@@ -13,27 +13,7 @@ aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 
 ## One question, two answers
 
-<div class="nb-scene">
-<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
-<div markdown="1">
-
-**A wins twice.** Treatment A works better than B for small kidney stones. It also works better for large ones. Can B still come out ahead when you count all patients together?
-
-</div>
-</div>
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
-<figcaption>Real numbers from 700 patients. Each block is as high as its success rate and as wide as its share of the patients. The green line is the rate for all patients together. Press Play to give both treatments the same mix of patients.</figcaption>
-</figure>
-
-What to notice:
-
-- **Yes, B can.** At the start B leads, 83% against 78%, although A is higher in both blue and orange.
-- **Look at the widths.** A was given mostly to large stones, the hard cases. B got mostly small ones.
-- **With the same mix, A leads.** No block changed its height. Only the comparison became fair.
-
-The table behind this figure comes [later in the note](#adjusting-by-hand). The same trap can turn a medical conclusion upside down.
+Two groups of people can differ in many ways besides the treatment they received. If you simply compare them, you may measure those other differences instead, however much data you have. Here is a real case where that happened.
 
 Does hormone therapy after menopause protect the heart? Large observational studies said yes. In the Nurses' Health Study, women currently on the therapy had a **hazard ratio** of 0.68 for coronary heart disease compared with women who had never used it: events happened at a 32% lower rate. Then a trial, the Women's Health Initiative, assigned women at random to the therapy or a placebo. In its first two years the hazard ratio was 1.68: more heart disease, not less.
 
@@ -83,6 +63,28 @@ The usual explanation is that women who chose the therapy were healthier to begi
 </figure>
 
 One problem with the first comparison: if the therapy raises risk early, women harmed in the first months stop being "current users", and those still on it years later are the ones who got through. No list of extra variables repairs that. The question has to be set up differently.
+
+<div class="nb-scene">
+<img src="/assets/img/notebook/scenes/causal-inference.svg" alt="" width="120" height="84">
+<div markdown="1">
+
+**A wins twice.** Unequal groups can even reverse an answer. In another study, treatment A works better than B for small kidney stones. It also works better for large ones. Can B still come out ahead when you count all patients together?
+
+</div>
+</div>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
+<figcaption>Real numbers from 700 patients. Each block is as high as its success rate and as wide as its share of the patients. The green line is the rate for all patients together. Press Play to give both treatments the same mix of patients.</figcaption>
+</figure>
+
+What to notice:
+
+- **Yes, B can.** At the start B leads, 83% against 78%, although A is higher in both blue and orange.
+- **Look at the widths.** A was given mostly to large stones, the hard cases. B got mostly small ones.
+- **With the same mix, A leads.** No block changed its height. Only the comparison became fair.
+
+The table behind this figure comes [later in the note](#adjusting-by-hand).
 
 ## What an effect is
 

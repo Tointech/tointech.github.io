@@ -13,11 +13,15 @@ aliases: [Gaussian, Normal Distribution]
 
 ## A bell from many small effects
 
+Add up many small, independent random effects and the total tends to look like a bell curve, whatever the individual effects look like (the **central limit theorem**). Heights, test scores and sensor noise are sums of many small causes, so they come out roughly Gaussian.
+
+The bell is described by just two numbers: where its centre is (the mean $$\mu$$) and how wide it is (the standard deviation $$\sigma$$). Nearly all the mass sits within 3 standard deviations of the centre.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gaussian-distribution.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Ten dice in a cup.** One die is flat: every face is equally likely. Now add up the faces of ten dice. What shape do the totals make: still flat, a triangle, or something else?
+**Ten dice in a cup.** One die is flat: every face is equally likely. Now add up the faces of several dice. How many dice does it take before the totals look like a bell?
 
 </div>
 </div>
@@ -32,10 +36,6 @@ What to notice:
 - **One die is flat, two make a triangle, four already look like a bell.**
 - **With ten dice the bell curve fits almost perfectly.** Nobody put a bell in; it came out of the adding.
 - **The middle wins because it can be reached in many ways.** An extreme total needs all dice to agree.
-
-Add up many small, independent random effects and the total tends to look like a bell curve, whatever the individual effects look like (the **central limit theorem**). Heights, test scores and sensor noise are sums of many small causes, so they come out roughly Gaussian.
-
-The bell is described by just two numbers: where its centre is (the mean $$\mu$$) and how wide it is (the standard deviation $$\sigma$$). Nearly all the mass sits within 3 standard deviations of the centre.
 
 ## The density and its two parameters
 

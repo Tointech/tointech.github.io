@@ -13,6 +13,8 @@ aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 
 ## From slope to gradient to Jacobian
 
+A derivative is the best linear approximation of a function near a point. For one input and one output that approximation is a number (a slope). For $$n$$ inputs and one output it is a vector (the gradient). For $$n$$ inputs and $$m$$ outputs it must be a linear map from $$\mathbb{R}^n$$ to $$\mathbb{R}^m$$ — a matrix: the **Jacobian**.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
 <div markdown="1">
@@ -32,8 +34,6 @@ What to notice:
 - **From far away the lines are bent**, and the two grids clearly differ.
 - **Close up they are straight, parallel and evenly spaced.** That is exactly what a matrix does to a grid.
 - **Each point has its own matrix.** Choose another point and J changes.
-
-A derivative is the best linear approximation of a function near a point. For one input and one output that approximation is a number (a slope). For $$n$$ inputs and one output it is a vector (the gradient). For $$n$$ inputs and $$m$$ outputs it must be a linear map from $$\mathbb{R}^n$$ to $$\mathbb{R}^m$$ — a matrix: the **Jacobian**.
 
 ## The Jacobian of a layer
 

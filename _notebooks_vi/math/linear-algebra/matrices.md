@@ -14,11 +14,15 @@ aliases: [Matrix, Matrix Multiplication]
 
 ## Ma trận là một hàm biến đổi không gian {#a-matrix-is-a-function-that-moves-space}
 
+Ma trận là một bảng số hình chữ nhật, nhưng hình ảnh hữu ích hơn là xem nó như một **hàm**: đưa vào một vector, nhận ra một vector. Ma trận chính là những hàm giữ cho các đường lưới luôn thẳng, song song và cách đều nhau, đồng thời giữ gốc tọa độ đứng yên — chúng kéo giãn, xoay, làm trượt và lật không gian, nhưng không bao giờ uốn cong nó.
+
+Phép biến đổi được xác định hoàn toàn bởi vị trí mà các vector cơ sở được đưa tới. Trong 2 chiều: $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Bốn con số, cả mặt phẳng.** Hãy tưởng tượng mặt phẳng được in một lưới ô vuông. Một ma trận 2 × 2 chỉ có bốn con số. Bốn con số có đủ để cho biết **mọi** điểm của mặt phẳng đi về đâu không?
+**Bốn con số, cả mặt phẳng.** Ma trận này chỉ có bốn con số: nơi hai mũi tên cơ sở rơi vào. Hãy chọn một điểm bất kỳ khác trên lưới. Bạn có biết nó sẽ rơi vào đâu trước khi bấm nút Phát không?
 
 </div>
 </div>
@@ -33,10 +37,6 @@ Bạn thấy gì?
 - **Đường thẳng vẫn thẳng**, các đường song song vẫn song song. Không có gì bị bẻ cong.
 - **Bốn con số chính là hai điểm đến.** Cột thứ nhất là nơi mũi tên (1, 0) rơi vào, cột thứ hai là nơi (0, 1) rơi vào.
 - **Mọi thứ còn lại tự suy ra.** Điểm (2, 1) là 2 bước theo mũi tên thứ nhất và 1 bước theo mũi tên thứ hai, cả trước lẫn sau.
-
-Ma trận là một bảng số hình chữ nhật, nhưng hình ảnh hữu ích hơn là xem nó như một **hàm**: đưa vào một vector, nhận ra một vector. Ma trận chính là những hàm giữ cho các đường lưới luôn thẳng, song song và cách đều nhau, đồng thời giữ gốc tọa độ đứng yên — chúng kéo giãn, xoay, làm trượt và lật không gian, nhưng không bao giờ uốn cong nó.
-
-Phép biến đổi được xác định hoàn toàn bởi vị trí mà các vector cơ sở được đưa tới. Trong 2 chiều: $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
 
 ## Tính Ax: theo hàng hay theo cột {#computing-ax-rows-or-columns}
 

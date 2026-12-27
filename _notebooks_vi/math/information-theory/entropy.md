@@ -4,17 +4,23 @@ updated: 2026-12-27
 order: 1
 tags: [information-theory]
 ---
+
 > **Vì sao quan trọng?** Entropy đo mức độ bất định của một phân phối, tức là trung bình bạn sẽ bất ngờ đến đâu khi thấy kết quả. Nó là thước đo đứng sau hàm mất mát cross-entropy dùng để huấn luyện các bộ phân loại và mô hình ngôn ngữ, đứng sau độ lợi thông tin (information gain) dùng để dựng decision tree (cây quyết định), và đứng sau phần thưởng entropy (entropy bonus) giúp các policy trong reinforcement learning (học tăng cường) tiếp tục khám phá.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Decision Trees and Ensembles]] · [[Language Models]]
 {: .nb-path}
 
 ## Độ bất ngờ, đo bằng bit {#surprise-measured-in-bits}
+
+**Độ bất ngờ** (surprise) có thể đo được. Nếu một sự kiện chắc chắn xảy ra thì việc thấy nó chẳng cho bạn biết gì (độ bất ngờ bằng 0). Nếu nó có xác suất 1/2 thì thấy nó giống như biết được câu trả lời cho một câu hỏi có/không, tức là **1 bit**. Xác suất 1/4 giống như hai câu hỏi có/không, tức 2 bit. Tổng quát, một kết quả có xác suất $$p$$ mang độ bất ngờ $$-\log_2 p$$ bit.
+
+**Entropy là độ bất ngờ trung bình.** Một đồng xu cân đối là khó đoán nhất có thể (1 bit mỗi lần tung). Một đồng xu ra mặt ngửa 90% số lần thì dễ đoán: bạn hiếm khi bất ngờ, nên entropy của nó thấp (0.47 bit). Một đồng xu hai mặt đều là ngửa có entropy bằng 0.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/entropy.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Hai đồng xu.** Một đồng xu cân đối. Một đồng xu khác ra mặt ngửa 90% số lần. Trước mỗi lần tung, đồng xu nào khiến bạn khó đoán hơn? Và một kết quả phải hiếm đến mức nào thì mới bất ngờ gấp đôi?
+**Hai đồng xu.** Một đồng xu cân đối. Đồng xu kia ra mặt ngửa 90% số lần. Đồng xu thứ hai có thể gây bất ngờ lớn hơn: một lần ra sấp hiếm hoi. Vậy vì sao độ bất ngờ *trung bình* của nó lại thấp hơn?
 
 </div>
 </div>
@@ -31,13 +37,10 @@ Bạn thấy gì?
 - **Trung bình cao nhất ở đồng xu cân đối**: 1 bit. Với 90% ngửa, nó là 0.47 bit, và 10% ngửa cũng cho đúng con số đó, vì chỉ có các xác suất là quan trọng.
 - **Ở hai đầu nó giảm về 0.** Một kết quả chắc chắn thì không bao giờ gây bất ngờ.
 
-Bây giờ hãy gắn con số cho **độ bất ngờ** (surprise). Nếu một sự kiện chắc chắn xảy ra thì việc thấy nó chẳng cho bạn biết gì (độ bất ngờ bằng 0). Nếu nó có xác suất 1/2 thì thấy nó giống như biết được câu trả lời cho một câu hỏi có/không, tức là **1 bit**. Xác suất 1/4 giống như hai câu hỏi có/không, tức 2 bit. Tổng quát, một kết quả có xác suất $$p$$ mang độ bất ngờ $$-\log_2 p$$ bit.
-
-**Entropy là độ bất ngờ trung bình.** Một đồng xu cân đối là khó đoán nhất có thể (1 bit mỗi lần tung). Một đồng xu ra mặt ngửa 90% số lần thì dễ đoán: bạn hiếm khi bất ngờ, nên entropy của nó thấp (0.47 bit). Một đồng xu hai mặt đều là ngửa có entropy bằng 0.
-
 Một cách hiểu khác: entropy là số câu hỏi có/không (số bit) trung bình tối thiểu cho mỗi kết quả, nếu bạn được phép mã hóa nhiều kết quả cùng lúc. Một lần tung riêng lẻ của đồng xu 90% vẫn cần một câu hỏi, nhưng một chuỗi dài các lần tung có thể mã hóa với khoảng 0.47 bit mỗi lần (xem [độ dài của mã tốt nhất](#entropy-is-the-length-of-the-best-code)).
 
 ## Vì sao độ bất ngờ là một logarit {#why-surprise-is-a-logarithm}
+
 Vì sao lại là $$-\log p$$ mà không phải, chẳng hạn, $$1/p$$ hay $$1 - p$$? Hãy liệt kê những gì một thước đo độ bất ngờ $$s(p)$$ cần thỏa mãn:
 
 1. Sự kiện chắc chắn thì không gây bất ngờ: $$s(1) = 0$$.
@@ -47,6 +50,7 @@ Vì sao lại là $$-\log p$$ mà không phải, chẳng hạn, $$1/p$$ hay $$1 
 Quy tắc 3 biến tích thành tổng, và đó chính là việc logarit làm. Thực ra, các hàm liên tục duy nhất có cả ba tính chất là $$s(p) = -c \log p$$ với một $$c > 0$$ nào đó, và chọn $$c$$ cũng chính là chọn cơ số của log, tức là chọn đơn vị. Với cơ số 2, đơn vị là **bit**, và cách hiểu "câu hỏi có/không" trở nên chính xác: nếu có 8 kết quả đồng khả năng thì mỗi kết quả có $$p = 1/8$$ và độ bất ngờ $$\log_2 8 = 3$$ bit, và đúng là 3 câu hỏi có/không (có nằm ở nửa đầu không? rồi ở phần tư nào? rồi là cái nào?) đủ để xác định câu trả lời.
 
 ## Entropy: độ bất ngờ trung bình {#entropy-the-average-surprise}
+
 Với một biến ngẫu nhiên rời rạc có phân phối $$p$$, entropy là kỳ vọng của độ bất ngờ:
 
 $$
@@ -54,6 +58,7 @@ H(p) = -\sum_x p(x) \log p(x) = \mathbb{E}_{x \sim p}\big[ -\log p(x) \big].
 $$
 
 - Với $$\log_2$$ thì đơn vị là **bit**; với log tự nhiên thì đơn vị là **nat** ($$1 \text{ bit} = \ln 2 \approx 0.693$$ nat). Code ML (các hàm loss của PyTorch) dùng nat; sách lý thuyết thông tin thường dùng bit. Chia số nat cho $$\ln 2$$ để ra số bit.
+
 <details class="nb-more" markdown="1">
 <summary markdown="span">Bốn quy tắc nhỏ, và trường hợp biến liên tục</summary>
 
@@ -68,6 +73,7 @@ Với biến liên tục, đại lượng tương tự là entropy *vi phân* (d
 </details>
 
 ### Đồng xu: entropy nhị phân {#a-coin-binary-entropy}
+
 Với một đồng xu có $$P(\text{heads}) = p$$, **entropy nhị phân** (binary entropy) là
 
 $$
@@ -80,6 +86,7 @@ $$
 - **Đồng xu lệch, $$p = 0.9$$:** $$H = -0.9 \log_2 0.9 - 0.1 \log_2 0.1$$ $$\approx 0.9 \cdot 0.152 + 0.1 \cdot 3.322$$ $$\approx 0.137 + 0.332 = 0.469$$ bit.
 
 ### Phân phối đều là bất định nhất {#the-uniform-distribution-is-the-most-uncertain}
+
 Với $$K$$ kết quả, $$H(p) \le \log K$$, và dấu bằng chỉ xảy ra với phân phối đều $$u(x) = 1/K$$. Nếu không biết điều gì khiến một kết quả dễ xảy ra hơn các kết quả khác, bạn bất định đến mức tối đa.
 
 <details class="nb-more" markdown="1">
@@ -104,6 +111,7 @@ Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đ
 </figure>
 
 ## Entropy là độ dài của mã tốt nhất {#entropy-is-the-length-of-the-best-code}
+
 **Ba chữ cái, hai ký hiệu.** Bạn phải gửi một danh sách dài gồm các chữ A, B, C mà chỉ dùng số 0 và 1. A chiếm một nửa, B và C mỗi chữ một phần tư. Ba chữ có nên dùng từ mã dài bằng nhau không?
 
 Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bit. Một mã đạt được mức này: A → `0`, B → `10`, C → `11`. Độ dài trung bình $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit — tính trung bình, không mã nào làm tốt hơn được.
@@ -123,6 +131,7 @@ Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay
 </details>
 
 ## Entropy đồng thời và entropy có điều kiện {#joint-and-conditional-entropy}
+
 Với hai biến, **entropy đồng thời** (joint entropy) $$H(X, Y)$$ đơn giản là entropy của cặp biến. **Entropy có điều kiện** (conditional entropy) là độ bất định còn lại trong $$Y$$ khi bạn đã biết $$X$$, lấy trung bình theo các giá trị của $$X$$:
 
 $$
@@ -174,6 +183,7 @@ Thống kê chữ cái của 1.06 triệu ký tự Shakespeare, đã chuyển v�
 </details>
 
 ## Entropy trong ML {#entropy-across-ml}
+
 - [[Cross-Entropy and KL Divergence]]: cross-entropy là độ bất ngờ trung bình khi bạn *kỳ vọng* một phân phối nhưng dữ liệu lại đến từ một phân phối khác; entropy là cận dưới của nó.
 - [[Decision Trees and Ensembles]]: mỗi lần tách nút được chọn để độ lợi thông tin lớn nhất, tức mức giảm entropy của nhãn sau khi tách.
 - [[Language Models]]: loss trên mỗi token được đo bằng nat (hoặc bit); khi loss tính bằng nat, perplexity $$= e^{\text{loss}}$$ là "số lựa chọn hiệu dụng" cho mỗi token.
@@ -217,6 +227,7 @@ Perplexity là $$e^{2.0} \approx 7.4$$: trung bình, mô hình bất định nh�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory) — lượng thông tin riêng (self-information), entropy Shannon, KL divergence.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về entropy.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chương 2 (Probabilities), mục về lý thuyết thông tin.

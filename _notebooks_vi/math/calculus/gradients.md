@@ -14,11 +14,17 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 
 ## Loss như một địa hình {#the-loss-as-a-landscape}
 
+Hãy hình dung loss là một vùng đồi núi trải trên mặt phẳng tham số, được vẽ thành bản đồ đường đồng mức (các đường nối những điểm có cùng độ cao). Khi bạn đứng tại một điểm:
+
+- **Đạo hàm riêng** là độ dốc bạn cảm nhận khi đi thẳng về hướng đông (chỉ $$x$$ thay đổi) hoặc thẳng về hướng bắc (chỉ $$y$$ thay đổi).
+- **Gradient** gộp chúng lại thành một mũi tên. Mũi tên này chỉ thẳng lên dốc, vuông góc với đường đồng mức bạn đang đứng, và độ dài của nó cho biết đồi dốc đến mức nào.
+- Đi **ngược chiều** gradient là cách xuống dốc nhanh nhất — đó chính là gradient descent.
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Trên một sườn đồi.** Bạn đứng trên sườn đồi và xoay chậm tại chỗ, đủ một vòng. Có bao nhiêu hướng mà mặt đất bằng phẳng? Và hướng nào dốc nhất?
+**Trên một sườn đồi.** Bây giờ hãy đứng yên tại một điểm trên sườn đồi và xoay chậm đủ một vòng. Có bao nhiêu hướng mà mặt đất bằng phẳng? Và ở giữa các hướng đó, độ dốc thay đổi thế nào?
 
 </div>
 </div>
@@ -34,12 +40,6 @@ Bạn thấy gì?
 - **Hướng ngược lại hoàn toàn là hướng xuống dốc nhất**, với độ dốc −6.32.
 - **Có hai hướng bằng phẳng.** Chúng chạy dọc theo đường đồng mức, vuông góc với mũi tên cam.
 - **Mọi độ dốc khác nằm trên một đường sóng trơn.** Chỉ hai con số, độ dốc về phía đông (2) và về phía bắc (6), đã xác định cả đường sóng.
-
-Hãy hình dung loss là một vùng đồi núi trải trên mặt phẳng tham số, được vẽ thành bản đồ đường đồng mức (các đường nối những điểm có cùng độ cao). Khi bạn đứng tại một điểm:
-
-- **Đạo hàm riêng** là độ dốc bạn cảm nhận khi đi thẳng về hướng đông (chỉ $$x$$ thay đổi) hoặc thẳng về hướng bắc (chỉ $$y$$ thay đổi).
-- **Gradient** gộp chúng lại thành một mũi tên. Mũi tên này chỉ thẳng lên dốc, vuông góc với đường đồng mức bạn đang đứng, và độ dài của nó cho biết đồi dốc đến mức nào.
-- Đi **ngược chiều** gradient là cách xuống dốc nhanh nhất — đó chính là gradient descent.
 
 Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý trong ba ý trên, với ví dụ xuyên suốt $$f(x, y) = x^2 + 3y^2$$ (Hình 1).
 

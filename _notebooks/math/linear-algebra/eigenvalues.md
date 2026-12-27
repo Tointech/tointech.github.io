@@ -13,11 +13,15 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Directions that only get stretched
 
+Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line — the matrix only stretches them (or shrinks, or flips them). Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
+
+If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
+
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/eigenvalues.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Looking for a special arrow.** A matrix moves every arrow. Turn an arrow x slowly through all directions and watch where the matrix sends it. Is there any direction in which the arrow stays on its own line?
+**Looking for a special arrow.** Turn an arrow x slowly through all directions and compare it with Ax, the place where the matrix sends it. How many special directions does this matrix have?
 
 </div>
 </div>
@@ -32,10 +36,6 @@ What to notice:
 - **Almost every arrow is knocked off its line.** The orange arrow points somewhere else.
 - **Two directions are special.** At 45° the arrow only gets 3 times longer. At 135° it does not change at all.
 - **Not every matrix has such directions.** Try the 90° rotation: nothing ever lines up.
-
-Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line — the matrix only stretches them (or shrinks, or flips them). Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
-
-If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 330" width="520" role="img" aria-label="The matrix maps the unit circle to an ellipse; eigenvectors keep their direction">
