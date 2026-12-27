@@ -475,6 +475,31 @@ module Notebooks
     end
   end
 
+  # The "Why it matters" quote that opens a note becomes a card with a heading, and moves above the Contents together
+  # with the "Builds on / Leads to" line below it. A note that opens in another way is left as it is.
+  module WhyCard
+    module_function
+
+    OPENING = %r{(<article class="post-content">\s*)<blockquote>\s*<p><strong>([^<]+)</strong>\s*(.*?)</blockquote>\s*(<p class="nb-path">.*?</p>)}m
+    TOC = '<nav class="nb-toc nb-page-toc"'
+
+    def apply(doc)
+      return unless doc.output && doc.data["layout"] == "notebook"
+
+      out = doc.output
+      m = out.match(OPENING)
+      return unless m
+
+      card = %(<section class="nb-why"><p class="nb-why-title">#{m[2].strip.chomp('.')}</p>\n<p>#{m[3]}</section>\n#{m[4]}\n)
+      toc = m.pre_match.rindex(TOC)
+      doc.output = if toc
+                     m.pre_match[0...toc] + card + m.pre_match[toc..] + m[1] + m.post_match
+                   else
+                     m.pre_match + m[1] + card + m.post_match
+                   end
+    end
+  end
+
   # The notebook is shared on its own: on its pages the browser tab and link previews read
   # "<note> · AI Notebook" instead of "<note> | <site owner>" (a `vi: book_title` in _data/notebooks.yml would rename it there).
   # Each page also gets hreflang links to itself and to the same page in the other language.
@@ -578,6 +603,7 @@ Jekyll::Hooks.register :documents, :post_render do |doc|
   Notebooks::ShareTitles.apply(doc)
   Notebooks::SearchIndex.add(doc)
   Notebooks::TextLayout.apply(doc)
+  Notebooks::WhyCard.apply(doc)
 end
 
 Jekyll::Hooks.register :site, :post_write do |site|

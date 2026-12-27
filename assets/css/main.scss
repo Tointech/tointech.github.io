@@ -699,13 +699,26 @@ html[data-theme="dark"] .nb-widget {
   --f2: #e76624;
   --f3: #00a888;
 }
-// "Why it matters" box at the top of a note
-.notebook-note .post-content > blockquote:first-child {
-  border-left: 3px solid var(--global-theme-color);
-  background: var(--global-code-bg-color, rgba(0, 0, 0, 0.03));
-  padding: 0.7rem 1rem;
-  font-size: 1rem;
-  color: var(--global-text-color);
+// "Why it matters" card at the top of a note (_plugins/notebooks.rb)
+.nb-why {
+  margin: 0.4rem 0 1rem;
+  padding: 0.8rem 1.1rem 0.85rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--global-theme-color) 7%, transparent);
+  > p {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  > p:last-child {
+    margin-bottom: 0;
+  }
+  > .nb-why-title {
+    margin-bottom: 0.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--global-theme-color);
+  }
 }
 .nb-book-num {
   flex-shrink: 0;
