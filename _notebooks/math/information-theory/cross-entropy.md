@@ -1,17 +1,34 @@
 ---
 title: Cross-Entropy and KL Divergence
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
 parents: [Loss Functions]
 ---
+
 > **Why it matters.** Cross-entropy is *the* loss for classification and language modeling: it scores how well a predicted distribution matches the true one. KL divergence is the "distance" between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.
 
 **Builds on:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Surprise under the wrong belief
+
+**Guess first.** The blue bars are what really happens. The orange bars are what you believe. What does a wrong belief cost you, and when does the cost disappear?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5],"play":true}'></div>
+<figcaption>Press Play: the belief q moves toward the truth p, and KL(p ‖ q) falls from 0.25 bits to 0. Below each outcome is its term p·log₂(p/q). At the start q gives A too little (+0.50) and C too much (−0.25). Then drag the bars yourself.</figcaption>
+</figure>
+
+What to notice:
+
+- **The cost is never negative.** However you drag the bars, KL does not go below 0.
+- **It is 0 only when the two sets of bars are equal.**
+- **Never say never.** Drag an orange bar to 0 while its blue bar is positive, and the cost becomes infinite.
+- **The two directions differ.** KL(p ‖ q) and KL(q ‖ p) happen to be equal at the start; drag any bar and they separate.
+
 Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$ — believing the wrong thing always costs extra surprise.
 
 That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
@@ -19,6 +36,7 @@ That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q)
 In training, $$p$$ is the data (often a one-hot label) and $$q$$ is the model's prediction. Minimizing cross-entropy pushes the model's distribution toward the data's.
 
 ## Cross-entropy = entropy + KL
+
 For distributions $$p$$ (true) and $$q$$ (model) over the same outcomes:
 
 $$
@@ -34,6 +52,7 @@ The last equality is one line: split the log of the ratio, $$\log \frac{p(x)}{q(
 - Since $$H(p)$$ does not depend on the model, **minimizing cross-entropy over $$q$$ = minimizing KL to $$p$$**.
 
 ### Three outcomes by hand
+
 **The widget's starting point, in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
 
 1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits.
@@ -48,14 +67,15 @@ The last equality is one line: split the log of the ratio, $$\log \frac{p(x)}{q(
 
 3. KL: $$1.75 - 1.5 = 0.25$$ bits. Directly: $$0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25$$. ✓
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5]}'></div>
-<figcaption>Try it: p = (0.5, 0.25, 0.25) and q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): q under-predicts A (+0.50) and over-predicts C (−0.25), so KL(p ‖ q) = 0.25 bits. Here KL(q ‖ p) happens to be 0.25 too; drag any bar and the two separate. Drag a q bar to 0 where p is positive and KL(p ‖ q) becomes infinite.</figcaption>
-</figure>
-
 Individual terms can be negative (outcome C above), but the total never is. Why not?
 
 ### Why KL is never negative
+
+The logarithm curve always lies below its tangent line. That one picture is enough: the gains from outcomes you overrated can never make up for the losses from outcomes you underrated.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof</summary>
+
 The proof needs one fact about the natural log: $$\ln t \le t - 1$$ for all $$t > 0$$, with equality only at $$t = 1$$ (the line $$t - 1$$ is tangent to $$\ln t$$ at $$t = 1$$, and $$\ln$$ is concave, so it stays below its tangent). Apply it with $$t = q(x)/p(x)$$, summing over the outcomes where $$p(x) > 0$$:
 
 $$
@@ -69,9 +89,12 @@ $$
 
 So $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$. Equality needs $$t = 1$$ in every term, i.e. $$q(x) = p(x)$$ wherever $$p(x) > 0$$, which (since both sum to 1) means $$q = p$$. Two corollaries: $$H(p, q) \ge H(p)$$, and the uniform distribution has the largest entropy (shown in [[Entropy]]).
 
+</details>
+
 ## Cross-entropy as a training loss
 
 ### One-hot labels: the classification loss
+
 With a one-hot label ($$p = 1$$ on the true class $$y$$, 0 elsewhere), the sum collapses to one term:
 
 $$
@@ -94,11 +117,28 @@ Figure 1 shows both effects for a real classifier, together with the forward/rev
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Three panels. a: histogram, on a log axis, of the cross-entropy loss of each of 1497 held-out handwritten digits; most correct digits have losses between 0.0001 and 0.1 nats, while the 83 misclassified digits, in red, sit at the right end between about 0.7 and 11 nats, a third of them beyond the dashed line at ln 10. b: against gradient-descent steps on a log axis, training cross-entropy falls to almost zero, test cross-entropy falls to a minimum near 0.19 (marked) and then rises slightly, and the test error rate flattens near 0.06. c: histogram of 150 iris petal lengths with two separate clumps near 1.5 cm and 4 to 6 cm; a wide blue Gaussian fitted by forward KL spans both clumps and the empty gap, while a narrow orange Gaussian fitted by reverse KL sits on the larger clump only." loading="lazy">
-<figcaption>Figure 1. Cross-entropy and KL computed on real data. (a) A linear softmax classifier for the 8×8 handwritten digits, trained on 300 of them by gradient descent and scored on the other 1497 (at the step where test cross-entropy is lowest, 0.187 nats). Correct answers cost little. The 83 mistakes (5.5% of digits) carry 73% of the total loss, and the worst one, with q(y) = 1.5·10⁻⁵, costs 11.1 nats on its own. (b) Without regularization the training loss keeps falling to 0.004 and training accuracy reaches 100%. The test error rate stays between 5.5% and 5.8% from step 3,000 on, while test cross-entropy creeps back up from 0.187 to 0.203 nats: the model grows more confident, which helps the loss on the right answers and hurts it on the wrong ones. (c) Petal lengths of 150 iris flowers have two clumps, setosa near 1.5 cm and the other two species at 3–7 cm. Taking p to be a smoothed histogram of the data, the Gaussian q that minimizes KL(p ‖ q) (blue) matches the data's mean and spread (3.75 cm, 1.79 cm) and covers both clumps. That puts 17% of its mass between 2 and 3 cm, where there is not a single flower. Minimizing KL(q ‖ p) (orange) gives mean 4.84 cm and spread 0.96 cm, which locks onto the larger clump and ignores the 50 setosas. Each fit is poor by the other measure: KL(p ‖ q) is 0.35 nats for blue and 1.62 for orange, while KL(q ‖ p) is 0.78 for blue and 0.39 for orange.
+<figcaption>Figure 1. Cross-entropy on real data. (a) Reading handwritten digits: the few mistakes (5.5%) carry 73% of the total loss. (b) Train too long and the test loss creeps up although the error rate stays the same: the model becomes overconfident. (c) Fitting one bell to two clumps: forward KL (blue) covers both, reverse KL (orange) picks one.
 <span class="nb-credit">Data: Optical Recognition of Handwritten Digits (Alpaydin and Kaynak) and Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 1 in detail: all the measurements</summary>
+
+Cross-entropy and KL computed on real data. (a) A linear softmax classifier for the 8×8 handwritten digits, trained on 300 of them by gradient descent and scored on the other 1497 (at the step where test cross-entropy is lowest, 0.187 nats). Correct answers cost little. The 83 mistakes (5.5% of digits) carry 73% of the total loss, and the worst one, with q(y) = 1.5·10⁻⁵, costs 11.1 nats on its own.
+
+(b) Without regularization the training loss keeps falling to 0.004 and training accuracy reaches 100%. The test error rate stays between 5.5% and 5.8% from step 3,000 on, while test cross-entropy creeps back up from 0.187 to 0.203 nats: the model grows more confident, which helps the loss on the right answers and hurts it on the wrong ones.
+
+(c) Petal lengths of 150 iris flowers have two clumps, setosa near 1.5 cm and the other two species at 3–7 cm. Taking p to be a smoothed histogram of the data, the Gaussian q that minimizes KL(p ‖ q) (blue) matches the data's mean and spread (3.75 cm, 1.79 cm) and covers both clumps. That puts 17% of its mass between 2 and 3 cm, where there is not a single flower. Minimizing KL(q ‖ p) (orange) gives mean 4.84 cm and spread 0.96 cm, which locks onto the larger clump and ignores the 50 setosas. Each fit is poor by the other measure: KL(p ‖ q) is 0.35 nats for blue and 1.62 for orange, while KL(q ‖ p) is 0.78 for blue and 0.39 for orange.
+
+</details>
+
 ### Minimizing cross-entropy is maximum likelihood
+
+Take the average loss over a dataset and group equal outcomes together. What you get is exactly the cross-entropy from the data to the model. So "make the data most probable" and "get as close as possible in KL" are the same goal.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation</summary>
+
 The link to MLE holds for any data, not just one-hot labels. Take samples $$x_1, \dots, x_n$$ and their **empirical distribution** $$\hat p(x) = (\text{number of times } x \text{ appears}) / n$$. Group the average NLL of a model $$q$$ by distinct values of $$x$$:
 
 $$
@@ -113,7 +153,10 @@ $$
 
 Maximum likelihood finds the model closest in KL to the data, and as $$n$$ grows $$\hat p$$ approaches the true distribution. Check with the coin of [[Maximum Likelihood and MAP Estimation]]: 7 heads in 10 gives $$\hat p = (0.7, 0.3)$$, so $$H(\hat p, q_\theta) = -0.7 \ln \theta - 0.3 \ln(1 - \theta)$$, which is the log-likelihood divided by $$-10$$. It is smallest at $$\theta = 0.7$$, where $$q_\theta = \hat p$$ and the KL is 0. For a classifier the same argument applies to each input: the loss averages $$H\big(p(\cdot \mid \mathbf{x}), q(\cdot \mid \mathbf{x})\big)$$ over the training inputs.
 
+</details>
+
 ### Soft targets: label smoothing and distillation
+
 Nothing forces the target $$p$$ to be one-hot.
 
 **Label smoothing** mixes the one-hot target with the uniform distribution $$u$$ over $$K$$ classes: $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. By linearity of the sum in $$p$$, the loss splits into two cross-entropies:
@@ -127,11 +170,17 @@ The second term grows when $$q$$ puts almost no mass on some class, so it stops 
 **Knowledge distillation** uses a large teacher model's predicted distribution as the target for a smaller student: the student minimizes $$H(p_{\text{teacher}}, q_{\text{student}})$$, which also teaches it which wrong answers are "nearly right".
 
 ## Forward and reverse KL
+
 Because KL is not symmetric, the order of the arguments is a modeling decision.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Two coins: the numbers in both directions</summary>
 
 **Two coins.** For $$p = (0.5, 0.5)$$ and $$q = (0.9, 0.1)$$:
 $$\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737$$ bits, but
 $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531$$ bits.
+
+</details>
 
 Look at which distribution the average is taken under.
 
@@ -151,6 +200,7 @@ Forward KL prefers the spread-out $$q$$ (it covers both modes, at the price of m
 </figure>
 
 ## Cross-entropy and KL across the book
+
 - [[Logistic Regression]] minimizes binary cross-entropy; [[Softmax]] regression and every neural classifier minimize categorical cross-entropy.
 - [[Language Models]] minimize the cross-entropy of the next token; perplexity is $$e^{H}$$ with $$H$$ in nats.
 - [[Autoencoders and VAEs]]: the VAE loss has a KL term $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ pulling the encoder toward the prior.
@@ -194,6 +244,7 @@ If that outcome turns up, its loss $$-\log 0$$ is infinite, and so is $$\mathrm{
 </details>
 
 ## Learn more
+
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, chapter 6 (Information theory), sections on relative entropy (KL divergence).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, chapter 2 (logistic regression and multi-class classification), where the cross-entropy loss is derived from maximum likelihood.

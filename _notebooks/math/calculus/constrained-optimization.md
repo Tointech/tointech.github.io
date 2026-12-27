@@ -1,10 +1,11 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
 ---
+
 > **Why it matters.** Many problems are "make this as small as possible, but obey these rules": a unit-length direction of maximum variance, a probability vector that sums to 1, a classifier whose margin constraints all hold. Lagrange multipliers turn such constrained problems into ordinary "set the gradient to zero" problems, the KKT conditions extend them to inequalities, and the dual problem they lead to is the heart of support vector machines and the kernel trick.
 
 **Builds on:** [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Taylor Series]]<br>**Leads to:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
@@ -17,6 +18,20 @@ You have 20 m of fence and want a rectangular pen of maximum area. With sides $$
 $$
 \text{maximize } xy \quad \text{subject to} \quad x + y = 10 .
 $$
+
+**Guess first.** Should the pen be long and thin, or square? And suppose you stand at one point of the line $$x + y = 10$$: how could you tell, without trying the others, that you cannot do better?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="constrained" data-config='{"x":1}'></div>
+<figcaption>Press Play. The point walks along the orange line x + y = 10. The thick blue curve joins all pens with the same area as the current one. The blue arrow is ∇f, the orange one ∇g (arrow lengths are not to scale).</figcaption>
+</figure>
+
+What to notice:
+
+- **While the blue curve crosses the line, you can do better.** The green arrow shows which way to slide.
+- **At (5, 5) the curve only touches the line.** The green arrow has vanished.
+- **At that moment the two arrows point the same way.** This is the test we were looking for, and it works for any constraint.
 
 Here you can **substitute**: $$y = 10 - x$$, so the area is $$x(10 - x) = 10x - x^2$$. Its derivative $$10 - 2x$$ is zero at $$x = 5$$, so the best pen is a square, $$x = y = 5$$, with area 25.
 
@@ -108,13 +123,25 @@ exactly the $$\lambda$$ we found. Raising the budget $$x + y$$ from 10 to 10.1 a
 
 ### A stationary point is a candidate, not an answer
 
+The two arrows also line up at the worst point, not only at the best. So the method gives you a short list of candidates, and you still compare them.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">When the conditions are not enough</summary>
+
 The Lagrange conditions are necessary, not sufficient: they find maxima, minima and saddle points on the constraint alike, and you still compare the candidates (or use [[Convexity]] to know there is only one). They also need $$\nabla g \neq 0$$ at the optimum; if the constraint surface has a kink or a cusp there, the tangency argument breaks.
+
+</details>
 
 ## Three results from one method
 
 Three facts used all over this book are one Lagrangian away.
 
 ### The maximum-entropy distribution is uniform
+
+If all you know is that the probabilities add up to 1, nothing singles out any outcome. The most uncertain choice treats them all alike: $$1/K$$ each.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation with a multiplier</summary>
 
 Which distribution $$p = (p_1, \dots, p_K)$$ over $$K$$ outcomes has the largest [[Entropy]] $$H(p) = -\sum_k p_k \log p_k$$? The constraint is $$\sum_k p_k = 1$$. With $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
 
@@ -124,7 +151,14 @@ $$
 
 The right side does not depend on $$k$$, so all $$p_k$$ are equal, and the constraint gives $$p_k = 1/K$$, with $$H = \log K$$. (We ignored $$p_k \ge 0$$; it turns out inactive, which the KKT section below makes precise.)
 
+</details>
+
 ### Softmax is a maximum-entropy choice
+
+Reward high scores, but also reward spreading the probability. The best compromise between the two wishes is exactly the softmax. The temperature $$T$$ says how much the spread is worth.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation, and where it returns</summary>
 
 Add a reward: maximize $$\sum_k p_k z_k + T\, H(p)$$ over distributions $$p$$, where $$z_k$$ are scores and $$T > 0$$ is a temperature. The first term wants all mass on the best score, the second wants spread. Stationarity gives $$z_k - T(\log p_k + 1) + \lambda = 0$$, so $$\log p_k = z_k / T + \text{const}$$ and, after normalizing,
 
@@ -134,7 +168,14 @@ $$
 
 This is [[Softmax]] with temperature: the distribution that collects the most score for a given amount of randomness. The same calculation gives the optimal policy of entropy-regularized RL and the closed form behind [[RLHF and DPO|DPO]].
 
+</details>
+
 ### The direction of maximum variance is the top eigenvector
+
+Turn a unit arrow $$\mathbf{w}$$ until the data are most spread out along it. At the best angle the two gradients line up again, and here that condition reads $$\Sigma\mathbf{w} = \lambda\mathbf{w}$$: an eigenvector.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation</summary>
 
 [[Principal Component Analysis]] looks for the unit vector $$\mathbf{w}$$ along which data with covariance $$\Sigma$$ vary most: maximize $$\mathbf{w}^\top \Sigma \mathbf{w}$$ subject to $$\mathbf{w}^\top \mathbf{w} = 1$$. Without the constraint the objective grows without bound by scaling $$\mathbf{w}$$. With $$\mathcal{L} = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda(\mathbf{w}^\top \mathbf{w} - 1)$$ and the identities from [[Jacobian, Hessian and Matrix Calculus]]:
 
@@ -143,6 +184,8 @@ $$
 $$
 
 The stationary points are the [[Eigenvectors|eigenvectors]] of $$\Sigma$$, and at each one the objective is $$\mathbf{w}^\top \Sigma \mathbf{w} = \lambda\, \mathbf{w}^\top \mathbf{w} = \lambda$$. So the maximum is the eigenvector with the **largest eigenvalue**, and the multiplier is the variance captured. For $$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ the answer is $$\mathbf{w} = (1, 1)/\sqrt2$$ with variance 3; the other stationary point, $$(1, -1)/\sqrt2$$ with variance 1, is the minimum.
+
+</details>
 
 ## Inequality constraints: the KKT conditions
 
@@ -175,9 +218,20 @@ Figure 2 checks the conditions on a real fit: least squares with a budget on the
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Three panels. a: grey elliptical contours of a least-squares loss over two weights, an orange disc of radius 0.4 for the constraint, and the constrained optimum on the disc's edge where a blue contour just touches the circle; at that point a blue arrow (gradient of the loss) points into the disc and an orange arrow (gradient of the constraint) points out of it along the same line; a dashed curve runs from the origin through the optimum to the unconstrained minimum outside the disc. b: the best achievable loss against the budget c, falling steeply and flattening at c = 0.46, with a dashed tangent of slope −0.62 at c = 0.16. c: the multiplier μ from the KKT conditions against c as a black curve falling from about 10 to 0 at c = 0.46, with orange dots for numerically measured slopes lying exactly on it." loading="lazy">
-<figcaption>Figure 2. Least squares on 342 Palmer penguins (body mass in kg from standardized flipper length and bill length, which are correlated at 0.66), subject to ‖w‖² ≤ c. (a) The unconstrained minimum w = (0.68, 0.03) lies outside the budget c = 0.16. The constrained optimum w* = (0.37, 0.14) is where a contour of L first touches the circle. There ∇L and ∇h are antiparallel, ∇L = −μ∇h with μ = 0.62, which is stationarity of the Lagrangian. The dashed curve collects the optima for every budget. (b) The best loss f*(c) has slope −μ at c = 0.16: raising the budget to 0.17 lowers the loss by 0.0059 kg², about 0.62 × 0.01. (c) The multiplier from the KKT conditions (black) equals the measured −df*/dc (dots, finite differences) to within 2·10⁻⁷. Past c = 0.46, the size of the unconstrained solution, the constraint is inactive and complementary slackness sets μ = 0. Read the other way, μ is the weight-decay coefficient of ridge regression (usually written λ): choosing it is choosing the price instead of the budget.
+<figcaption>Figure 2. Fitting a line to penguin data with a budget on the size of the weights. (a) The best allowed point is where a loss contour first touches the circle, and there the two gradients line up again. (b) The multiplier is the slope of this curve: the gain from a slightly larger budget. (c) Once the budget is large enough, the constraint stops mattering and the multiplier is 0.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 2 in detail: all the measurements</summary>
+
+Least squares on 342 Palmer penguins (body mass in kg from standardized flipper length and bill length, which are correlated at 0.66), subject to ‖w‖² ≤ c. (a) The unconstrained minimum w = (0.68, 0.03) lies outside the budget c = 0.16. The constrained optimum w\* = (0.37, 0.14) is where a contour of L first touches the circle. There ∇L and ∇h are antiparallel, ∇L = −μ∇h with μ = 0.62, which is stationarity of the Lagrangian. The dashed curve collects the optima for every budget.
+
+(b) The best loss f\*(c) has slope −μ at c = 0.16: raising the budget to 0.17 lowers the loss by 0.0059 kg², about 0.62 × 0.01.
+
+(c) The multiplier from the KKT conditions (black) equals the measured −df\*/dc (dots, finite differences) to within 2·10⁻⁷. Past c = 0.46, the size of the unconstrained solution, the constraint is inactive and complementary slackness sets μ = 0. Read the other way, μ is the weight-decay coefficient of ridge regression (usually written λ): choosing it is choosing the price instead of the budget.
+
+</details>
 
 ## Duality: bounding the answer from below
 
@@ -187,6 +241,11 @@ $$
 q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .
 $$
 
+Every value of $$q$$ is a guaranteed floor: no allowed point can go below it (**weak duality**). Looking for the highest floor is the **dual problem**. Its value $$d^\ast$$ can never exceed the true optimum $$p^\ast$$, and what is left between them is the **duality gap**.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof, and the dual problem written out</summary>
+
 **Weak duality.** Let $$\tilde{\mathbf{x}}$$ be any feasible point and $$\mu \ge 0$$. Then $$g_i(\tilde{\mathbf{x}}) = 0$$ and $$\mu_j h_j(\tilde{\mathbf{x}}) \le 0$$, so
 
 $$
@@ -195,9 +254,16 @@ $$
 
 Every dual value is a lower bound on every feasible value, so the best bound, the **dual problem** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, satisfies $$d^\ast \le p^\ast$$, the primal optimum. The difference $$p^\ast - d^\ast \ge 0$$ is the **duality gap**. The dual function is a minimum of functions that are affine in $$(\lambda, \mu)$$, so it is always concave: the dual problem is a nice one even when the primal is not.
 
+</details>
+
 **Strong duality.** For [[Convexity|convex]] problems (convex $$f$$ and $$h_j$$, affine $$g_i$$) and a strictly feasible point (Slater's condition), the gap is zero: $$d^\ast = p^\ast$$, and the KKT conditions are not only necessary but sufficient.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">A small check by hand</summary>
+
 A small check: minimize $$x^2$$ subject to $$x \ge 1$$, i.e. $$h = 1 - x \le 0$$. The answer is $$p^\ast = 1$$ at $$x = 1$$. The Lagrangian $$x^2 + \mu(1 - x)$$ is minimized over $$x$$ at $$x = \mu/2$$, so $$q(\mu) = \mu - \mu^2/4$$. This is maximized at $$\mu = 2$$ with $$q = 1$$: zero gap, and the dual's maximizer $$\mu = 2$$ is exactly the multiplier in the KKT conditions.
+
+</details>
 
 ## The SVM dual only needs dot products
 
@@ -206,6 +272,11 @@ A hard-margin [[Support Vector Machines|support vector machine]] separates point
 $$
 \min_{\mathbf{w}, b} \ \tfrac12 \lVert \mathbf{w} \rVert^2 \quad \text{subject to} \quad y_i(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \quad i = 1, \dots, n .
 $$
+
+Give every point its own multiplier $$\alpha_i$$ and remove $$\mathbf{w}$$ and $$b$$. What remains is a problem about the $$\alpha_i$$ only, and in it the data appear only as dot products $$\mathbf{x}_i^\top \mathbf{x}_j$$. The weights come back as $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">From the margin problem to its dual, step by step</summary>
 
 Give constraint $$i$$ the multiplier $$\alpha_i \ge 0$$. The Lagrangian is
 
@@ -229,12 +300,19 @@ $$
 \max_{\alpha \ge 0} \ \sum_i \alpha_i - \frac12 \sum_i \sum_j \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top \mathbf{x}_j \quad \text{subject to} \quad \sum_i \alpha_i y_i = 0 .
 $$
 
+</details>
+
 Two consequences carry the whole SVM chapter.
 
 - **Sparsity.** By complementary slackness, $$\alpha_i > 0$$ only for points exactly on the margin, $$y_i(\mathbf{w}^\top \mathbf{x}_i + b) = 1$$. These **support vectors** alone determine $$\mathbf{w}$$; moving any other point (without crossing the margin) changes nothing.
 - **Kernels.** The data enter only through dot products $$\mathbf{x}_i^\top \mathbf{x}_j$$, and so does prediction, since $$\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}$$. Replace every dot product by a kernel $$k(\mathbf{x}_i, \mathbf{x}_j)$$, a dot product in some feature space, and you get a nonlinear classifier without ever computing the features.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Two points by hand</summary>
+
 **Two points by hand.** Take $$\mathbf{x}_1 = (1, 1)$$ with $$y_1 = +1$$ and $$\mathbf{x}_2 = (-1, -1)$$ with $$y_2 = -1$$. The constraint $$\alpha_1 y_1 + \alpha_2 y_2 = 0$$ forces $$\alpha_1 = \alpha_2 = \alpha$$. The four terms $$y_i y_j \mathbf{x}_i^\top \mathbf{x}_j$$ are all $$2$$, so the dual objective is $$2\alpha - \tfrac12 \cdot 8\alpha^2 = 2\alpha - 4\alpha^2$$, maximized at $$\alpha = 1/4$$ with value $$1/4$$. Then $$\mathbf{w} = \tfrac14 (1, 1) - \tfrac14 (-1, -1) = (\tfrac12, \tfrac12)$$ and $$b = 0$$. Check: the primal value $$\tfrac12 \lVert \mathbf{w} \rVert^2 = \tfrac14$$ equals the dual value (zero gap); both points have $$y_i \mathbf{w}^\top \mathbf{x}_i = 1$$, so both are support vectors; and the margin width $$2/\lVert \mathbf{w} \rVert = 2\sqrt2$$ is the full distance between the points.
+
+</details>
 
 ## Constraints in modern ML
 

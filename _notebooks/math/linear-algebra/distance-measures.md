@@ -1,9 +1,10 @@
 ---
 title: Distance Measures
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [foundations, geometry]
 ---
+
 > **Why it matters.** Nearest-neighbour search, clustering, retrieval with embeddings and contrastive learning all rest on one question: which points are "close"? The distance you pick *defines* the answer, so the same data can have different nearest neighbours, clusters and search results under different measures.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Leads to:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
@@ -13,15 +14,36 @@ This is an index note: the notes that use a distance measure are listed below it
 
 ## Closeness depends on what you measure
 
+**Guess first.** Mark every point that is exactly one kilometre from your home. If you can fly, you get a circle. What shape do you get if you may only walk along the streets of a square grid?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="lp-ball" data-config='{"v":[3,4]}'></div>
+<figcaption>Press Play. The orange curve holds all points as far from the centre as the tip of v = (3, 4). With street distance (p = 1) it is a diamond and v is 7 away. With a straight ruler (p = 2) it is a circle and v is 5 away. When only the longest leg counts (p = ∞) it is a square and v is 4 away.</figcaption>
+</figure>
+
+What to notice:
+
+- **The point never moves.** Only the ruler changes, and the "distance" goes from 7 to 5 to 4.
+- **Each ruler has its own circle:** a diamond, a circle, a square.
+- **So "nearest" can change too.** Two points can swap places when you change the ruler.
+
 Ask "how far is the café?" and you get different answers on foot through a street grid (Manhattan), as the crow flies (Euclidean) or "it's the same direction as the station" (cosine). None is wrong; each measures a different notion of closeness. In ML the right one depends on what the features mean: magnitudes (use a norm of the difference), or only directions (use an angle).
 
 ## What makes a distance a metric
+
+Not every score deserves the name "distance". It has to behave like one: zero only between a point and itself, the same in both directions, and never shorter by a detour.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The three rules, written exactly</summary>
 
 A **distance** (metric) $$d(x, y)$$ must satisfy, for all $$x, y, z$$:
 
 1. $$d(x, y) \ge 0$$, and $$d(x, y) = 0$$ exactly when $$x = y$$;
 2. symmetry, $$d(x, y) = d(y, x)$$;
 3. the triangle inequality, $$d(x, z) \le d(x, y) + d(y, z)$$.
+
+</details>
 
 A **similarity** $$s(x, y)$$ goes the other way: larger means closer. Most distances on vectors come from a [[Dot Product and Norms|norm]] of the difference, $$d(x, y) = \lVert x - y \rVert$$; the Minkowski family is
 
@@ -135,9 +157,20 @@ Figure 3 puts numbers on the first caution and on the catalogue above, using two
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Three panels. a: grouped bars of 5-nearest-neighbour accuracy on the wine data for L1, L2, L-infinity and cosine distance; on raw units the accuracies are 76, 70, 69 and 84 percent, after standardizing 97, 97, 92 and 96 percent. b: scatter of standardized flipper length against body mass for Gentoo penguins, an elongated cloud tilted upward; grey dashed circles mark Euclidean distance 1, 2 and 3 from the centre, orange tilted ellipses mark Mahalanobis distance 1, 2 and 3; a black ring marks the point farthest by Euclidean distance, at the tip of the cloud's long axis, and an orange square marks a different point farthest by Mahalanobis distance, off to the side of the cloud. c: a 4 by 4 table of how often two distances pick the same nearest wine: L1 and L-infinity agree for 37 percent of wines, L2 and cosine for 77 percent." loading="lazy">
-<figcaption>Figure 3. Distances on real data. (a) Classifying 178 wines into their 3 cultivars by a vote of the 5 nearest other wines (each wine left out in turn). In raw units one measurement, proline (in the hundreds), swamps the other twelve, and every distance does poorly. After standardizing each feature, accuracy rises to 92–97%. Scale matters more than the choice among these four distances. (b) Flipper length and body mass of 123 Gentoo penguins are correlated (0.70). Euclidean distance draws circles around the centre and ranks the big penguin at the tip of the cloud (230 mm, 6.05 kg) as the most unusual. Mahalanobis distance draws ellipses that follow the cloud: by that measure the same bird is only 13th, and the most unusual is a heavy bird with average flippers (221 mm, 6.3 kg), unusual for its combination of values rather than its size. (c) Even after standardizing, the distances often disagree about which wine is nearest. L2 and cosine pick the same wine 77% of the time, L1 and L∞ only 37%.
+<figcaption>Figure 3. Distances on real data. (a) Telling 178 wines apart: rescaling each feature helps far more than the choice among these four distances. (b) Which penguin is unusual? Euclidean distance picks the big one; Mahalanobis distance picks one with an unusual combination of values. (c) The distances often disagree about the nearest wine.
 <span class="nb-credit">Data: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 3 in detail: all the measurements</summary>
+
+Distances on real data. (a) Classifying 178 wines into their 3 cultivars by a vote of the 5 nearest other wines (each wine left out in turn). In raw units one measurement, proline (in the hundreds), swamps the other twelve, and every distance does poorly. After standardizing each feature, accuracy rises to 92–97%. Scale matters more than the choice among these four distances.
+
+(b) Flipper length and body mass of 123 Gentoo penguins are correlated (0.70). Euclidean distance draws circles around the centre and ranks the big penguin at the tip of the cloud (230 mm, 6.05 kg) as the most unusual. Mahalanobis distance draws ellipses that follow the cloud: by that measure the same bird is only 13th, and the most unusual is a heavy bird with average flippers (221 mm, 6.3 kg), unusual for its combination of values rather than its size.
+
+(c) Even after standardizing, the distances often disagree about which wine is nearest. L2 and cosine pick the same wine 77% of the time, L1 and L∞ only 37%.
+
+</details>
 
 ## Distances inside ML methods
 

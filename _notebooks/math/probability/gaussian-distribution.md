@@ -1,21 +1,38 @@
 ---
 title: Gaussian Distribution
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
 ---
+
 > **Why it matters.** The bell curve is the default model of noise: measurement error, the spread of features, the initial weights of a network, the noise added in diffusion models. Assuming Gaussian noise is also the hidden reason the squared-error loss is everywhere.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## A bell from many small effects
+
+**Guess first.** One die is flat: every face is equally likely. Now add up the faces of ten dice. What shape do the totals make: still flat, a triangle, or something else?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dice" data-config='{"n":1}'></div>
+<figcaption>Press Play for one die, then choose 2, 4 and 10 dice. Finally switch on the bell curve: it has the same mean and the same spread as the dice.</figcaption>
+</figure>
+
+What to notice:
+
+- **One die is flat, two make a triangle, four already look like a bell.**
+- **With ten dice the bell curve fits almost perfectly.** Nobody put a bell in; it came out of the adding.
+- **The middle wins because it can be reached in many ways.** An extreme total needs all dice to agree.
+
 Add up many small, independent random effects and the total tends to look like a bell curve, whatever the individual effects look like (the **central limit theorem**). Heights, test scores and sensor noise are sums of many small causes, so they come out roughly Gaussian.
 
 The bell is described by just two numbers: where its centre is (the mean $$\mu$$) and how wide it is (the standard deviation $$\sigma$$). Nearly all the mass sits within 3 standard deviations of the centre.
 
 ## The density and its two parameters
+
 The density of $$X \sim \mathcal{N}(\mu, \sigma^2)$$ is
 
 $$
@@ -36,6 +53,7 @@ $$
 A notation trap: $$\mathcal{N}(0, 4)$$ usually means variance 4 ($$\sigma = 2$$), but `torch.normal(mean, std)` and `np.random.normal(loc, scale)` take the standard deviation.
 
 ### Heights by hand
+
 Adult heights in some population: $$\mu = 170$$ cm, $$\sigma = 10$$ cm.
 
 1. $$P(160 \le X \le 180)$$: that is $$\mu \pm 1\sigma$$, so about **68.3%**.
@@ -44,6 +62,12 @@ Adult heights in some population: $$\mu = 170$$ cm, $$\sigma = 10$$ cm.
 4. The average height of 25 random people is $$\mathcal{N}(170, 10^2/25)$$, i.e. $$\sigma = 2$$ cm: a 25-person average is almost always (95%) between 166 and 174 cm.
 
 ## What the normalizing constant does
+
+The shape is all in the exponential. The factor in front has one job: make the total area exactly 1. The area under the basic bell happens to be $$\sqrt{2\pi}$$, so we divide by it.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Where √(2π) comes from</summary>
+
 The shape is all in the exponential. The front factor $$1/\sqrt{2\pi\sigma^2}$$ has one job: make the total area exactly 1, so that $$p$$ is a probability density. Where does $$\sqrt{2\pi}$$ come from? Call the area under the basic bell $$I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx$$. There is no antiderivative in elementary functions, but there is a classic trick: square it and switch to polar coordinates ($$x^2 + y^2 = r^2$$, $$dx\,dy = r\,dr\,d\theta$$):
 
 $$
@@ -60,7 +84,12 @@ $$
 \int e^{-(x - \mu)^2 / (2\sigma^2)}\, dx = \sigma \int e^{-z^2/2}\, dz = \sigma\sqrt{2\pi} .
 $$
 
+</details>
+
 Stretching the curve sideways by $$\sigma$$ multiplies its area by $$\sigma$$, so the height must be divided by $$\sigma$$. That is why a wider Gaussian is lower (the widget above).
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">When a model learns σ, this factor matters</summary>
 
 The constant matters in ML whenever $$\sigma$$ is *learned*. The negative log-density is
 
@@ -70,7 +99,10 @@ $$
 
 Without the $$\log \sigma$$ term (which comes from the constant), a model could make the first term vanish by sending $$\sigma \to \infty$$ and claim every point is fine. With it, a large $$\sigma$$ is penalized, and the best $$\sigma$$ balances the two: setting the derivative with respect to $$\sigma$$ to zero gives $$\sigma^2 = (x - \mu)^2$$ for one point, the average squared error over many. Models that predict their own uncertainty (a regression head that outputs a mean and a variance, the decoder of a VAE) rely on this balance.
 
+</details>
+
 ## The central limit theorem
+
 There are two separate reasons the bell is everywhere, one about **sums** and one about **assumptions**. The first is the **central limit theorem (CLT)**. Let $$X_1, \dots, X_n$$ be independent copies of any random variable with mean $$\mu$$ and finite variance $$\sigma^2$$, and let $$S_n = X_1 + \dots + X_n$$. From [[Expectation and Variance]], $$S_n$$ has mean $$n\mu$$ and variance $$n\sigma^2$$; those two numbers are forced. The CLT says that the *shape* is forced too: the standardized sum
 
 $$
@@ -150,6 +182,12 @@ In ML, this is why a mini-batch gradient (an average of many per-example gradien
 Not everything is Gaussian, though. Heavy-tailed data (incomes, gradient norms, activation outliers in LLMs) produce far more extreme values than the 99.7% rule suggests, and a squared loss is then very sensitive to those outliers.
 
 ## Maximum entropy: the least committal choice
+
+The second reason is about assumptions. Suppose you know only the centre and the spread of a quantity. Which distribution adds the least that you do not know? The most uncertain one with that centre and spread, and that is the Gaussian.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The argument with KL divergence</summary>
+
 The second reason is about assumptions. Suppose all you know about a quantity is its mean and variance. Which distribution should you assume? The one that adds the least extra structure, i.e. the most uncertain one, the one with the largest [[Entropy]]. That is the Gaussian. The proof is three lines with the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative. Let $$p$$ be any density with mean $$\mu$$ and variance $$\sigma^2$$, and $$g = \mathcal{N}(\mu, \sigma^2)$$. Then
 
 $$
@@ -164,7 +202,10 @@ $$
 
 This depends only on the variance, so it is the same for $$p$$ and for $$g$$ itself, where it equals $$h(g)$$. Therefore $$h(p) \le h(g) = \tfrac12 \log(2\pi e\sigma^2)$$, with equality only when $$p = g$$. Choosing a Gaussian noise model is thus the least committal choice once you fix the noise level, which is one honest justification for squared-error losses.
 
+</details>
+
 ## Why squared error comes from Gaussians
+
 Suppose $$y = f(\mathbf{x}) + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. The negative log-density of one observation is
 
 $$
@@ -174,6 +215,7 @@ $$
 The second term does not depend on $$f$$, so maximizing the likelihood is the same as minimizing the squared error. That is [[Linear Regression]]'s loss, derived. [[Maximum Likelihood and MAP Estimation]] does the full derivation, including the estimate of $$\sigma$$.
 
 ## The multivariate Gaussian
+
 For a vector $$\mathbf{x} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$ and covariance matrix $$\Sigma$$:
 
 $$
@@ -181,6 +223,11 @@ p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\m
 $$
 
 Read it by building it up.
+
+Start with independent bells along perpendicular axes: together they make an oval hill, longer in one direction than in the other. Then turn the hill. Every multivariate Gaussian is made this way.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Building the formula in two steps</summary>
 
 **Independent coordinates.** If the $$x_i$$ are independent with variances $$\sigma_i^2$$, the joint density is the product of $$d$$ one-dimensional bells. The exponents add to $$-\tfrac12 \sum_i (x_i - \mu_i)^2/\sigma_i^2$$, and the constants multiply to $$\prod_i \sigma_i \sqrt{2\pi}$$. That is exactly the formula above with a diagonal $$\Sigma = \operatorname{diag}(\sigma_1^2, \dots, \sigma_d^2)$$.
 
@@ -190,13 +237,25 @@ $$
 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) = \mathbf{y}^\top \Lambda^{-1} \mathbf{y} = \sum_{i=1}^{d} \frac{y_i^2}{\lambda_i} .
 $$
 
-In these coordinates the Gaussian is a product of independent 1D Gaussians with variances $$\lambda_i$$. So every multivariate Gaussian is an axis-aligned one, rotated by $$U$$. The consequences:
+In these coordinates the Gaussian is a product of independent 1D Gaussians with variances $$\lambda_i$$. So every multivariate Gaussian is an axis-aligned one, rotated by $$U$$.
+
+</details>
+
+Three things to read off the picture of the hill:
 
 - **Contours are ellipses** (ellipsoids in higher dimensions): $$\sum_i y_i^2 / \lambda_i = r^2$$ has half-axes $$r\sqrt{\lambda_i}$$ along the [[Eigenvalues and Eigenvectors|eigenvectors]] $$\mathbf{u}_i$$.
 - **The normalizer measures volume:** $$\det \Sigma = \prod_i \lambda_i$$, so $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ is the product of the standard deviations along the axes, the multivariate version of dividing by $$\sigma$$.
 - **The exponent is a distance.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ is the **Mahalanobis distance**: Euclidean distance after rescaling each axis by its standard deviation. A step along a high-variance direction counts for less (Figure 2).
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">How to draw samples from it</summary>
+
 **Sampling (the reparameterization).** To draw $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, factor $$\Sigma = L L^\top$$ (for example with a Cholesky decomposition), draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ and set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. It has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Writing a sample as a deterministic function of parameters plus fixed noise is what lets [[Autoencoders and VAEs|VAEs]] backpropagate through sampling. [[Diffusion Models]] use the same form to make a noisy training example in one line and then predict its noise; with the usual fixed noise schedule the noising step has no parameters to learn, so no gradient needs to pass through it.
+
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Slices of a Gaussian are Gaussian again</summary>
 
 **Marginals and conditionals stay Gaussian.** Any subset of the coordinates is Gaussian (just keep the matching entries of $$\boldsymbol\mu$$ and $$\Sigma$$), and so is any coordinate given the others. In two dimensions, knowing $$X_1 = a$$ gives
 
@@ -205,6 +264,8 @@ X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_
 $$
 
 The mean moves along a straight line (slope $$\Sigma_{12}/\Sigma_{11}$$, the [[Linear Regression|regression]] slope), and the variance shrinks by an amount that does not depend on $$a$$. This closure is what makes Kalman filters and Gaussian processes computable in closed form.
+
+</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 440 300" width="440" role="img" aria-label="Elliptical contours of a 2D Gaussian with covariance [[2,1],[1,2]]; two points at the same Euclidean distance have different Mahalanobis distances">
@@ -232,6 +293,10 @@ The mean moves along a straight line (slope $$\Sigma_{12}/\Sigma_{11}$$, the [[L
 </figure>
 
 ### A 2D Gaussian by hand
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The numbers of Figure 2, step by step</summary>
+
 Take the Gaussian of Figure 2: mean $$\mathbf{0}$$, covariance $$\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$: each coordinate has variance 2, and they are positively correlated (correlation $$1/2$$).
 
 1. Eigenvectors: $$\Sigma (1, 1)^\top = (3, 3)^\top$$ and $$\Sigma (1, -1)^\top = (1, -1)^\top$$, so $$\lambda = 3$$ along $$(1, 1)$$ and $$\lambda = 1$$ along $$(1, -1)$$. Check: $$\det \Sigma = 4 - 1 = 3 = 3 \cdot 1$$.
@@ -240,16 +305,31 @@ Take the Gaussian of Figure 2: mean $$\mathbf{0}$$, covariance $$\Sigma = \begin
 4. Densities: $$p(\mathbf{x}) = e^{-q/2} / (2\pi\sqrt{3})$$ with $$q$$ the quadratic form, so $$p(A) \approx 0.0658$$ and $$p(B) \approx 0.0338$$, a ratio of $$e^{2/3} \approx 1.95$$. Same Euclidean distance, twice the density, because $$A$$ lies along the direction the data vary in.
 5. Conditioning: if we learn $$X_1 = 2$$, then $$X_2 \mid X_1 = 2 \sim \mathcal{N}\big(\tfrac12 \cdot 2,\ 2 - \tfrac12\big) = \mathcal{N}(1, 1.5)$$. The correlation moves our guess for $$X_2$$ from 0 to 1 and shrinks its variance from 2 to 1.5.
 
+</details>
+
 ### Checking the rules on real measurements
+
 How well do real data follow these rules? Figure 3 fits Gaussians to penguin measurements and counts. In two dimensions the fraction inside Mahalanobis distance $$r$$ should be $$1 - e^{-r^2/2}$$ (39%, 86% and 99% for $$r = 1, 2, 3$$), smaller than the 1D 68–95–99.7 because there are two directions to stray in.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Three panels. a: histogram of flipper lengths of 151 Adelie penguins with a fitted Gaussian of mean 190.0 mm and standard deviation 6.5 mm, and shaded one, two and three sigma bands; 70.9%, 96.0% and 99.3% of the birds fall inside them. b: Q-Q plot of standardized flipper lengths against Gaussian quantiles; the Adelie points lie on the diagonal, while the 342 penguins of all three species form an S-shape off it. c: scatter of bill length against bill depth for the Adelie penguins with the ellipses of a fitted 2D Gaussian at Mahalanobis distance 1, 2 and 3, containing 36%, 88% and 99% of the birds." loading="lazy">
-<figcaption>Figure 3. Fitting Gaussians to real measurements. (a) Flipper lengths of 151 Adelie penguins with the fitted N(190.0, 6.5²). The ±1σ, ±2σ and ±3σ bands hold 70.9%, 96.0% and 99.3% of the birds, close to 68.3%, 95.4% and 99.7%. (b) A Q-Q plot sorts the z-scores and plots them against the quantiles a Gaussian sample of the same size would have: Gaussian data lie on the diagonal. One species does (the steps come from lengths recorded in whole millimetres). Pooling all three species, 342 birds, gives an S-shape with short tails: a mixture of three bells is not a bell. (c) The 2D Gaussian fitted to Adelie bill length and depth (correlation 0.39). Its ellipses at Mahalanobis distance 1, 2 and 3 contain 36%, 88% and 99% of the birds, against 39%, 86% and 99% for an exact Gaussian. Within one well-defined group the Gaussian is a good description; across groups it is not.
+<figcaption>Figure 3. Do real measurements follow the bell? (a) The flipper lengths of one penguin species do: 71%, 96% and 99% of the birds lie within 1, 2 and 3 σ. (b) One species follows the diagonal; three species mixed together do not. (c) In two dimensions the ellipses hold about the expected share of birds.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 3 in detail: all the measurements</summary>
+
+Fitting Gaussians to real measurements. (a) Flipper lengths of 151 Adelie penguins with the fitted N(190.0, 6.5²). The ±1σ, ±2σ and ±3σ bands hold 70.9%, 96.0% and 99.3% of the birds, close to 68.3%, 95.4% and 99.7%.
+
+(b) A Q-Q plot sorts the z-scores and plots them against the quantiles a Gaussian sample of the same size would have: Gaussian data lie on the diagonal. One species does (the steps come from lengths recorded in whole millimetres). Pooling all three species, 342 birds, gives an S-shape with short tails: a mixture of three bells is not a bell.
+
+(c) The 2D Gaussian fitted to Adelie bill length and depth (correlation 0.39). Its ellipses at Mahalanobis distance 1, 2 and 3 contain 36%, 88% and 99% of the birds, against 39%, 86% and 99% for an exact Gaussian. Within one well-defined group the Gaussian is a good description; across groups it is not.
+
+</details>
+
 ## Gaussians across ML
+
 - [[Gaussian Mixture Models and EM]] model data as a weighted sum of several Gaussians.
 - [[Autoencoders and VAEs]] use a Gaussian prior on the latent code and the reparameterization $$\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon$$.
 - [[Diffusion Models]] add Gaussian noise step by step and learn to remove it.
@@ -294,6 +374,7 @@ $$\mathcal{N}\big(\tfrac{2}{4} \cdot 2,\ 3 - \tfrac{2^2}{4}\big) = \mathcal{N}(1
 </details>
 
 ## Learn more
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the part on the normal distribution (and the central limit theorem).
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section 6.5 (Gaussian Distribution) — marginals, conditionals, sums and linear transformations.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.9.3 (Gaussian Distribution).

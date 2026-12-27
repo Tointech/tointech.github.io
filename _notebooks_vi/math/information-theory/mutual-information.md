@@ -1,14 +1,31 @@
 ---
 title: Mutual Information
 subtitle: "Thông tin tương hỗ"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [information-theory]
 ---
+
 > **Vì sao quan trọng?** Thông tin tương hỗ (mutual information) đo việc biết một biến cho bạn biết bao nhiêu về một biến khác, tính bằng bit, và khác với hệ số tương quan, nó bắt được mọi kiểu phụ thuộc. Nó chính là "độ lợi thông tin" dùng để dựng decision tree (cây quyết định), là kim chỉ nam cho việc chọn đặc trưng (feature selection), và là đại lượng mà các hàm mục tiêu của contrastive learning như InfoNCE tìm cách tăng lên khi học biểu diễn (representation learning).
 
 **Cần biết trước:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
+
+**Hãy đoán trước.** Bạn ngồi trong một căn phòng không có cửa sổ và thấy người ta bước vào, vài người mang ô. Một chiếc ô cho bạn biết bao nhiêu về thời tiết? Và ở một thành phố như thế nào thì nó không cho biết gì cả?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="mutual" data-config='{}'></div>
+<figcaption>Bấm nút để chạy. Hình vuông được chia theo thời tiết (các hàng) và theo việc có mang ô hay không (xanh dương). Tính chung, tỉ lệ mang ô luôn là 31%. Thanh bên phải cho biết bao nhiêu phần bất định về thời tiết biến mất khi bạn thấy có ô hoặc không có ô.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Hai hàng chia như nhau: không có thông tin.** Nếu người ta mang ô bất kể mưa nắng, chiếc ô không nói lên điều gì.
+- **Chia khác nhau: có thông tin.** Với các con số dùng trong bài này, thấy một chiếc ô làm khả năng mưa tăng từ 30% lên 77%.
+- **Phần xanh lá chính là thông tin tương hỗ.** Ở đây nó là 0.348 trong số 0.881 bit, khoảng 40% độ bất định.
+
+Bảng số và phép tính nằm [ở bên dưới](#weather-and-umbrellas-in-bits). Trước hết: vì sao không dùng luôn hệ số tương quan?
 
 ## Hệ số tương quan bỏ sót sự phụ thuộc {#correlation-misses-dependence}
 
@@ -36,6 +53,11 @@ $$
 
 ### Nó có tính đối xứng {#it-is-symmetric}
 
+Định nghĩa hỏi $$Y$$ nói gì về $$X$$. Hỏi theo chiều ngược lại, $$X$$ nói gì về $$Y$$, bạn được cùng một con số.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh</summary>
+
 Định nghĩa trên dành cho $$X$$ một vai trò đặc biệt, nhưng kết quả không phụ thuộc vào việc bạn gọi biến nào là $$X$$. Dùng quy tắc chuỗi cho entropy ([[Entropy]]) theo cả hai chiều:
 
 $$
@@ -47,6 +69,8 @@ Sắp xếp lại đẳng thức thứ hai:
 $$
 H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
 $$
+
+</details>
 
 Vậy $$I(X; Y) = I(Y; X)$$: tính trung bình, $$Y$$ cho bạn biết về $$X$$ nhiều đúng bằng $$X$$ cho bạn biết về $$Y$$. Cộng $$H(X \mid Y)$$ và $$H(Y \mid X)$$ vào ta được dạng thứ ba,
 
@@ -72,6 +96,9 @@ $$
 I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Kiểm tra: cùng con số đó, tính từ phía bên kia</summary>
+
 Bây giờ kiểm tra tính đối xứng từ phía bên kia. $$H(U) = H_2(0.31) = 0.893$$ bit. Khi trời mưa, xác suất mang ô là $$0.24/0.30 = 0.8$$; khi trời khô ráo, xác suất đó là $$0.07/0.70 = 0.1$$. Vậy
 
 $$
@@ -79,6 +106,8 @@ H(U \mid W) = 0.30 \cdot H_2(0.8) + 0.70 \cdot H_2(0.1) = 0.30 \cdot 0.722 + 0.7
 $$
 
 và $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bit. ✓ Ở đây $$H_2(q) = -q\log_2 q - (1 - q)\log_2(1 - q)$$ là entropy nhị phân. Cuối cùng, $$H(W) + H(U) - H(W, U) = 0.881 + 0.893 - 1.426 = 0.348$$, với $$H(W, U) = 1.426$$ là entropy của bốn ô trong bảng.
+
+</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Biểu đồ Venn: hai đường tròn chồng lên nhau H(X) và H(Y); phần giao là thông tin tương hỗ, phần còn lại của mỗi đường tròn là một entropy có điều kiện, phần hợp là entropy đồng thời">
@@ -110,6 +139,11 @@ $$
 I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)} .
 $$
 
+Trong hình ở đầu bài, đây là khoảng cách từ hình vuông hiện tại tới hình vuông có hai hàng thẳng hàng, tức hình mà chiếc ô không nói lên điều gì.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép suy ra</summary>
+
 **Chứng minh.** Bắt đầu từ $$H(X) - H(X \mid Y)$$ và viết cả hai dưới dạng kỳ vọng theo phân phối đồng thời:
 
 $$
@@ -121,6 +155,8 @@ Nhân cả tử và mẫu bên trong log với $$p(Y)$$ và dùng $$p(x \mid y)\
 $$
 = \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
 $$
+
+</details>
 
 Từ các tính chất của [[KL Divergence]] suy ra ngay ba điều.
 
@@ -162,7 +198,12 @@ $$
 
 Lấy điều kiện có thể làm thông tin giảm đi hoặc tăng lên. Nếu hai người chỉ mang ô vì trời mưa thì chiếc ô của người này cho biết đôi điều về chiếc ô của người kia, nhưng khi đã biết thời tiết thì không còn nữa. Ở chiều ngược lại, cho $$X$$ và $$Y$$ là hai lần tung đồng xu cân đối, còn $$Z$$ cho biết chúng có khác nhau hay không. Khi đó $$I(X; Y) = 0$$ nhưng $$I(X; Y \mid Z) = 1$$ bit. Vì vậy, chấm điểm từng đặc trưng một có thể bỏ sót một cặp đặc trưng chỉ có tính quyết định khi đi cùng nhau.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Bất đẳng thức xử lý dữ liệu, suy ra từ quy tắc chuỗi</summary>
+
 Quy tắc chuỗi cũng chứng minh được bất đẳng thức xử lý dữ liệu. Nếu $$Z$$ chỉ được tính từ $$Y$$ thì $$I(X; Z \mid Y) = 0$$, và hai cách khai triển ở trên cho $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+
+</details>
 
 ## Độ lợi thông tin trong decision tree {#information-gain-in-decision-trees}
 
@@ -196,6 +237,9 @@ $$
 
 **Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1, không ứng viên nào nổi bật, và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; Poole và cộng sự (2019) chỉ ra rằng không cần đến nó. Chứng minh dưới đây đúng với mọi critic.)
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh cho mọi hàm chấm điểm</summary>
+
 **Chứng minh.** Gọi cặp thật là $$y_1$$ và các ứng viên còn lại là $$y_2, \dots, y_N$$. Khi biết $$x$$, các ứng viên thực sự có mật độ $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Dùng critic để định nghĩa một mật độ cạnh tranh:
 
 $$
@@ -207,6 +251,8 @@ Tích phân của nó bằng 1: khi mọi $$y_j$$ đều được lấy từ $$p
 $$
 0 \le \mathbb{E}\left[\log \frac{p(y_1 \mid x)}{p(y_1)}\right] - \mathbb{E}\left[\log \frac{N f(x, y_1)}{\sum_j f(x, y_j)}\right] = I(X; Y) - \big(\log N - \mathcal{L}_{\text{InfoNCE}}\big) .
 $$
+
+</details>
 
 **Hệ quả.**
 
@@ -253,7 +299,12 @@ $$
 
 Hình 3 cho thấy mức trần làm méo phép đo như thế nào. Các cận khác, như công thức Donsker–Varadhan đứng sau MINE (Belghazi và cộng sự, 2018), không chứa $$\log N$$. Đổi lại, chúng chịu nhiễu lớn: chúng lấy trung bình các hàm mũ, vốn bị chi phối bởi những giá trị khổng lồ nhưng hiếm, và ngay cả với critic hoàn hảo, phương sai của trung bình đó vẫn tăng ít nhất cỡ $$e^{I}/n$$ (Song và Ermon, 2020).
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Không phương pháp nào thoát được điều này</summary>
+
 McAllester và Stratos (2020) chứng minh rằng không có phương pháp khéo léo nào thoát được. Lấy bất kỳ quy trình nào đưa ra cận dưới với độ tin cậy 99% cho thông tin tương hỗ, *dù phân phối là gì*. Từ $$N \ge 50$$ mẫu, với xác suất ít nhất 0.96, nó sẽ báo không quá $$2 \ln N + 5$$ nat. Một triệu mẫu không thể xác nhận quá khoảng 33 nat. Lý do: một phân phối có thể giấu một sự kiện hiếm, với xác suất cỡ $$1/N$$, khiến giá trị thật trở nên nhỏ, và mẫu nhiều khả năng không để lộ điều đó.
+
+</details>
 
 Vì vậy, hãy đọc một ước lượng bằng mạng nơ-ron như một cận dưới, không phải một phép đo, và thử bộ ước lượng trên dữ liệu tổng hợp đã biết đáp số. Muốn có giá trị lớn thì cần giả định về phân phối.
 

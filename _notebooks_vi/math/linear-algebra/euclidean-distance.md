@@ -1,17 +1,32 @@
 ---
 title: Euclidean Distance
 subtitle: "Khoảng cách Euclid"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
+
 > **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách "đo bằng thước kẻ", và nó ẩn mình trong rất nhiều phần của học máy: phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k-nearest neighbours (kNN) được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Nắm được hai điểm yếu của nó — thang đo của đặc trưng và số chiều cao — sẽ giúp bạn đỡ tốn rất nhiều công debug.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Đọc tiếp:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
 ## Định lý Pythagoras trong d chiều {#pythagoras-in-d-dimensions}
+
+**Hãy đoán trước.** Để đi từ góc phố này tới góc phố kia, bạn đi 3 khối nhà theo chiều ngang và 4 khối lên trên. Đường thẳng nối hai điểm dài bao nhiêu: 7, 5, hay một số khác?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="vectors" data-config='{"a":[1,1],"b":[4,5],"show":"distance","play":"legs"}'></div>
+<figcaption>Bấm nút Đi. Từ đầu mũi tên a = (1, 1) tới đầu mũi tên b = (4, 5): 3 theo chiều ngang, 4 lên trên, rồi đường thẳng (xanh lá) dài 5. Hãy kéo các đầu mũi tên để thử những cặp khác.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Đường thẳng ngắn hơn quãng đường đi bộ.** Là 5, không phải 3 + 4 = 7.
+- **Các bình phương cộng lại được, còn độ dài thì không.** 3² + 4² = 9 + 16 = 25 = 5².
+- **Thêm chiều thì thêm cạnh.** Có 100 tọa độ thì có 100 cạnh, và quy tắc vẫn như cũ.
 
 Đó là độ dài đoạn thẳng nối hai điểm, tính bằng định lý Pythagoras áp dụng cho từng tọa độ: lấy phần chênh lệch theo mỗi trục, bình phương lên, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương.
 
@@ -119,6 +134,9 @@ Kiểm tra đẳng thức thứ nhất trên ví dụ ở trên: $$\lVert x \rVe
 
 ## Điểm yếu 1: đơn vị quyết định láng giềng {#weak-spot-1-units-decide-the-neighbour}
 
+**Hãy đoán trước.** Chỉ cần ghi chiều cao bằng mét thay vì xentimét, bạn có thể làm thay đổi người "gần" mình nhất không?
+{: .nb-ask}
+
 Mỗi tọa độ được tính theo đơn vị riêng của nó, nên một đặc trưng đo bằng những con số lớn sẽ lấn át các đặc trưng khác. Cách khắc phục: chuẩn hóa từng đặc trưng, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, trước khi tính khoảng cách. (Khoảng cách Mahalanobis còn đi xa hơn và loại bỏ cả tương quan giữa các đặc trưng.)
 
 Ba người được mô tả bằng (chiều cao, thu nhập tính bằng nghìn €): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Ai gần A nhất?
@@ -132,7 +150,12 @@ Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay �
 
 Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Với dữ liệu thật thì tệ đến mức nào?</summary>
+
 Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của chúng phụ thuộc lẫn nhau. Với 1797 ảnh chữ số trong bài [[Vectors]], mỗi ảnh 64 điểm ảnh, khoảng chênh tương đối, định nghĩa như trong Hình 1, vào khoảng 3.1 (lần lượt lấy từng ảnh làm điểm truy vấn, rồi lấy trung vị); với 1797 điểm ngẫu nhiên phân bố đều trong 64 chiều, nó chỉ khoảng 0.6. Và với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải chúng có bao nhiêu tọa độ.
+
+</details>
 
 Điểm ảnh thô còn cho thấy một vấn đề thứ hai: khoảng cách giữa hai đầu vào không nhất thiết phản ánh điều ta hiểu là "giống nhau". Hình 2 cho thấy một bức ảnh và ba bản chỉnh sửa của nó, cả ba đều cách ảnh gốc cùng một khoảng cách Euclid, khi coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh.
 
@@ -144,10 +167,17 @@ Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của ch
 
 ## Khoảng cách Euclid trong học máy {#euclidean-distance-inside-ml}
 
+Nhiều phương pháp tối thiểu hóa hoặc so sánh bình phương khoảng cách Euclid, thường mà không nói ra.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Bốn phương pháp dựa trên khoảng cách này</summary>
+
 - [[Linear Regression]]: phương pháp bình phương tối thiểu cực tiểu hóa bình phương độ dài Euclid của vector phần dư $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] tìm không gian con làm cực tiểu sai số tái tạo theo bình phương khoảng cách Euclid.
 - [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$; lề (margin) cũng là một khoảng cách Euclid.
 - [[Gaussian Mixture Models and EM]]: một hàm mật độ Gauss đẳng hướng chỉ phụ thuộc vào $$x$$ thông qua $$\lVert x - \mu \rVert^2$$.
+
+</details>
 
 ## Tự kiểm tra {#check-yourself}
 

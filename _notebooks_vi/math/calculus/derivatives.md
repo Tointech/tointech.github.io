@@ -1,17 +1,33 @@
 ---
 title: Derivatives
 subtitle: "Đạo hàm"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [calculus]
 aliases: [Derivative]
 ---
+
 > **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là nhích dần các tham số sao cho loss giảm xuống. Đạo hàm cho bạn biết: với một cú nhích rất nhỏ, loss thay đổi bao nhiêu và theo chiều nào — tức là nó chỉ cho bạn nên đi về phía nào. Mọi optimizer trong học sâu đều được xây dựng trên chính con số này (và trên phiên bản nhiều biến của nó, gradient).
 
 **Cần biết trước:** chỉ cần đại số phổ thông — chương giải tích bắt đầu từ đây<br>**Đọc tiếp:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Taylor Series]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## Phóng to đến khi đường cong thành đường thẳng {#zoom-in-until-the-curve-is-straight}
+
+**Hãy đoán trước.** Kẻ một đường thẳng qua hai điểm của đường cong $$y = x^2$$. Bây giờ trượt điểm thứ hai về phía điểm thứ nhất. Độ dốc của đường thẳng sẽ tăng vọt, nhảy lung tung, hay ổn định ở một con số?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>
+<figcaption>Bấm nút để chạy: h co từ 1 về gần 0. Đường cam qua hai điểm bắt đầu với độ dốc (4 − 1)/1 = 3 rồi biến thành tiếp tuyến màu xanh lá có độ dốc 2. Bạn cũng có thể kéo từng điểm.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Độ dốc ổn định lại.** 3, rồi 2.1, rồi 2.01, và không bao giờ xuống dưới 2.
+- **Hai đường thẳng nhập làm một.** Khi hai điểm gần chạm nhau, đường cam và đường xanh lá trông như nhau.
+- **Từ phía bên kia cũng vậy.** Kéo h tới một số âm nhỏ: độ dốc tiến lên 2 từ bên dưới.
+
 Phóng to đủ gần vào một đường cong trơn, bạn sẽ thấy nó trông như một đường thẳng. **Đạo hàm** tại một điểm là độ dốc của đường thẳng đó: "nếu dịch $$x$$ sang phải một lượng rất nhỏ, đầu ra sẽ thay đổi một lượng bằng (độ dốc) × (lượng đó)".
 
 - Độ dốc dương: hàm đang đi lên — muốn giảm nó thì dịch sang trái.
@@ -27,6 +43,7 @@ Hình 1 cho thấy phép phóng to này trên một hàm thoạt nhìn chẳng h
 </figure>
 
 ## Đạo hàm là giới hạn của độ dốc cát tuyến {#the-derivative-as-a-limit-of-secant-slopes}
+
 Đạo hàm của $$f$$ tại $$x$$ là giới hạn của độ dốc **cát tuyến** (secant) — đường thẳng đi qua hai điểm gần nhau trên đồ thị:
 
 $$
@@ -34,11 +51,6 @@ f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.
 $$
 
 Khi $$h$$ nhỏ dần, cát tuyến biến thành **tiếp tuyến** (tangent).
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>
-<figcaption>Thử xem: với f(x) = x² tại x = 1, cát tuyến nối tới x + h = 2 có độ dốc (4 − 1)/1 = 3. Kéo h về 0 (từ phía nào cũng được) và cát tuyến màu cam biến thành tiếp tuyến màu xanh lá có độ dốc f′(1) = 2. Sau đó chọn |x|, đặt x = 0 rồi so sánh các giá trị h dương và âm nhỏ.</figcaption>
-</figure>
 
 Cùng giới hạn đó, nhưng bằng con số. Với $$f(x) = x^2$$ tại $$x = 1$$, ta tính $$\frac{f(1 + h) - f(1)}{h}$$:
 
@@ -50,7 +62,10 @@ Các giá trị tiến dần về $$2$$, và quả thật $$f'(x) = 2x$$ cho $$f
 
 Không phải hàm nào cũng có đạo hàm ở mọi điểm. $$\lvert x \rvert$$ và ReLU có một chỗ gãy tại 0. Với $$\lvert x \rvert$$, tỉ số trên bằng $$+1$$ với mọi $$h > 0$$ và bằng $$-1$$ với mọi $$h < 0$$ (với ReLU là $$+1$$ và $$0$$), nên không có một giới hạn duy nhất. Trong thực tế, các framework chỉ đơn giản chọn một giá trị tại đó (gọi là một "subgradient").
 
+Bạn có thể thấy điều này ở hình đầu tiên: chọn $$\lvert x \rvert$$, đặt $$x = 0$$, rồi so sánh một h dương nhỏ với một h âm nhỏ.
+
 ## Tiếp tuyến như một phép xấp xỉ {#the-tangent-line-as-an-approximation}
+
 Ở gần $$x$$, hàm số được mô tả tốt bởi tiếp tuyến của nó:
 
 $$
@@ -66,6 +81,12 @@ $$
 </figure>
 
 ### Tiếp tuyến xấp xỉ tốt đến đâu? {#how-good-is-the-tangent-line}
+
+Rất tốt, miễn là bước đi nhỏ. Giảm bước đi một nửa thì sai số nhỏ đi khoảng bốn lần: nó thay đổi theo $$h^2$$, còn bản thân mức thay đổi thì theo $$h$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Sai số, tính chính xác</summary>
+
 Chữ "xấp xỉ" có thể phát biểu một cách chặt chẽ, và phát biểu chặt chẽ đó cũng chính là định nghĩa đạo hàm dùng được cho nhiều biến. Ta viết sai số của tiếp tuyến thành
 
 $$
@@ -80,9 +101,12 @@ $$
 
 nên phần tiếp tuyến là $$2x\,h$$ và sai số là $$h^2$$. Giảm bước đi một nửa thì sai số giảm 4 lần. Tổng quát, với một hàm $$f$$ trơn, sai số vào khoảng $$\tfrac12 f''(x)\, h^2$$ (số hạng tiếp theo của [[Taylor Series|chuỗi Taylor]]). Tính chất then chốt: sai số co lại **nhanh hơn** $$h$$, tức là $$\text{error}(h) / h \to 0$$. Chính điều này làm cho $$f'(x)$$ là độ dốc *tốt nhất*: mọi độ dốc khác đều để lại một sai số tỉ lệ với $$h$$.
 
+</details>
+
 Điều này có ý nghĩa thực tế trực tiếp. Một bước gradient dựa vào tiếp tuyến, và chỉ đáng tin khi số hạng $$h^2$$ còn nhỏ so với số hạng $$h$$. Độ cong lớn hoặc bước đi lớn sẽ làm xấp xỉ này hỏng; đó là lý do learning rate không thể lớn tùy ý.
 
 ### Một bước học {#one-step-of-learning}
+
 Lấy một loss có một tham số, $$L(w) = (w - 3)^2$$, đạt cực tiểu tại $$w = 3$$. Khi đó $$L'(w) = 2(w - 3)$$.
 
 - Tại $$w = 1$$: $$L(1) = 4$$ và $$L'(1) = -4$$. Độ dốc âm, nên tăng $$w$$ sẽ làm loss giảm.
@@ -92,12 +116,18 @@ Lấy một loss có một tham số, $$L(w) = (w - 3)^2$$, đạt cực tiểu 
 [[Gradient Descent]] chính là bước này trong nhiều chiều: đi ngược chiều đạo hàm, rồi lặp lại.
 
 ## Các quy tắc đạo hàm từ đâu mà có {#where-the-derivative-rules-come-from}
+
 Những quy tắc bạn cần:
 
 - **Lũy thừa:** $$\frac{d}{dx} x^n = n x^{n-1}$$. **Hàm mũ:** $$\frac{d}{dx} e^x = e^x$$. **Logarit:** $$\frac{d}{dx} \ln x = 1/x$$.
 - **Tổng và hằng số:** $$(a f + b g)' = a f' + b g'$$.
 - **Tích:** $$(f g)' = f' g + f g'$$.
 - **Hàm hợp:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — đây là [[Chain Rule|quy tắc chuỗi]], đủ quan trọng để có một bài riêng.
+
+Hãy hình dung quy tắc tích như một hình chữ nhật có hai cạnh $$f$$ và $$g$$. Kéo dài cả hai cạnh thêm một chút. Diện tích tăng thêm hai dải mỏng, cộng một góc nhỏ xíu không đáng kể. Hai dải đó chính là hai số hạng của quy tắc.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao: quy tắc tích và quy tắc lũy thừa</summary>
 
 Các quy tắc này suy ra được từ xấp xỉ tuyến tính: thay mỗi hàm bằng tiếp tuyến của nó, khai triển tích, rồi chỉ giữ các số hạng tỉ lệ với $$h$$. Ví dụ với quy tắc tích:
 
@@ -111,9 +141,22 @@ $$
 
 Hệ số của $$h$$ chính là đạo hàm, $$f'g + fg'$$; số hạng $$h^2$$ tiến về 0 nhanh hơn $$h$$ nên bị loại. Hãy hình dung một hình chữ nhật có hai cạnh $$f$$ và $$g$$: khi cả hai cạnh cùng dài thêm, diện tích tăng thêm hai dải mỏng ($$f'h \cdot g$$ và $$f \cdot g'h$$) cùng một ô chữ nhật nhỏ ở góc ($$f'g'h^2$$), và ô này không đáng kể khi lấy giới hạn. Quy tắc lũy thừa là cùng phép khai triển đó với $$n$$ thừa số: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
 
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao: hàm mũ và hàm logarit</summary>
+
 Hàm mũ và logarit cần thêm một điều nữa: $$e^h \approx 1 + h$$ khi $$h$$ nhỏ, chính tính chất này làm cho số $$e$$ đặc biệt. Từ đó $$e^{x+h} = e^x e^h \approx e^x + e^x h$$, nên đạo hàm của $$e^x$$ là $$e^x$$. Với logarit, lấy đạo hàm hai vế của $$e^{\ln x} = x$$ bằng quy tắc chuỗi: $$e^{\ln x}\, (\ln x)' = 1$$, nên $$(\ln x)' = 1/x$$. Hai kết quả này còn mở rộng quy tắc lũy thừa cho mọi số mũ, chẳng hạn $$-1$$ trong ví dụ tiếp theo: với $$x > 0$$, $$x^n = e^{n \ln x}$$ có đạo hàm $$e^{n \ln x} \cdot n/x = n x^{n-1}$$.
 
+</details>
+
 ### Đạo hàm của hàm sigmoid {#the-sigmoids-derivative}
+
+Hàm sigmoid ép mọi số vào khoảng từ 0 tới 1. Độ dốc của nó có công thức ngắn đến bất ngờ, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. Nó dốc nhất ở giữa, với độ dốc 0.25 tại $$z = 0$$, và gần như phẳng khi đi xa về hai phía. Ở những đoạn phẳng đó, việc học chậm lại.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính</summary>
+
 Lấy $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, hàm "nén" giá trị (squashing function) của [[Logistic Regression]]. Áp dụng quy tắc lũy thừa cho phần bên ngoài và quy tắc chuỗi cho phần bên trong ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
 
 $$
@@ -128,10 +171,14 @@ $$
 
 vì $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. Đạo hàm được viết theo chính đầu ra, nên backpropagation có thể dùng lại giá trị đã tính trong forward pass. Tại $$z = 0$$: $$\sigma = 0.5$$, nên $$\sigma'(0) = 0.25$$ — độ dốc lớn nhất mà hàm này đạt được, vì $$s(1 - s)$$ lớn nhất tại $$s = 0.5$$. Khi $$\lvert z \rvert$$ lớn, $$\sigma$$ gần 0 hoặc 1 và $$\sigma'$$ gần 0: đó là hiện tượng "bão hòa" (saturation) làm chậm việc học, và là một lý do khiến các [[Activation Functions|hàm kích hoạt]] như ReLU thay thế sigmoid ở các lớp ẩn.
 
+</details>
+
 ## Kiểm tra đạo hàm bằng số {#checking-derivatives-numerically}
+
 Sai phân hữu hạn (finite difference) chỉ dùng để kiểm tra, không dùng để huấn luyện. Chúng cần thêm một lần tính hàm cho mỗi tham số, và bị sai số làm tròn khi $$h$$ quá nhỏ. Khi kiểm tra gradient (gradient checking), hãy dùng **sai phân trung tâm** (central difference) $$\frac{f(x + h) - f(x - h)}{2h}$$: các số hạng sai số $$h^2$$ của hai phía triệt tiêu nhau, nên sai số của nó co lại theo $$h^2$$ thay vì theo $$h$$. Với $$x^2$$ tại $$x = 1$$ và $$h = 0.1$$, nó cho đúng $$(1.21 - 0.81)/0.2 = 2$$, trong khi công thức một phía cho $$2.1$$. Bài [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] biến cách này thành một phép thử cho những lớp bạn tự viết: nên dùng $$h$$ bao nhiêu, và sai số phải nhỏ đến đâu.
 
 ## Từ một biến đến hàng triệu biến {#from-one-variable-to-millions}
+
 - [[Partial Derivatives and Gradients]] lấy đạo hàm theo từng biến một rồi gom chúng lại thành một vector.
 - [[Backpropagation]] tính đạo hàm của loss theo hàng triệu trọng số bằng [[Chain Rule|quy tắc chuỗi]].
 - [[Taylor Series]] mở rộng $$f(x + h) \approx f(x) + f'(x) h$$ bằng các số hạng độ cong.
@@ -174,6 +221,7 @@ Dùng $$\sigma' = \sigma(1 - \sigma)$$: $$0.9 \cdot 0.1 = 0.09$$ và $$0.999 \cd
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chương 2 "The paradox of the derivative" và chương 3 "Derivative formulas through geometry".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.1 về đạo hàm của hàm một biến.
 - [Dive into Deep Learning](https://d2l.ai/): mục "Calculus" trong phần kiến thức chuẩn bị (preliminaries).

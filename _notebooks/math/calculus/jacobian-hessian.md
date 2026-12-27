@@ -1,19 +1,36 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 ---
+
 > **Why it matters.** A layer maps a vector to a vector, and its weights form a matrix, so its derivatives are matrices too. The Jacobian is the derivative of a whole layer (backpropagation is a chain of Jacobian products), matrix calculus gives the gradient with respect to a weight matrix (the two matmuls of every backward pass), and the Hessian is the curvature of the loss, which explains why training is fast in some directions and painfully slow in others.
 
 **Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Leads to:** [[Taylor Series]] · [[Backpropagation]] · [[Linear Regression]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 ## From slope to gradient to Jacobian
+
+**Guess first.** A function bends a neat square grid into curves. Now zoom in on one point, further and further. Do the lines stay curved?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="jacobian" data-config='{"p":[-2,1]}'></div>
+<figcaption>Press Play. Left: a small square around the point (−2, 1). Right: what the curved map f(x, y) = (x + sin y, y + sin x) makes of it. The dashed orange grid is what one matrix J would make of it.</figcaption>
+</figure>
+
+What to notice:
+
+- **From far away the lines are bent**, and the two grids clearly differ.
+- **Close up they are straight, parallel and evenly spaced.** That is exactly what a matrix does to a grid.
+- **Each point has its own matrix.** Choose another point and J changes.
+
 A derivative is the best linear approximation of a function near a point. For one input and one output that approximation is a number (a slope). For $$n$$ inputs and one output it is a vector (the gradient). For $$n$$ inputs and $$m$$ outputs it must be a linear map from $$\mathbb{R}^n$$ to $$\mathbb{R}^m$$ — a matrix: the **Jacobian**.
 
 ## The Jacobian of a layer
+
 For $$f: \mathbb{R}^n \to \mathbb{R}^m$$, the Jacobian is the $$m \times n$$ matrix of all first partial derivatives,
 
 $$
@@ -27,6 +44,12 @@ Row $$i$$ is the gradient of output $$i$$; column $$j$$ says how all outputs res
 - **Softmax** $$\mathbf{s} = \mathrm{softmax}(\mathbf{z})$$: $$\partial s_i / \partial z_j = s_i(\delta_{ij} - s_j)$$, i.e. $$J = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$$. Every output depends on every input, because the probabilities must sum to 1.
 
 ### Deriving the softmax Jacobian
+
+Raise one score and its own share goes up, but all the other shares must go down, because the shares always add up to 1. The formula $$s_i\delta_{ij} - s_i s_j$$ says just this, with numbers.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation, two checks and the link to cross-entropy</summary>
+
 Write $$s_i = e^{z_i} / S$$ with the normalizer $$S = \sum_k e^{z_k}$$. Note $$\partial S / \partial z_j = e^{z_j}$$. Apply the quotient rule $$(u/v)' = (u'v - uv')/v^2$$ with $$u = e^{z_i}$$, $$v = S$$:
 
 $$
@@ -39,12 +62,21 @@ $$
 
 Here $$\delta_{ij}$$ is 1 if $$i = j$$ and 0 otherwise: the numerator of $$s_i$$ depends only on $$z_i$$, but the shared denominator depends on every $$z_j$$. Two sanity checks follow from the formula. Each column sums to 0 ($$\sum_i (s_i\delta_{ij} - s_i s_j) = s_j - s_j = 0$$): the probabilities always add to 1, so their changes add to 0. Each row also sums to 0: adding the same constant to every logit does not change the softmax. The payoff comes when softmax is followed by cross-entropy with a one-hot target $$\mathbf{y}$$: the vector–Jacobian product collapses to $$\partial L / \partial \mathbf{z} = \mathbf{s} - \mathbf{y}$$, the clean gradient used in [[Softmax]] and [[Logistic Regression]].
 
+</details>
+
 ## Backpropagation multiplies Jacobians without building them
+
 For a composition, Jacobians multiply: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — the [[Chain Rule]]'s sum over paths, done by matrix multiplication. When the last function is a scalar loss $$L$$, the leftmost factor is a row vector $$\partial L / \partial \mathbf{y}$$, and the product $$\frac{\partial L}{\partial \mathbf{y}} J$$ is a **vector–Jacobian product**. [[Backpropagation]] computes exactly these, from the loss backward, and never builds a Jacobian: for ReLU the product is an element-wise mask, for a linear layer it is $$W^\top \boldsymbol\delta$$. (The ReLU Jacobian of a 4096-wide layer would have $$4096^2 \approx 16.8$$ million entries, all but 4096 of them zero.)
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Row or column? A warning about conventions</summary>
 
 **Row or column?** With one row per output, the derivative of a scalar loss is a $$1 \times n$$ row, and the chain rule reads $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. For a linear layer that is $$\boldsymbol\delta^\top W$$, where $$\boldsymbol\delta$$ is the column of the numbers $$\partial L / \partial y_i$$. A gradient is usually stored as a column, so you mostly see the transpose, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, here $$W^\top \boldsymbol\delta$$. Books differ: Mathematics for Machine Learning writes gradients as rows, the Deep Learning book as columns. The numbers are the same, so check shapes before you copy an identity. From here on, gradients are columns.
 
+</details>
+
 ## Gradients with respect to a weight matrix
+
 For a scalar loss $$L$$ and a weight matrix $$W \in \mathbb{R}^{m \times n}$$, the gradient $$\partial L / \partial W$$ is the $$m \times n$$ matrix of the partials $$\partial L / \partial W_{ij}$$ — **the same shape as $$W$$** (it is what `W.grad` holds). Checking shapes catches most mistakes. A few identities cover most derivations (column vectors, $$A$$ a constant matrix):
 
 $$
@@ -54,6 +86,12 @@ $$
 $$
 
 ### Where the identities come from
+
+Each identity is ordinary partial derivatives, written as a sum and then packed back into matrices. The middle one is the many-variable version of a rule you know, $$\frac{d}{dx} a x^2 = 2ax$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The three derivations</summary>
+
 Each one is ordinary partial derivatives, written in sums and then repacked as matrices. The first: $$\mathbf{a}^\top \mathbf{x} = \sum_i a_i x_i$$, so $$\partial / \partial x_k = a_k$$. The second is the vector version of $$\frac{d}{dx} a x^2 = 2ax$$. Write the double sum
 
 $$
@@ -75,6 +113,8 @@ $$
 $$
 
 The first term is a quadratic form with the symmetric matrix $$A^\top A$$ (gradient $$2A^\top A\mathbf{x}$$), the second is linear (gradient $$-2A^\top \mathbf{b}$$), the third is constant. Adding them gives $$2A^\top (A\mathbf{x} - \mathbf{b})$$, the same result [[Partial Derivatives and Gradients]] gets entry by entry for least squares.
+
+</details>
 
 ### A linear layer inside a network
 
@@ -139,6 +179,7 @@ For a batch stored as rows, $$Y = X W^\top$$ with $$X \in \mathbb{R}^{B \times n
 </figure>
 
 ### A linear layer's gradients by hand
+
 The numbers of Figure 1. Let
 
 $$
@@ -151,8 +192,8 @@ $$
 - Input: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta$$ $$= (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0)$$ $$= (1, 4)$$.
 - Check one entry: raise $$W_{21}$$ from 0 to 0.001. Then $$y_2 = -1.999$$, $$L = \tfrac12 (1 + 3.996001) = 2.4980005$$, and the slope is $$-0.0019995 / 0.001 \approx -2$$, the $$(2, 1)$$ entry. ✓
 
-
 ## The Hessian: curvature of the loss
+
 Go one level deeper for a scalar loss: how does the gradient itself change as you move? That is again a matrix, the **Hessian**. It measures curvature: a bowl that is steep in one direction and flat in another has very different Hessian eigenvalues, and gradient descent struggles on it.
 
 For a scalar $$f(\mathbf{x})$$, the Hessian is the $$n \times n$$ matrix of second partial derivatives — the Jacobian of the gradient:
@@ -165,6 +206,7 @@ $$
 For smooth functions the order of differentiation does not matter, so $$H$$ is symmetric and has real eigenvalues with orthogonal [[Eigenvalues and Eigenvectors|eigenvectors]]. What those eigenvalues say is the subject of the next three sections.
 
 ### Minimum, maximum or saddle
+
 At a point where the gradient is zero, the linear term drops out and the Hessian alone decides what happens nearby: $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \tfrac12\, \mathbf{h}^\top H\, \mathbf{h}$$. Written in the eigenvector coordinates $$\mathbf{y}$$ of $$H$$, the quadratic form is $$\mathbf{h}^\top H \mathbf{h} = \sum_i \lambda_i y_i^2$$ ([[Eigenvalues and Eigenvectors]]), so each eigenvalue is the **curvature** along its eigenvector.
 
 - All eigenvalues positive: every direction curves up, a bowl, so the point is a local minimum. All negative: a maximum.
@@ -172,11 +214,20 @@ At a point where the gradient is zero, the linear term drops out and the Hessian
 - Some eigenvalues zero: flat directions, where the second-order test cannot decide.
 
 ### Why a large condition number slows gradient descent
+
+**Guess first.** Two valleys: one round like a bowl, one long and narrow like a canyon. You walk downhill with steps of a fixed size rule. In which valley do you reach the bottom sooner?
+{: .nb-ask}
+
 The **condition number** $$\kappa = \lambda_{\max} / \lambda_{\min}$$ measures how elongated the bowl is. To see exactly what it does, run gradient descent on a quadratic bowl with its minimum at $$\mathbf{0}$$:
 
 $$
 f(\mathbf{x}) = \tfrac12\, \mathbf{x}^\top H \mathbf{x}, \qquad \nabla f(\mathbf{x}) = H\mathbf{x} .
 $$
+
+Look along one eigenvector at a time. There the problem has a single variable, and every step multiplies the distance that is left by the same number, $$1 - \eta\lambda_i$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation</summary>
 
 One step with learning rate $$\eta$$ is
 
@@ -190,13 +241,20 @@ $$
 y_{i,t+1} = (1 - \eta \lambda_i)\, y_{i,t}, \qquad \text{so} \qquad y_{i,t} = (1 - \eta \lambda_i)^t\, y_{i,0} .
 $$
 
+</details>
+
 Read off everything from the factor $$1 - \eta\lambda_i$$:
 
 - **Stability.** Every coordinate shrinks only if $$\lvert 1 - \eta \lambda_i \rvert < 1$$, i.e. $$0 < \eta < 2/\lambda_i$$, for every $$i$$. The steepest direction is the binding one: $$\eta < 2/\lambda_{\max}$$.
 - **Zig-zag.** If $$\eta\lambda_{\max} > 1$$, the factor for the steep direction is negative: the iterate overshoots and flips sides every step.
 - **Crawl.** The flattest direction shrinks by $$1 - \eta\lambda_{\min}$$ per step. With $$\eta$$ just under $$2/\lambda_{\max}$$ that is just above $$1 - 2\lambda_{\min}/\lambda_{\max} = 1 - 2/\kappa$$: close to 1 when $$\kappa$$ is large.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The best learning rate, and how many steps it needs</summary>
+
 The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, where both factors have size $$(\kappa - 1)/(\kappa + 1)$$. For $$\kappa = 10$$ that is $$9/11 \approx 0.82$$, and cutting the error by 100× takes about 23 steps. For $$\kappa = 1000$$ the factor is $$0.998$$ and it takes about 2,300 steps. This is the precise sense in which ill-conditioning makes training slow, and why input standardization, normalization layers and the per-coordinate rescaling of [[Momentum and Adam|Adam]] are partly motivated by making the effective $$\kappa$$ smaller.
+
+</details>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
@@ -204,11 +262,23 @@ The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} 
 </figure>
 
 ### Newton's method, and why deep learning does without it
+
 **Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries — $$10^{18}$$ for a billion parameters — so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">What you can afford: a product with the Hessian</summary>
 
 What you can afford is a product with $$H$$. The Hessian is the Jacobian of the gradient, so $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: the **Hessian–vector product** $$H\mathbf{v}$$ says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$. Repeating $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, see [[Eigenvalues and Eigenvectors]]) then finds the eigenvalue of largest size, even for a large network. If it is positive, it is $$\lambda_{\max}$$. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$ and subtract $$c$$ from the result.
 
+</details>
+
 ### Least squares: gradient, Hessian and normal equations
+
+Fitting a line to three points is small enough to compute everything by hand: the gradient, the curvature, the best line, and how large a step may be.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The full calculation for three points</summary>
+
 Fit a line $$\hat y = w_0 + w_1 x$$ to the points $$(0, 1), (1, 2), (2, 4)$$. With the design matrix $$X$$ (rows $$(1, x_i)$$) the loss is $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, so by the identity above
 
 $$
@@ -219,13 +289,26 @@ $$
 - Check: the residuals $$X\mathbf{w} - \mathbf{y} = (-1/6,\ 1/3,\ -1/6)$$ sum to 0 and are orthogonal to the $$x$$ column: $$0 \cdot (-\tfrac16) + 1 \cdot \tfrac13 + 2 \cdot (-\tfrac16) = 0$$. ✓
 - The Hessian is constant (the loss is quadratic) with eigenvalues $$8 \pm \sqrt{40} \approx 14.3$$ and $$1.7$$: both positive, so this is the unique minimum, and $$\kappa \approx 8.5$$. Gradient descent on this loss needs $$\eta < 2/14.3 \approx 0.14$$, and even with the best fixed step its error shrinks only by a factor $$(\kappa - 1)/(\kappa + 1) \approx 0.79$$ per step, while Newton's method solves it in one step (it is the normal equations).
 
+</details>
+
 The same analysis works on a real regression with 12 features (Figure 2). The loss is now averaged over the $$n$$ examples, so the Hessian is $$2X^\top X / n$$, a 12 × 12 matrix, and every prediction of the condition-number section can be checked against an actual gradient-descent run.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Three panels. a: the 12 eigenvalues of the least-squares Hessian for the wine data on a log scale, sorted; with raw units they fall from about 200,000 to 0.016, with standardized features from 9.3 to 0.21. b: absolute error of gradient descent along three eigenvectors against the step, on a log scale; measured circles sit exactly on straight lines; the largest- and smallest-eigenvalue directions shrink slowly with factors −0.96 and +0.96, the sixth direction quickly with factor 0.74. c: loss above its minimum against the step on a log scale; gradient descent drops fast at first and then falls along a slow straight line, staying below the dashed worst-case line; an arrow marks that Newton's method reaches the minimum after one step." loading="lazy">
-<figcaption>Figure 2. The Hessian of a real least-squares loss: predicting the alcohol content of 178 wines from their 12 other chemical measurements. (a) Eigenvalues of H = (2/n) XᵀX. In raw units the condition number is 1.2·10⁷: the largest eigenvalue comes almost entirely from proline, measured in mg/L with values in the hundreds. After standardizing each feature, κ = 45. (b) Gradient descent on the standardized loss with the best fixed step η = 2/(λ_min + λ_max) = 0.21, with the error w − w* written in the eigenvector coordinates of H. Each coordinate shrinks by exactly its own factor 1 − ηλᵢ per step: −0.96 along the steepest direction (the error flips sign every step), +0.96 along the flattest, and +0.74 along a middle direction, which falls below 10⁻⁸ within 60 steps. (c) The loss therefore needs 25 steps to fall 100-fold and is still 1.6·10⁻⁴ above its minimum after 60 steps. The dashed line is the worst case ((κ − 1)/(κ + 1))²ᵗ. One Newton step, w = −H⁻¹∇L(0), lands on the minimum up to rounding error.
+<figcaption>Figure 2. The curvature of a real loss: predicting the alcohol in 178 wines. (a) The eigenvalues of the Hessian: rescaling the features brings the condition number from 1.2·10⁷ down to 45. (b) Along each eigenvector the error shrinks by its own fixed factor per step. (c) Gradient descent needs many steps; one Newton step lands on the minimum.
 <span class="nb-credit">Data: Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 2 in detail: all the measurements</summary>
+
+The Hessian of a real least-squares loss: predicting the alcohol content of 178 wines from their 12 other chemical measurements. (a) Eigenvalues of H = (2/n) XᵀX. In raw units the condition number is 1.2·10⁷: the largest eigenvalue comes almost entirely from proline, measured in mg/L with values in the hundreds. After standardizing each feature, κ = 45.
+
+(b) Gradient descent on the standardized loss with the best fixed step η = 2/(λ\_min + λ\_max) = 0.21, with the error w − w\* written in the eigenvector coordinates of H. Each coordinate shrinks by exactly its own factor 1 − ηλᵢ per step: −0.96 along the steepest direction (the error flips sign every step), +0.96 along the flattest, and +0.74 along a middle direction, which falls below 10⁻⁸ within 60 steps.
+
+(c) The loss therefore needs 25 steps to fall 100-fold and is still 1.6·10⁻⁴ above its minimum after 60 steps. The dashed line is the worst case ((κ − 1)/(κ + 1))²ᵗ. One Newton step, w = −H⁻¹∇L(0), lands on the minimum up to rounding error.
+
+</details>
 
 ## Check yourself
 
@@ -265,6 +348,7 @@ It never builds it. The Jacobian is diagonal, with 1 where the input was positiv
 </details>
 
 ## Learn more
+
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), the sections on gradients of vector-valued functions (Jacobian), gradients of matrices, useful identities, and higher-order derivatives.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (Beyond the Gradient: Jacobian and Hessian Matrices); chapter 6, section 6.5 (Back-Propagation) for gradients of tensors.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian, useful identities).

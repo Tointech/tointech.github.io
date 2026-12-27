@@ -1,16 +1,33 @@
 ---
 title: Causal Inference
-updated: 2026-12-26
+updated: 2026-12-27
 order: 7
 tags: [probability, statistics, causality]
 aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 ---
+
 > **Why it matters.** A predictive model answers "what usually goes together?". Most decisions need "what happens if I change this?". The two can differ so much that a drug looks protective in one analysis and harmful in another. What closes the gap is a design: a reason to believe that the groups you compare are comparable. More data alone does not.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Bayes' Theorem]]<br>**Leads to:** [[Experiments and Statistics]] · [[Evaluating Prediction Models in Practice]] · [[Fairness in Machine Learning]]
 {: .nb-path}
 
 ## One question, two answers
+
+**Guess first.** Treatment A works better than B for small kidney stones. It also works better for large ones. Can B still come out ahead when you count all patients together?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
+<figcaption>Real numbers from 700 patients. Each block is as high as its success rate and as wide as its share of the patients. The green line is the rate for all patients together. Press Play to give both treatments the same mix of patients.</figcaption>
+</figure>
+
+What to notice:
+
+- **Yes, B can.** At the start B leads, 83% against 78%, although A is higher in both blue and orange.
+- **Look at the widths.** A was given mostly to large stones, the hard cases. B got mostly small ones.
+- **With the same mix, A leads.** No block changed its height. Only the comparison became fair.
+
+The table behind this figure comes [later in the note](#adjusting-by-hand). The same trap can turn a medical conclusion upside down.
 
 Does hormone therapy after menopause protect the heart? Large observational studies said yes. In the Nurses' Health Study, women currently on the therapy had a **hazard ratio** of 0.68 for coronary heart disease compared with women who had never used it: events happened at a 32% lower rate. Then a trial, the Women's Health Initiative, assigned women at random to the therapy or a placebo. In its first two years the hazard ratio was 1.68: more heart disease, not less.
 
@@ -65,6 +82,11 @@ One problem with the first comparison: if the therapy raises risk early, women h
 
 Let $$T$$ be the **treatment** (1 or 0) and $$Y$$ the outcome. Each person has two **potential outcomes**: $$Y(1)$$ if treated and $$Y(0)$$ if not. The effect on that person is $$Y(1) - Y(0)$$. We only ever see one of the two, so an individual effect can never be observed. Averages are within reach, such as the **average treatment effect** $$\mathbb{E}[Y(1) - Y(0)]$$.
 
+A plain comparison of two groups mixes two things: the real effect of the treatment, and the difference that was there before anyone was treated. The second part is called **selection bias**.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The split, written as a formula</summary>
+
 Now see what a plain comparison of two groups gives. Add and subtract $$\mathbb{E}[Y(0) \mid T = 1]$$, the outcome the treated *would have had* without treatment:
 
 $$
@@ -72,6 +94,8 @@ $$
 = \underbrace{\mathbb{E}[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated}}
 + \underbrace{\mathbb{E}[Y(0) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0]}_{\text{selection bias}} .
 $$
+
+</details>
 
 The second term asks: were the two groups different anyway? It contains an outcome nobody saw, so data alone cannot show that it is zero. Every method below is an argument about that term.
 
@@ -170,7 +194,12 @@ These tools solve the computation. If an important confounder was never recorded
 
 Panel (b) is a **placebo test**: estimate an effect that must be zero. It fails, so the good match in panel (a) deserves less trust than it seems to. Nine methods that agree show that they compute the same quantity well. They do not show that the quantity is the causal effect.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">What separates success from failure?</summary>
+
 What separates success from failure is mostly the *data on how people got treated*. At Facebook, with over 5,000 features per user and double machine learning, the median estimated lift of ads on purchases was 24%, against 5% in the trials; the system that chose who saw an ad used information that was not kept (Gordon et al., 2023). For job training, Chetty et al. (2026) had tax records with long earnings histories for all American adults. Checked against 37 trials, their errors were about as small as those of the trials themselves. A long history of the outcome before treatment is often the most valuable thing you can have.
+
+</details>
 
 ### Or find a natural experiment
 

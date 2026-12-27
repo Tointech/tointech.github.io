@@ -1,16 +1,33 @@
 ---
 title: Partial Derivatives and Gradients
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
 ---
+
 > **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, "take a step against the gradient".
 
 **Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## The loss as a landscape
+
+**Guess first.** You stand on a hillside and turn slowly on the spot, all the way round. In how many directions is the ground level? And in which direction is it steepest?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="slope-dial" data-config='{}'></div>
+<figcaption>Press Play. Left: the contours of the hill f(x, y) = x² + 3y², seen from above. You stand at (1, 1) and the blue arrow is the direction you face. Right: the slope you feel in that direction.</figcaption>
+</figure>
+
+What to notice:
+
+- **One direction is steepest up**, the orange arrow ∇f. The slope there is 6.32.
+- **Exactly the opposite direction is steepest down**, with slope −6.32.
+- **Two directions are level.** They run along the contour line, at a right angle to the orange arrow.
+- **All other slopes lie on one smooth wave.** Two numbers, the slope to the east (2) and to the north (6), fix the whole wave.
+
 Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:
 
 - A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
@@ -57,6 +74,7 @@ The rest of this note turns each of these three sentences into a short derivatio
 </figure>
 
 ## Partial derivatives and the gradient
+
 For $$f(x_1, \dots, x_n)$$, the partial derivative with respect to $$x_i$$ treats all other variables as constants:
 
 $$
@@ -72,11 +90,17 @@ $$
 For $$f(x, y) = x^2 + 3y^2$$ at $$(1, 1)$$, where $$f = 4$$: $$\partial f / \partial x = 2x = 2$$ (treat $$3y^2$$ as a constant) and $$\partial f / \partial y = 6y = 6$$, so $$\nabla f(1, 1) = (2, 6)$$. A numerical check of the first partial: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
 
 ## The linear approximation is a dot product
+
 The one-variable linear approximation becomes a [[Dot Product]]:
 
 $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
 $$
+
+Walk east first, then north. Each leg changes the height by its own slope times its own length, and the two changes add up. That sum of products is exactly a dot product.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why a dot product, step by step</summary>
 
 Why a dot product? Make the move $$\mathbf{h} = (h_1, h_2)$$ in two legs, one coordinate at a time. The first leg changes only $$x_1$$, by $$h_1$$, so by the one-variable approximation $$f$$ changes by about $$\frac{\partial f}{\partial x_1} h_1$$. The second leg changes only $$x_2$$, so $$f$$ changes by about $$\frac{\partial f}{\partial x_2} h_2$$ (the partial is taken at a point only $$h_1$$ away, which for small steps and a smooth $$f$$ is essentially the same value). Add the legs:
 
@@ -86,7 +110,10 @@ $$
 
 With $$n$$ variables there are $$n$$ legs and $$n$$ terms. So each partial derivative is an exchange rate ("loss per unit of $$x_i$$"), and the total change is the sum of the exchange rates times the amounts moved. Check at $$(1, 1)$$, where $$\nabla f = (2, 6)$$: the move $$\mathbf{h} = (0.01, 0.02)$$ is predicted to change $$f$$ by $$2 \cdot 0.01 + 6 \cdot 0.02 = 0.14$$, and indeed $$f(1.01, 1.02) = 1.0201 + 3.1212 = 4.1413$$, up by $$0.1413$$.
 
+</details>
+
 ## Why the gradient points uphill
+
 Walk from $$\mathbf{x}$$ in a unit direction $$\mathbf{u}$$ ($$\lVert \mathbf{u} \rVert = 1$$). After a distance $$t$$ you are at $$\mathbf{x} + t\mathbf{u}$$, and the approximation with $$\mathbf{h} = t\mathbf{u}$$ gives $$f(\mathbf{x} + t\mathbf{u}) \approx f(\mathbf{x}) + t\, \nabla f \cdot \mathbf{u}$$. The slope you feel, change in $$f$$ per unit distance, is the **directional derivative**
 
 $$
@@ -101,12 +128,19 @@ where $$\theta$$ is the angle between $$\mathbf{u}$$ and the gradient. Only $$\c
 
 At $$(1, 1)$$: east gives slope $$(2, 6)\cdot(1, 0) = 2$$, north gives 6, the diagonal $$(1, 1)/\sqrt2$$ gives $$(2 + 6)/\sqrt2 \approx 5.66$$, and the gradient direction gives $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, more than any other unit direction. The $$y$$ direction is three times steeper than the $$x$$ direction, so the gradient is mostly "go up in $$y$$".
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">"Steepest" depends on how you measure a step</summary>
+
 "Steepest" here means per unit of Euclidean (L2) step length. If step size is measured differently, the steepest direction changes: with the L∞ norm (every coordinate may move by at most $$\epsilon$$) the best step is $$-\epsilon\, \mathrm{sign}(\nabla f)$$, one way to see the per-coordinate rescaling in [[Momentum and Adam|Adam]].
 
+</details>
+
 ### Why the gradient is perpendicular to the contours
+
 A contour is a curve on which $$f$$ is constant. If you walk along it, $$f$$ does not change, so the slope in the tangent direction $$\mathbf{t}$$ is 0. By the formula above, $$\nabla f \cdot \mathbf{t} = 0$$: the gradient is orthogonal to every direction along the contour. Check with numbers: the contour $$x^2 + 3y^2 = 4$$ at $$(1, 1)$$ has tangent direction $$(3, -1)$$, and $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓ It also explains Figure 1's spacing: where contours are packed tightly, a small step crosses many levels, so the slope $$\lVert \nabla f \rVert$$ is large.
 
 ## Stepping against the gradient
+
 One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, and $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, down from $$4$$.
 
 <figure class="nb-fig">
@@ -116,14 +150,29 @@ One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(
 
 The gradient is a local direction, not a destination. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why the units of the features matter</summary>
+
 Units and scales matter for the same reason. If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate and the contours are long thin ellipses. Normalizing inputs makes contours rounder.
 
+</details>
+
 ## The least-squares gradient, derived
+
 Mean squared error in [[Linear Regression]]: the data matrix $$X$$ has one example per row ($$\mathbf{x}_i^\top$$, with entries $$x_{ij}$$), the targets are $$\mathbf{y}$$, and the weights are $$\mathbf{w}$$. Define the residuals $$r_i = \mathbf{x}_i^\top \mathbf{w} - y_i$$ (prediction minus target). Then
 
 $$
 L(\mathbf{w}) = \frac1n \sum_{i=1}^{n} r_i^2 .
 $$
+
+Ask for one weight at a time: if I raise this weight a little, how does each error change? Add up the answers, stack them for all weights, and you get
+
+$$
+\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation, one weight at a time</summary>
 
 Take one partial derivative at a time, as the definition says. The residual $$r_i = \sum_j x_{ij} w_j - y_i$$ depends on $$w_j$$ with slope $$x_{ij}$$, and $$\frac{d}{dr} r^2 = 2r$$, so
 
@@ -137,17 +186,31 @@ $$
 \nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}).
 $$
 
+</details>
+
 In words: the residuals, sent back through the features. A weight gets a large gradient when its feature is large exactly where the errors are large. The shapes check out: $$X^\top$$ is $$d \times n$$ and $$\mathbf{r}$$ has $$n$$ entries, so the gradient has $$d$$ entries, like $$\mathbf{w}$$. (A gradient always has the same shape as the thing it differentiates with respect to — a handy sanity check.) With numbers: points $$(0, 1), (1, 2), (2, 4)$$, rows $$\mathbf{x}_i = (1, x_i)$$ (the 1 multiplies the intercept), and $$\mathbf{w} = (0, 0)$$ give $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ and $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Both negative: raise the intercept and the slope. (This dataset reappears in [[Jacobian, Hessian and Matrix Calculus]], where the same gradient is derived from a matrix identity and set to zero.)
 
 Figure 2 runs this gradient on real data. The model predicts a penguin's body mass from two measurements, both in millimetres, which turns out to be enough to give the scale problem from the previous section.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradients-penguins.png" alt="Three panels. a: contour lines of the mean squared error over two weights, one per millimetre of flipper length and one per millimetre of bill depth, forming a very narrow, almost vertical valley around the minimum (black cross); orange arrows show the gradient direction at four points, each crossing the contours at a right angle; a blue gradient-descent path zig-zags left and right across the valley and creeps slowly down it. b: the slope of the loss along a unit direction plotted against its angle to the gradient; 24 orange finite-difference measurements sit exactly on the black cosine curve, highest at 0 degrees, zero at 90 and 270, lowest at 180. c: loss above its minimum on a log scale against gradient-descent steps; the standardized-feature run drops below 10 to the minus 8 within about 15 steps, while the raw-unit run falls along a slow straight line and needs about 250 steps to reach 10 to the minus 6." loading="lazy">
-<figcaption>Figure 2. The least-squares gradient ∇L = (2/n) Xᵀ(Xw − y) on 342 Palmer penguins, predicting body mass (kg) from flipper length and bill depth (both centred, in mm). (a) Flipper length varies seven times more than bill depth (standard deviations 14.0 mm and 2.0 mm), so the loss is a narrow valley with condition number 78. The gradient (orange, drawn at a fixed length) is perpendicular to the contours and points almost straight across the valley, not toward the minimum. 40 steps of gradient descent bounce from wall to wall. (b) At the top orange point, the slope along a unit direction u measured by finite differences equals ‖∇L‖ cos θ = 16.5 cos θ to within 2·10⁻¹⁰: steepest along the gradient, zero along the contour, most negative against it. (c) With the best fixed learning rate for each, the loss gets within 10⁻⁶ kg² of its minimum after 256 steps in raw millimetres but after 13 steps once each feature is standardized (condition number 3.8).
+<figcaption>Figure 2. The least-squares gradient on 342 penguins. (a) In raw millimetres the loss is a narrow valley: the gradient points across it, and 40 steps bounce from wall to wall. (b) The slope in every direction follows the cosine wave of the opening figure. (c) After rescaling the features, 13 steps are enough instead of 256.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 2 in detail: all the measurements</summary>
+
+The least-squares gradient ∇L = (2/n) Xᵀ(Xw − y) on 342 Palmer penguins, predicting body mass (kg) from flipper length and bill depth (both centred, in mm). (a) Flipper length varies seven times more than bill depth (standard deviations 14.0 mm and 2.0 mm), so the loss is a narrow valley with condition number 78. The gradient (orange, drawn at a fixed length) is perpendicular to the contours and points almost straight across the valley, not toward the minimum. 40 steps of gradient descent bounce from wall to wall.
+
+(b) At the top orange point, the slope along a unit direction u measured by finite differences equals ‖∇L‖ cos θ = 16.5 cos θ to within 2·10⁻¹⁰: steepest along the gradient, zero along the contour, most negative against it.
+
+(c) With the best fixed learning rate for each, the loss gets within 10⁻⁶ kg² of its minimum after 256 steps in raw millimetres but after 13 steps once each feature is standardized (condition number 3.8).
+
+</details>
+
 ## What the rest of the book builds on the gradient
+
 - [[Gradient Descent]] repeats $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] estimates $$\nabla L$$ from a mini-batch.
 - [[Backpropagation]] is an efficient way to get $$\nabla L$$ for all weights of a network at once, via the [[Chain Rule]].
 - [[Jacobian, Hessian and Matrix Calculus]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
@@ -191,6 +254,7 @@ The loss becomes a long, narrow valley, so the gradient points mostly across it:
 </details>
 
 ## Learn more
+
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian).

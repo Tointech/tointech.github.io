@@ -1,16 +1,31 @@
 ---
 title: Euclidean Distance
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
+
 > **Why it matters.** Euclidean distance is the "ruler" distance, and it is hiding inside much of ML: least squares minimizes it, k-means and k-nearest neighbours are built on it, and Gaussian densities and RBF kernels are functions of it. Knowing its two weak spots, feature scale and high dimension, saves a lot of debugging.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Leads to:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
 ## Pythagoras in d dimensions
+
+**Guess first.** To get from one corner to another you walk 3 blocks across and 4 blocks up. How long is the straight line between them: 7, 5, or something else?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="vectors" data-config='{"a":[1,1],"b":[4,5],"show":"distance","play":"legs"}'></div>
+<figcaption>Press Play. From the tip of a = (1, 1) to the tip of b = (4, 5): 3 across, 4 up, then the straight line (green), 5 long. Drag the tips to try other pairs.</figcaption>
+</figure>
+
+What to notice:
+
+- **The straight line is shorter than the walk.** 5, not 3 + 4 = 7.
+- **Squares add up, lengths do not.** 3² + 4² = 9 + 16 = 25 = 5².
+- **More dimensions, more legs.** With 100 coordinates there are 100 legs, and the rule stays the same.
 
 It is the length of the straight line between two points, Pythagoras' theorem applied once per coordinate: walk the difference along each axis, square the legs, add them up, take the square root. Every coordinate counts equally, and big differences count more than small ones because they are squared.
 
@@ -118,6 +133,9 @@ The **squared** distance is usually what is minimized (it is smooth and its grad
 
 ## Weak spot 1: units decide the neighbour
 
+**Guess first.** Can you change who is "closest" to you just by writing heights in metres instead of centimetres?
+{: .nb-ask}
+
 Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
 
 Three people as (height, income in k€): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Who is closest to A?
@@ -131,7 +149,12 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 
 For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">How bad is it with real data?</summary>
+
 Real data are usually less extreme, because their coordinates depend on each other. For the 1797 digit images of [[Vectors]], 64 pixels each, the relative gap, defined as in Figure 1, is about 3.1 (each image in turn as the query, median); for 1797 uniform random points in 64 dimensions it is about 0.6. And for 98.8% of the images the nearest other image is the same digit. What counts is how many directions the data really vary in, not how many coordinates they have.
+
+</details>
 
 Raw pixels show a second problem: the distance between two inputs need not track what we mean by similar. Figure 2 shows an image and three edits of it that are all at the same Euclidean distance from the original, treating each image as one long vector of pixel values.
 
@@ -143,10 +166,17 @@ Raw pixels show a second problem: the distance between two inputs need not track
 
 ## Euclidean distance inside ML
 
+Many methods minimize or compare squared Euclidean distances, often without saying so.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Four methods built on this distance</summary>
+
 - [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] finds the subspace that minimizes squared Euclidean reconstruction error.
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$; the margin is a Euclidean distance too.
 - [[Gaussian Mixture Models and EM]]: an isotropic Gaussian density depends on $$x$$ only through $$\lVert x - \mu \rVert^2$$.
+
+</details>
 
 ## Check yourself
 

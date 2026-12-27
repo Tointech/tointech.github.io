@@ -1,23 +1,41 @@
 ---
 title: "Bayes' Theorem"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [probability]
 aliases: [Bayes]
 ---
+
 > **Why it matters.** We usually know how likely the evidence is under each hypothesis ("if the patient is sick, the test is positive 99% of the time"), but we want the reverse ("given a positive test, how likely is the patient sick?"). Bayes' theorem turns one into the other. It is the rule behind Bayesian inference, MAP estimation, naive Bayes classifiers and the E-step of EM.
 
 **Builds on:** [[Random Variables and Distributions]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Gaussian Mixture Models and EM]]
 {: .nb-path}
 
 ## Updating a belief with evidence
+
+**Guess first.** A disease affects 1 person in 100. A test finds 99% of the sick, and wrongly alarms 5% of the healthy. Your test is positive. Are you more likely to be sick or healthy?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000,"play":true}'></div>
+<figcaption>Press Play. Each square is one of 1,000 people. The sick take the test first, then the healthy. At the end the panel gives the exact numbers per 10,000 people: 99 sick and 495 healthy people test positive, so P(sick ∣ +) = 99/594 = 1/6.</figcaption>
+</figure>
+
+What to notice:
+
+- **The test is good.** It finds practically every sick person.
+- **And still, blue wins.** The healthy are so many that their few false alarms outnumber all the sick.
+- **A positive test means: you are one of the coloured squares.** Only 1 in 6 of those is orange.
+- **Now change the starting point.** Raise the prior to 20%, or the specificity to 99.9%, and the answer jumps.
+
 Start with a belief (the **prior**), see some evidence, and update. How much you update depends on how much more likely the evidence is under one hypothesis than under the other.
 
-The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (see the widget below).
+The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (see the figure above).
 
 The running example: a disease affects 1% of people. The test catches 99% of sick people (sensitivity) and wrongly flags 5% of healthy people (false-positive rate). You test positive. Are you sick?
 
 ## Deriving the theorem
+
 From the definition of conditional probability, $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Divide by $$P(B)$$:
 
 $$
@@ -36,6 +54,7 @@ p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\ma
 $$
 
 ## The rare-disease test by hand
+
 1. Prior: $$P(D) = 0.01$$, $$P(\neg D) = 0.99$$.
 2. Likelihoods: $$P(+ \mid D) = 0.99$$, $$P(+ \mid \neg D) = 0.05$$.
 3. Evidence: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
@@ -43,14 +62,10 @@ $$
 
 The same with counts (the widget's readout): of 10,000 people, 100 are sick and 99 of them test positive; 9,900 are healthy and 495 of them test positive. So $$99 / (99 + 495) = 99/594 = 1/6$$.
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000}'></div>
-<figcaption>Try it: 1% prevalence, a test with 99% sensitivity and a 5% false-positive rate (95% specificity). Per 10,000 people, 99 sick and 495 healthy people test positive, so P(sick ∣ +) = 99/594 = 1/6. Raise the specificity to 99.9% or the prior to 20% and watch the posterior jump.</figcaption>
-</figure>
-
 Confusing $$P(+ \mid D) = 99\%$$ with $$P(D \mid +) = 17\%$$ is called **base-rate neglect**, and it is one of the most common probability mistakes (in medicine, courts and ML evaluation alike: precision is not recall).
 
 ### A second positive test
+
 Suppose a second test also comes back positive, and that the two results are independent *given* whether you are sick. (A test that repeats the same mistake on the same person would add nothing new.) Yesterday's posterior is today's prior, $$P(D) = 1/6$$:
 
 $$
@@ -60,6 +75,7 @@ $$
 Two positives take you from 1% to about 80%. Evidence accumulates by repeated multiplication — which is why we work with log-probabilities, where it becomes addition.
 
 ## The odds form: how much to update
+
 The first section said that the size of the update depends on *how much more likely* the evidence is under one hypothesis than under the other. The odds form of Bayes' theorem makes that exact. Write Bayes' theorem for $$A$$ and for $$\neg A$$ and divide; the awkward evidence $$P(B)$$ cancels:
 
 $$
@@ -67,6 +83,9 @@ $$
 $$
 
 In words: **posterior odds = likelihood ratio × prior odds**. Odds of 1 : 4 mean a probability of 1/5. The likelihood ratio is the strength of the evidence: a ratio of 1 means the evidence is equally likely either way and changes nothing; a ratio of 20 multiplies your odds by 20, wherever you started.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Taking logs: evidence adds up</summary>
 
 Take logs and multiplication becomes addition:
 
@@ -76,22 +95,41 @@ $$
 
 Each piece of evidence that is independent of the others once you know whether the hypothesis is true adds its own log-likelihood ratio to a running score. This is exactly the form of [[Logistic Regression]]: the logit $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds, the prior log-odds are part of the bias $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
 
+</details>
+
 **The disease test in odds.** The test's likelihood ratio is $$0.99 / 0.05 = 19.8$$. The prior odds are $$1 : 99$$.
 
 1. After one positive: $$19.8 : 99 = 1 : 5$$, so $$P(D \mid +) = 1/6$$, as above.
 2. After two positives: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The same steps in log-odds</summary>
+
 In natural-log units the prior log-odds are $$\ln(1/99) \approx -4.60$$ and each positive test adds $$\ln 19.8 \approx 2.99$$: after one test the score is $$-1.61$$ (still below 0, so "probably healthy"), after two it is $$+1.38$$ (above 0, "probably sick"). The odds form also shows why the rare disease fools intuition: a strong test (ratio 19.8) is not enough to overcome odds of 1 : 99.
+
+</details>
 
 The same steps work on real measurements. Figure 1 asks whether an Adelie penguin is male, given its body mass and then its bill depth.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Three panels. a: histograms of body mass for 73 female and 73 male Adelie penguins with a fitted Gaussian for each sex; at 3.9 kg the male curve is 5.0 times higher than the female curve. b: posterior probability of male against body mass, an S-shaped curve for a prior of 0.5 with observed fractions of males in eight mass bins on it, and the same curve shifted left for a prior of 0.9 and right for a prior of 0.1. c: scatter of each penguin's log likelihood ratio from bill depth against that from body mass, females lower left and males upper right, separated by the diagonal line where the two log ratios sum to zero; 84% are classified correctly by mass alone and 89% with both measurements." loading="lazy">
-<figcaption>Figure 1. Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male". (b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve. (c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
+<figcaption>Figure 1. Is this Adelie penguin male? (a) A 3.9 kg bird is 5 times more likely among males. (b) The answer also depends on the colony: the same bird is male with probability 0.83 in a balanced colony, but only 0.36 where 10% are male. (c) A second measurement adds its evidence to the first and raises the accuracy from 84% to 89%.
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 1 in detail: all the measurements</summary>
+
+Bayes' rule on 146 Adelie penguins (73 female, 73 male): is this penguin male? (a) The likelihoods p(x ∣ male) and p(x ∣ female) of body mass x, each fitted with a Gaussian. A 3.9 kg penguin is 5.0 times more likely under "male".
+
+(b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve.
+
+(c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
+
+</details>
+
 ## A belief about a number: the Beta-Bernoulli model
+
 So far the hypothesis was yes or no. Often it is a number: what fraction $$\theta$$ of a shop's customers are satisfied? Now the prior is a density over $$\theta$$, and so is the posterior. The usual choice is $$\text{Beta}(a, b)$$, with density proportional to $$\theta^{a-1}(1-\theta)^{b-1}$$ and mean $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ is flat; larger $$a + b$$ means a firmer belief.
 
 Observe $$k$$ satisfied customers out of $$n$$. The likelihood is $$\theta^k (1-\theta)^{n-k}$$, so
@@ -145,6 +183,9 @@ So the prior acts like $$a + b$$ customers you had already seen. With $$\text{Be
 <figcaption>Figure 2. Two people with different priors see the same data, 80% satisfied customers (dashed line). Posterior means are 0.75 and 0.60 after 10 customers, 0.79 and 0.75 after 100: the posteriors get narrower and closer together (computed; same vertical scale in all panels).</figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Predicting the next customer</summary>
+
 **Predicting the next one.** Average the prediction $$\theta$$ over everything you still believe:
 
 $$
@@ -153,7 +194,10 @@ $$
 
 After 10 satisfied customers out of 10, the raw fraction says the next one is certain to be satisfied. With a flat prior the prediction is $$11/12 \approx 0.92$$, which leaves room for what has not been seen yet. The same reasoning ranks a shop with 90 of 100 satisfied customers ($$91/102 \approx 0.89$$) above one with 5 of 5 ($$6/7 \approx 0.86$$).
 
+</details>
+
 ## Bayes' rule in machine learning
+
 - [[Maximum Likelihood and MAP Estimation]]: MAP maximizes the posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$, and a Gaussian prior on the weights becomes L2 [[Regularization]]; maximum likelihood is the special case with a flat prior.
 - [[Gaussian Mixture Models and EM]]: the E-step computes, with Bayes' rule, the probability that each point came from each cluster.
 - [[Logistic Regression]] can be derived as the posterior $$P(y = 1 \mid \mathbf{x})$$ of a generative model with Gaussian class-conditionals and shared covariance.
@@ -199,6 +243,7 @@ The logit is a posterior log-odds, and the prior enters only as an additive term
 </details>
 
 ## Learn more
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the part on conditional probability and Bayes' theorem, with its worked examples.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section on sum rule, product rule and Bayes' theorem.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.11 (Bayes' Rule).

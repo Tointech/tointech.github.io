@@ -222,4 +222,201 @@ Object.assign((window.NB_I18N = window.NB_I18N || {}), {
   "Heads: ": "Ngửa: ",
   ". Tails: ": ". Sấp: ",
   ". The coloured area is their sum, the average surprise: ": ". Diện tích tô màu là tổng của chúng, tức độ bất ngờ trung bình: ",
+
+  // motion added to the older figures
+  "▶ Walk along a, then along b": "▶ Đi theo a, rồi theo b",
+  "progress (1 = end of a, 2 = then b)": "tiến trình (1 = hết a, 2 = hết b)",
+  "▶ Walk across, then up": "▶ Đi ngang, rồi đi lên",
+  "progress (1 = across, 2 = up, 3 = straight line)": "tiến trình (1 = ngang, 2 = lên, 3 = đường thẳng)",
+  "▶ Stretch b, then shrink it": "▶ Kéo dài b, rồi thu ngắn",
+  "length of b": "độ dài của b",
+  "▶ Turn b all the way round": "▶ Xoay b đủ một vòng",
+  "direction of b": "hướng của b",
+  "Walk along a, then along a copy of b that starts where a ends. Where do you arrive?":
+    "Đi theo a, rồi đi theo một bản sao của b bắt đầu từ chỗ a kết thúc. Bạn tới đâu?",
+  "From the tip of a to the tip of b: first straight across, then straight up. How long is the direct line?":
+    "Từ đầu mũi tên a tới đầu mũi tên b: trước hết đi ngang, rồi đi thẳng lên. Đường thẳng nối hai điểm dài bao nhiêu?",
+  "▶ Shrink h to 0": "▶ Cho h tiến về 0",
+  "▶ Test all 1,000 people": "▶ Xét nghiệm cả 1,000 người",
+  "progress (1 = the sick tested, 2 = everyone tested)": "tiến trình (1 = xong người bệnh, 2 = xong tất cả)",
+  "sick: ": "bệnh: ",
+  "healthy: ": "khỏe: ",
+  "Who tests positive?": "Ai dương tính?",
+  "orange, sick: ": "cam, bị bệnh: ",
+  "blue, healthy: ": "xanh dương, khỏe: ",
+  "First the sick people take the test, then the healthy ones. At the end, look only at the coloured squares: which colour wins?":
+    "Người bệnh được xét nghiệm trước, rồi tới người khỏe. Cuối cùng, hãy chỉ nhìn các ô được tô màu: màu nào nhiều hơn?",
+  "▶ Try every θ": "▶ Thử mọi θ",
+  "candidate θ": "θ đang thử",
+  "Suppose the coin lands heads with probability θ = ": "Giả sử đồng xu ra ngửa với xác suất θ = ",
+  ". Then these exact flips (": ". Khi đó đúng chuỗi tung này (",
+  " heads, ": " ngửa, ",
+  " tails) have probability ": " sấp) có xác suất ",
+  "▶ Move q onto p": "▶ Đưa q về p",
+  "how far q has moved (1 = q equals p)": "q đã đi được bao xa (1 = q bằng p)",
+
+  // eigen-spin
+  "▶ Turn the arrow x": "▶ Xoay mũi tên x",
+  "angle of x": "góc của x",
+  "rotate 90°": "xoay 90°",
+  "a turning arrow x and its image Ax; on an eigen-direction both lie on one line":
+    "mũi tên x đang xoay và ảnh Ax của nó; ở hướng riêng, cả hai nằm trên một đường thẳng",
+  "angle between x and Ax: ": "góc giữa x và Ax: ",
+  "length of Ax: ": "độ dài của Ax: ",
+  "same line: an eigenvector": "cùng đường thẳng: vector riêng",
+  "Here Ax lies on the line of x: the matrix only multiplies x by λ = ": "Ở đây Ax nằm trên đường thẳng của x: ma trận chỉ nhân x với λ = ",
+  "Ax points away from the line of x. Keep turning: the green dashed lines mark the special directions found so far.":
+    "Ax lệch khỏi đường thẳng của x. Hãy xoay tiếp: các đường nét đứt màu xanh lá đánh dấu những hướng đặc biệt đã tìm thấy.",
+  "This matrix turns every arrow, so no direction stays on its own line: it has no real eigenvector.":
+    "Ma trận này xoay mọi mũi tên, nên không hướng nào ở lại trên đường thẳng của nó: nó không có vector riêng thực.",
+
+  // span
+  "▶ Try many combinations": "▶ Thử nhiều tổ hợp",
+  "combinations tried": "số tổ hợp đã thử",
+  "two directions": "hai hướng khác nhau",
+  "same direction": "cùng một hướng",
+  "all points reached by combinations of two arrows": "mọi điểm tới được bằng tổ hợp của hai mũi tên",
+  "the span is a line": "span là một đường thẳng",
+  "the span is the whole plane": "span là cả mặt phẳng",
+  "Each green dot is one choice of c₁ and c₂: walk c₁ copies of a, then c₂ copies of b.":
+    "Mỗi chấm xanh lá là một cách chọn c₁ và c₂: đi c₁ lần a, rồi c₂ lần b.",
+  "b points along a, so it adds nothing new: every combination stays on one line. Rank 1.":
+    "b nằm dọc theo a nên không thêm được gì mới: mọi tổ hợp đều nằm trên một đường thẳng. Hạng 1.",
+  "a and b point in different directions, so with all real c₁ and c₂ the dots fill the whole plane. Rank 2.":
+    "a và b chỉ hai hướng khác nhau, nên khi c₁ và c₂ chạy qua mọi số thực, các chấm lấp đầy cả mặt phẳng. Hạng 2.",
+
+  // lp-ball
+  "▶ From p = 1 to p = ∞": "▶ Từ p = 1 tới p = ∞",
+  "Manhattan (p = 1)": "Manhattan (p = 1)",
+  "Euclidean (p = 2)": "Euclid (p = 2)",
+  "max (p = ∞)": "max (p = ∞)",
+  "the set of points at the same p-norm distance as v, morphing from a diamond to a circle to a square":
+    "tập các điểm có cùng khoảng cách chuẩn p với v, biến từ hình thoi thành hình tròn rồi hình vuông",
+  "drag the arrow tip": "kéo đầu mũi tên",
+  "distance for p = ": "khoảng cách với p = ",
+  "p = 1, add the legs: ": "p = 1, cộng hai cạnh: ",
+  "p = 2, Pythagoras: ": "p = 2, Pythagoras: ",
+  "p = ∞, longest leg: ": "p = ∞, cạnh dài nhất: ",
+  "Every point of the orange curve is exactly as far from the centre as the tip of v, when distance is measured with this p. Nothing moved: only the ruler changed.":
+    "Mọi điểm trên đường cong màu cam đều cách tâm đúng bằng đầu mũi tên v, khi đo bằng giá trị p này. Không có gì di chuyển: chỉ cái thước đo thay đổi.",
+
+  // jacobian
+  "▶ Zoom in": "▶ Phóng to",
+  zoom: "độ phóng",
+  "point ": "điểm ",
+  "a small grid around a point and its image under a curved map; zooming in makes the image straight":
+    "một lưới nhỏ quanh một điểm và ảnh của nó qua một ánh xạ cong; phóng to thì ảnh trở nên thẳng",
+  "a small square around ": "một ô vuông nhỏ quanh ",
+  "where the map sends it": "ánh xạ đưa nó tới đây",
+  "square: ": "ô vuông: rộng ",
+  " wide": "",
+  "The map is f(x, y) = (x + sin y, y + sin x). Dashed orange: the grid moved by the matrix J alone. The largest gap between the two is ":
+    "Ánh xạ là f(x, y) = (x + sin y, y + sin x). Nét đứt màu cam: lưới khi chỉ dùng ma trận J. Chỗ lệch lớn nhất giữa hai lưới là ",
+  "% of the half-width of the square": "% nửa cạnh ô vuông",
+  ": this close, the curved map and the matrix look the same.": ": ở gần thế này, ánh xạ cong và ma trận trông giống hệt nhau.",
+  ". Zoom in and it shrinks.": ". Phóng to thì nó nhỏ dần.",
+
+  // constrained
+  "▶ Walk along the constraint": "▶ Đi dọc theo ràng buộc",
+  "side x (then y = 10 − x)": "cạnh x (khi đó y = 10 − x)",
+  "a point walking on the line x + y = 10 across the level curves of the area xy":
+    "một điểm đi trên đường thẳng x + y = 10, cắt qua các đường mức của diện tích xy",
+  "the pen: ": "chuồng: ",
+  "angle between them: ": "góc giữa chúng: ",
+  "nowhere left to go: the best pen": "không cải thiện được nữa: chuồng tốt nhất",
+  "green: the way to more area": "xanh lá: hướng tăng diện tích",
+  "The two gradients point the same way, ∇f = 5 ∇g, and the area curve only touches the line. No step along the line can add area.":
+    "Hai gradient cùng hướng, ∇f = 5 ∇g, và đường mức diện tích chỉ chạm vào đường thẳng. Không bước nào dọc theo đường thẳng làm tăng diện tích được nữa.",
+  "∇f still has a part along the line (green), so sliding that way makes the pen larger. The area curve through this point crosses the line.":
+    "∇f vẫn còn một phần nằm dọc theo đường thẳng (xanh lá), nên trượt về phía đó thì chuồng rộng hơn. Đường mức diện tích qua điểm này cắt ngang đường thẳng.",
+
+  // slope-dial
+  "▶ Turn all the way round": "▶ Xoay đủ một vòng",
+  "walking direction": "hướng đi",
+  "contours of a hill, a turning direction arrow, and the slope felt in each direction":
+    "các đường đồng mức của một ngọn đồi, mũi tên hướng đi đang xoay và độ dốc ở từng hướng",
+  "slope in this direction: ": "độ dốc theo hướng này: ",
+  "steepest: ": "dốc nhất: ",
+  " when you face ": " khi bạn nhìn về ",
+  "along ∇f": "dọc theo ∇f",
+  "You face along ∇f: this is the steepest way up.": "Bạn nhìn dọc theo ∇f: đây là hướng lên dốc nhất.",
+  "You face against ∇f: this is the steepest way down, the step of gradient descent.":
+    "Bạn nhìn ngược với ∇f: đây là hướng xuống dốc nhất, chính là bước của gradient descent.",
+  "You walk along the contour: the height does not change, so the slope is 0.":
+    "Bạn đi dọc theo đường đồng mức: độ cao không đổi, nên độ dốc bằng 0.",
+  "Uphill, but not the steepest way: the slope is ‖∇f‖ cos θ, with θ = ": "Đang lên dốc, nhưng chưa phải hướng dốc nhất: độ dốc là ‖∇f‖ cos θ, với θ = ",
+  "Downhill: the slope is ‖∇f‖ cos θ, with θ = ": "Đang xuống dốc: độ dốc là ‖∇f‖ cos θ, với θ = ",
+  "° between you and ∇f.": "° giữa hướng của bạn và ∇f.",
+
+  // dice
+  "▶ Roll the dice": "▶ Tung xúc xắc",
+  rolls: "số lần tung",
+  "1 die": "1 xúc xắc",
+  " dice": " xúc xắc",
+  "show the bell curve with the same mean and spread": "hiện đường cong hình chuông có cùng trung bình và độ rộng",
+  "bars that grow as dice are rolled, against the exact probabilities": "các cột cao dần khi tung xúc xắc, so với xác suất chính xác",
+  "green: mean ": "xanh lá: trung bình ",
+  " and one standard deviation each side, σ = ": " và một độ lệch chuẩn về mỗi phía, σ = ",
+  "average of the dice": "trung bình các xúc xắc",
+  "sum of the dice": "tổng các xúc xắc",
+  "share of the rolls so far": "tỉ lệ các lần đã tung",
+  "exact probability": "xác suất chính xác",
+  "No rolls yet. The orange marks are the exact probabilities.": "Chưa tung lần nào. Các vạch cam là xác suất chính xác.",
+  "Roll ": "Lần tung ",
+  ", average ": ", trung bình ",
+  ". Mean of all rolls so far: ": ". Trung bình của mọi lần tung tới giờ: ",
+  " (exact: ": " (chính xác: ",
+  "With few rolls the bars jump around.": "Khi mới tung ít lần, các cột còn nhảy lung tung.",
+  "The bars begin to settle.": "Các cột bắt đầu ổn định.",
+  "The bars have settled on the exact probabilities.": "Các cột đã khớp với xác suất chính xác.",
+
+  // simpson
+  "▶ Give both the same patients": "▶ Cho hai bên cùng loại bệnh nhân",
+  "patient mix (0 = as treated, 1 = equal)": "cơ cấu bệnh nhân (0 = như thực tế, 1 = như nhau)",
+  "success rates of two treatments, with bar widths showing how many patients had small or large stones":
+    "tỉ lệ thành công của hai cách chữa, độ rộng cột cho biết bao nhiêu bệnh nhân có sỏi nhỏ hay sỏi lớn",
+  small: "sỏi nhỏ",
+  large: "sỏi lớn",
+  "treatment ": "cách chữa ",
+  "all patients: ": "tất cả: ",
+  " of its patients had small stones": " bệnh nhân của cách này có sỏi nhỏ",
+  "bar height = success rate, bar width = share of patients": "chiều cao cột = tỉ lệ thành công, độ rộng cột = tỉ lệ bệnh nhân",
+  "At this mix the two totals are equal.": "Với cơ cấu này, hai tỉ lệ chung bằng nhau.",
+  "B looks better overall, although A is better for small stones and for large stones: A was given mostly to the hard cases.":
+    "Tính chung thì B trông tốt hơn, dù A tốt hơn cả với sỏi nhỏ lẫn sỏi lớn: A chủ yếu được dùng cho các ca khó.",
+  "Now both treat a similar mix of patients, and A is ahead overall too. The success rates inside each group never changed.":
+    "Bây giờ hai bên chữa cho cơ cấu bệnh nhân gần như nhau, và A cũng dẫn trước khi tính chung. Tỉ lệ thành công trong từng nhóm không hề thay đổi.",
+
+  // darts
+  "▶ Throw darts": "▶ Ném phi tiêu",
+  darts: "phi tiêu",
+  "new random darts": "ném loạt mới",
+  "random darts in a square with a quarter circle, and the running estimate of pi":
+    "các phi tiêu ngẫu nhiên trong hình vuông có một phần tư hình tròn, và ước lượng π thay đổi dần",
+  " darts are inside, so π ≈ 4 × ": " phi tiêu nằm bên trong, nên π ≈ 4 × ",
+  ". Expected size of the error with this many darts: about ": ". Với chừng này phi tiêu, sai số thường vào khoảng ",
+  ". The grey band shows twice that.": ". Dải xám rộng gấp đôi mức đó về mỗi phía.",
+  "No darts yet. The square has area 1 and the blue quarter circle has area π/4.":
+    "Chưa ném phi tiêu nào. Hình vuông có diện tích 1, một phần tư hình tròn màu xanh dương có diện tích π/4.",
+
+  // mutual
+  "▶ Let the weather matter": "▶ Cho thời tiết có ảnh hưởng",
+  "strength of the link (1 = the table below)": "độ mạnh của mối liên hệ (1 = bảng bên dưới)",
+  "a square split by weather and umbrella, and the entropy of the weather split into the part explained and the part that remains":
+    "một hình vuông chia theo thời tiết và ô, cùng entropy của thời tiết chia thành phần được giải thích và phần còn lại",
+  rain: "mưa",
+  dry: "khô",
+  "umbrella overall: 31%": "tính chung, 31% mang ô",
+  "blue: carries an umbrella": "xanh dương: có mang ô",
+  "uncertainty about the weather": "độ bất định về thời tiết",
+  "removed by seeing the umbrella: ": "mất đi khi thấy ô: ",
+  "still unknown: ": "vẫn chưa biết: ",
+  "chance of rain: ": "khả năng mưa: ",
+  "after seeing an umbrella: ": "sau khi thấy có ô: ",
+  "after seeing no umbrella: ": "sau khi thấy không có ô: ",
+  "Independent: the same share carries an umbrella in both rows, so an umbrella says nothing about the weather. Mutual information is 0.":
+    "Độc lập: ở cả hai hàng, tỉ lệ mang ô như nhau, nên chiếc ô không nói gì về thời tiết. Thông tin tương hỗ bằng 0.",
+  "The two rows now split at different places, so an umbrella is a clue about the weather, worth I(W; U) = ":
+    "Hai hàng giờ chia ở hai chỗ khác nhau, nên chiếc ô là một manh mối về thời tiết, đáng giá I(W; U) = ",
+  " bits on average.": " bit, tính trung bình.",
 });

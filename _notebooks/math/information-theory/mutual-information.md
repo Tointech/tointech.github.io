@@ -1,13 +1,30 @@
 ---
 title: Mutual Information
-updated: 2026-12-26
+updated: 2026-12-27
 order: 3
 tags: [information-theory]
 ---
+
 > **Why it matters.** Mutual information measures how much knowing one variable tells you about another, in bits, and unlike correlation it catches every kind of dependence. It is the "information gain" that grows decision trees, a guide for feature selection, and the quantity that contrastive objectives such as InfoNCE push up when they learn representations.
 
 **Builds on:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Leads to:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
+
+**Guess first.** You sit in a room without windows and see people come in, some with an umbrella. How much does an umbrella tell you about the weather? And in what kind of town would it tell you nothing at all?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="mutual" data-config='{}'></div>
+<figcaption>Press Play. The square is split by the weather (rows) and by who carries an umbrella (blue). The overall share of umbrellas stays at 31% all the time. The bar on the right shows how much of the uncertainty about the weather disappears when you see an umbrella or none.</figcaption>
+</figure>
+
+What to notice:
+
+- **Same split in both rows: no information.** If people carry umbrellas rain or shine, an umbrella tells you nothing.
+- **Different splits: information.** With the numbers used in this note, seeing an umbrella raises the chance of rain from 30% to 77%.
+- **The green part is the mutual information.** Here it is 0.348 of the 0.881 bits, about 40% of the uncertainty.
+
+The table and the calculation are [further below](#weather-and-umbrellas-in-bits). First: why not simply use correlation?
 
 ## Correlation misses dependence
 
@@ -35,6 +52,11 @@ It is the number of bits (with $$\log_2$$; nats with $$\ln$$) that seeing $$Y$$ 
 
 ### It is symmetric
 
+The definition asks what $$Y$$ says about $$X$$. Ask the other way round, what $$X$$ says about $$Y$$, and you get the same number.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof</summary>
+
 The definition singles out $$X$$, but the answer does not depend on which variable you call $$X$$. Use the chain rule for entropy ([[Entropy]]) both ways round:
 
 $$
@@ -46,6 +68,8 @@ Rearrange the second equality:
 $$
 H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
 $$
+
+</details>
 
 So $$I(X; Y) = I(Y; X)$$: on average, $$Y$$ tells you as much about $$X$$ as $$X$$ tells you about $$Y$$. Adding $$H(X \mid Y)$$ and $$H(Y \mid X)$$ gives a third form,
 
@@ -71,6 +95,9 @@ $$
 I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Check: the same number from the other side</summary>
+
 Now check symmetry from the other side. $$H(U) = H_2(0.31) = 0.893$$ bits. Given rain, the umbrella probability is $$0.24/0.30 = 0.8$$; given dry, it is $$0.07/0.70 = 0.1$$. So
 
 $$
@@ -78,6 +105,8 @@ H(U \mid W) = 0.30 \cdot H_2(0.8) + 0.70 \cdot H_2(0.1) = 0.30 \cdot 0.722 + 0.7
 $$
 
 and $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bits. ✓ Here $$H_2(q) = -q\log_2 q - (1 - q)\log_2(1 - q)$$ is the binary entropy. Finally, $$H(W) + H(U) - H(W, U) = 0.881 + 0.893 - 1.426 = 0.348$$, with $$H(W, U) = 1.426$$ the entropy of the four cells.
+
+</details>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Venn diagram: two overlapping circles H(X) and H(Y); the overlap is the mutual information, the rest of each circle is a conditional entropy, the union is the joint entropy">
@@ -109,6 +138,11 @@ $$
 I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)} .
 $$
 
+In the figure at the top this is the distance from the current square to the square with aligned rows, the one where the umbrella says nothing.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The derivation</summary>
+
 **Derivation.** Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
 
 $$
@@ -120,6 +154,8 @@ Multiply top and bottom inside the log by $$p(Y)$$ and use $$p(x \mid y)\, p(y) 
 $$
 = \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
 $$
+
+</details>
 
 Three facts follow at once from properties of [[KL Divergence]].
 
@@ -161,7 +197,12 @@ $$
 
 Conditioning can lower the information or raise it. If two people carry umbrellas only because of the rain, each umbrella is informative about the other, but not once you know the weather. In the other direction, let $$X$$ and $$Y$$ be fair coin flips and $$Z$$ say whether they differ. Then $$I(X; Y) = 0$$ but $$I(X; Y \mid Z) = 1$$ bit. So scoring features one at a time can miss a pair that is decisive together.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The data processing inequality from the chain rule</summary>
+
 The chain rule also proves the data processing inequality. If $$Z$$ is computed from $$Y$$ alone, then $$I(X; Z \mid Y) = 0$$, and the two expansions above give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+
+</details>
 
 ## Information gain in decision trees
 
@@ -195,6 +236,9 @@ $$
 
 **Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, every ratio is exactly 1, no candidate stands out, and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; Poole et al. (2019) showed it is not needed. The proof below holds for any critic.)
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof for any critic</summary>
+
 **Proof.** Call the true partner $$y_1$$ and the others $$y_2, \dots, y_N$$. Given $$x$$, the candidates really have density $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Use the critic to define a rival density:
 
 $$
@@ -206,6 +250,8 @@ It integrates to 1: when all $$y_j$$ are drawn from $$p(y)$$, the $$N$$ fraction
 $$
 0 \le \mathbb{E}\left[\log \frac{p(y_1 \mid x)}{p(y_1)}\right] - \mathbb{E}\left[\log \frac{N f(x, y_1)}{\sum_j f(x, y_j)}\right] = I(X; Y) - \big(\log N - \mathcal{L}_{\text{InfoNCE}}\big) .
 $$
+
+</details>
 
 **What it implies.**
 
@@ -252,7 +298,12 @@ $$
 
 Figure 3 shows how the ceiling distorts a measurement. Other bounds, such as the Donsker–Varadhan formula behind MINE (Belghazi et al., 2018), have no $$\log N$$ in them. They pay in noise instead: they average exponentials, which rare, huge values dominate, and even with a perfect critic the variance of that average grows at least like $$e^{I}/n$$ (Song and Ermon, 2020).
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">No method can escape this</summary>
+
 McAllester and Stratos (2020) proved that no cleverer method escapes. Take any procedure that gives a 99%-confidence lower bound on mutual information *whatever the distribution*. From $$N \ge 50$$ samples it will, with probability at least 0.96, report no more than $$2 \ln N + 5$$ nats. A million samples cannot certify more than about 33 nats. The reason: a distribution can hide a rare event of probability around $$1/N$$ that would make the true value small, and the sample would probably not show it.
+
+</details>
 
 So read a neural estimate as a lower bound, not a measurement, and test the estimator on synthetic data where the answer is known. Large values need assumptions about the distribution.
 

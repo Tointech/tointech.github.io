@@ -1,16 +1,32 @@
 ---
 title: Random Variables and Distributions
-updated: 2026-12-26
+updated: 2026-12-27
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
+
 > **Why it matters.** Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) do not output one answer — they output a probability distribution over answers. Random variables and distributions are the language for all of that.
 
 **Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
 
 ## A number decided by chance
+
+**Guess first.** You roll two dice and add them, again and again. Which total comes up most often? And could you tell after only 10 rolls?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dice" data-config='{"n":2,"choices":[1,2,3]}'></div>
+<figcaption>Press Play and watch 5,000 rolls pile up. Blue bars: how often each total has come up so far. Orange marks: the exact probability of each total.</figcaption>
+</figure>
+
+What to notice:
+
+- **A single roll is unpredictable.** After 10 rolls the bars say almost nothing.
+- **The pile is predictable.** After thousands of rolls the bars sit on the orange marks.
+- **7 wins, 2 and 12 are rare.** There are six ways to make 7 but only one way to make 2 or 12.
+
 A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Formally it is a function from outcomes to numbers: the sum of two dice maps the outcome (3, 4) to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
 
 There are two flavours:
@@ -19,6 +35,7 @@ There are two flavours:
 - **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in **intervals**, as an area under a density curve.
 
 ## Discrete variables: probability mass
+
 A probability mass function (PMF) $$p(x) = P(X = x)$$ with
 
 $$
@@ -76,6 +93,7 @@ $$
 2. Cumulative: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
 ## Continuous variables: probability density
+
 A probability density function (PDF) $$p(x) \ge 0$$ with $$\int p(x)\,dx = 1$$, and
 
 $$
@@ -88,9 +106,18 @@ Figure 2 builds a density as the limit of a PMF. Chop a waiting time into 5-minu
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. a: a bar chart of probability mass in 5-minute bins, 0.13, 0.32, 0.27, 0.15, 0.07 and 0.03, with the bin from 15 to 20 in orange. b: the same with 2.5-minute bins on the same scale, the bars about half as tall, with the two bins from 15 to 20 in orange, marked 0.09 + 0.06 = 0.15. c: each mass divided by its bin width, as grey steps for the 5-minute bins and blue steps for the 2.5-minute bins; both follow a smooth black density curve that peaks near t = 8 at about 0.068 per minute, and the area under the curve between 15 and 20 is orange and marked 0.15." loading="lazy">
-<figcaption>Figure 2. From mass to density for the arrival time T of a bus, an invented distribution with density p(t) = t² e<sup>−t/4</sup>/128. (a, b) Probability mass in 5-minute and 2.5-minute bins, on the same scale. The orange bars cover the same interval, 15 to 20 minutes, and their total stays at 0.15 even though each bar shrinks. (The bars add up to 0.98; the other 0.02 lies beyond 30 minutes.) (c) The same masses divided by their bin width no longer shrink: each step of the 5-minute bins (grey) is the average of the two 2.5-minute steps (blue) over the same interval. As the width goes to zero they become the density (black), in probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it, again 0.15.
+<figcaption>Figure 2. From bars to a curve: how long until the bus arrives? (a, b) Halve the width of the bins and every bar halves, but the orange total stays 0.15. (c) Divide each bar by its width and the heights stay put. With ever thinner bins they become the density curve, and the probability is the orange area.
 <span class="nb-credit">Figure drawn for this notebook (computed), after the bus example in Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Figure 2 in detail: all the measurements</summary>
+
+From mass to density for the arrival time T of a bus, an invented distribution with density p(t) = t² e<sup>−t/4</sup>/128. (a, b) Probability mass in 5-minute and 2.5-minute bins, on the same scale. The orange bars cover the same interval, 15 to 20 minutes, and their total stays at 0.15 even though each bar shrinks. (The bars add up to 0.98; the other 0.02 lies beyond 30 minutes.)
+
+(c) The same masses divided by their bin width no longer shrink: each step of the 5-minute bins (grey) is the average of the two 2.5-minute steps (blue) over the same interval. As the width goes to zero they become the density (black), in probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it, again 0.15.
+
+</details>
 
 **Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
 
@@ -103,6 +130,7 @@ And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (A Gaussian
 **CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$ — the density is the slope of the CDF.
 
 ## Several variables: joint, marginal, conditional
+
 A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. A small table makes everything concrete. Let $$W$$ be the weather and $$U$$ whether a person carries an umbrella:
 
 |  | umbrella | no umbrella | row total |
@@ -119,14 +147,20 @@ Three operations come out of this one table.
 
 Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Turning one conditional into the other is the job of [[Bayes' Theorem]].
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The dice again: conditioning and independence</summary>
+
 **The dice again.** Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
 
 1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$ — the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
 2. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
 
+</details>
+
 For continuous variables, replace sums by integrals: $$p(x) = \int p(x, y)\,dy$$.
 
 ### Conditional independence
+
 Two variables can be dependent only because they share a cause. Suppose two strangers $$A$$ and $$B$$ each look out of the window and take an umbrella with probability 0.8 if it rains and 0.1 if it is sunny, each deciding alone. **Given the weather** they are independent:
 
 $$
@@ -138,6 +172,7 @@ Without the weather they are not. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$
 Conditioning can also *create* dependence. Two dice are independent, but if you are told that their sum is 7, the first die determines the second. So neither kind of independence implies the other: always ask "given what?"
 
 ## The product rule and the chain rule
+
 Multiply the definition of the conditional by $$p(x)$$ and you get the **product rule**: a joint is a marginal times a conditional,
 
 $$
@@ -153,6 +188,7 @@ $$
 This is exact: no independence is assumed. It is the blueprint of every autoregressive [[Language Models|language model]]. A joint table over just 3 tokens from a 50,000-word vocabulary would need $$50{,}000^3 \approx 1.25 \times 10^{14}$$ entries. Instead, one network predicts "the next token given the previous ones", and the chain rule multiplies those predictions into a probability for the whole text. Independence assumptions are what you add on top when you want something simpler: if the tokens were independent, every factor would shrink to $$p(x_t)$$ and the model would ignore context entirely.
 
 ## Changing variables: why a density needs a Jacobian
+
 Pass a random variable through a function and its density changes, even where the function only relabels values. Take $$X$$ uniform on $$[0, 1]$$ and $$Y = X^2$$. Every probability is carried along with its values: the 0.2 of probability in $$0 \le x \le 0.2$$ now sits in $$0 \le y \le 0.04$$. The same mass in a fifth of the width means five times the density. At the other end, $$0.8 \le x \le 1$$ is stretched to $$0.64 \le y \le 1$$, so the density there drops (Figure 3).
 
 <figure class="nb-fig">
@@ -202,6 +238,11 @@ Pass a random variable through a function and its density changes, even where th
 <figcaption>Figure 3. Mass is kept, density is not. Left: y = x² squeezes the orange fifth of the x-axis and stretches the green fifth. Right: each of the five bars holds probability 0.2, so narrow bars are tall and wide bars are low; with ever thinner slices they become the density 1/(2√y) (computed).</figcaption>
 </figure>
 
+Probability cannot appear or disappear here. It can only be squeezed or stretched. Squeeze the same amount into a fifth of the width and it must stand five times as high.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The formula, and a check</summary>
+
 For a one-to-one $$g$$ and $$y = g(x)$$, equal mass in matching tiny intervals means $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, so
 
 $$
@@ -210,9 +251,17 @@ $$
 
 Here $$x = \sqrt{y}$$, so $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Check: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
 
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The same idea in several dimensions</summary>
+
 In several dimensions the local stretch is no longer one slope. Near a point, $$\mathbf{y} = g(\mathbf{x})$$ acts like the matrix of its partial derivatives, the [[Jacobian and Hessian|Jacobian]] $$J$$, and a matrix scales volumes by its [[Matrices|determinant]]. So $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: where $$g$$ expands volume, the density thins out. Normalizing flows are built on this formula. For discrete variables there is no such factor, because their probabilities are masses, not masses per unit length.
 
+</details>
+
 ## Distributions as model outputs
+
 Most named distributions come with a story. If the story fits your data, the formula follows.
 
 | distribution | the story | formula | mean, variance |
@@ -226,9 +275,19 @@ Most named distributions come with a story. If the story fits your data, the for
 
 The [[Gaussian Distribution|Gaussian]], the story of a sum of many small effects, has its own note.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Where the Poisson comes from, with real counts</summary>
+
 **The Poisson is a binomial with many trials and a tiny $$p$$.** Cut an hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$, and let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the formula at $$k = 0$$. A classic data set counts Prussian cavalrymen killed by horse kicks, over 200 corps-years: 109 had no death, 65 had one, 22 two, 3 three and 1 four. The mean is 0.61, and a Poisson(0.61) predicts 108.7, 66.3, 20.2, 4.1 and 0.6. The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
 
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The exponential has no memory</summary>
+
 **The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Having already waited $$s$$, you still face $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, as if you had just arrived. That suits radioactive decay, but not a machine that wears out.
+
+</details>
 
 Named distributions are the building blocks of ML models:
 
@@ -276,6 +335,7 @@ By the chain rule, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. No independence was assum
 </details>
 
 ## Learn more
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on random variables, probability mass functions, continuous distributions and joint distributions.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, sections 3.2–3.9 (random variables through common distributions).

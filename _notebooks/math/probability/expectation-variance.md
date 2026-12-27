@@ -1,22 +1,41 @@
 ---
 title: Expectation and Variance
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
 ---
+
 > **Why it matters.** A training loss is an expectation (the average loss over the data distribution), and a mini-batch gradient is a noisy estimate of one. Variance tells you how noisy: it explains why bigger batches give smoother training, why we normalize activations, and the bias–variance tradeoff in generalization.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Dot Product and Norms]]<br>**Leads to:** [[Gaussian Distribution]] · [[Sampling and Monte Carlo]] · [[Entropy]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]]
 {: .nb-path}
 
 ## Balance point and spread
+
+**Guess first.** One die can show anything from 1 to 6. Now roll ten dice and take their **average**. Would you bet on an average of 6? Of 1? Or on something close to the middle?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dice" data-config='{"n":1,"mode":"mean"}'></div>
+<figcaption>Press Play for one die, then choose 2, 4 and 10 dice. The horizontal axis is always the average, from 1 to 6. The green triangle marks the mean, the green bar one standard deviation on each side.</figcaption>
+</figure>
+
+What to notice:
+
+- **The balance point never moves.** It is 3.5 for 1, 2, 4 or 10 dice.
+- **The spread shrinks.** σ goes from 1.71 with one die to 0.85 with four and 0.54 with ten: high and low rolls cancel out.
+- **Four times as many dice, half the spread.** Remember this rule; it returns at the end of the note.
+
+The two green marks have names:
+
 - The **expectation** (mean) is the balance point of the distribution: if the PMF were weights on a ruler, it is where the ruler balances. It is also the long-run average of many independent draws.
 - The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data — "a typical distance from the mean".
 
 Two distributions can have the same mean and very different spreads (Figure 1).
 
 ## Defining mean and variance
+
 For a discrete random variable, the expectation is a probability-weighted average (a [[Dot Product]] of values and probabilities); for a continuous one it is an integral:
 
 $$
@@ -30,6 +49,11 @@ $$
 $$
 
 Why squared distance and not absolute distance? Squares make the algebra clean: as the sections below show, the variances of independent variables simply add, and no other common measure of spread does that.
+
+In practice you compute a variance with a shortcut, $$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Where the shortcut comes from</summary>
 
 To compute a variance, expand the square and use linearity (proved below):
 
@@ -45,9 +69,12 @@ $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
 
+</details>
+
 "Mean of the square minus square of the mean." Since a variance cannot be negative, this also proves $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. In general $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ when $$g$$ is not linear, and for $$g(x) = x^2$$ the gap is exactly the variance. For a convex $$g$$, such as $$x^2$$, the gap always has the same sign, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: this is Jensen's inequality ([[Convexity]]).
 
 ### Two dice with the same mean
+
 <figure class="nb-fig">
 <svg viewBox="0 0 560 245" width="560" role="img" aria-label="Two distributions with the same mean 3.5 but different spread">
 <line class="ax" x1="20" y1="190" x2="244" y2="190"/>
@@ -108,10 +135,15 @@ $$
 2. Second moment: $$\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17$$.
 3. Variance: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, so $$\sigma \approx 1.71$$.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">The same calculation for the peaked die</summary>
+
 **Peaked die.** $$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
 
 1. Mean: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, so $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ and $$\sigma \approx 0.81$$.
+
+</details>
 
 The mean and the variance answer different questions about a measurement: where it is centred, and how far a single draw strays. Figure 2 separates them with real data. When the true value is known, the gap between the mean and the truth is the **bias**, and the variance is the noise around the mean; a measurement can be good on one and bad on the other.
 
@@ -122,7 +154,13 @@ The mean and the variance answer different questions about a measurement: where 
 </figure>
 
 ## Linearity of expectation
+
 **Claim:** $$\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$$ for *any* $$X, Y$$, dependent or not.
+
+Why does it always hold? Adding up a whole table by rows of (x + y) gives the same total as adding all the x parts first and all the y parts afterwards.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The proof</summary>
 
 The proof for a sum uses only the joint distribution $$p(x, y)$$ and marginalization (from [[Random Variables and Distributions]]):
 
@@ -138,6 +176,8 @@ $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
 
+</details>
+
 The simplest use: the expected sum of two dice is $$3.5 + 3.5 = 7$$ — no need to list the 36 outcomes.
 
 Constants come out of the sum the same way. Independence was never used, and that is what makes linearity so powerful.
@@ -151,6 +191,7 @@ $$
 for every $$n$$. Writing a count as a sum of indicators and taking expectations term by term is a standard trick.
 
 ## Variance of a sum
+
 Variance is *not* linear. Write $$A = X - \mu_X$$ and $$B = Y - \mu_Y$$ for the centred variables. The sum $$X + Y$$ minus its mean is $$A + B$$, so
 
 $$
@@ -165,19 +206,32 @@ The **covariance** $$\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y
 
 The same centring gives the scaling rule. $$aX + c$$ minus its mean is $$a(X - \mu)$$, so $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$. Shifting does not change spread; scaling by $$a$$ scales the standard deviation by $$\lvert a \rvert$$.
 
+When $$X$$ and $$Y$$ are independent, being above average in one says nothing about the other. The products of the two deviations cancel out on average.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why independence removes the cross term</summary>
+
 **Why independence removes the cross term.** If $$p(x, y) = p(x)\,p(y)$$, the double sum factorizes:
 
 $$
 \mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .
 $$
 
+</details>
+
 So $$\operatorname{Cov}(X, Y) = 0$$ and **the variances of independent variables add**: $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$$. Standard deviations do not add. They combine like the sides of a right triangle, $$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$, because independent errors partly cancel.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Zero covariance is not independence, and sums of many variables</summary>
 
 The converse is false: zero covariance does not imply independence. Take $$X$$ uniform on $$\{-1, 0, 1\}$$ and $$Y = X^2$$. Then $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$$, so the covariance is 0, yet $$Y$$ is completely determined by $$X$$. Covariance only sees *linear* association.
 
 For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ variances on the diagonal and $$n(n - 1)$$ covariances off it, all of which vanish under independence.
 
+</details>
+
 ## Conditional expectation: averaging in two stages
+
 $$\mathbb{E}[X \mid Y = y]$$ is the ordinary mean of $$X$$ inside the group where $$Y = y$$. Before you know the group it is itself random, because it depends on $$Y$$; written $$\mathbb{E}[X \mid Y]$$, it is the best guess of $$X$$ from $$Y$$ in squared error, and so it is what a regression model tries to learn.
 
 Averaging the group means, weighted by group size, gives the overall mean. This is the **law of total expectation**:
@@ -192,7 +246,12 @@ $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Why the variance splits this way</summary>
+
 To see why, write $$m(Y) = \mathbb{E}[X \mid Y]$$. Inside a group, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Average over groups and subtract $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: what remains is the average within-group variance plus the variance of $$m(Y)$$.
+
+</details>
 
 **By hand.** 40% of deliveries go by bike, with mean 20 minutes and standard deviation 5; 60% go by car, with mean 35 and standard deviation 10.
 
@@ -204,6 +263,7 @@ To see why, write $$m(Y) = \mathbb{E}[X \mid Y]$$. Inside a group, $$\mathbb{E}[
 Knowing the vehicle would remove 54 of the 124; the other 70 is noise that the vehicle cannot explain.
 
 ## Averaging shrinks noise
+
 Let $$X_1, \dots, X_n$$ be independent copies of $$X$$ (mean $$\mu$$, variance $$\sigma^2$$) and $$\bar X = \frac1n \sum_i X_i$$. By linearity, $$\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu$$. By the scaling rule and then additivity,
 
 $$
@@ -215,6 +275,12 @@ The standard deviation falls as $$\sigma / \sqrt{n}$$: 100 samples give 10 times
 With dice: the average of 4 fair-die rolls still has mean 3.5 but variance $$(35/12)/4 = 35/48 \approx 0.73$$. The average of 100 rolls has $$\sigma \approx 1.71/10 = 0.17$$. This is exactly why a mini-batch of 100 examples gives a gradient about 10 times less noisy than a single example.
 
 ### Why the sample variance divides by n − 1
+
+You measure distances to the middle of your own sample, because you do not know the true mean. A sample always sits a little closer to its own middle than to the true one.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation</summary>
+
 From data you do not know $$\mu$$, so you measure spread around the sample mean $$\bar X$$ instead. Split $$X_i - \bar X = (X_i - \mu) - (\bar X - \mu)$$, expand the square, and use $$\sum_i (X_i - \mu) = n(\bar X - \mu)$$:
 
 $$
@@ -231,12 +297,20 @@ $$
 \mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .
 $$
 
+</details>
+
 $$\bar X$$ sits in the middle of the data by construction, so distances to it are slightly too small on average. Dividing by $$n - 1$$ instead of $$n$$ removes this bias. The maximum-likelihood variance in [[Maximum Likelihood and MAP Estimation]] divides by $$n$$, so on average it is too small by exactly the factor $$(n-1)/n$$.
 
 In code: NumPy's `np.var` divides by $$n$$ by default, PyTorch's `torch.var` by $$n - 1$$.
 
 ### The law of large numbers, and how far off you can be
+
 That the average settles on $$\mu$$ as $$n$$ grows is the **law of large numbers**. Two short inequalities prove it.
+
+The law does **not** say that luck evens out. After five heads in a row, the next flip is still 50/50. The early streak is not repaid; it is diluted by the many flips that follow.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Markov, Chebyshev and Hoeffding: how far off can an average be?</summary>
 
 **Markov.** If $$X \ge 0$$, then $$P(X \ge a) \le \mathbb{E}[X]/a$$: if more than a tenth of people earned over 10 times the average, their incomes alone would exceed the total. **Chebyshev** applies this to the squared distance from the mean:
 
@@ -256,17 +330,28 @@ The idea is to apply Markov to $$e^{\lambda \sum_i X_i}$$, which, by independenc
 
 **Comparing them.** How likely are 100 fair flips to give 60 or more heads, or 40 or fewer? The exact answer is 0.057. Hoeffding ($$t = 0.1$$) gives $$2e^{-2} \approx 0.27$$ and Chebyshev $$0.25/(100 \cdot 0.01) = 0.25$$: no gain yet. At $$n = 1000$$ Chebyshev gives 0.025 and Hoeffding $$2e^{-20} \approx 4 \times 10^{-9}$$. To know an accuracy within 5 points with 95% confidence, Chebyshev asks for 2,000 test cases and Hoeffding for 738. Both hold for every $$n$$. The [[Gaussian Distribution#The central limit theorem|central limit theorem]] gives the approximate *shape* of the error, and so tighter answers (about 385 cases here), but only for $$n$$ large enough.
 
+</details>
+
 ## Why weight initialization divides by the fan-in
+
 A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initialization the weights $$w_i$$ are independent, with mean 0 and variance $$s^2$$, and independent of the inputs. Then:
+
+Add up 512 independent terms and the variance is 512 times that of one term. Repeat this layer after layer and the numbers explode. If you give each weight a variance of $$1/512$$, the two effects cancel and the signal keeps its size.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">The calculation in four steps</summary>
 
 1. Each term has mean $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ and variance $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. The terms are uncorrelated (for $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), so their variances add: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
 3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). At that rate the activations pass the largest float16 number, 65,504, at the 4th layer, and the largest float32 number, about $$3.4 \times 10^{38}$$, after about 28 layers.
 4. Choosing $$s^2 = 1/n$$ keeps $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0. A ReLU zeroes half of a symmetric input, halving $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate.
 
+</details>
+
 The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors whose entries are independent, with mean 0 and variance 1, has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
 
 ## Covariance matrices
+
 For a random vector $$\mathbf{X} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$, the **covariance matrix** collects all pairwise covariances, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, or in one formula $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. The diagonal holds the variances of the coordinates.
 
 What is it for? It gives the variance in **every direction** at once. Project onto a vector $$\mathbf{w}$$: the projection $$\mathbf{w}^\top \mathbf{X}$$ is an ordinary random number, and
@@ -278,6 +363,7 @@ $$
 Two consequences. First, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ for every $$\mathbf{w}$$ (it is a variance), so $$\Sigma$$ is symmetric positive semi-definite. Second, the unit direction with the most spread maximizes $$\mathbf{w}^\top \Sigma \mathbf{w}$$; that is the top [[Eigenvalues and Eigenvectors|eigenvector]] of $$\Sigma$$, and the spread along it is the top eigenvalue. This is what [[Principal Component Analysis]] computes, and it is the geometry behind the elliptical contours of the multivariate [[Gaussian Distribution]].
 
 ## Expectations across ML
+
 - [[Loss Functions]]: the quantity we really want to minimize is the expected loss $$\mathbb{E}_{(x, y)}[\ell(f(x), y)]$$; the training loss is its sample average.
 - [[Stochastic Gradient Descent]]: a mini-batch gradient is an unbiased estimate of the full gradient with variance $$\propto 1/B$$ for batch size $$B$$.
 - [[Overfitting and Generalization|Bias-Variance Tradeoff]]: expected test error splits into bias², variance and noise.
@@ -322,6 +408,7 @@ $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. With $$s^2 = 1$$ that is 
 </details>
 
 ## Learn more
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on expectation and variance, and on the sum of random variables.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 6, section on summary statistics and independence (means, covariances, sums of random variables).
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.8 (Expectation, Variance and Covariance).

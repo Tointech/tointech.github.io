@@ -1,5 +1,6 @@
 // Interactive figures: math widgets (Part I). Registered with the core in notebook-widgets.js.
-// vectors · matrix-transform · derivative · bayes · likelihood · divergence · svd · chain · taylor · entropy
+// vectors · matrix-transform · derivative · bayes · likelihood · divergence · svd · chain · taylor · entropy ·
+// eigen-spin · span · lp-ball · jacobian · constrained · slope-dial · dice · simpson · darts · mutual
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -146,7 +147,80 @@
     var proj = c.projection !== undefined ? !!c.projection : show === "projection";
     var diff = c.difference !== undefined ? !!c.difference : show === "distance";
     var sum = c.sum !== undefined ? !!c.sum : show === "sum";
+    // c.play: "walk" (a, then b) · "legs" (across, up, straight) · "stretch" (b longer and shorter) · "turn" (b all the way round)
+    var mode = c.play,
+      END = { walk: 2, legs: 3 }[mode] || 0,
+      prog = 0,
+      from = 0,
+      base = b.slice(),
+      mo = null;
     var box = H.controls(root);
+    function angleOf(v) {
+      return ((Math.atan2(v[1], v[0]) * 180) / Math.PI + 360) % 360;
+    }
+    function dragged() {
+      if (mode === "stretch") base = b.slice();
+      if (mode === "stretch" || mode === "turn") setSlider(mo.input, mode === "turn" ? angleOf(b) : 1, false);
+    }
+    if (END)
+      mo = motion(box, {
+        play: mode === "walk" ? "▶ Walk along a, then along b" : "▶ Walk across, then up",
+        label: mode === "walk" ? "progress (1 = end of a, 2 = then b)" : "progress (1 = across, 2 = up, 3 = straight line)",
+        max: END,
+        step: 0.01,
+        value: 0,
+        ms: 2000 * END,
+        fmt: function (v) {
+          return fmt(v, 2);
+        },
+        path: stages(END),
+        show: function (v) {
+          prog = v;
+          draw();
+        },
+      });
+    else if (mode === "stretch")
+      mo = motion(box, {
+        play: "▶ Stretch b, then shrink it",
+        label: "length of b",
+        min: 0.4,
+        max: 2.5,
+        step: 0.01,
+        value: 1,
+        ms: 6000,
+        fmt: function (v) {
+          return "×" + fmt(v, 2);
+        },
+        path: function (u) {
+          return u < 0.4 ? 1 + 1.5 * ease(u / 0.4) : u < 0.8 ? 2.5 - 2.1 * ease((u - 0.4) / 0.4) : 0.4 + 0.6 * ease((u - 0.8) / 0.2);
+        },
+        show: function (v) {
+          b = [base[0] * v, base[1] * v];
+          draw();
+        },
+      });
+    else if (mode === "turn")
+      mo = motion(box, {
+        play: "▶ Turn b all the way round",
+        label: "direction of b",
+        max: 360,
+        step: 1,
+        value: angleOf(b),
+        ms: 9000,
+        fmt: function (v) {
+          return fmt(v, 0) + "°";
+        },
+        path: function (u) {
+          if (u === 0) from = angleOf(b);
+          return u === 1 ? from : (from + 360 * u) % 360;
+        },
+        show: function (v) {
+          var L = Math.hypot(b[0], b[1]),
+            r = (v * Math.PI) / 180;
+          b = [L * Math.cos(r), L * Math.sin(r)];
+          draw();
+        },
+      });
     H.toggle(box, "show a + b (head to tail)", sum, function (v) {
       sum = v;
       draw();
@@ -163,16 +237,19 @@
     H.button(bt, "Reset", function () {
       a = a0.slice();
       b = b0.slice();
+      dragged();
       draw();
     });
     H.button(bt, "b ⟂ a", function () {
       var L = Math.sqrt(b[0] * b[0] + b[1] * b[1]) || 2;
       var La = Math.sqrt(a[0] * a[0] + a[1] * a[1]) || 1;
       b = [(-a[1] / La) * L, (a[0] / La) * L];
+      dragged();
       draw();
     });
     H.button(bt, "b = 2a", function () {
       b = [2 * a[0], 2 * a[1]];
+      dragged();
       draw();
     });
     var Wd = 560,
@@ -217,11 +294,13 @@
         if (v[0] === x && v[1] === y) return;
         v[0] = x;
         v[1] = y;
+        dragged();
         draw();
       }
     );
     function draw() {
       clear(svg);
+      var going = END && prog < END - 0.005;
       clipUrl = clipRect(svg, L0, T0, S, S);
       var g = svgEl("g", { "clip-path": clipUrl }, svg);
       for (var k = XMIN; k <= XMAX; k++) {
@@ -282,12 +361,28 @@
         }
         arrow(g, sx(0), sy(0), sx(pv[0]), sy(pv[1]), "c3 thick", "f3", 9);
       }
-      if (diff) {
+      if (mode === "legs" && diff) {
+        var ex = a[0] + clamp(prog, 0, 1) * (b[0] - a[0]),
+          ey = a[1] + clamp(prog - 1, 0, 1) * (b[1] - a[1]);
+        svgEl("line", { class: "cm thick", x1: sx(a[0]), y1: sy(a[1]), x2: sx(ex), y2: sy(a[1]) }, g);
+        svgEl("line", { class: "cm thick", x1: sx(b[0]), y1: sy(a[1]), x2: sx(b[0]), y2: sy(ey) }, g);
+        if (prog >= 1) text(g, (sx(a[0]) + sx(b[0])) / 2, sy(a[1]) + (b[1] >= a[1] ? 16 : -7), short(Math.abs(b[0] - a[0])), "tb tc");
+        if (prog >= 2) text(g, sx(b[0]) + (b[0] >= a[0] ? 8 : -16), (sy(a[1]) + sy(b[1])) / 2 + 4, short(Math.abs(b[1] - a[1])), "tb");
+        var w = clamp(prog - 2, 0, 1);
+        if (going && w > 0) svgEl("line", { class: "c3 thick", x1: sx(a[0]), y1: sy(a[1]), x2: sx(a[0] + w * (b[0] - a[0])), y2: sy(a[1] + w * (b[1] - a[1])) }, g);
+      }
+      if (diff && !going) {
         svgEl("line", { class: "c3 thick dash", x1: sx(b[0]), y1: sy(b[1]), x2: sx(a[0]), y2: sy(a[1]) }, g);
-        text(g, (sx(a[0]) + sx(b[0])) / 2 + 6, (sy(a[1]) + sy(b[1])) / 2 - 6, "‖a − b‖", "f3", { "font-size": 12 });
+        text(g, (sx(a[0]) + sx(b[0])) / 2 + (mode === "legs" ? -16 : 6), (sy(a[1]) + sy(b[1])) / 2 - 6, "‖a − b‖", "f3", { "font-size": 12, "text-anchor": mode === "legs" ? "end" : "start" });
       }
       var sm = [a[0] + b[0], a[1] + b[1]];
-      if (sum) {
+      if (sum && going && prog > 0) {
+        var wa = clamp(prog, 0, 1),
+          wb = clamp(prog - 1, 0, 1);
+        if (wb > 0) arrow(g, sx(a[0]), sy(a[1]), sx(a[0] + wb * b[0]), sy(a[1] + wb * b[1]), "c2 thick dash", "f2", 11);
+        svgEl("circle", { cx: sx(wa * a[0] + wb * b[0]), cy: sy(wa * a[1] + wb * b[1]), r: 7, class: "f3" }, g);
+      }
+      if (sum && !going) {
         svgEl("line", { class: "c2 dash", x1: sx(a[0]), y1: sy(a[1]), x2: sx(sm[0]), y2: sy(sm[1]) }, g);
         svgEl("line", { class: "c1 dash", x1: sx(b[0]), y1: sy(b[1]), x2: sx(sm[0]), y2: sy(sm[1]) }, g);
         arrow(g, sx(0), sy(0), sx(sm[0]), sy(sm[1]), "c3 thick", "f3", 11);
@@ -305,12 +400,12 @@
       var rows = [
         { k: "", s: "a = (" + short(a[0]) + ", " + short(a[1]) + ")", cls: "f1" },
         { k: "", s: "b = (" + short(b[0]) + ", " + short(b[1]) + ")", cls: "f2" },
-        sum ? { k: "sum", s: "a + b = (" + short(sm[0]) + ", " + short(sm[1]) + "), ‖a + b‖ = " + fmt(Math.hypot(sm[0], sm[1]), 2), cls: "f3" } : null,
+        sum && !going ? { k: "sum", s: "a + b = (" + short(sm[0]) + ", " + short(sm[1]) + "), ‖a + b‖ = " + fmt(Math.hypot(sm[0], sm[1]), 2), cls: "f3" } : null,
         { k: "dot", s: "a·b = " + short(dot, 3) },
         { k: "", s: "‖a‖ = " + fmt(na, 2) + ",  ‖b‖ = " + fmt(nb, 2) },
         { k: "cosine", s: T("angle θ = ") + (ok ? fmt(ang, 1) + "°" : T("none (zero vector)")) },
         { k: "cosine", s: "cos θ = " + (ok ? fmt(cos, 3) : T("none")) },
-        { k: "distance", s: "‖a − b‖ = " + fmt(dist, 2) },
+        { k: "distance", s: "‖a − b‖ = " + (going && mode === "legs" ? "?" : fmt(dist, 2)) },
         { k: "projection", s: na > 1e-9 ? "proj = (" + fmt(pv[0], 2) + ", " + fmt(pv[1], 2) + ")" : T("proj: a is zero") },
         { k: "projection", s: na > 1e-9 ? T("signed length = ") + fmt(dot / na, 2) : "" },
       ];
@@ -346,6 +441,8 @@
       } else {
         msg = "a·b = " + short(a[0]) + "·" + short(b[0]) + " + " + short(a[1]) + "·" + short(b[1]) + " = " + short(dot, 3) + " = ‖a‖‖b‖ cos θ, " + sgn + T(". Press “b ⟂ a” to make it 0, or “b = 2a” to see that it also grows with length.");
       }
+      if (going && sum) msg = T("Walk along a, then along a copy of b that starts where a ends. Where do you arrive?");
+      if (going && mode === "legs") msg = T("From the tip of a to the tip of b: first straight across, then straight up. How long is the direct line?");
       out.textContent = msg;
     }
     draw();
@@ -672,20 +769,27 @@
         draw();
       },
     });
-    var hs = slider(box, {
+    var hFrom = h;
+    var hs = motion(box, {
+      play: "▶ Shrink h to 0",
       label: "step h",
       min: -1.5,
       max: 1.5,
       step: 0.01,
       value: h,
+      ms: 5000,
       fmt: function (v) {
         return fmt(v, 2);
       },
-      oninput: function (v) {
+      path: function (u) {
+        if (u === 0) hFrom = Math.abs(h) < 0.05 ? (h < 0 ? -1 : 1) : h;
+        return hFrom * Math.pow(0.01 / Math.abs(hFrom), ease(u));
+      },
+      show: function (v) {
         h = v;
         draw();
       },
-    });
+    }).input;
     var Wd = 520,
       Hd = 300,
       L0 = 40,
@@ -810,13 +914,31 @@
     var prior = c.prior === undefined ? 0.01 : c.prior,
       sens = c.sens === undefined ? 0.99 : c.sens,
       spec = c.spec === undefined ? 0.95 : c.spec,
-      per = c.per || 1000;
+      per = c.per || 1000,
+      t = c.play ? 0 : 2;
     function pf(v) {
       if (v === 0) return "0%";
       if (v < 0.001) return (100 * v).toPrecision(2) + "%";
       return (100 * v).toFixed(v < 0.1 ? 2 : 1).replace(/\.?0+%?$/, "") + "%";
     }
     var box = H.controls(root);
+    if (c.play)
+      motion(box, {
+        play: "▶ Test all 1,000 people",
+        label: "progress (1 = the sick tested, 2 = everyone tested)",
+        max: 2,
+        step: 0.01,
+        value: 0,
+        ms: 5000,
+        fmt: function (v) {
+          return fmt(v, 2);
+        },
+        path: stages(2),
+        show: function (v) {
+          t = v;
+          draw();
+        },
+      });
     slider(box, { label: "prior P(D)", min: 0.001, max: 0.5, step: 0.001, value: prior, fmt: pf, oninput: function (v) { prior = v; draw(); } });
     slider(box, { label: "sensitivity P(+ ∣ D)", min: 0.5, max: 1, step: 0.001, value: sens, fmt: pf, oninput: function (v) { sens = v; draw(); } });
     slider(box, { label: "specificity P(− ∣ ¬D)", min: 0.5, max: 1, step: 0.001, value: spec, fmt: pf, oninput: function (v) { spec = v; draw(); } });
@@ -844,6 +966,14 @@
         X0 = 10,
         Y0 = 30;
       text(svg, X0, 18, "1,000 people, one square each (expected counts, rounded)", "ts");
+      var done = t > 1.995;
+      if (!done) {
+        // people not tested yet: the sick keep an open square, the healthy a grey one
+        tp = Math.round(tp * clamp(t, 0, 1));
+        fn = sick - tp;
+        fp = Math.round(fp * clamp(t - 1, 0, 1));
+        tn = N - sick - fp;
+      }
       var kinds = [];
       var i;
       for (i = 0; i < tp; i++) kinds.push(0);
@@ -868,7 +998,14 @@
       });
       // legend
       var ly = Y0 + rows * cs + 22;
-      var leg = [
+      var leg = !done
+        ? [
+            ["c2 thin", T("sick: ") + sick],
+            ["fm", T("healthy: ") + (N - sick)],
+            ["f2", T("sick, test +: ") + tp],
+            ["f1", T("healthy, test +: ") + fp],
+          ]
+        : [
         ["f2", T("sick, test +: ") + tp + T(" (true +)")],
         ["c2 thin", T("sick, test −: ") + fn + T(" (missed)")],
         ["f1", T("healthy, test +: ") + fp + T(" (false +)")],
@@ -880,6 +1017,13 @@
         svgEl("rect", { x: lx, y: yy - 9, width: 9, height: 9, rx: 1, class: l[0] }, svg);
         text(svg, lx + 14, yy, l[1], "ts", { "font-size": 10.5 });
       });
+      if (!done) {
+        text(svg, 360, 60, "Who tests positive?", "tb");
+        text(svg, 360, 86, T("orange, sick: ") + tp, "f2", { "font-size": 14, "font-weight": 700 });
+        text(svg, 360, 110, T("blue, healthy: ") + fp, "f1", { "font-size": 14, "font-weight": 700 });
+        out.textContent = T("First the sick people take the test, then the healthy ones. At the end, look only at the coloured squares: which colour wins?");
+        return;
+      }
       // exact probabilities
       var pTP = prior * sens,
         pFP = (1 - prior) * (1 - spec),
@@ -939,10 +1083,30 @@
       usePrior = !!c.prior,
       al = c.alpha === undefined ? 2 : c.alpha,
       be = c.beta === undefined ? 2 : c.beta,
-      useLog = !!c.log;
+      useLog = !!c.log,
+      th = c.play ? 0 : 1;
     k = Math.min(k, n);
     var box = H.controls(root);
     var ks;
+    if (c.play)
+      motion(box, {
+        play: "▶ Try every θ",
+        label: "candidate θ",
+        max: 1,
+        step: 0.005,
+        value: 0,
+        ms: 6000,
+        fmt: function (v) {
+          return fmt(v, 2);
+        },
+        path: function (u) {
+          return u;
+        },
+        show: function (v) {
+          th = v;
+          draw();
+        },
+      });
     slider(box, {
       label: "flips n",
       min: 1,
@@ -1005,11 +1169,11 @@
       if (useLog) return B0 - ((Math.max(v, LOGMIN) - LOGMIN) / -LOGMIN) * (B0 - T0);
       return B0 - v * (B0 - T0);
     }
-    function curve(g, a, b, mode, cls) {
+    function curve(g, a, b, mode, cls, upto) {
       // shape θ^a (1−θ)^b, normalised so the maximum (at mode) is 1
       var top = logBetaShape(a, b, mode);
       var d = "";
-      for (var i = 0; i <= 400; i++) {
+      for (var i = 0; i <= 400 * (upto === undefined ? 1 : upto); i++) {
         var t = i / 400;
         var lv = logBetaShape(a, b, t) - top;
         var v = useLog ? lv : Math.exp(lv);
@@ -1045,10 +1209,17 @@
         b2 = n - k + be;
       var map = (a2 - 1) / (a2 + b2 - 2);
       var pmode = al + be > 2 ? (al - 1) / (al + be - 2) : 0.5;
+      var trying = th < 0.9975;
       if (usePrior) curve(g, al - 1, be - 1, pmode, "c3 dash");
-      curve(g, k, n - k, mle, "c1 thick");
+      curve(g, k, n - k, mle, "c1 thick", th);
       if (usePrior) curve(g, a2 - 1, b2 - 1, map, "c2 thick");
-      marker(g, mle, "c1", "MLE " + fmt(mle, 3), T0 - 8, "f1");
+      if (trying) {
+        var lt = logBetaShape(k, n - k, th),
+          rel = lt - logBetaShape(k, n - k, mle);
+        var yv = sy(useLog ? rel : Math.exp(rel));
+        svgEl("line", { class: "c2 dash", x1: sx(th), y1: B0, x2: sx(th), y2: yv }, g);
+        svgEl("circle", { cx: sx(th), cy: yv, r: 6, class: "f2" }, g);
+      } else marker(g, mle, "c1", "MLE " + fmt(mle, 3), T0 - 8, "f1");
       if (usePrior) marker(g, map, "c2", "MAP " + fmt(map, 3), T0 - 24, "f2");
       // legend
       var items = [["c1 thick", T("likelihood")]];
@@ -1072,6 +1243,7 @@
       } else {
         msg += T(" Increase n with the same fraction of heads and the curve narrows: more data pin θ down.");
       }
+      if (trying) msg = T("Suppose the coin lands heads with probability θ = ") + fmt(th, 2) + T(". Then these exact flips (") + k + T(" heads, ") + (n - k) + T(" tails) have probability ") + sci(Math.exp(logBetaShape(k, n - k, th))) + ".";
       out.textContent = msg;
     }
     draw();
@@ -1103,6 +1275,32 @@
       return T(nats ? " nats" : " bits").slice(1); // keys with a space: "bits" alone is a slider label elsewhere
     };
     var box = H.controls(root);
+    var qFrom = q.slice();
+    var mo = c.play
+      ? motion(box, {
+          play: "▶ Move q onto p",
+          label: "how far q has moved (1 = q equals p)",
+          max: 1,
+          step: 0.01,
+          value: 0,
+          ms: 5000,
+          fmt: function (v) {
+            return fmt(v, 2);
+          },
+          path: ease,
+          show: function (v) {
+            q = p.map(function (pi, i) {
+              return qFrom[i] + v * (pi - qFrom[i]);
+            });
+            syncSliders();
+            draw();
+          },
+        })
+      : null;
+    function held() {
+      qFrom = q.slice();
+      if (mo) setSlider(mo.input, 0, false);
+    }
     var sl = { p: [], q: [] };
     function setValue(which, i, v) {
       var d = which === "p" ? p : q;
@@ -1115,6 +1313,7 @@
         d[j] = rest > 1e-12 ? (d[j] * (1 - v)) / rest : (1 - v) / (K - 1);
       }
       d[i] = v;
+      held();
       syncSliders();
       draw();
     }
@@ -1147,11 +1346,13 @@
     H.button(bt, "Reset", function () {
       p = p0.slice();
       q = q0.slice();
+      held();
       syncSliders();
       draw();
     });
     H.button(bt, "q = p", function () {
       q = p.slice();
+      held();
       syncSliders();
       draw();
     });
@@ -1159,6 +1360,7 @@
       q = labels.map(function () {
         return 1 / K;
       });
+      held();
       syncSliders();
       draw();
     });
@@ -1166,6 +1368,7 @@
       var t = p;
       p = q;
       q = t;
+      held();
       syncSliders();
       draw();
     });
@@ -1911,6 +2114,980 @@
       text(svg, CX, 34, T("entropy H = ") + fmt(e, 2) + T(" bits"), "tb");
       out.textContent =
         T("Heads: ") + fmt(p, 2) + " × " + fmt(sh, 2) + " = " + fmt(p * sh, 2) + T(". Tails: ") + fmt(1 - p, 2) + " × " + fmt(st, 2) + " = " + fmt((1 - p) * st, 2) + T(". The coloured area is their sum, the average surprise: ") + fmt(e, 2) + T(" bits") + ".";
+    }
+    draw();
+  });
+
+  // A square plane with a unit grid and axes, clipped; returns the drawing group and the two scales.
+  function plane(svg, L0, T0, S, x0, x1, y0, step) {
+    var w = x1 - x0;
+    if (y0 === undefined) y0 = x0;
+    function sx(x) {
+      return L0 + ((x - x0) / w) * S;
+    }
+    function sy(y) {
+      return T0 + S - ((y - y0) / w) * S;
+    }
+    var g = svgEl("g", { "clip-path": clipRect(svg, L0, T0, S, S) }, svg);
+    var d = step || 1,
+      k;
+    for (k = Math.ceil(x0 / d) * d; k <= x1 + 1e-9; k += d) svgEl("line", { class: "grid", x1: sx(k), y1: T0, x2: sx(k), y2: T0 + S }, g);
+    for (k = Math.ceil(y0 / d) * d; k <= y0 + w + 1e-9; k += d) svgEl("line", { class: "grid", x1: L0, y1: sy(k), x2: L0 + S, y2: sy(k) }, g);
+    svgEl("line", { class: "ax", x1: L0, y1: sy(0), x2: L0 + S, y2: sy(0), "stroke-opacity": 0.45 }, g);
+    svgEl("line", { class: "ax", x1: sx(0), y1: T0, x2: sx(0), y2: T0 + S, "stroke-opacity": 0.45 }, g);
+    return { g: g, sx: sx, sy: sy };
+  }
+  function pathOf(n, at) {
+    var d = "";
+    for (var i = 0; i <= n; i++) {
+      var q = at(i / n);
+      d += (i ? " L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1);
+    }
+    return d;
+  }
+  function pair(x, y, d) {
+    return "(" + short(x, d) + ", " + short(y, d) + ")";
+  }
+  function deg(v) {
+    return fmt(v, 0) + "°";
+  }
+
+  // =====================================================================
+  // eigen-spin: turn a unit arrow x and watch when Ax falls on the same line
+  // =====================================================================
+  window.NBWidgets.register("eigen-spin", function (root, c) {
+    var m = c.m || [
+      [2, 1],
+      [1, 2],
+    ];
+    var A = [m[0][0], m[0][1], m[1][0], m[1][1]],
+      A0 = A.slice(),
+      an = c.angle || 0;
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Turn the arrow x",
+      label: "angle of x",
+      max: 180,
+      step: 1,
+      value: an,
+      ms: 8000,
+      fmt: deg,
+      path: function (u) {
+        return 180 * u;
+      },
+      show: function (v) {
+        an = v;
+        draw();
+      },
+    });
+    [
+      ["start", A0],
+      ["shear", [1, 1, 0, 1]],
+      ["rotate 90°", [0, -1, 1, 0]],
+    ].forEach(function (p) {
+      H.button(mo.buttons, p[0], function () {
+        A = p[1];
+        mo.seek(0);
+      });
+    });
+    var Wd = 600,
+      S = 340;
+    var svg = H.makeSvg(root, Wd, S + 20, "a turning arrow x and its image Ax; on an eigen-direction both lie on one line");
+    var out = H.readout(root);
+    // angles (0 ≤ e < 180) and eigenvalues of the real eigen-directions
+    function eig() {
+      var tr = A[0] + A[3],
+        D = tr * tr - 4 * (A[0] * A[3] - A[1] * A[2]);
+      if (D < -1e-12) return [];
+      var q = Math.sqrt(Math.max(0, D));
+      return (q < 1e-9 ? [tr / 2] : [(tr + q) / 2, (tr - q) / 2]).map(function (l) {
+        var v = Math.abs(A[1]) > 1e-9 ? [A[1], l - A[0]] : Math.abs(A[2]) > 1e-9 ? [l - A[3], A[2]] : Math.abs(A[0] - l) < 1e-9 ? [1, 0] : [0, 1];
+        var e = (Math.atan2(v[1], v[0]) * 180) / Math.PI;
+        return { a: ((e % 180) + 180) % 180, l: l };
+      });
+    }
+    function draw() {
+      clear(svg);
+      var s1 = Math.hypot((A[0] + A[3]) / 2, (A[2] - A[1]) / 2) + Math.hypot((A[0] - A[3]) / 2, (A[2] + A[1]) / 2);
+      var R = Math.max(1.6, s1 * 1.12);
+      var P = plane(svg, 10, 10, S, -R, R),
+        g = P.g;
+      function im(x, y) {
+        return [A[0] * x + A[1] * y, A[2] * x + A[3] * y];
+      }
+      [false, true].forEach(function (mapped) {
+        svgEl("path", { class: (mapped ? "c2" : "c1") + " thin dash", d: pathOf(120, function (u) {
+          var q = [Math.cos(2 * Math.PI * u), Math.sin(2 * Math.PI * u)];
+          if (mapped) q = im(q[0], q[1]);
+          return [P.sx(q[0]), P.sy(q[1])];
+        }) }, g);
+      });
+      var hit = null;
+      eig().forEach(function (e) {
+        var gap = Math.abs(((an - e.a + 270) % 180) - 90);
+        if (gap < 1.6) hit = e;
+        if (e.a > an + 1.6 && gap >= 1.6) return;
+        var r = (e.a * Math.PI) / 180;
+        svgEl("line", { class: "c3 dash", x1: P.sx(-9 * Math.cos(r)), y1: P.sy(-9 * Math.sin(r)), x2: P.sx(9 * Math.cos(r)), y2: P.sy(9 * Math.sin(r)) }, g);
+      });
+      var t = ((hit ? hit.a + (an - hit.a > 90 ? 180 : 0) : an) * Math.PI) / 180,
+        x = [Math.cos(t), Math.sin(t)],
+        y = im(x[0], x[1]);
+      svgEl("line", { class: "cm thin", x1: P.sx(-9 * x[0]), y1: P.sy(-9 * x[1]), x2: P.sx(9 * x[0]), y2: P.sy(9 * x[1]) }, g);
+      arrow(g, P.sx(0), P.sy(0), P.sx(y[0]), P.sy(y[1]), (hit ? "c3" : "c2") + " thick", hit ? "f3" : "f2", 11);
+      arrow(g, P.sx(0), P.sy(0), P.sx(x[0]), P.sy(x[1]), "c1 thick", "f1", 11);
+      text(svg, P.sx(x[0] * 0.6) - 14, P.sy(x[1] * 0.6) - 6, "x", "f1", { "font-size": 14, "font-weight": 700 });
+      text(svg, clamp(P.sx(y[0]) + 8, 14, S - 14), clamp(P.sy(y[1]) - 8, 24, S), "Ax", hit ? "f3" : "f2", { "font-size": 14, "font-weight": 700 });
+      var len = Math.hypot(y[0], y[1]),
+        off = len > 1e-9 ? (Math.acos(clamp((x[0] * y[0] + x[1] * y[1]) / len, -1, 1)) * 180) / Math.PI : 0;
+      var X = 372;
+      text(svg, X, 40, "A = [" + short(A[0]) + " " + short(A[1]) + "; " + short(A[2]) + " " + short(A[3]) + "]", "tb");
+      text(svg, X, 72, "x = (" + fmt(x[0], 2) + ", " + fmt(x[1], 2) + ")", "f1", { "font-size": 13 });
+      text(svg, X, 96, "Ax = (" + fmt(y[0], 2) + ", " + fmt(y[1], 2) + ")", hit ? "f3" : "f2", { "font-size": 13 });
+      text(svg, X, 128, T("angle between x and Ax: ") + fmt(off, 1) + "°", "t");
+      text(svg, X, 152, T("length of Ax: ") + fmt(len, 2), "t");
+      if (hit) {
+        svgEl("rect", { x: X - 6, y: 172, width: 220, height: 50, rx: 4, class: "fm" }, svg);
+        text(svg, X, 192, "same line: an eigenvector", "f3", { "font-size": 13, "font-weight": 700 });
+        text(svg, X, 212, "Ax = " + short(hit.l) + " x,  λ = " + short(hit.l), "tb");
+      }
+      out.textContent = hit
+        ? T("Here Ax lies on the line of x: the matrix only multiplies x by λ = ") + short(hit.l) + "."
+        : eig().length
+          ? T("Ax points away from the line of x. Keep turning: the green dashed lines mark the special directions found so far.")
+          : T("This matrix turns every arrow, so no direction stays on its own line: it has no real eigenvector.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // span: which points can c₁a + c₂b reach?
+  // =====================================================================
+  window.NBWidgets.register("span", function (root, c) {
+    var a = c.a || [2, 1],
+      b = c.b || [-1, 1],
+      b0 = b,
+      k = 0;
+    var C = [];
+    for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) C.push([i / 2, (i % 2 ? -j : j) / 2]);
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Try many combinations",
+      label: "combinations tried",
+      max: C.length,
+      step: 1,
+      value: 0,
+      ms: 7000,
+      path: function (u) {
+        return Math.round(u * C.length);
+      },
+      show: function (v) {
+        k = v;
+        draw();
+      },
+    });
+    H.button(mo.buttons, "two directions", function () {
+      b = b0;
+      mo.seek(0);
+    });
+    H.button(mo.buttons, "same direction", function () {
+      b = [-a[0] / 2, -a[1] / 2];
+      mo.seek(0);
+    });
+    var Wd = 600,
+      S = 340;
+    var svg = H.makeSvg(root, Wd, S + 20, "all points reached by combinations of two arrows");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var P = plane(svg, 10, 10, S, -6.5, 6.5),
+        g = P.g,
+        line = Math.abs(a[0] * b[1] - a[1] * b[0]) < 1e-9;
+      var full = k >= C.length;
+      if (full && line) svgEl("line", { class: "c3 thick", "stroke-opacity": 0.45, x1: P.sx(-9 * a[0]), y1: P.sy(-9 * a[1]), x2: P.sx(9 * a[0]), y2: P.sy(9 * a[1]) }, g);
+      if (full && !line) svgEl("rect", { class: "f3", "fill-opacity": 0.13, x: 10, y: 10, width: S, height: S }, g);
+      for (var n = 0; n < k; n++) svgEl("circle", { class: "f3", r: 3, cx: P.sx(C[n][0] * a[0] + C[n][1] * b[0]).toFixed(1), cy: P.sy(C[n][0] * a[1] + C[n][1] * b[1]).toFixed(1) }, g);
+      if (k > 0 && !full) {
+        var q = C[k - 1],
+          u = [q[0] * a[0], q[0] * a[1]],
+          v = [u[0] + q[1] * b[0], u[1] + q[1] * b[1]];
+        arrow(g, P.sx(0), P.sy(0), P.sx(u[0]), P.sy(u[1]), "c1 dash", "f1", 8);
+        arrow(g, P.sx(u[0]), P.sy(u[1]), P.sx(v[0]), P.sy(v[1]), "c2 dash", "f2", 8);
+        text(svg, 372, 104, "c₁ = " + short(q[0]) + ",  c₂ = " + short(q[1]), "t");
+        text(svg, 372, 128, "c₁a + c₂b = " + pair(v[0], v[1]), "f3", { "font-size": 13, "font-weight": 700 });
+      }
+      arrow(g, P.sx(0), P.sy(0), P.sx(a[0]), P.sy(a[1]), "c1 thick", "f1", 11);
+      arrow(g, P.sx(0), P.sy(0), P.sx(b[0]), P.sy(b[1]), "c2 thick", "f2", 11);
+      text(svg, 372, 40, "a = " + pair(a[0], a[1]), "f1", { "font-size": 13 });
+      text(svg, 372, 64, "b = " + pair(b[0], b[1]), "f2", { "font-size": 13 });
+      if (full) text(svg, 372, 116, line ? "the span is a line" : "the span is the whole plane", "f3", { "font-size": 14, "font-weight": 700 });
+      out.textContent = !full
+        ? T("Each green dot is one choice of c₁ and c₂: walk c₁ copies of a, then c₂ copies of b.")
+        : line
+          ? T("b points along a, so it adds nothing new: every combination stays on one line. Rank 1.")
+          : T("a and b point in different directions, so with all real c₁ and c₂ the dots fill the whole plane. Rank 2.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // lp-ball: all points as far away as v, when distance is the p-norm
+  // =====================================================================
+  window.NBWidgets.register("lp-ball", function (root, c) {
+    var v = (c.v || [3, 4]).slice(),
+      t = c.t === undefined ? 0 : c.t;
+    function pOf(u) {
+      return u > 0.985 ? Infinity : 1 / (1 - u);
+    }
+    function norm(x, y, p) {
+      x = Math.abs(x);
+      y = Math.abs(y);
+      var M = Math.max(x, y);
+      if (M === 0 || p === Infinity) return M;
+      return M * Math.pow(Math.pow(x / M, p) + Math.pow(y / M, p), 1 / p);
+    }
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ From p = 1 to p = ∞",
+      label: "p",
+      max: 1,
+      step: 0.005,
+      value: t,
+      ms: 6000,
+      fmt: function (u) {
+        return pOf(u) === Infinity ? "∞" : fmt(pOf(u), 2);
+      },
+      path: ease,
+      show: function (u) {
+        t = u;
+        draw();
+      },
+    });
+    [
+      ["Manhattan (p = 1)", 0],
+      ["Euclidean (p = 2)", 0.5],
+      ["max (p = ∞)", 1],
+    ].forEach(function (q) {
+      H.button(mo.buttons, q[0], function () {
+        mo.seek(q[1]);
+      });
+    });
+    var Wd = 600,
+      S = 340,
+      R = 8;
+    var svg = H.makeSvg(root, Wd, S + 20, "the set of points at the same p-norm distance as v, morphing from a diamond to a circle to a square");
+    var out = H.readout(root);
+    draggable(
+      svg,
+      Wd,
+      S + 20,
+      function (q) {
+        return q.x < S + 14 ? "v" : null;
+      },
+      function (id, q) {
+        var u = [((q.x - 10) / S) * 2 * R - R, R - ((q.y - 10) / S) * 2 * R].map(function (w) {
+          return clamp(Math.round(w * 2) / 2, -5, 5);
+        });
+        if (u[0] === 0 && u[1] === 0) return;
+        v = u;
+        draw();
+      }
+    );
+    function draw() {
+      clear(svg);
+      var P = plane(svg, 10, 10, S, -R, R),
+        g = P.g,
+        p = pOf(t),
+        r = norm(v[0], v[1], p);
+      var d = pathOf(360, function (u) {
+        var x = Math.cos(2 * Math.PI * u),
+          y = Math.sin(2 * Math.PI * u),
+          k = r / norm(x, y, p);
+        return [P.sx(k * x), P.sy(k * y)];
+      });
+      svgEl("path", { d: d + " Z", class: "f2", "fill-opacity": 0.12 }, g);
+      svgEl("path", { d: d + " Z", class: "c2 thick" }, g);
+      svgEl("line", { class: "cm dash", x1: P.sx(0), y1: P.sy(0), x2: P.sx(v[0]), y2: P.sy(0) }, g);
+      svgEl("line", { class: "cm dash", x1: P.sx(v[0]), y1: P.sy(0), x2: P.sx(v[0]), y2: P.sy(v[1]) }, g);
+      arrow(g, P.sx(0), P.sy(0), P.sx(v[0]), P.sy(v[1]), "c1 thick", "f1", 11);
+      svgEl("circle", { cx: P.sx(v[0]), cy: P.sy(v[1]), r: 8, class: "f1", "fill-opacity": 0.25 }, svg);
+      text(svg, 14, S + 4, "drag the arrow tip", "ts");
+      var X = 372;
+      text(svg, X, 40, "v = " + pair(v[0], v[1]), "f1", { "font-size": 13, "font-weight": 700 });
+      text(svg, X, 74, T("distance for p = ") + (p === Infinity ? "∞" : fmt(p, 2)) + ": " + fmt(r, 2), "f2", { "font-size": 14, "font-weight": 700 });
+      [
+        [1, "p = 1, add the legs: "],
+        [2, "p = 2, Pythagoras: "],
+        [Infinity, "p = ∞, longest leg: "],
+      ].forEach(function (q, i) {
+        var y = 112 + i * 26;
+        if (p === q[0] || Math.abs(p - q[0]) < 0.02) svgEl("rect", { x: X - 6, y: y - 17, width: 226, height: 24, rx: 4, class: "fm" }, svg);
+        text(svg, X, y, T(q[1]) + fmt(norm(v[0], v[1], q[0]), 2), "t");
+      });
+      out.textContent = T("Every point of the orange curve is exactly as far from the centre as the tip of v, when distance is measured with this p. Nothing moved: only the ruler changed.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // jacobian: zoom into a curved map until it looks like a matrix
+  // =====================================================================
+  window.NBWidgets.register("jacobian", function (root, c) {
+    var p = c.p || [-2, 1],
+      t = 0,
+      MAXZ = 50;
+    function f(x, y) {
+      return [x + Math.sin(y), y + Math.sin(x)];
+    }
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Zoom in",
+      label: "zoom",
+      max: 1,
+      step: 0.005,
+      value: 0,
+      ms: 6000,
+      fmt: function (u) {
+        return "×" + fmt(Math.pow(MAXZ, u), 1);
+      },
+      path: ease,
+      show: function (u) {
+        t = u;
+        draw();
+      },
+    });
+    [
+      [-2, 1],
+      [0, 0],
+      [1.5, 2.5],
+    ].forEach(function (q) {
+      H.button(mo.buttons, T("point ") + "(" + q.join(", ").replace(/-/g, "−") + ")", function () {
+        p = q;
+        mo.seek(0);
+      });
+    });
+    var Wd = 640,
+      S = 270,
+      TT = 30,
+      X2 = 360;
+    var svg = H.makeSvg(root, Wd, 330, "a small grid around a point and its image under a curved map; zooming in makes the image straight");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var w = 2 / Math.pow(MAXZ, t),
+        W2 = w * 2.1,
+        q = f(p[0], p[1]),
+        J = [1, Math.cos(p[1]), Math.cos(p[0]), 1];
+      svgEl("rect", { x: 10, y: TT, width: S, height: S, class: "ax", fill: "none", "stroke-opacity": 0.3 }, svg);
+      svgEl("rect", { x: X2, y: TT, width: S, height: S, class: "ax", fill: "none", "stroke-opacity": 0.3 }, svg);
+      var gi = svgEl("g", { "clip-path": clipRect(svg, 10, TT, S, S) }, svg),
+        go = svgEl("g", { "clip-path": clipRect(svg, X2, TT, S, S) }, svg);
+      function pi(u, v) {
+        return [10 + S / 2 + (u * S) / 2.3, TT + S / 2 - (v * S) / 2.3];
+      }
+      function po(dx, dy) {
+        return [X2 + S / 2 + ((dx / W2) * S) / 2, TT + S / 2 - ((dy / W2) * S) / 2];
+      }
+      var worst = 0;
+      for (var k = -4; k <= 4; k++) {
+        [0, 1].forEach(function (vert) {
+          function uv(s) {
+            var r = -1 + 2 * s;
+            return vert ? [k / 4, r] : [r, k / 4];
+          }
+          var cls = vert ? "c1" : "c3";
+          svgEl("path", { class: cls + (k ? " thin" : ""), d: pathOf(1, function (s) {
+            var a = uv(s);
+            return pi(a[0], a[1]);
+          }) }, gi);
+          svgEl("path", { class: "c2 thin dash", d: pathOf(1, function (s) {
+            var a = uv(s);
+            return po(w * (J[0] * a[0] + J[1] * a[1]), w * (J[2] * a[0] + J[3] * a[1]));
+          }) }, go);
+          svgEl("path", { class: cls + (k ? " thin" : ""), d: pathOf(40, function (s) {
+            var a = uv(s),
+              z = f(p[0] + w * a[0], p[1] + w * a[1]),
+              dx = z[0] - q[0],
+              dy = z[1] - q[1];
+            worst = Math.max(worst, Math.hypot(dx - w * (J[0] * a[0] + J[1] * a[1]), dy - w * (J[2] * a[0] + J[3] * a[1])) / w);
+            return po(dx, dy);
+          }) }, go);
+        });
+      }
+      [pi(0, 0), po(0, 0)].forEach(function (z, i) {
+        svgEl("circle", { cx: z[0], cy: z[1], r: 5, class: "f2" }, i ? go : gi);
+      });
+      text(svg, 10, 18, T("a small square around ") + pair(p[0], p[1], 1), "tb", { "font-size": 12 });
+      text(svg, X2, 18, "where the map sends it", "tb", { "font-size": 12 });
+      text(svg, 320, TT + S / 2 + 5, "f →", "tb tc");
+      text(svg, 10, 320, T("square: ") + short(2 * w, 3) + T(" wide"), "ts");
+      text(svg, X2, 320, "J = [1 " + fmt(J[1], 2) + "; " + fmt(J[2], 2) + " 1],  det J = " + fmt(1 - J[1] * J[2], 2), "t");
+      out.textContent =
+        T("The map is f(x, y) = (x + sin y, y + sin x). Dashed orange: the grid moved by the matrix J alone. The largest gap between the two is ") +
+        fmt(100 * worst, worst < 0.095 ? 1 : 0) +
+        T("% of the half-width of the square") +
+        (worst < 0.03 ? T(": this close, the curved map and the matrix look the same.") : T(". Zoom in and it shrinks."));
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // constrained: walk along x + y = 10 and watch the two gradients line up
+  // =====================================================================
+  window.NBWidgets.register("constrained", function (root, c) {
+    var x = c.x === undefined ? 1 : c.x,
+      x0 = x;
+    var box = H.controls(root);
+    motion(box, {
+      play: "▶ Walk along the constraint",
+      label: "side x (then y = 10 − x)",
+      min: 0.5,
+      max: 9.5,
+      step: 0.05,
+      value: x,
+      ms: 7000,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: function (u) {
+        return u < 0.55 ? x0 + (8 - x0) * ease(u / 0.55) : 8 - 3 * ease((u - 0.55) / 0.45);
+      },
+      show: function (v) {
+        x = v;
+        draw();
+      },
+    });
+    var Wd = 620,
+      S = 340;
+    var svg = H.makeSvg(root, Wd, S + 20, "a point walking on the line x + y = 10 across the level curves of the area xy");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var y = 10 - x,
+        f = x * y,
+        P = plane(svg, 10, 10, S, 0, 12),
+        g = P.g;
+      function level(k, cls) {
+        svgEl("path", { class: cls, d: pathOf(120, function (u) {
+          var xx = (k / 12.5) * Math.pow((12.5 * 12.5) / k, u);
+          return [P.sx(xx), P.sy(k / xx)];
+        }) }, g);
+      }
+      [9, 16, 25, 36, 49].forEach(function (k) {
+        level(k, "c1 thin");
+        text(g, P.sx(9.9), P.sy(k / 9.6) - 4, String(k), "ts", { "font-size": 10, "text-anchor": "end" });
+      });
+      level(f, "c1 thick");
+      svgEl("line", { class: "c2 thick", x1: P.sx(0), y1: P.sy(10), x2: P.sx(10), y2: P.sy(0) }, g);
+      var push = (y - x) / 2,
+        best = Math.abs(push) < 0.03;
+      arrow(g, P.sx(x), P.sy(y), P.sx(x + 0.3 * y), P.sy(y + 0.3 * x), "c1 thick", "f1", 10);
+      arrow(g, P.sx(x), P.sy(y), P.sx(x + 1.1), P.sy(y + 1.1), "c2 thick", "f2", 10);
+      if (!best) arrow(g, P.sx(x), P.sy(y), P.sx(x + 0.45 * push), P.sy(y - 0.45 * push), "c3 thick", "f3", 10);
+      svgEl("circle", { cx: P.sx(x), cy: P.sy(y), r: 6, class: best ? "f3" : "f1" }, g);
+      var X = 372,
+        u = 17;
+      svgEl("rect", { x: X, y: 34, width: x * u, height: y * u, class: "f1", "fill-opacity": 0.18 }, svg);
+      svgEl("rect", { x: X, y: 34, width: x * u, height: y * u, class: "c1 thick", fill: "none" }, svg);
+      text(svg, X, 24, T("the pen: ") + fmt(x, 2) + " × " + fmt(y, 2) + " = " + fmt(f, 2) + " m²", "tb");
+      text(svg, X, 232, "∇f = (y, x) = (" + fmt(y, 2) + ", " + fmt(x, 2) + ")", "f1", { "font-size": 13 });
+      text(svg, X, 254, "∇g = (1, 1)", "f2", { "font-size": 13 });
+      var ang = (Math.abs(Math.atan2(x, y) - Math.PI / 4) * 180) / Math.PI;
+      text(svg, X, 278, T("angle between them: ") + fmt(ang, 1) + "°", "t");
+      text(svg, X, 304, best ? "nowhere left to go: the best pen" : "green: the way to more area", "f3", { "font-size": 13, "font-weight": 700 });
+      out.textContent = best
+        ? T("The two gradients point the same way, ∇f = 5 ∇g, and the area curve only touches the line. No step along the line can add area.")
+        : T("∇f still has a part along the line (green), so sliding that way makes the pen larger. The area curve through this point crosses the line.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // slope-dial: stand on a hill, turn, and read the slope in every direction
+  // =====================================================================
+  window.NBWidgets.register("slope-dial", function (root, c) {
+    var a = c.angle || 0,
+      G = [2, 6],
+      N = Math.sqrt(40),
+      ga = (Math.atan2(6, 2) * 180) / Math.PI;
+    var box = H.controls(root);
+    motion(box, {
+      play: "▶ Turn all the way round",
+      label: "walking direction",
+      max: 360,
+      step: 1,
+      value: a,
+      ms: 9000,
+      fmt: deg,
+      path: function (u) {
+        return 360 * u;
+      },
+      show: function (v) {
+        a = v;
+        draw();
+      },
+    });
+    var Wd = 640,
+      S = 300;
+    var svg = H.makeSvg(root, Wd, S + 20, "contours of a hill, a turning direction arrow, and the slope felt in each direction");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var P = plane(svg, 10, 10, S, -2.6, 2.6),
+        g = P.g;
+      [1, 4, 9, 16].forEach(function (k) {
+        svgEl("ellipse", { cx: P.sx(0), cy: P.sy(0), rx: P.sx(Math.sqrt(k)) - P.sx(0), ry: P.sy(0) - P.sy(Math.sqrt(k / 3)), class: k === 4 ? "c1 thick" : "c1 thin", fill: "none" }, g);
+      });
+      var r = (a * Math.PI) / 180,
+        u = [Math.cos(r), Math.sin(r)],
+        s = G[0] * u[0] + G[1] * u[1];
+      var cls = Math.abs(s) < 0.12 ? "m" : s > 0 ? "2" : "3";
+      arrow(g, P.sx(1), P.sy(1), P.sx(1 + 0.2 * G[0]), P.sy(1 + 0.2 * G[1]), "c2 dash", "f2", 10);
+      text(svg, P.sx(1.45), P.sy(2.25), "∇f", "f2", { "font-size": 13, "font-weight": 700 });
+      arrow(g, P.sx(1), P.sy(1), P.sx(1 + u[0]), P.sy(1 + u[1]), "c1 thick", "f1", 11);
+      svgEl("circle", { cx: P.sx(1), cy: P.sy(1), r: 5.5, class: "f1" }, g);
+      // slope against direction
+      var X0 = 362,
+        X1 = 622,
+        Y0 = 150,
+        K = 14;
+      function gx(d) {
+        return X0 + (d / 360) * (X1 - X0);
+      }
+      svgEl("line", { class: "ax", x1: X0, y1: Y0, x2: X1, y2: Y0 }, svg);
+      [0, 90, 180, 270, 360].forEach(function (d) {
+        svgEl("line", { class: "grid", x1: gx(d), y1: Y0 - 100, x2: gx(d), y2: Y0 + 100 }, svg);
+        text(svg, gx(d), Y0 + 116, d + "°", "ts tc");
+      });
+      svgEl("path", { class: "c1", d: pathOf(120, function (q) {
+        return [gx(360 * q), Y0 - K * N * Math.cos(((360 * q - ga) * Math.PI) / 180)];
+      }) }, svg);
+      svgEl("line", { class: "c" + cls + " thick", x1: gx(a), y1: Y0, x2: gx(a), y2: Y0 - K * s }, svg);
+      svgEl("circle", { cx: gx(a), cy: Y0 - K * s, r: 5.5, class: "f1" }, svg);
+      text(svg, X0, 24, T("slope in this direction: ") + fmt(s, 2), "tb");
+      text(svg, X0, Y0 + 142, T("steepest: ") + fmt(N, 2) + T(" when you face ") + fmt(ga, 1) + "°, " + T("along ∇f"), "ts");
+      var d = Math.abs(((a - ga + 540) % 360) - 180);
+      out.textContent =
+        d < 4
+          ? T("You face along ∇f: this is the steepest way up.")
+          : d > 176
+            ? T("You face against ∇f: this is the steepest way down, the step of gradient descent.")
+            : Math.abs(d - 90) < 2
+              ? T("You walk along the contour: the height does not change, so the slope is 0.")
+              : s > 0
+                ? T("Uphill, but not the steepest way: the slope is ‖∇f‖ cos θ, with θ = ") + fmt(d, 0) + T("° between you and ∇f.")
+                : T("Downhill: the slope is ‖∇f‖ cos θ, with θ = ") + fmt(d, 0) + T("° between you and ∇f.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // dice: roll n dice many times; the pile takes the shape of the distribution
+  // =====================================================================
+  window.NBWidgets.register("dice", function (root, c) {
+    var n = c.n || 2,
+      mean = c.mode === "mean",
+      bell = !!c.bell,
+      R = 5000,
+      t = 0,
+      pmf,
+      rolls,
+      last;
+    function setup() {
+      pmf = [1];
+      for (var d = 0; d < n; d++) {
+        var q = [];
+        for (var i = 0; i < pmf.length + 5; i++) {
+          q[i] = 0;
+          for (var f = 0; f < 6; f++) if (i - f >= 0 && i - f < pmf.length) q[i] += pmf[i - f] / 6;
+        }
+        pmf = q;
+      }
+      var rnd = H.rng(7 + n);
+      rolls = [];
+      last = [];
+      for (var r = 0; r < R; r++) {
+        var one = [],
+          s = 0;
+        for (d = 0; d < n; d++) {
+          var v = 1 + Math.floor(rnd() * 6);
+          one.push(v);
+          s += v;
+        }
+        rolls.push(s);
+        last.push(one);
+      }
+    }
+    setup();
+    var box = H.controls(root);
+    function count(u) {
+      return Math.round(Math.pow(R + 1, u) - 1);
+    }
+    var mo = motion(box, {
+      play: "▶ Roll the dice",
+      label: "rolls",
+      max: 1,
+      step: 0.002,
+      value: 0,
+      ms: 8000,
+      fmt: function (u) {
+        return String(count(u));
+      },
+      path: function (u) {
+        return u;
+      },
+      show: function (u) {
+        t = u;
+        draw();
+      },
+    });
+    (c.choices || [1, 2, 4, 10]).forEach(function (k) {
+      H.button(mo.buttons, k === 1 ? "1 die" : k + T(" dice"), function () {
+        n = k;
+        setup();
+        mo.seek(t);
+      });
+    });
+    H.toggle(box, "show the bell curve with the same mean and spread", bell, function (v) {
+      bell = v;
+      draw();
+    });
+    var Wd = 600,
+      Hd = 300,
+      L0 = 44,
+      R0 = 586,
+      T0 = 44,
+      B0 = 236;
+    var svg = H.makeSvg(root, Wd, Hd, "bars that grow as dice are rolled, against the exact probabilities");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var k = count(t),
+        K = pmf.length,
+        cnt = [],
+        sum = 0,
+        i;
+      for (i = 0; i < K; i++) cnt[i] = 0;
+      for (i = 0; i < k; i++) {
+        cnt[rolls[i] - n]++;
+        sum += rolls[i];
+      }
+      var div = mean ? n : 1,
+        lo = mean ? 0.5 : n - 0.6,
+        hi = mean ? 6.5 : 6 * n + 0.6,
+        top = Math.max.apply(null, pmf) * 1.3;
+      function gx(v) {
+        return L0 + ((v - lo) / (hi - lo)) * (R0 - L0);
+      }
+      function gy(v) {
+        return B0 - Math.min(1, v / top) * (B0 - T0);
+      }
+      var bw = Math.max(1.5, ((R0 - L0) / (hi - lo) / div) * 0.82);
+      var g = svgEl("g", {}, svg);
+      var tick = top > 0.25 ? 0.1 : top > 0.1 ? 0.05 : 0.02;
+      for (var y = 0; y < top; y += tick) {
+        svgEl("line", { class: "grid", x1: L0, y1: gy(y), x2: R0, y2: gy(y) }, g);
+        text(g, L0 - 6, gy(y) + 4, Math.round(100 * y) + "%", "ts", { "text-anchor": "end", "font-size": 10 });
+      }
+      for (i = 0; i < K; i++) {
+        var x = gx((n + i) / div),
+          sh = k ? cnt[i] / k : 0;
+        if (sh > 0) svgEl("rect", { x: x - bw / 2, y: gy(sh), width: bw, height: B0 - gy(sh), class: "f1", "fill-opacity": 0.75, rx: 1 }, g);
+        svgEl("line", { class: "c2 thick", x1: x - bw / 2 - 1, x2: x + bw / 2 + 1, y1: gy(pmf[i]), y2: gy(pmf[i]) }, g);
+      }
+      svgEl("line", { class: "ax", x1: L0, y1: B0, x2: R0, y2: B0 }, g);
+      var stp = mean ? 1 : Math.max(1, Math.ceil((5 * n) / 12));
+      for (i = mean ? 1 : n; i <= (mean ? 6 : 6 * n); i += stp) text(g, gx(i), B0 + 16, String(i), "ts tc");
+      var mu = (mean ? 1 : n) * 3.5,
+        sd = Math.sqrt(35 / 12) * (mean ? 1 / Math.sqrt(n) : Math.sqrt(n));
+      if (bell)
+        svgEl("path", { class: "c3 thick", d: pathOf(200, function (u) {
+          var v = lo + (hi - lo) * u;
+          return [gx(v), gy(Math.exp((-(v - mu) * (v - mu)) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI)) / div)];
+        }) }, g);
+      var by = B0 + 30;
+      svgEl("line", { class: "c3 thick", x1: gx(mu - sd), x2: gx(mu + sd), y1: by, y2: by }, g);
+      svgEl("polygon", { class: "f3", points: gx(mu) + "," + (B0 + 21) + " " + (gx(mu) - 6) + "," + (by + 4) + " " + (gx(mu) + 6) + "," + (by + 4) }, g);
+      text(g, L0, Hd - 12, T("green: mean ") + short(mu, 1) + T(" and one standard deviation each side, σ = ") + fmt(sd, 2), "ts");
+      text(svg, L0, 16, mean ? "average of the dice" : "sum of the dice", "tb");
+      svgEl("rect", { x: 236, y: 7, width: 10, height: 10, class: "f1" }, svg);
+      text(svg, 251, 16, "share of the rolls so far", "ts");
+      svgEl("line", { class: "c2 thick", x1: 424, y1: 12, x2: 438, y2: 12 }, svg);
+      text(svg, 444, 16, "exact probability", "ts");
+      if (!k) out.textContent = T("No rolls yet. The orange marks are the exact probabilities.");
+      else {
+        var l = last[k - 1],
+          s = rolls[k - 1];
+        out.textContent =
+          T("Roll ") + k + ": " + l.join(" + ") + (n > 1 ? " = " + s : "") + (mean && n > 1 ? T(", average ") + fmt(s / n, 2) : "") +
+          T(". Mean of all rolls so far: ") + fmt(sum / k / div, 3) + T(" (exact: ") + short(mu, 1) + "). " +
+          (k < 100 ? T("With few rolls the bars jump around.") : k < 1500 ? T("The bars begin to settle.") : T("The bars have settled on the exact probabilities."));
+      }
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // simpson: two treatments, two kinds of patient; make the patient mix equal
+  // =====================================================================
+  window.NBWidgets.register("simpson", function (root) {
+    var t = 0;
+    var D = [
+      { n: "A", s: 81 / 87, l: 192 / 263, w: 87 / 350 },
+      { n: "B", s: 234 / 270, l: 55 / 80, w: 270 / 350 },
+    ];
+    var W = 357 / 700;
+    var box = H.controls(root);
+    motion(box, {
+      play: "▶ Give both the same patients",
+      label: "patient mix (0 = as treated, 1 = equal)",
+      max: 1,
+      step: 0.01,
+      value: 0,
+      ms: 4500,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: ease,
+      show: function (v) {
+        t = v;
+        draw();
+      },
+    });
+    var Wd = 620,
+      Hd = 320,
+      T0 = 48,
+      B0 = 258,
+      BW = 250;
+    var svg = H.makeSvg(root, Wd, Hd, "success rates of two treatments, with bar widths showing how many patients had small or large stones");
+    var out = H.readout(root);
+    function pc(v, d) {
+      return fmt(100 * v, d || 0) + "%";
+    }
+    function gy(v) {
+      return B0 - v * (B0 - T0);
+    }
+    function draw() {
+      clear(svg);
+      var all = [];
+      D.forEach(function (q, i) {
+        var X = 40 + i * 300,
+          w = q.w + t * (W - q.w),
+          a = w * q.s + (1 - w) * q.l;
+        all.push(a);
+        [0, 0.5, 1].forEach(function (v) {
+          svgEl("line", { class: "grid", x1: X, y1: gy(v), x2: X + BW, y2: gy(v) }, svg);
+          if (!i) text(svg, X - 6, gy(v) + 4, pc(v), "ts", { "text-anchor": "end", "font-size": 10 });
+        });
+        var m = X + w * BW;
+        svgEl("rect", { x: X, y: gy(q.s), width: w * BW - 1, height: B0 - gy(q.s), class: "f1", "fill-opacity": 0.55 }, svg);
+        svgEl("rect", { x: m + 1, y: gy(q.l), width: (1 - w) * BW - 1, height: B0 - gy(q.l), class: "f2", "fill-opacity": 0.55 }, svg);
+        text(svg, X + (w * BW) / 2, B0 - 70, pc(q.s), "tb tc");
+        text(svg, m + ((1 - w) * BW) / 2, B0 - 70, pc(q.l), "tb tc");
+        text(svg, X + (w * BW) / 2, B0 + 16, "small", "ts tc");
+        text(svg, m + ((1 - w) * BW) / 2, B0 + 16, "large", "ts tc");
+        svgEl("line", { class: "c3 thick dash", x1: X, y1: gy(a), x2: X + BW, y2: gy(a) }, svg);
+        text(svg, X, 20, T("treatment ") + q.n, "tb");
+        text(svg, X + BW, 20, T("all patients: ") + pc(a, 1), "f3", { "font-size": 14, "font-weight": 700, "text-anchor": "end" });
+        text(svg, X, B0 + 36, pc(w) + T(" of its patients had small stones"), "ts");
+      });
+      text(svg, 40, Hd - 8, "bar height = success rate, bar width = share of patients", "ts");
+      out.textContent =
+        Math.abs(all[0] - all[1]) < 0.003
+          ? T("At this mix the two totals are equal.")
+          : all[0] < all[1]
+            ? T("B looks better overall, although A is better for small stones and for large stones: A was given mostly to the hard cases.")
+            : T("Now both treat a similar mix of patients, and A is ahead overall too. The success rates inside each group never changed.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // darts: estimate π by counting random points in a quarter circle
+  // =====================================================================
+  window.NBWidgets.register("darts", function (root) {
+    var R = 5000,
+      t = 0,
+      seed = 3,
+      X,
+      Y,
+      E;
+    function setup() {
+      var rnd = H.rng(seed),
+        k = 0;
+      X = [];
+      Y = [];
+      E = [];
+      for (var i = 0; i < R; i++) {
+        X[i] = rnd();
+        Y[i] = rnd();
+        if (X[i] * X[i] + Y[i] * Y[i] <= 1) k++;
+        E[i] = k;
+      }
+    }
+    setup();
+    function count(u) {
+      return Math.round(Math.pow(R + 1, u) - 1);
+    }
+    var box = H.controls(root);
+    var mo = motion(box, {
+      play: "▶ Throw darts",
+      label: "darts",
+      max: 1,
+      step: 0.002,
+      value: 0,
+      ms: 8000,
+      fmt: function (u) {
+        return String(count(u));
+      },
+      path: function (u) {
+        return u;
+      },
+      show: function (u) {
+        t = u;
+        draw();
+      },
+    });
+    H.button(mo.buttons, "new random darts", function () {
+      seed++;
+      setup();
+      mo.play();
+    });
+    var S = 270,
+      T0 = 14,
+      L1 = 340,
+      R1 = 630;
+    var svg = H.makeSvg(root, 640, 316, "random darts in a square with a quarter circle, and the running estimate of pi");
+    var out = H.readout(root);
+    function gx(n) {
+      return L1 + (Math.log(n) / Math.log(R)) * (R1 - L1);
+    }
+    function gy(v) {
+      return clamp(T0 + S / 2 - ((v - Math.PI) / 1.2) * (S / 2), T0, T0 + S);
+    }
+    function draw() {
+      clear(svg);
+      var k = count(t),
+        din = "",
+        dout = "",
+        i;
+      svgEl("path", { class: "f1", "fill-opacity": 0.1, d: "M10," + (T0 + S) + " L10," + T0 + " A" + S + "," + S + " 0 0 1 " + (10 + S) + "," + (T0 + S) + " Z" }, svg);
+      for (i = 0; i < k; i++) {
+        var s = "M" + (10 + X[i] * S).toFixed(1) + "," + (T0 + S - Y[i] * S).toFixed(1) + "h0.01";
+        if (X[i] * X[i] + Y[i] * Y[i] <= 1) din += s;
+        else dout += s;
+      }
+      var sty = "stroke-linecap:round;stroke-width:" + (k > 1200 ? 2.2 : k > 200 ? 3.2 : 5);
+      if (din) svgEl("path", { class: "c1", style: sty, d: din }, svg);
+      if (dout) svgEl("path", { class: "c2", style: sty, d: dout }, svg);
+      svgEl("rect", { x: 10, y: T0, width: S, height: S, class: "ax", fill: "none" }, svg);
+      svgEl("path", { class: "c1 thick", d: "M10," + T0 + " A" + S + "," + S + " 0 0 1 " + (10 + S) + "," + (T0 + S) }, svg);
+      // the running estimate, with the ±2 standard error band
+      var band = pathOf(80, function (u) {
+        var n = Math.pow(R, u);
+        return [gx(n), gy(Math.PI + (2 * 1.642) / Math.sqrt(n))];
+      });
+      for (i = 80; i >= 0; i--) {
+        var n = Math.pow(R, i / 80);
+        band += " L" + gx(n).toFixed(1) + "," + gy(Math.PI - (2 * 1.642) / Math.sqrt(n)).toFixed(1);
+      }
+      svgEl("path", { class: "fm", d: band + " Z" }, svg);
+      svgEl("line", { class: "c3 dash", x1: L1, y1: gy(Math.PI), x2: R1, y2: gy(Math.PI) }, svg);
+      text(svg, L1 - 6, gy(Math.PI) + 5, "π", "f3", { "text-anchor": "end", "font-weight": 700 });
+      [2, 2.5, 3.5, 4].forEach(function (v) {
+        text(svg, L1 - 6, gy(v) + 4, String(v), "ts", { "text-anchor": "end", "font-size": 10 });
+      });
+      svgEl("line", { class: "ax", x1: L1, y1: T0 + S, x2: R1, y2: T0 + S }, svg);
+      svgEl("line", { class: "ax", x1: L1, y1: T0, x2: L1, y2: T0 + S }, svg);
+      [1, 10, 100, 1000].forEach(function (q) {
+        text(svg, gx(q), T0 + S + 16, String(q), "ts tc");
+      });
+      text(svg, R1, T0 + S + 16, "darts", "ts", { "text-anchor": "end" });
+      if (k) {
+        var d = "";
+        for (i = 1; i <= k; i = Math.max(i + 1, Math.floor(i * 1.01))) d += (d ? " L" : "M") + gx(i).toFixed(1) + "," + gy((4 * E[i - 1]) / i).toFixed(1);
+        svgEl("path", { class: "c1 thick", d: d }, svg);
+        svgEl("circle", { cx: gx(k), cy: gy((4 * E[k - 1]) / k), r: 5, class: "f1" }, svg);
+      }
+      out.textContent = k
+        ? E[k - 1] + T(" of ") + k + T(" darts are inside, so π ≈ 4 × ") + E[k - 1] + " / " + k + " = " + fmt((4 * E[k - 1]) / k, 3) + T(". Expected size of the error with this many darts: about ") + fmt(1.642 / Math.sqrt(k), 3) + T(". The grey band shows twice that.")
+        : T("No darts yet. The square has area 1 and the blue quarter circle has area π/4.");
+    }
+    draw();
+  });
+
+  // =====================================================================
+  // mutual: from an independent table to a dependent one
+  // =====================================================================
+  window.NBWidgets.register("mutual", function (root) {
+    var t = 0;
+    var box = H.controls(root);
+    motion(box, {
+      play: "▶ Let the weather matter",
+      label: "strength of the link (1 = the table below)",
+      max: 1.4,
+      step: 0.01,
+      value: 0,
+      ms: 5000,
+      fmt: function (v) {
+        return fmt(v, 2);
+      },
+      path: ease,
+      show: function (v) {
+        t = v;
+        draw();
+      },
+    });
+    var Wd = 620,
+      Hd = 300,
+      S = 240,
+      L0 = 56,
+      T0 = 34;
+    var svg = H.makeSvg(root, Wd, Hd, "a square split by weather and umbrella, and the entropy of the weather split into the part explained and the part that remains");
+    var out = H.readout(root);
+    function lg(v) {
+      return v > 0 ? -v * (Math.log(v) / Math.LN2) : 0;
+    }
+    function draw() {
+      clear(svg);
+      var ru = 0.093 + 0.147 * t,
+        P = [ru, 0.3 - ru, 0.31 - ru, 0.39 + ru];
+      var HW = lg(0.3) + lg(0.7),
+        I = HW + lg(0.31) + lg(0.69) - P.reduce(function (a, v) {
+          return a + lg(v);
+        }, 0);
+      I = Math.max(0, I);
+      [
+        [0, 0.3, "rain"],
+        [0.3, 0.7, "dry"],
+      ].forEach(function (r, i) {
+        var y = T0 + r[0] * S,
+          h = r[1] * S - (i ? 0 : 2),
+          w = (P[2 * i] / r[1]) * S;
+        svgEl("rect", { x: L0, y: y, width: Math.max(0, w - 1), height: h, class: "f1", "fill-opacity": 0.65 }, svg);
+        svgEl("rect", { x: L0 + w + 1, y: y, width: Math.max(0, S - w - 1), height: h, class: "fm" }, svg);
+        text(svg, L0 - 6, y + h / 2 + 4, r[2], "t", { "text-anchor": "end" });
+        text(svg, L0 + S + 6, y + h / 2 + 4, Math.round((100 * P[2 * i]) / r[1]) + "%", "f1", { "font-size": 12, "font-weight": 700 });
+      });
+      svgEl("line", { class: "c2 thick dash", x1: L0 + 0.31 * S, y1: T0 - 6, x2: L0 + 0.31 * S, y2: T0 + S + 6 }, svg);
+      text(svg, L0 + 0.31 * S + 6, T0 - 10, "umbrella overall: 31%", "f2", { "font-size": 12 });
+      text(svg, L0, T0 + S + 18, "blue: carries an umbrella", "ts");
+      var X = 372,
+        BW = 230,
+        k = BW / HW;
+      text(svg, X, 58, "uncertainty about the weather", "tb");
+      text(svg, X, 76, "H(W) = " + fmt(HW, 3) + T(" bits"), "ts");
+      svgEl("rect", { x: X, y: 86, width: BW, height: 30, class: "fm", rx: 2 }, svg);
+      if (I > 0.0005) svgEl("rect", { x: X, y: 86, width: I * k, height: 30, class: "f3", rx: 2 }, svg);
+      text(svg, X, 138, T("removed by seeing the umbrella: ") + fmt(I, 3), "f3", { "font-size": 13, "font-weight": 700 });
+      text(svg, X, 158, T("still unknown: ") + fmt(HW - I, 3), "ts");
+      text(svg, X, 200, T("chance of rain: ") + "30%", "t");
+      text(svg, X, 222, T("after seeing an umbrella: ") + Math.round((100 * P[0]) / 0.31) + "%", "t");
+      text(svg, X, 244, T("after seeing no umbrella: ") + Math.round((100 * P[1]) / 0.69) + "%", "t");
+      out.textContent =
+        I < 0.0005
+          ? T("Independent: the same share carries an umbrella in both rows, so an umbrella says nothing about the weather. Mutual information is 0.")
+          : T("The two rows now split at different places, so an umbrella is a clue about the weather, worth I(W; U) = ") + fmt(I, 3) + T(" bits on average.");
     }
     draw();
   });

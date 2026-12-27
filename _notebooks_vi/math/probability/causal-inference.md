@@ -1,17 +1,34 @@
 ---
 title: Causal Inference
 subtitle: "Suy luận nhân quả"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 7
 tags: [probability, statistics, causality]
 aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 ---
+
 > **Vì sao quan trọng?** Mô hình dự đoán trả lời câu hỏi "những gì thường đi cùng nhau?". Phần lớn quyết định lại cần câu trả lời cho "nếu tôi thay đổi điều này thì sao?". Hai câu trả lời có thể khác nhau đến mức cùng một loại thuốc trông có lợi trong phân tích này và có hại trong phân tích kia. Thứ lấp được khoảng cách đó là thiết kế nghiên cứu: một lý do để tin rằng các nhóm đem ra so sánh thật sự so sánh được với nhau. Chỉ thêm dữ liệu thì không đủ.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Evaluating Prediction Models in Practice]] · [[Fairness in Machine Learning]]
 {: .nb-path}
 
 ## Một câu hỏi, hai câu trả lời {#one-question-two-answers}
+
+**Hãy đoán trước.** Cách chữa A tốt hơn B với sỏi thận nhỏ. Nó cũng tốt hơn với sỏi lớn. Khi tính chung mọi bệnh nhân, B vẫn có thể vượt lên không?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="simpson" data-config='{}'></div>
+<figcaption>Số liệu thật từ 700 bệnh nhân. Mỗi khối cao bằng tỉ lệ thành công và rộng bằng tỉ lệ bệnh nhân của nó. Đường xanh lá là tỉ lệ của mọi bệnh nhân gộp lại. Bấm nút để cho hai cách chữa cùng một cơ cấu bệnh nhân.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Có, B vẫn có thể.** Lúc đầu B dẫn trước, 83% so với 78%, dù A cao hơn ở cả khối xanh dương lẫn khối cam.
+- **Hãy nhìn độ rộng.** A chủ yếu được dùng cho sỏi lớn, tức các ca khó. B chủ yếu nhận sỏi nhỏ.
+- **Khi cơ cấu như nhau, A dẫn trước.** Không khối nào thay đổi chiều cao. Chỉ có phép so sánh trở nên công bằng.
+
+Bảng số liệu của hình này nằm [ở phần sau của bài](#adjusting-by-hand). Cũng cái bẫy đó có thể đảo ngược cả một kết luận y khoa.
 
 Liệu pháp hormone sau mãn kinh có bảo vệ tim không? Các nghiên cứu quan sát lớn từng nói là có. Trong Nurses' Health Study, phụ nữ đang dùng liệu pháp có **tỉ số nguy cơ (hazard ratio)** mắc bệnh mạch vành là 0.68 so với phụ nữ chưa từng dùng: biến cố xảy ra với tốc độ thấp hơn 32%. Sau đó, một thử nghiệm tên là Women's Health Initiative chia ngẫu nhiên phụ nữ vào nhóm dùng liệu pháp hoặc giả dược. Trong hai năm đầu, tỉ số nguy cơ là 1.68: bệnh tim nhiều hơn chứ không ít hơn.
 
@@ -66,6 +83,11 @@ Một vấn đề của phép so sánh ban đầu: nếu liệu pháp làm tăng
 
 Gọi $$T$$ là **can thiệp (treatment)** (1 hoặc 0) và $$Y$$ là kết quả. Mỗi người có hai **kết quả tiềm năng (potential outcomes)**: $$Y(1)$$ nếu được can thiệp và $$Y(0)$$ nếu không. Tác động lên người đó là $$Y(1) - Y(0)$$. Ta luôn chỉ thấy một trong hai, nên không bao giờ quan sát được tác động lên một cá nhân. Còn trung bình thì có thể ước lượng, chẳng hạn **tác động trung bình (average treatment effect)** $$\mathbb{E}[Y(1) - Y(0)]$$.
 
+So sánh thẳng hai nhóm sẽ trộn lẫn hai thứ: hiệu quả thật của cách chữa, và sự khác biệt đã có từ trước khi bất kỳ ai được chữa. Phần thứ hai gọi là **thiên lệch chọn mẫu** (selection bias).
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Cách tách này, viết thành công thức</summary>
+
 Giờ xem phép so sánh hai nhóm thông thường cho ta điều gì. Cộng và trừ $$\mathbb{E}[Y(0) \mid T = 1]$$, tức kết quả mà nhóm được can thiệp *đáng lẽ đã có* nếu không can thiệp:
 
 $$
@@ -73,6 +95,8 @@ $$
 = \underbrace{\mathbb{E}[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated}}
 + \underbrace{\mathbb{E}[Y(0) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0]}_{\text{selection bias}} .
 $$
+
+</details>
 
 Số hạng thứ hai (độ chệch do lựa chọn, selection bias) hỏi: hai nhóm có vốn đã khác nhau không? Nó chứa một kết quả không ai nhìn thấy, nên chỉ riêng dữ liệu không thể cho thấy nó bằng 0. Mọi phương pháp dưới đây đều là một lập luận về số hạng đó.
 
@@ -171,7 +195,12 @@ Những công cụ này giải quyết phần tính toán. Nếu một confounde
 
 Khung (b) là một **phép thử placebo**: ước lượng một tác động chắc chắn phải bằng 0. Phép thử thất bại, nên sự khớp đẹp ở khung (a) không đáng tin như vẻ ngoài của nó. Chín phương pháp khớp nhau cho thấy chúng tính tốt cùng một đại lượng. Chúng không cho thấy đại lượng đó là tác động nhân quả.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Điều gì phân biệt thành công với thất bại?</summary>
+
 Điều phân biệt thành công với thất bại chủ yếu là *dữ liệu về lý do người ta được can thiệp*. Ở Facebook, với hơn 5,000 đặc trưng mỗi người dùng và double machine learning, mức tăng mua hàng nhờ quảng cáo ước lượng được có trung vị là 24%, so với 5% trong các thử nghiệm; hệ thống chọn ai thấy quảng cáo đã dùng thông tin không được lưu lại (Gordon et al., 2023). Với đào tạo nghề, Chetty và cộng sự (2026) có hồ sơ thuế với lịch sử thu nhập dài của toàn bộ người Mỹ trưởng thành. Đối chiếu với 37 thử nghiệm, sai số của họ nhỏ ngang với chính các thử nghiệm đó. Lịch sử dài của kết quả trước can thiệp thường là thứ quý nhất bạn có thể có.
+
+</details>
 
 ### Hoặc tìm một thí nghiệm tự nhiên {#or-find-a-natural-experiment}
 

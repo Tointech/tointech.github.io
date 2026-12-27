@@ -1,17 +1,32 @@
 ---
 title: Span, Basis and Rank
 subtitle: "Không gian sinh, cơ sở và hạng"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]
 ---
+
 > **Vì sao quan trọng?** Một ma trận hay một tập dữ liệu có thể có hàng nghìn cột nhưng chỉ có một số ít hướng thực sự độc lập. Hạng (rank) đếm số hướng đó. Nó quyết định một hệ phương trình tuyến tính có nghiệm duy nhất hay không, giải thích vì sao hồi quy với các đặc trưng cộng tuyến có vô số nghiệm, và vì sao các kỹ thuật hạng thấp (low-rank) như LoRA có thể fine-tune một mô hình lớn chỉ với một phần rất nhỏ số tham số của nó.
 
 **Cần biết trước:** [[Vectors]] · [[Matrices]]<br>**Đọc tiếp:** [[Eigenvalues and Eigenvectors]] · [[Singular Value Decomposition]] · [[PCA]]
 {: .nb-path}
 
 ## Bạn có thể đến được những điểm nào? {#which-points-can-you-reach}
+
+**Hãy đoán trước.** Bạn chỉ được đi dọc theo hai mũi tên, xa bao nhiêu tùy ý, tiến hay lùi đều được. Bạn có tới được mọi điểm của mặt phẳng không? Và nếu cả hai mũi tên nằm dọc theo cùng một đường thẳng thì sao?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="span" data-config='{"a":[2,1],"b":[-1,1]}'></div>
+<figcaption>Bấm nút để chạy. Mỗi chấm xanh lá là một điểm tới được sau một số bước dọc theo a = (2, 1) và dọc theo b = (−1, 1). Sau đó bấm “cùng một hướng” rồi chạy lại.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Hai hướng khác nhau thì tới được cả mặt phẳng.** Với các nửa bước, bạn thấy một lưới chấm; với mọi số thực thì không còn khe hở nào.
+- **Hai mũi tên trên cùng một đường thẳng chỉ tới được đường thẳng đó.** Mũi tên thứ hai chỉ là hành khách: nó không thêm được gì.
+- **Điều quan trọng là số hướng khác nhau**, không phải số mũi tên. Con số đó gọi là **hạng** (rank).
 
 Giả sử bạn chỉ được di chuyển theo hai hướng, $$\mathbf{a} = (1, 0, 1)$$ và $$\mathbf{b} = (0, 1, 1)$$ trong không gian 3 chiều, đi xa bao nhiêu tùy ý, tiến hay lùi đều được. Mọi nơi bạn có thể đến đều có dạng
 
@@ -76,7 +91,12 @@ $$
 
 Hai vector bất kỳ trong số đó thì độc lập, và hai vector bất kỳ đã đủ sinh ra toàn bộ mặt phẳng. Trong $$\mathbb{R}^n$$, bạn không bao giờ có nhiều hơn $$n$$ vector độc lập.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao độc lập lại quan trọng: mỗi điểm có đúng một địa chỉ</summary>
+
 Vì sao tính độc lập quan trọng: nó làm cho tọa độ là **duy nhất**. Nếu $$\mathbf{x} = \sum_i c_i \mathbf{v}_i = \sum_i c'_i \mathbf{v}_i$$, trừ hai vế cho nhau ta được $$\sum_i (c_i - c'_i) \mathbf{v}_i = \mathbf{0}$$; tính độc lập buộc $$c_i = c'_i$$. Với các vector phụ thuộc, cùng một điểm có vô số cách mô tả, và đó chính là vấn đề của bài toán hồi quy ở phần dưới.
+
+</details>
 
 ## Cơ sở, số chiều và tọa độ {#basis-dimension-and-coordinates}
 
@@ -113,6 +133,11 @@ $$
 A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 0 & 1 \end{bmatrix} .
 $$
 
+Nó có ba cột, nhưng chỉ có hai hướng khác nhau: cột 3 bằng cột 1 cộng cột 2. Vậy hạng của nó là 2. Phép khử tìm ra điều này mà không cần tinh mắt.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép khử, từng bước</summary>
+
 Các phép biến đổi hàng (trừ một hàng cho bội của một hàng khác) không làm thay đổi việc tổ hợp nào của các cột bằng vector không, nên chúng giữ nguyên hạng. Lấy hàng 2 trừ 2 lần hàng 1, và hàng 3 trừ hàng 1:
 
 $$
@@ -120,6 +145,8 @@ $$
 $$
 
 Còn hai hàng khác không với các phần tử trụ (pivot) ở cột 1 và cột 2, nên hạng bằng 2. Bạn cũng có thể thấy trực tiếp: hàng 2 bằng hai lần hàng 1, và cột 3 bằng cột 1 cộng cột 2. Ba cột, nhưng chỉ hai hướng. Không gian cột là một mặt phẳng trong $$\mathbb{R}^3$$, và phần lớn các vector $$\mathbf{b}$$ không nằm trong đó, nên $$A\mathbf{x} = \mathbf{b}$$ thường vô nghiệm.
+
+</details>
 
 ### Ma trận hạng một {#rank-one-matrices}
 
@@ -172,24 +199,45 @@ $$X$$ có hạng 2, nên ma trận $$3 \times 3$$ $$X^\top X$$ có hạng 2 và 
 - **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này trải trọng số ra các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
 - **Ridge regression** (hồi quy ridge). Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Cộng $$\lambda I$$ là cộng $$\lambda$$ vào mọi trị riêng của $$X^\top X$$, vốn đều $$\ge 0$$, nên ma trận khả nghịch với mọi $$\lambda > 0$$.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Hai trường hợp liên quan: quá nhiều đặc trưng, và gần cộng tuyến</summary>
+
 Hai tình huống liên quan: khi có nhiều đặc trưng hơn số mẫu ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ luôn suy biến. Và khi các đặc trưng **gần như** cộng tuyến, $$X^\top X$$ khả nghịch nhưng có một trị riêng rất nhỏ, nên các trọng số dao động dữ dội khi dữ liệu thay đổi một chút. Hạng chính xác chỉ là câu hỏi có hoặc không; đại số tuyến tính số (numerical linear algebra) hỏi một câu khác: ma trận gần với một ma trận hạng thấp hơn đến mức nào, và các giá trị kỳ dị (singular value) trả lời câu hỏi đó.
+
+</details>
 
 Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma trận dữ liệu thiếu hạng, một bài toán hồi quy cộng tuyến hoàn toàn, và một bài toán gần như cộng tuyến.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/span-basis-rank-collinearity.png" alt="Ba ô hình. a: 64 giá trị kỳ dị của ma trận dữ liệu chữ số viết tay trên thang log; 61 điểm xanh dương giảm từ từ từ khoảng 2000 xuống 1, sau đó ba điểm đỏ nằm gần 10 mũ trừ 15 hoặc bằng 0, thấp hơn nhiều so với đường nét đứt biểu thị sai số làm tròn. b: sai số bình phương trung bình của một bài hồi quy về chim cánh cụt theo một bước t rời khỏi nghiệm có chuẩn nhỏ nhất; dọc theo hướng null đường cong phẳng hoàn toàn ở mức 0.139, dọc theo trọng số của chiều dài vây thì nó là một parabol. c: biểu đồ điểm của 1000 ước lượng bootstrap cho hai trọng số hồi quy; các ước lượng bình phương tối thiểu (xanh dương) tạo thành một đám mây dài và mảnh chạy từ trên trái xuống dưới phải; các ước lượng ridge (cam) tạo thành một đám mây ngắn hơn bị kéo về phía trên trái." loading="lazy">
-<figcaption>Hình 2. Hạng và cộng tuyến trong dữ liệu thật. (a) Ma trận 1797 × 64 gồm các ảnh chữ số viết tay (mỗi hàng một ảnh, mỗi cột một điểm ảnh) có hạng 61. Ba điểm ảnh ở rìa trống trong mọi ảnh, nên các cột của chúng bằng 0 và ba giá trị kỳ dị bằng 0 nếu bỏ qua sai số làm tròn (≤ 5·10⁻¹⁵, so với giá trị lớn nhất là 2193). 61 giá trị còn lại giảm từ từ xuống 0.86, không có khoảng trống rõ rệt. (b) Khối lượng cơ thể của 342 con chim cánh cụt được hồi quy theo một hệ số chặn, các cột one-hot cho ba loài và chiều dài vây: 5 cột, hạng 4. Hướng null z = (1, −1, −1, −1, 0) có thể cộng vào trọng số mà không tốn gì. Dọc theo hướng đó, loss giữ đúng ở mức nhỏ nhất, 0.139 kg², trong khi bất kỳ hướng nào khác, chẳng hạn thay đổi trọng số của chiều dài vây, đều làm nó tăng. Dự đoán là duy nhất, còn các trọng số thì không. (c) Chiều dài mỏ được dự đoán từ chiều dài vây và khối lượng cơ thể (đã chuẩn hóa), hai đại lượng có tương quan 0.87, nên XᵀX/n có các trị riêng 1.87 và 0.13. Khớp lại trên 1000 mẫu bootstrap, các trọng số bình phương tối thiểu (xanh dương) dao động theo hướng gần như null (1, −1)/√2 mạnh gấp 4.3 lần so với theo hướng (1, 1)/√2. Ridge regression với λ = 0.1 n (cam) thu hẹp độ dao động của cả hai trọng số từ 0.41–0.43 xuống 0.24–0.26 (độ lệch chuẩn).
+<figcaption>Hình 2. Hạng trong dữ liệu thật. (a) Các ảnh chữ số có 64 cột điểm ảnh nhưng hạng chỉ là 61, vì ba điểm ảnh luôn trống. (b) Một hồi quy cộng tuyến hoàn toàn: đi theo một hướng thì trọng số thay đổi nhưng loss thì không. (c) Các đặc trưng gần cộng tuyến: trọng số dao động mạnh theo một hướng; ridge regression làm chúng ổn định lại.
 <span class="nb-credit">Dữ liệu: (a) Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b, c) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
+
+Hạng và cộng tuyến trong dữ liệu thật. (a) Ma trận 1797 × 64 gồm các ảnh chữ số viết tay (mỗi hàng một ảnh, mỗi cột một điểm ảnh) có hạng 61. Ba điểm ảnh ở rìa trống trong mọi ảnh, nên các cột của chúng bằng 0 và ba giá trị kỳ dị bằng 0 nếu bỏ qua sai số làm tròn (≤ 5·10⁻¹⁵, so với giá trị lớn nhất là 2193). 61 giá trị còn lại giảm từ từ xuống 0.86, không có khoảng trống rõ rệt.
+
+(b) Khối lượng cơ thể của 342 con chim cánh cụt được hồi quy theo một hệ số chặn, các cột one-hot cho ba loài và chiều dài vây: 5 cột, hạng 4. Hướng null z = (1, −1, −1, −1, 0) có thể cộng vào trọng số mà không tốn gì. Dọc theo hướng đó, loss giữ đúng ở mức nhỏ nhất, 0.139 kg², trong khi bất kỳ hướng nào khác, chẳng hạn thay đổi trọng số của chiều dài vây, đều làm nó tăng. Dự đoán là duy nhất, còn các trọng số thì không.
+
+(c) Chiều dài mỏ được dự đoán từ chiều dài vây và khối lượng cơ thể (đã chuẩn hóa), hai đại lượng có tương quan 0.87, nên XᵀX/n có các trị riêng 1.87 và 0.13. Khớp lại trên 1000 mẫu bootstrap, các trọng số bình phương tối thiểu (xanh dương) dao động theo hướng gần như null (1, −1)/√2 mạnh gấp 4.3 lần so với theo hướng (1, 1)/√2. Ridge regression với λ = 0.1 n (cam) thu hẹp độ dao động của cả hai trọng số từ 0.41–0.43 xuống 0.24–0.26 (độ lệch chuẩn).
+
+</details>
 
 ## Hạng thấp trong deep learning {#low-rank-in-deep-learning}
 
 Các ma trận trọng số lớn có hạng đầy đủ theo nghĩa chính xác (nhiễu ngẫu nhiên đảm bảo điều đó), nhưng phần lớn tác động của chúng thường tập trung vào một vài hướng. Nhiều phương pháp tận dụng điều này.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Bốn nơi hạng thấp được dùng</summary>
+
 - **LoRA.** [[Fine-Tuning and LoRA|LoRA]] đóng băng ma trận trọng số $$W \in \mathbb{R}^{d \times d}$$ và học một bản cập nhật hạng $$r$$, $$\Delta W = BA$$ với $$B \in \mathbb{R}^{d \times r}$$ và $$A \in \mathbb{R}^{r \times d}$$. Theo quy tắc về tích ở trên, $$\operatorname{rank}(BA) \le r$$. Với $$d = 4096$$ và $$r = 8$$, đó là $$2 \cdot 4096 \cdot 8 = 65{,}536$$ số cần huấn luyện thay vì $$4096^2 = 16{,}777{,}216$$, khoảng 0.4%.
 - **Lớp phân tích nhân tử** (factorized layer). Thay $$W$$ ($$m \times n$$) bằng một tích $$UV$$ có kích thước bên trong $$r$$ giúp giảm cả số tham số lẫn số phép nhân-cộng từ $$mn$$ xuống $$r(m + n)$$. Cách này đáng dùng khi $$r$$ nhỏ hơn hẳn $$mn/(m + n)$$.
 - **Embedding.** Ma trận đồng xuất hiện từ–ngữ cảnh xấp xỉ có hạng thấp; phân tích nhân tử nó cho ra các [[Embeddings|word vector]] dày đặc, con đường kinh điển để có word embedding.
 - **Nút thắt cổ chai (bottleneck).** Nếu tuyến tính, bất kỳ lớp nào nén $$d$$ chiều xuống $$r < d$$ rồi đưa trở lại (như trong một attention head với $$d_k < d$$ hay một [[Autoencoders and VAEs|autoencoder]]) đều tính một hàm có hạng tối đa $$r$$: thông tin buộc phải đi qua $$r$$ con số.
+
+</details>
 
 ## Tự kiểm tra {#check-yourself}
 

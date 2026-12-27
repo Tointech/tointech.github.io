@@ -1,22 +1,39 @@
 ---
 title: Dot Product and Norms
 subtitle: "Tích vô hướng và chuẩn"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [linear-algebra]
 aliases: [Dot Product, Norm, Norms]
 ---
+
 > **Vì sao quan trọng?** Tích vô hướng (dot product) là cách một mô hình hỏi "hai vector này khớp nhau đến mức nào?". Nó là điểm số bên trong mọi nơ-ron, mọi phép tìm kiếm theo độ tương đồng và mọi attention head. Chuẩn (norm) trả lời câu hỏi đi kèm: "vector này lớn cỡ nào?" — câu hỏi cần đến khi tính khoảng cách, khi chính quy hóa (regularization) và khi làm gradient clipping.
 
 **Cần biết trước:** [[Vectors]]<br>**Đọc tiếp:** [[Matrices]] · [[Cosine Similarity]] · [[Euclidean Distance]] · [[Attention]]
 {: .nb-path}
 
 ## Một điểm số đo độ khớp hướng {#an-alignment-score}
+
+**Hãy đoán trước.** Hai mũi tên xuất phát từ cùng một điểm. Bạn giữ nguyên độ dài và xoay một mũi tên. Ở vị trí nào chúng "đồng ý" với nhau nhất? Khi nào chúng hoàn toàn không đồng ý?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true,"play":"turn"}'></div>
+<figcaption>Bấm nút Xoay và nhìn con số a·b khi b xoay. Lúc đầu, a = (3, 1) và b = (1, 2) cho a·b = 5 với góc 45°. Mũi tên xanh lá là cái bóng của b trên đường thẳng chứa a: (1.5, 0.5), dài a·b / ‖a‖ ≈ 1.58.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Cùng hướng: giá trị lớn nhất.** Ở đây là ‖a‖‖b‖ ≈ 7.07.
+- **Vuông góc: đúng bằng 0.** Bấm “b ⟂ a” để thấy. Cái bóng đã co lại thành một điểm.
+- **Quá 90°: số âm.** Cái bóng chỉ ngược về phía sau.
+
 Nhân hai vector theo từng thành phần rồi cộng các kết quả lại. Nếu hai vector chỉ cùng hướng, các thành phần lớn rơi vào cùng vị trí nên tổng lớn và dương. Nếu chúng vuông góc, các tích triệt tiêu nhau và tổng bằng 0. Nếu chúng chỉ ngược hướng, tổng sẽ âm.
 
 Vậy tích vô hướng là một **điểm số đo độ khớp hướng** (alignment score), đồng thời cũng tăng theo độ dài của các vector. Chia cho các độ dài để loại bỏ ảnh hưởng của chúng, bạn chỉ còn lại góc — đó chính là [[Cosine Similarity]].
 
 ## Hai công thức cho cùng một con số {#two-formulas-for-one-number}
+
 Với $$\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$$:
 
 $$
@@ -28,9 +45,15 @@ trong đó $$\theta$$ là góc giữa hai mũi tên. Dạng thứ nhất là cá
 - $$\mathbf{a} \cdot \mathbf{b} > 0$$: góc nhỏ hơn 90°. $$= 0$$: **trực giao** (vuông góc). $$< 0$$: góc lớn hơn 90°.
 - $$\mathbf{a} \cdot \mathbf{a} = \lVert \mathbf{a} \rVert^2$$, nên độ dài thực chất là một tích vô hướng trá hình.
 
-Lấy $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ (vị trí ban đầu của widget bên dưới): $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$, và $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, nên $$\theta = 45°$$. Còn $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, nên $$(-1, 3)$$ vuông góc với $$\mathbf{a}$$.
+Lấy $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ (vị trí ban đầu của widget ở trên): $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$, và $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, nên $$\theta = 45°$$. Còn $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, nên $$(-1, 3)$$ vuông góc với $$\mathbf{a}$$.
 
 ### Vì sao tổng các tích lại đo được góc {#why-the-sum-of-products-measures-the-angle}
+
+Hãy vẽ tam giác tạo bởi hai mũi tên và đoạn nối hai đầu của chúng. Độ dài cạnh thứ ba tính được theo hai cách: dùng góc (một công thức ở trường phổ thông) hoặc dùng tọa độ. Hai cách phải cho cùng một số, và điều đó buộc $$\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao đúng: định lý cosin</summary>
+
 Không hề hiển nhiên rằng "nhân các thành phần rồi cộng lại" có liên quan gì đến góc. Cầu nối là **định lý cosin** (law of cosines) bạn đã học ở phổ thông — dạng mở rộng của định lý Pythagoras cho tam giác bất kỳ. Đặt $$\mathbf{a}$$ và $$\mathbf{b}$$ chung gốc. Cạnh thứ ba của tam giác là $$\mathbf{a} - \mathbf{b}$$, và định lý cosin nói rằng
 
 $$
@@ -59,12 +82,20 @@ $$
 
 Vậy công thức tọa độ đơn giản kia thực chất đang ngầm tính tích hai độ dài nhân với cosin của góc. Kiểm tra với $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ có bình phương độ dài là 5, và $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
 
+</details>
+
 ### Góc trong 768 chiều: Cauchy–Schwarz {#angles-in-768-dimensions-cauchyschwarz}
+
 Trong 2 chiều và 3 chiều, ta có khái niệm góc trước rồi mới có công thức. Trong $$\mathbb{R}^{768}$$ thì không ai vẽ được góc, nên ta đi theo chiều ngược lại và *định nghĩa* góc bằng $$\cos\theta = \mathbf{a} \cdot \mathbf{b} / (\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert)$$. Định nghĩa đó chỉ có nghĩa nếu tỉ số này luôn nằm trong $$[-1, 1]$$, và đó chính là **bất đẳng thức Cauchy–Schwarz**:
 
 $$
 \lvert \mathbf{a} \cdot \mathbf{b} \rvert \le \lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert .
 $$
+
+Bạn đã thấy điều này trong hình: xoay b thế nào thì tích vô hướng cũng không vượt quá ‖a‖‖b‖. Nó chỉ chạm tới giá trị đó khi hai mũi tên nằm trên cùng một đường thẳng.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh, và khi nào hai vế bằng nhau</summary>
 
 Chứng minh chỉ cần một nhận xét. Với mọi số $$t$$, bình phương độ dài không thể âm:
 
@@ -74,7 +105,10 @@ $$
 
 Vế phải là một parabol theo $$t$$ không bao giờ xuống dưới 0, nên nó có nhiều nhất một nghiệm thực, và biệt thức của nó $$\le 0$$: $$4(\mathbf{a} \cdot \mathbf{b})^2 - 4\lVert \mathbf{a} \rVert^2 \lVert \mathbf{b} \rVert^2 \le 0$$. Đó chính là bất đẳng thức cần chứng minh. Dấu bằng chỉ xảy ra khi $$\mathbf{a} = t\,\mathbf{b}$$ với một $$t$$ nào đó. Vậy với độ dài cố định, tích vô hướng lớn nhất khi hai vector cùng hướng ($$t > 0$$) và âm nhất khi chúng ngược hướng ($$t < 0$$). Chỉ riêng điều này đã giải thích vì sao gradient là hướng tăng nhanh nhất ([[Partial Derivatives and Gradients]]) và vì sao [[Cosine Similarity]] bị chặn bởi 1.
 
+</details>
+
 ## Phép chiếu {#projection}
+
 Bao nhiêu phần của $$\mathbf{b}$$ nằm dọc theo $$\mathbf{a}$$? Hạ một đường vuông góc từ đầu mũi tên $$\mathbf{b}$$ xuống đường thẳng đi qua $$\mathbf{a}$$. "Cái bóng" có độ dài $$\lVert \mathbf{b} \rVert \cos\theta$$ (cạnh kề của một tam giác vuông), và thay $$\cos\theta$$ bằng công thức tích vô hướng ta được
 
 $$
@@ -86,12 +120,8 @@ Dạng vector là độ dài nhân với vector đơn vị $$\mathbf{a} / \lVert
 
 Phần còn lại, $$\mathbf{b} - \mathbf{p}$$, vuông góc với $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Ở đây $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, là một bội của vector vuông góc $$(-1, 3)$$ tìm được ở trên (đường hạ nét đứt trong widget). Vậy mọi vector đều tách được thành "phần dọc theo $$\mathbf{a}$$" cộng "phần trực giao với $$\mathbf{a}$$" — đây là bước then chốt đằng sau phương pháp bình phương tối thiểu ([[Linear Regression]] chiếu các giá trị mục tiêu lên không gian sinh bởi các đặc trưng) và [[PCA]] (chiếu dữ liệu lên một vài hướng).
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true}'></div>
-<figcaption>Thử xem: a = (3, 1) và b = (1, 2) cho a·b = 5 với góc 45°; mũi tên xanh lá là hình chiếu của b lên a, (1.5, 0.5), có độ dài a·b / ‖a‖ ≈ 1.58. Bấm “b ⟂ a” thì tích vô hướng giảm về 0; kéo b qua góc 90° thì nó trở thành âm, và cái bóng chỉ ngược về phía sau.</figcaption>
-</figure>
-
 ## Chuẩn: ba cách đo kích thước {#norms-three-ways-to-measure-size}
+
 Một **chuẩn** (norm) $$\lVert \mathbf{x} \rVert$$ đo kích thước của vector. Ba chuẩn bạn hay gặp trong học máy là
 
 $$
@@ -101,6 +131,11 @@ $$
 $$
 
 Viết $$\lVert \mathbf{x} \rVert$$ không kèm chỉ số nghĩa là L2. Với $$\mathbf{a} = (3, 1)$$: $$\lVert \mathbf{a} \rVert_1 = 4$$, $$\lVert \mathbf{a} \rVert_2 \approx 3.16$$, $$\lVert \mathbf{a} \rVert_\infty = 3$$ (luôn $$\ge$$ theo đúng thứ tự này).
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="lp-ball" data-config='{"v":[3,1]}'></div>
+<figcaption>Bấm nút để chạy. Mũi tên v = (3, 1) đứng yên, chỉ cái thước đo thay đổi: độ lớn của nó là 4 theo L1 (p = 1), 3.16 theo L2 (p = 2) và 3 theo L∞. Đường cong màu cam là mọi điểm có cùng độ lớn đó: một hình thoi, một hình tròn, một hình vuông.</figcaption>
+</figure>
 
 <figure class="nb-fig">
 <svg viewBox="0 0 530 240" width="530" role="img" aria-label="Quả cầu đơn vị của các chuẩn L1, L2 và L vô cùng">
@@ -123,9 +158,18 @@ Viết $$\lVert \mathbf{x} \rVert$$ không kèm chỉ số nghĩa là L2. Với 
 </figure>
 
 ### Vì sao L1 cho trọng số thưa {#why-l1-gives-sparse-weights}
+
+Cả hai khoản phạt đều kéo mọi trọng số về 0. Lực kéo của L2 yếu dần khi trọng số nhỏ lại, nên trọng số co lại nhưng gần như không bao giờ bằng đúng 0. Lực kéo của L1 vẫn mạnh như cũ cho tới tận cùng, nên các trọng số yếu rơi đúng vào 0.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Lập luận đầy đủ</summary>
+
 [[Regularization]] cộng thêm vào loss một hình phạt L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) hoặc L1 ($$\lVert \mathbf{w} \rVert_1$$, tạo tính thưa). Hình phạt kéo mọi trọng số về 0, và hai chuẩn này kéo theo những cách khác nhau. Hình phạt L2 $$\lambda \lVert \mathbf{w} \rVert_2^2$$ có đạo hàm $$2\lambda w_i$$ theo tọa độ $$i$$: lực kéo yếu dần khi $$w_i$$ nhỏ đi, nên trọng số co lại nhưng hầu như không bao giờ chạm đúng 0. Hình phạt L1 $$\lambda \lVert \mathbf{w} \rVert_1$$ có đạo hàm $$\lambda \cdot \mathrm{sign}(w_i)$$: một lực kéo không đổi dù $$w_i$$ nhỏ đến đâu, nên một trọng số có gradient của loss yếu hơn $$\lambda$$ sẽ bị kéo hẳn về 0 và nằm yên ở đó. Nhìn theo hình: các đường mức của loss thường chạm vào hình thoi L1 lần đầu tại một góc nhọn, nơi một số tọa độ bằng đúng 0; còn quả cầu L2 tròn trịa không có góc nào để "bắt" chúng. Hình 2a–b cho thấy sự khác biệt này trên một bài toán hồi quy thật.
 
+</details>
+
 ## Khoảng cách và độ tương đồng từ tích vô hướng {#distance-and-similarity-from-dot-products}
+
 Khoảng cách giữa hai điểm là chuẩn của hiệu, $$\lVert \mathbf{a} - \mathbf{b} \rVert$$ ([[Euclidean Distance]]). Nó khai triển được thành các tích vô hướng: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2 = 10 - 10 + 5 = 5$$ với cặp vector của ta, khớp với kết quả tính trực tiếp từ $$\mathbf{a} - \mathbf{b} = (2, -1)$$. Khi mọi vector đều được chuẩn hóa về độ dài 1, đại lượng này bằng $$2 - 2\,\mathbf{a}\cdot\mathbf{b}$$; đó là lý do việc tìm láng giềng gần nhất trên các embedding đã chuẩn hóa quy về việc tính tích vô hướng.
 
 Bản thân tích vô hướng chưa phải là độ tương đồng: một vector dài sẽ có tích vô hướng lớn với mọi thứ. Nếu bạn chỉ quan tâm đến hướng, hãy chuẩn hóa trước; đó chính là [[Cosine Similarity]], độ tương đồng tiêu chuẩn cho [[Embeddings]].
@@ -133,15 +177,37 @@ Bản thân tích vô hướng chưa phải là độ tương đồng: một vec
 [[Matrices|Phép nhân ma trận]] là cả một bảng tích vô hướng: phần tử $$(i, j)$$ là tích vô hướng của hàng $$i$$ với cột $$j$$.
 
 ## Vì sao attention chia cho √d {#why-attention-divides-by-d}
+
+**Hãy đoán trước.** Lấy hai vector ngẫu nhiên, mỗi vector 4 phần tử, rồi hai vector khác, mỗi vector 1,024 phần tử. Các phần tử có độ lớn như nhau. Tích vô hướng của cặp nào thường lớn hơn, và lớn hơn bao nhiêu?
+{: .nb-ask}
+
+Cặp dài hơn, nhưng chỉ lớn hơn 16 lần, không phải 256 lần. Các số hạng dương và âm triệt tiêu nhau một phần, nên độ lớn điển hình tăng theo $$\sqrt{d}$$: khoảng 2 với 4 phần tử và 32 với 1,024 phần tử. Attention chia cho $$\sqrt{d}$$ để khử đúng mức tăng này.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính</summary>
+
 [[Attention]] chấm điểm mọi query với mọi key bằng tích vô hướng $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Tích vô hướng tăng theo số chiều. Nếu $$\mathbf{q}$$ và $$\mathbf{k}$$ có $$d$$ thành phần độc lập với kỳ vọng 0 và phương sai 1, thì $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ có phương sai $$d$$, tức là độ lớn điển hình cỡ $$\sqrt{d}$$. Lý do: mỗi tích $$q_i k_i$$ có kỳ vọng 0 và phương sai $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, và phương sai của $$d$$ số hạng độc lập cộng lại thành $$d$$. Chia cho $$\sqrt{d}$$ đưa các điểm số về lại phương sai 1. (Nói cách khác: hai vector *đơn vị* ngẫu nhiên trong không gian nhiều chiều gần như trực giao, với cosin cỡ $$1/\sqrt{d}$$.)
+
+</details>
 
 Hình 2c kiểm tra điều này bằng mô phỏng. Hình 2a–b là đường đi của các trọng số dưới hai loại hình phạt ở mục [Vì sao L1 cho trọng số thưa](#why-l1-gives-sparse-weights).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Ba ô hình. a: 12 trọng số của một mô hình hồi quy tuyến tính trên dữ liệu rượu vang theo độ mạnh của hình phạt L2 trên trục log; các đường cong trượt êm về 0 và chỉ đến sát 0 ở tận cùng bên phải. b: cùng các trọng số đó theo độ mạnh của hình phạt L1; các đường cong lần lượt chạm 0 và nằm yên ở đó, với số trọng số khác 0 là 11, 11, 6, 2 và 0 ghi dọc phía dưới; cường độ màu và proline tồn tại lâu nhất. c: đồ thị log–log độ lệch chuẩn của tích vô hướng giữa hai vector ngẫu nhiên theo số chiều từ 2 đến 2048; tích vô hướng thô nằm trên đường √d, còn tích vô hướng chia cho √d nằm ngang ở mức 1." loading="lazy">
-<figcaption>Hình 2. Chuẩn và tích vô hướng trong thực tế. (a) Dự đoán nồng độ cồn của 178 chai rượu vang từ 12 phép đo đã chuẩn hóa, với hình phạt (λ/2)‖w‖₂² cộng vào một nửa sai số bình phương trung bình. Khi λ tăng, các trọng số co dần về 0 một cách trơn tru. Vài trọng số nhỏ lúc đầu tăng lên hoặc đổi dấu; thứ luôn giảm là độ dài ‖w‖. Ngay cả tại λ = 1000 cũng không có trọng số nào bằng đúng 0 (nhỏ nhất là 6·10⁻⁵). Bốn trọng số được tô màu là bốn trọng số lớn nhất khi không có hình phạt: cường độ màu 0.38, proline 0.32, axit malic 0.15 và độ kiềm của tro −0.13 (% cồn trên mỗi độ lệch chuẩn). (b) Cùng dữ liệu với hình phạt λ‖w‖₁. Các trọng số lần lượt về đúng 0, và từ λ ≈ 0.1 chỉ còn lại cường độ màu và proline. (c) Với q và k có d thành phần độc lập theo phân phối chuẩn tắc (mô phỏng, 20,000 cặp cho mỗi d), độ phân tán của q·k tăng đúng như √d, từ 1.4 tại d = 2 đến 45 tại d = 2048. Chia cho √d giữ nó lệch không quá 1% so với 1 ở mọi số chiều — chính là cách chia tỉ lệ (scaling) mà attention dùng.
+<figcaption>Hình 2. Chuẩn và tích vô hướng trong thực tế. (a) Với khoản phạt L2, các trọng số co lại êm ái, nhưng không cái nào bằng 0. (b) Với khoản phạt L1, chúng lần lượt về đúng 0. (c) Độ phân tán của các tích vô hướng ngẫu nhiên tăng theo √d; chia cho √d thì nó giữ ở mức 1.
 <span class="nb-credit">Dữ liệu (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này (c: mô phỏng).</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
+
+Chuẩn và tích vô hướng trong thực tế. (a) Dự đoán nồng độ cồn của 178 chai rượu vang từ 12 phép đo đã chuẩn hóa, với hình phạt (λ/2)‖w‖₂² cộng vào một nửa sai số bình phương trung bình. Khi λ tăng, các trọng số co dần về 0 một cách trơn tru. Vài trọng số nhỏ lúc đầu tăng lên hoặc đổi dấu; thứ luôn giảm là độ dài ‖w‖. Ngay cả tại λ = 1000 cũng không có trọng số nào bằng đúng 0 (nhỏ nhất là 6·10⁻⁵). Bốn trọng số được tô màu là bốn trọng số lớn nhất khi không có hình phạt: cường độ màu 0.38, proline 0.32, axit malic 0.15 và độ kiềm của tro −0.13 (% cồn trên mỗi độ lệch chuẩn).
+
+(b) Cùng dữ liệu với hình phạt λ‖w‖₁. Các trọng số lần lượt về đúng 0, và từ λ ≈ 0.1 chỉ còn lại cường độ màu và proline.
+
+(c) Với q và k có d thành phần độc lập theo phân phối chuẩn tắc (mô phỏng, 20,000 cặp cho mỗi d), độ phân tán của q·k tăng đúng như √d, từ 1.4 tại d = 2 đến 45 tại d = 2048. Chia cho √d giữ nó lệch không quá 1% so với 1 ở mọi số chiều — chính là cách chia tỉ lệ (scaling) mà attention dùng.
+
+</details>
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -181,6 +247,7 @@ Lực kéo của hình phạt L2 lên một trọng số, $$2\lambda w_i$$, yế
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 9, "Dot products and duality".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 3 (Analytic Geometry) — chuẩn, tích trong, độ dài, góc và phép chiếu trực giao.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.5 (Norms).

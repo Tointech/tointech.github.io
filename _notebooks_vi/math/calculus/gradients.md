@@ -1,17 +1,34 @@
 ---
 title: Partial Derivatives and Gradients
 subtitle: "Đạo hàm riêng và gradient"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
 ---
+
 > **Vì sao quan trọng?** Một mô hình thật có hàng triệu tham số chứ không phải một. Gradient gom độ dốc theo từng tham số vào một vector duy nhất; vector này chỉ theo hướng loss tăng nhanh nhất. Huấn luyện, gần như lúc nào cũng vậy, là "đi một bước ngược chiều gradient".
 
 **Cần biết trước:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## Loss như một địa hình {#the-loss-as-a-landscape}
+
+**Hãy đoán trước.** Bạn đứng trên sườn đồi và xoay chậm tại chỗ, đủ một vòng. Có bao nhiêu hướng mà mặt đất bằng phẳng? Và hướng nào dốc nhất?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="slope-dial" data-config='{}'></div>
+<figcaption>Bấm nút Xoay. Trái: các đường đồng mức của ngọn đồi f(x, y) = x² + 3y², nhìn từ trên xuống. Bạn đứng ở (1, 1), mũi tên xanh dương là hướng bạn đang nhìn. Phải: độ dốc bạn cảm thấy theo hướng đó.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Một hướng lên dốc nhất**, chính là mũi tên cam ∇f. Độ dốc ở đó là 6.32.
+- **Hướng ngược lại hoàn toàn là hướng xuống dốc nhất**, với độ dốc −6.32.
+- **Có hai hướng bằng phẳng.** Chúng chạy dọc theo đường đồng mức, vuông góc với mũi tên cam.
+- **Mọi độ dốc khác nằm trên một đường sóng trơn.** Chỉ hai con số, độ dốc về phía đông (2) và về phía bắc (6), đã xác định cả đường sóng.
+
 Hãy hình dung loss là một vùng đồi núi trải trên mặt phẳng tham số, được vẽ thành bản đồ đường đồng mức (các đường nối những điểm có cùng độ cao). Khi bạn đứng tại một điểm:
 
 - **Đạo hàm riêng** là độ dốc bạn cảm nhận khi đi thẳng về hướng đông (chỉ $$x$$ thay đổi) hoặc thẳng về hướng bắc (chỉ $$y$$ thay đổi).
@@ -58,6 +75,7 @@ Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý t
 </figure>
 
 ## Đạo hàm riêng và gradient {#partial-derivatives-and-the-gradient}
+
 Với $$f(x_1, \dots, x_n)$$, đạo hàm riêng theo $$x_i$$ coi mọi biến còn lại là hằng số:
 
 $$
@@ -73,11 +91,17 @@ $$
 Với $$f(x, y) = x^2 + 3y^2$$ tại $$(1, 1)$$, nơi $$f = 4$$: $$\partial f / \partial x = 2x = 2$$ (coi $$3y^2$$ là hằng số) và $$\partial f / \partial y = 6y = 6$$, nên $$\nabla f(1, 1) = (2, 6)$$. Kiểm tra bằng số đạo hàm riêng thứ nhất: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
 
 ## Xấp xỉ tuyến tính là một tích vô hướng {#the-linear-approximation-is-a-dot-product}
+
 Xấp xỉ tuyến tính một biến giờ trở thành một [[Dot Product|tích vô hướng]]:
 
 $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
 $$
+
+Hãy đi về phía đông trước, rồi về phía bắc. Mỗi chặng làm độ cao thay đổi một lượng bằng độ dốc của chặng nhân với độ dài của chặng, rồi hai lượng cộng lại. Tổng các tích đó chính là một tích vô hướng.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao là tích vô hướng, từng bước</summary>
 
 Vì sao lại là tích vô hướng? Hãy thực hiện bước dời $$\mathbf{h} = (h_1, h_2)$$ thành hai chặng, mỗi chặng đổi một tọa độ. Chặng thứ nhất chỉ đổi $$x_1$$, một lượng $$h_1$$, nên theo xấp xỉ một biến, $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_1} h_1$$. Chặng thứ hai chỉ đổi $$x_2$$, nên $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_2} h_2$$ (đạo hàm riêng này được lấy tại một điểm chỉ lệch đi $$h_1$$; với bước nhỏ và $$f$$ trơn, giá trị của nó gần như không đổi). Cộng hai chặng lại:
 
@@ -87,7 +111,10 @@ $$
 
 Với $$n$$ biến thì có $$n$$ chặng và $$n$$ số hạng. Như vậy, mỗi đạo hàm riêng là một tỉ giá ("loss trên mỗi đơn vị $$x_i$$"), và tổng thay đổi bằng tổng các tỉ giá nhân với lượng dịch chuyển tương ứng. Kiểm tra tại $$(1, 1)$$, nơi $$\nabla f = (2, 6)$$: bước dời $$\mathbf{h} = (0.01, 0.02)$$ được dự đoán làm $$f$$ thay đổi $$2 \cdot 0.01 + 6 \cdot 0.02 = 0.14$$, và quả thật $$f(1.01, 1.02) = 1.0201 + 3.1212 = 4.1413$$, tăng $$0.1413$$.
 
+</details>
+
 ## Vì sao gradient chỉ lên dốc {#why-the-gradient-points-uphill}
+
 Đi từ $$\mathbf{x}$$ theo một hướng đơn vị $$\mathbf{u}$$ ($$\lVert \mathbf{u} \rVert = 1$$). Sau quãng đường $$t$$, bạn ở tại $$\mathbf{x} + t\mathbf{u}$$, và xấp xỉ với $$\mathbf{h} = t\mathbf{u}$$ cho $$f(\mathbf{x} + t\mathbf{u}) \approx f(\mathbf{x}) + t\, \nabla f \cdot \mathbf{u}$$. Độ dốc bạn cảm nhận, tức là thay đổi của $$f$$ trên mỗi đơn vị quãng đường, là **đạo hàm theo hướng** (directional derivative)
 
 $$
@@ -102,12 +129,19 @@ trong đó $$\theta$$ là góc giữa $$\mathbf{u}$$ và gradient. Chỉ có $$\
 
 Tại $$(1, 1)$$: hướng đông cho độ dốc $$(2, 6)\cdot(1, 0) = 2$$, hướng bắc cho 6, đường chéo $$(1, 1)/\sqrt2$$ cho $$(2 + 6)/\sqrt2 \approx 5.66$$, còn hướng gradient cho $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, lớn hơn mọi hướng đơn vị khác. Hướng $$y$$ dốc gấp ba hướng $$x$$, nên gradient chủ yếu bảo ta "đi lên theo $$y$$".
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">"Dốc nhất" phụ thuộc vào cách đo bước đi</summary>
+
 "Dốc nhất" ở đây được tính trên mỗi đơn vị độ dài bước theo chuẩn Euclid (L2). Nếu đo kích thước bước theo cách khác thì hướng dốc nhất cũng đổi theo: với chuẩn L∞ (mỗi tọa độ chỉ được dịch tối đa $$\epsilon$$), bước tốt nhất là $$-\epsilon\, \mathrm{sign}(\nabla f)$$ — một cách để hiểu việc co giãn theo từng tọa độ trong [[Momentum and Adam|Adam]].
 
+</details>
+
 ### Vì sao gradient vuông góc với các đường đồng mức {#why-the-gradient-is-perpendicular-to-the-contours}
+
 Đường đồng mức là một đường cong mà trên đó $$f$$ không đổi. Nếu bạn đi dọc theo nó, $$f$$ không thay đổi, nên độ dốc theo hướng tiếp tuyến $$\mathbf{t}$$ bằng 0. Theo công thức ở trên, $$\nabla f \cdot \mathbf{t} = 0$$: gradient vuông góc với mọi hướng dọc theo đường đồng mức. Kiểm tra bằng số: đường đồng mức $$x^2 + 3y^2 = 4$$ tại $$(1, 1)$$ có hướng tiếp tuyến $$(3, -1)$$, và $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓ Điều này cũng giải thích khoảng cách giữa các đường trong Hình 1: ở nơi các đường đồng mức xếp sít nhau, một bước nhỏ đã vượt qua nhiều mức, nên độ dốc $$\lVert \nabla f \rVert$$ lớn.
 
 ## Đi ngược chiều gradient {#stepping-against-the-gradient}
+
 Một bước gradient descent với learning rate $$\eta = 0.1$$ từ $$(1, 1)$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, và $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, giảm từ $$4$$.
 
 <figure class="nb-fig">
@@ -117,14 +151,29 @@ Một bước gradient descent với learning rate $$\eta = 0.1$$ từ $$(1, 1)$
 
 Gradient là một hướng cục bộ, không phải một đích đến. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu bảo ta "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$ — vọt quá. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp (iterate) lớn dần thay vì co lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thông thường đi zig-zag; trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] giải thích chính xác điều này.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao đơn vị của các đặc trưng lại quan trọng</summary>
+
 Vì cùng lý do đó, đơn vị và thang đo rất quan trọng. Nếu một đặc trưng tính bằng mét còn một đặc trưng khác tính bằng milimét, gradient sẽ bị một tọa độ lấn át và các đường đồng mức là những elip dài và hẹp. Chuẩn hóa đầu vào làm các đường đồng mức tròn hơn.
 
+</details>
+
 ## Tính gradient của bình phương tối thiểu {#the-least-squares-gradient-derived}
+
 Xét sai số bình phương trung bình (mean squared error) trong [[Linear Regression]]: ma trận dữ liệu $$X$$ có mỗi hàng là một mẫu ($$\mathbf{x}_i^\top$$, với các phần tử $$x_{ij}$$), giá trị đích là $$\mathbf{y}$$, và trọng số là $$\mathbf{w}$$. Định nghĩa phần dư (residual) $$r_i = \mathbf{x}_i^\top \mathbf{w} - y_i$$ (dự đoán trừ giá trị đích). Khi đó
 
 $$
 L(\mathbf{w}) = \frac1n \sum_{i=1}^{n} r_i^2 .
 $$
+
+Hãy hỏi từng trọng số một: nếu tăng trọng số này một chút, mỗi sai số thay đổi thế nào? Cộng các câu trả lời lại, xếp chồng cho mọi trọng số, ta được
+
+$$
+\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}) .
+$$
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép suy ra, từng trọng số một</summary>
 
 Lấy từng đạo hàm riêng một, đúng như định nghĩa. Phần dư $$r_i = \sum_j x_{ij} w_j - y_i$$ phụ thuộc vào $$w_j$$ với độ dốc $$x_{ij}$$, và $$\frac{d}{dr} r^2 = 2r$$, nên
 
@@ -138,17 +187,31 @@ $$
 \nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}).
 $$
 
+</details>
+
 Nói bằng lời: các phần dư được gửi ngược trở lại qua các đặc trưng. Một trọng số nhận gradient lớn khi đặc trưng của nó lớn đúng ở những chỗ sai số lớn. Kích thước cũng khớp: $$X^\top$$ có kích thước $$d \times n$$ và $$\mathbf{r}$$ có $$n$$ phần tử, nên gradient có $$d$$ phần tử, giống $$\mathbf{w}$$. (Gradient luôn có cùng kích thước (shape) với biến mà ta lấy đạo hàm theo — một cách kiểm tra nhanh rất tiện.) Với con số cụ thể: các điểm $$(0, 1), (1, 2), (2, 4)$$, các hàng $$\mathbf{x}_i = (1, x_i)$$ (số 1 nhân với hệ số chặn), và $$\mathbf{w} = (0, 0)$$ cho $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ và $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Cả hai đều âm: hãy tăng hệ số chặn và độ dốc. (Tập dữ liệu này xuất hiện lại trong [[Jacobian, Hessian and Matrix Calculus]], nơi cùng gradient này được suy ra từ một đẳng thức ma trận rồi cho bằng 0.)
 
 Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán cân nặng của một con chim cánh cụt từ hai số đo, cả hai đều tính bằng milimét, và chỉ như vậy đã đủ để gặp vấn đề thang đo ở mục trước.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradients-penguins.png" alt="Ba ô hình. a: các đường đồng mức của sai số bình phương trung bình theo hai trọng số, một trọng số cho mỗi milimét chiều dài vây và một cho mỗi milimét độ dày mỏ, tạo thành một thung lũng rất hẹp, gần như thẳng đứng quanh điểm cực tiểu (dấu chữ thập đen); các mũi tên màu cam cho hướng gradient tại bốn điểm, mỗi mũi tên cắt các đường đồng mức theo góc vuông; một đường gradient descent màu xanh dương đi zig-zag sang trái sang phải qua thung lũng và bò chậm xuống dọc theo nó. b: độ dốc của loss theo một hướng đơn vị, vẽ theo góc giữa hướng đó và gradient; 24 phép đo sai phân hữu hạn màu cam nằm đúng trên đường cosin màu đen, cao nhất tại 0 độ, bằng 0 tại 90 và 270, thấp nhất tại 180. c: phần loss vượt trên giá trị cực tiểu, theo thang log, theo số bước gradient descent; lần chạy với đặc trưng đã chuẩn hóa giảm xuống dưới 10 mũ trừ 8 chỉ trong khoảng 15 bước, còn lần chạy với đơn vị gốc giảm theo một đường thẳng chậm và cần khoảng 250 bước để đạt 10 mũ trừ 6." loading="lazy">
-<figcaption>Hình 2. Gradient bình phương tối thiểu ∇L = (2/n) Xᵀ(Xw − y) trên 342 con chim cánh cụt Palmer, dự đoán cân nặng (kg) từ chiều dài vây và độ dày mỏ (cả hai đã trừ trung bình, tính bằng mm). (a) Chiều dài vây biến thiên gấp bảy lần độ dày mỏ (độ lệch chuẩn 14.0 mm và 2.0 mm), nên loss là một thung lũng hẹp với số điều kiện (condition number) 78. Gradient (màu cam, vẽ với độ dài cố định) vuông góc với các đường đồng mức và hướng gần như thẳng ngang qua thung lũng, chứ không về phía điểm cực tiểu. 40 bước gradient descent dội qua dội lại giữa hai vách. (b) Tại điểm cam trên cùng, độ dốc theo một hướng đơn vị u đo bằng sai phân hữu hạn bằng ‖∇L‖ cos θ = 16.5 cos θ với sai lệch không quá 2·10⁻¹⁰: dốc nhất theo hướng gradient, bằng 0 dọc đường đồng mức, âm nhất khi ngược chiều gradient. (c) Với learning rate cố định tốt nhất cho mỗi trường hợp, loss tiến đến cách cực tiểu không quá 10⁻⁶ kg² sau 256 bước khi dùng milimét gốc, nhưng chỉ sau 13 bước khi mỗi đặc trưng được chuẩn hóa (số điều kiện 3.8).
+<figcaption>Hình 2. Gradient của bình phương tối thiểu trên 342 con chim cánh cụt. (a) Với đơn vị milimét gốc, loss là một thung lũng hẹp: gradient chỉ ngang qua thung lũng, và 40 bước nảy từ vách này sang vách kia. (b) Độ dốc theo mọi hướng đi theo đúng đường sóng cosin ở hình mở đầu. (c) Sau khi đưa các đặc trưng về cùng thang đo, chỉ cần 13 bước thay vì 256.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
+
+Gradient bình phương tối thiểu ∇L = (2/n) Xᵀ(Xw − y) trên 342 con chim cánh cụt Palmer, dự đoán cân nặng (kg) từ chiều dài vây và độ dày mỏ (cả hai đã trừ trung bình, tính bằng mm). (a) Chiều dài vây biến thiên gấp bảy lần độ dày mỏ (độ lệch chuẩn 14.0 mm và 2.0 mm), nên loss là một thung lũng hẹp với số điều kiện (condition number) 78. Gradient (màu cam, vẽ với độ dài cố định) vuông góc với các đường đồng mức và hướng gần như thẳng ngang qua thung lũng, chứ không về phía điểm cực tiểu. 40 bước gradient descent dội qua dội lại giữa hai vách.
+
+(b) Tại điểm cam trên cùng, độ dốc theo một hướng đơn vị u đo bằng sai phân hữu hạn bằng ‖∇L‖ cos θ = 16.5 cos θ với sai lệch không quá 2·10⁻¹⁰: dốc nhất theo hướng gradient, bằng 0 dọc đường đồng mức, âm nhất khi ngược chiều gradient.
+
+(c) Với learning rate cố định tốt nhất cho mỗi trường hợp, loss tiến đến cách cực tiểu không quá 10⁻⁶ kg² sau 256 bước khi dùng milimét gốc, nhưng chỉ sau 13 bước khi mỗi đặc trưng được chuẩn hóa (số điều kiện 3.8).
+
+</details>
+
 ## Những gì phần còn lại của notebook xây trên gradient {#what-the-rest-of-the-book-builds-on-the-gradient}
+
 - [[Gradient Descent]] lặp lại $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] ước lượng $$\nabla L$$ từ một mini-batch.
 - [[Backpropagation]] là cách hiệu quả để có $$\nabla L$$ cho mọi trọng số của một mạng cùng lúc, nhờ [[Chain Rule|quy tắc chuỗi]].
 - [[Jacobian, Hessian and Matrix Calculus]]: xếp chồng gradient của nhiều đầu ra thành ma trận Jacobian; lấy gradient của gradient để có ma trận Hessian (độ cong).
@@ -192,6 +255,7 @@ Loss trở thành một thung lũng dài và hẹp, nên gradient chủ yếu ch
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.2 (đạo hàm riêng và gradient) và 5.3 (gradient của hàm có giá trị vector).
 - [CS229](https://cs229.stanford.edu/main_notes.pdf): tài liệu bài giảng chính (lecture notes), chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", phần giải tích ma trận (gradient, Hessian).

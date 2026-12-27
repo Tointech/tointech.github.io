@@ -1,17 +1,33 @@
 ---
 title: Random Variables and Distributions
 subtitle: "Biến ngẫu nhiên và phân phối"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
+
 > **Vì sao quan trọng?** Dữ liệu có nhiễu, nhãn không chắc chắn, và nhiều mô hình (bộ phân loại, mô hình ngôn ngữ, mô hình sinh – generative model) không đưa ra một đáp án duy nhất — chúng đưa ra một phân phối xác suất trên các đáp án. Biến ngẫu nhiên và phân phối là ngôn ngữ để nói về tất cả những điều đó.
 
 **Cần biết trước:** [[Derivatives]] (mật độ là đạo hàm của CDF) · [[Vectors]] (vector ngẫu nhiên)<br>**Đọc tiếp:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
 
 ## Một con số do may rủi quyết định {#a-number-decided-by-chance}
+
+**Hãy đoán trước.** Bạn tung hai viên xúc xắc rồi cộng lại, lặp đi lặp lại. Tổng nào xuất hiện nhiều nhất? Và chỉ sau 10 lần tung, bạn có biết được không?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dice" data-config='{"n":2,"choices":[1,2,3]}'></div>
+<figcaption>Bấm nút Tung và xem 5,000 lần tung chồng lên nhau. Cột xanh dương: tới giờ mỗi tổng đã xuất hiện bao nhiêu. Vạch cam: xác suất chính xác của mỗi tổng.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Một lần tung thì không đoán trước được.** Sau 10 lần tung, các cột gần như chưa nói lên điều gì.
+- **Cả chồng thì đoán trước được.** Sau hàng nghìn lần tung, các cột nằm đúng trên các vạch cam.
+- **7 thắng, 2 và 12 thì hiếm.** Có sáu cách để ra 7 nhưng chỉ có một cách để ra 2 hoặc 12.
+
 **Biến ngẫu nhiên** (random variable) là một con số mà giá trị của nó phụ thuộc vào may rủi: tổng hai viên xúc xắc, nhiệt độ ngày mai, token tiếp theo mà một mô hình ngôn ngữ sinh ra (dưới dạng chỉ số trong bộ từ vựng). Về mặt hình thức, nó là một hàm đi từ các kết cục tới các con số: "tổng hai xúc xắc" biến kết cục (3, 4) thành 7. Trước khi làm thí nghiệm, bạn không biết giá trị của nó, nhưng bạn biết mỗi giá trị có khả năng xảy ra đến đâu. Bảng hay đường cong mô tả "khả năng đến đâu" đó chính là **phân phối** (distribution).
 
 Có hai loại:
@@ -20,6 +36,7 @@ Có hai loại:
 - **Liên tục** (số thực: chiều cao, một trọng số trong mạng nơ-ron): mỗi giá trị chính xác riêng lẻ có xác suất bằng 0; xác suất nằm ở các **khoảng**, dưới dạng diện tích dưới một đường cong mật độ.
 
 ## Biến rời rạc: khối lượng xác suất {#discrete-variables-probability-mass}
+
 Hàm khối lượng xác suất (probability mass function, PMF) $$p(x) = P(X = x)$$ thỏa mãn
 
 $$
@@ -77,6 +94,7 @@ $$
 2. Xác suất tích lũy: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
 ## Biến liên tục: mật độ xác suất {#continuous-variables-probability-density}
+
 Hàm mật độ xác suất (probability density function, PDF) $$p(x) \ge 0$$ thỏa mãn $$\int p(x)\,dx = 1$$, và
 
 $$
@@ -89,9 +107,18 @@ Hình 2 dựng một hàm mật độ như giới hạn của một PMF. Chia th
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Ba hình con về một chuyến xe buýt đến sau 2 giờ chiều t phút, t từ 0 đến 30. a: biểu đồ cột khối lượng xác suất theo các ô 5 phút, lần lượt là 0.13, 0.32, 0.27, 0.15, 0.07 và 0.03, ô từ 15 đến 20 được tô cam. b: tương tự nhưng với các ô 2.5 phút, cùng thang đo, các cột cao khoảng một nửa, hai ô từ 15 đến 20 được tô cam và ghi 0.09 + 0.06 = 0.15. c: mỗi khối lượng chia cho độ rộng ô của nó, vẽ thành bậc thang màu xám cho các ô 5 phút và màu xanh dương cho các ô 2.5 phút; cả hai đều bám theo một đường cong mật độ trơn màu đen, đạt đỉnh gần t = 8 ở mức khoảng 0.068 trên mỗi phút, và phần diện tích dưới đường cong từ 15 đến 20 được tô cam, ghi 0.15." loading="lazy">
-<figcaption>Hình 2. Từ khối lượng đến mật độ, với thời điểm T mà xe buýt đến, theo một phân phối giả định có mật độ p(t) = t² e<sup>−t/4</sup>/128. (a, b) Khối lượng xác suất theo các ô 5 phút và 2.5 phút, vẽ cùng thang đo. Các cột màu cam phủ cùng một khoảng, từ phút 15 đến phút 20, và tổng của chúng vẫn là 0.15 dù từng cột nhỏ lại. (Các cột cộng lại được 0.98; 0.02 còn lại nằm sau phút 30.) (c) Cũng các khối lượng đó, khi chia cho độ rộng ô thì không nhỏ lại nữa: mỗi bậc của các ô 5 phút (xám) là trung bình của hai bậc 2.5 phút (xanh dương) trên cùng khoảng đó. Khi độ rộng ô tiến về 0, chúng trở thành hàm mật độ (đen), có đơn vị là xác suất trên mỗi phút, và P(15 ≤ T ≤ 20) là phần diện tích màu cam dưới đường cong, cũng bằng 0.15.
+<figcaption>Hình 2. Từ các cột tới một đường cong: bao lâu nữa xe buýt tới? (a, b) Chia đôi độ rộng của các khoảng thì mỗi cột giảm một nửa, nhưng tổng phần màu cam vẫn là 0.15. (c) Chia mỗi cột cho độ rộng của nó thì chiều cao đứng yên. Khi các khoảng mỏng dần, chúng trở thành đường mật độ, và xác suất là diện tích màu cam.
 <span class="nb-credit">Hình vẽ riêng cho notebook này (tính toán), phỏng theo ví dụ xe buýt của Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
+
+Từ khối lượng đến mật độ, với thời điểm T mà xe buýt đến, theo một phân phối giả định có mật độ p(t) = t² e<sup>−t/4</sup>/128. (a, b) Khối lượng xác suất theo các ô 5 phút và 2.5 phút, vẽ cùng thang đo. Các cột màu cam phủ cùng một khoảng, từ phút 15 đến phút 20, và tổng của chúng vẫn là 0.15 dù từng cột nhỏ lại. (Các cột cộng lại được 0.98; 0.02 còn lại nằm sau phút 30.)
+
+(c) Cũng các khối lượng đó, khi chia cho độ rộng ô thì không nhỏ lại nữa: mỗi bậc của các ô 5 phút (xám) là trung bình của hai bậc 2.5 phút (xanh dương) trên cùng khoảng đó. Khi độ rộng ô tiến về 0, chúng trở thành hàm mật độ (đen), có đơn vị là xác suất trên mỗi phút, và P(15 ≤ T ≤ 20) là phần diện tích màu cam dưới đường cong, cũng bằng 0.15.
+
+</details>
 
 **Ví dụ: phân phối mũ.** Với $$p(x) = e^{-x}$$ khi $$x \ge 0$$:
 
@@ -104,6 +131,7 @@ Và $$p(0) = 1$$ trong khi $$P(X = 0) = 0$$: mật độ không phải là xác 
 **CDF.** Với cả hai loại biến, hàm phân phối tích lũy $$F(x) = P(X \le x)$$ tăng dần từ 0 lên 1. Với biến liên tục, $$p(x) = F'(x)$$ — mật độ là độ dốc của CDF.
 
 ## Nhiều biến: phân phối đồng thời, biên, có điều kiện {#several-variables-joint-marginal-conditional}
+
 **Phân phối đồng thời** (joint distribution) $$p(x, y)$$ cho biết xác suất của từng *tổ hợp* giá trị. Một bảng nhỏ sẽ giúp mọi thứ cụ thể hơn. Gọi $$W$$ là thời tiết và $$U$$ là việc một người có mang ô hay không:
 
 |  | mang ô (umbrella) | không mang ô | tổng hàng |
@@ -120,14 +148,20 @@ Chỉ từ bảng này, ta làm được ba phép toán.
 
 Lưu ý rằng $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ không phải là $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Chuyển từ xác suất có điều kiện này sang xác suất có điều kiện kia là việc của [[Bayes' Theorem|định lý Bayes]].
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Trở lại với xúc xắc: điều kiện và độc lập</summary>
+
 **Lại là hai viên xúc xắc.** Xét điều kiện và tính độc lập giữa tổng $$S$$ của hai viên xúc xắc và viên thứ nhất $$D_1$$:
 
 1. Có điều kiện: biết viên thứ nhất ra 3, muốn $$S = 7$$ thì viên thứ hai phải ra 4, nên $$P(S = 7 \mid D_1 = 3) = 1/6$$ — bằng đúng $$P(S = 7)$$. Biết một viên không làm thay đổi khả năng ra tổng 7.
 2. Nhưng $$P(S = 12 \mid D_1 = 3) = 0$$, trong khi $$P(S = 12) = 1/36$$: $$S$$ và $$D_1$$ **không** độc lập.
 
+</details>
+
 Với biến liên tục, thay tổng bằng tích phân: $$p(x) = \int p(x, y)\,dy$$.
 
 ### Độc lập có điều kiện {#conditional-independence}
+
 Hai biến có thể phụ thuộc nhau chỉ vì chúng có chung một nguyên nhân. Giả sử hai người lạ $$A$$ và $$B$$ cùng nhìn ra cửa sổ, và mỗi người tự quyết định mang ô với xác suất 0.8 nếu trời mưa, 0.1 nếu trời nắng. **Khi đã biết thời tiết**, họ độc lập với nhau (conditional independence):
 
 $$
@@ -139,6 +173,7 @@ Khi chưa biết thời tiết thì không. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0
 Lấy điều kiện cũng có thể *tạo ra* sự phụ thuộc. Hai viên xúc xắc độc lập với nhau, nhưng nếu có người cho bạn biết tổng của chúng là 7 thì viên thứ nhất quyết định luôn viên thứ hai. Vậy độc lập và độc lập có điều kiện không suy ra được nhau: hãy luôn hỏi "khi đã biết điều gì?"
 
 ## Quy tắc nhân và quy tắc chuỗi {#the-product-rule-and-the-chain-rule}
+
 Nhân hai vế của định nghĩa xác suất có điều kiện với $$p(x)$$, ta được **quy tắc nhân** (product rule): phân phối đồng thời bằng phân phối biên nhân với phân phối có điều kiện,
 
 $$
@@ -154,6 +189,7 @@ $$
 Công thức này chính xác tuyệt đối: không cần giả định độc lập nào. Nó là bản thiết kế của mọi [[Language Models|mô hình ngôn ngữ]] tự hồi quy (autoregressive). Một bảng phân phối đồng thời cho chỉ 3 token, với bộ từ vựng 50,000 từ, sẽ cần $$50{,}000^3 \approx 1.25 \times 10^{14}$$ ô. Thay vào đó, một mạng nơ-ron dự đoán "token tiếp theo khi biết các token trước", và quy tắc chuỗi nhân các dự đoán đó lại thành xác suất của cả đoạn văn. Giả định độc lập là thứ bạn thêm vào khi muốn đơn giản hóa: nếu các token độc lập với nhau, mọi thừa số sẽ rút gọn thành $$p(x_t)$$ và mô hình sẽ bỏ qua ngữ cảnh hoàn toàn.
 
 ## Đổi biến: vì sao hàm mật độ cần Jacobian {#changing-variables-why-a-density-needs-a-jacobian}
+
 Khi cho một biến ngẫu nhiên đi qua một hàm, mật độ của nó thay đổi, dù hàm đó chỉ đặt lại tên cho các giá trị. Lấy $$X$$ phân phối đều trên $$[0, 1]$$ và $$Y = X^2$$. Xác suất đi theo các giá trị của nó: phần xác suất 0.2 nằm trong $$0 \le x \le 0.2$$ giờ nằm trong $$0 \le y \le 0.04$$. Cùng một khối lượng dồn vào bề rộng chỉ bằng một phần năm thì mật độ tăng gấp năm. Ở đầu kia, $$0.8 \le x \le 1$$ bị kéo giãn thành $$0.64 \le y \le 1$$, nên mật độ ở đó giảm xuống (Hình 3).
 
 <figure class="nb-fig">
@@ -203,6 +239,11 @@ Khi cho một biến ngẫu nhiên đi qua một hàm, mật độ của nó tha
 <figcaption>Hình 3. Khối lượng được giữ nguyên, mật độ thì không. Trái: y = x² nén một phần năm trục x màu cam và kéo giãn một phần năm màu xanh lá. Phải: mỗi cột trong năm cột đều chứa xác suất 0.2, nên cột hẹp thì cao, cột rộng thì thấp; khi chia lát ngày càng mỏng, chúng trở thành hàm mật độ 1/(2√y) (tính toán).</figcaption>
 </figure>
 
+Ở đây xác suất không thể tự sinh ra hay biến mất. Nó chỉ có thể bị nén lại hoặc kéo giãn ra. Nén cùng một lượng vào một phần năm bề rộng thì nó phải cao gấp năm lần.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Công thức, và một phép kiểm tra</summary>
+
 Với $$g$$ là hàm một-một và $$y = g(x)$$, hai khoảng rất nhỏ tương ứng phải chứa cùng một khối lượng, tức là $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, nên
 
 $$
@@ -211,9 +252,17 @@ $$
 
 Ở đây $$x = \sqrt{y}$$, nên $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Kiểm tra: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
 
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Cùng ý tưởng đó trong nhiều chiều</summary>
+
 Trong không gian nhiều chiều, độ kéo giãn tại một điểm không còn là một độ dốc duy nhất. Gần một điểm, $$\mathbf{y} = g(\mathbf{x})$$ hoạt động như ma trận các đạo hàm riêng của nó, tức [[Jacobian and Hessian|Jacobian]] $$J$$, và một ma trận co giãn thể tích theo [[Matrices|định thức]] của nó. Vậy $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: nơi nào $$g$$ làm thể tích nở ra thì mật độ loãng đi. Normalizing flow được xây trên công thức này. Với biến rời rạc thì không có hệ số này, vì xác suất của chúng là khối lượng, không phải khối lượng trên một đơn vị độ dài.
 
+</details>
+
 ## Phân phối là đầu ra của mô hình {#distributions-as-model-outputs}
+
 Phần lớn các phân phối có tên đều gắn với một câu chuyện. Nếu câu chuyện khớp với dữ liệu của bạn thì công thức tự theo sau.
 
 | phân phối | câu chuyện | công thức | kỳ vọng, phương sai |
@@ -227,9 +276,19 @@ Phần lớn các phân phối có tên đều gắn với một câu chuyện. 
 
 [[Gaussian Distribution|Phân phối Gauss]], câu chuyện về tổng của nhiều tác động nhỏ, có bài riêng.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phân phối Poisson từ đâu ra, với số đếm thật</summary>
+
 **Poisson là nhị thức với rất nhiều phép thử và $$p$$ rất nhỏ.** Chia một giờ thành $$n$$ khe ngắn, mỗi khe có sự kiện với xác suất $$\lambda/n$$, rồi cho $$n$$ tăng. Khả năng không có sự kiện nào là $$(1 - \lambda/n)^n \to e^{-\lambda}$$, đúng bằng công thức tại $$k = 0$$. Một bộ dữ liệu kinh điển đếm số kỵ binh Phổ chết vì bị ngựa đá, trong 200 quan sát, mỗi quan sát là một quân đoàn trong một năm: 109 quan sát không có ai chết, 65 có một người, 22 có hai, 3 có ba và 1 có bốn. Trung bình là 0.61, và Poisson(0.61) dự đoán 108.7, 66.3, 20.2, 4.1 và 0.6. Phương sai cũng là 0.61, bằng trung bình, đúng như Poisson đòi hỏi. Số đếm thực tế có phương sai lớn hơn hẳn trung bình là dấu hiệu các sự kiện xảy ra thành cụm, hoặc tần suất thay đổi.
 
+</details>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phân phối mũ không có trí nhớ</summary>
+
 **Phân phối mũ không có trí nhớ.** Chờ lâu hơn $$t$$ nghĩa là không có sự kiện nào trong khoảng thời gian $$t$$, nên $$P(X > t) = e^{-\lambda t}$$. Dù đã chờ $$s$$, bạn vẫn đối mặt với $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, như thể vừa mới đến. Điều này hợp với phân rã phóng xạ, nhưng không hợp với một cỗ máy bị mòn dần.
+
+</details>
 
 Các phân phối có tên là những viên gạch xây nên các mô hình học máy:
 
@@ -277,6 +336,7 @@ Theo quy tắc chuỗi, $$0.5 \cdot 0.2 \cdot 0.1 = 0.01$$. Không có giả đ�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về biến ngẫu nhiên, hàm khối lượng xác suất, phân phối liên tục và phân phối đồng thời.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6 (Probability and Distributions), các mục về xác suất rời rạc và liên tục, quy tắc tổng, quy tắc nhân và định lý Bayes.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.2–3.9 (từ biến ngẫu nhiên đến các phân phối thường gặp).

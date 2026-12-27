@@ -1,17 +1,32 @@
 ---
 title: Sampling and Monte Carlo
 subtitle: "Lấy mẫu và phương pháp Monte Carlo"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
 ---
+
 > **Vì sao quan trọng?** Hầu hết các kỳ vọng trong học máy (loss kỳ vọng, phần thưởng kỳ vọng, likelihood biên) không thể tính chính xác, nhưng có thể *ước lượng* bằng cách lấy mẫu rồi tính trung bình. Monte Carlo là ý tưởng đứng sau gradient của mini-batch, loss dùng reparameterization trick của VAE, REINFORCE, và mỗi lần một mô hình ngôn ngữ lấy mẫu token tiếp theo. Quy luật duy nhất của nó, sai số $$\propto 1/\sqrt{n}$$, cho bạn biết thêm mẫu thì được lợi gì và không được lợi gì.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Đọc tiếp:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
 
 ## Ước lượng π bằng cách ném phi tiêu ngẫu nhiên {#estimating-π-with-random-darts}
+
+**Hãy đoán trước.** Bạn ném phi tiêu vào một hình vuông mà không hề ngắm. Những mũi phi tiêu ném bừa như vậy có đo được π không? Và cần bao nhiêu mũi để ra đúng 3.14?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="darts" data-config='{}'></div>
+<figcaption>Bấm nút Ném. Trái: phi tiêu rơi vào chỗ bất kỳ trong hình vuông; những mũi xanh dương nằm trong phần tư hình tròn. Phải: 4 × (tỉ lệ phi tiêu xanh dương) khi số phi tiêu tăng dần. Bấm “ném loạt mới” để thử lần khác.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Lúc đầu, ước lượng nhảy lung tung.** Sau 10 mũi, nó có thể là 2.4 hoặc 4.
+- **Rồi nó ổn định gần π**, và lần chạy mới nào cũng vậy.
+- **Độ chính xác rất đắt.** Gấp 100 lần số phi tiêu chỉ làm dải xám hẹp đi 10 lần. Muốn đúng hai chữ số thập phân cần khoảng 100,000 mũi.
 
 Ném $$n$$ mũi phi tiêu một cách ngẫu nhiên đều vào hình vuông đơn vị $$[0, 1]^2$$ và đếm xem bao nhiêu mũi rơi vào trong phần tư hình tròn $$x^2 + y^2 \le 1$$. Phần tư hình tròn có diện tích $$\pi/4$$ còn hình vuông có diện tích 1, nên mỗi mũi phi tiêu rơi vào trong với xác suất $$p = \pi/4 \approx 0.785$$. Nếu $$k$$ trong số $$n$$ mũi rơi vào trong, thì $$k/n \approx \pi/4$$, và
 
@@ -70,6 +85,11 @@ $$
 
 (Với π: $$X$$ là một điểm phân phối đều trong hình vuông và $$f(X) = 4 \cdot [X \text{ inside}]$$, tức bằng 4 nếu điểm nằm trong và 0 nếu nằm ngoài.) Có hai tính chất giúp phương pháp này hoạt động, cả hai đều đến từ [[Expectation and Variance]].
 
+Thứ nhất, tính trung bình thì ước lượng luôn đúng, với bất kỳ số mẫu nào (**không chệch**). Thứ hai, phương sai của nó là $$\sigma^2/n$$: càng nhiều mẫu, càng ít nhiễu.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh cả hai tính chất</summary>
+
 **Không chệch.** Theo tính tuyến tính của kỳ vọng,
 
 $$
@@ -83,6 +103,8 @@ Xét trung bình, ước lượng cho đúng giá trị cần tìm, với mọi 
 $$
 \mathrm{Var}[\hat\mu_n] = \frac{1}{n^2} \sum_{i=1}^{n} \mathrm{Var}[f(x_i)] = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} .
 $$
+
+</details>
 
 **Sai số chuẩn** (standard error) là căn bậc hai của nó, $$\sigma/\sqrt{n}$$. Theo định lý giới hạn trung tâm, $$\hat\mu_n$$ có phân phối xấp xỉ Gauss khi $$n$$ lớn, nên $$\hat\mu_n \pm 2\sigma/\sqrt{n}$$ xấp xỉ một khoảng 95%. Trong thực tế, $$\sigma$$ chưa biết và bạn thay vào đó độ lệch chuẩn mẫu của các $$f(x_i)$$.
 
@@ -111,7 +133,12 @@ Bước thứ nhất áp hàm đồng biến $$F$$ lên cả hai vế; bước t
 
 Một mô hình ngôn ngữ đưa ra một phân phối categorical trên bộ từ vựng của nó. Phiên bản rời rạc của phương pháp hàm ngược CDF: xếp các xác suất nối tiếp nhau trên đoạn $$[0, 1]$$ và xem $$u$$ rơi vào đoạn nào. Với các token (cat, dog, bird) có xác suất $$(0.66, 0.24, 0.10)$$, các tổng tích lũy là $$(0.66, 0.90, 1.00)$$. Giá trị $$u = 0.8$$ rơi vào $$(0.66, 0.90]$$, nên mẫu là *dog*. Mỗi token được chọn với xác suất bằng độ dài đoạn của nó. [[Decoding and Sampling]] biến đổi phân phối trước (temperature, top-k, top-p) rồi làm đúng như thế này.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Một cách khác: mẹo Gumbel-max</summary>
+
 Một mẹo tương đương, hữu ích vì không cần chuẩn hóa: với các logit $$z_k$$, cộng thêm nhiễu Gumbel độc lập $$g_k = -\ln(-\ln u_k)$$ rồi lấy $$\arg\max_k (z_k + g_k)$$. Kết quả có phân phối $$\operatorname{softmax}(z)$$ (đây là **Gumbel-max trick**).
+
+</details>
 
 ### Phân phối Gauss và reparameterization trick {#gaussians-and-the-reparameterization-trick}
 
@@ -121,6 +148,11 @@ $$
 x = \mu + \sigma \varepsilon .
 $$
 
+Nhiễu $$\varepsilon$$ được rút ra trước, không cần biết $$\mu$$ hay $$\sigma$$. Hai tham số chỉ dịch chuyển và kéo giãn nó. Vì vậy bạn có thể hỏi mẫu sẽ di chuyển thế nào nếu nhích một tham số. Đây là **mẹo tái tham số hóa** (reparameterization trick).
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao công thức nhỏ này giúp mạng học xuyên qua sự ngẫu nhiên</summary>
+
 Nhân với $$\sigma$$ làm phương sai nhân lên $$\sigma^2$$, còn cộng $$\mu$$ làm dịch chuyển trung bình, nên $$x \sim \mathcal{N}(\mu, \sigma^2)$$. Công thức trông đơn giản này lại rất quan trọng cho việc học. Giả sử $$\mu$$ và $$\sigma$$ là đầu ra của một mạng nơ-ron và bạn muốn tính gradient của $$\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]$$ theo chúng. Viết lại thành $$\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]$$, tính ngẫu nhiên không còn phụ thuộc vào các tham số, nên gradient có thể đưa vào bên trong kỳ vọng:
 
 $$
@@ -128,6 +160,8 @@ $$
 $$
 
 và chỉ một mẫu là đủ để ước lượng nó mà không bị chệch. **Reparameterization trick** (mẹo tái tham số hóa) này là cách [[Autoencoders and VAEs|VAE]] backpropagate xuyên qua mã ẩn được lấy mẫu của nó.
+
+</details>
 
 ## Bộ ước lượng score-function {#the-score-function-estimator}
 
@@ -165,7 +199,12 @@ Với cùng 10,000 mẫu, sai số chuẩn tương đối giảm xuống còn kh
 
 Phương sai của bộ ước lượng importance sampling được quyết định bởi $$\mathbb{E}_q[w^2 f^2]$$. Nếu $$q$$ nhỏ ở nơi $$p\,\lvert f \rvert$$ lớn, những mẫu hiếm hoi rơi vào đó sẽ mang trọng số khổng lồ, và phương sai có thể rất lớn hoặc thậm chí vô hạn. Khi đó, ước lượng trông ổn định trong một thời gian dài rồi bất ngờ nhảy vọt khi một mẫu có trọng số lớn xuất hiện. Một vài quy tắc kinh nghiệm: $$q$$ nên có đuôi nặng hơn $$p$$, không phải nhẹ hơn; $$q$$ lý tưởng tỉ lệ với $$p\,\lvert f \rvert$$; và **cỡ mẫu hiệu dụng** (effective sample size) $$(\sum_i w_i)^2 / \sum_i w_i^2$$ cho biết tập mẫu có trọng số của bạn đáng giá bằng bao nhiêu mẫu lấy từ $$p$$. Con số này không xét đến $$f$$: nó cho biết $$q$$ thay thế cho toàn bộ $$p$$ tốt đến đâu. Trong ví dụ sự kiện hiếm ở trên, nó chỉ khoảng 10 trên 10,000 mẫu, vậy mà ước lượng của $$P(X > 4)$$ chỉ sai khoảng 2%. Muốn đánh giá ước lượng cho một hàm $$f$$ cụ thể, hãy dùng $$w_i \lvert f(x_i) \rvert$$ thay cho $$w_i$$; ở ví dụ đó ta được khoảng 1,800.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Khi chỉ biết p sai khác một hằng số</summary>
+
 Nếu $$p$$ chỉ được biết sai khác một hằng số, $$p = \tilde p / Z$$, hãy dùng trọng số **tự chuẩn hóa** (self-normalized) $$w_i / \sum_j w_j$$ tính từ $$\tilde p$$; $$Z$$ sẽ bị triệt tiêu, với cái giá là một độ chệch nhỏ. Khi đó $$q$$ phải phủ toàn bộ $$p$$, không chỉ phần mà $$f$$ quan tâm, vì trung bình của các trọng số phải ước lượng được $$Z$$.
+
+</details>
 
 Importance weight có mặt khắp nơi trong RL: các phương pháp off-policy đánh lại trọng số cho dữ liệu thu thập bởi một policy cũ bằng tỉ số $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, vốn chỉ đáng tin khi hai policy còn gần nhau. PPO cắt (clip) tỉ số đó: khi nó ra khỏi một khoảng nhỏ quanh 1, hàm mục tiêu không còn thưởng cho việc thay đổi thêm nữa.
 
@@ -192,9 +231,20 @@ Hình 2 kiểm chứng bằng số đo ba nhận định chính của bài này:
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Ba hình con. a: đồ thị log-log của sai số căn bậc hai trung bình bình phương của ước lượng pi bằng phi tiêu theo số mũi phi tiêu từ 10 đến 100,000; các điểm đo nằm trên đường 1.64 chia căn n, hệ số góc khớp được là âm 0.502. b: biểu đồ cột của 2,000 ước lượng P(X lớn hơn 4), mỗi ước lượng dùng 10,000 mẫu; Monte Carlo thông thường trả về 0 trong 74% số lần chạy, 10 mũ âm 4 trong 22%, 2 nhân 10 mũ âm 4 trong 4% và 3 nhân 10 mũ âm 4 trong 0.4%, trong khi mọi lần chạy importance sampling đều nằm trong phạm vi 0.24 nhân 10 mũ âm 5 quanh giá trị thật 3.17 nhân 10 mũ âm 5. c: quỹ đạo của hai chuỗi Metropolis-Hastings trên một mật độ hai đỉnh; với bước 2.5, chuỗi nhảy qua lại liên tục giữa hai đỉnh gần âm 2 và dương 2, còn với bước 0.2, nó ở gần âm 2 suốt 1,500 bước được hiển thị." loading="lazy">
-<figcaption>Hình 2. Đo sai số Monte Carlo. (a) Sai số căn bậc hai trung bình bình phương (RMSE) của ước lượng π bằng phi tiêu, qua 2,000 lần chạy độc lập ở mỗi giá trị n. Các điểm nằm đúng trên đường dự đoán 1.64/√n (tại n = 1,000, sai số đo được là 0.052, như đã tính ở trên); một đường thẳng khớp với các điểm có hệ số góc −0.502 trên trục log-log. (b) Sự kiện hiếm P(X > 4) = 3.17 × 10⁻⁵, được ước lượng 2,000 lần, mỗi lần với 10,000 mẫu. Monte Carlo thông thường chỉ có thể trả về bội số của 10⁻⁴: nó báo 0 trong 74% số lần chạy và cho kết quả lớn gấp ba giá trị thật ở hầu hết các lần còn lại, độ lệch chuẩn tương đối là 176%. Importance sampling từ N(4, 1) có độ lệch chuẩn tương đối 2.2%, phương sai nhỏ hơn khoảng 6,600 lần, và không lần chạy nào lệch quá 0.24 × 10⁻⁵. (c) Metropolis–Hastings trên một mật độ có 30% xác suất tập trung gần −2 và 70% gần +2, cả hai chuỗi đều bắt đầu tại −2. Với bước đề xuất Gauss có độ lệch chuẩn 2.5, 37% số đề xuất được chấp nhận và chuỗi nhảy qua lại giữa hai đỉnh; qua 5,000 bước, cỡ mẫu hiệu dụng của nó khoảng 311. Với bước 0.2, 90% được chấp nhận, nhưng chuỗi chỉ bò quanh đỉnh thứ nhất trong suốt 1,500 bước được hiển thị, và 5,000 bước của nó chỉ đáng giá khoảng 4 mẫu độc lập. Tỉ lệ chấp nhận cao không phải là dấu hiệu của một bộ lấy mẫu tốt.
+<figcaption>Hình 2. Sai số Monte Carlo, đo được. (a) Qua 2,000 lần chơi lặp lại, sai số giảm đúng theo 1/√n. (b) Một biến cố hiếm: lấy mẫu thông thường đa phần trả lời 0, lấy mẫu theo độ quan trọng thì lần nào cũng đúng. (c) Một bước đi ngẫu nhiên giữa hai đỉnh: bước quá nhỏ thì kẹt lại ở đỉnh đầu tiên.
 <span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 2: toàn bộ số đo</summary>
+
+Đo sai số Monte Carlo. (a) Sai số căn bậc hai trung bình bình phương (RMSE) của ước lượng π bằng phi tiêu, qua 2,000 lần chạy độc lập ở mỗi giá trị n. Các điểm nằm đúng trên đường dự đoán 1.64/√n (tại n = 1,000, sai số đo được là 0.052, như đã tính ở trên); một đường thẳng khớp với các điểm có hệ số góc −0.502 trên trục log-log.
+
+(b) Sự kiện hiếm P(X > 4) = 3.17 × 10⁻⁵, được ước lượng 2,000 lần, mỗi lần với 10,000 mẫu. Monte Carlo thông thường chỉ có thể trả về bội số của 10⁻⁴: nó báo 0 trong 74% số lần chạy và cho kết quả lớn gấp ba giá trị thật ở hầu hết các lần còn lại, độ lệch chuẩn tương đối là 176%. Importance sampling từ N(4, 1) có độ lệch chuẩn tương đối 2.2%, phương sai nhỏ hơn khoảng 6,600 lần, và không lần chạy nào lệch quá 0.24 × 10⁻⁵.
+
+(c) Metropolis–Hastings trên một mật độ có 30% xác suất tập trung gần −2 và 70% gần +2, cả hai chuỗi đều bắt đầu tại −2. Với bước đề xuất Gauss có độ lệch chuẩn 2.5, 37% số đề xuất được chấp nhận và chuỗi nhảy qua lại giữa hai đỉnh; qua 5,000 bước, cỡ mẫu hiệu dụng của nó khoảng 311. Với bước 0.2, 90% được chấp nhận, nhưng chuỗi chỉ bò quanh đỉnh thứ nhất trong suốt 1,500 bước được hiển thị, và 5,000 bước của nó chỉ đáng giá khoảng 4 mẫu độc lập. Tỉ lệ chấp nhận cao không phải là dấu hiệu của một bộ lấy mẫu tốt.
+
+</details>
 
 ## Tự kiểm tra {#check-yourself}
 

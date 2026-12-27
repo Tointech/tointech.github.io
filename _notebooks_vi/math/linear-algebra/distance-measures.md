@@ -1,10 +1,11 @@
 ---
 title: Distance Measures
 subtitle: "Các thước đo khoảng cách"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [foundations, geometry]
 ---
+
 > **Vì sao quan trọng?** Tìm kiếm láng giềng gần nhất (nearest-neighbour search), phân cụm (clustering), truy xuất (retrieval) bằng embedding và contrastive learning đều dựa trên một câu hỏi: những điểm nào là "gần nhau"? Khoảng cách bạn chọn sẽ *quyết định* câu trả lời, nên với những thước đo khác nhau, cùng một dữ liệu có thể cho ra láng giềng gần nhất, cụm và kết quả tìm kiếm khác nhau.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Đọc tiếp:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
@@ -14,15 +15,36 @@ tags: [foundations, geometry]
 
 ## Gần hay xa tùy vào cách bạn đo {#closeness-depends-on-what-you-measure}
 
+**Hãy đoán trước.** Hãy đánh dấu mọi điểm cách nhà bạn đúng một kilômét. Nếu bay được, bạn có một hình tròn. Nếu chỉ được đi dọc theo các con phố ô vuông, bạn có hình gì?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="lp-ball" data-config='{"v":[3,4]}'></div>
+<figcaption>Bấm nút để chạy. Đường cong màu cam gồm mọi điểm cách tâm xa bằng đầu mũi tên v = (3, 4). Đo theo đường phố (p = 1), nó là hình thoi và v cách tâm 7. Đo bằng thước thẳng (p = 2), nó là hình tròn và v cách tâm 5. Khi chỉ tính cạnh dài nhất (p = ∞), nó là hình vuông và v cách tâm 4.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Điểm đó không hề di chuyển.** Chỉ cái thước thay đổi, và "khoảng cách" đi từ 7 xuống 5 rồi xuống 4.
+- **Mỗi cái thước có "hình tròn" riêng:** một hình thoi, một hình tròn, một hình vuông.
+- **Vì vậy điểm "gần nhất" cũng có thể đổi.** Hai điểm có thể đổi thứ hạng khi bạn đổi thước.
+
 Hỏi "quán cà phê cách bao xa?", bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong học máy, nên chọn thước đo nào là tùy vào ý nghĩa của các đặc trưng: nếu độ lớn có ý nghĩa, hãy dùng chuẩn của hiệu; nếu chỉ hướng có ý nghĩa, hãy dùng góc.
 
 ## Điều kiện để một khoảng cách là metric {#what-makes-a-distance-a-metric}
+
+Không phải điểm số nào cũng xứng đáng được gọi là "khoảng cách". Nó phải cư xử như một khoảng cách: chỉ bằng 0 giữa một điểm và chính nó, hai chiều như nhau, và đi vòng không bao giờ ngắn hơn.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Ba quy tắc, viết chính xác</summary>
 
 Một **khoảng cách** (metric) $$d(x, y)$$ phải thỏa mãn, với mọi $$x, y, z$$:
 
 1. $$d(x, y) \ge 0$$, và $$d(x, y) = 0$$ khi và chỉ khi $$x = y$$;
 2. tính đối xứng, $$d(x, y) = d(y, x)$$;
 3. bất đẳng thức tam giác, $$d(x, z) \le d(x, y) + d(y, z)$$.
+
+</details>
 
 Một **độ tương đồng** (similarity) $$s(x, y)$$ thì ngược lại: càng lớn nghĩa là càng gần. Hầu hết các khoảng cách giữa vector đều đến từ một [[Dot Product and Norms|chuẩn]] của hiệu, $$d(x, y) = \lVert x - y \rVert$$; họ khoảng cách Minkowski có dạng
 
@@ -136,9 +158,20 @@ Hình 3 dùng hai tập dữ liệu thật cỡ nhỏ để đo cụ thể lưu 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Ba ô hình. a: các cột nhóm thể hiện accuracy của phân loại 5 láng giềng gần nhất trên dữ liệu rượu vang với khoảng cách L1, L2, L vô cùng và cosine; trên đơn vị gốc, accuracy lần lượt là 76, 70, 69 và 84 phần trăm, sau khi chuẩn hóa là 97, 97, 92 và 96 phần trăm. b: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của chim cánh cụt Gentoo, một đám mây thuôn dài nghiêng lên; các đường tròn nét đứt màu xám đánh dấu khoảng cách Euclid 1, 2 và 3 từ tâm, các elip nghiêng màu cam đánh dấu khoảng cách Mahalanobis 1, 2 và 3; một vòng tròn đen đánh dấu điểm xa nhất theo khoảng cách Euclid, ở đầu trục dài của đám mây, và một hình vuông cam đánh dấu một điểm khác xa nhất theo khoảng cách Mahalanobis, nằm lệch sang một bên đám mây. c: một bảng 4 x 4 cho biết hai khoảng cách chọn cùng một chai rượu gần nhất với tần suất bao nhiêu: L1 và L vô cùng đồng ý với 37 phần trăm số chai, L2 và cosine với 77 phần trăm." loading="lazy">
-<figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách lấy phiếu bầu của 5 chai khác gần nhất (lần lượt để riêng từng chai ra để kiểm tra). Ở đơn vị gốc, một phép đo, proline (giá trị cỡ hàng trăm), lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này. (b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước. (c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
+<figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 loại rượu vang: đưa các đặc trưng về cùng thang đo giúp ích nhiều hơn hẳn việc chọn một trong bốn khoảng cách này. (b) Con chim cánh cụt nào khác thường? Khoảng cách Euclid chọn con to; khoảng cách Mahalanobis chọn con có tổ hợp số đo khác thường. (c) Các khoảng cách thường không thống nhất chai vang nào gần nhất.
 <span class="nb-credit">Dữ liệu: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chi tiết Hình 3: toàn bộ số đo</summary>
+
+Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách lấy phiếu bầu của 5 chai khác gần nhất (lần lượt để riêng từng chai ra để kiểm tra). Ở đơn vị gốc, một phép đo, proline (giá trị cỡ hàng trăm), lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này.
+
+(b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước.
+
+(c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
+
+</details>
 
 ## Khoảng cách trong các phương pháp học máy {#distances-inside-ml-methods}
 

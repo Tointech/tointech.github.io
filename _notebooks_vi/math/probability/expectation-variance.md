@@ -1,23 +1,42 @@
 ---
 title: Expectation and Variance
 subtitle: "Kỳ vọng và phương sai"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
 ---
+
 > **Vì sao quan trọng?** Loss huấn luyện là một kỳ vọng (loss trung bình trên phân phối dữ liệu), còn gradient tính trên một mini-batch là một ước lượng có nhiễu của kỳ vọng đó. Phương sai cho biết nhiễu nhiều hay ít: nó giải thích vì sao batch lớn hơn giúp huấn luyện mượt hơn, vì sao ta chuẩn hóa các activation, và sự đánh đổi độ chệch–phương sai (bias–variance tradeoff) trong khả năng tổng quát hóa.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Gaussian Distribution]] · [[Sampling and Monte Carlo]] · [[Entropy]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]]
 {: .nb-path}
 
 ## Điểm cân bằng và độ phân tán {#balance-point-and-spread}
+
+**Hãy đoán trước.** Một viên xúc xắc có thể ra bất kỳ số nào từ 1 tới 6. Bây giờ hãy tung mười viên và lấy **trung bình**. Bạn có dám cược rằng trung bình là 6? Là 1? Hay là một số gần giữa?
+{: .nb-ask}
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="dice" data-config='{"n":1,"mode":"mean"}'></div>
+<figcaption>Bấm nút Tung với một xúc xắc, rồi chọn 2, 4 và 10 xúc xắc. Trục ngang luôn là giá trị trung bình, từ 1 tới 6. Tam giác xanh lá đánh dấu kỳ vọng, thanh xanh lá là một độ lệch chuẩn về mỗi phía.</figcaption>
+</figure>
+
+Bạn thấy gì?
+
+- **Điểm cân bằng không hề di chuyển.** Nó là 3.5 dù có 1, 2, 4 hay 10 xúc xắc.
+- **Độ phân tán co lại.** σ đi từ 1.71 với một viên xuống 0.85 với bốn viên và 0.54 với mười viên: các lần ra cao và ra thấp bù trừ cho nhau.
+- **Gấp bốn lần số xúc xắc thì độ phân tán còn một nửa.** Hãy nhớ quy tắc này; nó sẽ trở lại ở cuối bài.
+
+Hai dấu màu xanh lá có tên gọi:
+
 - **Kỳ vọng** (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình khi ta lấy mẫu độc lập rất nhiều lần.
 - **Phương sai** (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, **độ lệch chuẩn** (standard deviation) $$\sigma$$, có cùng đơn vị với dữ liệu — "khoảng cách điển hình tới giá trị trung bình".
 
 Hai phân phối có thể có cùng giá trị trung bình nhưng độ phân tán rất khác nhau (Hình 1).
 
 ## Định nghĩa kỳ vọng và phương sai {#defining-mean-and-variance}
+
 Với biến ngẫu nhiên rời rạc, kỳ vọng là trung bình có trọng số theo xác suất (một [[Dot Product|tích vô hướng]] giữa các giá trị và các xác suất); với biến liên tục, nó là một tích phân:
 
 $$
@@ -31,6 +50,11 @@ $$
 $$
 
 Vì sao dùng bình phương khoảng cách mà không dùng trị tuyệt đối? Bình phương làm cho các phép biến đổi đại số gọn gàng: như các mục bên dưới sẽ cho thấy, phương sai của các biến độc lập chỉ việc cộng lại với nhau, điều mà không thước đo độ phân tán thông dụng nào khác có được.
+
+Trong thực tế, phương sai được tính bằng một công thức rút gọn, $$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mu^2$$.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Công thức rút gọn này từ đâu ra</summary>
 
 Để tính phương sai, khai triển bình phương và dùng tính tuyến tính (chứng minh ở bên dưới):
 
@@ -46,9 +70,12 @@ $$
 = \mathbb{E}[X^2] - \mu^2 .
 $$
 
+</details>
+
 "Trung bình của bình phương trừ bình phương của trung bình." Vì phương sai không thể âm, điều này cũng chứng minh $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. Nói chung $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ khi $$g$$ không tuyến tính, và với $$g(x) = x^2$$, phần chênh lệch đúng bằng phương sai. Với hàm lồi $$g$$, chẳng hạn $$x^2$$, phần chênh lệch luôn cùng một dấu, $$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$$: đó là bất đẳng thức Jensen ([[Convexity]]).
 
 ### Hai viên xúc xắc có cùng giá trị trung bình {#two-dice-with-the-same-mean}
+
 <figure class="nb-fig">
 <svg viewBox="0 0 560 245" width="560" role="img" aria-label="Hai phân phối có cùng giá trị trung bình 3.5 nhưng độ phân tán khác nhau">
 <line class="ax" x1="20" y1="190" x2="244" y2="190"/>
@@ -109,10 +136,15 @@ $$
 2. Mô-men bậc hai: $$\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17$$.
 3. Phương sai: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, nên $$\sigma \approx 1.71$$.
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Cùng phép tính đó cho viên xúc xắc nhọn</summary>
+
 **Xúc xắc nhọn.** $$P(2) = P(5) = 0.1$$, $$P(3) = P(4) = 0.4$$.
 
 1. Giá trị trung bình: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, nên $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ và $$\sigma \approx 0.81$$.
+
+</details>
 
 Kỳ vọng và phương sai trả lời hai câu hỏi khác nhau về một phép đo: kết quả tập trung quanh đâu, và một lần đo riêng lẻ có thể lệch xa đến mức nào. Hình 2 tách riêng hai điều này trên dữ liệu thật. Khi biết giá trị đúng, khoảng cách giữa giá trị trung bình và giá trị đúng là **độ chệch** (bias), còn phương sai là phần nhiễu quanh giá trị trung bình; một phép đo có thể tốt ở mặt này nhưng tệ ở mặt kia.
 
@@ -123,7 +155,13 @@ Kỳ vọng và phương sai trả lời hai câu hỏi khác nhau về một ph
 </figure>
 
 ## Tính tuyến tính của kỳ vọng {#linearity-of-expectation}
+
 **Mệnh đề:** $$\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$$ với *mọi* $$X, Y$$, dù chúng có phụ thuộc nhau hay không.
+
+Vì sao điều này luôn đúng? Cộng cả một bảng theo từng ô (x + y) cho cùng kết quả với việc cộng hết các phần x trước, rồi cộng hết các phần y sau.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Chứng minh</summary>
 
 Chứng minh cho tổng hai biến chỉ cần phân phối đồng thời $$p(x, y)$$ và phép lấy phân phối biên (xem [[Random Variables and Distributions]]):
 
@@ -139,6 +177,8 @@ $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
 
+</details>
+
 Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là $$3.5 + 3.5 = 7$$ — không cần liệt kê 36 kết cục.
 
 Các hằng số cũng được đưa ra ngoài tổng theo cách tương tự. Chứng minh không hề cần đến tính độc lập, và chính điều đó làm cho tính tuyến tính mạnh đến vậy.
@@ -152,6 +192,7 @@ $$
 với mọi $$n$$. Viết một số đếm thành tổng các biến chỉ thị (indicator) rồi lấy kỳ vọng từng số hạng là một mẹo kinh điển.
 
 ## Phương sai của một tổng {#variance-of-a-sum}
+
 Phương sai *không* tuyến tính. Đặt $$A = X - \mu_X$$ và $$B = Y - \mu_Y$$ là các biến đã trừ trung bình. Tổng $$X + Y$$ trừ đi trung bình của nó bằng $$A + B$$, nên
 
 $$
@@ -166,19 +207,32 @@ $$
 
 Cũng cách trừ trung bình đó cho ta quy tắc nhân với hằng số. $$aX + c$$ trừ đi trung bình của nó bằng $$a(X - \mu)$$, nên $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$. Cộng thêm một hằng số (dịch chuyển) không làm thay đổi độ phân tán; nhân với $$a$$ thì độ lệch chuẩn nhân lên $$\lvert a \rvert$$ lần.
 
+Khi $$X$$ và $$Y$$ độc lập, việc cái này cao hơn trung bình không nói gì về cái kia. Tích của hai độ lệch triệt tiêu nhau khi lấy trung bình.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao tính độc lập làm mất số hạng chéo</summary>
+
 **Vì sao tính độc lập triệt tiêu số hạng chéo.** Nếu $$p(x, y) = p(x)\,p(y)$$, tổng kép tách được thành tích:
 
 $$
 \mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .
 $$
 
+</details>
+
 Vậy $$\operatorname{Cov}(X, Y) = 0$$ và **phương sai của các biến độc lập cộng được với nhau**: $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$$. Độ lệch chuẩn thì không cộng được. Chúng kết hợp như các cạnh góc vuông của một tam giác vuông, $$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$, vì các sai số độc lập triệt tiêu nhau một phần.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Hiệp phương sai bằng 0 chưa phải là độc lập, và tổng của nhiều biến</summary>
 
 Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra được tính độc lập. Lấy $$X$$ phân phối đều trên $$\{-1, 0, 1\}$$ và $$Y = X^2$$. Khi đó $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$$, nên hiệp phương sai bằng 0, nhưng $$Y$$ lại hoàn toàn được xác định bởi $$X$$. Hiệp phương sai chỉ nhìn thấy mối liên hệ *tuyến tính*.
 
 Với nhiều biến, khai triển tương tự cho $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ phương sai nằm trên đường chéo và $$n(n - 1)$$ hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.
 
+</details>
+
 ## Kỳ vọng có điều kiện: lấy trung bình hai bước {#conditional-expectation-averaging-in-two-stages}
+
 $$\mathbb{E}[X \mid Y = y]$$ chỉ là trung bình thông thường của $$X$$ trong nhóm có $$Y = y$$. Khi chưa biết nhóm, bản thân nó cũng ngẫu nhiên vì phụ thuộc vào $$Y$$; viết là $$\mathbb{E}[X \mid Y]$$, nó là dự đoán tốt nhất về $$X$$ dựa trên $$Y$$ theo sai số bình phương, nên cũng là thứ mà một mô hình hồi quy cố học.
 
 Lấy trung bình các trung bình nhóm, với trọng số là kích thước nhóm, ta được trung bình chung. Đó là **công thức kỳ vọng toàn phần** (law of total expectation):
@@ -193,7 +247,12 @@ $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
 $$
 
+<details class="nb-more" markdown="1">
+<summary markdown="span">Vì sao phương sai tách ra như vậy</summary>
+
 Vì sao? Đặt $$m(Y) = \mathbb{E}[X \mid Y]$$. Trong một nhóm, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Lấy trung bình trên các nhóm rồi trừ đi $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: phần còn lại là phương sai trung bình trong nhóm cộng với phương sai của $$m(Y)$$.
+
+</details>
 
 **Tính tay.** 40% đơn hàng được giao bằng xe đạp, trung bình 20 phút, độ lệch chuẩn 5; 60% được giao bằng ô tô, trung bình 35 phút, độ lệch chuẩn 10.
 
@@ -205,6 +264,7 @@ Vì sao? Đặt $$m(Y) = \mathbb{E}[X \mid Y]$$. Trong một nhóm, $$\mathbb{E}
 Biết loại xe sẽ bớt được 54 trong 124; 70 còn lại là nhiễu mà loại xe không giải thích được.
 
 ## Lấy trung bình làm giảm nhiễu {#averaging-shrinks-noise}
+
 Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của $$X$$ (trung bình $$\mu$$, phương sai $$\sigma^2$$) và $$\bar X = \frac1n \sum_i X_i$$. Theo tính tuyến tính, $$\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu$$. Theo quy tắc nhân với hằng số rồi đến tính cộng được của phương sai,
 
 $$
@@ -216,6 +276,12 @@ $$
 Với xúc xắc: trung bình của 4 lần gieo xúc xắc cân đối vẫn có giá trị trung bình 3.5 nhưng phương sai chỉ còn $$(35/12)/4 = 35/48 \approx 0.73$$. Trung bình của 100 lần gieo có $$\sigma \approx 1.71/10 = 0.17$$. Đây chính là lý do một mini-batch 100 mẫu cho gradient ít nhiễu hơn khoảng 10 lần so với một mẫu đơn lẻ.
 
 ### Vì sao phương sai mẫu chia cho n − 1 {#why-the-sample-variance-divides-by-n--1}
+
+Bạn đo khoảng cách tới điểm giữa của chính mẫu mình có, vì bạn không biết kỳ vọng thật. Một mẫu luôn nằm gần điểm giữa của chính nó hơn một chút so với kỳ vọng thật.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính</summary>
+
 Khi làm việc với dữ liệu, bạn không biết $$\mu$$, nên phải đo độ phân tán quanh trung bình mẫu $$\bar X$$. Tách $$X_i - \bar X = (X_i - \mu) - (\bar X - \mu)$$, khai triển bình phương, và dùng $$\sum_i (X_i - \mu) = n(\bar X - \mu)$$:
 
 $$
@@ -232,12 +298,20 @@ $$
 \mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .
 $$
 
+</details>
+
 Do được tính từ chính dữ liệu, $$\bar X$$ luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn khoảng cách tới trung bình thật. Chia cho $$n - 1$$ thay vì $$n$$ sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong [[Maximum Likelihood and MAP Estimation]] chia cho $$n$$, nên tính trung bình thì nó chỉ bằng đúng $$(n-1)/n$$ lần phương sai thật.
 
 Trong code: `np.var` của NumPy mặc định chia cho $$n$$, còn `torch.var` của PyTorch chia cho $$n - 1$$.
 
 ### Luật số lớn, và sai số có thể lớn đến đâu {#the-law-of-large-numbers-and-how-far-off-you-can-be}
+
 Trung bình mẫu ổn định dần quanh $$\mu$$ khi $$n$$ tăng: đó là **luật số lớn** (law of large numbers). Hai bất đẳng thức ngắn đủ để chứng minh nó.
+
+Luật này **không** nói rằng vận may sẽ được bù lại. Sau năm lần ngửa liên tiếp, lần tung tiếp theo vẫn là 50/50. Chuỗi may mắn ban đầu không bị "trả lại"; nó chỉ bị pha loãng bởi rất nhiều lần tung sau đó.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Markov, Chebyshev và Hoeffding: một giá trị trung bình có thể lệch bao xa?</summary>
 
 **Markov.** Nếu $$X \ge 0$$ thì $$P(X \ge a) \le \mathbb{E}[X]/a$$: nếu hơn một phần mười số người có thu nhập trên 10 lần mức trung bình thì chỉ riêng thu nhập của họ đã vượt tổng thu nhập. **Chebyshev** áp dụng điều này cho bình phương khoảng cách tới trung bình:
 
@@ -257,17 +331,28 @@ $$
 
 **So sánh.** Khả năng 100 lần tung đồng xu cân đối cho từ 60 mặt ngửa trở lên, hoặc từ 40 trở xuống, là bao nhiêu? Đáp số chính xác là 0.057. Hoeffding ($$t = 0.1$$) cho $$2e^{-2} \approx 0.27$$ còn Chebyshev cho $$0.25/(100 \cdot 0.01) = 0.25$$: chưa hơn gì nhau. Khi $$n = 1000$$, Chebyshev cho 0.025 còn Hoeffding cho $$2e^{-20} \approx 4 \times 10^{-9}$$. Để biết accuracy với sai số trong 5 điểm phần trăm ở độ tin cậy 95%, Chebyshev đòi 2,000 mẫu test, Hoeffding chỉ cần 738. Cả hai đều đúng với mọi $$n$$. [[Gaussian Distribution#The central limit theorem|Định lý giới hạn trung tâm]] cho biết *hình dạng* gần đúng của sai số, nên cho đáp số sát hơn (ở đây khoảng 385 mẫu), nhưng chỉ khi $$n$$ đủ lớn.
 
+</details>
+
 ## Vì sao khởi tạo trọng số lại chia cho fan-in {#why-weight-initialization-divides-by-the-fan-in}
+
 Một nơ-ron tính $$z = \sum_{i=1}^{n} w_i x_i$$ trên $$n$$ đầu vào. Lúc khởi tạo, các trọng số $$w_i$$ độc lập với nhau, có trung bình 0 và phương sai $$s^2$$, và độc lập với các đầu vào. Khi đó:
+
+Cộng 512 số hạng độc lập thì phương sai gấp 512 lần của một số hạng. Lặp lại qua từng tầng, các con số sẽ bùng nổ. Nếu cho mỗi trọng số phương sai $$1/512$$, hai hiệu ứng triệt tiêu nhau và tín hiệu giữ nguyên độ lớn.
+
+<details class="nb-more" markdown="1">
+<summary markdown="span">Phép tính trong bốn bước</summary>
 
 1. Mỗi số hạng có trung bình $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ và phương sai $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. Các số hạng không tương quan với nhau (với $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), nên phương sai của chúng cộng lại: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
 3. Với $$n = 512$$ và $$s = 1$$, mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Với tốc độ đó, các activation vượt quá số lớn nhất của float16, 65,504, ngay ở lớp thứ 4, và vượt quá số lớn nhất của float32, khoảng $$3.4 \times 10^{38}$$, sau khoảng 28 lớp.
 4. Chọn $$s^2 = 1/n$$ sẽ giữ $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. Với đầu vào đối xứng quanh 0, ReLU đưa một nửa giá trị về 0, làm $$\mathbb{E}[x^2]$$ giảm một nửa, nên He initialization dùng $$s^2 = 2/n$$ để bù lại.
 
+</details>
+
 Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Attention]]: tích vô hướng của hai vector ngẫu nhiên $$d_k$$ chiều, với các thành phần độc lập có trung bình 0 và phương sai 1, có phương sai $$d_k$$, và chia cho $$\sqrt{d_k}$$ đưa nó về lại 1.
 
 ## Ma trận hiệp phương sai {#covariance-matrices}
+
 Với một vector ngẫu nhiên $$\mathbf{X} \in \mathbb{R}^d$$ có trung bình $$\boldsymbol\mu$$, **ma trận hiệp phương sai** (covariance matrix) gom tất cả các hiệp phương sai từng cặp, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, hay viết gọn trong một công thức $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. Đường chéo chứa phương sai của từng tọa độ.
 
 Nó dùng để làm gì? Nó cho biết phương sai theo **mọi hướng** cùng một lúc. Chiếu lên một vector $$\mathbf{w}$$: hình chiếu $$\mathbf{w}^\top \mathbf{X}$$ chỉ là một biến ngẫu nhiên một chiều thông thường, và
@@ -279,6 +364,7 @@ $$
 Có hai hệ quả. Thứ nhất, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ với mọi $$\mathbf{w}$$ (vì nó là một phương sai), nên $$\Sigma$$ là ma trận đối xứng nửa xác định dương. Thứ hai, hướng đơn vị có độ phân tán lớn nhất là hướng làm cực đại $$\mathbf{w}^\top \Sigma \mathbf{w}$$; đó là [[Eigenvalues and Eigenvectors|vector riêng]] ứng với trị riêng lớn nhất của $$\Sigma$$, và độ phân tán theo hướng đó chính là trị riêng lớn nhất. Đây là thứ mà [[Principal Component Analysis]] tính, và cũng là hình học đằng sau các đường đồng mức hình elip của [[Gaussian Distribution|phân phối Gauss]] nhiều chiều.
 
 ## Kỳ vọng có mặt khắp nơi trong học máy {#expectations-across-ml}
+
 - [[Loss Functions]]: đại lượng ta thực sự muốn cực tiểu là loss kỳ vọng $$\mathbb{E}_{(x, y)}[\ell(f(x), y)]$$; loss trên tập huấn luyện là trung bình mẫu của nó.
 - [[Stochastic Gradient Descent]]: gradient của một mini-batch là một ước lượng không chệch của gradient đầy đủ, với phương sai $$\propto 1/B$$ khi batch size là $$B$$.
 - [[Overfitting and Generalization|Đánh đổi độ chệch–phương sai]]: sai số kỳ vọng trên tập test tách thành độ chệch², phương sai và nhiễu.
@@ -323,6 +409,7 @@ $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$. Với $$s^2 = 1$$, nó b�
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
+
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về kỳ vọng và phương sai, và về tổng các biến ngẫu nhiên.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục về các thống kê tóm tắt và tính độc lập (trung bình, hiệp phương sai, tổng các biến ngẫu nhiên).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.8 (Expectation, Variance and Covariance).
