@@ -1,7 +1,7 @@
 ---
 title: Semi-Supervised Learning
 subtitle: "Học bán giám sát"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [limited-labels, semi-supervised]
 aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]

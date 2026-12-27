@@ -1,7 +1,7 @@
 ---
 title: Git on the Command Line
 subtitle: "Dùng Git trên dòng lệnh"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]

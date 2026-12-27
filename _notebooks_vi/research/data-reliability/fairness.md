@@ -1,7 +1,7 @@
 ---
 title: Fairness in Machine Learning
 subtitle: "Công bằng trong học máy"
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: trust
 order: 2
 tags: [data-reliability, fairness, ethics]

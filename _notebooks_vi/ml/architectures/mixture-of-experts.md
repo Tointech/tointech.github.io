@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-25
+updated: 2026-12-27
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]

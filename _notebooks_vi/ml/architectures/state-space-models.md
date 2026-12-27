@@ -1,7 +1,7 @@
 ---
 title: State-Space Models
 subtitle: "Mô hình không gian trạng thái"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]

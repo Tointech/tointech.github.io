@@ -1,7 +1,7 @@
 ---
 title: Reading Papers
 subtitle: "Cách đọc bài báo khoa học"
-updated: 2026-12-25
+updated: 2026-12-27
 subcategory: craft
 order: 1
 tags: [experiments, papers]

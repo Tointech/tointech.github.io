@@ -1,7 +1,7 @@
 ---
 title: SSH and Remote Servers
 subtitle: "SSH và máy chủ từ xa"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]

@@ -1,7 +1,7 @@
 ---
 title: Quantization
 subtitle: "Lượng tử hóa"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [numerics, inference]
 aliases: [int8, int4]

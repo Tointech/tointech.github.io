@@ -1,7 +1,7 @@
 ---
 title: Debugging Training
 subtitle: "Tìm lỗi khi huấn luyện"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]

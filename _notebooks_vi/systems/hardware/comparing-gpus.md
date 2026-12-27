@@ -1,7 +1,7 @@
 ---
 title: Comparing GPUs
 subtitle: "So sánh các GPU"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]

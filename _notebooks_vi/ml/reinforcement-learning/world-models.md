@@ -1,7 +1,7 @@
 ---
 title: World Models
 subtitle: "Mô hình thế giới: tưởng tượng trước khi hành động"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 tags: [reinforcement-learning, generative-models, planning]
 aliases: [World Model, Model-Based Reinforcement Learning, Dreamer, MuZero]

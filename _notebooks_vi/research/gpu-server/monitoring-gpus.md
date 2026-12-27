@@ -1,7 +1,7 @@
 ---
 title: Monitoring GPUs
 subtitle: "Theo dõi GPU"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]

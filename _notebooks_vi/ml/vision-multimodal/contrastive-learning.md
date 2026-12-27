@@ -1,7 +1,7 @@
 ---
 title: Contrastive Learning
 subtitle: "Học tương phản"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]

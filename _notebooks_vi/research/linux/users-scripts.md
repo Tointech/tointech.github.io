@@ -1,7 +1,7 @@
 ---
 title: Users, Permissions and Scripts
 subtitle: "Người dùng, quyền truy cập và script"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]

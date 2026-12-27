@@ -1,6 +1,6 @@
 ---
 title: Vision Transformer
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]

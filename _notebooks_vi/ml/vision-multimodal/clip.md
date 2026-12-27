@@ -1,6 +1,6 @@
 ---
 title: CLIP
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [multimodal, vision]
 aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]

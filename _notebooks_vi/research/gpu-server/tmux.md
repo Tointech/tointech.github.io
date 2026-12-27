@@ -1,7 +1,7 @@
 ---
 title: tmux and Long-Running Jobs
 subtitle: "tmux và các job chạy lâu"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]

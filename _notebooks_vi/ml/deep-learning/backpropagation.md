@@ -1,7 +1,7 @@
 ---
 title: Backpropagation
 subtitle: "Lan truyền ngược"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 3
 tags: [deep-learning, optimization]
 ---

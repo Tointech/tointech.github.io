@@ -1,6 +1,6 @@
 ---
 title: Transformer
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [deep-learning, nlp]
 ---

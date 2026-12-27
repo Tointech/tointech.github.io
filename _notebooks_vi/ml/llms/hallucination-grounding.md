@@ -1,7 +1,7 @@
 ---
 title: Hallucination and Grounding
 subtitle: "Mô hình bịa thông tin và cách bám vào nguồn"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]

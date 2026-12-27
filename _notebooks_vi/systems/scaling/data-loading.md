@@ -1,7 +1,7 @@
 ---
 title: Data Loading and Storage
 subtitle: "Nạp và lưu trữ dữ liệu huấn luyện"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 tags: [scaling, data, pytorch]
 aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]

@@ -1,7 +1,7 @@
 ---
 title: Image Segmentation
 subtitle: "Phân vùng ảnh"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]

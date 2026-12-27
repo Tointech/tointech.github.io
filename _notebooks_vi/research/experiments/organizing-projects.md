@@ -1,7 +1,7 @@
 ---
 title: Organizing a Research Project
 subtitle: "Tổ chức code và thí nghiệm cho một dự án nghiên cứu"
-updated: 2026-12-26
+updated: 2026-12-27
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]

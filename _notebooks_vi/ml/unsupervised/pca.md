@@ -1,7 +1,7 @@
 ---
 title: Principal Component Analysis
 subtitle: "Phân tích thành phần chính"
-updated: 2026-12-25
+updated: 2026-12-27
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
