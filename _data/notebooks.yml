@@ -49,7 +49,7 @@ categories:
     label: Practice
     color: "#c2449f"
     color_dark: "#c2449f"
-    chapters: [craft, experiments, data-reliability, trust, linux, gpu-server, tools]
+    chapters: [linux, gpu-server, tools, experiments, data-reliability, trust, craft]
     chapter_titles:
       craft: Doing research
       experiments: Running experiments

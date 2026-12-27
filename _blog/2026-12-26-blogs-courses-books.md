@@ -219,4 +219,4 @@ A reading list is easy to collect and easy to abandon. Some habits help:
 3. **Write a few lines after each piece:** the main idea, one doubt, one thing to try.
 4. **Trust nobody completely, including good authors.** Check a number, rerun an experiment, read the paper behind the post. The people on this list would tell you the same.
 
-For how to read and judge the papers themselves, see [Reading Papers](/notebooks/research/experiments/reading-papers/) and [Reviewing a Paper](/notebooks/research/craft/reviewing-a-paper/) in the notebook.
+For how to read and judge the papers themselves, see [Reading Papers](/notebooks/research/craft/reading-papers/) and [Reviewing a Paper](/notebooks/research/craft/reviewing-a-paper/) in the notebook.
