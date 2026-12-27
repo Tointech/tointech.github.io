@@ -2153,3 +2153,9 @@ ol.trip-stops {
 .nb-publish-bar.nb-is-live {
   background: rgba(0, 184, 148, 0.09);
 }
+
+// Welcome line under the title of the notebook's front page
+.nb-welcome {
+  margin: 0.4rem 0 1.4rem;
+  color: var(--global-text-color-light);
+}

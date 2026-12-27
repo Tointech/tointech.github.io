@@ -108,6 +108,7 @@ ui:
     updated: updated
     date_format: "%b %d, %Y"
     index_tag: "This note is part of the %t index"
+    welcome: I built this notebook for my own study. If it helps you in some way, it is my pleasure.
     nothing_published: Nothing is published here yet.
     in_index: In this index
     prev: ← previous
@@ -155,6 +156,7 @@ ui:
     updated: cập nhật
     date_format: "%d/%m/%Y"
     index_tag: "Bài này thuộc mục %t"
+    welcome: Mình làm cuốn sổ này để tự học. Nếu nó giúp được bạn điều gì đó, mình rất vui.
     nothing_published: Chưa có bài nào được đăng.
     in_index: Trong mục này
     prev: ← bài trước
