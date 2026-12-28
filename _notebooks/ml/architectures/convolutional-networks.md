@@ -1,6 +1,6 @@
 ---
 title: Convolutional Neural Networks
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -148,9 +148,7 @@ The ideas above were mostly in place by the late 1990s; what changed later was d
 | ResNet | 2015 | [[Residual Connections]] and BatchNorm; 18 to 152 layers (ResNet-50: about 25.6M parameters) |
 | U-Net | 2015 | an encoder–decoder with skip connections between equal resolutions, for per-pixel segmentation |
 
-AlexNet's ImageNet result (15.3% top-5 error against 26.2% for the runner-up) is usually taken as the start of the deep learning era in vision. ResNet-50's parameter count, much smaller than VGG-16's, shows the trend: deeper, narrower networks with global average pooling instead of huge dense layers. The U-Net's encoder downsamples to capture context, its decoder upsamples back to full resolution, and the skips carry fine detail across; the same shape became the standard denoiser of [[Diffusion Models]].
-
-Figure 4 is the U-Net from its paper, the encoder–decoder shape that reappears in [[Diffusion Models]].
+AlexNet's ImageNet result (15.3% top-5 error against 26.2% for the runner-up) is usually taken as the start of the deep learning era in vision. ResNet-50's parameter count, much smaller than VGG-16's, shows the trend: deeper, narrower networks with global average pooling instead of huge dense layers. The U-Net's encoder (Figure 4) downsamples to capture context, its decoder upsamples back to full resolution, and the skips carry fine detail across; the same shape became the standard denoiser of [[Diffusion Models]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-unet.png" alt="U-shaped network diagram. Blue bars are feature maps labelled with channel counts (1, 64, 128, 256, 512, 1024) and spatial sizes (572 by 572 down to 28 by 28). The left side goes down with red max-pool arrows, the right side goes up with green up-convolution arrows, and long grey copy-and-crop arrows join each left level to the right level at the same height. Legend: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
@@ -173,23 +171,9 @@ $$n_{\text{out}} = \lfloor (32 + 4 - 5)/2 \rfloor + 1 = \lfloor 15.5 \rfloor + 1
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A convolutional layer is translation equivariant. Why does that not make the classifier's prediction shift-invariant by itself, and where does the invariance come from?</summary>
-
-Equivariance means the feature maps shift along with the input, so they still change when the object moves. Invariance comes later, from pooling, which ignores small shifts within a window, and from global average pooling at the end, which discards position entirely (see [Weight sharing: parameters and equivariance](#weight-sharing-parameters-and-equivariance)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">"Weight sharing makes convolutions cheap." Check this for a 3×3 convolution from 32 to 32 channels on a 28×28 map with same padding.</summary>
 
 It has only $$9 \cdot 32 \cdot 32 = 9{,}216$$ weights, but each is used at all $$28 \cdot 28 = 784$$ positions, so the layer costs $$2 \cdot 9{,}216 \cdot 784 \approx 14.5$$ million FLOPs. Weight sharing saves parameters, not compute.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">What receptive field do three stacked 3×3 convolutions with stride 1 have, and why prefer them to a single layer of that kernel size?</summary>
-
-Each layer adds 2, so the receptive field is $$3, 5, 7$$: 7×7. Three 3×3 layers use $$27$$ weights per channel pair against $$49$$ for one 7×7 layer, and they put two extra nonlinearities in between.
 
 </details>
 

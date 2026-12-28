@@ -1,7 +1,7 @@
 ---
 title: Positional Encoding
 subtitle: "Mã hóa vị trí"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -178,20 +178,6 @@ Mô hình chỉ học được những góc mà nó đã thấy trong lúc huấ
 <summary markdown="span">Với mã hóa hình sin và $$d = 8$$, bốn tần số $$\omega_i$$ là bao nhiêu, và bước sóng của tần số chậm nhất là bao nhiêu?</summary>
 
 $$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, nên $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ ứng với $$i = 0, 1, 2, 3$$. Cặp chậm nhất lặp lại sau mỗi $$2\pi / 0.001 \approx 6{,}283$$ vị trí.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao mã hóa hình sin giúp attention dễ diễn đạt "nhìn lùi lại 3 token"?</summary>
-
-Tiến lên $$k$$ bước làm mỗi cặp sin–cos quay một góc cố định, không phụ thuộc vị trí xuất phát. Do đó chỉ cần một ma trận trong $$W_Q$$, phép xoay ứng với $$-3$$ bước, là biến được $$PE(p)$$ thành $$PE(p - 3)$$ với mọi $$p$$. Tích vô hướng $$PE(p)^\top PE(p + k) = \sum_i \cos(\omega_i k)$$ lớn nhất khi $$k = 0$$, nên query đã xoay khớp nhất với key lùi lại 3 token, ở mọi vị trí (xem [Vị trí tương đối là phép xoay](#relative-positions-are-rotations)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một mô hình dùng bảng vị trí học được, huấn luyện trên đầu vào 1,024 token. Có chạy nó trên một văn bản 2,000 token được không?</summary>
-
-Không chạy thẳng được. Bảng chỉ có một hàng cho mỗi vị trí đã huấn luyện, nên các vị trí từ 1,024 trở đi không có vector nào. Bạn phải cắt bớt hoặc chia nhỏ văn bản, hoặc mở rộng bảng rồi fine-tune; những cách như RoPE thì ít ra vẫn cho ra một vector ở mọi vị trí.
 
 </details>
 

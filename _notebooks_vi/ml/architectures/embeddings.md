@@ -1,6 +1,6 @@
 ---
 title: Embeddings
-updated: 2026-12-25
+updated: 2026-12-28
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -123,20 +123,6 @@ Có một lưu ý áp dụng ở mọi nơi: embedding học từ văn bản s�
 <summary markdown="span">Ba phần tử có embedding $$a = (1, 2, 2)$$, $$b = (2, 1, 2)$$ và $$c = (2, -2, 1)$$. Tính độ tương đồng cosine giữa $$a$$ với $$b$$ và giữa $$a$$ với $$c$$.</summary>
 
 Cả ba vector đều có chuẩn bằng 3. $$a \cdot b = 2 + 2 + 4 = 8$$, nên $$\cos(a, b) = 8/9 \approx 0.89$$. $$a \cdot c = 2 - 4 + 2 = 0$$, nên $$\cos(a, c) = 0$$: $$a$$ và $$c$$ vuông góc, giống như mọi cặp vector one-hot.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Không ai nói cho word2vec biết "cat" và "dog" có liên quan. Vậy vì sao vector của chúng vẫn nằm gần nhau?</summary>
-
-Mỗi bước gradient kéo vector của một từ về phía vector ngữ cảnh của những từ hay đi cùng nó. "cat" và "dog" xuất hiện trong những ngữ cảnh giống nhau ("fed", "pet", "vet"), nên chúng bị kéo về cùng các đích và cuối cùng nằm gần nhau (xem [Hình học này từ đâu mà có](#where-the-geometry-comes-from)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Bảng embedding của một mô hình ngôn ngữ có cho "bank" hai vector khác nhau trong "river bank" và "bank account" không?</summary>
-
-Không. Bảng có một hàng cho mỗi token, nên cả hai nhận cùng một vector tĩnh, pha trộn cả hai nghĩa. Sự khác biệt chỉ xuất hiện ở các trạng thái ẩn, sau khi các lớp [[Attention]] đã trộn thông tin từ các token xung quanh vào: đó mới là embedding theo ngữ cảnh.
 
 </details>
 

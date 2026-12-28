@@ -1,6 +1,6 @@
 ---
 title: State-Space Models
-updated: 2026-12-27
+updated: 2026-12-28
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -249,13 +249,6 @@ Recurrence: $$h_1 = 2$$, $$h_2 = 1$$, $$h_3 = 0.5 + 1 = 1.5$$. Kernel: $$K = (1,
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Discretize $$h' = -2h + x$$ with step $$\Delta = 1.5$$. What $$\bar a$$ does forward Euler give, and what does the zero-order hold give?</summary>
-
-Euler: $$\bar a = 1 + \Delta a = 1 - 3 = -2$$, so the recurrence explodes although the ODE is stable. Zero-order hold: $$\bar a = e^{\Delta a} = e^{-3} \approx 0.05$$, which has modulus below 1 for every $$\Delta > 0$$ (see [Discretization](#discretization)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">S4 trains with one long FFT convolution. Why can Mamba not do the same?</summary>
 
 The convolution needs one fixed kernel, which exists only when $$\bar A$$, $$\bar B$$ and $$C$$ are the same at every step. Mamba makes $$\Delta_t$$, $$B_t$$ and $$C_t$$ depend on the token, so the kernel changes at every step. It evaluates the recurrence in parallel with an associative scan instead.
@@ -266,13 +259,6 @@ The convolution needs one fixed kernel, which exists only when $$\bar A$$, $$\ba
 <summary markdown="span">In the scalar selective case, $$h_t = (1 - z_t)\, h_{t-1} + z_t \, x_t$$ with $$z_t = 1 - e^{-\Delta_t}$$. What does the layer do with a token for which $$\Delta_t = 0.01$$, and with one for which $$\Delta_t = 5$$?</summary>
 
 $$\Delta_t = 0.01$$ gives $$z_t \approx 0.01$$: the token is nearly ignored and the memory is kept. $$\Delta_t = 5$$ gives $$z_t = 1 - e^{-5} \approx 0.993$$: the state is reset and holds almost only the current token. Selection is gating, as in a GRU.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A pure SSM language model matches a Transformer of the same size on perplexity. Should it then be equally good at looking up one phone number in a long list given in its context?</summary>
-
-Not necessarily, and in practice it is usually worse. Everything it knows about the past must fit in a fixed state, so it must decide as each number goes by what to keep, while attention can retrieve any earlier token exactly from its cache. This is why hybrids add a few attention layers (see [What a fixed state cannot do](#what-a-fixed-state-cannot-do)).
 
 </details>
 

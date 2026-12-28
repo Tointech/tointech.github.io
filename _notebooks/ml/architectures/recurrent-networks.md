@@ -1,6 +1,6 @@
 ---
 title: Recurrent Neural Networks
-updated: 2026-12-25
+updated: 2026-12-28
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -193,13 +193,6 @@ At most $$0.8^{20} \approx 0.012$$ of its size. Training still runs, but the sig
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Does gradient clipping help a vanilla RNN learn long-range dependencies?</summary>
-
-No. Clipping only caps the length of very large gradients, which handles exploding gradients. Vanishing gradients are small, so clipping leaves them untouched; they need a change of architecture such as the LSTM's additive cell.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">How many parameters does an LSTM layer with hidden size $$d_h = 128$$ and input size $$d_x = 64$$ have?</summary>
 
 Three gates and the candidate, each with a $$d_h \times (d_h + d_x)$$ matrix and a bias:
@@ -207,13 +200,6 @@ Three gates and the candidate, each with a $$d_h \times (d_h + d_x)$$ matrix and
 $$
 4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .
 $$
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">When generating a very long text token by token, what advantage does an RNN keep over a Transformer?</summary>
-
-Its state has a fixed size, so each new token costs the same and memory does not grow with the context. A Transformer must keep a [[KV Cache]] that grows linearly with the context. Linear recurrent models such as [[State-Space Models]] aim to keep this advantage while training in parallel.
 
 </details>
 

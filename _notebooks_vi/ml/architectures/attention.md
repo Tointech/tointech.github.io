@@ -1,6 +1,6 @@
 ---
 title: Attention
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -77,47 +77,6 @@ Cách ổn định này cho cùng một hàng với "sat": trừ đi giá trị 
 Đầu ra của "sat" giờ gần với value của "cat" là $$(1, 0)$$: động từ đã lấy được thông tin về chủ ngữ của nó.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Bản đồ nhiệt trọng số attention của ba token the, cat, sat; query của sat đặt trọng số 0.77 vào cat">
-<text class="ts tc" x="194.0" y="24">key (được nhìn vào)</text>
-<text class="ts tc" x="30" y="120.0">query</text><text class="ts tc" x="30" y="134.0">(token</text><text class="ts tc" x="30" y="148.0">đang nhìn)</text>
-<text class="t tc" x="138.0" y="42">the</text>
-<text class="t tc" x="194.0" y="42">cat</text>
-<text class="t tc" x="250.0" y="42">sat</text>
-<text class="t" x="72" y="83.0">the</text>
-<rect class="f1" x="110" y="50" width="54" height="54" fill-opacity="0.40"/>
-<text class="t tc" x="137.0" y="82.0">0.40</text>
-<rect class="f1" x="166" y="50" width="54" height="54" fill-opacity="0.24"/>
-<text class="t tc" x="193.0" y="82.0">0.20</text>
-<rect class="f1" x="222" y="50" width="54" height="54" fill-opacity="0.40"/>
-<text class="t tc" x="249.0" y="82.0">0.40</text>
-<text class="t" x="72" y="139.0">cat</text>
-<rect class="f1" x="110" y="106" width="54" height="54" fill-opacity="0.19"/>
-<text class="t tc" x="137.0" y="138.0">0.14</text>
-<rect class="f1" x="166" y="106" width="54" height="54" fill-opacity="0.54"/>
-<text class="t tc" x="193.0" y="138.0">0.58</text>
-<rect class="f1" x="222" y="106" width="54" height="54" fill-opacity="0.31"/>
-<text class="t tc" x="249.0" y="138.0">0.28</text>
-<text class="t" x="72" y="195.0">sat</text>
-<rect class="f1" x="110" y="162" width="54" height="54" fill-opacity="0.12"/>
-<text class="t tc" x="137.0" y="194.0">0.05</text>
-<rect class="f1" x="166" y="162" width="54" height="54" fill-opacity="0.69"/>
-<text class="t tc" x="193.0" y="194.0">0.77</text>
-<rect class="f1" x="222" y="162" width="54" height="54" fill-opacity="0.23"/>
-<text class="t tc" x="249.0" y="194.0">0.19</text>
-<text class="ts tc" x="300" y="42">tổng</text>
-<text class="ts tc" x="300" y="82.0">1.00</text>
-<text class="ts tc" x="300" y="138.0">1.00</text>
-<text class="ts tc" x="300" y="194.0">1.00</text>
-<text class="ts" x="368" y="42">đầu ra = Σ trọng số × value</text>
-<text class="t" x="368" y="83.0">the → [0.60, 0.80]</text>
-<text class="t" x="368" y="139.0">cat → [0.86, 0.42]</text>
-<text class="t" x="368" y="195.0">sat → [0.95, 0.23]</text>
-<text class="ts" x="72" y="240">Mỗi hàng là softmax của các điểm q·k/√2, nên có tổng bằng 1.</text>
-</svg>
-<figcaption>Hình 2. Các trọng số attention vừa tính (hàng: token đang nhìn; cột: token được nhìn vào). Query của "sat" khớp nhất với key của "cat", nên 77% đầu ra của nó đến từ value của "cat". Màu càng đậm, trọng số càng lớn.</figcaption>
-</figure>
-
-<figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div>
 <figcaption>Thử xem: đây là các điểm đã chia tỉ lệ QKᵀ/√2 ở bước 1 phía trên. Di chuột lên một hàng để xem trọng số softmax của hàng đó; hàng của "sat" hiện 0.05, 0.77, 0.19, tức các trọng số ở bước 2 đã làm tròn. Bật causal mask: lúc này "the" chỉ có thể nhìn vào chính nó (trọng số 1), còn "cat" chuẩn hóa lại trên "the" và "cat" thành 0.20 và 0.80.</figcaption>
 </figure>
@@ -184,17 +143,11 @@ $$
 
 $$h$$ đầu ra (mỗi cái kích thước $$n \times d/h$$) được nối lại thành $$n \times d$$, rồi $$W_O$$ trộn chúng với nhau. Việc chia head không tốn thêm gì: $$h$$ head độ rộng $$d/h$$ có cùng $$3d^2$$ tham số chiếu và cùng số FLOP như một head độ rộng $$d$$, cộng thêm $$d^2$$ cho $$W_O$$, tổng cộng là $$4d^2$$. Ví dụ, $$d = 512$$ với $$h = 8$$ cho $$d_k = 64$$.
 
-<figure class="nb-fig">
-<img src="/assets/img/notebook/attention-multi-head.svg" alt="Sơ đồ khối: query, key và value cùng đi vào nhiều nhóm, mỗi nhóm gồm ba lớp kết nối đầy đủ (FC); mỗi nhóm đưa vào một khối attention riêng; đầu ra của tất cả các khối attention được nối lại và đi qua một lớp FC cuối cùng." width="520" loading="lazy">
-<figcaption>Hình 3. Sơ đồ khối của multi-head attention. Mỗi head có ba phép chiếu riêng (các ô FC: W_Q, W_K và W_V của head r) và chạy attention độc lập; h đầu ra được nối lại rồi trộn bằng thêm một lớp tuyến tính, W_O.
-<span class="nb-credit">Nguồn: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, ấn bản đầu tiên, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
-</figure>
-
-Bài báo Transformer gốc vẽ cùng phép tính này thành hai phần (Hình 4).
+Hình 2 cho thấy toàn bộ phép tính theo cách vẽ của bài báo Transformer gốc.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-scaled-dot-product-multi-head.png" alt="Hai sơ đồ khối trong bài báo Transformer. Bên trái, Scaled Dot-Product Attention: Q và K đi vào một khối MatMul, rồi qua Scale, một khối Mask tùy chọn và SoftMax; kết quả cùng với V đi vào khối MatMul thứ hai. Bên phải, Multi-Head Attention: V, K và Q mỗi cái đi qua một chồng lớp Linear, h khối Scaled Dot-Product Attention xếp chồng chạy song song, đầu ra của chúng được nối lại và đi qua một lớp Linear cuối cùng." width="520" loading="lazy">
-<figcaption>Hình 4. Attention theo cách vẽ trong bài báo Transformer gốc. Bên trái: scaled dot-product attention, softmax(QKᵀ/√d_k)V, với mask tùy chọn để biến nó thành causal. Bên phải: multi-head attention, gồm h bản sao của phép trên chạy song song trên các query, key và value được chiếu riêng (các ô Linear xếp chồng), rồi được nối lại và trộn bằng một lớp tuyến tính cuối cùng, W_O.
+<figcaption>Hình 2. Attention theo cách vẽ trong bài báo Transformer gốc. Bên trái: scaled dot-product attention, softmax(QKᵀ/√d_k)V, với mask tùy chọn để biến nó thành causal. Bên phải: multi-head attention, gồm h bản sao của phép trên chạy song song trên các query, key và value được chiếu riêng (các ô Linear xếp chồng), rồi được nối lại và trộn bằng một lớp tuyến tính cuối cùng, W_O.
 <span class="nb-credit">Nguồn: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 2.</span></figcaption>
 </figure>
 
@@ -211,7 +164,7 @@ Mỗi token trong $$n$$ token đọc từ $$m$$ token nguồn; không cần caus
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Ma trận thang xám, phía trên là các từ tiếng Anh 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;', bên cạnh là các từ tiếng Pháp 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;'. Các ô sáng chủ yếu nằm dọc đường chéo, trừ một khối nơi 'zone économique européenne' nối với 'European Economic Area' theo thứ tự ngược lại." width="420" loading="lazy">
-<figcaption>Hình 5. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Không ai dạy mô hình cách gióng hàng (alignment) này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng additive attention (điểm tính bằng phép cộng) chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.)
+<figcaption>Hình 3. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Không ai dạy mô hình cách gióng hàng (alignment) này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng additive attention (điểm tính bằng phép cộng) chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.)
 <span class="nb-credit">Nguồn: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
@@ -250,20 +203,6 @@ $$Q K^\top$$ là ma trận $$n \times n$$, mỗi phần tử là một tích vô
 <summary markdown="span">Với $$d_k = 4$$, query $$q = (1, 1, 0, 0)$$ nhìn vào hai token có key $$k_1 = (1, 1, 0, 0)$$, $$k_2 = (0, 0, 1, 1)$$ và value $$v_1 = (1, 0)$$, $$v_2 = (0, 1)$$. Hãy tính đầu ra.</summary>
 
 Điểm đã chia tỉ lệ: $$q^\top k_1 / \sqrt 4 = 2/2 = 1$$ và $$q^\top k_2 / 2 = 0$$. Softmax: $$e/(e + 1) \approx 0.731$$ và $$1/(e + 1) \approx 0.269$$. Đầu ra: $$0.731\, v_1 + 0.269\, v_2 = (0.731, 0.269)$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Nếu các thành phần của query và key độc lập, có kỳ vọng 0 và phương sai 1, và $$d_k = 256$$, thì độ lệch chuẩn của điểm thô $$q^\top k$$ là bao nhiêu, và vì sao đó là vấn đề?</summary>
-
-Phương sai là $$d_k = 256$$, nên độ lệch chuẩn là 16. Các điểm cách nhau xa như vậy làm softmax gần như one-hot, và một softmax one-hot gần như không truyền gradient nào về query và key. Chia cho $$\sqrt{d_k} = 16$$ đưa phương sai của điểm về lại 1 (xem [Vì sao chia cho √d_k](#why-divide-by-d_k)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Để attention thành causal, có người tính softmax như bình thường rồi gán trọng số của các token tương lai bằng 0. Sai ở đâu?</summary>
-
-Các trọng số còn lại trong mỗi hàng không còn cộng lại bằng 1, nên đầu ra là một trung bình bị co nhỏ. Hãy che điểm thay vì che trọng số: đặt $$s_{ij} = -\infty$$ với $$j > i$$ trước softmax, khi đó các token này có trọng số đúng bằng 0 và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được.
 
 </details>
 

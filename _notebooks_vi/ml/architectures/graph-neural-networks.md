@@ -1,7 +1,7 @@
 ---
 title: Graph Neural Networks
 subtitle: "Mạng nơ-ron đồ thị"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -225,23 +225,9 @@ Cái giá phải trả là chi phí. Attention trên đồ thị đầy đủ t�
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Bạn đánh số lại các nút của một đồ thị bằng một ma trận hoán vị $$P$$. Điều gì xảy ra với $$X$$ và $$A$$, và vì sao điều đó loại bỏ một MLP trên ma trận kề đã trải phẳng?</summary>
-
-$$X$$ thành $$PX$$ và $$A$$ thành $$PAP^\top$$: hàng và cột được hoán vị cùng nhau. Một MLP trên $$A$$ trải phẳng thấy một vector đầu vào khác nhau cho mỗi cách trong $$n!$$ cách đánh số của cùng một đồ thị và không có lý do gì để cho câu trả lời nhất quán; nó còn cần $$n$$ cố định. Một lớp GNN đẳng biến ngay từ cách xây dựng, vì nó áp dụng cùng các hàm cho mọi nút và gộp láng giềng bằng tổng, trung bình hoặc max, vốn không phụ thuộc thứ tự.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Hai nút nối với nhau có 3 và 5 láng giềng. GCN cho thông điệp trên cạnh giữa chúng trọng số bao nhiêu?</summary>
 
 Tính cả vòng tự nối, bậc là $$\tilde d = 4$$ và $$6$$, nên trọng số là $$1/\sqrt{4 \cdot 6} = 1/\sqrt{24} \approx 0.204$$, như nhau theo cả hai chiều vì $$\hat A$$ đối xứng.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Nút $$u$$ có một láng giềng với vector đặc trưng $$x$$; nút $$v$$ có ba láng giềng, mỗi láng giềng có vector $$x$$. Hàm tổng hợp nào phân biệt được $$u$$ và $$v$$: tổng, trung bình, max?</summary>
-
-Chỉ có tổng: nó cho $$x$$ với $$u$$ và $$3x$$ với $$v$$, còn trung bình và max đều cho $$x$$ với cả hai. Đó là lý do GIN dùng tổng. Trung bình vẫn có ích khi tỉ lệ các loại láng giềng quan trọng hơn số lượng, và nó giữ độ lớn không phụ thuộc vào bậc.
 
 </details>
 
@@ -271,8 +257,6 @@ Trên một đồ thị có hướng trong đó token $$i$$ nhận thông điệ
 <div class="nb-fignote" id="figure-3-numbers" markdown="1">
 
 **Hình 3: toàn bộ số đo.** Câu lạc bộ karate của Zachary.
-
-(a) Đồ thị tình bạn; màu cho biết mỗi thành viên theo phe nào khi câu lạc bộ tách ra, và các vòng tròn đánh dấu huấn luyện viên và người quản lý, những người mà mâu thuẫn giữa họ dẫn đến sự chia tách.
 
 (b) Hai đầu ra của một GCN ba lớp với trọng số ngẫu nhiên (khởi tạo Glorot, tanh) và đầu vào one-hot. Một đường thẳng tách hai phe đúng 97% thành viên với seed này và 91% (trung vị) trên 200 seed, so với 59% cho các điểm ngẫu nhiên; riêng cấu trúc đồ thị đã làm được điều này.
 

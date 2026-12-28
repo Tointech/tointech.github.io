@@ -1,7 +1,7 @@
 ---
 title: Recurrent Neural Networks
 subtitle: "Mạng nơ-ron hồi quy"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -194,13 +194,6 @@ Nhiều nhất còn $$0.8^{20} \approx 0.012$$ độ lớn ban đầu. Việc hu
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Gradient clipping có giúp một RNN thường học được các phụ thuộc xa không?</summary>
-
-Không. Clipping chỉ giới hạn độ dài của những gradient quá lớn, tức là xử lý gradient bùng nổ. Gradient biến mất thì nhỏ, nên clipping không động gì đến chúng; muốn chữa phải đổi kiến trúc, chẳng hạn dùng cell cộng dồn của LSTM.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Một lớp LSTM với kích thước ẩn $$d_h = 128$$ và kích thước đầu vào $$d_x = 64$$ có bao nhiêu tham số?</summary>
 
 Ba cổng và giá trị ứng viên, mỗi thứ có một ma trận $$d_h \times (d_h + d_x)$$ và một bias:
@@ -208,13 +201,6 @@ Ba cổng và giá trị ứng viên, mỗi thứ có một ma trận $$d_h \tim
 $$
 4 \big( 128 \cdot 192 + 128 \big) = 4 \cdot 24{,}704 = 98{,}816 .
 $$
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Khi sinh một văn bản rất dài từng token một, RNN còn giữ được lợi thế gì so với Transformer?</summary>
-
-Trạng thái của nó có kích thước cố định, nên mỗi token mới tốn như nhau và bộ nhớ không tăng theo ngữ cảnh. Transformer thì phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các mô hình hồi quy tuyến tính như [[State-Space Models|state-space model]] nhắm tới giữ lợi thế này mà vẫn huấn luyện song song được.
 
 </details>
 

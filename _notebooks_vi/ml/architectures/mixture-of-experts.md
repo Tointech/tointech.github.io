@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
@@ -254,13 +254,6 @@ Expert 2 và 3 có hai logit lớn nhất. Chuẩn hóa lại trên hai expert n
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Nếu không có loss cân bằng, vì sao việc định tuyến có xu hướng dồn hết vào một vài expert?</summary>
-
-Đó là vòng lặp "giàu càng giàu thêm": một expert tình cờ tốt hơn một chút lúc đầu sẽ nhận nhiều token hơn, nên học nhanh hơn, càng tốt hơn và càng hút thêm token. Các expert khác trở thành tham số lãng phí, và GPU chứa các expert bận rộn quyết định tốc độ của tất cả (xem [Cân bằng tải](#load-balancing)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Mixtral 8x7B tốn lượng tính toán cho mỗi token gần bằng một mô hình dense 13B. Nó có vừa với một GPU chỉ vừa đủ chứa một mô hình dense 13B không?</summary>
 
 Không. Mọi expert đều phải nằm trong bộ nhớ, vì token tiếp theo có thể được gửi tới bất kỳ expert nào, nên bộ nhớ tính theo tổng khoảng 46.7B tham số, tức khoảng 93 GB ở dạng bf16. Tính thưa tiết kiệm FLOP chứ không tiết kiệm bộ nhớ (xem [Tham số hoạt động và tổng số tham số](#active-versus-total-parameters)).
@@ -271,13 +264,6 @@ Không. Mọi expert đều phải nằm trong bộ nhớ, vì token tiếp theo
 <summary markdown="span">Một batch 2,048 token đi qua một lớp MoE có 16 expert, định tuyến top-2 và capacity factor 1.25. Buffer của mỗi expert chứa được bao nhiêu chỗ cho token?</summary>
 
 Tải trung bình là $$kT/E = 2 \cdot 2048 / 16 = 256$$ chỗ, nên $$C = 1.25 \cdot 256 = 320$$. Một token được gửi tới expert đã đầy 320 chỗ sẽ bị loại và chỉ đi qua kết nối tắt (residual connection).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Với định tuyến top-1, vì sao Switch Transformer nhân đầu ra của expert với xác suất thô $$p_i$$ của router chứ không dùng trọng số cổng đã chuẩn hóa lại?</summary>
-
-Chuẩn hóa lại trên một expert duy nhất luôn cho $$g = 1$$, một hằng số, nên router sẽ không nhận được gradient nào. Với $$y = p_i \, \mathrm{FFN}_i(x)$$, loss có thể tăng hoặc giảm $$p_i$$ tùy theo expert được chọn có ích hay không.
 
 </details>
 

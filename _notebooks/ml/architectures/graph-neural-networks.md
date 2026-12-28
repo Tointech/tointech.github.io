@@ -1,6 +1,6 @@
 ---
 title: Graph Neural Networks
-updated: 2026-12-27
+updated: 2026-12-28
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -224,23 +224,9 @@ The trade-off is cost. Attention on the complete graph costs $$O(n^2)$$ per laye
 ## Check yourself
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You renumber the nodes of a graph with a permutation matrix $$P$$. What happens to $$X$$ and $$A$$, and why does that rule out an MLP on the flattened adjacency matrix?</summary>
-
-$$X$$ becomes $$PX$$ and $$A$$ becomes $$PAP^\top$$: rows and columns are permuted together. An MLP on the flattened $$A$$ sees a different input vector for each of the $$n!$$ numberings of the same graph and has no reason to give consistent answers; it also needs a fixed $$n$$. A GNN layer is equivariant by construction, because it applies the same functions to every node and combines neighbours with an order-independent sum, mean or max.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Two linked nodes have 3 and 5 neighbours. What weight does the GCN give the message along their edge?</summary>
 
 With self-loops the degrees are $$\tilde d = 4$$ and $$6$$, so the weight is $$1/\sqrt{4 \cdot 6} = 1/\sqrt{24} \approx 0.204$$, the same in both directions because $$\hat A$$ is symmetric.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Node $$u$$ has one neighbour with feature vector $$x$$; node $$v$$ has three neighbours, each with vector $$x$$. Which aggregators can tell $$u$$ and $$v$$ apart: sum, mean, max?</summary>
-
-Only the sum: it gives $$x$$ for $$u$$ and $$3x$$ for $$v$$, while mean and max give $$x$$ for both. This is why GIN uses a sum. Mean is still useful when the proportion of neighbour types matters more than how many there are, and it keeps the scale independent of degree.
 
 </details>
 
@@ -270,8 +256,6 @@ On a directed graph in which token $$i$$ receives messages from every token $$j 
 <div class="nb-fignote" id="figure-3-numbers" markdown="1">
 
 **Figure 3: all the numbers.** Zachary's karate club.
-
-(a) The friendship graph; colour shows which faction each member joined when the club split, and the rings mark the instructor and the administrator whose conflict caused the split.
 
 (b) The two outputs of a three-layer GCN with random weights (Glorot initialization, tanh) and one-hot inputs. A straight line separates the factions with 97% of members correct for this seed and 91% (median) over 200 seeds, against 59% for random points; the graph structure alone does this.
 

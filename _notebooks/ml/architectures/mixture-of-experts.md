@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
@@ -254,13 +254,6 @@ Experts 2 and 3 have the two largest logits. Renormalized over them, $$g_2 = e^{
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Without a balancing loss, why does routing tend to collapse onto a few experts?</summary>
-
-It is a rich-get-richer loop: an expert that is slightly better early gets more tokens, so it trains faster, gets better still and attracts even more tokens. The other experts become wasted parameters, and the GPU holding the busy experts sets the pace for everyone (see [Load balancing](#load-balancing)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Mixtral 8x7B costs about as much compute per token as a 13B dense model. Will it fit on a GPU that can just hold a 13B dense model?</summary>
 
 No. All experts must be in memory, because the next token may be routed to any of them, so memory follows the total of about 46.7B parameters, roughly 93 GB in bf16. Sparsity saves FLOPs, not memory (see [Active versus total parameters](#active-versus-total-parameters)).
@@ -271,13 +264,6 @@ No. All experts must be in memory, because the next token may be routed to any o
 <summary markdown="span">A batch of 2,048 tokens goes through an MoE layer with 16 experts, top-2 routing and capacity factor 1.25. How many token slots does each expert's buffer hold?</summary>
 
 The average load is $$kT/E = 2 \cdot 2048 / 16 = 256$$ slots, so $$C = 1.25 \cdot 256 = 320$$. A token routed to an expert whose 320 slots are full is dropped and passes through the residual connection only.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">With top-1 routing, why does the Switch Transformer multiply the expert output by the raw router probability $$p_i$$ instead of a renormalized gate?</summary>
-
-Renormalizing over a single expert always gives $$g = 1$$, a constant, so the router would get no gradient at all. With $$y = p_i \, \mathrm{FFN}_i(x)$$, the loss can raise or lower $$p_i$$ according to whether the chosen expert helped.
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Convolutional Neural Networks
 subtitle: "Mạng nơ-ron tích chập"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -149,9 +149,7 @@ Phần lớn các ý tưởng ở trên đã có từ cuối thập niên 1990; 
 | ResNet | 2015 | [[Residual Connections]] và BatchNorm; 18 đến 152 lớp (ResNet-50: khoảng 25.6M tham số) |
 | U-Net | 2015 | kiến trúc encoder–decoder với các skip connection giữa các tầng cùng độ phân giải, dùng để phân vùng (segmentation) từng điểm ảnh |
 
-Kết quả của AlexNet trên ImageNet (lỗi top-5 15.3% so với 26.2% của đội về nhì) thường được xem là điểm khởi đầu của kỷ nguyên deep learning trong thị giác máy tính. Số tham số của ResNet-50, nhỏ hơn nhiều so với VGG-16, cho thấy xu hướng: mạng sâu hơn, hẹp hơn, dùng global average pooling thay cho những lớp dense khổng lồ. Encoder của U-Net giảm kích thước để nắm bắt ngữ cảnh, decoder tăng kích thước trở lại độ phân giải đầy đủ, còn các skip connection mang chi tiết nhỏ đi tắt qua; chính hình dạng này đã trở thành bộ khử nhiễu tiêu chuẩn của [[Diffusion Models]].
-
-Hình 4 là U-Net lấy từ bài báo gốc, với dạng encoder–decoder sẽ xuất hiện trở lại trong [[Diffusion Models]].
+Kết quả của AlexNet trên ImageNet (lỗi top-5 15.3% so với 26.2% của đội về nhì) thường được xem là điểm khởi đầu của kỷ nguyên deep learning trong thị giác máy tính. Số tham số của ResNet-50, nhỏ hơn nhiều so với VGG-16, cho thấy xu hướng: mạng sâu hơn, hẹp hơn, dùng global average pooling thay cho những lớp dense khổng lồ. Encoder của U-Net (Hình 4) giảm kích thước để nắm bắt ngữ cảnh, decoder tăng kích thước trở lại độ phân giải đầy đủ, còn các skip connection mang chi tiết nhỏ đi tắt qua; chính hình dạng này đã trở thành bộ khử nhiễu tiêu chuẩn của [[Diffusion Models]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-unet.png" alt="Sơ đồ mạng hình chữ U. Các thanh màu xanh dương là feature map, ghi số kênh (1, 64, 128, 256, 512, 1024) và kích thước không gian (từ 572 x 572 xuống 28 x 28). Nhánh trái đi xuống bằng các mũi tên max-pool màu đỏ, nhánh phải đi lên bằng các mũi tên up-convolution màu xanh lá, và các mũi tên dài màu xám copy and crop nối mỗi tầng bên trái với tầng bên phải cùng độ cao. Chú thích: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
@@ -174,23 +172,9 @@ $$n_{\text{out}} = \lfloor (32 + 4 - 5)/2 \rfloor + 1 = \lfloor 15.5 \rfloor + 1
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Lớp tích chập có tính đẳng biến với phép dịch. Vì sao chỉ riêng điều đó chưa làm dự đoán của bộ phân loại bất biến với phép dịch, và tính bất biến đến từ đâu?</summary>
-
-Đẳng biến nghĩa là feature map dịch theo đầu vào, nên chúng vẫn thay đổi khi vật thể di chuyển. Tính bất biến đến sau, từ pooling (bỏ qua những dịch chuyển nhỏ trong một cửa sổ) và từ global average pooling ở cuối mạng (bỏ hẳn thông tin vị trí) (xem [Chia sẻ trọng số: số tham số và tính đẳng biến](#weight-sharing-parameters-and-equivariance)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">"Chia sẻ trọng số làm tích chập rẻ." Hãy kiểm tra câu này với phép tích chập 3×3 từ 32 sang 32 kênh trên bản đồ 28×28, dùng padding giữ nguyên kích thước.</summary>
 
 Lớp này chỉ có $$9 \cdot 32 \cdot 32 = 9{,}216$$ trọng số, nhưng mỗi trọng số được dùng ở cả $$28 \cdot 28 = 784$$ vị trí, nên lớp tốn $$2 \cdot 9{,}216 \cdot 784 \approx 14.5$$ triệu FLOP. Chia sẻ trọng số tiết kiệm tham số, không tiết kiệm tính toán.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Ba lớp tích chập 3×3 xếp chồng với stride 1 có vùng tiếp nhận bao nhiêu, và vì sao nên dùng chúng thay cho một lớp duy nhất có kernel cỡ đó?</summary>
-
-Mỗi lớp cộng thêm 2, nên vùng tiếp nhận lần lượt là $$3, 5, 7$$: tức 7×7. Ba lớp 3×3 dùng $$27$$ trọng số cho mỗi cặp kênh, so với $$49$$ của một lớp 7×7, và còn chèn thêm hai hàm phi tuyến ở giữa.
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: Attention
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -77,47 +77,6 @@ The stable way gives the same row for "sat": subtract the max 2.828 to get expon
 The output for "sat" is now close to the value of "cat", $$(1, 0)$$: the verb has pulled in information about its subject.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Heatmap of attention weights for the three tokens the, cat, sat; the query sat puts weight 0.77 on cat">
-<text class="ts tc" x="194.0" y="24">key (attended to)</text>
-<text class="ts tc" x="30" y="120.0">query</text><text class="ts tc" x="30" y="134.0">(attending</text><text class="ts tc" x="30" y="148.0">token)</text>
-<text class="t tc" x="138.0" y="42">the</text>
-<text class="t tc" x="194.0" y="42">cat</text>
-<text class="t tc" x="250.0" y="42">sat</text>
-<text class="t" x="72" y="83.0">the</text>
-<rect class="f1" x="110" y="50" width="54" height="54" fill-opacity="0.40"/>
-<text class="t tc" x="137.0" y="82.0">0.40</text>
-<rect class="f1" x="166" y="50" width="54" height="54" fill-opacity="0.24"/>
-<text class="t tc" x="193.0" y="82.0">0.20</text>
-<rect class="f1" x="222" y="50" width="54" height="54" fill-opacity="0.40"/>
-<text class="t tc" x="249.0" y="82.0">0.40</text>
-<text class="t" x="72" y="139.0">cat</text>
-<rect class="f1" x="110" y="106" width="54" height="54" fill-opacity="0.19"/>
-<text class="t tc" x="137.0" y="138.0">0.14</text>
-<rect class="f1" x="166" y="106" width="54" height="54" fill-opacity="0.54"/>
-<text class="t tc" x="193.0" y="138.0">0.58</text>
-<rect class="f1" x="222" y="106" width="54" height="54" fill-opacity="0.31"/>
-<text class="t tc" x="249.0" y="138.0">0.28</text>
-<text class="t" x="72" y="195.0">sat</text>
-<rect class="f1" x="110" y="162" width="54" height="54" fill-opacity="0.12"/>
-<text class="t tc" x="137.0" y="194.0">0.05</text>
-<rect class="f1" x="166" y="162" width="54" height="54" fill-opacity="0.69"/>
-<text class="t tc" x="193.0" y="194.0">0.77</text>
-<rect class="f1" x="222" y="162" width="54" height="54" fill-opacity="0.23"/>
-<text class="t tc" x="249.0" y="194.0">0.19</text>
-<text class="ts tc" x="300" y="42">sum</text>
-<text class="ts tc" x="300" y="82.0">1.00</text>
-<text class="ts tc" x="300" y="138.0">1.00</text>
-<text class="ts tc" x="300" y="194.0">1.00</text>
-<text class="ts" x="368" y="42">output = Σ weight × value</text>
-<text class="t" x="368" y="83.0">the → [0.60, 0.80]</text>
-<text class="t" x="368" y="139.0">cat → [0.86, 0.42]</text>
-<text class="t" x="368" y="195.0">sat → [0.95, 0.23]</text>
-<text class="ts" x="72" y="240">Each row is a softmax over the scores q·k/√2, so it sums to 1.</text>
-</svg>
-<figcaption>Figure 2. The attention weights just computed (rows: the token doing the looking; columns: the token being looked at). The query of "sat" matches the key of "cat" best, so 77% of its output comes from the value of "cat". Darker = larger weight.</figcaption>
-</figure>
-
-<figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div>
 <figcaption>Try it: the scaled scores QKᵀ/√2 from step 1 above. Hover a row to see its softmax weights; the row for "sat" shows 0.05, 0.77, 0.19, the weights of step 2 rounded. Turn on the causal mask: "the" can now only attend to itself (weight 1), and "cat" renormalizes over "the" and "cat" to 0.20 and 0.80.</figcaption>
 </figure>
@@ -184,17 +143,11 @@ $$
 
 The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$$, and $$W_O$$ mixes them. Splitting is free: $$h$$ heads of width $$d/h$$ have the same $$3d^2$$ projection parameters and the same FLOPs as one head of width $$d$$, plus $$d^2$$ for $$W_O$$, so $$4d^2$$ in total. For example, $$d = 512$$ with $$h = 8$$ gives $$d_k = 64$$.
 
-<figure class="nb-fig">
-<img src="/assets/img/notebook/attention-multi-head.svg" alt="Block diagram: queries, keys and values each feed several groups of three fully connected (FC) layers; each group feeds its own attention block; the outputs of all attention blocks are concatenated and passed through a final FC layer." width="520" loading="lazy">
-<figcaption>Figure 3. Multi-head attention as a block diagram. Each head has its own three projections (the FC boxes: W_Q, W_K and W_V of head r) and runs attention independently; the h outputs are concatenated and mixed by one more linear layer, W_O.
-<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, first edition, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
-</figure>
-
-The original Transformer paper draws the same computation in two pieces (Figure 4).
+Figure 2 shows the whole computation as the original Transformer paper draws it.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-scaled-dot-product-multi-head.png" alt="Two block diagrams from the Transformer paper. Left, Scaled Dot-Product Attention: Q and K enter a MatMul, then Scale, an optional Mask and SoftMax; the result and V enter a second MatMul. Right, Multi-Head Attention: V, K and Q each pass through a stack of Linear layers, h stacked Scaled Dot-Product Attention blocks run in parallel, their outputs are concatenated and pass through a final Linear layer." width="520" loading="lazy">
-<figcaption>Figure 4. Attention as drawn in the original Transformer paper. Left: scaled dot-product attention, softmax(QKᵀ/√d_k)V, with the optional mask that makes it causal. Right: multi-head attention, h copies of it run in parallel on separately projected queries, keys and values (the stacked Linear boxes), concatenated and mixed by a final linear layer, W_O.
+<figcaption>Figure 2. Attention as drawn in the original Transformer paper. Left: scaled dot-product attention, softmax(QKᵀ/√d_k)V, with the optional mask that makes it causal. Right: multi-head attention, h copies of it run in parallel on separately projected queries, keys and values (the stacked Linear boxes), concatenated and mixed by a final linear layer, W_O.
 <span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 2.</span></figcaption>
 </figure>
 
@@ -211,7 +164,7 @@ Each of the $$n$$ tokens reads from the $$m$$ source tokens; no causal mask is n
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Grayscale matrix with the English words 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;' along the top and the French words 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;' down the side. Bright cells run mostly along the diagonal, except for a block where 'zone économique européenne' links to 'European Economic Area' in reverse order." width="420" loading="lazy">
-<figcaption>Figure 5. Learned cross-attention weights of an English-to-French translation model. Each row is one generated French word, each column a source English word, and brighter cells mean larger weights. The weights mostly follow the diagonal, but "zone économique européenne" reads "European Economic Area" in reverse order, following French word order. The alignment is never supervised; it is learned from sentence pairs alone. (This early model is an RNN with additive scores rather than a Transformer, but its weights play the same role as each row of the softmax above.)
+<figcaption>Figure 3. Learned cross-attention weights of an English-to-French translation model. Each row is one generated French word, each column a source English word, and brighter cells mean larger weights. The weights mostly follow the diagonal, but "zone économique européenne" reads "European Economic Area" in reverse order, following French word order. The alignment is never supervised; it is learned from sentence pairs alone. (This early model is an RNN with additive scores rather than a Transformer, but its weights play the same role as each row of the softmax above.)
 <span class="nb-credit">Source: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
@@ -250,20 +203,6 @@ $$Q K^\top$$ is an $$n \times n$$ matrix, and each entry is a dot product, so at
 <summary markdown="span">With $$d_k = 4$$, a query $$q = (1, 1, 0, 0)$$ attends to two tokens with keys $$k_1 = (1, 1, 0, 0)$$, $$k_2 = (0, 0, 1, 1)$$ and values $$v_1 = (1, 0)$$, $$v_2 = (0, 1)$$. Compute the output.</summary>
 
 Scaled scores: $$q^\top k_1 / \sqrt 4 = 2/2 = 1$$ and $$q^\top k_2 / 2 = 0$$. Softmax: $$e/(e + 1) \approx 0.731$$ and $$1/(e + 1) \approx 0.269$$. Output: $$0.731\, v_1 + 0.269\, v_2 = (0.731, 0.269)$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">If query and key components are independent with mean 0 and variance 1, and $$d_k = 256$$, what is the standard deviation of a raw score $$q^\top k$$, and why is that a problem?</summary>
-
-The variance is $$d_k = 256$$, so the standard deviation is 16. Scores that far apart make the softmax nearly one-hot, and a one-hot softmax passes almost no gradient back to the queries and keys. Dividing by $$\sqrt{d_k} = 16$$ brings the scores back to variance 1 (see [Why divide by √d_k](#why-divide-by-d_k)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">To make attention causal, someone computes the softmax as usual and then sets the weights of future tokens to 0. What is wrong?</summary>
-
-The remaining weights in each row no longer sum to 1, so the output is a shrunken average. Mask the scores instead: set $$s_{ij} = -\infty$$ for $$j > i$$ before the softmax, which gives those tokens weight exactly 0 and renormalizes over the visible ones.
 
 </details>
 

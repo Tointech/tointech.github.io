@@ -1,6 +1,6 @@
 ---
 title: Positional Encoding
-updated: 2026-12-27
+updated: 2026-12-28
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -177,20 +177,6 @@ A model only learns the angles it sees during training. Beyond the trained lengt
 <summary markdown="span">For the sinusoidal encoding with $$d = 8$$, what are the four frequencies $$\omega_i$$, and what is the wavelength of the slowest one?</summary>
 
 $$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, so $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ for $$i = 0, 1, 2, 3$$. The slowest pair repeats every $$2\pi / 0.001 \approx 6{,}283$$ positions.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why does the sinusoidal encoding make "look 3 tokens back" easy for attention to express?</summary>
-
-Moving $$k$$ steps ahead turns each sine–cosine pair by a fixed rotation that does not depend on the starting position. So one matrix in $$W_Q$$, the rotation by $$-3$$ steps, turns $$PE(p)$$ into $$PE(p - 3)$$ for every $$p$$. The dot product $$PE(p)^\top PE(p + k) = \sum_i \cos(\omega_i k)$$ is largest at $$k = 0$$, so the rotated query matches the key 3 tokens back best, at every position (see [Relative positions are rotations](#relative-positions-are-rotations)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A model with a learned position table was trained on 1,024-token inputs. Can you run it on a 2,000-token document?</summary>
-
-Not directly. The table has one row per trained position, so positions from 1,024 on have no vector at all. You would have to truncate or split the document, or extend the table and fine-tune; schemes such as RoPE at least produce a vector at every position.
 
 </details>
 

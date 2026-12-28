@@ -1,6 +1,6 @@
 ---
 title: Transformer
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -143,11 +143,6 @@ Figure 2 is the original encoder–decoder as drawn in the 2017 paper.
 <span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
 </figure>
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
-<figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
-</figure>
-
 Training is plain cross-entropy with [[Adam|AdamW]] (several of the largest recent models use [[Adam#Muon: rescaling a whole matrix|Muon]] instead) and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
 
 <figure class="nb-fig">
@@ -192,20 +187,6 @@ Total **6,738,415,616**, the "7B" model. The rule gives $$12 \cdot 32 \cdot 4096
 <summary markdown="span">Estimate the parameter count of a Transformer with $$N = 24$$ blocks, $$d = 1024$$, a $$4d$$ MLP and a tied vocabulary of 50,000 tokens.</summary>
 
 Blocks: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, about 302M. Embeddings: $$V d = 50{,}000 \cdot 1024 = 51.2$$M. Total about 353M parameters, ignoring biases and norms.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why does a deep pre-norm Transformer train more stably than the same model in post-norm?</summary>
-
-In pre-norm, LayerNorm is applied only to the copy each sublayer reads, so the residual stream is a plain sum and the gradient passes through every block along the identity, with no normalization in between. Post-norm puts a LayerNorm on the residual path after every sublayer, so the gradient passes through $$2N$$ normalization Jacobians, and deep stacks often diverge without careful warm-up (see [Pre-norm, post-norm and RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A decoder-only model trained without a causal mask reaches a remarkably low training loss. Why is that bad news?</summary>
-
-Without the mask, position $$t$$ can attend to token $$t + 1$$, the very token it must predict, so it learns to copy it. At generation time that token does not exist yet, and the output is garbage.
 
 </details>
 

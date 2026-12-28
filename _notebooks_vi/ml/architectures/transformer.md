@@ -1,6 +1,6 @@
 ---
 title: Transformer
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -143,11 +143,6 @@ Hình 2 là mô hình encoder–decoder gốc như được vẽ trong bài báo
 <span class="nb-credit">Nguồn: Vaswani và cộng sự (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
 </figure>
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
-<figcaption>Thử xem: trọng số attention bên trong một mô hình decoder-only. Khi bật causal mask, mỗi hàng (một token query) chỉ phân bổ trọng số cho chính nó và các token đứng trước, nên mô hình không thể nhìn trộm token mà nó phải dự đoán. Tắt mask để thấy kiểu encoder-only (giống BERT), trong đó mọi token thấy mọi token khác.</figcaption>
-</figure>
-
 Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]] (vài mô hình thuộc loại lớn nhất gần đây dùng [[Adam#Muon: rescaling a whole matrix|Muon]] thay cho nó), với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
 
 <figure class="nb-fig">
@@ -192,20 +187,6 @@ Tổng cộng **6,738,415,616**, chính là mô hình "7B". Quy tắc ước lư
 <summary markdown="span">Ước lượng số tham số của một Transformer có $$N = 24$$ khối, $$d = 1024$$, MLP rộng $$4d$$ và bộ từ vựng 50,000 token dùng chung giữa đầu vào và đầu ra.</summary>
 
 Các khối: $$12 N d^2 = 12 \cdot 24 \cdot 1024^2 = 301{,}989{,}888$$, khoảng 302M. Embedding: $$V d = 50{,}000 \cdot 1024 = 51.2$$M. Tổng cộng khoảng 353M tham số, chưa tính bias và các lớp chuẩn hóa.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao một Transformer sâu dùng pre-norm huấn luyện ổn định hơn chính mô hình đó dùng post-norm?</summary>
-
-Với pre-norm, LayerNorm chỉ áp dụng lên bản sao mà mỗi lớp con đọc vào, nên luồng residual là một tổng thuần túy và gradient đi qua mọi khối theo đường đồng nhất, không gặp phép chuẩn hóa nào. Post-norm đặt một LayerNorm trên đường residual sau mỗi lớp con, nên gradient phải đi qua $$2N$$ Jacobian của phép chuẩn hóa, và các mạng sâu thường phân kỳ nếu không warm-up cẩn thận (xem [Pre-norm, post-norm và RMSNorm](#pre-norm-post-norm-and-rmsnorm)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một mô hình decoder-only được huấn luyện không có causal mask và đạt loss huấn luyện thấp đến bất ngờ. Vì sao đó là tin xấu?</summary>
-
-Không có mask, vị trí $$t$$ nhìn được token $$t + 1$$, chính là token nó phải dự đoán, nên nó học cách chép lại. Lúc sinh văn bản, token đó chưa tồn tại, và đầu ra là rác.
 
 </details>
 

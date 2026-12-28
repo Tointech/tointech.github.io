@@ -1,6 +1,6 @@
 ---
 title: Embeddings
-updated: 2026-12-25
+updated: 2026-12-28
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -123,20 +123,6 @@ One caution applies everywhere: embeddings learned from text absorb the associat
 <summary markdown="span">Three items have embeddings $$a = (1, 2, 2)$$, $$b = (2, 1, 2)$$ and $$c = (2, -2, 1)$$. Compute the cosine similarity of $$a$$ with $$b$$ and of $$a$$ with $$c$$.</summary>
 
 All three have norm 3. $$a \cdot b = 2 + 2 + 4 = 8$$, so $$\cos(a, b) = 8/9 \approx 0.89$$. $$a \cdot c = 2 - 4 + 2 = 0$$, so $$\cos(a, c) = 0$$: $$a$$ and $$c$$ are orthogonal, as every pair of one-hot vectors would be.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Nobody tells word2vec that "cat" and "dog" are related. Why do their vectors still end up close?</summary>
-
-Each gradient step pulls a word's vector toward the context vectors of the words it appears with. "cat" and "dog" occur in similar contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up near each other (see [Where the geometry comes from](#where-the-geometry-comes-from)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Does a language model's embedding table give "bank" different vectors in "river bank" and in "bank account"?</summary>
-
-No. The table has one row per token, so both get the same static vector, a blend of both senses. The difference appears only in the hidden states after the [[Attention]] layers have mixed in the surrounding tokens: those are the contextual embeddings.
 
 </details>
 
