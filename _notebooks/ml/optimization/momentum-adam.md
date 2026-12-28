@@ -1,6 +1,6 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -150,7 +150,7 @@ Figure 1 shows the consequence on the bowl. Because every coordinate moves by ab
 <line class="c3 thick" x1="306" y1="46" x2="330" y2="46"/><text class="t" x="336" y="50">momentum, η = 0.03, β = 0.7</text>
 <line class="c2 thick" x1="306" y1="64" x2="330" y2="64"/><text class="t" x="336" y="68">Adam, η = 0.3</text>
 </svg>
-<figcaption>Figure 1. Forty steps of three optimizers on L = ½(x² + 10y²) from (−4, 2.5). Gradient descent (blue) drops down the steep y-direction first and then crawls along x, ending at loss 0.70. Momentum (green) overshoots in y but speeds along x and ends near 5·10⁻⁶. Adam (orange) moves both coordinates at about the same rate, so it heads diagonally; with a constant η = 0.3 it then circles the minimum and ends at loss 0.14. Adam without a decaying learning rate does not settle.</figcaption>
+<figcaption>Figure 1. Forty steps of three optimizers on L = ½(x² + 10y²) from (−4, 2.5). Gradient descent (blue) drops down the steep y-direction first and then crawls along x, ending at loss 0.70. Momentum (green) overshoots in y but speeds along x and ends near 5·10⁻⁶. Adam (orange) moves both coordinates at about the same rate, so it heads diagonally; with a constant η = 0.3 it then circles the minimum and ends at loss 0.14.</figcaption>
 </figure>
 
 The bowl is a toy. Figure 2 runs the same three optimizers on a real problem whose conditioning comes from nothing more exotic than measurement units: logistic regression on penguin measurements recorded in millimetres and grams.
@@ -246,23 +246,9 @@ $$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, a
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why does momentum help most in a long, narrow valley?</summary>
-
-The velocity is a geometrically weighted sum of past gradients. Along the valley floor the gradient keeps the same sign, so it adds up to about $$g/(1 - \beta)$$ (10 times larger for $$\beta = 0.9$$); across the valley it flips sign, so it partly cancels, to about $$g/(1 + \beta)$$. The slow direction speeds up and the zig-zag is damped (see [Consistent gradients add up](#consistent-gradients-add-up-oscillating-ones-cancel)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">On Adam's first step, a parameter's gradient is $$0.002$$ and $$\eta = 0.01$$. How far does it move, and how far would it move without bias correction (with $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$)?</summary>
 
 With bias correction $$\hat m_1 = g_1$$ and $$\sqrt{\hat v_1} = \lvert g_1 \rvert$$, so the step is exactly $$\eta = 0.01$$, whatever the size of $$g_1$$. Without it, the ratio is $$0.1\,g_1 / \sqrt{0.001\, g_1^2} = 0.1/0.0316 \approx 3.16$$, a step of about $$0.032$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">You multiply your loss by 100 (say, by summing over a batch of 100 instead of averaging). What happens to training with plain SGD and with Adam, learning rate unchanged?</summary>
-
-SGD's steps become 100 times larger, which will probably diverge unless $$\eta$$ is divided by 100. Adam's updates are unchanged: $$\hat m$$ and $$\sqrt{\hat v}$$ both grow 100-fold and the ratio stays the same (apart from the tiny $$\epsilon$$), because its $$\eta$$ is a step length in parameter units.
 
 </details>
 

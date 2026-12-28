@@ -1,6 +1,6 @@
 ---
 title: Gradient Descent
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -132,88 +132,8 @@ $$
 where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. In Figure 1, $$\lambda = 1$$ and $$10$$, so $$\eta^\ast = 2/11 = 0.18$$ and the error shrinks by $$\rho^\ast = 9/11 = 0.82$$ per step. To shrink the error 1000-fold takes about 34 steps at $$\kappa = 10$$, about 345 at $$\kappa = 100$$, and about 3,450 at $$\kappa = 1000$$: the number of steps grows in proportion to $$\kappa$$. Long, narrow valleys are slow because one learning rate must serve every direction. Feature scaling, preconditioning (Adam's per-parameter step sizes) and [[Momentum and Adam|momentum]] all attack $$\kappa$$.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 600 240" width="600" role="img" aria-label="Gradient descent paths on elongated elliptical contours for a small and a large learning rate">
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="28.0" ry="8.9"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="56.0" ry="17.7"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="88.5" ry="28.0"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="137.2" ry="43.4"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="194.0" ry="61.3"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="250.4" ry="79.2"/>
-<path class="c1 thick" d="M62.0,50.0 L69.1,71.0 L76.1,85.7 L82.8,96.0 L89.3,103.2 L95.6,108.2 L101.8,111.8 L107.7,114.2 L113.5,116.0 L119.1,117.2 L124.5,118.0 L129.8,118.6 L134.9,119.0 L139.8,119.3 L144.6,119.5 L149.3,119.7 L153.8,119.8 L158.2,119.8 L162.4,119.9 L166.6,119.9 L170.6,119.9 L174.5,120.0 L178.2,120.0 L181.9,120.0 L185.4,120.0 L188.9,120.0 L192.2,120.0 L195.4,120.0 L198.6,120.0 L201.6,120.0 L204.6,120.0 L207.4,120.0 L210.2,120.0 L212.9,120.0 L215.5,120.0 L218.0,120.0 L220.5,120.0 L222.9,120.0 L225.2,120.0 L227.4,120.0 L229.6,120.0"/>
-<circle class="f1" cx="62.0" cy="50.0" r="2.4"/>
-<circle class="f1" cx="69.1" cy="71.0" r="2.4"/>
-<circle class="f1" cx="76.1" cy="85.7" r="2.4"/>
-<circle class="f1" cx="82.8" cy="96.0" r="2.4"/>
-<circle class="f1" cx="89.3" cy="103.2" r="2.4"/>
-<circle class="f1" cx="95.6" cy="108.2" r="2.4"/>
-<circle class="f1" cx="101.8" cy="111.8" r="2.4"/>
-<circle class="f1" cx="107.7" cy="114.2" r="2.4"/>
-<circle class="f1" cx="113.5" cy="116.0" r="2.4"/>
-<circle class="f1" cx="119.1" cy="117.2" r="2.4"/>
-<circle class="f1" cx="124.5" cy="118.0" r="2.4"/>
-<circle class="f1" cx="129.8" cy="118.6" r="2.4"/>
-<circle class="f1" cx="134.9" cy="119.0" r="2.4"/>
-<circle class="f1" cx="139.8" cy="119.3" r="2.4"/>
-<circle class="f1" cx="144.6" cy="119.5" r="2.4"/>
-<circle class="f1" cx="149.3" cy="119.7" r="2.4"/>
-<circle class="f1" cx="153.8" cy="119.8" r="2.4"/>
-<circle class="f1" cx="158.2" cy="119.8" r="2.4"/>
-<circle class="f1" cx="162.4" cy="119.9" r="2.4"/>
-<circle class="f1" cx="166.6" cy="119.9" r="2.4"/>
-<circle class="f1" cx="170.6" cy="119.9" r="2.4"/>
-<circle class="f1" cx="174.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="178.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="181.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="185.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="188.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="192.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="195.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="198.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="201.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="204.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="207.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="210.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="212.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="215.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="218.0" cy="120.0" r="2.4"/>
-<circle class="f1" cx="220.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="222.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="225.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="227.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="229.6" cy="120.0" r="2.4"/>
-<path class="c2 thick" d="M62.0,50.0 L107.2,183.0 L143.8,63.3 L173.5,171.0 L197.5,74.1 L217.0,161.3 L232.8,82.8 L245.6,153.5 L255.9,89.9 L264.3,147.1 L271.1,95.6 L276.6,142.0 L281.0,100.2 L284.6,137.8 L287.5,104.0 L289.9,134.4 L291.8,107.0 L293.4,131.7 L294.6,109.5"/>
-<circle class="f2" cx="62.0" cy="50.0" r="2.4"/>
-<circle class="f2" cx="107.2" cy="183.0" r="2.4"/>
-<circle class="f2" cx="143.8" cy="63.3" r="2.4"/>
-<circle class="f2" cx="173.5" cy="171.0" r="2.4"/>
-<circle class="f2" cx="197.5" cy="74.1" r="2.4"/>
-<circle class="f2" cx="217.0" cy="161.3" r="2.4"/>
-<circle class="f2" cx="232.8" cy="82.8" r="2.4"/>
-<circle class="f2" cx="245.6" cy="153.5" r="2.4"/>
-<circle class="f2" cx="255.9" cy="89.9" r="2.4"/>
-<circle class="f2" cx="264.3" cy="147.1" r="2.4"/>
-<circle class="f2" cx="271.1" cy="95.6" r="2.4"/>
-<circle class="f2" cx="276.6" cy="142.0" r="2.4"/>
-<circle class="f2" cx="281.0" cy="100.2" r="2.4"/>
-<circle class="f2" cx="284.6" cy="137.8" r="2.4"/>
-<circle class="f2" cx="287.5" cy="104.0" r="2.4"/>
-<circle class="f2" cx="289.9" cy="134.4" r="2.4"/>
-<circle class="f2" cx="291.8" cy="107.0" r="2.4"/>
-<circle class="f2" cx="293.4" cy="131.7" r="2.4"/>
-<circle class="f2" cx="294.6" cy="109.5" r="2.4"/>
-<circle class="fm" cx="62.0" cy="50.0" r="6"/>
-<text class="t" x="54.0" y="38.0">start</text>
-<circle class="f3" cx="300.0" cy="120.0" r="4"/>
-<text class="ts" x="306.0" y="136.0">minimum</text>
-<line class="c1 thick" x1="380" y1="18" x2="404" y2="18"/><text class="t" x="410" y="22">η = 0.03: smooth but slow</text>
-<line class="c2 thick" x1="380" y1="38" x2="404" y2="38"/><text class="t" x="410" y="42">η = 0.19: fast but zig-zags</text>
-</svg>
-<figcaption>Figure 1. Gradient descent on L(x, y) = ½x² + 5y² (curvatures 1 and 10) from the same start. With η = 0.03 (blue, 40 steps) the steep y-direction settles quickly but the shallow x-direction crawls (factor 0.97 per step). With η = 0.19 (orange, 18 steps) x shrinks by 0.81 per step, but y flips sign each step (factor −0.9) and zig-zags across the valley. Any η above 2/10 = 0.2 diverges.</figcaption>
-</figure>
-
-<figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
-<figcaption>Try it: the same bowl as Figure 1, L = ½(x² + 10y²). Press ▶ and watch the zig-zag at η = 0.19. Then try η = 0.03 (no zig-zag, but slow) and η just above 0.2 (it flies away). At a small η, a momentum of 0.9 covers the flat direction much faster. Click the plot to start somewhere else.</figcaption>
+<figcaption>Figure 1. The bowl L = ½(x² + 10y²), with curvatures 1 and 10. Press ▶: at η = 0.19, x shrinks by 0.81 per step, but y flips sign each step (factor −0.9) and zig-zags across the valley. Then try η = 0.03 (no zig-zag, but x crawls, with factor 0.97) and η just above 0.2 (it flies away). At a small η, a momentum of 0.9 covers the flat direction much faster. Click the plot to start somewhere else.</figcaption>
 </figure>
 
 This is also why feature scaling matters. If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardize inputs first.
@@ -248,24 +168,18 @@ $$
 This **descent lemma** makes the Taylor argument precise. For $$\eta < 2/\beta$$ the bracket is positive and every step lowers the loss; $$\eta = 1/\beta$$ gives the largest guaranteed drop, $$\lVert g \rVert^2 / (2\beta)$$. Adding up the drops over $$T$$ steps (they cannot exceed the total height $$L(\theta_0) - L_{\min}$$) gives
 
 $$
-\min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
+\min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T}.
 $$
 
 </details>
 
 The loss cannot keep dropping forever, so over many steps the gradient must become small. This holds for non-convex losses too: GD always reaches a flat point. Whether that point is a global minimum needs more, such as [[Convexity]]. For neural networks GD finds *a* low point, not *the* lowest; in high dimensions saddle points and flat regions are a bigger practical issue than bad local minima.
 
-## Setting the learning rate, and what comes next
+## Setting the learning rate
 
 In deep learning the curvature is not fixed. Full-batch GD on neural networks has been observed to increase the sharpness $$\lambda_{\max}$$ until it hovers around $$2/\eta$$, the edge of stability, where the loss keeps falling but not monotonically. This is one reason learning rates in practice are found by trying a few values and are changed over training by a schedule ([[Stochastic Gradient Descent]]).
 
 Loss exploding or becoming NaN usually means $$\eta$$ is too big; loss barely moving means too small. Try values on a log scale (1e-1, 1e-2, 1e-3, ...).
-
-Where GD goes from here:
-
-- [[Linear Regression]] and [[Logistic Regression]] are fit by GD when the data are large or no closed form exists.
-- [[Backpropagation]] is the algorithm that computes $$\nabla_\theta L$$ for a [[Neural Networks|neural network]] efficiently; [[Stochastic Gradient Descent]] replaces the exact gradient by a cheap mini-batch estimate, which is what is actually run in practice.
-- [[Convexity]] is the condition under which GD is guaranteed to find the global minimum; [[Policy Gradients]] run the same idea uphill (gradient *ascent*) on expected reward.
 
 ## Check yourself
 
@@ -273,20 +187,6 @@ Where GD goes from here:
 <summary markdown="span">Run two steps of gradient descent on $$L(w) = 2(w - 1)^2$$ from $$w_0 = 3$$ with $$\eta = 0.1$$. Above which learning rate would it diverge?</summary>
 
 The gradient is $$4(w - 1)$$. Step 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; step 2: $$w_2 = 2.2 - 0.1 \times 4.8 = 1.72$$. The distance to 1 shrinks by $$1 - 4\eta = 0.6$$ per step. The curvature is 4, so it diverges for $$\eta > 2/4 = 0.5$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why is a small enough step along $$-\nabla L$$ guaranteed to lower the loss whenever the gradient is not zero?</summary>
-
-To first order, $$L(\theta - \eta g) \approx L(\theta) - \eta \lVert g \rVert^2$$, which is below $$L(\theta)$$ for $$g \ne 0$$ once $$\eta$$ is small enough for the linear approximation to hold. The descent lemma makes this exact for a $$\beta$$-smooth loss: any $$\eta < 2/\beta$$ works (see [Beyond quadratics](#beyond-quadratics-smoothness-and-the-descent-lemma)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Gradient descent on a neural network has driven the gradient norm almost to zero. Has it found the global minimum?</summary>
-
-Not necessarily. The descent lemma only guarantees that the gradient becomes small, that is, a flat point: it may be a local minimum, a saddle point or a plateau. Only for convex losses does a zero gradient certify the global minimum.
 
 </details>
 
@@ -309,7 +209,7 @@ The loss curves far more steeply along the large-valued feature's weight, so the
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): ch. 7 (Continuous Optimization), section 7.1 on gradient descent and step sizes.
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 4 (Numerical Computation) explains gradient-based optimization, the Hessian and the condition number.
-- [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): interactive version of Figure 1; play with the step size and watch GD diverge.
+- [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): a whole interactive article on bowls like the one in Figure 1.
 - [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): the "Gradient descent, how neural networks learn" chapter for the visual picture.
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">

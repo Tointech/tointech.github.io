@@ -1,7 +1,7 @@
 ---
 title: Neural Networks
 subtitle: "Mạng nơ-ron"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
@@ -17,8 +17,6 @@ aliases: [MLP, Multilayer Perceptron]
 Một **nơ-ron** đơn lẻ là một mô hình tuyến tính tí hon: lấy tổng có trọng số của các đầu vào, cộng thêm bias, rồi cho kết quả đi qua một hàm phi tuyến (chẳng hạn đặt các giá trị âm về 0). Nó trả lời một câu hỏi đơn giản về đầu vào, kiểu như "bên trái có sáng hơn bên phải không?".
 
 Một **lớp** (layer) gồm nhiều nơ-ron cùng nhìn song song vào một đầu vào, mỗi nơ-ron hỏi một câu khác nhau. Một **multilayer perceptron** (MLP, perceptron nhiều lớp) dùng câu trả lời của lớp này làm đầu vào cho lớp tiếp theo, nên các lớp sau đặt câu hỏi về câu trả lời của các lớp trước. Không ai thiết kế các câu hỏi này: gradient descent chỉnh dần trọng số để loss nhỏ đi, và các đặc trưng hữu ích tự xuất hiện.
-
-Hàm phi tuyến giữa các lớp là thứ không thể thiếu, còn độ sâu giúp các đặc trưng được dùng lại; cả hai điều này được giải thích ở phần dưới.
 
 ## Multilayer perceptron {#the-multilayer-perceptron}
 
@@ -86,7 +84,7 @@ tức là chỉ một lớp tuyến tính với trọng số $$W$$ và bias $$b$
 
 Với ReLU, mỗi nơ-ron ẩn chia không gian đầu vào bằng một siêu phẳng ($$w_j^\top x + b_j = 0$$) và là tuyến tính ở mỗi phía. Vì vậy toàn bộ mạng là **tuyến tính từng khúc**: các siêu phẳng cắt không gian đầu vào thành các vùng, và bên trong mỗi vùng, mạng là một hàm tuyến tính bình thường. Học nghĩa là đặt các đường cắt và chọn các độ dốc.
 
-Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô hướng và ba nơ-ron ẩn: mỗi nơ-ron tính một đường thẳng, ReLU cắt nó tại 0 (tạo ra một điểm gãy), lớp đầu ra nhân các đường đã cắt với hệ số, và tổng của chúng là một đường cong tuyến tính từng khúc với mỗi nơ-ron ẩn một điểm gãy.
+Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô hướng và ba nơ-ron ẩn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/neural-networks-relu-build-up.png" alt="Mười đồ thị nhỏ của đầu ra theo đầu vào x trên khoảng 0 đến 2. Hàng một: ba đường thẳng theta_10 + theta_11 x, theta_20 + theta_21 x và theta_30 + theta_31 x. Hàng hai: cũng các đường đó sau ReLU, mỗi đường phẳng tại 0 ở một phía của điểm gãy. Hàng ba: các đường đã cắt nhân với trọng số phi_1, phi_2, phi_3. Dưới cùng: tổng của chúng cộng phi_0, một đường cong tuyến tính từng khúc có ba điểm gãy; một vùng tuyến tính giữa hai điểm gãy được tô xám." width="560" loading="lazy">
@@ -131,36 +129,11 @@ Lập luận đếm này mở rộng được cho các mạng tổng quát. Hìn
 
 ## Khởi tạo: vì sao thang đo của trọng số lại quan trọng {#initialization-why-the-scale-of-the-weights-matters}
 
-Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Với $$n$$ đầu vào cho mỗi đơn vị, trọng số ngẫu nhiên có phương sai $$\sigma^2$$ và ReLU, mỗi lớp nhân phương sai của tín hiệu $$z^{(\ell)}$$ với một hệ số cố định:
+Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Với $$n$$ đầu vào cho mỗi đơn vị, trọng số ngẫu nhiên có phương sai $$\sigma^2$$ và ReLU, mỗi lớp nhân phương sai của tín hiệu $$z^{(\ell)}$$ với một hệ số cố định (chứng minh trong [[Initialization and Normalization]]):
 
 $$
 \mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
 $$
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Hệ số này từ đâu ra</summary>
-
-Xét một lớp $$z = W h$$ có các trọng số $$W_{ij}$$ độc lập, kỳ vọng 0 và phương sai $$\sigma^2$$, đồng thời độc lập với đầu vào $$h \in \mathbb{R}^{n}$$. Một tọa độ đầu ra là tổng của $$n$$ số hạng:
-
-$$
-z_i = \sum_{j=1}^{n} W_{ij} h_j .
-$$
-
-Mỗi số hạng có kỳ vọng $$\mathbb{E}[W_{ij}]\,\mathbb{E}[h_j] = 0$$ và phương sai
-
-$$
-\mathrm{Var}(W_{ij} h_j) = \mathbb{E}[W_{ij}^2]\, \mathbb{E}[h_j^2] = \sigma^2\, \mathbb{E}[h_j^2] .
-$$
-
-Các số hạng không tương quan với nhau (mỗi số hạng chứa một trọng số khác, có kỳ vọng 0), nên phương sai của chúng cộng lại được:
-
-$$
-\mathrm{Var}(z_i) = n \sigma^2 \, \mathbb{E}[h_j^2] .
-$$
-
-Nếu $$h = \mathrm{ReLU}(z')$$ với một tiền kích hoạt $$z'$$ ở lớp trước, đối xứng quanh 0, thì ReLU đưa một nửa của nó về 0, nên $$\mathbb{E}[h_j^2] = \tfrac12 \mathrm{Var}(z')$$. Ghép hai điều này lại, ta được hệ số ở trên.
-
-</details>
 
 Sau $$L$$ lớp, hệ số này là $$(n\sigma^2/2)^L$$: một cấp số nhân, nên bất cứ giá trị nào khác 1 cũng sẽ bùng nổ hoặc biến mất. Với độ rộng $$n = 512$$ và 50 lớp (đã kiểm tra bằng mô phỏng):
 
@@ -199,20 +172,6 @@ Lớp thứ nhất: $$20 \cdot 64 + 64 = 1{,}344$$ (trọng số cộng bias). L
 <summary markdown="span">Một mạng ReLU có độ rộng $$n = 256$$ ở mọi lớp. Phương sai trọng số bằng bao nhiêu thì activation giữ nguyên thang đo, và nếu dùng $$\sigma^2 = 1/n$$ thì sau 50 lớp chuyện gì xảy ra?</summary>
 
 Khởi tạo He, $$\sigma^2 = 2/n = 1/128$$, làm hệ số mỗi lớp $$n\sigma^2/2$$ đúng bằng 1. Với $$\sigma^2 = 1/n$$, hệ số này là $$1/2$$, nên sau 50 lớp phương sai bị co lại $$2^{-50} \approx 10^{-15}$$ lần (xem [Khởi tạo](#initialization-why-the-scale-of-the-weights-matters)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Chỉ một lớp ẩn đã đủ để xấp xỉ mọi hàm liên tục. Vậy sao ta vẫn xây mạng sâu?</summary>
-
-Định lý không nói cần bao nhiêu nơ-ron. Ghép hàm thì số mảnh tuyến tính được nhân lên, còn tăng độ rộng chỉ cộng thêm: ghép $$k$$ hàm hình lều tốn $$2k$$ ReLU cho $$2^k$$ mảnh, trong khi một lớp ẩn cần ít nhất $$2^k - 1$$ nơ-ron. Mạng sâu dùng lại các đặc trưng trung gian và đạt cùng độ chính xác với ít tham số hơn nhiều (xem [Rộng hay sâu](#width-versus-depth)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Bạn kết thúc bộ phân loại bằng một lớp softmax rồi đưa đầu ra vào hàm loss cross-entropy của thư viện. Sai ở đâu?</summary>
-
-Phần lớn các hàm cross-entropy trong thư viện nhận logit thô và tự áp dụng softmax bên trong, nên softmax bị áp dụng hai lần. Điểm số bị nén lại cho ra loss sai và gradient yếu; hãy bỏ lớp softmax của bạn và đưa thẳng logit vào.
 
 </details>
 

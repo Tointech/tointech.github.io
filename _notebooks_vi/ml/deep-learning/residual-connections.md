@@ -1,7 +1,7 @@
 ---
 title: Residual Connections
 subtitle: "Kết nối tắt"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -70,7 +70,7 @@ $$
 <rect class="fm" x="340" y="30" width="80" height="26" rx="5"/><rect class="ax" x="340" y="30" width="80" height="26" rx="5"/><text class="t tc" x="380" y="48">ReLU</text>
 <text class="ts" x="428" y="47">y = ReLU(x + F(x))</text>
 </svg>
-<figcaption>Hình 2. Một khối thông thường phải học toàn bộ ánh xạ H(x). Một khối residual chỉ học phần hiệu chỉnh F(x); đường tắt màu xanh lá mang x nguyên vẹn vòng qua hai lớp và cộng trở lại tại ⊕. Nếu trọng số của F gần bằng 0, khối này (gần như) là hàm đồng nhất, và gradient từ y đến được x theo đường tắt mà không phải đi qua lớp trọng số nào.</figcaption>
+<figcaption>Hình 2. Một khối thông thường phải học toàn bộ ánh xạ H(x). Một khối residual chỉ học phần hiệu chỉnh F(x); đường tắt màu xanh lá mang x nguyên vẹn vòng qua hai lớp và cộng trở lại tại ⊕.</figcaption>
 </figure>
 
 Giờ "không làm gì" có nghĩa là $$F(x) = 0$$, mà đó chính là thứ một khối có trọng số nhỏ vốn đã tính ra. 36 lớp thêm vào trong thí nghiệm tưởng tượng ở trên trở nên không tốn gì: nếu chúng vô ích, chúng cứ ở gần 0, và mạng chạy như một mạng nông hơn. Nếu chúng hữu ích, mỗi khối học một *phần hiệu chỉnh* cho những gì có trước nó. Thực nghiệm cho thấy các phần dư học được trong các ResNet đã huấn luyện quả thật nhỏ, nên cách đặt lại bài toán này khớp với điều mà mạng muốn làm.
@@ -96,7 +96,7 @@ Sự khác biệt này cũng thấy được ngay trên loss. Hình 3 vẽ loss 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Hai mặt loss 3 chiều tô màu từ xanh dương (thấp) đến đỏ (cao). Trái, có kết nối tắt: một mặt trơn, dốc thoai thoải, với một phễu tròn duy nhất ở giữa. Phải, không có kết nối tắt: một bề mặt hỗn loạn gồm các đỉnh nhọn và sống núi lởm chởm quanh một cực tiểu hẹp ở giữa." width="640" loading="lazy">
-<figcaption>Hình 3. Loss quanh các trọng số đã huấn luyện của một mạng 56 lớp, theo hai hướng ngẫu nhiên trong không gian trọng số: (a) có kết nối tắt, (b) cùng kiến trúc nhưng không có chúng. Các đường tắt biến một bề mặt gồ ghề thành một lòng chảo trơn, giúp việc huấn luyện dựa trên gradient đi xuống dễ hơn.
+<figcaption>Hình 3. Loss quanh các trọng số đã huấn luyện của một mạng 56 lớp, theo hai hướng ngẫu nhiên trong không gian trọng số: (a) có kết nối tắt, (b) cùng kiến trúc nhưng không có chúng.
 <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.13 (trong sách được phỏng theo Li và cộng sự, 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -154,7 +154,7 @@ Hình 5 vẽ cả hai khối như trong bài báo ResNet.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-resnet-blocks.png" alt="Hai sơ đồ khối residual. Trái: một đầu vào 64 chiều đi qua một phép tích chập 3x3, 64, một ReLU và một phép tích chập 3x3, 64 thứ hai; một đường tắt cong mang đầu vào vòng qua cả hai, hai luồng được cộng lại, rồi đến một ReLU. Phải: một đầu vào 256 chiều đi qua 1x1, 64, ReLU, 3x3, 64, ReLU, và 1x1, 256; một đường tắt cong mang đầu vào vòng qua chúng đến phép cộng, theo sau là một ReLU." width="640" loading="lazy">
-<figcaption>Hình 5. Hai khối residual của ResNet gốc. Trái: khối cơ bản, hai phép tích chập 3×3 trên 64 kênh, dùng trong ResNet-18 và ResNet-34. Phải: khối bottleneck của ResNet-50, 101 và 152: một phép tích chập 1×1 giảm 256 kênh xuống 64, một phép tích chập 3×3 làm việc ở 64 kênh, và một phép tích chập 1×1 thứ hai khôi phục lại 256. Ở cả hai, đường tắt đồng nhất được cộng vào trước ReLU cuối cùng. BatchNorm sau mỗi phép tích chập không được vẽ.
+<figcaption>Hình 5. Hai khối residual của ResNet gốc. Trái: khối cơ bản, hai phép tích chập 3×3 trên 64 kênh, dùng trong ResNet-18 và ResNet-34. Phải: khối bottleneck của ResNet-50, 101 và 152, đi theo 256 → 64 → 64 → 256. Ở cả hai, đường tắt đồng nhất được cộng vào trước ReLU cuối cùng. BatchNorm sau mỗi phép tích chập không được vẽ.
 <span class="nb-credit">Nguồn: He, Zhang, Ren và Sun (2015), <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>, Fig. 5.</span></figcaption>
 </figure>
 
@@ -208,23 +208,9 @@ Mỗi khối residual góp thừa số $$1 + F' = 0.8$$, và $$0.8^{10} \approx 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Một mạng thường 56 lớp kết thúc với lỗi huấn luyện cao hơn mạng 20 lớp. Vì sao đây không phải là overfitting?</summary>
-
-Overfitting nghĩa là lỗi huấn luyện thấp mà lỗi kiểm tra cao; ở đây chính lỗi huấn luyện đã tệ hơn. Mạng 56 lớp có thể chép mạng 20 lớp và cho 36 lớp thừa tính hàm đồng nhất, nên chắc chắn tồn tại một lời giải ít nhất tốt bằng. Bộ tối ưu không tìm ra nó: đó là bài toán suy giảm, một thất bại về tối ưu (xem [Mạng sâu hơn mà huấn luyện tệ hơn](#deeper-networks-that-train-worse)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Có người thay mọi đường tắt đồng nhất trong ResNet bằng một phép tích chập $$1 \times 1$$ được học, "cho linh hoạt hơn". Họ mất gì?</summary>
 
 Mất đường đi thông suốt cho gradient. Với đường tắt đồng nhất, Jacobian của khối là $$I + \partial F / \partial x$$, nên gradient thượng nguồn đi qua nguyên vẹn; nếu mọi đường tắt đều có một $$W_s$$ được học, gradient lại bị nhân với một ma trận trọng số ở mỗi khối. Đường tắt chiếu chỉ nên đặt ở những chỗ kích thước thay đổi.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một ResNet có 6 khối residual. Có bao nhiêu đường đi từ đầu vào đến đầu ra, và bao nhiêu trong số đó đi qua đúng 3 nhánh?</summary>
-
-Ở mỗi khối ta chọn đi đường tắt hoặc đi nhánh, nên có $$2^6 = 64$$ đường đi. Số đường đi qua đúng 3 nhánh là $$\binom{6}{3} = 20$$, cũng là độ dài hay gặp nhất (xem [Nhiều đường đi với độ dài khác nhau](#many-paths-of-different-lengths)).
 
 </details>
 

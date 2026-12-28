@@ -1,6 +1,6 @@
 ---
 title: Activation Functions
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
@@ -213,20 +213,6 @@ Use $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. At $$z = 0$$, $$\sigma = 1/2$$ an
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why can a network of twenty linear layers with no activation function represent nothing more than a single linear layer?</summary>
-
-A composition of linear maps is linear: $$W^{(2)} W^{(1)} x = W x$$ with $$W = W^{(2)} W^{(1)}$$, and with biases the result is still one affine map. Any non-polynomial $$\phi$$ between the layers breaks the collapse (see [Two jobs for one small function](#two-jobs-for-one-small-function)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Sigmoids are a poor choice for hidden layers. Should you therefore also remove the sigmoid from the output of a binary classifier?</summary>
-
-No. At the output the sigmoid is paired with binary cross-entropy, and the gradient with respect to the logit is simply $$p - y$$: the log in the loss cancels the sigmoid's flat tails. The saturation problem only bites when sigmoids are stacked in hidden layers (see [Output activations are a different question](#output-activations-are-a-different-question)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">After a gradient spike, a third of the units in a ReLU layer output 0 on every training example. Why do they not recover on their own, and what would prevent this?</summary>
 
 When $$z = w^\top x + b < 0$$ for every input, the unit's slope is 0 everywhere, so every weight feeding it gets zero gradient and nothing can move it back: the units are dead. A smaller learning rate (or gradient clipping) avoids the spike, and Leaky ReLU, ELU, GELU or SiLU keep a non-zero slope for negative inputs.
@@ -237,13 +223,6 @@ When $$z = w^\top x + b < 0$$ for every input, the unit's slope is 0 everywhere,
 <summary markdown="span">A Transformer with $$d = 768$$ has a ReLU MLP of hidden width $$4d$$. What hidden width keeps the parameter count the same if you switch to SwiGLU?</summary>
 
 The ReLU MLP has two $$d \times 4d$$ matrices, $$8d^2$$ weights. SwiGLU has three $$d \times h$$ matrices, $$3dh$$ weights, so $$h = 8d/3 = 2048$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A colleague says: "SwiGLU beats ReLU because SiLU is smooth." Which rows of the comparison table speak against this?</summary>
-
-The ungated SiLU MLP (1.683) is no better than ReLU (1.677), so smoothness alone does not help there. ReGLU, whose gate has a kink, reaches 1.645, and the bilinear layer, with no nonlinearity in the gate, 1.648. What the better models share is the product of two learned projections (see [Does the gate really help?](#does-the-gate-really-help)).
 
 </details>
 

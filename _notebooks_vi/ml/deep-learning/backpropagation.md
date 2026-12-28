@@ -1,7 +1,7 @@
 ---
 title: Backpropagation
 subtitle: "Lan truyền ngược"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [deep-learning, optimization]
 ---
@@ -114,7 +114,7 @@ Loss là một số vô hướng duy nhất, còn tham số thì rất nhiều. 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/backpropagation-forward-vs-reverse-mode.png" alt="Hai bản sao của cùng một đồ thị tính toán, đầu vào a và b ở dưới, c và d ở giữa, e ở trên cùng; các cạnh mang đạo hàm cục bộ dc/da = 1, dc/db = 1, dd/db = 1, de/dc = 2, de/dd = 3. Bản trên: các nút chứa đạo hàm theo b: da/db = 0, db/db = 1, dc/db = 1, dd/db = 1, de/db = 5. Bản dưới: các nút chứa đạo hàm của e: de/de = 1, de/dc = 2, de/dd = 3, de/da = 2, de/db = 5." width="460" loading="lazy">
-<figcaption>Hình 1. Hai chế độ trên e = (a + b)(b + 1) tại a = 2, b = 1, với c = a + b và d = b + 1; các ô trên cạnh là đạo hàm cục bộ. Trên: chế độ xuôi khởi đầu tại b; một lượt đi lên cho đạo hàm của mọi nút nhưng chỉ theo b, nên muốn có ∂e/∂a phải chạy thêm một lượt nữa. Dưới: chế độ ngược khởi đầu tại e; một lượt đi xuống cho cùng lúc ∂e/∂a = 2 và ∂e/∂b = 5. Với một loss và hàng triệu tham số, chế độ ngược cần một lượt, trong khi chế độ xuôi cần hàng triệu lượt.
+<figcaption>Hình 1. Hai chế độ trên e = (a + b)(b + 1) tại a = 2, b = 1, với c = a + b và d = b + 1; các ô trên cạnh là đạo hàm cục bộ. Trên: chế độ xuôi khởi đầu tại b; một lượt đi lên cho đạo hàm của mọi nút nhưng chỉ theo b, nên muốn có ∂e/∂a phải chạy thêm một lượt nữa. Dưới: chế độ ngược khởi đầu tại e; một lượt đi xuống cho cùng lúc ∂e/∂a = 2 và ∂e/∂b = 5.
 <span class="nb-credit">Nguồn: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, mục "Computational Victories" (hai hình xếp chồng).</span></figcaption>
 </figure>
 
@@ -123,7 +123,7 @@ Chính những activation được lưu lại này, chứ không phải trọng 
 ## Gradient biến mất và gradient bùng nổ {#vanishing-and-exploding-gradients}
 Với một mạng sâu thông thường $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, Jacobian của mỗi lớp là $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, và gradient đến được lớp đầu tiên là tích của tất cả chúng, như trong chuỗi VJP ở trên. Nếu mỗi thừa số làm chuẩn (norm) của gradient thay đổi khoảng $$\rho$$ lần, thì sau $$K$$ lớp hệ số đó là $$\rho^K$$: với 50 lớp, $$0.9^{50} \approx 0.005$$ còn $$1.1^{50} \approx 117$$. Sigmoid còn làm tình hình tệ hơn, vì $$\sigma'(z) \le \tfrac14$$: mười lớp sigmoid có thể làm gradient co lại $$4^{-10} \approx 10^{-6}$$ lần.
 
-Mọi cách chữa đều nhắm tới $$\rho \approx 1$$: [[ReLU]] có độ dốc đúng bằng 1 ở vùng hoạt động; khởi tạo He chọn thang đo trọng số sao cho hệ số mỗi lớp trung bình bằng 1 (chứng minh trong [[Neural Networks]]); chuẩn hóa (normalization) điều chỉnh lại thang đo của activation ở mọi lớp ([[Initialization and Normalization]]). [[Residual Connections]] thì thay đổi chính Jacobian: với $$y = x + f(x)$$,
+Mọi cách chữa đều nhắm tới $$\rho \approx 1$$: [[ReLU]] có độ dốc đúng bằng 1 ở vùng hoạt động; khởi tạo He chọn thang đo trọng số sao cho hệ số mỗi lớp trung bình bằng 1, còn chuẩn hóa (normalization) điều chỉnh lại thang đo của activation ở mọi lớp (cả hai đều có trong [[Initialization and Normalization]]). [[Residual Connections]] thì thay đổi chính Jacobian: với $$y = x + f(x)$$,
 
 $$
 \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,
@@ -145,13 +145,6 @@ Lượt xuôi: $$z = 2$$, $$h = 2$$, $$\hat y = 2$$, $$L = 0.5$$. Lượt ngư�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao ta tính đạo hàm theo chiều ngược, từ loss trở về, chứ không theo chiều xuôi từ đầu vào?</summary>
-
-Chỉ có một loss vô hướng nhưng lại có rất nhiều tham số. Một lượt ngược từ loss cho đạo hàm theo mọi tham số cùng lúc, còn một lượt xuôi chỉ cho đạo hàm theo một đầu vào, nên chế độ xuôi cần một lượt cho mỗi tham số (xem [Vì sao đi ngược, và cái giá về bộ nhớ](#why-backwards-and-what-it-costs-in-memory)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Một vòng lặp huấn luyện PyTorch gọi `loss.backward()` và `optimizer.step()` ở mỗi bước nhưng không bao giờ gọi `optimizer.zero_grad()`. Chuyện gì sẽ xảy ra?</summary>
 
 Framework cộng dồn gradient bằng `+=`, nên gradient của mỗi bước bị cộng vào tất cả các gradient trước đó. Bước cập nhật khi đó dùng tổng của mọi gradient cũ thay vì gradient hiện tại, và quá trình huấn luyện sớm trở nên thất thường.
@@ -166,13 +159,6 @@ Khi một giá trị rẽ nhánh, gradient từ các nhánh được cộng lạ
 $$
 \frac{\partial L}{\partial v} = 1 \cdot 3 + 0.5 \cdot 2v = 3 + 2 = 5 .
 $$
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao huấn luyện mạng trên một batch tốn bộ nhớ hơn nhiều so với chạy suy luận trên chính batch đó?</summary>
-
-Lượt ngược cần các giá trị lượt xuôi của mọi lớp (ví dụ $$h$$ trong $$\partial L / \partial W = \delta h^\top$$), nên mọi activation phải được giữ lại cho đến khi lượt ngược dùng đến. Khi suy luận, mỗi activation có thể bỏ đi ngay khi lớp sau đã đọc xong. Activation checkpointing đổi phần bộ nhớ này lấy việc tính lại.
 
 </details>
 

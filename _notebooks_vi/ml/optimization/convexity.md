@@ -1,7 +1,7 @@
 ---
 title: Convexity
 subtitle: "Tính lồi"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -36,7 +36,7 @@ Gradient descent chỉ nhìn thấy độ dốc tại chỗ nó đang đứng. T
 <text class="ts tc" x="362.2" y="229.5">min toàn cục</text>
 <text class="ts tc" x="528.8" y="183.6">min cục bộ</text>
 </svg>
-<figcaption>Hình 1. Trái: một hàm lồi; dây cung nối hai điểm bất kỳ của đồ thị luôn nằm trên hoặc chạm đồ thị, và chỉ có một cực tiểu duy nhất. Phải: một hàm không lồi có một cực tiểu toàn cục và một cực tiểu cục bộ. Dây cung nối hai cực tiểu đi qua bên dưới cái gò ở giữa, vi phạm tính lồi. Gradient descent xuất phát ở bên phải cái gò sẽ kết thúc trong thung lũng kém hơn.</figcaption>
+<figcaption>Hình 1. Trái: một hàm lồi và một dây cung của nó. Phải: một hàm không lồi có một cực tiểu toàn cục và một cực tiểu cục bộ, cùng dây cung nối hai điểm đó.</figcaption>
 </figure>
 
 ## Tập lồi và hàm lồi {#convex-sets-and-convex-functions}
@@ -221,23 +221,9 @@ Mỗi bước nhân khoảng cách với nhiều nhất $$1 - 1/\kappa = 0.99$$.
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Với một loss lồi khả vi, vì sao một điểm có gradient bằng 0 chắc chắn là cực tiểu toàn cục?</summary>
-
-Tính lồi nghĩa là mọi mặt phẳng tiếp xúc đều nằm dưới đồ thị: $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$ với mọi $$y$$. Khi $$\nabla f(x) = 0$$, bất đẳng thức này thành $$f(y) \ge f(x)$$ ở mọi nơi (xem [Vì sao mọi cực tiểu cục bộ đều là toàn cục](#why-every-local-minimum-is-global)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">"Bình phương tối thiểu là bài toán lồi, nên nó luôn có đúng một vector trọng số tốt nhất." Có đúng không?</summary>
 
 Không. Tính lồi đảm bảo mọi cực tiểu đều là toàn cục, chứ không đảm bảo chỉ có một. Khi các đặc trưng cộng tuyến, $$X^\top X$$ suy biến và các điểm cực tiểu tạo thành cả một đường thẳng hay mặt phẳng. Thêm phạt L2 sẽ làm bài toán lồi mạnh và điểm cực tiểu trở nên duy nhất.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Sai số bình phương là hàm lồi theo giá trị dự đoán. Vì sao loss huấn luyện của một mạng hai lớp dùng sai số bình phương vẫn không lồi theo các trọng số?</summary>
-
-Tính lồi được giữ khi hợp với một ánh xạ affine của tham số, nhưng dự đoán của mạng không affine theo trọng số: các lớp nhân các trọng số với nhau. Ngay cả $$(w_1 w_2 - 1)^2$$ đã có cực tiểu tại $$(1, 1)$$ và $$(-1, -1)$$ nhưng loss bằng 1 tại trung điểm của chúng. Ngược lại, chỉ huấn luyện một lớp đầu ra tuyến tính trên các đặc trưng đã đóng băng thì là bài toán lồi.
 
 </details>
 

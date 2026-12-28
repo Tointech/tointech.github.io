@@ -1,6 +1,6 @@
 ---
 title: Neural Networks
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
@@ -16,8 +16,6 @@ aliases: [MLP, Multilayer Perceptron]
 A single **neuron** is a tiny linear model: take a weighted sum of the inputs, add a bias, and pass the result through a nonlinearity (for example, set negatives to zero). It answers one simple question about the input, such as "is it brighter on the left than on the right?".
 
 A **layer** is many neurons looking at the same input in parallel, each asking a different question. A **multilayer perceptron (MLP)** feeds the answers of one layer as the input of the next, so later layers ask questions about the answers to earlier questions. Nobody designs these questions: the weights are tuned by gradient descent to make the loss small, and useful features emerge.
-
-The nonlinearity between the layers is essential, and depth is what makes the features reusable; both are explained below.
 
 ## The multilayer perceptron
 
@@ -85,7 +83,7 @@ which is one linear layer with weights $$W$$ and bias $$b$$. By induction, any n
 
 With ReLU, each hidden unit splits the input space with a hyperplane ($$w_j^\top x + b_j = 0$$) and is linear on each side. The whole network is therefore **piecewise linear**: the hyperplanes cut the input space into regions, and inside each region the network is an ordinary linear function. Learning means placing the cuts and choosing the slopes.
 
-Figure 2 builds such a function step by step for a scalar input and three hidden units: each unit computes a line, the ReLU clips it at zero (creating one kink), the output layer scales the clipped lines, and their sum is a piecewise-linear curve with one kink per hidden unit.
+Figure 2 builds such a function step by step for a scalar input and three hidden units.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/neural-networks-relu-build-up.png" alt="Ten small plots of output against input x on the interval 0 to 2. Row one: three straight lines theta_10 + theta_11 x, theta_20 + theta_21 x and theta_30 + theta_31 x. Row two: the same lines after the ReLU, each flat at zero on one side of a kink. Row three: the clipped lines multiplied by weights phi_1, phi_2, phi_3. Bottom: their sum plus phi_0, a piecewise-linear curve with three kinks; one linear region between two kinks is shaded grey." width="560" loading="lazy">
@@ -130,36 +128,11 @@ The counting argument extends to general networks. Figure 4 plots how many linea
 
 ## Initialization: why the scale of the weights matters
 
-Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. With $$n$$ inputs per unit, random weights of variance $$\sigma^2$$ and ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ by a fixed factor:
+Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. With $$n$$ inputs per unit, random weights of variance $$\sigma^2$$ and ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ by a fixed factor (derived in [[Initialization and Normalization]]):
 
 $$
 \mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
 $$
-
-<details class="nb-more" markdown="1">
-<summary markdown="span">Where the factor comes from</summary>
-
-Take one layer $$z = W h$$ whose weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma^2$$, and independent of the input $$h \in \mathbb{R}^{n}$$. One output coordinate is a sum of $$n$$ terms:
-
-$$
-z_i = \sum_{j=1}^{n} W_{ij} h_j .
-$$
-
-Each term has mean $$\mathbb{E}[W_{ij}]\,\mathbb{E}[h_j] = 0$$ and variance
-
-$$
-\mathrm{Var}(W_{ij} h_j) = \mathbb{E}[W_{ij}^2]\, \mathbb{E}[h_j^2] = \sigma^2\, \mathbb{E}[h_j^2] .
-$$
-
-The terms are uncorrelated (each contains a different weight with mean 0), so their variances add:
-
-$$
-\mathrm{Var}(z_i) = n \sigma^2 \, \mathbb{E}[h_j^2] .
-$$
-
-If $$h = \mathrm{ReLU}(z')$$ for a previous pre-activation $$z'$$ that is symmetric around 0, ReLU zeroes half of it, so $$\mathbb{E}[h_j^2] = \tfrac12 \mathrm{Var}(z')$$. Putting the two together gives the factor above.
-
-</details>
 
 After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric progression, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
 
@@ -198,20 +171,6 @@ First layer: $$20 \cdot 64 + 64 = 1{,}344$$ (weights plus biases). Second layer:
 <summary markdown="span">A ReLU network has width $$n = 256$$ in every layer. What weight variance keeps the activations at a constant scale, and what happens over 50 layers if you use $$\sigma^2 = 1/n$$ instead?</summary>
 
 He initialization, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialization](#initialization-why-the-scale-of-the-weights-matters)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">One hidden layer is already a universal approximator. Why do we still build deep networks?</summary>
-
-The theorem says nothing about how many units are needed. Composition multiplies linear pieces while width only adds them: $$k$$ stacked tent maps use $$2k$$ ReLUs for $$2^k$$ pieces, where one hidden layer needs at least $$2^k - 1$$ units. Deep networks reuse intermediate features and reach the same accuracy with far fewer parameters (see [Width versus depth](#width-versus-depth)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">You end a classifier with a softmax layer and feed its output to your library's cross-entropy loss. What is wrong?</summary>
-
-Most libraries' cross-entropy losses expect raw logits and apply the softmax internally, so the softmax is applied twice. The squashed scores give the wrong loss and weak gradients; remove your own softmax and pass the logits.
 
 </details>
 

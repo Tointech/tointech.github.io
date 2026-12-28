@@ -1,6 +1,6 @@
 ---
 title: Backpropagation
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [deep-learning, optimization]
 ---
@@ -113,7 +113,7 @@ The loss is one scalar and there are many parameters. Going backwards from the s
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/backpropagation-forward-vs-reverse-mode.png" alt="Two copies of the same computation graph with inputs a and b at the bottom, c and d in the middle and e at the top; edges carry local derivatives dc/da = 1, dc/db = 1, dd/db = 1, de/dc = 2, de/dd = 3. Top copy: nodes hold derivatives with respect to b: da/db = 0, db/db = 1, dc/db = 1, dd/db = 1, de/db = 5. Bottom copy: nodes hold derivatives of e: de/de = 1, de/dc = 2, de/dd = 3, de/da = 2, de/db = 5." width="460" loading="lazy">
-<figcaption>Figure 1. Both modes on e = (a + b)(b + 1) at a = 2, b = 1, with c = a + b and d = b + 1; the boxes on the edges are the local derivatives. Top, forward mode seeded at b: one upward sweep gives the derivative of every node with respect to b only, so ∂e/∂a needs a second sweep. Bottom, reverse mode seeded at e: one downward sweep gives ∂e/∂a = 2 and ∂e/∂b = 5 together. With one loss and millions of parameters, reverse mode needs one sweep where forward mode needs millions.
+<figcaption>Figure 1. Both modes on e = (a + b)(b + 1) at a = 2, b = 1, with c = a + b and d = b + 1; the boxes on the edges are the local derivatives. Top, forward mode seeded at b: one upward sweep gives the derivative of every node with respect to b only, so ∂e/∂a needs a second sweep. Bottom, reverse mode seeded at e: one downward sweep gives ∂e/∂a = 2 and ∂e/∂b = 5 together.
 <span class="nb-credit">Source: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, section "Computational Victories" (two figures stacked).</span></figcaption>
 </figure>
 
@@ -122,7 +122,7 @@ Those stored activations, not the weights, usually dominate training memory; see
 ## Vanishing and exploding gradients
 For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$K$$ layers the scale is $$\rho^K$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
 
-The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialization sets the weight scale so the per-layer factor is 1 on average (derived in [[Neural Networks]]); normalization rescales activations at every layer ([[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
+The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialization sets the weight scale so the per-layer factor is 1 on average, and normalization rescales activations at every layer (both in [[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
 
 $$
 \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,
@@ -144,13 +144,6 @@ Forward: $$z = 2$$, $$h = 2$$, $$\hat y = 2$$, $$L = 0.5$$. Backward: $$\partial
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why do we compute derivatives backwards from the loss rather than forwards from the inputs?</summary>
-
-There is one scalar loss and many parameters. One backward sweep from the loss gives the derivative with respect to every parameter at once, while a forward sweep gives the derivatives with respect to only one input, so forward mode would need one sweep per parameter (see [Why backwards, and what it costs in memory](#why-backwards-and-what-it-costs-in-memory)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">A training loop in PyTorch calls `loss.backward()` and `optimizer.step()` every step but never calls `optimizer.zero_grad()`. What goes wrong?</summary>
 
 Frameworks accumulate gradients with `+=`, so each step's gradient is added to all the previous ones. The update then uses the running sum of every past gradient instead of the current one, and training soon behaves erratically.
@@ -165,13 +158,6 @@ Gradients from the branches of a fan-out are added:
 $$
 \frac{\partial L}{\partial v} = 1 \cdot 3 + 0.5 \cdot 2v = 3 + 2 = 5 .
 $$
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why does training a network on a batch need far more memory than running inference on the same batch?</summary>
-
-The backward pass needs the forward values of every layer (for example $$h$$ in $$\partial L / \partial W = \delta h^\top$$), so all activations must be kept until it uses them. Inference can discard each activation as soon as the next layer has read it. Activation checkpointing trades this memory for recomputation.
 
 </details>
 

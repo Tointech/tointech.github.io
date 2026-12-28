@@ -1,6 +1,6 @@
 ---
 title: Convexity
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -35,7 +35,7 @@ The property that separates the two is about chords. Pick any two points on the 
 <text class="ts tc" x="362.2" y="229.5">global min</text>
 <text class="ts tc" x="528.8" y="183.6">local min</text>
 </svg>
-<figcaption>Figure 1. Left: a convex function; the chord between any two points of the graph lies on or above it, and there is a single minimum. Right: a non-convex function with a global and a local minimum. The chord joining the two minima passes below the hump between them, which violates convexity. Gradient descent started right of the hump ends in the worse valley.</figcaption>
+<figcaption>Figure 1. Left: a convex function and one of its chords. Right: a non-convex function with a global and a local minimum, and the chord joining them.</figcaption>
 </figure>
 
 ## Convex sets and convex functions
@@ -220,23 +220,9 @@ Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. The cut is guar
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">For a convex differentiable loss, why is a point with zero gradient guaranteed to be a global minimum?</summary>
-
-Convexity means every tangent plane lies below the graph: $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$ for all $$y$$. With $$\nabla f(x) = 0$$ this reads $$f(y) \ge f(x)$$ everywhere (see [Why every local minimum is global](#why-every-local-minimum-is-global)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">"Least squares is convex, so it always has exactly one best weight vector." Is that right?</summary>
 
 No. Convex guarantees that every minimum is global, not that there is only one. With collinear features $$X^\top X$$ is singular and the minimizers form a whole line or plane. An L2 penalty makes the problem strongly convex and the minimizer unique.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Squared error is convex in the prediction. Why is the training loss of a two-layer network with squared error still not convex in its weights?</summary>
-
-Convexity survives composition with an affine map of the parameters, but the network's prediction is not affine in its weights: layers multiply weights together. Already $$(w_1 w_2 - 1)^2$$ has minima at $$(1, 1)$$ and $$(-1, -1)$$ and loss 1 at their midpoint. Training only a linear head on frozen features, by contrast, is convex.
 
 </details>
 

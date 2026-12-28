@@ -1,7 +1,7 @@
 ---
 title: Stochastic Gradient Descent
 subtitle: "Gradient descent ngẫu nhiên"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -60,13 +60,13 @@ $$
 \mathbb{E}[\hat g] = \frac{1}{b}\sum_{j=1}^{b} \mathbb{E}\big[\nabla \ell_{i_j}(\theta)\big] = \frac{1}{b} \cdot b \cdot \nabla L(\theta) = \nabla L(\theta).
 $$
 
-Lập luận này chỉ cần từng chỉ số, khi xét riêng lẻ, có phân phối đều. Vì thế nó vẫn đúng khi batch được rút không hoàn lại (như khi xáo trộn theo epoch). Xét trung bình, một bước SGD chính là một bước gradient đầy đủ.
+Lập luận này chỉ cần từng chỉ số, khi xét riêng lẻ, có phân phối đều. Vì thế nó vẫn đúng khi batch được rút không hoàn lại (như khi xáo trộn theo epoch).
 
 ## Nhiễu thay đổi thế nào theo batch size {#how-the-noise-scales-with-batch-size}
 
 Lấy trung bình làm nhiễu triệt tiêu bớt: khi một mẫu kéo quá sang trái còn mẫu khác kéo quá sang phải, hai lực kéo bù trừ nhau một phần. Gọi $$\sigma^2$$ là độ phân tán của gradient từng mẫu quanh giá trị trung bình của chúng. Với một batch gồm $$b$$ mẫu rút độc lập, độ phân tán này nhỏ đi $$b$$ lần, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$.
 
-Đặt $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ là độ phân tán của các gradient từng mẫu quanh giá trị trung bình của chúng (tổng phương sai trên mọi tọa độ). Nếu $$b$$ chỉ số được rút độc lập (có hoàn lại), phương sai của tổng các số hạng độc lập bằng tổng các phương sai:
+Viết bằng ký hiệu, $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ (tổng phương sai trên mọi tọa độ). Nếu $$b$$ chỉ số được rút độc lập (có hoàn lại), phương sai của tổng các số hạng độc lập bằng tổng các phương sai:
 
 $$
 \operatorname{Var}[\hat g] = \frac{1}{b^2} \sum_{j=1}^{b} \operatorname{Var}\big[\nabla \ell_{i_j}\big] = \frac{1}{b^2} \cdot b\, \sigma^2 = \frac{\sigma^2}{b}.
@@ -106,7 +106,7 @@ Nghiệm bình phương tối thiểu là $$w^\star = \sum x_i y_i / \sum x_i^2 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Quả cầu lớn cỡ nào? Phép tính một chiều</summary>
 
-Với $$\eta$$ cố định, SGD không hội tụ về điểm cực tiểu; nó cứ rung lắc mãi bên trong một **quả cầu nhiễu (noise ball)** quanh điểm đó. Một hàm bậc hai một chiều cho thấy quả cầu này lớn cỡ nào. Đặt $$L(w) = \tfrac{a}{2} w^2$$ (cực tiểu tại 0, độ cong $$a$$), và mô hình hóa gradient mini-batch bằng gradient thật cộng một nhiễu độc lập, $$\hat g = a w + \xi$$ với $$\mathbb{E}[\xi] = 0$$ và $$\operatorname{Var}[\xi] = s^2 / b$$. Một bước:
+Đặt $$L(w) = \tfrac{a}{2} w^2$$ (cực tiểu tại 0, độ cong $$a$$), và mô hình hóa gradient mini-batch bằng gradient thật cộng một nhiễu độc lập, $$\hat g = a w + \xi$$ với $$\mathbb{E}[\xi] = 0$$ và $$\operatorname{Var}[\xi] = s^2 / b$$. Một bước:
 
 $$
 w_{t+1} = w_t - \eta (a w_t + \xi_t) = (1 - \eta a)\, w_t - \eta\, \xi_t .
@@ -196,13 +196,6 @@ Gradient đầy đủ là trung bình, $$4/4 = 1$$. Các độ lệch là $$-5, 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Với learning rate cố định, loss của SGD ngừng cải thiện và cứ dao động ở giai đoạn cuối huấn luyện. Vì sao, và có hai cách khắc phục nào?</summary>
-
-Tại điểm cực tiểu, gradient trung bình bằng 0 nhưng gradient của từng ví dụ thì không, nên bước nào cũng vẫn dịch chuyển: SGD rung lắc trong một quả cầu nhiễu có phương sai tỉ lệ với $$\eta/b$$ (xem [Quả cầu nhiễu](#the-noise-ball-why-sgd-never-quite-settles)). Hãy giảm dần learning rate về cuối quá trình huấn luyện, hoặc dùng batch lớn hơn.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">File huấn luyện được sắp xếp theo lớp (toàn mèo, rồi toàn chó), và các mini-batch được lấy theo đúng thứ tự trong file, không xáo trộn. Sai ở đâu?</summary>
 
 Các mini-batch liên tiếp không còn là mẫu ngẫu nhiên, nên mỗi gradient là một ước lượng bị chệch của gradient đầy đủ: một thời gian mô hình chỉ thấy mèo và bị đẩy về phía "mèo", rồi lại chỉ thấy chó. Quá trình huấn luyện dao động mạnh. Hãy xáo trộn dữ liệu ở mỗi epoch.
@@ -213,13 +206,6 @@ Các mini-batch liên tiếp không còn là mẫu ngẫu nhiên, nên mỗi gra
 <summary markdown="span">Bạn chuyển một thiết lập SGD đang chạy tốt từ batch size 256 lên 2048 để dùng thêm GPU, giữ nguyên learning rate. Nên dự đoán điều gì, và người ta thường điều chỉnh thế nào?</summary>
 
 Với cùng $$\eta$$, mỗi bước đi được quãng đường gần như cũ nhưng số bước mỗi epoch ít đi 8 lần, nên tiến độ trên mỗi epoch giảm. Linear scaling rule nhân $$\eta$$ lên 8 lần, thường kèm warmup, và còn đúng chừng nào batch chưa vượt batch size tới hạn và $$8\eta$$ chưa vượt ngưỡng ổn định.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao hầu hết các lần huấn luyện tăng dần learning rate trong những bước đầu thay vì bắt đầu ngay từ giá trị đỉnh?</summary>
-
-Lúc khởi tạo, gradient và độ cong có thể lớn, mà một bước chỉ ổn định khi $$\eta$$ nhỏ hơn khoảng $$2/\lambda_{\max}$$, nên learning rate đỉnh có thể làm những bước đầu phân kỳ. Warmup cho tham số thời gian đi tới một vùng êm hơn trước; với Adam, nó còn cho các trung bình trượt của bình phương gradient thời gian để trở nên đáng tin.
 
 </details>
 

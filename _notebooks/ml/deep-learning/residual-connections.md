@@ -1,6 +1,6 @@
 ---
 title: Residual Connections
-updated: 2026-12-25
+updated: 2026-12-28
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -69,7 +69,7 @@ Here $$x$$ is the block's input, $$F$$ is a small stack of layers (in the origin
 <rect class="fm" x="340" y="30" width="80" height="26" rx="5"/><rect class="ax" x="340" y="30" width="80" height="26" rx="5"/><text class="t tc" x="380" y="48">ReLU</text>
 <text class="ts" x="428" y="47">y = ReLU(x + F(x))</text>
 </svg>
-<figcaption>Figure 2. A plain block must learn the whole mapping H(x). A residual block learns only the correction F(x); the green skip carries x unchanged around the two layers and adds it back at ⊕. If F’s weights are near zero, the block is (nearly) the identity, and the gradient from y reaches x along the skip without passing through any weight layer.</figcaption>
+<figcaption>Figure 2. A plain block must learn the whole mapping H(x). A residual block learns only the correction F(x); the green skip carries x unchanged around the two layers and adds it back at ⊕.</figcaption>
 </figure>
 
 Now "do nothing" means $$F(x) = 0$$, which is what a block with small weights already computes. The extra 36 layers of the thought experiment are free: if they are not useful they stay near zero, and the network behaves like the shallower one. If they are useful, each block learns a *correction* to what came before. Empirically, the learned residuals in trained ResNets are indeed small, so the reformulation matches what the network wants to do.
@@ -95,7 +95,7 @@ The same difference is visible in the loss itself. Figure 3 plots the training l
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Two 3-D loss surfaces coloured from blue (low) to red (high). Left, residual connections: a smooth, gently sloping surface with a single round funnel at the centre. Right, no residual connections: a chaotic surface of jagged peaks and ridges around a narrow central minimum." width="640" loading="lazy">
-<figcaption>Figure 3. The loss around the trained weights of a 56-layer network, along two random directions in weight space: (a) with residual connections, (b) the same architecture without them. The skips turn a rugged surface into a smooth basin, which is easier for gradient-based training to descend.
+<figcaption>Figure 3. The loss around the trained weights of a 56-layer network, along two random directions in weight space: (a) with residual connections, (b) the same architecture without them.
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.13 (adapted there from Li et al., 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -153,7 +153,7 @@ Figure 5 shows both blocks as drawn in the ResNet paper.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-resnet-blocks.png" alt="Two residual block diagrams. Left: a 64-dimensional input passes through a 3x3, 64 convolution, a ReLU and a second 3x3, 64 convolution; a curved shortcut carries the input around both, the two are added, and a ReLU follows. Right: a 256-dimensional input passes through 1x1, 64, ReLU, 3x3, 64, ReLU, and 1x1, 256; a curved shortcut carries the input around them to the addition, followed by a ReLU." width="640" loading="lazy">
-<figcaption>Figure 5. The two residual blocks of the original ResNet. Left: the basic block, two 3×3 convolutions on 64 channels, used in ResNet-18 and ResNet-34. Right: the bottleneck block of ResNet-50, 101 and 152: a 1×1 convolution reduces 256 channels to 64, a 3×3 convolution works at 64, and a second 1×1 convolution restores 256. In both, the identity shortcut is added before the last ReLU. The BatchNorm after each convolution is not drawn.
+<figcaption>Figure 5. The two residual blocks of the original ResNet. Left: the basic block, two 3×3 convolutions on 64 channels, used in ResNet-18 and ResNet-34. Right: the bottleneck block of ResNet-50, 101 and 152, going 256 → 64 → 64 → 256. In both, the identity shortcut is added before the last ReLU. The BatchNorm after each convolution is not drawn.
 <span class="nb-credit">Source: He, Zhang, Ren and Sun (2015), <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>, Fig. 5.</span></figcaption>
 </figure>
 
@@ -207,23 +207,9 @@ Each residual block contributes $$1 + F' = 0.8$$, and $$0.8^{10} \approx 0.107$$
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A plain 56-layer network ends with higher training error than a 20-layer one. Why is this not overfitting?</summary>
-
-Overfitting means low training error and high test error; here the training error itself is worse. A 56-layer network could copy the 20-layer one and make its 36 extra layers compute the identity, so a solution at least as good exists. The optimizer fails to find it: this is the degradation problem, an optimization failure (see [Deeper networks that train worse](#deeper-networks-that-train-worse)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Someone replaces every identity skip in a ResNet with a learned $$1 \times 1$$ convolution "for extra flexibility". What do they lose?</summary>
 
 The clean gradient path. With an identity skip the block's Jacobian is $$I + \partial F / \partial x$$, so the upstream gradient passes through unchanged; with a learned $$W_s$$ on every skip, the gradient is multiplied by a weight matrix at every block again. Projection shortcuts belong only where the shape changes.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A ResNet has 6 residual blocks. How many paths lead from input to output, and how many of them pass through exactly 3 branches?</summary>
-
-Each block offers a choice of skip or branch, so there are $$2^6 = 64$$ paths. Those through exactly 3 branches number $$\binom{6}{3} = 20$$, the most common length (see [Many paths of different lengths](#many-paths-of-different-lengths)).
 
 </details>
 

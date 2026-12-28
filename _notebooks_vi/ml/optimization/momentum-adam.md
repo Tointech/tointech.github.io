@@ -1,6 +1,6 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -150,7 +150,7 @@ Hình 1 cho thấy hệ quả trên cái bát. Vì mọi tọa độ đều dị
 <line class="c3 thick" x1="306" y1="46" x2="330" y2="46"/><text class="t" x="336" y="50">momentum, η = 0.03, β = 0.7</text>
 <line class="c2 thick" x1="306" y1="64" x2="330" y2="64"/><text class="t" x="336" y="68">Adam, η = 0.3</text>
 </svg>
-<figcaption>Hình 1. Bốn mươi bước của ba optimizer trên L = ½(x² + 10y²) từ điểm (−4, 2.5). Gradient descent (xanh dương) lao xuống theo hướng y dốc trước rồi bò dọc theo x, kết thúc ở loss 0.70. Momentum (xanh lá) vọt quá theo y nhưng chạy nhanh dọc x và kết thúc ở gần 5·10⁻⁶. Adam (cam) di chuyển cả hai tọa độ với tốc độ gần như nhau, nên nó đi chéo; với η = 0.3 cố định, sau đó nó đi vòng quanh điểm cực tiểu và kết thúc ở loss 0.14. Adam không có learning rate giảm dần thì không dừng lại được.</figcaption>
+<figcaption>Hình 1. Bốn mươi bước của ba optimizer trên L = ½(x² + 10y²) từ điểm (−4, 2.5). Gradient descent (xanh dương) lao xuống theo hướng y dốc trước rồi bò dọc theo x, kết thúc ở loss 0.70. Momentum (xanh lá) vọt quá theo y nhưng chạy nhanh dọc x và kết thúc ở gần 5·10⁻⁶. Adam (cam) di chuyển cả hai tọa độ với tốc độ gần như nhau, nên nó đi chéo; với η = 0.3 cố định, sau đó nó đi vòng quanh điểm cực tiểu và kết thúc ở loss 0.14.</figcaption>
 </figure>
 
 Cái bát chỉ là đồ chơi. Hình 2 chạy cùng ba optimizer đó trên một bài toán thật, nơi bài toán có điều kiện xấu (ill-conditioned) chỉ vì một lý do rất bình thường là đơn vị đo: logistic regression trên số đo chim cánh cụt được ghi bằng milimét và gam.
@@ -246,23 +246,9 @@ $$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, t
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao momentum giúp ích nhiều nhất trong một thung lũng dài và hẹp?</summary>
-
-Vận tốc là tổng các gradient quá khứ với trọng số giảm theo cấp số nhân. Dọc đáy thung lũng, gradient giữ nguyên dấu nên cộng dồn tới khoảng $$g/(1 - \beta)$$ (lớn gấp 10 lần với $$\beta = 0.9$$); theo chiều ngang thung lũng, gradient đổi dấu liên tục nên triệt tiêu một phần, còn khoảng $$g/(1 + \beta)$$. Hướng chậm được tăng tốc và đường zig-zag được dập bớt (xem [Gradient nhất quán thì cộng dồn](#consistent-gradients-add-up-oscillating-ones-cancel)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Ở bước đầu tiên của Adam, gradient của một tham số là $$0.002$$ và $$\eta = 0.01$$. Tham số di chuyển bao xa, và nếu không hiệu chỉnh độ chệch thì sẽ di chuyển bao xa (với $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$)?</summary>
 
 Có hiệu chỉnh độ chệch thì $$\hat m_1 = g_1$$ và $$\sqrt{\hat v_1} = \lvert g_1 \rvert$$, nên bước đi đúng bằng $$\eta = 0.01$$, bất kể $$g_1$$ lớn hay nhỏ. Không hiệu chỉnh thì tỉ số là $$0.1\,g_1 / \sqrt{0.001\, g_1^2} = 0.1/0.0316 \approx 3.16$$, tức bước đi khoảng $$0.032$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Bạn nhân loss lên 100 lần (chẳng hạn lấy tổng trên batch 100 ví dụ thay vì lấy trung bình). Việc huấn luyện bằng SGD thông thường và bằng Adam sẽ ra sao nếu giữ nguyên learning rate?</summary>
-
-Các bước của SGD lớn gấp 100 lần, nhiều khả năng sẽ phân kỳ nếu không chia $$\eta$$ cho 100. Các bước cập nhật của Adam không đổi: $$\hat m$$ và $$\sqrt{\hat v}$$ cùng tăng 100 lần nên tỉ số giữ nguyên (trừ ảnh hưởng rất nhỏ của $$\epsilon$$), vì $$\eta$$ của nó là độ dài bước tính theo đơn vị của tham số.
 
 </details>
 

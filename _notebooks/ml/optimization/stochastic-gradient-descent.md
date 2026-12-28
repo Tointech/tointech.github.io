@@ -1,6 +1,6 @@
 ---
 title: Stochastic Gradient Descent
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -59,13 +59,13 @@ $$
 \mathbb{E}[\hat g] = \frac{1}{b}\sum_{j=1}^{b} \mathbb{E}\big[\nabla \ell_{i_j}(\theta)\big] = \frac{1}{b} \cdot b \cdot \nabla L(\theta) = \nabla L(\theta).
 $$
 
-This only needs each drawn index to be uniform on its own, so it also holds when the batch is drawn without replacement (as with a shuffled epoch). On average, an SGD step is the full gradient step.
+This only needs each drawn index to be uniform on its own, so it also holds when the batch is drawn without replacement (as with a shuffled epoch).
 
 ## How the noise scales with batch size
 
 Averaging cancels noise: when one example pulls too far left and another too far right, the pulls partly cancel. Call $$\sigma^2$$ the spread of the single-example gradients around their mean. For a batch of $$b$$ examples drawn independently, the spread is $$b$$ times smaller, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$.
 
-Let $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ be the spread of the per-example gradients around their mean (the total variance over all coordinates). If the $$b$$ indices are drawn independently (with replacement), the variance of a sum of independent terms is the sum of their variances:
+In symbols, $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ (the total variance over all coordinates). If the $$b$$ indices are drawn independently (with replacement), the variance of a sum of independent terms is the sum of their variances:
 
 $$
 \operatorname{Var}[\hat g] = \frac{1}{b^2} \sum_{j=1}^{b} \operatorname{Var}\big[\nabla \ell_{i_j}\big] = \frac{1}{b^2} \cdot b\, \sigma^2 = \frac{\sigma^2}{b}.
@@ -105,7 +105,7 @@ The jitter in Figure 1 has a simple cause. Near the minimum the true slope is al
 <details class="nb-more" markdown="1">
 <summary markdown="span">How big is the ball? The 1-D calculation</summary>
 
-With a constant $$\eta$$, SGD does not converge to the minimum; it ends up jittering inside a **noise ball** around it. A 1-D quadratic shows how big the ball is. Let $$L(w) = \tfrac{a}{2} w^2$$ (minimum at 0, curvature $$a$$), and model the mini-batch gradient as the true gradient plus independent noise, $$\hat g = a w + \xi$$ with $$\mathbb{E}[\xi] = 0$$ and $$\operatorname{Var}[\xi] = s^2 / b$$. One step:
+Let $$L(w) = \tfrac{a}{2} w^2$$ (minimum at 0, curvature $$a$$), and model the mini-batch gradient as the true gradient plus independent noise, $$\hat g = a w + \xi$$ with $$\mathbb{E}[\xi] = 0$$ and $$\operatorname{Var}[\xi] = s^2 / b$$. One step:
 
 $$
 w_{t+1} = w_t - \eta (a w_t + \xi_t) = (1 - \eta a)\, w_t - \eta\, \xi_t .
@@ -195,13 +195,6 @@ The full gradient is the mean, $$4/4 = 1$$. The deviations are $$-5, -1, 1, 5$$,
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">With a constant learning rate, SGD's loss stops improving and keeps fluctuating late in training. Why, and what are two remedies?</summary>
-
-At the minimum the average gradient is zero but the per-example gradients are not, so every step still moves: SGD jitters in a noise ball whose variance scales like $$\eta/b$$ (see [The noise ball](#the-noise-ball-why-sgd-never-quite-settles)). Decay the learning rate toward the end of training, or use a larger batch.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">The training file is sorted by class (all cats, then all dogs), and mini-batches are taken in file order without shuffling. What goes wrong?</summary>
 
 Consecutive mini-batches are no longer random samples, so each gradient is a biased estimate of the full gradient: for a while the model only sees cats and is pushed toward "cat", then only dogs. Training oscillates badly. Shuffle the data every epoch.
@@ -212,13 +205,6 @@ Consecutive mini-batches are no longer random samples, so each gradient is a bia
 <summary markdown="span">You move a working SGD setup from batch size 256 to 2048 to use more GPUs, keeping the same learning rate. What should you expect, and what is the usual adjustment?</summary>
 
 With the same $$\eta$$ each step moves about as far as before but you take 8 times fewer steps per epoch, so progress per epoch drops. The linear scaling rule multiplies $$\eta$$ by 8, usually with a warmup, and holds until the batch passes the critical batch size or $$8\eta$$ exceeds the stability limit.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why do most training runs ramp the learning rate up over the first steps instead of starting at the peak value?</summary>
-
-At initialization gradients and curvature can be large, and a step is stable only when $$\eta$$ is below about $$2/\lambda_{\max}$$, so the peak rate can make the first steps diverge. Warmup lets the parameters reach a calmer region first; with Adam it also gives the running averages of squared gradients time to become reliable.
 
 </details>
 

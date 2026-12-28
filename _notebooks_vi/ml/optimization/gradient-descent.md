@@ -1,6 +1,6 @@
 ---
 title: Gradient Descent
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -132,88 +132,8 @@ $$
 trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiện** (condition number). Trong Hình 1, $$\lambda = 1$$ và $$10$$, nên $$\eta^\ast = 2/11 = 0.18$$ và sai số co lại theo hệ số $$\rho^\ast = 9/11 = 0.82$$ sau mỗi bước. Để giảm sai số đi 1000 lần cần khoảng 34 bước khi $$\kappa = 10$$, khoảng 345 bước khi $$\kappa = 100$$, và khoảng 3,450 bước khi $$\kappa = 1000$$: số bước tăng tỷ lệ thuận với $$\kappa$$. Thung lũng dài và hẹp thì chậm, vì mọi hướng phải dùng chung một learning rate. Chuẩn hóa thang đo đặc trưng (feature scaling), tiền điều kiện (preconditioning, như kích thước bước riêng cho từng tham số của Adam) và [[Momentum and Adam|momentum]] đều nhắm vào $$\kappa$$.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 600 240" width="600" role="img" aria-label="Đường đi của gradient descent trên các đường đồng mức elip thuôn dài, với một learning rate nhỏ và một learning rate lớn">
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="28.0" ry="8.9"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="56.0" ry="17.7"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="88.5" ry="28.0"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="137.2" ry="43.4"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="194.0" ry="61.3"/>
-<ellipse class="cm thin" cx="300.0" cy="120.0" rx="250.4" ry="79.2"/>
-<path class="c1 thick" d="M62.0,50.0 L69.1,71.0 L76.1,85.7 L82.8,96.0 L89.3,103.2 L95.6,108.2 L101.8,111.8 L107.7,114.2 L113.5,116.0 L119.1,117.2 L124.5,118.0 L129.8,118.6 L134.9,119.0 L139.8,119.3 L144.6,119.5 L149.3,119.7 L153.8,119.8 L158.2,119.8 L162.4,119.9 L166.6,119.9 L170.6,119.9 L174.5,120.0 L178.2,120.0 L181.9,120.0 L185.4,120.0 L188.9,120.0 L192.2,120.0 L195.4,120.0 L198.6,120.0 L201.6,120.0 L204.6,120.0 L207.4,120.0 L210.2,120.0 L212.9,120.0 L215.5,120.0 L218.0,120.0 L220.5,120.0 L222.9,120.0 L225.2,120.0 L227.4,120.0 L229.6,120.0"/>
-<circle class="f1" cx="62.0" cy="50.0" r="2.4"/>
-<circle class="f1" cx="69.1" cy="71.0" r="2.4"/>
-<circle class="f1" cx="76.1" cy="85.7" r="2.4"/>
-<circle class="f1" cx="82.8" cy="96.0" r="2.4"/>
-<circle class="f1" cx="89.3" cy="103.2" r="2.4"/>
-<circle class="f1" cx="95.6" cy="108.2" r="2.4"/>
-<circle class="f1" cx="101.8" cy="111.8" r="2.4"/>
-<circle class="f1" cx="107.7" cy="114.2" r="2.4"/>
-<circle class="f1" cx="113.5" cy="116.0" r="2.4"/>
-<circle class="f1" cx="119.1" cy="117.2" r="2.4"/>
-<circle class="f1" cx="124.5" cy="118.0" r="2.4"/>
-<circle class="f1" cx="129.8" cy="118.6" r="2.4"/>
-<circle class="f1" cx="134.9" cy="119.0" r="2.4"/>
-<circle class="f1" cx="139.8" cy="119.3" r="2.4"/>
-<circle class="f1" cx="144.6" cy="119.5" r="2.4"/>
-<circle class="f1" cx="149.3" cy="119.7" r="2.4"/>
-<circle class="f1" cx="153.8" cy="119.8" r="2.4"/>
-<circle class="f1" cx="158.2" cy="119.8" r="2.4"/>
-<circle class="f1" cx="162.4" cy="119.9" r="2.4"/>
-<circle class="f1" cx="166.6" cy="119.9" r="2.4"/>
-<circle class="f1" cx="170.6" cy="119.9" r="2.4"/>
-<circle class="f1" cx="174.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="178.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="181.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="185.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="188.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="192.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="195.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="198.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="201.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="204.6" cy="120.0" r="2.4"/>
-<circle class="f1" cx="207.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="210.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="212.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="215.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="218.0" cy="120.0" r="2.4"/>
-<circle class="f1" cx="220.5" cy="120.0" r="2.4"/>
-<circle class="f1" cx="222.9" cy="120.0" r="2.4"/>
-<circle class="f1" cx="225.2" cy="120.0" r="2.4"/>
-<circle class="f1" cx="227.4" cy="120.0" r="2.4"/>
-<circle class="f1" cx="229.6" cy="120.0" r="2.4"/>
-<path class="c2 thick" d="M62.0,50.0 L107.2,183.0 L143.8,63.3 L173.5,171.0 L197.5,74.1 L217.0,161.3 L232.8,82.8 L245.6,153.5 L255.9,89.9 L264.3,147.1 L271.1,95.6 L276.6,142.0 L281.0,100.2 L284.6,137.8 L287.5,104.0 L289.9,134.4 L291.8,107.0 L293.4,131.7 L294.6,109.5"/>
-<circle class="f2" cx="62.0" cy="50.0" r="2.4"/>
-<circle class="f2" cx="107.2" cy="183.0" r="2.4"/>
-<circle class="f2" cx="143.8" cy="63.3" r="2.4"/>
-<circle class="f2" cx="173.5" cy="171.0" r="2.4"/>
-<circle class="f2" cx="197.5" cy="74.1" r="2.4"/>
-<circle class="f2" cx="217.0" cy="161.3" r="2.4"/>
-<circle class="f2" cx="232.8" cy="82.8" r="2.4"/>
-<circle class="f2" cx="245.6" cy="153.5" r="2.4"/>
-<circle class="f2" cx="255.9" cy="89.9" r="2.4"/>
-<circle class="f2" cx="264.3" cy="147.1" r="2.4"/>
-<circle class="f2" cx="271.1" cy="95.6" r="2.4"/>
-<circle class="f2" cx="276.6" cy="142.0" r="2.4"/>
-<circle class="f2" cx="281.0" cy="100.2" r="2.4"/>
-<circle class="f2" cx="284.6" cy="137.8" r="2.4"/>
-<circle class="f2" cx="287.5" cy="104.0" r="2.4"/>
-<circle class="f2" cx="289.9" cy="134.4" r="2.4"/>
-<circle class="f2" cx="291.8" cy="107.0" r="2.4"/>
-<circle class="f2" cx="293.4" cy="131.7" r="2.4"/>
-<circle class="f2" cx="294.6" cy="109.5" r="2.4"/>
-<circle class="fm" cx="62.0" cy="50.0" r="6"/>
-<text class="t" x="54.0" y="38.0">bắt đầu</text>
-<circle class="f3" cx="300.0" cy="120.0" r="4"/>
-<text class="ts" x="306.0" y="136.0">cực tiểu</text>
-<line class="c1 thick" x1="380" y1="18" x2="404" y2="18"/><text class="t" x="410" y="22">η = 0.03: mượt nhưng chậm</text>
-<line class="c2 thick" x1="380" y1="38" x2="404" y2="38"/><text class="t" x="410" y="42">η = 0.19: nhanh nhưng zig-zag</text>
-</svg>
-<figcaption>Hình 1. Gradient descent trên L(x, y) = ½x² + 5y² (độ cong 1 và 10) từ cùng một điểm xuất phát. Với η = 0.03 (xanh, 40 bước), hướng y dốc hội tụ nhanh nhưng hướng x thoải thì bò rất chậm (hệ số 0.97 mỗi bước). Với η = 0.19 (cam, 18 bước), x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Mọi η lớn hơn 2/10 = 0.2 đều phân kỳ.</figcaption>
-</figure>
-
-<figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
-<figcaption>Thử xem: vẫn là cái bát ở Hình 1, L = ½(x² + 10y²). Bấm nút Đi từng bước và xem đường zig-zag ở η = 0.19. Sau đó thử η = 0.03 (hết zig-zag, nhưng chậm) và η lớn hơn 0.2 một chút (nó văng ra xa). Ở một η nhỏ, momentum 0.9 giúp đi hết hướng thoải nhanh hơn nhiều. Bấm vào hình để chọn điểm xuất phát khác.</figcaption>
+<figcaption>Hình 1. Cái bát L = ½(x² + 10y²), với độ cong 1 và 10. Bấm nút Đi từng bước: ở η = 0.19, x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Sau đó thử η = 0.03 (hết zig-zag, nhưng x bò rất chậm, với hệ số 0.97) và η lớn hơn 0.2 một chút (nó văng ra xa). Ở một η nhỏ, momentum 0.9 giúp đi hết hướng thoải nhanh hơn nhiều. Bấm vào hình để chọn điểm xuất phát khác.</figcaption>
 </figure>
 
 Đây cũng là lý do chuẩn hóa thang đo đặc trưng lại quan trọng. Nếu một đặc trưng đo bằng mét còn đặc trưng khác đo bằng milimét, mặt loss sẽ là một thung lũng rất hẹp ($$\kappa$$ khổng lồ). Hãy chuẩn hóa đầu vào trước.
@@ -248,24 +168,18 @@ $$
 **Bổ đề giảm dần** (descent lemma) này làm cho lập luận Taylor trở nên chặt chẽ. Với $$\eta < 2/\beta$$, biểu thức trong ngoặc dương và mỗi bước đều làm loss giảm; $$\eta = 1/\beta$$ cho mức giảm được bảo đảm lớn nhất, $$\lVert g \rVert^2 / (2\beta)$$. Cộng các mức giảm qua $$T$$ bước (tổng này không thể vượt quá tổng độ cao có thể đi xuống, $$L(\theta_0) - L_{\min}$$) ta được
 
 $$
-\min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
+\min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T}.
 $$
 
 </details>
 
 Loss không thể giảm mãi, nên qua nhiều bước, gradient buộc phải trở nên nhỏ. Điều này đúng cả với loss không lồi: GD luôn tới được một điểm bằng phẳng. Còn điểm đó có phải cực tiểu toàn cục hay không thì cần thêm điều kiện, chẳng hạn [[Convexity|tính lồi]]. Với mạng nơ-ron, GD tìm ra *một* điểm thấp, chứ không phải điểm *thấp nhất*; trong không gian nhiều chiều, điểm yên ngựa và các vùng phẳng là vấn đề thực tế lớn hơn so với các cực tiểu cục bộ tồi.
 
-## Chọn learning rate, và tiếp theo là gì {#setting-the-learning-rate-and-what-comes-next}
+## Chọn learning rate {#setting-the-learning-rate}
 
 Trong deep learning, độ cong không cố định. Người ta đã quan sát thấy GD trên toàn bộ dữ liệu (full-batch) với mạng nơ-ron làm tăng độ sắc (sharpness) $$\lambda_{\max}$$ cho đến khi nó dao động quanh $$2/\eta$$, hiện tượng gọi là edge of stability (bờ ổn định), nơi loss vẫn giảm nhưng không giảm đơn điệu. Đây là một lý do khiến learning rate trong thực tế được tìm bằng cách thử vài giá trị và được thay đổi trong quá trình huấn luyện theo một lịch trình (schedule) ([[Stochastic Gradient Descent]]).
 
 Loss bùng nổ hoặc thành NaN thường có nghĩa là $$\eta$$ quá lớn; loss gần như không nhúc nhích nghĩa là quá nhỏ. Hãy thử các giá trị theo thang log (1e-1, 1e-2, 1e-3, ...).
-
-GD dẫn tới đâu tiếp theo:
-
-- [[Linear Regression]] và [[Logistic Regression]] được khớp bằng GD khi dữ liệu lớn hoặc không có nghiệm dạng đóng.
-- [[Backpropagation]] là thuật toán tính $$\nabla_\theta L$$ cho một [[Neural Networks|mạng nơ-ron]] một cách hiệu quả; [[Stochastic Gradient Descent]] thay gradient chính xác bằng một ước lượng rẻ trên mini-batch, và đó mới là thứ thực sự được chạy trong thực tế.
-- [[Convexity|Tính lồi]] là điều kiện để GD chắc chắn tìm ra cực tiểu toàn cục; [[Policy Gradients]] áp dụng cùng ý tưởng đó nhưng đi lên dốc (gradient *ascent*) trên phần thưởng kỳ vọng.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -273,20 +187,6 @@ GD dẫn tới đâu tiếp theo:
 <summary markdown="span">Chạy hai bước gradient descent trên $$L(w) = 2(w - 1)^2$$ từ $$w_0 = 3$$ với $$\eta = 0.1$$. Learning rate vượt quá bao nhiêu thì thuật toán phân kỳ?</summary>
 
 Gradient là $$4(w - 1)$$. Bước 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; bước 2: $$w_2 = 2.2 - 0.1 \times 4.8 = 1.72$$. Khoảng cách tới 1 bị nhân với $$1 - 4\eta = 0.6$$ sau mỗi bước. Độ cong bằng 4, nên thuật toán phân kỳ khi $$\eta > 2/4 = 0.5$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao một bước đủ nhỏ theo hướng $$-\nabla L$$ chắc chắn làm giảm loss khi gradient khác 0?</summary>
-
-Xấp xỉ bậc nhất cho $$L(\theta - \eta g) \approx L(\theta) - \eta \lVert g \rVert^2$$, nhỏ hơn $$L(\theta)$$ khi $$g \ne 0$$ và $$\eta$$ đủ nhỏ để xấp xỉ tuyến tính còn đúng. Bổ đề giảm dần làm điều này trở nên chính xác với loss $$\beta$$-trơn: mọi $$\eta < 2/\beta$$ đều được (xem [Vượt ra ngoài hàm bậc hai](#beyond-quadratics-smoothness-and-the-descent-lemma)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Gradient descent trên một mạng nơ-ron đã đưa chuẩn của gradient về gần 0. Nó đã tìm ra cực tiểu toàn cục chưa?</summary>
-
-Chưa chắc. Bổ đề giảm dần chỉ đảm bảo gradient trở nên nhỏ, tức là tới một điểm bằng phẳng: đó có thể là cực tiểu cục bộ, điểm yên ngựa hay một vùng phẳng. Chỉ với loss lồi thì gradient bằng 0 mới chứng nhận được cực tiểu toàn cục.
 
 </details>
 
@@ -309,7 +209,7 @@ Loss cong dốc hơn nhiều theo trọng số của đặc trưng có giá tr�
 - [CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.1 về gradient descent và kích thước bước.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4 (Numerical Computation) giải thích tối ưu dựa trên gradient, Hessian và số điều kiện.
-- [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): phiên bản tương tác của Hình 1; thử chỉnh kích thước bước và xem GD phân kỳ.
+- [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): cả một bài viết tương tác về những cái bát như ở Hình 1.
 - [3Blue1Brown, Neural Networks](https://www.3blue1brown.com/topics/neural-networks): chương "Gradient descent, how neural networks learn" cho hình ảnh trực quan.
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">

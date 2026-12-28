@@ -1,6 +1,6 @@
 ---
 title: Initialization and Normalization
-updated: 2026-12-25
+updated: 2026-12-28
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
@@ -53,7 +53,7 @@ Build a ReLU network of width 512 and depth 10, fill the weights with zero-mean 
 <text class="ts" x="582" y="250" text-anchor="end">std 38</text>
 <text class="ts tc" x="347.0" y="324">each panel: pre-activation value from −4 to 4 (same axis everywhere)</text>
 </svg>
-<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ², given at the left of each row (n = 512; one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). Too small: the distribution collapses to a spike at 0 (clipped at the top). Too large: it spreads far beyond the axis. He initialization (σ² = 2/n) keeps the same shape at every depth.</figcaption>
+<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ², given at the left of each row (n = 512; one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). The tallest spike is clipped at the top. He initialization is σ² = 2/n.</figcaption>
 </figure>
 
 With the small scale, every layer halves the variance: by layer 10 all values sit in a spike at 0 (standard deviation 0.03). With the large scale, every layer doubles it: by layer 10 the standard deviation is about 38 and almost every value is off the chart. Only the middle scale keeps the distribution the same at every depth.
@@ -208,20 +208,6 @@ In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer
 <summary markdown="span">Apply LayerNorm (with $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$) and then RMSNorm (with $$\gamma = 1$$) to $$x = (1, 1, 3, 3)$$.</summary>
 
 LayerNorm: mean 2, deviations $$(-1, -1, 1, 1)$$, variance 1, so the output is $$(-1, -1, 1, 1)$$. RMSNorm: mean square $$(1 + 1 + 9 + 9)/4 = 5$$, RMS $$\sqrt{5} \approx 2.236$$, so the output is $$(0.447, 0.447, 1.342, 1.342)$$. RMSNorm keeps the positive mean and fixes only the scale.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why can you not simply initialize all the weights of a layer to zero?</summary>
-
-Every unit in the layer would then compute the same function and receive the same gradient, so the units would stay identical forever and the layer would act like a single unit. Random initialization breaks this symmetry; the variance of the random weights is what keeps the network trainable.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A CNN with BatchNorm gives different predictions for the same test image depending on which other images share its batch. What is the likely bug?</summary>
-
-The model is still in training mode, so BatchNorm normalizes with the statistics of the current batch. Switch it to evaluation mode (`model.eval()` in PyTorch), which uses the running averages of $$\mu$$ and $$\sigma^2$$ collected during training (see [Training versus evaluation](#training-versus-evaluation)).
 
 </details>
 

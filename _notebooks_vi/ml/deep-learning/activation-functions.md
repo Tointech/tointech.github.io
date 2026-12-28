@@ -1,7 +1,7 @@
 ---
 title: Activation Functions
 subtitle: "Hàm kích hoạt"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
@@ -214,20 +214,6 @@ Dùng $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. Tại $$z = 0$$, $$\sigma = 1/2
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao một mạng gồm hai mươi lớp tuyến tính, không có hàm kích hoạt, cũng chỉ biểu diễn được những gì một lớp tuyến tính làm được?</summary>
-
-Hợp của các ánh xạ tuyến tính vẫn là tuyến tính: $$W^{(2)} W^{(1)} x = W x$$ với $$W = W^{(2)} W^{(1)}$$, và khi có bias thì kết quả vẫn chỉ là một ánh xạ affine. Chỉ cần đặt một hàm $$\phi$$ không phải đa thức giữa các lớp là phép gộp này không còn đúng nữa (xem [Một hàm nhỏ, hai nhiệm vụ](#two-jobs-for-one-small-function)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Sigmoid là lựa chọn tồi cho lớp ẩn. Vậy có nên bỏ luôn sigmoid ở đầu ra của một bộ phân loại nhị phân không?</summary>
-
-Không. Ở đầu ra, sigmoid đi cặp với binary cross-entropy, và gradient theo logit chỉ đơn giản là $$p - y$$: hàm log trong loss triệt tiêu hai đuôi phẳng của sigmoid. Bão hòa chỉ gây hại khi sigmoid được xếp chồng trong các lớp ẩn (xem [Hàm kích hoạt ở đầu ra là chuyện khác](#output-activations-are-a-different-question)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Sau một lần gradient tăng vọt, một phần ba số nơ-ron trong một lớp ReLU cho ra 0 với mọi mẫu huấn luyện. Vì sao chúng không tự hồi phục, và làm gì để tránh chuyện này?</summary>
 
 Khi $$z = w^\top x + b < 0$$ với mọi đầu vào, độ dốc của nơ-ron bằng 0 ở khắp nơi, nên mọi trọng số đi vào nó đều nhận gradient bằng 0 và không gì kéo nó về được: các nơ-ron đó đã chết. Learning rate nhỏ hơn (hoặc cắt gradient) giúp tránh cú tăng vọt, còn Leaky ReLU, ELU, GELU hay SiLU giữ độ dốc khác 0 cho đầu vào âm.
@@ -238,13 +224,6 @@ Khi $$z = w^\top x + b < 0$$ với mọi đầu vào, độ dốc của nơ-ron 
 <summary markdown="span">Một Transformer với $$d = 768$$ có MLP dùng ReLU với chiều ẩn $$4d$$. Nếu chuyển sang SwiGLU, chiều ẩn phải là bao nhiêu để số tham số không đổi?</summary>
 
 MLP dùng ReLU có hai ma trận $$d \times 4d$$, tức $$8d^2$$ trọng số. SwiGLU có ba ma trận $$d \times h$$, tức $$3dh$$ trọng số, nên $$h = 8d/3 = 2048$$.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một đồng nghiệp nói: "SwiGLU hơn ReLU vì SiLU trơn." Những dòng nào trong bảng so sánh phản bác điều này?</summary>
-
-MLP dùng SiLU không có cổng (1.683) không hơn ReLU (1.677), nên ở đó chỉ riêng tính trơn không giúp gì. ReGLU, có cổng bị gãy khúc, đạt 1.645, còn lớp bilinear, có cổng không hề phi tuyến, đạt 1.648. Điểm chung của các mô hình tốt hơn là tích của hai phép chiếu được học (xem [Cái cổng có thật sự giúp ích?](#does-the-gate-really-help)).
 
 </details>
 

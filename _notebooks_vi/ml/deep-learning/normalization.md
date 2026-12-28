@@ -1,7 +1,7 @@
 ---
 title: Initialization and Normalization
 subtitle: "Khởi tạo và chuẩn hóa"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
@@ -54,7 +54,7 @@ Hãy dựng một mạng ReLU rộng 512, sâu 10 lớp, điền trọng số b�
 <text class="ts" x="582" y="250" text-anchor="end">std 38</text>
 <text class="ts tc" x="347.0" y="324">mỗi ô: giá trị tiền kích hoạt từ −4 đến 4 (mọi ô cùng một trục)</text>
 </svg>
-<figcaption>Hình 1. Giá trị tiền kích hoạt của một mạng ReLU rộng 512, 10 lớp, với trọng số Gauss có phương sai σ², ghi ở bên trái mỗi hàng (n = 512; một lần mô phỏng, 2,000 đầu vào; mọi ô có cùng trục ngang, từ −4 đến 4). Quá nhỏ: phân phối co lại thành một gai nhọn tại 0 (bị cắt ở phía trên). Quá lớn: nó trải rộng ra xa ngoài trục. Khởi tạo He (σ² = 2/n) giữ nguyên hình dạng ở mọi độ sâu.</figcaption>
+<figcaption>Hình 1. Giá trị tiền kích hoạt của một mạng ReLU rộng 512, 10 lớp, với trọng số Gauss có phương sai σ², ghi ở bên trái mỗi hàng (n = 512; một lần mô phỏng, 2,000 đầu vào; mọi ô có cùng trục ngang, từ −4 đến 4). Gai nhọn cao nhất bị cắt ở phía trên. Khởi tạo He là σ² = 2/n.</figcaption>
 </figure>
 
 Với thang đo nhỏ, mỗi lớp làm phương sai giảm một nửa: đến lớp 10, mọi giá trị dồn vào một gai nhọn tại 0 (độ lệch chuẩn 0.03). Với thang đo lớn, mỗi lớp làm phương sai tăng gấp đôi: đến lớp 10, độ lệch chuẩn khoảng 38 và gần như mọi giá trị đều nằm ngoài biểu đồ. Chỉ thang đo ở giữa giữ được phân phối như nhau ở mọi độ sâu.
@@ -209,20 +209,6 @@ Trong một khối CNN, thứ tự thường gặp là tích chập, BatchNorm, 
 <summary markdown="span">Áp dụng LayerNorm (với $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$) rồi RMSNorm (với $$\gamma = 1$$) cho $$x = (1, 1, 3, 3)$$.</summary>
 
 LayerNorm: trung bình 2, độ lệch $$(-1, -1, 1, 1)$$, phương sai 1, nên đầu ra là $$(-1, -1, 1, 1)$$. RMSNorm: bình phương trung bình $$(1 + 1 + 9 + 9)/4 = 5$$, RMS $$\sqrt{5} \approx 2.236$$, nên đầu ra là $$(0.447, 0.447, 1.342, 1.342)$$. RMSNorm giữ nguyên trung bình dương và chỉ cố định thang đo.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao không thể khởi tạo mọi trọng số của một lớp bằng 0?</summary>
-
-Khi đó mọi nơ-ron trong lớp tính cùng một hàm và nhận cùng một gradient, nên chúng giống hệt nhau mãi mãi và cả lớp chỉ hoạt động như một nơ-ron. Khởi tạo ngẫu nhiên phá vỡ sự đối xứng này; còn phương sai của trọng số ngẫu nhiên là thứ giữ cho mạng huấn luyện được.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một CNN có BatchNorm cho ra dự đoán khác nhau với cùng một ảnh test, tùy theo những ảnh khác nằm chung batch với nó. Nhiều khả năng bug nằm ở đâu?</summary>
-
-Mô hình vẫn đang ở chế độ huấn luyện, nên BatchNorm chuẩn hóa bằng thống kê của batch hiện tại. Hãy chuyển sang chế độ đánh giá (`model.eval()` trong PyTorch) để dùng trung bình trượt của $$\mu$$ và $$\sigma^2$$ đã thu được lúc huấn luyện (xem [Lúc huấn luyện và lúc đánh giá](#training-versus-evaluation)).
 
 </details>
 
