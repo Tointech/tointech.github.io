@@ -1,8 +1,8 @@
 ---
 title: Reinforcement Learning for Reasoning
-updated: 2026-12-26
+updated: 2026-12-28
 subcategory: llms
-order: 12
+order: 9
 tags: [reinforcement-learning, llms, reasoning]
 aliases: [Process Reward, Process Reward Models, Reward Hacking, DAPO]
 ---
@@ -200,23 +200,9 @@ The gradient is multiplied by $$1 - 0.1 - 0.3 = 0.6$$: slower learning in the ri
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">For 60 steps no hacking is seen in the samples, so a colleague concludes that the environment is safe. What is wrong with this?</summary>
-
-A rare trick is rarely sampled and so rarely reinforced. It can stay too rare to show up in a few samples for most of the run, and then take over quickly. In Figure 1 the hack rate was near zero for almost 60 steps. Attack the environment yourself, and keep a second checker outside the reward (see [Why it looks sudden](#why-it-looks-sudden)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">You train a model to write geometry proofs, and reward it when the final number is right. What can go wrong?</summary>
 
 A right number can come from a wrong argument, and the reward cannot tell. The model may learn proofs that look good and contain false steps. When the argument itself is the product, judge the steps or the whole proof as well (see [Answers or steps?](#answers-or-steps)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">You need a small model that is good at mathematics, and a much stronger model with accessible token probabilities exists. Would you use RL?</summary>
-
-Probably not first. On-policy distillation lets the teacher grade every token of the student's rollouts, instead of one bit per rollout; in the Qwen3 report it gave a better 8B model for about a tenth of the GPU-hours. RL is for going beyond the available teachers, or for tasks where none exists (see [How far it goes](#how-far-it-goes)).
 
 </details>
 

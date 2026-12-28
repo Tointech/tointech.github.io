@@ -1,8 +1,8 @@
 ---
 title: Long Context
 subtitle: "Ngữ cảnh dài"
-updated: 2026-12-25
-order: 4
+updated: 2026-12-28
+order: 11
 tags: [llms, attention]
 aliases: [Context Length, RoPE Scaling, Context Extension]
 ---
@@ -331,20 +331,6 @@ Mỗi token cần $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ byte, t�
 <summary markdown="span">Một prompt dài thêm từ 32K lên 64K token. FLOPs cho trọng số và FLOPs cho attention ở bước prefill thay đổi thế nào, và FlashAttention có làm câu trả lời khác đi không?</summary>
 
 FLOPs cho trọng số tăng gấp đôi, vì đó là chi phí cố định cho mỗi token. FLOPs cho attention tăng gấp bốn, vì có gấp đôi số token và mỗi token attend tới gấp đôi số token đứng trước. FlashAttention không thay đổi điều này: nó tránh phải lưu ma trận điểm $$n \times n$$, nhưng khối lượng tính toán vẫn là bậc hai.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Khi mở rộng một mô hình RoPE từ 4K lên 32K token, vì sao có thể để nguyên các cặp quay nhanh nhất, còn các cặp chậm nhất thì phải co giãn lại?</summary>
-
-Một cặp nhanh quay hàng trăm vòng trong 4,096 token, nên lúc huấn luyện nó đã gặp mọi góc, và khoảng cách dài hơn không cho nó thấy gì mới. Một cặp chậm quay chưa tới một vòng trong độ dài huấn luyện, nên khoảng cách lớn hơn sẽ sinh ra những góc nó chưa từng thấy. NTK-aware scaling và YaRN chủ yếu co giãn các cặp chậm đó (xem [Vì sao RoPE thất bại khi vượt quá độ dài đã huấn luyện](#why-rope-fails-past-the-trained-length)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Model card ghi context 128K token, nên một đồng nghiệp dán 100K token tài liệu trước câu hỏi và tin rằng mô hình sẽ dùng hết. Điều gì có thể sai?</summary>
-
-Độ dài quảng cáo chỉ cho biết mô hình chạy được; ngữ cảnh hiệu dụng phải đo mới biết. Accuracy thường giảm từ rất sớm, trước khi chạm giới hạn, và thông tin nằm ở giữa một đầu vào dài thường được dùng kém nhất (lost in the middle). Hãy đặt câu hỏi sau tài liệu, dùng retriever để chỉ giữ các đoạn liên quan, và kiểm tra ở đúng độ dài bạn thực sự dùng.
 
 </details>
 

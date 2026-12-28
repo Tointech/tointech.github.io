@@ -1,7 +1,7 @@
 ---
 title: Language Models
 subtitle: "Mô hình ngôn ngữ"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
@@ -57,7 +57,7 @@ $$
 \mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t}) .
 $$
 
-Đây là [[Cross-Entropy]] giữa phân phối dữ liệu và mô hình, đo bằng nat trên mỗi token (hoặc bit nếu bạn dùng $$\log_2$$). Giá trị thấp nhất của nó là entropy của chính ngôn ngữ, chứ không phải 0.
+Đây là [[Cross-Entropy]] giữa phân phối dữ liệu và mô hình, đo bằng nat trên mỗi token (hoặc bit nếu bạn dùng $$\log_2$$).
 
 **Loss có thể xuống thấp đến đâu.** Gọi $$p^*$$ là phân phối thật của token kế tiếp khi biết ngữ cảnh. Loss kỳ vọng tại một vị trí là cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Cộng rồi trừ $$\sum_v p^*(v) \log p^*(v)$$:
 
@@ -198,13 +198,6 @@ Loss của từng token là $$-\ln 0.5 = 0.693$$ và $$-\ln 0.125 = 2.079$$, nê
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao ngay cả một mô hình ngôn ngữ hoàn hảo cũng không thể đưa loss trên văn bản thông thường về 0?</summary>
-
-Loss kỳ vọng tách thành $$H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta)$$. Mô hình hoàn hảo xóa được số hạng KL, nhưng entropy của văn bản thì vẫn còn: nhiều ngữ cảnh thực sự có vài cách viết tiếp đều hợp lý, và không mô hình nào biết trước người viết đã chọn cách nào (xem [Hàm mất mát: cross-entropy trên token kế tiếp](#the-loss-next-token-cross-entropy)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Script huấn luyện mới của bạn kéo loss trên văn bản web thông thường xuống gần 0 chỉ sau vài trăm bước. Bạn nên nghi ngờ bug nào trước tiên?</summary>
 
 Quên dịch đầu vào lệch một vị trí so với đích. Nếu logit tính tại một token đầu vào lại được so với chính token đó thay vì token kế tiếp, mô hình chỉ cần chép lại token nó đang nhìn, việc mà nó học được gần như ngay lập tức. Loss thấp hơn hẳn entropy của văn bản là dấu hiệu của bug, không phải của một mô hình xuất sắc.
@@ -215,13 +208,6 @@ Quên dịch đầu vào lệch một vị trí so với đích. Nếu logit tí
 <summary markdown="span">Mô hình A đạt perplexity 10 trên mỗi token, mỗi token khoảng 4 byte; mô hình B đạt 20 trên mỗi token, mỗi token khoảng 8 byte. Mô hình nào mô tả văn bản tốt hơn?</summary>
 
 Hãy so bit trên mỗi byte, tức $$\log_2 \mathrm{PPL}$$ chia cho số byte mỗi token. A: $$3.32 / 4 = 0.83$$; B: $$4.32 / 8 = 0.54$$. Mô hình B tốt hơn dù perplexity trên mỗi token cao hơn, vì mỗi token của nó phủ một đoạn văn bản dài gấp đôi.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Khi huấn luyện, dự đoán cho cả $$T$$ vị trí được tính trong một forward pass, nhưng sinh $$T$$ token lại cần $$T$$ lượt. Vì sao có sự khác biệt này?</summary>
-
-Khi huấn luyện, toàn bộ chuỗi đúng đã có sẵn, và causal mask ngăn mỗi vị trí nhìn thấy tương lai của nó, nên mọi dự đoán chạy song song được (teacher forcing). Khi sinh, token $$t+1$$ phụ thuộc vào token mà mô hình vừa chọn ở bước $$t$$, và token đó chưa tồn tại cho đến khi bước ấy chạy xong.
 
 </details>
 
@@ -239,8 +225,6 @@ Khi huấn luyện, toàn bộ chuỗi đúng đã có sẵn, và causal mask ng
 **Hình 2: toàn bộ số đo.** Mô hình ngôn ngữ n-gram theo ký tự trên tiny-shakespeare: 1.00 triệu ký tự (65 ký hiệu khác nhau) để đếm, 112 nghìn ký tự cuối được giữ riêng. Mỗi mô hình dự đoán ký tự tiếp theo từ n − 1 ký tự trước đó, với số đếm được làm trơn bằng nội suy Witten–Bell để các cách viết tiếp chưa gặp vẫn còn chút xác suất.
 
 (a) Perplexity trên mỗi ký tự. Mô hình unigram phân vân như khi chọn giữa 28 ký tự; ba ký tự ngữ cảnh kéo con số này xuống 5.9. Trên văn bản giữ riêng, tốt nhất là n = 5 với 5.31 (1.67 nat, 2.41 bit mỗi ký tự); ngữ cảnh dài hơn xuất hiện quá ít để đếm cho đáng tin (đã có tới 559,503 8-gram khác nhau), nên perplexity trên văn bản giữ riêng tăng trở lại, trong khi perplexity trên văn bản huấn luyện tiếp tục giảm xuống 1.9: đây là phiên bản "đếm" của overfitting.
-
-(b) Sinh văn bản bằng cách lấy mẫu từ p(x\_t \| x\_<t) rồi đưa kết quả trở lại làm đầu vào. Ngữ cảnh ngắn cho ra một mớ chữ cái lộn xộn; ngữ cảnh dài hơn cho ra bố cục của vở kịch, từ thật và những cụm từ đúng ngữ pháp ở phạm vi hẹp, nhưng không có nghĩa gì quá vài từ.
 
 (c) Loss là trung bình của những số hạng rất chênh lệch. Theo mô hình n = 5, dấu cách và chữ cái cuối của "accept", "worth" và "great" tốn rất ít, vì lúc đó đã rõ là từ nào. Số bit dồn vào những chữ cái quyết định đó là từ nào: khoảng 4 bit cho mỗi chữ m, n và i biến "the" thành "them", "then" và "their", 5.4 cho chữ g của "great" và 6.3 cho chữ c đầu tiên của "accept". Dấu chấm cuối câu tốn 7.6. Giống như câu tính tay ở trên, thông tin nằm ở những chỗ văn bản khó đoán nhất.
 

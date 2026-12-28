@@ -1,6 +1,6 @@
 ---
 title: RLHF and DPO
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -113,11 +113,9 @@ Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (H�
 <span class="nb-credit">Nguồn: Gao và cộng sự (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Hình 1(b).</span></figcaption>
 </figure>
 
-Mỗi token là một hành động, cả câu trả lời là một episode, và PPO (một phương pháp [[Policy Gradients|policy gradient]] có clipping, tức cắt ngưỡng bước cập nhật) lo phần tối ưu. Trong thực tế, KL được áp dụng theo từng token, dưới dạng một số hạng phạt $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ trên mỗi token được lấy mẫu, còn điểm của reward model được cộng vào ở token cuối cùng. Cách này chạy được, nhưng cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, value function), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải chỉnh siêu tham số rất cẩn thận.
+Mỗi token là một hành động, cả câu trả lời là một episode, và PPO (một phương pháp [[Policy Gradients|policy gradient]] có clipping, tức cắt ngưỡng bước cập nhật) lo phần tối ưu. Trong thực tế, KL được áp dụng theo từng token, dưới dạng một số hạng phạt $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ trên mỗi token được lấy mẫu, còn điểm của reward model được cộng vào ở token cuối cùng. Cách này chạy được, nhưng cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, value function), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải chỉnh siêu tham số rất cẩn thận. GRPO và các biến thể khác bỏ đi value function.
 
-Ngay cả khi có dây xích, **reward hacking** vẫn là kiểu thất bại chính: policy khai thác lỗi của reward model (câu trả lời dài hơn, nịnh người dùng, giọng điệu tự tin). Số hạng phạt KL, một reward model giữ riêng để kiểm tra và các biện pháp kiểm soát độ dài là những cách phòng thủ thường dùng.
-
-PPO với số hạng phạt KL là thuật toán tối ưu kinh điển của RLHF ([[Policy Gradients]]); GRPO và các biến thể khác bỏ đi mạng value (value network).
+Ngay cả khi có dây xích, **reward hacking** vẫn là kiểu thất bại chính: câu trả lời dài hơn, nịnh người dùng, giọng điệu tự tin. Một reward model thứ hai không tham gia huấn luyện và việc kiểm soát độ dài là những cách phòng thủ bổ sung thường dùng.
 
 ## Policy tối ưu là mô hình tham chiếu được "nghiêng" đi {#the-optimal-policy-is-a-tilted-reference}
 
@@ -368,13 +366,6 @@ Giám khảo mạnh hơn không chặn được cách thứ hai. Khi so sánh m�
 
 Những điều có lẽ giúp ích, dù bằng chứng còn ít: mỗi tiêu chí chỉ một ý, có tiêu chí cho những thứ không được xuất hiện, dùng chương trình ở mọi chỗ chương trình tự phán được, và nhờ con người so sánh các mẫu mà không dùng rubric, rồi quyết định khi nào nên dừng.
 
-## Không chỉ để trò chuyện: suy luận và agent {#beyond-chat-reasoning-and-agents}
-
-Cùng bộ máy này còn huấn luyện được nhiều thứ hơn là hành vi trò chuyện.
-
-- [[Reasoning and Chain-of-Thought]]: các reasoning model được huấn luyện bằng RL với phần thưởng kiểm chứng được (đáp án cuối có đúng không?), vẫn là bộ máy policy gradient đó nhưng phần thưởng được tính bằng chương trình thay vì học ra.
-- [[LLM Agents and Tool Use]]: preference fine-tuning và RL dạy mô hình khi nào nên gọi công cụ và định dạng lời gọi ra sao.
-
 ## Khi nào dùng phương pháp nào {#which-method-when}
 
 | Phương pháp | Dùng khi bạn có | Coi chừng |
@@ -392,20 +383,6 @@ Các phương pháp này kết hợp được với nhau: Tülu 3 (Lambert và c
 <summary markdown="span">Một prompt có hai câu trả lời khả dĩ với xác suất tham chiếu $$(0.5, 0.5)$$ và phần thưởng $$r = (0, \ln 3)$$. Policy tối ưu có chính quy hóa KL với $$\beta = 1$$ là gì?</summary>
 
 Nghiêng mô hình tham chiếu theo $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Chuẩn hóa với $$Z = 2$$ được $$\pi^* = (0.25, 0.75)$$. Với $$\beta = 2$$, hệ số nghiêng chỉ còn $$\sqrt{3}$$ và $$\pi^* \approx (0.37, 0.63)$$, gần mô hình tham chiếu hơn (xem [Policy tối ưu là mô hình tham chiếu được "nghiêng" đi](#the-optimal-policy-is-a-tilted-reference)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao RLHF phạt độ lệch KL so với mô hình SFT thay vì chỉ cực đại hóa phần thưởng?</summary>
-
-Reward model được khớp trên những câu trả lời giống câu trả lời của mô hình SFT, và chỉ đáng tin ở vùng đó. Không có khoản phạt, policy sẽ trôi về những văn bản mà reward model tình cờ chấm quá cao (reward hacking) và co cụm vào vài câu trả lời điểm cao; quá một mức nào đó, điểm của reward model vẫn tăng trong khi chất lượng thật lại giảm (Hình 3).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Policy tối ưu có chứa $$Z(x)$$, một tổng trên mọi câu trả lời khả dĩ. Vì sao DPO không bao giờ phải tính nó?</summary>
-
-Viết phần thưởng theo policy ta được $$r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$, và $$\beta \log Z(x)$$ giống nhau cho cả hai câu trả lời của cùng một prompt. Mô hình Bradley–Terry chỉ dùng hiệu $$r(x, y_w) - r(x, y_l)$$, nên số hạng này triệt tiêu (xem [Suy ra loss của DPO](#deriving-the-dpo-loss)).
 
 </details>
 

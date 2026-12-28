@@ -1,6 +1,6 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
@@ -69,7 +69,7 @@ Each term has a meaning: $$E$$ is the irreducible loss (the entropy of text itse
 
 The numbers in this note and in the widget below use Chinchilla's fitted loss as refitted by Besiroglu et al. (2024): $$E = 1.82$$, $$A = 482.0$$, $$B = 2085.4$$, $$\alpha = 0.348$$, $$\beta = 0.366$$. Then $$\beta/(\alpha+\beta) = 0.51$$, consistent with "grow N and D equally".
 
-Why not the constants printed in the Chinchilla paper? The values in Hoffmann et al. (E = 1.69, A = 406.4, B = 410.7, α = 0.34, β = 0.28) imply about 90 tokens per parameter at Chinchilla's budget, contradicting the paper's own ~20. (The green line in Figure 4 gives about 70 for the same fit; the result is that sensitive to rounding.) The optimizer that fitted them had stopped before it converged, as the authors later confirmed. The Besiroglu et al. replication refits the data and recovers ~18–20; use its constants (as here) whenever you plug numbers into the formula.
+Why not the constants printed in the Chinchilla paper? They imply many more tokens per parameter than the paper's own 20 (Figure 3). The optimizer that fitted them had stopped before it converged, as the authors later confirmed.
 
 ## Deriving the compute-optimal model size
 
@@ -143,31 +143,7 @@ A 2.9B model on 58B tokens. Numerically minimizing the fitted $$L$$ along $$6ND 
 
 ## Why Kaplan got a different answer
 
-The two prescriptions differ sharply. Figure 3 shows how each would spend a 100× larger budget.
-
-<figure class="nb-fig">
-<svg viewBox="0 0 520 250" width="520" role="img" aria-label="With 100 times more compute, Kaplan scaling grows parameters about 29 times and tokens 3.5 times; Chinchilla grows both 10 times">
-<text class="tb" x="20" y="22">Spend 100× more compute (C = 6ND): how much bigger N and D?</text>
-<text class="t" x="130" y="48">Kaplan et al. 2020: N ∝ C^0.73, D ∝ C^0.27</text>
-<text class="ts" x="122" y="69" text-anchor="end">parameters N</text>
-<rect class="f2" x="130" y="56" width="204.4" height="18" fill-opacity="0.8"/>
-<text class="t" x="340.4" y="70">×29</text>
-<text class="ts" x="122" y="93" text-anchor="end">tokens D</text>
-<rect class="f2" x="130" y="80" width="75.6" height="18" fill-opacity="0.8"/>
-<text class="t" x="211.6" y="94">×3.5</text>
-<text class="t" x="130" y="136">Chinchilla 2022: N ∝ C^0.5, D ∝ C^0.5</text>
-<text class="ts" x="122" y="157" text-anchor="end">parameters N</text>
-<rect class="f1" x="130" y="144" width="140.0" height="18" fill-opacity="0.8"/>
-<text class="t" x="276.0" y="158">×10</text>
-<text class="ts" x="122" y="181" text-anchor="end">tokens D</text>
-<rect class="f1" x="130" y="168" width="140.0" height="18" fill-opacity="0.8"/>
-<text class="t" x="276.0" y="182">×10</text>
-<line class="grid" x1="130" y1="52" x2="130" y2="102"/><line class="grid" x1="130" y1="140" x2="130" y2="216"/><text class="ts tc" x="130" y="232">×1</text>
-<line class="grid" x1="270" y1="52" x2="270" y2="102"/><line class="grid" x1="270" y1="140" x2="270" y2="216"/><text class="ts tc" x="270" y="232">×10</text>
-<line class="grid" x1="410" y1="52" x2="410" y2="102"/><line class="grid" x1="410" y1="140" x2="410" y2="216"/><text class="ts tc" x="410" y="232">×100</text>
-<text class="ts" x="434" y="232">(log scale)</text>
-</svg><figcaption>Figure 3. How each prescription splits a 100× larger compute budget. Kaplan's puts it mostly into parameters (×29 model, ×3.5 data); Chinchilla's splits it evenly (×10 each), which keeps tokens per parameter constant at about 20.</figcaption>
-</figure>
+The two prescriptions differ sharply. With a 100× larger budget, Kaplan's rule gives a model 29× larger trained on only 3.5× more tokens. Chinchilla's grows both 10×, which keeps tokens per parameter at about 20.
 
 Why the difference? The Chinchilla authors blamed the learning-rate schedule: Kaplan used one long cosine schedule for all runs, so shorter runs were stopped before their learning rate had decayed and looked worse than they should. Later experiments found that this is the smallest part of the answer. Porian et al. (2024) reproduced Kaplan's steep exponent and then corrected the set-up one step at a time:
 
@@ -205,17 +181,15 @@ An A100 delivers roughly 312 TFLOP/s in bf16 at peak; at a realistic 40% utiliza
 
 Chinchilla minimizes *training* compute for a given loss. But a deployed model also pays for every token it generates, and a smaller model is cheaper per token. Training a 7B model on 15T tokens (about 2,100 tokens per parameter) costs $$C = 6.3 \times 10^{23}$$, Chinchilla's budget. The compute-optimal model for that budget (about 76B on 1.4T tokens) reaches $$L = 1.974$$; the 7B model reaches 2.032, only 0.06 nats worse, yet every generated token costs about 10× less. Since a deployed model serves far more tokens than it was trained on, modern open models (e.g. Llama 3 8B on over 15T tokens) are deliberately trained far past the 20:1 point.
 
-In short, compute-optimal is not deployment-optimal: when inference dominates the cost, a smaller model trained longer is better.
-
 ## What scaling laws do not tell you
 
 The laws hold for a fixed architecture, data mix and well-tuned hyperparameters; changing any of these (or running out of unique data and repeating epochs) shifts the curves, so extrapolating far beyond the fitted range is risky. Repeating data is nearly harmless at first: in one study, up to about four passes over the same text were almost as good as new text, and further passes were worth less and less (Muennighoff et al., 2023).
 
-Even within the fitted range, the constants are uncertain. A replication that refitted Chinchilla's parametric law to data points read off the paper's own plots found that the published fit implies a tokens-per-parameter ratio that keeps rising with compute, at odds with the 20:1 that Chinchilla's other two methods give; the refitted law agrees with 20:1, but with a wide confidence band (Figure 4).
+Even within the fitted range, the constants are uncertain. A replication that refitted Chinchilla's parametric law to data points read off the paper's own plots found that the published fit implies a tokens-per-parameter ratio that keeps rising with compute, at odds with the 20:1 that Chinchilla's other two methods give; the refitted law agrees with 20:1, but with a wide confidence band (Figure 3).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pretraining-scaling-tokens-per-parameter.svg" alt="Log-log plot of the compute-optimal ratio of training tokens to parameters, from 5 to 200, against training compute from 10^18 to 10^28 FLOP. A grey horizontal line marks the D/N = 20 rule of thumb, and a black dot marks the Chinchilla model on it at about 6 times 10^23 FLOP. The green line from Hoffmann et al.'s published parametric fit rises from about 22 to about 180. The blue line from the replication's refit falls slowly from about 26 to 14, inside a shaded 80% confidence band that widens from about 20 to 30 at the left to about 5 to 40 at the right." width="560" loading="lazy">
-<figcaption>Figure 4. The compute-optimal number of training tokens per parameter implied by two fits of the same loss law L(N, D), against the training budget. The published fit (green) drifts far from the 20:1 rule that Chinchilla itself was trained with (black dot); a refit on the same data (blue, with an 80% confidence band) stays near 20 but cannot pin the ratio down at large budgets, where it could be anywhere from about 5 to 40.
+<figcaption>Figure 3. The compute-optimal number of training tokens per parameter implied by two fits of the same loss law L(N, D), against the training budget. The published fit (green) drifts far from the 20:1 rule that Chinchilla itself was trained with (black dot); a refit on the same data (blue, with an 80% confidence band) stays near 20 but cannot pin the ratio down at large budgets, where it could be anywhere from about 5 to 40.
 <span class="nb-credit">Source: Besiroglu et al. (2024), <a href="https://arxiv.org/abs/2404.10102">Chinchilla Scaling: A replication attempt</a>, Fig. 5. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -240,23 +214,9 @@ Each parameter takes part in one multiply and one add per token in each of three
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Your compute budget grows 100×. Under the Chinchilla prescription, how should the model size and the number of tokens change?</summary>
-
-Both exponents are about 0.5, so each grows by $$\sqrt{100} = 10$$: a 10× larger model on 10× more tokens, keeping about 20 tokens per parameter. Kaplan's older rule would instead have grown the model about 29× and the data only 3.5×.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">A team will serve its model to millions of users, so it picks the Chinchilla-optimal size for its training budget. Why may that be the wrong choice?</summary>
 
 Chinchilla minimizes training compute for a given loss and ignores the cost of inference. A smaller model trained on many more tokens than 20 per parameter loses only a little loss but is much cheaper per generated token, and when the model serves far more tokens than it was trained on, that saving dominates (see [Over-training for cheaper inference](#over-training-for-cheaper-inference)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Kaplan et al. concluded that most extra compute should go into parameters. What in their experiments pushed the fit that way?</summary>
-
-Mostly choices that distorted the small runs. The output layer was left out of the parameter and FLOP counts, and every model got the same long warmup and the same large batch. Each of these makes the best model at a small budget look smaller than it should be, so the fitted line comes out too steep. The learning-rate decay, which the Chinchilla authors blamed, explains only a small part (see [Why Kaplan got a different answer](#why-kaplan-got-a-different-answer)).
 
 </details>
 

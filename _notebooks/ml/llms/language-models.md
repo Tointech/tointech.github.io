@@ -1,6 +1,6 @@
 ---
 title: Language Models
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
@@ -56,7 +56,7 @@ $$
 \mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t}) .
 $$
 
-This is the [[Cross-Entropy]] between the data distribution and the model, measured in nats per token (bits if you use $$\log_2$$). Its floor is the entropy of language itself, not zero.
+This is the [[Cross-Entropy]] between the data distribution and the model, measured in nats per token (bits if you use $$\log_2$$).
 
 **What the loss can reach.** Let $$p^*$$ be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Add and subtract $$\sum_v p^*(v) \log p^*(v)$$:
 
@@ -197,13 +197,6 @@ The per-token losses are $$-\ln 0.5 = 0.693$$ and $$-\ln 0.125 = 2.079$$, so the
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why can even a perfect language model not reach a loss of zero on ordinary text?</summary>
-
-The expected loss splits as $$H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta)$$. A perfect model removes the KL term, but the entropy of the text remains: many contexts genuinely allow several good continuations, and no model can know which one the writer chose (see [The loss: next-token cross-entropy](#the-loss-next-token-cross-entropy)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Your new training script drives the loss on ordinary web text to almost zero within a few hundred steps. What bug should you suspect first?</summary>
 
 A missing shift between inputs and targets. If the logits computed at an input token are scored against that same token instead of the next one, the model only has to copy the token it is looking at, which it learns almost at once. A loss far below the entropy of text is a sign of a bug, not of a great model.
@@ -214,13 +207,6 @@ A missing shift between inputs and targets. If the logits computed at an input t
 <summary markdown="span">Model A reaches a perplexity of 10 per token with about 4 bytes per token; model B reaches 20 per token with about 8 bytes per token. Which models the text better?</summary>
 
 Compare bits per byte, which is $$\log_2 \mathrm{PPL}$$ divided by the bytes per token. A: $$3.32 / 4 = 0.83$$; B: $$4.32 / 8 = 0.54$$. Model B is better, despite its higher per-token perplexity, because each of its tokens covers twice as much text.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Training computes the predictions for all $$T$$ positions in one forward pass, but generating $$T$$ tokens takes $$T$$ passes. Why the difference?</summary>
-
-In training the whole true sequence is known in advance, and the causal mask stops each position from seeing its future, so all predictions can run in parallel (teacher forcing). In generation, token $$t+1$$ depends on the token the model has just chosen at $$t$$, which does not exist until that step has run.
 
 </details>
 
@@ -238,8 +224,6 @@ In training the whole true sequence is known in advance, and the causal mask sto
 **Figure 2: all the numbers.** Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability.
 
 (a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; three characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting.
-
-(b) Generating by sampling from p(x\_t \| x\_<t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words.
 
 (c) The loss is an average of very unequal terms. Under the n = 5 model, spaces and the last letters of "accept", "worth" and "great" cost little, because the word is already settled. The bits go to the letters that decide between words: about 4 each for the m, n and i that turn "the" into "them", "then" and "their", 5.4 for the g of "great" and 6.3 for the first c of "accept". The final full stop costs 7.6. As in the sentence worked by hand above, the information sits where the text is least predictable.
 

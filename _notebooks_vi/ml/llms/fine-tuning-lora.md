@@ -1,13 +1,13 @@
 ---
 title: Fine-Tuning and LoRA
-updated: 2026-12-26
+updated: 2026-12-28
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 ---
 > **Vì sao quan trọng?** Một [[Language Model|mô hình ngôn ngữ]] đã pretrain chỉ biết viết tiếp văn bản; nó chưa biết làm theo chỉ dẫn, chưa dùng đúng định dạng của công ty bạn và chưa hiểu lĩnh vực của bạn. Fine-tuning điều chỉnh mô hình bằng cách huấn luyện thêm một chút trên dữ liệu được chọn lọc kỹ. Nếu làm việc này trên toàn bộ 7 tỷ trọng số, bạn cần hơn 100 GB bộ nhớ GPU và mỗi tác vụ lại tốn một bản sao đầy đủ của mô hình. LoRA thì chỉ huấn luyện một phần hiệu chỉnh hạng thấp rất nhỏ, thường dưới 1% số tham số, mà chất lượng gần như không đổi.
 
-**Cần biết trước:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Đọc tiếp:** [[RLHF and DPO]] · [[In-Context Learning]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]] · [[Knowledge Distillation]]
+**Cần biết trước:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Đọc tiếp:** [[RLHF and DPO]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Supervised fine-tuning {#supervised-fine-tuning}
@@ -87,8 +87,6 @@ Lúc khởi tạo $$B = 0$$, nên gradient của $$A$$ bằng 0. Nhưng gradient
 ## Hệ số tỷ lệ α/r {#the-αr-scale}
 $$BA = \sum_{i=1}^{r} b_i a_i^\top$$ là tổng của $$r$$ ma trận hạng một ($$b_i$$ là cột thứ $$i$$ của $$B$$, $$a_i^\top$$ là hàng thứ $$i$$ của $$A$$). Với Adam, mỗi tham số dịch chuyển khoảng bằng learning rate sau mỗi bước, bất kể độ lớn gradient của nó. Vì thế nếu bạn tăng gấp đôi $$r$$ và các hướng mới cũng đẩy về cùng một phía, $$BA$$ sẽ lớn lên nhanh gấp khoảng hai lần. Chia cho $$r$$ sẽ triệt tiêu hiệu ứng đó: kích thước bước thực tế của $$\Delta W$$ gần như không đổi khi bạn thay đổi $$r$$, và bạn không phải chỉnh lại learning rate. Khi đó $$\alpha$$ chỉ là một hằng số. Các tác giả LoRA đặt nó bằng giá trị $$r$$ đầu tiên họ thử và không tinh chỉnh thêm; nhiều công thức thực hành dùng $$\alpha = r$$ hoặc $$\alpha = 2r$$. (Các nghiên cứu sau này cho rằng $$\alpha / \sqrt{r}$$ là hệ số tốt hơn khi $$r$$ lớn, vì $$\alpha / r$$ khiến các adapter hạng cao học quá chậm.)
 
-Hệ quả thực tế: nếu thay đổi $$r$$ mà không có hệ số $$\alpha / r$$ thì learning rate thực tế cũng thay đổi theo. Vì vậy chỉ nên so sánh các lần chạy dùng cùng một quy ước $$\alpha / r$$.
-
 ## Vì sao một bản cập nhật hạng thấp là đủ {#why-a-low-rank-update-is-enough}
 Mọi bản cập nhật đều viết được bằng [[Singular Value Decomposition|SVD]] dưới dạng $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$ với $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Xấp xỉ hạng $$r$$ tốt nhất giữ lại $$r$$ số hạng đầu tiên, và sai số bình phương (chuẩn Frobenius) của nó là $$\sum_{i > r} \sigma_i^2$$. Như vậy LoRA mất rất ít thông tin đúng khi các giá trị kỳ dị của bản cập nhật *lý tưởng* giảm nhanh, tức là khi fine-tuning chỉ thay đổi lớp theo vài hướng chủ đạo.
 
@@ -98,7 +96,7 @@ Ba quan sát cho thấy điều đó đúng:
 - **Hạng nhỏ đã sánh ngang fine-tuning toàn phần.** Bài báo LoRA phát hiện rằng hạng rất nhỏ (chỉ một chữ số) trên các phép chiếu của attention đã đạt mức của fine-tuning toàn phần trên các benchmark của họ, và các hướng quan trọng nhất học được với $$r = 8$$ và $$r = 64$$ phần lớn trùng nhau: phần hạng thêm vào chủ yếu chỉ thêm nhiễu.
 - **Bản cập nhật khuếch đại những gì vốn đã có.** Theo phân tích trong bài báo, $$\Delta W$$ hướng theo những hướng mà $$W_0$$ có chứa nhưng không làm nổi bật, rồi phóng đại chúng lên. Đó chính là "lái" mô hình, viết dưới dạng ma trận.
 
-Hình 2 minh họa điểm thứ hai trên GPT-3 175B: LoRA đạt accuracy ngang fine-tuning toàn phần trong khi chỉ huấn luyện số tham số ít hơn khoảng mười nghìn lần.
+Hình 2 minh họa điểm thứ hai trên GPT-3 175B.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Hai biểu đồ phân tán thể hiện accuracy trên tập validation theo log10 của số tham số huấn luyện được, cho GPT-3 175B trên WikiSQL (trái) và MultiNLI-matched (phải). Các phương pháp: fine-tuning toàn phần (một chấm xanh dương ở khoảng 11.2), prefix embedding, prefix layer, adapter và LoRA. Trên WikiSQL, các điểm LoRA nằm ngang ở khoảng 0.74 từ 10^6.7 đến 10^8.8 tham số, ngang với fine-tuning toàn phần; các đường prefix-embedding và prefix-layer đạt đỉnh thấp hơn rồi giảm khi số tham số tăng. Trên MultiNLI, LoRA giữ ở khoảng 0.917, cao hơn fine-tuning toàn phần ở mức 0.895." width="680" loading="lazy">
@@ -167,20 +165,6 @@ Trong mỗi lượt forward và backward, một khối 4-bit được giải lư
 <summary markdown="span">LoRA với $$r = 16$$ thêm bao nhiêu tham số huấn luyện được vào một ma trận trọng số $$1024 \times 4096$$, và con số đó bằng bao nhiêu phần của cả ma trận?</summary>
 
 $$r(d + k) = 16 \times (1024 + 4096) = 81{,}920$$ tham số, so với $$1024 \times 4096 = 4{,}194{,}304$$ của cả ma trận: khoảng 2%.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">LoRA khởi tạo $$B = 0$$ và $$A$$ ngẫu nhiên. Sao không cho cả hai bằng 0, hoặc cả hai ngẫu nhiên?</summary>
-
-Nếu cả hai bằng 0 thì gradient của $$A$$ và $$B$$ đều bằng 0, nên việc huấn luyện không bao giờ bắt đầu. Nếu cả hai ngẫu nhiên thì $$\Delta W \ne 0$$ ngay ở bước 0, và fine-tuning bắt đầu từ một mô hình đã bị nhiễu ngẫu nhiên. Với $$B = 0$$, mô hình bắt đầu đúng tại $$W_0$$, còn gradient của $$B$$, $$s\,g\,(Ax)^\top$$, vẫn khác 0 (xem [Vì sao B bắt đầu bằng 0](#why-b-starts-at-zero)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Có người tránh dùng LoRA vì cho rằng "nhánh phụ sẽ làm suy luận chậm đi". Họ có đúng không?</summary>
-
-Không, nếu bạn gộp adapter. Sau khi huấn luyện, lưu $$W = W_0 + \frac{\alpha}{r} BA$$ thành một ma trận bình thường; vì $$Wx = W_0 x + \frac{\alpha}{r} BAx$$ một cách chính xác, mô hình đã gộp cho cùng đầu ra mà không tốn thêm gì. Giữ adapter tách riêng thì chỉ tốn thêm nhánh phụ nhỏ, và điều đó đáng giá khi bạn cần đổi adapter theo từng request.
 
 </details>
 

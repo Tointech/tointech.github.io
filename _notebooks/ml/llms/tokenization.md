@@ -1,6 +1,6 @@
 ---
 title: Tokenization
-updated: 2026-12-26
+updated: 2026-12-28
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -52,40 +52,10 @@ Where does the count 9 come from? The pair (e, s) appears once in "newest" (×6)
 
 Now encode words **not in the training data** by replaying the merges in order:
 
-- "lowest": l o w e s t → (merge 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 tokens (Figure 2).
+- "lowest": l o w e s t → (merge 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 tokens.
 - "newer": n e w e r → (5) ne w e r → (6) **new e r**: 3 tokens.
 
 On this corpus the merges happen to find a stem, "low", and a suffix, "est". But BPE knows nothing about morphology; it only follows frequency. Trained on real English text, one BPE tokenizer cut "tricycles" into "t", "ric", "y", "cles" (Bostrom and Durrett, 2020). The appeal of subwords is simpler: frequent pieces are shared between words, so even a word never seen before gets a short encoding.
-
-<figure class="nb-fig">
-<svg viewBox="0 0 480 220" width="480" role="img" aria-label="Merge tree for the unseen word lowest: e+s, then es+t, then l+o, then lo+w, giving the two tokens low and est">
-<line class="ax" x1="280" y1="174" x2="310.0" y2="158"/>
-<line class="ax" x1="340" y1="174" x2="310.0" y2="158"/>
-<line class="ax" x1="310.0" y1="134" x2="355.0" y2="118"/>
-<line class="ax" x1="400" y1="174" x2="355.0" y2="118"/>
-<line class="ax" x1="60" y1="174" x2="90.0" y2="158"/>
-<line class="ax" x1="120" y1="174" x2="90.0" y2="158"/>
-<line class="ax" x1="90.0" y1="134" x2="135.0" y2="118"/>
-<line class="ax" x1="180" y1="174" x2="135.0" y2="118"/>
-<rect class="fb" x="38.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="38.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="60" y="190">l</text>
-<rect class="fb" x="98.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="98.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="120" y="190">o</text>
-<rect class="fb" x="158.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="158.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="180" y="190">w</text>
-<rect class="fb" x="258.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="258.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="280" y="190">e</text>
-<rect class="fb" x="318.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="318.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="340" y="190">s</text>
-<rect class="fb" x="378.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="378.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="400" y="190">t</text>
-<rect class="fb" x="286.0" y="134" width="48" height="24" rx="4"/><rect class="c1" x="286.0" y="134" width="48" height="24" rx="4"/><text class="t tc" x="310.0" y="150">es</text>
-<text class="ts" x="280.0" y="148" text-anchor="end">merge 1</text>
-<rect class="fb" x="331.0" y="94" width="48" height="24" rx="4"/><rect class="c3" x="331.0" y="94" width="48" height="24" rx="4"/><text class="t tc" x="355.0" y="110">est</text>
-<text class="ts" x="325.0" y="108" text-anchor="end">merge 2</text>
-<rect class="fb" x="66.0" y="134" width="48" height="24" rx="4"/><rect class="c1" x="66.0" y="134" width="48" height="24" rx="4"/><text class="t tc" x="90.0" y="150">lo</text>
-<text class="ts" x="60.0" y="148" text-anchor="end">merge 3</text>
-<rect class="fb" x="111.0" y="94" width="48" height="24" rx="4"/><rect class="c3" x="111.0" y="94" width="48" height="24" rx="4"/><text class="t tc" x="135.0" y="110">low</text>
-<text class="ts" x="105.0" y="108" text-anchor="end">merge 4</text>
-<text class="ts" x="20" y="214">characters (base vocabulary)</text>
-<text class="tb" x="20" y="30">"lowest" → [low] [est]</text>
-<text class="ts" x="20" y="48">never seen in training, still encoded in 2 tokens</text>
-</svg><figcaption>Figure 2. Encoding the unseen word "lowest" by replaying the learned merges in order. Rare words decompose into frequent pieces; no word is ever "unknown".</figcaption>
-</figure>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="tokenizer" data-config='{"text":"low lower lowest newer wider low lower lowest newest widest low low newest newest","merges":8}'></div>
@@ -105,11 +75,11 @@ Unicode has more than 170,000 characters, too many for a base vocabulary. Byte-l
 ## Pre-tokenization rules
 GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
 
-Pre-tokenization is one stage of a longer pipeline (Figure 3): normalization (for example lower-casing or Unicode clean-up), pre-tokenization into words, the subword model itself, and a post-processor that adds special tokens.
+Pre-tokenization is one stage of a longer pipeline (Figure 2): normalization (for example lower-casing or Unicode clean-up), pre-tokenization into words, the subword model itself, and a post-processor that adds special tokens.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/tokenization-pipeline.svg" alt="Flow diagram. Left column: 'Hello how are U tday?' becomes 'hello how are u tday?' after normalization, then the list [hello, how, are, u, tday, ?] after pre-tokenization, then [hello, how, are, u, td, ##ay, ?] after the model, then [CLS, hello, how, are, u, td, ##ay, ?, SEP] after the postprocessor. Right column labels the four stages: Normalization, Pre-tokenization, Model, Postprocessor." width="440" loading="lazy">
-<figcaption>Figure 3. The stages a tokenizer applies to raw text, shown for a BERT-style WordPiece tokenizer. Normalization lower-cases the text; pre-tokenization splits it into words and punctuation, so no merge can cross those boundaries; the subword model breaks the unknown word "tday" into "td" and "##ay" (## marks a word continuation in WordPiece; byte-level BPE marks word starts with the leading space instead); the post-processor adds the special tokens the model expects.
+<figcaption>Figure 2. The stages a tokenizer applies to raw text, shown for a BERT-style WordPiece tokenizer. Normalization lower-cases the text; pre-tokenization splits it into words and punctuation, so no merge can cross those boundaries; the subword model breaks the unknown word "tday" into "td" and "##ay" (## marks a word continuation in WordPiece; byte-level BPE marks word starts with the leading space instead); the post-processor adds the special tokens the model expects.
 <span class="nb-credit">Source: Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
 </figure>
 
@@ -121,8 +91,6 @@ The number of merges sets $$V$$, and $$V$$ is a genuine trade-off between sequen
 **A bigger vocabulary gives shorter sequences.** Every merge turns a frequent pair into one token, so more merges mean fewer tokens for the same text (the toy corpus above went from 79 to 35 tokens in 6 merges). Shorter sequences make [[Attention]] cheaper (its cost grows with the square of the length), fit more text into a context window, need fewer generation steps per answer, and let a training run of $$D$$ tokens cover more text. The returns diminish, though: each later merge glues a rarer pair, so it saves fewer tokens than the one before.
 
 **A bigger vocabulary costs parameters and compute.** $$V$$ sets the width of the [[Embeddings]] table and of the output layer before the [[Softmax]]: $$V d$$ parameters each, and about $$2 V d$$ FLOPs per token for the output logits. Llama 3 8B, with $$V = 128{,}256$$ and $$d = 4096$$, spends $$2 \times 128{,}256 \times 4096 \approx 1.05$$ billion of its roughly 8 billion parameters (about 13%) on its separate input and output tables. The extra tokens are also rarer strings, so their rows receive few gradient updates; glitch tokens (below) are the extreme case.
-
-**A smaller vocabulary** has the opposite profile: small tables, but long sequences and more steps per word.
 
 In practice the choice has drifted upward: GPT-2 used 50,257 tokens, Llama 2 32,000, GPT-4's tokenizer about 100,000, Llama 3 128,256, and several later open models more than 200,000. Two reasons: the table cost $$V d$$ shrinks relative to the rest of a large model (about $$12 L d^2$$ for $$L$$ layers, see [[Transformer]]), and a larger vocabulary encodes code and non-English text in fewer tokens.
 
@@ -138,8 +106,6 @@ So never assume one token is one word when you estimate cost or context length; 
 - **Unequal cost across languages.** A language that needs more tokens per word pays more per request, gets less text into the context, and sees fewer words per training token. For the same text, the tokenizer of ChatGPT and GPT-4 (2023) needed about 1.6 times as many tokens in Italian as in English, 3 times in Arabic, and 15 times in Shan, a language of Myanmar (Petrov et al., 2023).
 - **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it. The famous example is " SolidGoldMagikarp". A scan of many open models found such under-trained tokens in every one, typically 0.1–1% of the vocabulary (Land and Bartolo, 2024).
 
-Several tricks work around these effects: splitting numbers into single digits, and writing out intermediate digits in [[Reasoning and Chain-of-Thought|chain-of-thought]] reasoning, which sidesteps awkward number tokens.
-
 **Can we drop the tokenizer?** Feeding raw bytes removes most of these effects, but English text then becomes about four times as long, and [[Attention]] pays for the length. Byte-level models therefore group bytes inside the network. The Byte Latent Transformer runs its large Transformer over patches of bytes and starts a new patch where the next byte is hard to predict; in tests with up to 8 billion parameters it matched token-based models (Pagnoni et al., 2024). H-Net goes one step further and learns where to cut together with the rest of the network; at equal compute and data it beat a Transformer on BPE tokens (Hwang et al., 2025). Subword tokenizers remain the default.
 
 ## Check yourself
@@ -148,20 +114,6 @@ Several tricks work around these effects: splitting numbers into single digits, 
 <summary markdown="span">Train BPE on the corpus "hug" ×5, "pug" ×2, "hugs" ×3. What are the first two merges, and how many tokens is the corpus after them?</summary>
 
 The pair (u, g) occurs in every word, $$5 + 2 + 3 = 10$$ times, so merge 1 is u + g. Then (h, ug) occurs $$5 + 3 = 8$$ times, against 3 for (ug, s) and 2 for (p, ug), so merge 2 is h + ug. The corpus goes from $$15 + 6 + 12 = 33$$ tokens to $$33 - 10 - 8 = 15$$: "hug" ×5, "p ug" ×2, "hug s" ×3.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why can a byte-level BPE tokenizer encode any string, even one with characters it never saw in training?</summary>
-
-Its base vocabulary is the 256 possible byte values, and every string is a sequence of UTF-8 bytes. Merges only glue symbols together, so in the worst case a string is encoded as its raw bytes, and nothing is ever out of vocabulary (see [Bytes, not characters](#bytes-not-characters)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">To budget an API bill, a colleague assumes that a 10,000-word document is 10,000 tokens. What is wrong with that?</summary>
-
-A token is not a word. For English with a modern vocabulary the rule of thumb is about 1.3 tokens per word, so around 13,000 tokens, and code, rare words and many non-English languages need more. Measure with the model's actual tokenizer (see [What a token costs](#what-a-token-costs)).
 
 </details>
 

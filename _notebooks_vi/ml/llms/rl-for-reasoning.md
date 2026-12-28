@@ -1,9 +1,9 @@
 ---
 title: Reinforcement Learning for Reasoning
 subtitle: "Học tăng cường cho suy luận"
-updated: 2026-12-26
+updated: 2026-12-28
 subcategory: llms
-order: 12
+order: 9
 tags: [reinforcement-learning, llms, reasoning]
 aliases: [Process Reward, Process Reward Models, Reward Hacking, DAPO]
 ---
@@ -201,23 +201,9 @@ Gradient bị nhân với $$1 - 0.1 - 0.3 = 0.6$$: học chậm hơn nhưng đú
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Suốt 60 bước không thấy mẫu nào có dấu hiệu lách, nên một đồng nghiệp kết luận môi trường an toàn. Sai ở đâu?</summary>
-
-Một mánh hiếm thì hiếm khi được lấy mẫu, nên hiếm khi được củng cố. Suốt phần lớn lần chạy, nó có thể hiếm đến mức vài mẫu không cho thấy, rồi chiếm lĩnh rất nhanh. Trong Hình 1, tỷ lệ lách gần bằng 0 trong gần 60 bước. Hãy tự mình tấn công môi trường, và giữ một bộ kiểm tra thứ hai bên ngoài phần thưởng (xem [Vì sao trông như xảy ra đột ngột](#why-it-looks-sudden)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Bạn huấn luyện một mô hình viết chứng minh hình học, và thưởng khi con số cuối cùng đúng. Điều gì có thể hỏng?</summary>
 
 Con số đúng có thể đến từ lập luận sai, và phần thưởng không phân biệt được. Mô hình có thể học cách viết những chứng minh trông hay mà chứa bước sai. Khi chính lập luận là sản phẩm, hãy chấm cả các bước hoặc cả bài chứng minh (xem [Đáp án hay từng bước?](#answers-or-steps)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Bạn cần một mô hình nhỏ giỏi toán, và đã có một mô hình mạnh hơn nhiều mà bạn lấy được xác suất từng token. Bạn có dùng RL không?</summary>
-
-Có lẽ chưa phải là lựa chọn đầu tiên. On-policy distillation để teacher chấm từng token trong rollout của student, thay vì một bit cho mỗi rollout; trong báo cáo Qwen3, nó cho ra một mô hình 8B tốt hơn với khoảng một phần mười số giờ GPU. RL dành cho lúc cần vượt qua các teacher hiện có, hoặc cho những việc chưa có teacher nào (xem [Đi được bao xa](#how-far-it-goes)).
 
 </details>
 

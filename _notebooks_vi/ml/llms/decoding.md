@@ -1,8 +1,8 @@
 ---
 title: Decoding and Sampling
 subtitle: "Giải mã và lấy mẫu"
-updated: 2026-12-25
-order: 5
+updated: 2026-12-28
+order: 4
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
 ---
@@ -152,12 +152,6 @@ Với con mèo và $$p_{\min} = 0.1$$, ngưỡng là $$0.1 \times 0.417 = 0.042$
 
 **Giải mã có ràng buộc (constrained decoding).** Cũng bước đó, đặt một số logit về $$-\infty$$ rồi chuẩn hóa lại, còn dùng được để ép đầu ra theo một định dạng. Khi đầu ra phải là JSON hợp lệ hoặc theo một ngữ pháp, một bộ phân tích cú pháp (parser) nhỏ theo dõi những token nào được phép đứng tiếp theo, và mọi token khác bị che trước khi lấy mẫu (Willard và Louf, 2023). Nếu con mèo chỉ được ngồi trên "bed" hoặc "table", xác suất 0.114 và 0.038 của chúng trở thành $$0.114 / 0.152 = 0.75$$ và $$0.038 / 0.152 = 0.25$$, còn "mat" bị loại dù có khả năng cao đến đâu. Các API cung cấp đầu ra có cấu trúc (structured output) theo một schema bằng chính cách này. Nó đảm bảo hình thức chứ không đảm bảo nội dung: một trường đúng định dạng vẫn có thể chứa giá trị sai.
 
-## Cách lấy mẫu còn quan trọng ở đâu {#where-the-sampler-matters-downstream}
-- [[Reasoning and Chain-of-Thought]]: lấy mẫu nhiều đường suy luận với $$T > 0$$ rồi bỏ phiếu theo đa số (self-consistency) cho kết quả tốt hơn một câu trả lời greedy duy nhất.
-- [[RLHF and DPO]] lấy mẫu nhiều câu trả lời cho mỗi prompt để so sánh; sự đa dạng giữa chúng đến từ cách lấy mẫu.
-- [[KV Cache]]: mỗi bước giải mã dùng lại key và value của phần tiền tố; beam search cần một cache cho mỗi beam.
-- [[Inference Serving]]: giải mã là một lượt forward tuần tự cho mỗi token, vì vậy batching và speculative decoding mới quan trọng đến thế.
-
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
@@ -171,20 +165,6 @@ Tổng tích lũy là 0.5 rồi 0.8. Riêng token đầu chưa đạt 0.75, nên
 <summary markdown="span">Logit của hai token chênh nhau 1. Tỉ lệ cược giữa chúng ở $$T = 1$$ và ở $$T = 0.5$$ là bao nhiêu, và hạ temperature có làm đổi token khả dĩ nhất không?</summary>
 
 Tỉ lệ cược là $$e^{1} \approx 2.72$$ ở $$T = 1$$ và $$e^{2} \approx 7.39$$ ở $$T = 0.5$$, vì chia cho $$T$$ làm khoảng cách tăng gấp đôi. Temperature chỉ kéo giãn hay co lại các khoảng cách nên thứ hạng không bao giờ đổi; nó chỉ đổi lượng xác suất dồn vào các token đứng đầu (xem [Temperature: co giãn các logit](#temperature-rescaling-the-logits)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao giải mã greedy cho văn bản mở hay rơi vào vòng lặp, và vì sao lấy mẫu lại thoát ra được?</summary>
-
-Mô hình đã học rằng những gì đã có trong ngữ cảnh thì dễ xuất hiện lại, nên mỗi lần lặp lại làm lần lặp sau càng dễ xảy ra hơn. Greedy luôn lấy token đứng đầu, nên một khi vòng lặp là phần tiếp nối khả dĩ nhất thì nó không bao giờ thoát ra. Lấy mẫu thì ở mỗi bước vẫn chọn token khác với phần xác suất còn lại, nên một vòng lặp có xác suất 90% vẫn bị phá 10% số lần ở mỗi bước.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một đồng nghiệp đặt $$T = 0$$ và nghĩ rằng lần chạy nào cũng cho đầu ra giống hệt nhau đến từng bit. Có đúng không?</summary>
-
-Không hẳn. $$T = 0$$ không phải là một temperature thật; các API coi nó là giải mã greedy. Greedy là tất định nếu tính toán chính xác tuyệt đối, nhưng trên một server, những chữ số cuối của logit phụ thuộc vào số yêu cầu được gom chung trong một batch, nên khi hai token gần như ngang nhau thì kết quả có thể nghiêng về bên nào cũng được và đầu ra có thể khác nhau.
 
 </details>
 

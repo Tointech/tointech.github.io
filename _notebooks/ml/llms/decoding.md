@@ -1,7 +1,7 @@
 ---
 title: Decoding and Sampling
-updated: 2026-12-25
-order: 5
+updated: 2026-12-28
+order: 4
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
 ---
@@ -151,12 +151,6 @@ For the cat with $$p_{\min} = 0.1$$ the bar is $$0.1 \times 0.417 = 0.042$$. "ro
 
 **Constrained decoding.** The same step, setting some logits to $$-\infty$$ and renormalizing, can also enforce a format. When the output must be valid JSON or follow a grammar, a small parser tracks which tokens may legally come next, and all others are masked before sampling (Willard and Louf, 2023). If the cat may only be on the "bed" or the "table", their probabilities 0.114 and 0.038 become $$0.114 / 0.152 = 0.75$$ and $$0.038 / 0.152 = 0.25$$, and "mat" is out however likely it was. This is how APIs offer structured outputs that follow a schema. It guarantees the form, not the content: a well-formed field can still hold a wrong value.
 
-## Where the sampler matters downstream
-- [[Reasoning and Chain-of-Thought]]: sampling several reasoning paths at $$T > 0$$ and taking a majority vote (self-consistency) beats a single greedy answer.
-- [[RLHF and DPO]] sample several responses per prompt to compare; the diversity comes from the sampler.
-- [[KV Cache]]: every decoding step reuses the keys and values of the prefix; beam search needs one cache per beam.
-- [[Inference Serving]]: decoding is one sequential forward pass per token, which is why batching and speculative decoding matter.
-
 ## Check yourself
 
 <details class="nb-check" markdown="1">
@@ -170,20 +164,6 @@ The cumulative sums are 0.5 and 0.8. The first token alone does not reach 0.75, 
 <summary markdown="span">Two tokens' logits differ by 1. What are their odds at $$T = 1$$ and at $$T = 0.5$$, and can lowering the temperature change which token is most likely?</summary>
 
 The odds are $$e^{1} \approx 2.72$$ at $$T = 1$$ and $$e^{2} \approx 7.39$$ at $$T = 0.5$$, because dividing by $$T$$ doubles the gap. Temperature only stretches or shrinks the gaps, so the ranking never changes; it changes how much mass the top tokens get (see [Temperature: rescaling the logits](#temperature-rescaling-the-logits)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why does greedy decoding of open-ended text fall into loops, and why does sampling get out of them?</summary>
-
-The model learned that text already in the context is likely to appear again, so each repetition makes the next one more probable. Greedy always takes the top token, so once the loop is the most likely continuation it never leaves. Sampling still picks something else with the remaining probability at every step, so a loop at 90% is escaped 10% of the time per step.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A colleague sets $$T = 0$$ and expects bit-for-bit identical outputs on every run. Is that right?</summary>
-
-Not quite. $$T = 0$$ is not a real temperature; APIs treat it as greedy decoding. Greedy is deterministic in exact arithmetic, but on a server the last digits of the logits depend on how many requests are batched together, so a near-tie between two tokens can go either way and the outputs can differ.
 
 </details>
 

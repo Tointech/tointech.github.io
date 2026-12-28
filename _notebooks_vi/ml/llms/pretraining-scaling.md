@@ -1,6 +1,6 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
@@ -69,7 +69,7 @@ Mỗi số hạng đều có ý nghĩa: $$E$$ là loss không thể giảm thêm
 
 Các con số trong bài này và trong widget bên dưới dùng hàm loss đã khớp của Chinchilla theo bản khớp lại của Besiroglu và cộng sự (2024): $$E = 1.82$$, $$A = 482.0$$, $$B = 2085.4$$, $$\alpha = 0.348$$, $$\beta = 0.366$$. Khi đó $$\beta/(\alpha+\beta) = 0.51$$, khớp với kết luận "tăng N và D như nhau".
 
-Vì sao không dùng các hằng số in trong bài báo Chinchilla? Các giá trị trong Hoffmann và cộng sự (E = 1.69, A = 406.4, B = 410.7, α = 0.34, β = 0.28) ngụ ý khoảng 90 token cho mỗi tham số ở ngân sách của Chinchilla, mâu thuẫn với con số ~20 của chính bài báo. (Đường xanh lá trong Hình 4 cho khoảng 70 với cùng bản khớp này; kết quả nhạy với việc làm tròn đến mức đó.) Optimizer dùng để khớp các hằng số này đã dừng trước khi hội tụ, như các tác giả xác nhận về sau. Bản tái lập của Besiroglu và cộng sự khớp lại dữ liệu và thu được ~18–20; hãy dùng các hằng số của bản này (như ở đây) mỗi khi bạn thay số vào công thức.
+Vì sao không dùng các hằng số in trong bài báo Chinchilla? Chúng ngụ ý số token trên mỗi tham số lớn hơn nhiều so với con số 20 của chính bài báo (Hình 3). Optimizer dùng để khớp các hằng số này đã dừng trước khi hội tụ, như các tác giả xác nhận về sau.
 
 ## Suy ra kích thước mô hình tối ưu về tính toán {#deriving-the-compute-optimal-model-size}
 
@@ -143,31 +143,7 @@ Tức là một mô hình 2.9B trên 58B token. Cực tiểu hóa bằng phươn
 
 ## Vì sao Kaplan ra kết quả khác {#why-kaplan-got-a-different-answer}
 
-Hai khuyến nghị khác nhau rất xa. Hình 3 cho thấy mỗi bên sẽ tiêu một ngân sách lớn gấp 100× như thế nào.
-
-<figure class="nb-fig">
-<svg viewBox="0 0 520 250" width="520" role="img" aria-label="Với lượng tính toán gấp 100 lần, cách scaling của Kaplan tăng số tham số khoảng 29 lần và số token 3.5 lần; Chinchilla tăng cả hai 10 lần">
-<text class="tb" x="20" y="22">Tính toán gấp 100× (C = 6ND): N và D tăng bao nhiêu?</text>
-<text class="t" x="130" y="48">Kaplan et al. 2020: N ∝ C^0.73, D ∝ C^0.27</text>
-<text class="ts" x="122" y="69" text-anchor="end">tham số N</text>
-<rect class="f2" x="130" y="56" width="204.4" height="18" fill-opacity="0.8"/>
-<text class="t" x="340.4" y="70">×29</text>
-<text class="ts" x="122" y="93" text-anchor="end">token D</text>
-<rect class="f2" x="130" y="80" width="75.6" height="18" fill-opacity="0.8"/>
-<text class="t" x="211.6" y="94">×3.5</text>
-<text class="t" x="130" y="136">Chinchilla 2022: N ∝ C^0.5, D ∝ C^0.5</text>
-<text class="ts" x="122" y="157" text-anchor="end">tham số N</text>
-<rect class="f1" x="130" y="144" width="140.0" height="18" fill-opacity="0.8"/>
-<text class="t" x="276.0" y="158">×10</text>
-<text class="ts" x="122" y="181" text-anchor="end">token D</text>
-<rect class="f1" x="130" y="168" width="140.0" height="18" fill-opacity="0.8"/>
-<text class="t" x="276.0" y="182">×10</text>
-<line class="grid" x1="130" y1="52" x2="130" y2="102"/><line class="grid" x1="130" y1="140" x2="130" y2="216"/><text class="ts tc" x="130" y="232">×1</text>
-<line class="grid" x1="270" y1="52" x2="270" y2="102"/><line class="grid" x1="270" y1="140" x2="270" y2="216"/><text class="ts tc" x="270" y="232">×10</text>
-<line class="grid" x1="410" y1="52" x2="410" y2="102"/><line class="grid" x1="410" y1="140" x2="410" y2="216"/><text class="ts tc" x="410" y="232">×100</text>
-<text class="ts" x="434" y="232">(thang log)</text>
-</svg><figcaption>Hình 3. Mỗi khuyến nghị chia một ngân sách tính toán lớn gấp 100× như thế nào. Kaplan dồn phần lớn vào tham số (mô hình ×29, dữ liệu ×3.5); Chinchilla chia đều (mỗi bên ×10), giữ số token trên mỗi tham số cố định ở khoảng 20.</figcaption>
-</figure>
+Hai khuyến nghị khác nhau rất xa. Với ngân sách lớn gấp 100×, quy tắc của Kaplan cho một mô hình lớn hơn 29× nhưng chỉ huấn luyện trên lượng token nhiều hơn 3.5×. Quy tắc của Chinchilla tăng cả hai lên 10×, nên số token trên mỗi tham số vẫn ở khoảng 20.
 
 Vì sao lại khác nhau? Nhóm tác giả Chinchilla cho rằng nguyên nhân là lịch learning rate (learning-rate schedule): Kaplan dùng chung một lịch cosine dài cho mọi lần chạy, nên các lần chạy ngắn bị dừng khi learning rate chưa kịp giảm và trông tệ hơn thực tế. Các thí nghiệm về sau cho thấy đây chỉ là phần nhỏ nhất của câu trả lời. Porian và cộng sự (2024) tái lập số mũ lớn của Kaplan rồi sửa thiết lập từng bước một:
 
@@ -205,17 +181,15 @@ Một A100 cho khoảng 312 TFLOP/s ở bf16 lúc đạt đỉnh; với mức t�
 
 Chinchilla cực tiểu hóa lượng tính toán khi *huấn luyện* để đạt một mức loss cho trước. Nhưng một mô hình khi triển khai còn phải trả chi phí cho mỗi token nó sinh ra, và mô hình nhỏ hơn thì rẻ hơn trên mỗi token. Huấn luyện một mô hình 7B trên 15T token (khoảng 2,100 token mỗi tham số) tốn $$C = 6.3 \times 10^{23}$$, bằng ngân sách của Chinchilla. Mô hình tối ưu về tính toán cho ngân sách đó (khoảng 76B trên 1.4T token) đạt $$L = 1.974$$; mô hình 7B đạt 2.032, chỉ kém 0.06 nat, nhưng mỗi token sinh ra lại rẻ hơn khoảng 10×. Vì một mô hình đã triển khai phục vụ nhiều token hơn rất nhiều so với lượng token nó được huấn luyện, các mô hình mở hiện đại (ví dụ Llama 3 8B trên hơn 15T token) được cố ý huấn luyện vượt xa mốc 20:1.
 
-Nói gọn, tối ưu về tính toán không có nghĩa là tối ưu cho triển khai: khi chi phí inference chiếm phần lớn, một mô hình nhỏ hơn được huấn luyện lâu hơn sẽ tốt hơn.
-
 ## Những gì scaling law không cho bạn biết {#what-scaling-laws-do-not-tell-you}
 
 Các quy luật này đúng với một kiến trúc cố định, một hỗn hợp dữ liệu cố định và các siêu tham số đã được tinh chỉnh tốt; thay đổi bất kỳ yếu tố nào (hoặc hết dữ liệu mới và phải lặp lại nhiều epoch) đều làm dịch chuyển các đường cong, nên ngoại suy quá xa phạm vi đã khớp là rủi ro. Lặp lại dữ liệu lúc đầu gần như vô hại: trong một nghiên cứu, học cùng một văn bản đến khoảng bốn lượt vẫn gần tốt bằng văn bản mới, còn các lượt sau đó thì có ích ít dần (Muennighoff và cộng sự, 2023).
 
-Ngay cả trong phạm vi đã khớp, các hằng số vẫn không chắc chắn. Một bản tái lập đã khớp lại quy luật tham số của Chinchilla trên các điểm dữ liệu đọc từ chính các đồ thị trong bài báo, và phát hiện rằng bản khớp đã công bố ngụ ý một tỷ lệ token trên tham số cứ tăng mãi theo lượng tính toán, trái với tỷ lệ 20:1 mà hai phương pháp còn lại của Chinchilla cho ra; quy luật khớp lại thì đồng ý với 20:1, nhưng với một dải tin cậy rộng (Hình 4).
+Ngay cả trong phạm vi đã khớp, các hằng số vẫn không chắc chắn. Một bản tái lập đã khớp lại quy luật tham số của Chinchilla trên các điểm dữ liệu đọc từ chính các đồ thị trong bài báo, và phát hiện rằng bản khớp đã công bố ngụ ý một tỷ lệ token trên tham số cứ tăng mãi theo lượng tính toán, trái với tỷ lệ 20:1 mà hai phương pháp còn lại của Chinchilla cho ra; quy luật khớp lại thì đồng ý với 20:1, nhưng với một dải tin cậy rộng (Hình 3).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pretraining-scaling-tokens-per-parameter.svg" alt="Đồ thị log-log của tỷ lệ tối ưu về tính toán giữa số token huấn luyện và số tham số, từ 5 đến 200, theo lượng tính toán huấn luyện từ 10^18 đến 10^28 FLOP. Một đường ngang màu xám đánh dấu quy tắc kinh nghiệm D/N = 20, và một chấm đen trên đường đó đánh dấu mô hình Chinchilla ở khoảng 6 nhân 10^23 FLOP. Đường màu xanh lá từ bản khớp tham số đã công bố của Hoffmann và cộng sự tăng từ khoảng 22 lên khoảng 180. Đường màu xanh dương từ bản khớp lại của nghiên cứu tái lập giảm chậm từ khoảng 26 xuống 14, nằm trong một dải tin cậy 80% được tô nền, rộng dần từ khoảng 20 đến 30 ở bên trái thành khoảng 5 đến 40 ở bên phải." width="560" loading="lazy">
-<figcaption>Hình 4. Số token huấn luyện tối ưu về tính toán trên mỗi tham số, suy ra từ hai bản khớp của cùng một quy luật loss L(N, D), theo ngân sách huấn luyện. Bản khớp đã công bố (xanh lá) trôi xa khỏi quy tắc 20:1 mà chính Chinchilla đã dùng để huấn luyện (chấm đen); một bản khớp lại trên cùng dữ liệu (xanh dương, kèm dải tin cậy 80%) nằm gần 20, nhưng không xác định được chính xác tỷ lệ ở các ngân sách lớn, nơi nó có thể nằm bất kỳ đâu trong khoảng từ 5 đến 40.
+<figcaption>Hình 3. Số token huấn luyện tối ưu về tính toán trên mỗi tham số, suy ra từ hai bản khớp của cùng một quy luật loss L(N, D), theo ngân sách huấn luyện. Bản khớp đã công bố (xanh lá) trôi xa khỏi quy tắc 20:1 mà chính Chinchilla đã dùng để huấn luyện (chấm đen); một bản khớp lại trên cùng dữ liệu (xanh dương, kèm dải tin cậy 80%) nằm gần 20, nhưng không xác định được chính xác tỷ lệ ở các ngân sách lớn, nơi nó có thể nằm bất kỳ đâu trong khoảng từ 5 đến 40.
 <span class="nb-credit">Nguồn: Besiroglu và cộng sự (2024), <a href="https://arxiv.org/abs/2404.10102">Chinchilla Scaling: A replication attempt</a>, Hình 5. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -240,23 +214,9 @@ Với mỗi token, mỗi tham số tham gia một phép nhân và một phép c�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Ngân sách tính toán của bạn tăng 100×. Theo cách chia của Chinchilla, kích thước mô hình và số token nên thay đổi thế nào?</summary>
-
-Cả hai số mũ đều khoảng 0.5, nên mỗi đại lượng tăng $$\sqrt{100} = 10$$ lần: mô hình lớn gấp 10 trên lượng token gấp 10, giữ khoảng 20 token mỗi tham số. Quy tắc cũ của Kaplan thì sẽ tăng mô hình khoảng 29× còn dữ liệu chỉ 3.5×.
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Một nhóm sẽ đưa mô hình phục vụ hàng triệu người dùng, nên họ chọn kích thước tối ưu theo Chinchilla cho ngân sách huấn luyện của mình. Vì sao đó có thể là lựa chọn sai?</summary>
 
 Chinchilla cực tiểu hóa lượng tính toán khi huấn luyện cho một mức loss và bỏ qua chi phí inference. Một mô hình nhỏ hơn được huấn luyện trên nhiều hơn hẳn 20 token mỗi tham số chỉ kém một chút về loss nhưng rẻ hơn nhiều trên mỗi token sinh ra, và khi mô hình phục vụ nhiều token hơn hẳn lượng nó được huấn luyện thì khoản tiết kiệm này chiếm ưu thế (xem [Over-training để inference rẻ hơn](#over-training-for-cheaper-inference)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Kaplan và cộng sự kết luận rằng phần lớn lượng tính toán thêm nên dành cho tham số. Điều gì trong thí nghiệm của họ đã đẩy kết quả khớp về phía đó?</summary>
-
-Chủ yếu là những lựa chọn làm méo kết quả của các lần chạy nhỏ. Lớp đầu ra không được tính vào số tham số và số FLOP, còn mọi mô hình đều dùng chung một giai đoạn warmup dài và một batch lớn. Mỗi điều này khiến mô hình tốt nhất ở ngân sách nhỏ trông nhỏ hơn mức đáng ra phải có, nên đường khớp dốc quá mức. Việc giảm learning rate, nguyên nhân mà nhóm tác giả Chinchilla đưa ra, chỉ giải thích được một phần nhỏ (xem [Vì sao Kaplan ra kết quả khác](#why-kaplan-got-a-different-answer)).
 
 </details>
 

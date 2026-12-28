@@ -1,14 +1,14 @@
 ---
 title: Knowledge Distillation
-updated: 2026-12-27
-order: 8
+updated: 2026-12-28
+order: 10
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
 ---
 
 > **Why it matters.** The best model is rarely the one you can afford to serve. Distillation trains a small **student** to imitate a large **teacher**, and the student learns far more from the teacher's full predicted distribution, or from text the teacher writes, than from the original labels alone. Most small open LLMs today are partly distilled, from logit matching in pretraining to fine-tuning on a stronger model's outputs.
 
-**Builds on:** [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Language Models]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[Evaluating LLMs]] · [[Quantization]] · [[Inference Serving]]
+**Builds on:** [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Language Models]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[Reasoning and Chain-of-Thought]]<br>**Leads to:** [[Evaluating LLMs]] · [[Quantization]] · [[Inference Serving]]
 {: .nb-path}
 
 ## What a label throws away
@@ -236,23 +236,9 @@ At $$T = 1$$: $$e^{2}/(e^{2} + 1) = 7.389/8.389 \approx 0.881$$, so $$(0.881, 0.
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why is the soft-target loss multiplied by $$T^2$$?</summary>
-
-The gradient of the soft loss with respect to the student's logits shrinks like $$1/T^2$$ (one $$1/T$$ from the chain rule, another because the softened probabilities differ by about $$1/T$$). Multiplying by $$T^2$$ cancels this, so the balance between the hard-label and soft terms set by $$\alpha$$ stays the same when you change $$T$$ (see [Where the T² comes from](#where-the-t-comes-from)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Your teacher is only available through an API that returns text, and it uses a different tokenizer from your student. Which kind of distillation can you still do?</summary>
 
 Sequence-level distillation: have the teacher write answers to your prompts and fine-tune the student on them with ordinary cross-entropy. Logit distillation is ruled out twice, since it needs the teacher's next-token distributions and a shared vocabulary. On-policy distillation as described above fails for the same two reasons, because the teacher has to score every token the student writes. You can also filter the teacher's answers, for example keeping only code that passes tests.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A student fine-tuned on teacher-written answers drifts off track in long answers at inference. Why, and what does on-policy distillation change?</summary>
-
-It was trained only on prefixes the teacher wrote, but at inference it conditions on its own text; after its first deviation it is somewhere it never trained, and errors compound. On-policy distillation samples from the student and has the teacher score every token of that text, so the student learns to recover from its own mistakes (see [On-policy distillation: grade the student's own text](#on-policy-distillation-grade-the-students-own-text)).
 
 </details>
 

@@ -1,13 +1,13 @@
 ---
 title: Reasoning and Chain-of-Thought
-updated: 2026-12-25
-order: 11
+updated: 2026-12-28
+order: 8
 tags: [llms, reasoning]
 aliases: [Chain-of-Thought, Reasoning Models]
 ---
 > **Why it matters.** A model that must answer a multi-step problem in one token gets one forward pass of computation; letting it write out intermediate steps first gives it more computation and a scratchpad. Chain-of-thought prompting, and models trained with reinforcement learning to reason at length, are behind the large gains on math, code and planning tasks.
 
-**Builds on:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Inference Serving]] · [[Evaluating LLMs]]
+**Builds on:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Leads to:** [[Reinforcement Learning for Reasoning]] · [[Knowledge Distillation]] · [[LLM Agents and Tool Use]] · [[Inference Serving]] · [[Evaluating LLMs]]
 {: .nb-path}
 
 ## One forward pass is not enough
@@ -31,13 +31,6 @@ Given a new question, the model imitates the format: it writes its own reasoning
 </figure>
 
 Soon after, Kojima et al. (2022) found that a **zero-shot** trigger, appending "Let's think step by step" before the answer, elicits much of the same behaviour with no exemplars. Today's instruction-tuned models typically reason step by step when the task calls for it, without being asked.
-
-### A multiplication, directly and with steps
-Ask "What is 17 × 24?" and force a one-token answer, and a model may produce a plausible near miss such as 418: every digit had to be computed in one pass. With a chain of thought (illustrative, not from a specific model):
-
-> 17 × 24 = 17 × 20 + 17 × 4. 17 × 20 = 340. 17 × 4 = 68. 340 + 68 = 408. The answer is 408.
-
-Each step is easy and leans on text already written. The final step only has to add two numbers that are sitting in the context.
 
 ## Why writing steps helps
 Three effects work together.
@@ -187,20 +180,6 @@ $$
 $$
 
 up from 0.7 for a single chain. Voting makes answers worse when one wrong answer is more likely than the right one: adding chains then converges on that wrong answer (Figure 2).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why can a model solve a multi-step problem after writing out its steps when it fails if it must answer in the very next token?</summary>
-
-One forward pass is a fixed-depth computation of $$L$$ layers, so it can carry out only a bounded number of dependent steps. Each written token is another full pass that can attend to everything written before, so $$T$$ tokens of reasoning give about $$T \times L$$ layers of sequential computation, and intermediate results sit in the context instead of having to be held in hidden states (see [Why writing steps help](#why-writing-steps-helps)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A model's chain of thought looks clean and logical, so you treat it as the explanation of how the model reached its answer. What is wrong with that, and how could you test it?</summary>
-
-The written chain need not be faithful to the computation that produced the answer. Models sometimes reach a correct answer with flawed reasoning, or write a plausible justification for an answer that was driven by something else in the prompt. To test it, plant a hint that points to a wrong answer. If the answer follows the hint and the chain does not mention it, the chain left out the real reason (see [Is the chain the real reason?](#is-the-chain-the-real-reason)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Long Context
-updated: 2026-12-25
-order: 4
+updated: 2026-12-28
+order: 11
 tags: [llms, attention]
 aliases: [Context Length, RoPE Scaling, Context Extension]
 ---
@@ -330,20 +330,6 @@ Per token it stores $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ bytes, 
 <summary markdown="span">A prompt grows from 32K to 64K tokens. How do the weight FLOPs and the attention FLOPs of prefill change, and does FlashAttention change the answer?</summary>
 
 The weight FLOPs double, because they are a fixed cost per token. The attention FLOPs quadruple, because each token attends to twice as many earlier tokens and there are twice as many tokens. FlashAttention does not change this: it avoids storing the $$n \times n$$ score matrix, but the arithmetic stays quadratic.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">When a RoPE model is extended from 4K to 32K tokens, why can the fastest rotation pairs be left untouched while the slowest ones must be rescaled?</summary>
-
-A fast pair turns hundreds of times within 4,096 tokens, so in training it has already seen every angle, and a longer distance shows it nothing new. A slow pair turns less than once in the training length, so larger distances give it angles it has never seen. NTK-aware scaling and YaRN rescale mainly those slow pairs (see [Why RoPE fails past the trained length](#why-rope-fails-past-the-trained-length)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">A model card advertises a 128K-token context, so a colleague pastes 100K tokens of documents in front of the question and trusts the model to use all of it. What can go wrong?</summary>
-
-The advertised length only says the model runs; the effective context has to be measured. Accuracy often drops well before the limit, and information in the middle of a long input is often used worst (lost in the middle). Put the question after the documents, keep only the relevant chunks with a retriever, and test at the lengths you actually use.
 
 </details>
 

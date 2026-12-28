@@ -1,15 +1,15 @@
 ---
 title: Knowledge Distillation
 subtitle: "Chưng cất tri thức"
-updated: 2026-12-27
-order: 8
+updated: 2026-12-28
+order: 10
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
 ---
 
 > **Vì sao quan trọng?** Mô hình tốt nhất hiếm khi là mô hình bạn đủ tiền để đưa vào phục vụ thực tế. Knowledge distillation (chưng cất tri thức, gọi tắt là distillation) huấn luyện một mô hình nhỏ, gọi là **student** (trò), bắt chước một mô hình lớn, gọi là **teacher** (thầy). Student học được nhiều hơn hẳn từ toàn bộ phân phối mà teacher dự đoán, hoặc từ văn bản do teacher viết, so với khi chỉ học từ các nhãn gốc. Phần lớn các LLM mở cỡ nhỏ hiện nay đều được distill một phần, từ việc khớp logit trong pretraining đến fine-tuning trên đầu ra của một mô hình mạnh hơn.
 
-**Cần biết trước:** [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Language Models]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Reasoning and Chain-of-Thought]] · [[Evaluating LLMs]] · [[Quantization]] · [[Inference Serving]]
+**Cần biết trước:** [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Language Models]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[Reasoning and Chain-of-Thought]]<br>**Đọc tiếp:** [[Evaluating LLMs]] · [[Quantization]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Nhãn làm mất đi những gì {#what-a-label-throws-away}
@@ -237,23 +237,9 @@ Cực đại hóa biểu thức này chính là reinforcement learning (học t�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao loss trên nhãn mềm lại được nhân với $$T^2$$?</summary>
-
-Gradient của loss mềm theo logit của student nhỏ đi cỡ $$1/T^2$$ (một thừa số $$1/T$$ đến từ quy tắc chuỗi, một thừa số nữa vì các xác suất đã làm mềm chỉ chênh nhau cỡ $$1/T$$). Nhân với $$T^2$$ triệt tiêu điều đó, nên tỉ lệ giữa số hạng nhãn cứng và số hạng mềm do $$\alpha$$ đặt ra không đổi khi bạn đổi $$T$$ (xem [Hệ số T² từ đâu ra](#where-the-t-comes-from)).
-
-</details>
-
-<details class="nb-check" markdown="1">
 <summary markdown="span">Teacher của bạn chỉ dùng được qua một API trả về văn bản, và nó dùng tokenizer khác với student. Bạn vẫn làm được kiểu distillation nào?</summary>
 
 Sequence-level distillation: cho teacher viết câu trả lời cho các prompt của bạn rồi fine-tune student trên đó bằng cross-entropy thông thường. Logit distillation thì không được, vì hai lẽ: nó cần phân phối token tiếp theo của teacher, và cần hai mô hình dùng chung bộ từ vựng. On-policy distillation theo cách mô tả ở trên cũng không được, vì đúng hai lẽ đó: teacher phải chấm điểm từng token mà student viết ra. Bạn còn có thể lọc câu trả lời của teacher, chẳng hạn chỉ giữ những đoạn code chạy qua được test.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Một student được fine-tune trên câu trả lời do teacher viết, nhưng khi suy luận thì hay đi chệch hướng ở các câu trả lời dài. Vì sao, và on-policy distillation thay đổi điều gì?</summary>
-
-Nó chỉ được huấn luyện trên các tiền tố do teacher viết, còn khi suy luận nó lại dựa trên văn bản của chính mình; sau lần lệch đầu tiên, nó ở vùng chưa từng được học, và lỗi cứ thế tích lũy. On-policy distillation lấy mẫu từ student và cho teacher chấm từng token của văn bản đó, nhờ vậy student học được cách gỡ lại từ chính lỗi của mình (xem [On-policy distillation: chấm điểm chính văn bản của student](#on-policy-distillation-grade-the-students-own-text)).
 
 </details>
 

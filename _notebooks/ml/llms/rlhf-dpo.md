@@ -1,6 +1,6 @@
 ---
 title: RLHF and DPO
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -113,11 +113,9 @@ Gao et al. (2022) measured this drift directly (Figure 3). They used a large "go
 <span class="nb-credit">Source: Gao et al. (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Fig. 1(b).</span></figcaption>
 </figure>
 
-Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. In practice the KL is applied per token, as a penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ on each sampled token, with the reward model's score added at the last token. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning.
+Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. In practice the KL is applied per token, as a penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ on each sampled token, with the reward model's score added at the last token. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning. GRPO and other variants drop the value network.
 
-Even with the leash, **reward hacking** is the main failure: the policy exploits reward-model errors (longer answers, flattery, confident tone). The KL penalty, a held-out reward model and length controls are the usual defences.
-
-PPO with a KL penalty is the classic RLHF optimizer ([[Policy Gradients]]); GRPO and other variants drop the value network.
+Even with the leash, **reward hacking** is the main failure: longer answers, flattery, a confident tone. A second reward model kept out of training and a control on length are the usual extra defences.
 
 ## The optimal policy is a tilted reference
 
@@ -368,13 +366,6 @@ A stronger judge does not cure the second. Compared *without* the rubric, the po
 
 What should help, though the evidence is still thin: one fact per criterion, criteria for what must not appear, a program wherever one can decide, and people who compare samples without the rubric and say when to stop.
 
-## Beyond chat: reasoning and agents
-
-The same machinery trains more than chat behaviour.
-
-- [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
-- [[LLM Agents and Tool Use]]: preference and RL fine-tuning teach models when to call tools and how to format calls.
-
 ## Which method when
 
 | Method | Use it when you have | Watch out for |
@@ -392,20 +383,6 @@ They combine: Tülu 3 (Lambert et al., 2024) runs SFT, then DPO, then RL with ve
 <summary markdown="span">A prompt has two possible answers with reference probabilities $$(0.5, 0.5)$$ and rewards $$r = (0, \ln 3)$$. What is the KL-regularized optimal policy for $$\beta = 1$$?</summary>
 
 Tilt the reference by $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Normalizing by $$Z = 2$$ gives $$\pi^* = (0.25, 0.75)$$. With $$\beta = 2$$ the tilt is only $$\sqrt{3}$$ and $$\pi^* \approx (0.37, 0.63)$$, closer to the reference (see [The optimal policy is a tilted reference](#the-optimal-policy-is-a-tilted-reference)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Why does RLHF penalize the KL divergence from the SFT model instead of simply maximizing the reward?</summary>
-
-The reward model was fitted on answers like the SFT model's and is only trustworthy there. Without the penalty the policy drifts to text the reward model happens to overrate (reward hacking) and collapses onto a few high-scoring answers; past a point the proxy score keeps rising while true quality falls (Figure 3).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">The optimal policy involves $$Z(x)$$, a sum over every possible response. Why does DPO never need to compute it?</summary>
-
-Writing the reward in terms of the policy gives $$r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$, and $$\beta \log Z(x)$$ is the same for both answers to a prompt. The Bradley–Terry model only uses the difference $$r(x, y_w) - r(x, y_l)$$, so the term cancels (see [Deriving the DPO loss](#deriving-the-dpo-loss)).
 
 </details>
 

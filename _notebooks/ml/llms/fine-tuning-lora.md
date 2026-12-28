@@ -1,13 +1,13 @@
 ---
 title: Fine-Tuning and LoRA
-updated: 2026-12-26
+updated: 2026-12-28
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 ---
 > **Why it matters.** A pretrained [[Language Model]] continues text; it does not yet follow instructions, use your company's format or know your domain. Fine-tuning adapts it with a little more training on curated data. Doing that on all 7 billion weights needs over 100 GB of GPU memory and a full copy of the model per task; LoRA trains a tiny low-rank correction instead, often under 1% of the parameters, with nearly the same quality.
 
-**Builds on:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Leads to:** [[RLHF and DPO]] · [[In-Context Learning]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]] · [[Knowledge Distillation]]
+**Builds on:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Leads to:** [[RLHF and DPO]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Supervised fine-tuning
@@ -87,8 +87,6 @@ At initialization $$B = 0$$, so the gradient for $$A$$ is zero, but the gradient
 ## The α/r scale
 $$BA = \sum_{i=1}^{r} b_i a_i^\top$$ is a sum of $$r$$ rank-one matrices ($$b_i$$ is column $$i$$ of $$B$$, $$a_i^\top$$ is row $$i$$ of $$A$$). With Adam, every parameter moves by roughly the learning rate per step, whatever the scale of its gradient. So if you double $$r$$ and the new directions push the same way, $$BA$$ grows about twice as fast. Dividing by $$r$$ cancels that: the effective step size of $$\Delta W$$ stays roughly the same when you change $$r$$, and you do not have to retune the learning rate. $$\alpha$$ is then just a constant; the LoRA authors set it to the first $$r$$ they tried and did not tune it, and many recipes use $$\alpha = r$$ or $$\alpha = 2r$$. (Later work argued that $$\alpha / \sqrt{r}$$ is the better scale when $$r$$ is large, because $$\alpha / r$$ makes high-rank adapters learn too slowly.)
 
-A practical consequence: changing $$r$$ without the $$\alpha / r$$ scaling changes the effective learning rate, so only compare runs that use the same $$\alpha / r$$ convention.
-
 ## Why a low-rank update is enough
 Any update can be written with the [[Singular Value Decomposition|SVD]] as $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$ with $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. The best rank-$$r$$ approximation keeps the first $$r$$ terms, and its squared (Frobenius) error is $$\sum_{i > r} \sigma_i^2$$. So LoRA loses little exactly when the singular values of the *ideal* update fall off quickly: when fine-tuning changes the layer along a few dominant directions.
 
@@ -98,7 +96,7 @@ Three observations suggest they do:
 - **Small ranks match full fine-tuning.** The LoRA paper found that very small ranks (single digits) on the attention projections already matched full fine-tuning on their benchmarks, and that the top directions learned with $$r = 8$$ and $$r = 64$$ largely coincide: the extra rank mostly adds noise.
 - **The update amplifies what is already there.** In the paper's analysis, $$\Delta W$$ points along directions that $$W_0$$ contains but does not emphasize, and scales them up. That is "steering" in matrix form.
 
-Figure 2 shows the second point on GPT-3 175B: LoRA reaches the accuracy of full fine-tuning while training about ten thousand times fewer parameters.
+Figure 2 shows the second point on GPT-3 175B.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Two scatter plots of validation accuracy against log10 of the number of trainable parameters, for GPT-3 175B on WikiSQL (left) and MultiNLI-matched (right). Methods: full fine-tuning (one blue dot at about 11.2), prefix embedding, prefix layer, adapters and LoRA. On WikiSQL the LoRA points sit flat at about 0.74 from 10^6.7 to 10^8.8 parameters, level with full fine-tuning; prefix-embedding and prefix-layer curves peak lower and then fall as parameters grow. On MultiNLI LoRA stays at about 0.917, above full fine-tuning at 0.895." width="680" loading="lazy">
@@ -167,20 +165,6 @@ In each forward and backward pass a 4-bit block is dequantized to bf16 on the fl
 <summary markdown="span">How many trainable parameters does LoRA with $$r = 16$$ add to a $$1024 \times 4096$$ weight matrix, and what fraction of the full matrix is that?</summary>
 
 $$r(d + k) = 16 \times (1024 + 4096) = 81{,}920$$ parameters, against $$1024 \times 4096 = 4{,}194{,}304$$ for the full matrix: about 2%.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">LoRA initializes $$B = 0$$ and $$A$$ at random. Why not set both to zero, or both at random?</summary>
-
-With both at zero the gradients of $$A$$ and $$B$$ are both zero, so training never starts. With both random, $$\Delta W \ne 0$$ at step 0 and fine-tuning starts from a randomly perturbed model. With $$B = 0$$ the model starts exactly at $$W_0$$, and the gradient for $$B$$, $$s\,g\,(Ax)^\top$$, is still non-zero (see [Why B starts at zero](#why-b-starts-at-zero)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Someone avoids LoRA because "the extra side path will slow down inference". Are they right?</summary>
-
-Not if you merge. After training, store $$W = W_0 + \frac{\alpha}{r} BA$$ as one ordinary matrix; since $$Wx = W_0 x + \frac{\alpha}{r} BAx$$ exactly, the merged model gives the same outputs at no extra cost. Keeping the adapter separate costs only the small side path, which is worth it when you swap adapters per request.
 
 </details>
 

@@ -1,14 +1,14 @@
 ---
 title: Reasoning and Chain-of-Thought
 subtitle: "Suy luận và chuỗi suy nghĩ"
-updated: 2026-12-25
-order: 11
+updated: 2026-12-28
+order: 8
 tags: [llms, reasoning]
 aliases: [Chain-of-Thought, Reasoning Models]
 ---
 > **Vì sao quan trọng?** Nếu mô hình phải trả lời một bài toán nhiều bước chỉ bằng một token, nó chỉ có đúng một lượt forward để tính. Cho nó viết ra các bước trung gian trước thì nó có thêm nhiều lượt tính toán và có cả một "tờ nháp". Kỹ thuật prompt chain-of-thought, cùng các mô hình được huấn luyện bằng reinforcement learning (học tăng cường) để suy luận thật dài, là lý do đằng sau những bước tiến lớn trong các bài toán toán học, lập trình và lập kế hoạch.
 
-**Cần biết trước:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Đọc tiếp:** [[LLM Agents and Tool Use]] · [[Inference Serving]] · [[Evaluating LLMs]]
+**Cần biết trước:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Đọc tiếp:** [[Reinforcement Learning for Reasoning]] · [[Knowledge Distillation]] · [[LLM Agents and Tool Use]] · [[Inference Serving]] · [[Evaluating LLMs]]
 {: .nb-path}
 
 ## Một lượt forward là không đủ {#one-forward-pass-is-not-enough}
@@ -32,13 +32,6 @@ Với một câu hỏi mới, mô hình bắt chước định dạng này: nó 
 </figure>
 
 Không lâu sau, Kojima và cộng sự (2022) phát hiện rằng một câu kích hoạt **zero-shot**, tức là thêm "Let's think step by step" ("Hãy nghĩ từng bước một") trước phần trả lời, tạo ra phần lớn hành vi tương tự mà không cần ví dụ mẫu nào. Các mô hình đã qua instruction tuning ngày nay thường tự suy luận từng bước khi bài toán đòi hỏi, không cần ai yêu cầu.
-
-### Một phép nhân: trả lời thẳng và trả lời từng bước {#a-multiplication-directly-and-with-steps}
-Hỏi "17 × 24 bằng bao nhiêu?" và buộc mô hình trả lời bằng một token, nó có thể đưa ra một con số nghe hợp lý nhưng trật một chút, chẳng hạn 418: mọi chữ số phải được tính trong một lượt duy nhất. Với một chuỗi suy luận (minh họa, không lấy từ một mô hình cụ thể nào):
-
-> 17 × 24 = 17 × 20 + 17 × 4. 17 × 20 = 340. 17 × 4 = 68. 340 + 68 = 408. Đáp án là 408.
-
-Mỗi bước đều dễ và dựa vào phần chữ đã viết. Bước cuối chỉ cần cộng hai số đang nằm sẵn trong ngữ cảnh.
 
 ## Vì sao viết ra từng bước lại giúp ích {#why-writing-steps-helps}
 Có ba hiệu ứng cùng tác động.
@@ -188,20 +181,6 @@ $$
 $$
 
 cao hơn mức 0.7 của một chuỗi duy nhất. Bỏ phiếu làm đáp án tệ đi khi có một đáp án sai dễ xuất hiện hơn đáp án đúng: càng thêm chuỗi, kết quả càng hội tụ về đáp án sai ấy (Hình 2).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao một mô hình giải được bài toán nhiều bước khi viết ra từng bước, nhưng lại thất bại nếu phải trả lời ngay ở token kế tiếp?</summary>
-
-Một lượt forward là phép tính có độ sâu cố định gồm $$L$$ lớp, nên chỉ làm được một số hữu hạn bước phụ thuộc nhau. Mỗi token được viết ra là thêm một lượt đầy đủ có thể attend tới mọi thứ đã viết trước đó, nên $$T$$ token suy luận cho khoảng $$T \times L$$ lớp tính toán tuần tự, và các kết quả trung gian nằm sẵn trong ngữ cảnh thay vì phải giữ trong trạng thái ẩn (xem [Vì sao viết ra từng bước lại giúp ích](#why-writing-steps-helps)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Chain-of-thought của một mô hình trông gọn gàng và hợp lý, nên bạn coi nó là lời giải thích cho cách mô hình đi đến đáp án. Cách nhìn này sai ở đâu, và bạn có thể kiểm tra bằng cách nào?</summary>
-
-Chuỗi được viết ra không nhất thiết phản ánh trung thực phép tính đã tạo ra đáp án. Mô hình đôi khi đi đến đáp án đúng bằng lập luận sai, hoặc viết một lời biện minh nghe hợp lý cho một đáp án thực ra bị chi phối bởi thứ khác trong prompt. Để kiểm tra, hãy cài vào prompt một gợi ý dẫn tới đáp án sai. Nếu đáp án đi theo gợi ý mà chuỗi không nhắc gì đến nó, thì chuỗi đã bỏ sót lý do thật (xem [Chuỗi suy luận có phải là lý do thật?](#is-the-chain-the-real-reason)).
 
 </details>
 

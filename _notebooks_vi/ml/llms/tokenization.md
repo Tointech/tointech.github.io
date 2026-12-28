@@ -1,6 +1,6 @@
 ---
 title: Tokenization
-updated: 2026-12-26
+updated: 2026-12-28
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -52,40 +52,10 @@ Con số 9 từ đâu ra? Cặp (e, s) xuất hiện một lần trong "newest" 
 
 Giờ hãy mã hóa những từ **không có trong dữ liệu huấn luyện** bằng cách chạy lại các phép gộp theo thứ tự:
 
-- "lowest": l o w e s t → (gộp 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 token (Hình 2).
+- "lowest": l o w e s t → (gộp 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 token.
 - "newer": n e w e r → (5) ne w e r → (6) **new e r**: 3 token.
 
 Trên corpus này, các phép gộp tình cờ tìm ra một gốc từ, "low", và một hậu tố, "est". Nhưng BPE không biết gì về cấu tạo (hình thái) của từ; nó chỉ chạy theo tần suất. Một tokenizer BPE huấn luyện trên văn bản tiếng Anh thật đã cắt "tricycles" thành "t", "ric", "y", "cles" (Bostrom và Durrett, 2020). Từ con hấp dẫn vì một lý do đơn giản hơn: những mảnh thông dụng được dùng chung giữa các từ, nên ngay cả một từ chưa gặp bao giờ cũng được mã hóa ngắn gọn.
-
-<figure class="nb-fig">
-<svg viewBox="0 0 480 220" width="480" role="img" aria-label="Cây gộp cho từ chưa gặp lowest: e+s, rồi es+t, rồi l+o, rồi lo+w, cho ra hai token low và est">
-<line class="ax" x1="280" y1="174" x2="310.0" y2="158"/>
-<line class="ax" x1="340" y1="174" x2="310.0" y2="158"/>
-<line class="ax" x1="310.0" y1="134" x2="355.0" y2="118"/>
-<line class="ax" x1="400" y1="174" x2="355.0" y2="118"/>
-<line class="ax" x1="60" y1="174" x2="90.0" y2="158"/>
-<line class="ax" x1="120" y1="174" x2="90.0" y2="158"/>
-<line class="ax" x1="90.0" y1="134" x2="135.0" y2="118"/>
-<line class="ax" x1="180" y1="174" x2="135.0" y2="118"/>
-<rect class="fb" x="38.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="38.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="60" y="190">l</text>
-<rect class="fb" x="98.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="98.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="120" y="190">o</text>
-<rect class="fb" x="158.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="158.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="180" y="190">w</text>
-<rect class="fb" x="258.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="258.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="280" y="190">e</text>
-<rect class="fb" x="318.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="318.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="340" y="190">s</text>
-<rect class="fb" x="378.0" y="174" width="44" height="24" rx="4"/><rect class="cm" x="378.0" y="174" width="44" height="24" rx="4"/><text class="t tc" x="400" y="190">t</text>
-<rect class="fb" x="286.0" y="134" width="48" height="24" rx="4"/><rect class="c1" x="286.0" y="134" width="48" height="24" rx="4"/><text class="t tc" x="310.0" y="150">es</text>
-<text class="ts" x="280.0" y="148" text-anchor="end">gộp 1</text>
-<rect class="fb" x="331.0" y="94" width="48" height="24" rx="4"/><rect class="c3" x="331.0" y="94" width="48" height="24" rx="4"/><text class="t tc" x="355.0" y="110">est</text>
-<text class="ts" x="325.0" y="108" text-anchor="end">gộp 2</text>
-<rect class="fb" x="66.0" y="134" width="48" height="24" rx="4"/><rect class="c1" x="66.0" y="134" width="48" height="24" rx="4"/><text class="t tc" x="90.0" y="150">lo</text>
-<text class="ts" x="60.0" y="148" text-anchor="end">gộp 3</text>
-<rect class="fb" x="111.0" y="94" width="48" height="24" rx="4"/><rect class="c3" x="111.0" y="94" width="48" height="24" rx="4"/><text class="t tc" x="135.0" y="110">low</text>
-<text class="ts" x="105.0" y="108" text-anchor="end">gộp 4</text>
-<text class="ts" x="20" y="214">ký tự (bộ từ vựng gốc)</text>
-<text class="tb" x="20" y="30">"lowest" → [low] [est]</text>
-<text class="ts" x="20" y="48">chưa gặp khi huấn luyện mà vẫn chỉ cần 2 token</text>
-</svg><figcaption>Hình 2. Mã hóa từ chưa gặp "lowest" bằng cách chạy lại các phép gộp đã học theo thứ tự. Từ hiếm được tách thành các mảnh thông dụng; không có từ nào bị coi là "không biết".</figcaption>
-</figure>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="tokenizer" data-config='{"text":"low lower lowest newer wider low lower lowest newest widest low low newest newest","merges":8}'></div>
@@ -105,11 +75,11 @@ Unicode có hơn 170,000 ký tự, quá nhiều để làm bộ từ vựng gố
 ## Quy tắc pre-tokenization {#pre-tokenization-rules}
 Tokenizer kiểu GPT trước hết tách văn bản bằng một biểu thức chính quy (chữ cái, chữ số, dấu câu, khoảng trắng) để các phép gộp không bao giờ vượt qua những ranh giới đó, và chúng giữ khoảng trắng đứng trước như một phần của từ: " cat" và "cat" là hai token khác nhau. Một số tokenizer tách số thành từng chữ số (Llama 2) hoặc thành các cụm tối đa ba chữ số (tokenizer của GPT-4).
 
-Pre-tokenization chỉ là một công đoạn trong một pipeline dài hơn (Hình 3): chuẩn hóa (ví dụ chuyển về chữ thường hoặc làm sạch Unicode), pre-tokenization thành các từ, bản thân mô hình từ con, và một bước hậu xử lý thêm vào các token đặc biệt.
+Pre-tokenization chỉ là một công đoạn trong một pipeline dài hơn (Hình 2): chuẩn hóa (ví dụ chuyển về chữ thường hoặc làm sạch Unicode), pre-tokenization thành các từ, bản thân mô hình từ con, và một bước hậu xử lý thêm vào các token đặc biệt.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/tokenization-pipeline.svg" alt="Sơ đồ luồng. Cột trái: 'Hello how are U tday?' trở thành 'hello how are u tday?' sau bước chuẩn hóa, rồi thành danh sách [hello, how, are, u, tday, ?] sau pre-tokenization, rồi [hello, how, are, u, td, ##ay, ?] sau mô hình, rồi [CLS, hello, how, are, u, td, ##ay, ?, SEP] sau bước hậu xử lý. Cột phải ghi tên bốn công đoạn: Normalization, Pre-tokenization, Model, Postprocessor." width="440" loading="lazy">
-<figcaption>Hình 3. Các công đoạn mà một tokenizer áp dụng lên văn bản thô, minh họa với một tokenizer WordPiece kiểu BERT. Bước chuẩn hóa chuyển văn bản về chữ thường; pre-tokenization tách nó thành các từ và dấu câu, để không phép gộp nào vượt qua được những ranh giới đó; mô hình từ con tách từ lạ "tday" thành "td" và "##ay" (## đánh dấu phần nối tiếp của một từ trong WordPiece; còn BPE mức byte thì đánh dấu đầu từ bằng khoảng trắng đứng trước); bước hậu xử lý thêm các token đặc biệt mà mô hình cần.
+<figcaption>Hình 2. Các công đoạn mà một tokenizer áp dụng lên văn bản thô, minh họa với một tokenizer WordPiece kiểu BERT. Bước chuẩn hóa chuyển văn bản về chữ thường; pre-tokenization tách nó thành các từ và dấu câu, để không phép gộp nào vượt qua được những ranh giới đó; mô hình từ con tách từ lạ "tday" thành "td" và "##ay" (## đánh dấu phần nối tiếp của một từ trong WordPiece; còn BPE mức byte thì đánh dấu đầu từ bằng khoảng trắng đứng trước); bước hậu xử lý thêm các token đặc biệt mà mô hình cần.
 <span class="nb-credit">Nguồn: Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
 </figure>
 
@@ -121,8 +91,6 @@ Số lần gộp quyết định $$V$$, và $$V$$ là một sự đánh đổi t
 **Từ vựng lớn hơn cho chuỗi ngắn hơn.** Mỗi phép gộp biến một cặp thông dụng thành một token, nên càng nhiều phép gộp thì cùng một đoạn văn bản càng tốn ít token (corpus đồ chơi ở trên giảm từ 79 xuống 35 token sau 6 lần gộp). Chuỗi ngắn hơn làm [[Attention]] rẻ hơn (chi phí của nó tăng theo bình phương độ dài), nhét được nhiều văn bản hơn vào context window, cần ít bước sinh hơn cho mỗi câu trả lời, và giúp một lần huấn luyện với $$D$$ token bao phủ được nhiều văn bản hơn. Tuy vậy, lợi ích giảm dần: mỗi phép gộp về sau ghép một cặp hiếm hơn, nên tiết kiệm được ít token hơn phép gộp trước.
 
 **Từ vựng lớn hơn tốn tham số và tính toán.** $$V$$ quyết định độ rộng của bảng [[Embeddings|embedding]] và của lớp đầu ra trước [[Softmax]]: mỗi bảng $$V d$$ tham số, và khoảng $$2 V d$$ FLOPs cho mỗi token để tính các logit đầu ra. Llama 3 8B, với $$V = 128{,}256$$ và $$d = 4096$$, dành $$2 \times 128{,}256 \times 4096 \approx 1.05$$ tỷ trong khoảng 8 tỷ tham số của nó (khoảng 13%) cho hai bảng đầu vào và đầu ra riêng biệt. Các token thêm vào cũng là những chuỗi hiếm hơn, nên hàng tương ứng của chúng nhận được ít lần cập nhật gradient; glitch token (xem bên dưới) là trường hợp cực đoan.
-
-**Từ vựng nhỏ hơn** thì ngược lại: bảng nhỏ, nhưng chuỗi dài và mỗi từ cần nhiều bước hơn.
 
 Trong thực tế, lựa chọn này đã dần tăng lên: GPT-2 dùng 50,257 token, Llama 2 dùng 32,000, tokenizer của GPT-4 khoảng 100,000, Llama 3 là 128,256, và vài mô hình mở về sau có hơn 200,000. Có hai lý do: chi phí bảng $$V d$$ trở nên nhỏ so với phần còn lại của một mô hình lớn (khoảng $$12 L d^2$$ với $$L$$ lớp, xem [[Transformer]]), và từ vựng lớn hơn mã hóa code và văn bản không phải tiếng Anh bằng ít token hơn.
 
@@ -138,8 +106,6 @@ Vì vậy, đừng bao giờ coi một token là một từ khi ước lượng 
 - **Chi phí không đều giữa các ngôn ngữ.** Một ngôn ngữ cần nhiều token hơn cho mỗi từ sẽ phải trả nhiều hơn cho mỗi yêu cầu, nhét được ít văn bản hơn vào ngữ cảnh, và được thấy ít từ hơn trên mỗi token huấn luyện. Với cùng một văn bản, tokenizer của ChatGPT và GPT-4 (2023) cần số token gấp khoảng 1.6 lần tiếng Anh khi viết bằng tiếng Ý, gấp 3 lần với tiếng Ả Rập, và gấp 15 lần với tiếng Shan, một ngôn ngữ ở Myanmar (Petrov và cộng sự, 2023).
 - **Glitch token.** Một chuỗi xuất hiện nhiều trong dữ liệu huấn luyện tokenizer nhưng lại hiếm trong dữ liệu huấn luyện mô hình sẽ có mã riêng với embedding gần như chưa được huấn luyện, và mô hình hành xử thất thường khi gặp nó. Ví dụ nổi tiếng là " SolidGoldMagikarp". Một đợt quét nhiều mô hình mở tìm thấy những token huấn luyện chưa đủ như vậy ở mọi mô hình, thường chiếm 0.1–1% bộ từ vựng (Land và Bartolo, 2024).
 
-Có vài mẹo để vượt qua các hiệu ứng này: tách số thành từng chữ số, và viết ra các chữ số trung gian trong suy luận [[Reasoning and Chain-of-Thought|chain-of-thought]], giúp né những token số khó xử.
-
 **Bỏ hẳn tokenizer được không?** Đưa thẳng byte thô vào mô hình sẽ xóa được phần lớn các hiệu ứng này, nhưng khi đó văn bản tiếng Anh dài ra khoảng bốn lần, và [[Attention]] phải trả giá cho độ dài ấy. Vì vậy các mô hình mức byte gom byte lại ngay bên trong mạng. Byte Latent Transformer chạy Transformer lớn của nó trên các mảnh (patch) gồm nhiều byte, và mở một mảnh mới ở chỗ khó đoán được byte kế tiếp; trong các thử nghiệm với tối đa 8 tỷ tham số, nó ngang với các mô hình dùng token (Pagnoni và cộng sự, 2024). H-Net đi thêm một bước: nó học luôn chỗ cắt cùng với phần còn lại của mạng; với cùng lượng tính toán và dữ liệu, nó vượt một Transformer dùng token BPE (Hwang và cộng sự, 2025). Dù vậy, tokenizer theo từ con vẫn là lựa chọn mặc định.
 
 ## Tự kiểm tra {#check-yourself}
@@ -148,20 +114,6 @@ Có vài mẹo để vượt qua các hiệu ứng này: tách số thành từn
 <summary markdown="span">Huấn luyện BPE trên kho văn bản "hug" ×5, "pug" ×2, "hugs" ×3. Hai phép gộp đầu tiên là gì, và sau đó kho văn bản còn bao nhiêu token?</summary>
 
 Cặp (u, g) có mặt trong mọi từ, tổng cộng $$5 + 2 + 3 = 10$$ lần, nên phép gộp 1 là u + g. Tiếp theo, (h, ug) xuất hiện $$5 + 3 = 8$$ lần, so với 3 lần của (ug, s) và 2 lần của (p, ug), nên phép gộp 2 là h + ug. Kho văn bản giảm từ $$15 + 6 + 12 = 33$$ token xuống $$33 - 10 - 8 = 15$$: "hug" ×5, "p ug" ×2, "hug s" ×3.
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Vì sao một tokenizer BPE mức byte mã hóa được mọi chuỗi, kể cả chuỗi chứa ký tự nó chưa từng gặp khi huấn luyện?</summary>
-
-Từ vựng gốc của nó là 256 giá trị byte có thể có, và chuỗi nào cũng là một dãy byte UTF-8. Các phép gộp chỉ dán các ký hiệu lại với nhau, nên trường hợp xấu nhất thì chuỗi được mã hóa bằng chính các byte thô của nó, và không có gì nằm ngoài từ vựng (xem [Byte, không phải ký tự](#bytes-not-characters)).
-
-</details>
-
-<details class="nb-check" markdown="1">
-<summary markdown="span">Để dự trù chi phí API, một đồng nghiệp coi một tài liệu 10,000 từ là 10,000 token. Cách tính này sai ở đâu?</summary>
-
-Token không phải là từ. Với tiếng Anh và một bộ từ vựng hiện đại, quy tắc ước lượng là khoảng 1.3 token mỗi từ, tức chừng 13,000 token, còn code, từ hiếm và nhiều ngôn ngữ khác tiếng Anh cần nhiều hơn nữa. Hãy đo bằng chính tokenizer của mô hình (xem [Một token tốn bao nhiêu](#what-a-token-costs)).
 
 </details>
 
