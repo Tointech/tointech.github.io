@@ -1,7 +1,7 @@
 ---
 title: "Bayes' Theorem"
 subtitle: "Định lý Bayes"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -36,8 +36,6 @@ Bạn thấy gì?
 - **Vậy mà màu xanh dương vẫn thắng.** Người khỏe đông tới mức số ít ca báo nhầm của họ còn nhiều hơn toàn bộ người bệnh.
 - **Dương tính nghĩa là: bạn là một trong các ô được tô màu.** Trong số đó chỉ có 1 trên 6 ô màu cam.
 - **Bây giờ hãy đổi điểm xuất phát.** Tăng xác suất tiên nghiệm lên 20%, hoặc độ đặc hiệu lên 99.9%, và câu trả lời nhảy vọt.
-
-Một ví dụ kinh điển gây bất ngờ: xét nghiệm tốt cho một bệnh hiếm. Ngay cả khi kết quả dương tính, nhiều khả năng bạn vẫn khỏe mạnh — vì người khỏe đông đến mức số ít ca dương tính giả của họ còn nhiều hơn số ca dương tính thật từ nhóm người bệnh hiếm hoi. Nếu đếm số người thay vì loay hoay với các con số phần trăm, điều này sẽ trở nên hiển nhiên (xem hình ở trên).
 
 ## Chứng minh định lý {#deriving-the-theorem}
 

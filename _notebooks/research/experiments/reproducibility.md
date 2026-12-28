@@ -1,6 +1,6 @@
 ---
 title: Experiment Tracking and Reproducibility
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -115,7 +115,7 @@ train:
 
 A few rules make configs reliable:
 
-- **Load the file, allow overrides from the command line** (`python train.py --config configs/text_cls_base.yaml train.lr=1e-4`), and then **save the fully resolved config**, with every default filled in and every override applied, into the run's directory. The file you started from is not enough: defaults in the code change over time.
+- **Load the file, allow overrides from the command line** (`python train.py --config configs/text_cls_base.yaml train.lr=1.0e-4`), and then **save the fully resolved config**, with every default filled in and every override applied, into the run's directory. The file you started from is not enough: defaults in the code change over time.
 - **Fail on unknown keys.** A typo such as `learnig_rate` should stop the run, not be silently ignored while the default is used.
 - **Derive, do not duplicate.** If the number of steps follows from the epochs and the dataset size, compute it; do not store both.
 - **Keep the base configs in Git** next to the code. Libraries such as Hydra or OmegaConf handle composition and overrides, but a YAML file, `argparse` and a dictionary go a long way.

@@ -1,6 +1,6 @@
 ---
 title: Reimplementing a Paper
-updated: 2026-12-26
+updated: 2026-12-28
 order: 4
 tags: [research-craft, reproducibility, implementation]
 aliases: [Replicating a Paper, Paper Replication]
@@ -200,7 +200,7 @@ Karpathy's 2024 reproduction of GPT-2 124M shows most of these ideas together. T
 
 - **The target.** The original data was never released, so matching the original training loss was impossible. He trained on 10 billion tokens of a different, public web dataset and chose a benchmark score, HellaSwag, as the main target.
 - **The reference.** He loaded OpenAI's released weights and scored them *with the same script* as his own model.
-- **The result.** His model got 29.9%, the original 29.4%.
+- **The result.** His model got 29.9%, the original 29.4%. (The 29.55% above is the same model scored by the script of a different project of his; only scores from one script can be compared.)
 
 Is that "better than GPT-2"? HellaSwag has 10,042 questions, so a score near 30% has a standard error of about $$\sqrt{0.3 \times 0.7 / 10042} = 0.46$$ points. The gap of 0.5 is about one standard error. The honest conclusion is that the two are level, which is exactly what a reproduction should show.
 

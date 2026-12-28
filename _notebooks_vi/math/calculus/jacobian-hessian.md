@@ -1,7 +1,7 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
 subtitle: "Jacobian, Hessian và giải tích ma trận"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
@@ -94,7 +94,7 @@ Mỗi đẳng thức chỉ là các đạo hàm riêng quen thuộc, viết thà
 <details class="nb-more" markdown="1">
 <summary markdown="span">Ba phép suy ra</summary>
 
-Mỗi đẳng thức chỉ là các đạo hàm riêng thông thường, viết dưới dạng tổng rồi gói lại thành ma trận. Đẳng thức thứ nhất: $$\mathbf{a}^\top \mathbf{x} = \sum_i a_i x_i$$, nên $$\partial / \partial x_k = a_k$$. Đẳng thức thứ hai là phiên bản vector của $$\frac{d}{dx} a x^2 = 2ax$$. Viết tổng kép
+Đẳng thức thứ nhất: $$\mathbf{a}^\top \mathbf{x} = \sum_i a_i x_i$$, nên $$\partial / \partial x_k = a_k$$. Với đẳng thức thứ hai, hãy viết tổng kép
 
 $$
 \mathbf{x}^\top A \mathbf{x} = \sum_i \sum_j x_i\, A_{ij}\, x_j .

@@ -1,6 +1,6 @@
 ---
 title: "Bayes' Theorem"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -35,8 +35,6 @@ What to notice:
 - **And still, blue wins.** The healthy are so many that their few false alarms outnumber all the sick.
 - **A positive test means: you are one of the coloured squares.** Only 1 in 6 of those is orange.
 - **Now change the starting point.** Raise the prior to 20%, or the specificity to 99.9%, and the answer jumps.
-
-The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (see the figure above).
 
 ## Deriving the theorem
 

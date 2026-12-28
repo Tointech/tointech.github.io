@@ -64,7 +64,7 @@ $$
 <figcaption>Hình 1. Một khối Transformer (post-norm), lặp lại N lần bên trong khung nét đứt. Cùng các vector token đó được đưa vào query, key và value của self-attention; các đường residual màu xanh lá cộng đầu vào của mỗi lớp con vào đầu ra của nó trước LayerNorm. Một mô hình ngôn ngữ chỉ có decoder (decoder-only) đặt thêm một lớp tuyến tính và softmax ở trên cùng.</figcaption>
 </figure>
 
-**Tính tay LayerNorm.** Một vector token $$x = (1, 2, 3, 6)$$ (với $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$): trung bình $$\mu = 12/4 = 3$$; phương sai $$\sigma^2 = (4 + 1 + 0 + 9)/4 = 3.5$$; $$\sigma = 1.871$$. Đầu ra $$(x - \mu)/\sigma = (-1.069, -0.535, 0, 1.604)$$, có trung bình 0 và phương sai 1 bất kể thang đo của $$x$$.
+LayerNorm xử lý từng vector token riêng, nên không bao giờ trộn các token với nhau. Bài [[Initialization and Normalization]] tính tay cho một vector.
 
 ## Luồng residual {#the-residual-stream}
 Hãy viết khối dưới dạng residual, từng lớp con một. Gọi $$x_\ell$$ là vector của một token sau $$\ell$$ lớp con (attention và MLP mỗi cái tính là một), và $$f_\ell$$ là lớp con thứ $$\ell$$. Mỗi lớp con *cộng thêm* vào vector:
@@ -107,7 +107,7 @@ $$
 \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
 $$
 
-Nó rẻ hơn một chút và trong thực tế chạy tốt không kém; Llama và phần lớn các LLM gần đây dùng nó. Với vector ở trên, $$\sqrt{(1 + 4 + 9 + 36)/4} = \sqrt{12.5} = 3.536$$ và đầu ra là $$(0.283, 0.566, 0.849, 1.697)$$: đã được chuẩn hóa thang đo nhưng không bị trừ trung bình.
+Nó rẻ hơn một chút và trong thực tế chạy tốt không kém; Llama và phần lớn các LLM gần đây dùng nó. Đầu ra của nó được chuẩn hóa thang đo nhưng không bị trừ trung bình.
 
 ## MLP: độ rộng 4d, GELU và SwiGLU {#the-mlp-width-4d-gelu-and-swiglu}
 Lớp con attention trộn các token với nhau; MLP mới là nơi đặc trưng của từng token thực sự được biến đổi, và nó chứa phần lớn tham số. Một hình ảnh hữu ích: trong $$W_2\,\phi(W_1 z)$$, mỗi hàng trong $$d_{ff}$$ hàng của $$W_1$$ là một bộ dò mẫu ("key") áp lên token, và khi bộ dò $$j$$ bật, cột $$j$$ của $$W_2$$ (một "value") được cộng vào luồng residual. Độ rộng gốc $$d_{ff} = 4d$$ (2,048 khi $$d = 512$$) là một quy ước chạy tốt, không phải một định luật. GPT-2 và BERT dùng GELU, một phiên bản trơn của ReLU.

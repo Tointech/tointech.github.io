@@ -1,7 +1,7 @@
 ---
 title: How a GPU Works
 subtitle: "GPU hoạt động như thế nào?"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
@@ -267,7 +267,7 @@ Với $$T = 128$$, ta có 64 FLOP mỗi byte xét từ phía HBM, nếu mọi l�
 Gần như toàn bộ số FLOP được quảng cáo của một GPU hiện đại đến từ **Tensor Core**: các đơn vị bên trong mỗi SM nhân những tile ma trận nhỏ chỉ trong một lệnh. Một warp phát ra một lệnh *nhân-tích lũy ma trận* (matrix multiply-accumulate) $$D = AB + C$$ trên một tile, chẳng hạn $$16 \times 16 \times 16$$ với $$A, B$$ ở fp16, trong khi phần tích lũy $$C, D$$ thường được giữ ở fp32.
 
 - **Vì sao chúng nhanh đến vậy.** Trên A100, 4 Tensor Core của mỗi SM cùng nhau làm được 1024 phép nhân-cộng fp16/bf16 dày mỗi chu kỳ, so với 64 trên các core FP32: gấp 16 lần. Trên 108 SM ở khoảng 1.4 GHz, con số đó là chừng 312 TFLOP/s so với 19.5 TFLOP/s (giá trị đỉnh xấp xỉ).
-- **Đầu vào độ chính xác thấp, đầu ra fp32.** Đầu vào là fp16, [[Floating-Point Numbers|bf16]], TF32 hoặc int8 (và cả fp8 trên các GPU cỡ H100); các tích được cộng dồn ở fp32, vì cộng hàng nghìn số hạng ở bf16 sẽ làm mất phần lớn chữ số. Đây là nửa phần cứng của [[Mixed-Precision Training]]; các đường int8/fp8 phục vụ cho [[Quantization]].
+- **Đầu vào độ chính xác thấp, đầu ra 32 bit.** Đầu vào là fp16, [[Floating-Point Numbers|bf16]], TF32 hoặc int8 (và cả fp8 trên các GPU cỡ H100); các tích được cộng dồn ở fp32 (int32 với đầu vào int8), vì cộng hàng nghìn số hạng ở bf16 sẽ làm mất phần lớn chữ số. Đây là nửa phần cứng của [[Mixed-Precision Training]]; các đường int8/fp8 phục vụ cho [[Quantization]].
 - **Kích thước quan trọng.** Các chiều là bội của 8 hoặc 16 (tốt hơn nữa là 64) khớp trọn vào các tile; nếu không sẽ phải đệm thêm hoặc chuyển sang đường tính chậm hơn. Đó là lý do bộ từ vựng thường được đệm cho tròn, ví dụ 50,257 token của GPT-2 được đệm thành 50,304 = 64 × 786.
 - **Hiếm khi bạn lập trình trực tiếp cho chúng.** Các phép nhân ma trận và tích chập của cuBLAS/cuDNN dùng Tensor Core khi đầu vào là 16 bit (`autocast` trong PyTorch), hoặc dùng TF32 cho phép nhân ma trận fp32 nếu được bật; kernel tự viết thì gọi tới chúng qua các lệnh cấp warp `mma` / WMMA, hoặc qua các tile của Triton được trung chuyển qua shared memory.
 

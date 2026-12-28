@@ -1,12 +1,12 @@
 ---
 title: Eigenvalues and Eigenvectors
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
 ---
 
-> **Why it matters.** A matrix can look like a confusing mix of stretching and shearing, but almost always it has a few special directions where it acts like plain multiplication by a number. Finding them explains what [[PCA]] keeps, why some optimization problems are slow (the [[Hessian]]'s eigenvalues), and whether repeated multiplications in a deep or recurrent network blow up or vanish.
+> **Why it matters.** A matrix can look like a confusing mix of stretching and shearing, but often it has a few special directions where it acts like plain multiplication by a number. Finding them explains what [[PCA]] keeps, why some optimization problems are slow (the [[Hessian]]'s eigenvalues), and whether repeated multiplications in a deep or recurrent network blow up or vanish.
 
 **Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
 {: .nb-path}

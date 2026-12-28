@@ -1,6 +1,6 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
@@ -214,7 +214,7 @@ $$
 q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .
 $$
 
-Every value of $$q$$ is a guaranteed floor: no allowed point can go below it (**weak duality**). Looking for the highest floor is the **dual problem**. Its value $$d^\ast$$ can never exceed the true optimum $$p^\ast$$, and what is left between them is the **duality gap**.
+For any $$\lambda$$ and any $$\mu \ge 0$$, the value of $$q$$ is a guaranteed floor: no allowed point can go below it (**weak duality**). Looking for the highest of these floors is the **dual problem**. Its value $$d^\ast$$ can never exceed the true optimum $$p^\ast$$, and what is left between them is the **duality gap**.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof, and the dual problem written out</summary>

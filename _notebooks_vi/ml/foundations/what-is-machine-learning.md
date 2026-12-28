@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 subtitle: "Học máy là gì?"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -210,6 +210,6 @@ Sai số xấp xỉ. Sai số ước lượng nhỏ (huấn luyện và validati
 
 (b) Một đường thẳng huấn luyện bằng bình phương tối thiểu trên từng mẫu. Sai số huấn luyện của nó lạc quan quá mức (trung bình 0.124 khi n = 10) và rủi ro thật của nó tệ hơn của đường tốt nhất (0.195 khi n = 10). Cả hai chỉ tiến về 0.155 khi n tăng.
 
-(c) Các đường đã huấn luyện rơi vào đâu: 300 lần khớp trên 10 con nằm rải rác quanh đường tốt nhất trong họ, 300 lần khớp trên 100 con tụ lại gần nó. Khoảng cách tới dấu chữ thập chính là sai số ước lượng trong phép phân tách ở phần dưới.
+(c) Các đường đã huấn luyện rơi vào đâu: 300 lần khớp trên 10 con nằm rải rác quanh đường tốt nhất trong họ, 300 lần khớp trên 100 con tụ lại gần nó. Khoảng cách tới dấu chữ thập chính là sai số ước lượng trong phép phân tách ở phần trên.
 
 </div>

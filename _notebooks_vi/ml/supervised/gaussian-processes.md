@@ -1,7 +1,7 @@
 ---
 title: Gaussian Processes
 subtitle: "Quá trình Gauss"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
@@ -209,7 +209,7 @@ Phân tích Cholesky là $$O(n^3)$$, nên gấp bốn dữ liệu thì lâu hơn
 
 (a) Năm lần rút từ prior (ℓ = 1, σ\_f = 1); dải xám là trung bình prior ± 2 độ lệch chuẩn.
 
-(b) Posterior sau hai điểm không nhiễu của ví dụ tính tay bên dưới: trung bình (xanh) nội suy qua dữ liệu, dải ± 2 sd (xanh nhạt) bằng 0 tại dữ liệu và trở lại độ rộng của prior khi ra xa, còn thanh màu cam đánh dấu dự đoán tại x = 1 đã tính tay. Xám: ba lần rút từ posterior, mỗi đường đều đi qua cả hai điểm.
+(b) Posterior sau hai điểm không nhiễu của ví dụ tính tay ở trên: trung bình (xanh) nội suy qua dữ liệu, dải ± 2 sd (xanh nhạt) bằng 0 tại dữ liệu và trở lại độ rộng của prior khi ra xa, còn thanh màu cam đánh dấu dự đoán tại x = 1 đã tính tay. Xám: ba lần rút từ posterior, mỗi đường đều đi qua cả hai điểm.
 
 (c) Mười hai quan sát có nhiễu của f(x) = sin x + 0.4 sin 2.5x (nét đứt; độ lệch chuẩn nhiễu 0.15), với ℓ, σ\_f và σ\_n được khớp bằng cách cực đại hóa marginal likelihood. Dải hẹp ở giữa dữ liệu và rộng sau x = 2, nơi trung bình rơi về 0 và lệch khỏi đường thật, nhưng mô hình có nói ra điều đó.
 

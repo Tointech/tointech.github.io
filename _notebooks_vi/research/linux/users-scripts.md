@@ -1,7 +1,7 @@
 ---
 title: Users, Permissions and Scripts
 subtitle: "Người dùng, quyền truy cập và script"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -275,6 +275,7 @@ set -euo pipefail
 
 NGPU=${NGPU:-4}                    # số GPU dùng; thay đổi bằng NGPU=2 ./sweep.sh runs/x
 OUT=${1:?usage: sweep.sh OUTDIR}   # tham số đầu tiên; dừng với thông báo này nếu thiếu
+[ ! -e "$OUT" ] || { echo "$OUT already exists" >&2; exit 1; }   # không bao giờ ghi đè lần chạy cũ
 LRS=(1e-4 3e-4 1e-3)
 SEEDS=(0 1 2)
 

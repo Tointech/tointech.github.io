@@ -1,6 +1,6 @@
 ---
 title: FLOPs and Memory of a Transformer
-updated: 2026-12-25
+updated: 2026-12-28
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
@@ -192,7 +192,7 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[ZeRO and FSDP|ZeRO]]) or the model split ([[Tensor and Pipeline Parallelism|Model Parallelism]]).
 3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days — roughly 7.6 days on 1,024 A100s.
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
-5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores. That second number is why [[FlashAttention]] never materializes the score matrix.
+5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores with dropout (about 34 GB without). That second number is why [[FlashAttention]] never materializes the score matrix.
 6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has. In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms, decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
 
 <figure class="nb-fig">

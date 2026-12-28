@@ -87,7 +87,7 @@ hay tương đương, mọi [[Eigenvalues|trị riêng]] của $$\nabla^2 f(x)$$
 
 Hai ví dụ kiểm tra:
 
-- **Softplus** $$f(z) = \log(1 + e^z)$$, tức logistic loss viết theo lề (margin). $$f'(z) = \sigma(z)$$ và $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Lồi.
+- **Softplus** $$f(z) = \log(1 + e^z)$$, tức logistic loss khi $$z$$ là số đối của lề (margin). $$f'(z) = \sigma(z)$$ và $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Lồi.
 - **Log-sum-exp** $$f(z) = \log \sum_k e^{z_k}$$, hằng số chuẩn hóa của [[Softmax]]. Hessian của nó là $$\operatorname{diag}(p) - p\,p^\top$$ với $$p = \operatorname{softmax}(z)$$. Với mọi $$\mathbf{h}$$,
 
 $$

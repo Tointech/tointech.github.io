@@ -1,6 +1,6 @@
 ---
 title: Partial Derivatives and Gradients
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
@@ -40,7 +40,7 @@ What to notice:
 - **Two directions are level.** They run along the contour line, at a right angle to the orange arrow.
 - **All other slopes lie on one smooth wave.** Two numbers, the slope to the east (2) and to the north (6), fix the whole wave.
 
-The rest of this note turns each of these three sentences into a short derivation, using the running example $$f(x, y) = x^2 + 3y^2$$ (Figure 1).
+The rest of this note turns each of these four sentences into a short derivation, using the running example $$f(x, y) = x^2 + 3y^2$$ (Figure 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 460 285" width="460" role="img" aria-label="Contours of f(x,y)=x^2+3y^2 with gradient arrows perpendicular to the contours">

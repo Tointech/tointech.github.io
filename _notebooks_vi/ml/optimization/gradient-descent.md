@@ -142,7 +142,7 @@ Hình 2 đo hiện tượng này trên một bài toán bình phương tối thi
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Ba ô hình cho bài toán hồi quy bình phương tối thiểu dự đoán cân nặng chim cánh cụt từ chiều dài vây và độ dày mỏ. a: các đường đồng mức của loss theo hai trọng số ở đơn vị gốc là những elip dọc dài và mảnh; đường đi của gradient descent từ gốc tọa độ nhảy một bước dài xuống đáy thung lũng rồi bò một đoạn ngắn dọc thung lũng, sau 40 bước vẫn dừng ở khá xa phía dưới điểm cực tiểu (dấu chéo đen). b: sau khi chuẩn hóa đặc trưng, các đường đồng mức là những elip hơi nghiêng; đường đi tới điểm cực tiểu trong khoảng mười bước nhìn thấy được. c: phần loss còn dư (so với cực tiểu), tính tương đối so với lúc bắt đầu, trên thang log theo số bước, tới 300 bước; lần chạy đã chuẩn hóa (xanh) giảm xuống dưới 10 mũ trừ 12 trong khoảng 45 bước, còn lần chạy ở đơn vị gốc (đỏ) giảm mạnh một lần rồi đi xuống theo một đường thẳng, chỉ tới khoảng 10 mũ trừ 6 ở bước 300; các đường nét đứt là tốc độ dự đoán, song song với tốc độ đo được." loading="lazy">
-<figcaption>Hình 2. Dự đoán cân nặng của 342 con chim cánh cụt từ hai số đo. (a) Tính bằng milimét, thung lũng dài và hẹp: sau 40 bước, một trọng số vẫn chưa đi được một phần ba quãng đường. (b) Khi đầu vào đã chuẩn hóa, đường đi tới thẳng điểm cực tiểu. (c) Đã chuẩn hóa thì phần loss còn dư giảm một triệu lần trong 21 bước; ở đơn vị gốc phải mất khoảng 300 bước. <a href="#figure-2-numbers">Toàn bộ số đo</a>
+<figcaption>Hình 2. Dự đoán cân nặng của 342 con chim cánh cụt từ hai số đo. (a) Tính bằng milimét, thung lũng dài và hẹp: sau 40 bước, một trọng số vẫn chưa đi được một phần ba quãng đường. (b) Khi đầu vào đã chuẩn hóa, đường đi chỉ rẽ một lần và tới điểm cực tiểu trong khoảng mười bước nhìn thấy được. (c) Đã chuẩn hóa thì phần loss còn dư giảm một triệu lần trong 21 bước; ở đơn vị gốc phải mất khoảng 300 bước. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -216,7 +216,7 @@ Loss cong dốc hơn nhiều theo trọng số của đặc trưng có giá tr�
 
 **Hình 2: toàn bộ số đo.** Gradient descent trên một hàm bậc hai thật: dự đoán cân nặng (kg) của 342 con chim cánh cụt từ chiều dài vây và độ dày mỏ bằng bình phương tối thiểu, đặc trưng đã trừ trung bình, xuất phát từ w = 0, với η = 1/λmax. (a) Tính bằng milimét, chiều dài vây dao động khoảng 14 mm còn độ dày mỏ khoảng 2 mm, nên các trị riêng của Hessian là 198 và 2.5, và κ = 78. Bước đầu tiên xóa sạch sai số theo hướng dốc; sau đó mỗi bước chỉ làm phần còn lại co theo hệ số 1 − 1/κ = 0.987, và sau 40 bước, trọng số của độ dày mỏ mới đi được chưa tới một phần ba quãng đường tới giá trị tối ưu.
 
-(b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới thẳng điểm cực tiểu.
+(b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới điểm cực tiểu rất nhanh.
 
 (c) Phần loss còn dư so với cực tiểu: khi đã chuẩn hóa, nó giảm một triệu lần chỉ trong 21 bước; ở đơn vị gốc, phải mất 300 bước mới xuống tới 1.6 × 10⁻⁶. Độ dốc đo được khớp với tốc độ dự đoán (1 − 1/κ)²ᵗ (nét đứt), một đường thẳng trên thang log này.
 

@@ -1,7 +1,7 @@
 ---
 title: Organizing a Research Project
 subtitle: "Tổ chức code và thí nghiệm cho một dự án nghiên cứu"
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]
@@ -60,7 +60,7 @@ Theo thứ tự A, B, C, D, ta luôn tốn 10 ngày cho A. Ta đến được B 
 <figcaption>Hình 1. Chiều rộng là thời gian của một việc, chiều cao là xác suất phải làm đến việc đó, nên diện tích là chi phí kỳ vọng tính bằng ngày (con số trong mỗi khối). Khi C đứng đầu, việc dài là A hiếm khi phải làm (tính toán). <span class="nb-credit">Theo mô hình của Steinhardt, <a href="https://cs.stanford.edu/~jsteinhardt/ResearchasaStochasticDecisionProcess.html">Research as a Stochastic Decision Process</a>. Số liệu các việc là tự đặt; hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Quy tắc đằng sau ví dụ này: việc nào có $$(1-p)/t$$ cao nhất thì làm trước, với $$p$$ là xác suất thành công và $$t$$ là thời gian. Đó là xác suất gặp thất bại tính trên mỗi ngày làm việc. Vậy quy tắc không phải là "khó nhất làm trước". Một việc rất rủi ro mất hai tháng có thể đợi sau một việc khá rủi ro chỉ mất một ngày.
+Quy tắc đằng sau ví dụ này: trong phạm vi các ràng buộc cho phép (D cần A), việc nào có $$(1-p)/t$$ cao nhất thì làm trước, với $$p$$ là xác suất thành công và $$t$$ là thời gian. Đó là xác suất gặp thất bại tính trên mỗi ngày làm việc. Vậy quy tắc không phải là "khó nhất làm trước". Một việc rất rủi ro mất hai tháng có thể đợi sau một việc khá rủi ro chỉ mất một ngày.
 
 Các xác suất chỉ là phỏng đoán, nên những giá trị thô như 90%, 60% và 30% là đủ. Một thử nghiệm nhỏ (pilot) cũng có nhiễu: nó có thể loại một ý tưởng tốt hoặc cho qua một ý tưởng dở. Hãy coi nó là bộ lọc, không phải bằng chứng.
 

@@ -1,7 +1,7 @@
 ---
 title: CUDA, Drivers and Python Environments
 subtitle: "CUDA, driver và môi trường Python"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
@@ -183,11 +183,11 @@ Một môi trường bạn tự tay dựng hồi mùa xuân năm ngoái thì hô
 ```bash
 python -m pip freeze > requirements.txt          # mọi package đã cài kèm phiên bản chính xác
 python -m pip install -r requirements.txt        # dựng lại nó ở nơi khác
-conda env export --from-history > environment.yml   # conda: chỉ những gì bạn đã yêu cầu cài, dùng được trên nhiều hệ điều hành
+conda env export --from-history > environment.yml   # conda: chỉ các package conda bạn đã yêu cầu, KHÔNG có package pip như torch
 conda env create -f environment.yml
 ```
 
-`pip freeze` ghi cố định *mọi thứ*, chính xác nhưng dễ vỡ khi chuyển sang hệ điều hành khác. Nếu trong file có một bản build CUDA như `torch==2.5.1+cu121`, hãy thêm `--extra-index-url https://download.pytorch.org/whl/cu121` vào lệnh cài, vì PyPI không có bản build đó. **Lock file** là công cụ tốt hơn: bạn ghi vài package mà mình trực tiếp phụ thuộc (`pyproject.toml` hoặc `requirements.in`), rồi một công cụ sẽ giải ra và ghi lại phiên bản chính xác của mọi dependency, thường kèm cả mã hash. `uv.lock` (từ `uv add` / `uv lock`), `pip-compile` của pip-tools và `conda-lock` làm việc này.
+`pip freeze` ghi cố định *mọi thứ*, chính xác nhưng dễ vỡ khi chuyển sang hệ điều hành khác. File conda ngắn gọn thì dễ mang đi hơn, nhưng bỏ sót mọi thứ bạn cài bằng pip, nên hãy giữ cả hai file. Nếu trong file có một bản build CUDA như `torch==2.5.1+cu121`, hãy thêm `--extra-index-url https://download.pytorch.org/whl/cu121` vào lệnh cài, vì PyPI không có bản build đó. **Lock file** là công cụ tốt hơn: bạn ghi vài package mà mình trực tiếp phụ thuộc (`pyproject.toml` hoặc `requirements.in`), rồi một công cụ sẽ giải ra và ghi lại phiên bản chính xác của mọi dependency, thường kèm cả mã hash. `uv.lock` (từ `uv add` / `uv lock`), `pip-compile` của pip-tools và `conda-lock` làm việc này.
 
 Hãy lưu môi trường cùng với mỗi **lần chạy**, chứ không chỉ cùng với code. Khi bắt đầu huấn luyện, ghi commit git, kết quả `pip freeze` và thông tin GPU/driver vào thư mục output của lần chạy đó:
 

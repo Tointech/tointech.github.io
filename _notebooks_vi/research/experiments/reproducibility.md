@@ -1,7 +1,7 @@
 ---
 title: Experiment Tracking and Reproducibility
 subtitle: "Theo dõi thí nghiệm và khả năng tái lập"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -116,7 +116,7 @@ train:
 
 Vài quy tắc giúp config đáng tin cậy:
 
-- **Nạp file, cho phép ghi đè từ dòng lệnh** (`python train.py --config configs/text_cls_base.yaml train.lr=1e-4`), rồi **lưu config đã được giải đầy đủ**, với mọi giá trị mặc định đã điền và mọi ghi đè đã áp dụng, vào thư mục của lần chạy. File bạn bắt đầu là chưa đủ: các giá trị mặc định trong code thay đổi theo thời gian.
+- **Nạp file, cho phép ghi đè từ dòng lệnh** (`python train.py --config configs/text_cls_base.yaml train.lr=1.0e-4`), rồi **lưu config đã được giải đầy đủ**, với mọi giá trị mặc định đã điền và mọi ghi đè đã áp dụng, vào thư mục của lần chạy. File bạn bắt đầu là chưa đủ: các giá trị mặc định trong code thay đổi theo thời gian.
 - **Báo lỗi với key lạ.** Một lỗi gõ như `learnig_rate` nên làm dừng lần chạy, chứ không bị âm thầm bỏ qua trong khi giá trị mặc định được dùng.
 - **Suy ra, đừng lặp lại.** Nếu số bước suy ra được từ số epoch và kích thước dataset, hãy tính nó; đừng lưu cả hai.
 - **Giữ các config gốc trong Git** cạnh code. Các thư viện như Hydra hay OmegaConf lo việc ghép và ghi đè config, nhưng một file YAML, `argparse` và một từ điển cũng đã đủ dùng cho nhiều việc.

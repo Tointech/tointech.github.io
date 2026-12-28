@@ -1,6 +1,6 @@
 ---
 title: Maximum Likelihood and MAP Estimation
-updated: 2026-12-27
+updated: 2026-12-28
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
@@ -34,8 +34,6 @@ What to notice:
 - **A fair coin can do it**, with probability 0.00098 for these exact flips.
 - **The coin with θ = 0.7 does it 2.3 times more often**, with probability 0.00222. No other coin beats it.
 - **The hill is wide.** Coins with θ = 0.6 or 0.8 are almost as good. Raise n and keep k/n at 0.7: the hill gets narrow.
-
-A coin with $$\theta = 0.5$$ could produce 7 heads, but a coin with $$\theta = 0.7$$ produces it more than twice as often (see the figure above).
 
 ## The likelihood and the negative log-likelihood
 
@@ -164,7 +162,7 @@ The negative log-prior is a penalty on parameters the prior finds unlikely — a
 
 ### A Beta prior on the coin: add-one smoothing
 
-The prior $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ has the same form as the likelihood, as if you had already seen $$\alpha - 1$$ heads and $$\beta - 1$$ tails. Multiplying by $$\theta^k (1 - \theta)^{n - k}$$ gives the posterior $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, whose peak is
+The prior $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ has the same form as the likelihood, as if you had already seen $$\alpha - 1$$ heads and $$\beta - 1$$ tails. (In [[Bayes' Theorem]] the same prior counts for $$\alpha + \beta$$ observations: that is the count for the posterior's mean, this one for its peak.) Multiplying by $$\theta^k (1 - \theta)^{n - k}$$ gives the posterior $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, whose peak is
 
 $$
 \hat\theta_{\text{MAP}} = \frac{k + \alpha - 1}{n + \alpha + \beta - 2}.

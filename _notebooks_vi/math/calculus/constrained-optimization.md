@@ -1,7 +1,7 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
 subtitle: "Tối ưu có ràng buộc và nhân tử Lagrange"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
@@ -215,7 +215,7 @@ $$
 q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .
 $$
 
-Mỗi giá trị của $$q$$ là một mức sàn chắc chắn: không điểm được phép nào xuống thấp hơn nó (**đối ngẫu yếu**). Tìm mức sàn cao nhất là **bài toán đối ngẫu**. Giá trị $$d^\ast$$ của nó không bao giờ vượt quá giá trị tối ưu thật $$p^\ast$$, và phần còn lại giữa hai số là **khoảng cách đối ngẫu**.
+Với mọi $$\lambda$$ và mọi $$\mu \ge 0$$, giá trị của $$q$$ là một mức sàn chắc chắn: không điểm được phép nào xuống thấp hơn nó (**đối ngẫu yếu**). Tìm mức cao nhất trong các mức sàn này là **bài toán đối ngẫu**. Giá trị $$d^\ast$$ của nó không bao giờ vượt quá giá trị tối ưu thật $$p^\ast$$, và phần còn lại giữa hai số là **khoảng cách đối ngẫu**.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh, và bài toán đối ngẫu viết đầy đủ</summary>

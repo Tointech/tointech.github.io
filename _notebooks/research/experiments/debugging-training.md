@@ -1,6 +1,6 @@
 ---
 title: Debugging Training
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -36,14 +36,14 @@ In each case the loss curve looks plausible. So you cannot debug by watching whe
 <text class="ts tc" x="320.0" y="67">≈ ln C for C classes?</text>
 <text class="ts tc" x="320.0" y="81">(uniform prediction)</text>
 <text class="ts tc" x="320.0" y="108">✗ wrong init scale,</text>
-<text class="ts tc" x="320.0" y="121">wrong loss, double softmax</text>
+<text class="ts tc" x="320.0" y="121">wrong loss, label leak</text>
 <rect class="fm" x="440" y="30" width="180" height="62" rx="6"/>
 <rect class="c1" x="440" y="30" width="180" height="62" rx="6"/>
 <text class="tb tc" x="530.0" y="50">3. Overfit one batch</text>
 <text class="ts tc" x="530.0" y="67">loss → ~0 on 2–8</text>
 <text class="ts tc" x="530.0" y="81">examples, no aug/reg</text>
 <text class="ts tc" x="530.0" y="108">✗ a real bug: labels,</text>
-<text class="ts tc" x="530.0" y="121">loss, frozen or detached params</text>
+<text class="ts tc" x="530.0" y="121">double softmax, frozen params</text>
 <rect class="fm" x="20" y="150" width="180" height="62" rx="6"/>
 <rect class="c1" x="20" y="150" width="180" height="62" rx="6"/>
 <text class="tb tc" x="110.0" y="170">4. Match a baseline</text>
@@ -114,7 +114,7 @@ So the first logged loss should be close to $$\ln C$$:
 What a mismatch means:
 
 - **Much higher than $$\ln C$$** (say 15 for a 10-class problem): the initial logits are large, so the network is confidently wrong on most examples. The cause is an output layer initialized with too large a scale, or unnormalized inputs. Training will first spend many steps just shrinking the logits, the "hockey stick" at the start of the loss curve. Initialize the last layer small (or zero) and normalize inputs (see [[Initialization and Normalization]]).
-- **Much lower than $$\ln C$$**: the model has information it should not have before any training, or the loss is not what you think (averaged over the wrong axis, computed on already-softmaxed outputs, masked tokens counted as correct).
+- **Much lower than $$\ln C$$**: the model has information it should not have before any training, or the loss is not what you think (averaged over the wrong axis, probabilities passed to a loss that expects log-probabilities, masked tokens counted as correct).
 - **Stays at $$\ln C$$ for a long time**: nothing reaches the output. Labels may be random with respect to inputs, gradients may not flow (a `detach`, a frozen module, a learning rate of 0), or every ReLU may be dead.
 
 ### Starting from the class prior

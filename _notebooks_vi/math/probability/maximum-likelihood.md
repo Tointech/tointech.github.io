@@ -1,7 +1,7 @@
 ---
 title: Maximum Likelihood and MAP Estimation
 subtitle: "Ước lượng hợp lý cực đại và ước lượng MAP"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
@@ -35,8 +35,6 @@ Bạn thấy gì?
 - **Đồng xu cân đối làm được**, với xác suất 0.00098 cho đúng chuỗi tung này.
 - **Đồng xu có θ = 0.7 làm được thường xuyên gấp 2.3 lần**, với xác suất 0.00222. Không đồng xu nào hơn nó.
 - **Ngọn đồi khá rộng.** Đồng xu có θ = 0.6 hay 0.8 cũng gần tốt bằng. Tăng n và giữ k/n ở 0.7: ngọn đồi hẹp lại.
-
-Một đồng xu với $$\theta = 0.5$$ vẫn có thể cho ra 7 lần ngửa, nhưng một đồng xu với $$\theta = 0.7$$ cho ra kết quả đó với xác suất cao gấp hơn hai lần (xem hình ở trên).
 
 ## Likelihood và log-likelihood âm {#the-likelihood-and-the-negative-log-likelihood}
 
@@ -165,7 +163,7 @@ Log-tiên nghiệm âm là một hình phạt cho những tham số mà tiên ng
 
 ### Tiên nghiệm Beta cho đồng xu: add-one smoothing {#a-beta-prior-on-the-coin-add-one-smoothing}
 
-Tiên nghiệm $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ có cùng dạng với likelihood, như thể bạn đã thấy trước $$\alpha - 1$$ lần ngửa và $$\beta - 1$$ lần sấp. Nhân với $$\theta^k (1 - \theta)^{n - k}$$ cho ra hậu nghiệm $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, có đỉnh tại
+Tiên nghiệm $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ có cùng dạng với likelihood, như thể bạn đã thấy trước $$\alpha - 1$$ lần ngửa và $$\beta - 1$$ lần sấp. (Trong [[Bayes' Theorem|bài về định lý Bayes]], cùng tiên nghiệm này được tính là $$\alpha + \beta$$ quan sát: đó là cách đếm cho trung bình của hậu nghiệm, còn ở đây là cho đỉnh của nó.) Nhân với $$\theta^k (1 - \theta)^{n - k}$$ cho ra hậu nghiệm $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, có đỉnh tại
 
 $$
 \hat\theta_{\text{MAP}} = \frac{k + \alpha - 1}{n + \alpha + \beta - 2}.

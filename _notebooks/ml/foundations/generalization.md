@@ -1,6 +1,6 @@
 ---
 title: Overfitting and Generalization
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -155,7 +155,7 @@ $$
 
 More candidates mean more chances that one looks good by luck. Now put in the Inception above: 1,649,402 parameters of 32 bits give $$M = 2^{52{,}780{,}864}$$, and with $$n = 50{,}000$$ the square root is about 19. A bound of 19 on an error rate that cannot exceed 1 is **vacuous**: true but useless. Refined measures of capacity hit the same wall. **VC dimension** is the largest number of points a model class can label in every possible way; **Rademacher complexity** is how well the class can fit random labels, and the experiment shows it is close to its maximum.
 
-**What is missing: a preference.** These measures ask what a model *can* represent, not what training *tends to* return. A network can express wild functions, but among the many that fit the data, training usually finds a fairly simple one. Wilson (2025) calls this a **soft inductive bias**: keep every function available, and prefer the simple ones. It also gives bounds that work: replace $$\ln M$$ by the length of a compressed description of the trained network. A network that learned real structure compresses well; one that memorized noise does not. In this way Lotfi et al. (2022) guaranteed, with 95% confidence, an error of at most 16.6% on CIFAR-10 for a model with millions of parameters. The same idea explains **benign overfitting**: a model may fit even its noisy points exactly and still predict well, if it absorbs the noise in ways that barely affect other inputs. This is not guaranteed: at the peak in Figure 3c, fitting the training data exactly ruins the model.
+**What is missing: a preference.** These measures ask what a model *can* represent, not what training *tends to* return. A network can express wild functions, but among the many that fit the data, training usually finds a fairly simple one. Wilson (2025) calls this a **soft inductive bias**: keep every function available, and prefer the simple ones. It also gives bounds that work: replace $$\ln M$$ by the length of a compressed description of the trained network. A network that learned real structure compresses well; one that memorized noise does not. In this way Lotfi et al. (2022) guaranteed, with 95% confidence, an error of at most 58.2% on CIFAR-10 for a model with millions of parameters, where guessing gives 90%. Spending 80% of the training set on choosing the preference first tightens this to 16.6%. The same idea explains **benign overfitting**: a model may fit even its noisy points exactly and still predict well, if it absorbs the noise in ways that barely affect other inputs. This is not guaranteed: at the peak in Figure 3c, fitting the training data exactly ruins the model.
 
 Where the preference comes from is still debated. The optimizer is one candidate, as in the minimum-norm example above. Another is **flat minima**, solutions whose loss barely changes when the weights are nudged. The evidence is mixed: Dinh et al. (2017) showed that rescaling the weights of a ReLU network can make a minimum arbitrarily sharp without changing its function, and Andriushchenko et al. (2023) found that sharpness does not correlate well with generalization in modern settings.
 

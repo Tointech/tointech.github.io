@@ -1,6 +1,6 @@
 ---
 title: Entropy
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [information-theory]
 ---
@@ -113,7 +113,7 @@ The "average number of yes/no questions" reading is a theorem. Suppose you must 
 - No such code has an average length below $$H(p)$$ bits.
 - You can get within 1 bit of it (for example with a Huffman code), and arbitrarily close per symbol by coding long blocks of outcomes together.
 
-The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get short codes, rare ones long codes (as in the example above). So "surprise" and "code length" are the same number, and entropy is the average code length when the code is designed for the true distribution. Designing the code for the *wrong* distribution $$q$$ costs $$-\log_2 q(x)$$ bits per outcome instead; that average is the cross-entropy, and the extra cost is the KL divergence ([[Cross-Entropy and KL Divergence]]). This is also why a good language model is a good compressor: its loss in bits per token is the length of the code it would give the text.
+The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get short codes, rare ones long codes (as in the example above). Designing the code for the *wrong* distribution $$q$$ costs $$-\log_2 q(x)$$ bits per outcome instead; that average is the cross-entropy, and the extra cost is the KL divergence ([[Cross-Entropy and KL Divergence]]). This is also why a good language model is a good compressor: its loss in bits per token is the length of the code it would give the text.
 
 ## Joint and conditional entropy
 

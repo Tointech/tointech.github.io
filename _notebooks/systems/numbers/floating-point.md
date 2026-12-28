@@ -1,6 +1,6 @@
 ---
 title: Floating-Point Numbers
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
@@ -192,7 +192,7 @@ Rounding after every operation also breaks the laws of algebra. Float addition i
 Figure 2 shows what these rounding effects add up to over many operations.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Three panels. a: log-log plot of a running sum of 0.01 against the number of additions; the fp32 sum follows the exact line to about 10,000, the fp16 sum goes flat at 32 after 2,799 additions and the bf16 sum goes flat at 4 after 351 additions. b: error of dot products of bf16 inputs against their length from 16 to 16,384 on log axes; with a bf16 accumulator the error grows from 0.5 to 9 percent, with fp16 from 0.06 to 1.1 percent, with fp32 it stays between 1e-8 and 1.3e-6. c: excess training loss on a log scale over 3000 gradient steps of linear regression on penguins; fp32 weights fall below 1e-8, bf16 compute with fp32 master weights levels off near 2e-6, and weights stored in bf16 stop improving after about 200 steps at 0.17." loading="lazy">
+<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Three panels. a: log-log plot of a running sum of 0.01 against the number of additions; the fp32 sum follows the exact line to about 10,000, the fp16 sum goes flat at 32 after 2,798 additions and the bf16 sum goes flat at 4 after 350 additions. b: error of dot products of bf16 inputs against their length from 16 to 16,384 on log axes; with a bf16 accumulator the error grows from 0.5 to 9 percent, with fp16 from 0.06 to 1.1 percent, with fp32 it stays between 1e-8 and 1.3e-6. c: excess training loss on a log scale over 3000 gradient steps of linear regression on penguins; fp32 weights fall below 1e-8, bf16 compute with fp32 master weights levels off near 2e-6, and weights stored in bf16 stop improving after about 200 steps at 0.17." loading="lazy">
 <figcaption>Figure 2. What rounding does over many operations. (a) Add 0.01 again and again: bf16 gets stuck at 4 and fp16 at 32, where 0.01 is less than half the gap between floats; fp32 keeps going but drifts. (b) The error of long dot products of bf16 vectors, by the format of the running sum: up to 8.8% in bf16, almost nothing in fp32. (c) Training with bf16 weights stops early, because small updates round away; keeping an fp32 master copy fixes it. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
@@ -269,7 +269,7 @@ Not necessarily. Float addition is not associative, and parallel reductions on a
 
 **Figure 2: all the numbers.** Rounding at work over many operations (computed).
 
-(a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 351 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,799 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000.
+(a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 350 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,798 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000.
 
 (b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 accumulator, 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32.
 

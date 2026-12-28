@@ -1,6 +1,6 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
@@ -93,7 +93,7 @@ Each identity is ordinary partial derivatives, written as a sum and then packed 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The three derivations</summary>
 
-Each one is ordinary partial derivatives, written in sums and then repacked as matrices. The first: $$\mathbf{a}^\top \mathbf{x} = \sum_i a_i x_i$$, so $$\partial / \partial x_k = a_k$$. The second is the vector version of $$\frac{d}{dx} a x^2 = 2ax$$. Write the double sum
+The first: $$\mathbf{a}^\top \mathbf{x} = \sum_i a_i x_i$$, so $$\partial / \partial x_k = a_k$$. For the second, write the double sum
 
 $$
 \mathbf{x}^\top A \mathbf{x} = \sum_i \sum_j x_i\, A_{ij}\, x_j .

@@ -1,7 +1,7 @@
 ---
 title: Debugging Training
 subtitle: "Tìm lỗi khi huấn luyện"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -37,14 +37,14 @@ Trong mọi trường hợp trên, đường cong loss đều trông hợp lý. 
 <text class="ts tc" x="320.0" y="67">≈ ln C với C lớp?</text>
 <text class="ts tc" x="320.0" y="81">(dự đoán đều)</text>
 <text class="ts tc" x="320.0" y="108">✗ sai thang khởi tạo,</text>
-<text class="ts tc" x="320.0" y="121">sai loss, softmax hai lần</text>
+<text class="ts tc" x="320.0" y="121">sai loss, lộ nhãn</text>
 <rect class="fm" x="440" y="30" width="180" height="62" rx="6"/>
 <rect class="c1" x="440" y="30" width="180" height="62" rx="6"/>
 <text class="tb tc" x="530.0" y="50">3. Overfit một batch</text>
 <text class="ts tc" x="530.0" y="67">loss → ~0 trên 2–8</text>
 <text class="ts tc" x="530.0" y="81">mẫu, không aug/reg</text>
 <text class="ts tc" x="530.0" y="108">✗ bug thật: nhãn,</text>
-<text class="ts tc" x="530.0" y="121">loss, tham số frozen/detach</text>
+<text class="ts tc" x="530.0" y="121">softmax hai lần, tham số frozen</text>
 <rect class="fm" x="20" y="150" width="180" height="62" rx="6"/>
 <rect class="c1" x="20" y="150" width="180" height="62" rx="6"/>
 <text class="tb tc" x="110.0" y="170">4. Khớp baseline</text>
@@ -115,7 +115,7 @@ Vì vậy giá trị loss đầu tiên được ghi lại phải gần với $$\
 Khi không khớp, điều đó có nghĩa là:
 
 - **Cao hơn $$\ln C$$ rất nhiều** (chẳng hạn 15 cho bài toán 10 lớp): các logit ban đầu lớn, nên mạng sai một cách tự tin trên phần lớn các mẫu. Nguyên nhân là lớp đầu ra được khởi tạo với thang quá lớn, hoặc đầu vào chưa được chuẩn hóa. Khi đó, quá trình huấn luyện sẽ tốn nhiều bước đầu tiên chỉ để thu nhỏ các logit, tạo thành hình "gậy khúc côn cầu" (hockey stick) ở đầu đường cong loss. Hãy khởi tạo lớp cuối thật nhỏ (hoặc bằng 0) và chuẩn hóa đầu vào (xem [[Initialization and Normalization]]).
-- **Thấp hơn $$\ln C$$ rất nhiều**: mô hình có thông tin mà lẽ ra nó không được có trước khi huấn luyện, hoặc loss không phải là thứ bạn nghĩ (lấy trung bình sai trục, tính trên đầu ra đã qua softmax, token bị che vẫn được tính là đúng).
+- **Thấp hơn $$\ln C$$ rất nhiều**: mô hình có thông tin mà lẽ ra nó không được có trước khi huấn luyện, hoặc loss không phải là thứ bạn nghĩ (lấy trung bình sai trục, đưa xác suất vào một hàm loss cần log xác suất, token bị che vẫn được tính là đúng).
 - **Đứng yên ở $$\ln C$$ rất lâu**: không có gì truyền được tới đầu ra. Có thể nhãn hoàn toàn ngẫu nhiên so với đầu vào, gradient không chảy được (một `detach`, một module bị đóng băng, learning rate bằng 0), hoặc mọi ReLU đều đã chết.
 
 ### Bắt đầu từ phân phối tiên nghiệm của các lớp {#starting-from-the-class-prior}

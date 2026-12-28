@@ -1,13 +1,13 @@
 ---
 title: Eigenvalues and Eigenvectors
 subtitle: "Trị riêng và vector riêng"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
 ---
 
-> **Vì sao quan trọng?** Một ma trận có thể trông như một mớ lộn xộn các phép kéo giãn và xô lệch, nhưng gần như lúc nào nó cũng có vài hướng đặc biệt, mà dọc theo đó nó chỉ làm đúng một việc: nhân với một con số. Tìm ra các hướng đó giúp giải thích [[PCA]] giữ lại những gì, vì sao một số bài toán tối ưu chạy chậm (trị riêng của [[Hessian]]), và vì sao phép nhân lặp đi lặp lại trong một mạng sâu hay một mạng hồi quy (RNN) sẽ bùng nổ hay tắt dần.
+> **Vì sao quan trọng?** Một ma trận có thể trông như một mớ lộn xộn các phép kéo giãn và xô lệch, nhưng nó thường có vài hướng đặc biệt, mà dọc theo đó nó chỉ làm đúng một việc: nhân với một con số. Tìm ra các hướng đó giúp giải thích [[PCA]] giữ lại những gì, vì sao một số bài toán tối ưu chạy chậm (trị riêng của [[Hessian]]), và vì sao phép nhân lặp đi lặp lại trong một mạng sâu hay một mạng hồi quy (RNN) sẽ bùng nổ hay tắt dần.
 
 **Cần biết trước:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Đọc tiếp:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
 {: .nb-path}

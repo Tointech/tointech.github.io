@@ -1,6 +1,6 @@
 ---
 title: CUDA, Drivers and Python Environments
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
@@ -182,11 +182,11 @@ An environment you built by hand last spring is a mystery today. Record it in a 
 ```bash
 python -m pip freeze > requirements.txt          # every installed package with its exact version
 python -m pip install -r requirements.txt        # rebuild it elsewhere
-conda env export --from-history > environment.yml   # conda: only what you asked for, portable across OSes
+conda env export --from-history > environment.yml   # conda: only the conda packages you asked for, NOT pip ones such as torch
 conda env create -f environment.yml
 ```
 
-`pip freeze` pins *everything*, which is exact but brittle across operating systems. If the file contains a CUDA build such as `torch==2.5.1+cu121`, add `--extra-index-url https://download.pytorch.org/whl/cu121` to the install command, because PyPI does not have that build. A **lock file** is the better tool: you write the few packages you depend on (`pyproject.toml` or `requirements.in`), and a tool resolves and records the exact version of every dependency, often with hashes. `uv.lock` (from `uv add` / `uv lock`), `pip-compile` from pip-tools and `conda-lock` do this.
+`pip freeze` pins *everything*, which is exact but brittle across operating systems. The short conda file carries over better, but it leaves out whatever you installed with pip, so keep both files. If the file contains a CUDA build such as `torch==2.5.1+cu121`, add `--extra-index-url https://download.pytorch.org/whl/cu121` to the install command, because PyPI does not have that build. A **lock file** is the better tool: you write the few packages you depend on (`pyproject.toml` or `requirements.in`), and a tool resolves and records the exact version of every dependency, often with hashes. `uv.lock` (from `uv add` / `uv lock`), `pip-compile` from pip-tools and `conda-lock` do this.
 
 Also save the environment with each **run**, not just with the code. At the start of training, write the git commit, `pip freeze` and the GPU/driver info into the run's output directory:
 

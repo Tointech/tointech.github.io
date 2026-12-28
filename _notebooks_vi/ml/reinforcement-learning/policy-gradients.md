@@ -1,6 +1,6 @@
 ---
 title: Policy Gradients
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -355,7 +355,7 @@ Trung bình là 0.25 và độ lệch chuẩn là $$\sqrt{0.25 \cdot 0.75} \appr
 
 (b) Phương sai của gradient một mẫu tại policy đều, tính chính xác cho từng baseline: 4.15 tại b = 0, 0.52 tại b = r̄ = 2.33 (cực tiểu ở đây) và 39.7 tại b = 10, chính là các giá trị nêu trong bài.
 
-(c) Tỉ lệ lần chạy vẫn bị kẹt dưới J = 3 sau 100 bước cập nhật, trên 300 lần chạy mỗi điểm. Không có baseline, tỉ lệ này tăng từ 0.7% tại η = 0.1 lên 63% tại η = 4; với b = 10, nó là 23% ngay cả tại η = 0.1. Với b = r̄, không lần chạy nào bị kẹt: một hành động chỉ được đẩy lên khi nó tốt hơn trung bình, nên một mẫu xui xẻo không thể nâng hành động tệ nhất lên. Sự sụp đổ ở hai trường hợp kia chính là kiểu thất bại được bàn trong phần "Vì sao bước lớn làm hỏng policy" bên dưới.
+(c) Tỉ lệ lần chạy vẫn bị kẹt dưới J = 3 sau 100 bước cập nhật, trên 300 lần chạy mỗi điểm. Không có baseline, tỉ lệ này tăng từ 0.7% tại η = 0.1 lên 63% tại η = 4; với b = 10, nó là 23% ngay cả tại η = 0.1. Với b = r̄, không lần chạy nào bị kẹt: một hành động chỉ được đẩy lên khi nó tốt hơn trung bình, nên một mẫu xui xẻo không thể nâng hành động tệ nhất lên. Sự sụp đổ ở hai trường hợp kia chính là kiểu thất bại được bàn trong phần "Vì sao bước lớn làm hỏng policy" ở trên.
 
 </div>
 

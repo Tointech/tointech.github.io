@@ -1,7 +1,7 @@
 ---
 title: Partial Derivatives and Gradients
 subtitle: "Đạo hàm riêng và gradient"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
@@ -41,7 +41,7 @@ Bạn thấy gì?
 - **Có hai hướng bằng phẳng.** Chúng chạy dọc theo đường đồng mức, vuông góc với mũi tên cam.
 - **Mọi độ dốc khác nằm trên một đường sóng trơn.** Chỉ hai con số, độ dốc về phía đông (2) và về phía bắc (6), đã xác định cả đường sóng.
 
-Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý trong ba ý trên, với ví dụ xuyên suốt $$f(x, y) = x^2 + 3y^2$$ (Hình 1).
+Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý trong bốn ý trên, với ví dụ xuyên suốt $$f(x, y) = x^2 + 3y^2$$ (Hình 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 460 285" width="460" role="img" aria-label="Các đường đồng mức của f(x,y)=x^2+3y^2 với các mũi tên gradient vuông góc với đường đồng mức">

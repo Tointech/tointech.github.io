@@ -1,7 +1,7 @@
 ---
 title: Expectation and Variance
 subtitle: "Kỳ vọng và phương sai"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -300,7 +300,7 @@ $$
 P\big(\lvert X - \mu \rvert \ge t\big) = P\big((X - \mu)^2 \ge t^2\big) \le \frac{\operatorname{Var}(X)}{t^2} .
 $$
 
-Với trung bình mẫu, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, tiến về 0 với mọi $$t$$ cố định. Luật này không nói rằng vận may sẽ được bù lại: sau năm lần ngửa liên tiếp, lần tung tiếp theo vẫn là 50/50. Chuỗi may rủi ban đầu bị pha loãng, chứ không được trả lại.
+Với trung bình mẫu, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, tiến về 0 với mọi $$t$$ cố định.
 
 Chebyshev chỉ biết phương sai nên rất thận trọng. Nếu các giá trị còn nằm trong $$[0, 1]$$ (accuracy, loss bị chặn), **bất đẳng thức Hoeffding** tốt hơn theo cấp số mũ:
 

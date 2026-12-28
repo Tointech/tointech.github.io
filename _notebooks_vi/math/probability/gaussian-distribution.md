@@ -1,7 +1,7 @@
 ---
 title: Gaussian Distribution
 subtitle: "Phân phối Gauss"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
@@ -75,7 +75,7 @@ Hình dạng nằm hết trong hàm mũ. Thừa số phía trước chỉ có m�
 <details class="nb-more" markdown="1">
 <summary markdown="span">√(2π) từ đâu ra</summary>
 
-Toàn bộ hình dạng nằm ở hàm mũ. Thừa số phía trước $$1/\sqrt{2\pi\sigma^2}$$ chỉ có một nhiệm vụ: làm cho tổng diện tích đúng bằng 1, để $$p$$ là một hàm mật độ xác suất. Vậy $$\sqrt{2\pi}$$ từ đâu ra? Gọi diện tích dưới hình chuông cơ bản là $$I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx$$. Hàm này không có nguyên hàm biểu diễn được bằng các hàm sơ cấp, nhưng có một mẹo kinh điển: bình phương nó lên rồi chuyển sang tọa độ cực ($$x^2 + y^2 = r^2$$, $$dx\,dy = r\,dr\,d\theta$$):
+Gọi diện tích dưới hình chuông cơ bản là $$I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx$$. Hàm này không có nguyên hàm biểu diễn được bằng các hàm sơ cấp, nhưng có một mẹo kinh điển: bình phương nó lên rồi chuyển sang tọa độ cực ($$x^2 + y^2 = r^2$$, $$dx\,dy = r\,dr\,d\theta$$):
 
 $$
 I^2 = \int\!\!\int e^{-(x^2 + y^2)/2}\, dx\, dy = \int_0^{2\pi}\!\! \int_0^\infty e^{-r^2/2}\, r\, dr\, d\theta
@@ -190,7 +190,7 @@ Lý do thứ hai liên quan tới giả định. Giả sử bạn chỉ biết t
 <details class="nb-more" markdown="1">
 <summary markdown="span">Lập luận bằng phân kỳ KL</summary>
 
-Lý do thứ hai liên quan đến giả định. Giả sử điều duy nhất bạn biết về một đại lượng là trung bình và phương sai của nó. Bạn nên giả định phân phối nào? Phân phối áp đặt ít cấu trúc nhất, tức phân phối bất định nhất: phân phối có [[Entropy]] lớn nhất. Đó chính là phân phối Gauss. Chứng minh chỉ mất ba dòng, dùng KL divergence trong [[Cross-Entropy and KL Divergence]], vốn không bao giờ âm. Cho $$p$$ là một hàm mật độ bất kỳ có trung bình $$\mu$$ và phương sai $$\sigma^2$$, và $$g = \mathcal{N}(\mu, \sigma^2)$$. Khi đó
+"Bất định nhất" nghĩa là có [[Entropy]] lớn nhất. Chứng minh chỉ mất ba dòng, dùng KL divergence trong [[Cross-Entropy and KL Divergence]], vốn không bao giờ âm. Cho $$p$$ là một hàm mật độ bất kỳ có trung bình $$\mu$$ và phương sai $$\sigma^2$$, và $$g = \mathcal{N}(\mu, \sigma^2)$$. Khi đó
 
 $$
 0 \le \mathrm{KL}(p \,\Vert\, g) = \int p \log p \, dx - \int p \log g \, dx = -h(p) + \mathbb{E}_p[-\log g(X)] ,

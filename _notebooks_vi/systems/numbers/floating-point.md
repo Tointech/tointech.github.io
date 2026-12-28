@@ -1,7 +1,7 @@
 ---
 title: Floating-Point Numbers
 subtitle: "Số dấu phẩy động"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
@@ -193,7 +193,7 @@ Làm tròn sau mỗi phép toán còn phá vỡ các luật đại số. Phép c
 Hình 2 cho thấy các hiệu ứng làm tròn này cộng dồn lại thành gì sau rất nhiều phép toán.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,799 lần cộng, tổng bf16 đi ngang ở 4 sau 351 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy">
+<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,798 lần cộng, tổng bf16 đi ngang ở 4 sau 350 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy">
 <figcaption>Hình 2. Tác động của làm tròn sau rất nhiều phép toán. (a) Cộng 0.01 hết lần này đến lần khác: bf16 mắc kẹt ở 4 và fp16 ở 32, nơi 0.01 nhỏ hơn một nửa khoảng cách giữa các số float; fp32 vẫn tiếp tục nhưng bị trôi. (b) Sai số của các tích vô hướng dài giữa các vector bf16, theo định dạng của tổng cộng dồn: tới 8.8% với bf16, gần như không có với fp32. (c) Huấn luyện với trọng số bf16 dừng quá sớm, vì các bước cập nhật nhỏ bị làm tròn mất; giữ một bản sao chính ở fp32 sẽ khắc phục được. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
@@ -270,7 +270,7 @@ Chưa chắc. Phép cộng số float không có tính kết hợp, và các ph�
 
 **Hình 2: toàn bộ số đo.** Tác động của làm tròn sau rất nhiều phép toán (tính toán).
 
-(a) Cộng 0.01 vào một tổng cộng dồn và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 351 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,799 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000.
+(a) Cộng 0.01 vào một tổng cộng dồn và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 350 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,798 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000.
 
 (b) Tích vô hướng của các vector bf16 ngẫu nhiên, tính theo cách Tensor Core làm, với tổng cộng dồn được giữ ở bf16, fp16 hoặc fp32. Sai số, so với độ lớn điển hình của tổng, đạt 8.8% ở độ dài 16,384 với bộ tích lũy bf16, 1.1% với fp16 và 1.3 × 10⁻⁶ với fp32.
 

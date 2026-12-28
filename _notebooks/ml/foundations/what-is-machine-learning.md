@@ -1,6 +1,6 @@
 ---
 title: What Is Machine Learning
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -209,6 +209,6 @@ Each model's score is unbiased on its own, but part of it is luck, and picking t
 
 (b) A line trained by least squares on each sample. Its training error is too optimistic (0.124 on average at n = 10) and its true risk is worse than the best line's (0.195 at n = 10). Both reach 0.155 only as n grows.
 
-(c) Where the trained lines land: 300 fits on 10 birds scatter widely around the best line in the family, 300 fits on 100 birds cluster near it. The distance from the cross is the estimation error of the decomposition below.
+(c) Where the trained lines land: 300 fits on 10 birds scatter widely around the best line in the family, 300 fits on 100 birds cluster near it. The distance from the cross is the estimation error of the decomposition above.
 
 </div>

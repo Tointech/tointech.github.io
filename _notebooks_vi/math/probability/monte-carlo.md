@@ -1,7 +1,7 @@
 ---
 title: Sampling and Monte Carlo
 subtitle: "Lấy mẫu và phương pháp Monte Carlo"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
@@ -159,7 +159,7 @@ $$
 \frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
 $$
 
-và chỉ một mẫu là đủ để ước lượng nó mà không bị chệch. **Reparameterization trick** (mẹo tái tham số hóa) này là cách [[Autoencoders and VAEs|VAE]] backpropagate xuyên qua mã ẩn được lấy mẫu của nó.
+và chỉ một mẫu là đủ để ước lượng nó mà không bị chệch. Đây là cách [[Autoencoders and VAEs|VAE]] backpropagate xuyên qua mã ẩn được lấy mẫu của nó.
 
 ## Bộ ước lượng score-function {#the-score-function-estimator}
 

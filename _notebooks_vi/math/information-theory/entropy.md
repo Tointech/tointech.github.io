@@ -1,6 +1,6 @@
 ---
 title: Entropy
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [information-theory]
 ---
@@ -113,7 +113,7 @@ Cách hiểu "số câu hỏi có/không trung bình" thực ra là một địn
 - Không có mã nào như vậy có độ dài trung bình dưới $$H(p)$$ bit.
 - Bạn có thể đạt độ dài trung bình cách nó không quá 1 bit (ví dụ với mã Huffman); nếu mã hóa cả những khối dài gồm nhiều kết quả cùng lúc thì số bit trên mỗi ký hiệu tiến sát tùy ý tới mức đó.
 
-Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay gặp được mã ngắn, kết quả hiếm được mã dài (như ví dụ ở trên). Vậy "độ bất ngờ" và "độ dài mã" là cùng một con số, và entropy là độ dài mã trung bình khi mã được thiết kế theo đúng phân phối thật. Nếu thiết kế mã theo một phân phối *sai* $$q$$ thì mỗi kết quả tốn $$-\log_2 q(x)$$ bit; trung bình của nó là cross-entropy, và phần tốn thêm chính là KL divergence ([[Cross-Entropy and KL Divergence]]). Đây cũng là lý do một mô hình ngôn ngữ tốt cũng là một bộ nén tốt: loss của nó tính bằng bit trên mỗi token chính là độ dài của mã mà nó sẽ gán cho văn bản.
+Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay gặp được mã ngắn, kết quả hiếm được mã dài (như ví dụ ở trên). Nếu thiết kế mã theo một phân phối *sai* $$q$$ thì mỗi kết quả tốn $$-\log_2 q(x)$$ bit; trung bình của nó là cross-entropy, và phần tốn thêm chính là KL divergence ([[Cross-Entropy and KL Divergence]]). Đây cũng là lý do một mô hình ngôn ngữ tốt cũng là một bộ nén tốt: loss của nó tính bằng bit trên mỗi token chính là độ dài của mã mà nó sẽ gán cho văn bản.
 
 ## Entropy đồng thời và entropy có điều kiện {#joint-and-conditional-entropy}
 

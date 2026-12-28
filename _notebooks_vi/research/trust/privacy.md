@@ -1,7 +1,7 @@
 ---
 title: Privacy in Machine Learning
 subtitle: "Quyền riêng tư trong học máy"
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -171,7 +171,7 @@ Mô hình tốt nhất hiện nay cho thấy cái giá này. VaultGemma (2025) l
 <figcaption>Hình 3. Trong khoảng một triệu đoạn huấn luyện, tỉ lệ đoạn mà mỗi mô hình viết tiếp đúng hoàn toàn hoặc gần đúng khi được cho 50 token đầu. "DP Gemma 2 1B" chính là VaultGemma; nó không có cột vì không phát hiện được đoạn nào. <span class="nb-credit">Nguồn: VaultGemma Team (2025), <a href="https://arxiv.org/abs/2510.15001">VaultGemma: A Differentially Private Gemma Model</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-Bắt đầu từ một mô hình công khai thì rẻ hơn nhiều. De và cộng sự (2022) fine-tune một mạng đã pretrain và đạt 83.8% trên ImageNet ở $$\varepsilon = 0.5$$. Đây là cách làm thông dụng hiện nay ([[Fine-Tuning and LoRA]]), với một lưu ý: bảo đảm chỉ áp dụng cho dữ liệu fine-tuning, không áp dụng cho dữ liệu web đứng sau mô hình công khai.
+Bắt đầu từ một mô hình đã pretrain thì rẻ hơn nhiều. De và cộng sự (2022) lấy một mạng đã pretrain trên 4 tỉ ảnh từ một tập dữ liệu nội bộ của Google, rồi fine-tune và đạt 83.8% trên ImageNet ở $$\varepsilon = 0.5$$. Đây là cách làm thông dụng hiện nay ([[Fine-Tuning and LoRA]]), với một lưu ý: bảo đảm chỉ áp dụng cho dữ liệu fine-tuning, không áp dụng cho dữ liệu đứng sau mô hình đã pretrain.
 
 Cái giá cũng không chia đều: accuracy giảm nhiều nhất ở các nhóm nhỏ, khác thường (Bagdasaryan và cộng sự, 2019). Quyền riêng tư và [[Fairness in Machine Learning|sự công bằng]] có thể kéo về hai phía ngược nhau; hãy kiểm tra accuracy của từng nhóm.
 

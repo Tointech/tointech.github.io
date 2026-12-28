@@ -1,6 +1,6 @@
 ---
 title: SSH and Remote Servers
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -241,6 +241,8 @@ rsync -avP gpu01:~/project/runs/ ./runs/      # pull results back
 The flags: `-a` (archive) recurses and keeps permissions, timestamps and symbolic links; `-v` lists files; `-P` shows progress and keeps partially transferred files so a restart can resume. Add `-z` to compress on slow links (it wastes CPU on already-compressed images or checkpoints).
 
 **The trailing slash matters.** `rsync -a data/ dest/` copies the *contents* of `data` into `dest`. `rsync -a data dest/` creates `dest/data`. When in doubt, add `--dry-run` first.
+
+**A plain copy can overwrite newer work.** If you edited a file on both sides, rsync replaces the destination's version with the source's, even when the destination's is newer. Add `-u` to skip files that are newer at the destination, or look at a `--dry-run` first.
 
 **`--delete` is destructive.** It removes files in the destination that are not in the source, which makes it a mirror. Swap source and destination by mistake and it deletes your results. Always run it with `--dry-run` once and read the list.
 

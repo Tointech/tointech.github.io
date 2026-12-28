@@ -1,6 +1,6 @@
 ---
 title: Sampling and Monte Carlo
-updated: 2026-12-27
+updated: 2026-12-28
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
@@ -158,7 +158,7 @@ $$
 \frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
 $$
 
-which a single sample estimates without bias. This **reparameterization trick** is how [[Autoencoders and VAEs|VAEs]] backpropagate through their sampled latent code.
+which a single sample estimates without bias. This is how [[Autoencoders and VAEs|VAEs]] backpropagate through their sampled latent code.
 
 ## The score-function estimator
 

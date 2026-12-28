@@ -1,6 +1,6 @@
 ---
 title: Privacy in Machine Learning
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -170,7 +170,7 @@ The state of the art shows the price. VaultGemma (2025) is a language model with
 <figcaption>Figure 3. Share of about one million training passages that each model continues exactly, or nearly so, given the first 50 tokens. "DP Gemma 2 1B" is VaultGemma; it has no bar because nothing was detected. <span class="nb-credit">Source: VaultGemma Team (2025), <a href="https://arxiv.org/abs/2510.15001">VaultGemma: A Differentially Private Gemma Model</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-Starting from a public model costs much less. De et al. (2022) fine-tuned a pretrained network to 83.8% on ImageNet at $$\varepsilon = 0.5$$. This is the usual recipe today ([[Fine-Tuning and LoRA]]), with one caveat: the guarantee covers the fine-tuning data only, not the web data behind the public model.
+Starting from an already pretrained model costs much less. De et al. (2022) took a network pretrained on 4 billion images from a Google-internal dataset and fine-tuned it to 83.8% on ImageNet at $$\varepsilon = 0.5$$. This is the usual recipe today ([[Fine-Tuning and LoRA]]), with one caveat: the guarantee covers the fine-tuning data only, not the data behind the pretrained model.
 
 The cost is also unequal: accuracy falls most for small, unusual groups (Bagdasaryan et al., 2019). Privacy and [[Fairness in Machine Learning|fairness]] can pull in opposite directions; check accuracy per group.
 

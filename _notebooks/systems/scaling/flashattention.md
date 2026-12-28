@@ -1,6 +1,6 @@
 ---
 title: FlashAttention
-updated: 2026-12-25
+updated: 2026-12-28
 order: 9
 tags: [scaling, attention]
 ---
@@ -35,7 +35,7 @@ The FLOPs are the two matmuls, $$2 \cdot 2n^2 d \approx 8.6 \times 10^9$$. On an
 <figcaption>Try it: naive attention for one head (d = 128) at sequence length 4096 sits on the bandwidth slope, left of the ridge. Switch the operation to FlashAttention at the same length: the FLOPs are identical, but the point jumps far to the right because the scores never touch HBM. Then vary the sequence length: naive attention never escapes the slope.</figcaption>
 </figure>
 
-There is a second problem, capacity. For training, $$P$$ must be kept for the backward pass. Summed over a model's layers and heads, that is the $$5as^2b$$ term of [[FLOPs and Memory of a Transformer#Activation memory|activation memory]]: about 86 GB for one 4096-token sequence of a 7B model. Quadratic memory, not quadratic FLOPs, is what first limits context length.
+There is a second problem, capacity. For training, $$P$$ must be kept for the backward pass. Summed over the heads, that is $$2as^2b$$ bytes per layer; over all layers, about 34 GB for one 4096-token sequence of a 7B model. With dropout on the attention weights, the mask and the dropped-out copy are kept too: the $$5as^2b$$ term of [[FLOPs and Memory of a Transformer#Activation memory|activation memory]], about 86 GB. Quadratic memory, not quadratic FLOPs, is what first limits context length.
 
 The fix is to never write $$S$$ or $$P$$ to HBM at all: fuse the three steps into one kernel that keeps each piece of the score matrix in on-chip SRAM, uses it immediately, and throws it away. Two obstacles stand in the way. The scores must be computed in tiles small enough for SRAM, and the softmax of a row needs the *whole* row (its max and its sum) before any output can be formed. Online softmax removes the second obstacle.
 
@@ -172,7 +172,7 @@ $$
 
 a dot product of two length-$$d$$ vectors that are both stored. So the backward pass, like the forward, streams over tiles, holding only blocks of $$Q, K, V, dO$$ and per-row numbers in SRAM.
 
-**More FLOPs, less time.** The forward pass does 2 matmuls of size $$n \times n \times d$$; a standard backward pass does 4 ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); recomputing $$S$$ adds a fifth. Total attention FLOPs grow from 6 to 7 such matmuls, about 17%. But the step was memory-bound, so trading a few FLOPs for many bytes makes it faster overall. This is the same logic as activation checkpointing, applied inside one kernel. And activation memory per layer drops from $$O(n^2)$$ per head to $$O(n)$$: for the 7B model at 4096 tokens, the 86 GB of stored scores, 2.7 GB per layer, become $$32 \cdot 4096 \cdot 4$$ bytes $$\approx 0.5$$ MB of log-sum-exps per layer.
+**More FLOPs, less time.** The forward pass does 2 matmuls of size $$n \times n \times d$$; a standard backward pass does 4 ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); recomputing $$S$$ adds a fifth. Total attention FLOPs grow from 6 to 7 such matmuls, about 17%. But the step was memory-bound, so trading a few FLOPs for many bytes makes it faster overall. This is the same logic as activation checkpointing, applied inside one kernel. And activation memory per layer drops from $$O(n^2)$$ per head to $$O(n)$$: for the 7B model at 4096 tokens, the 34 GB of stored scores (without dropout), 1.1 GB per layer, become $$32 \cdot 4096 \cdot 4$$ bytes $$\approx 0.5$$ MB of log-sum-exps per layer.
 
 ## In practice
 - **Exact, and a drop-in.** The output equals standard attention up to floating-point rounding, so FlashAttention replaced the standard kernel without any change to models. PyTorch's `scaled_dot_product_attention` picks a fused kernel of this kind when shapes and dtypes allow: FlashAttention-2 or, on H100-class and Blackwell datacenter GPUs, the similar kernel in NVIDIA's cuDNN. An explicit `attn_mask` rules the FlashAttention kernel out, so for a causal model pass `is_causal=True` instead of a mask. To be sure which kernel runs, wrap the call in `sdpa_kernel(SDPBackend.FLASH_ATTENTION)` from `torch.nn.attention`: if that kernel cannot run, PyTorch says why and stops.

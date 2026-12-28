@@ -1,6 +1,6 @@
 ---
 title: Users, Permissions and Scripts
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -274,6 +274,7 @@ set -euo pipefail
 
 NGPU=${NGPU:-4}                    # GPUs to use; override with NGPU=2 ./sweep.sh runs/x
 OUT=${1:?usage: sweep.sh OUTDIR}   # first argument; stop with this message if missing
+[ ! -e "$OUT" ] || { echo "$OUT already exists" >&2; exit 1; }   # never overwrite old runs
 LRS=(1e-4 3e-4 1e-3)
 SEEDS=(0 1 2)
 

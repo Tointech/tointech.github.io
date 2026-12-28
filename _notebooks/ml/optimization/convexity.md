@@ -86,7 +86,7 @@ equivalently all [[Eigenvalues|eigenvalues]] of $$\nabla^2 f(x)$$ are $$\ge 0$$.
 
 Two checks:
 
-- **Softplus** $$f(z) = \log(1 + e^z)$$, the logistic loss as a function of the margin. $$f'(z) = \sigma(z)$$ and $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Convex.
+- **Softplus** $$f(z) = \log(1 + e^z)$$, the logistic loss when $$z$$ is minus the margin. $$f'(z) = \sigma(z)$$ and $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Convex.
 - **Log-sum-exp** $$f(z) = \log \sum_k e^{z_k}$$, the normalizer of [[Softmax]]. Its Hessian is $$\operatorname{diag}(p) - p\,p^\top$$ with $$p = \operatorname{softmax}(z)$$. For any $$\mathbf{h}$$,
 
 $$

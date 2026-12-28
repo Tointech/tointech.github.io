@@ -1,6 +1,6 @@
 ---
 title: How a GPU Works
-updated: 2026-12-25
+updated: 2026-12-28
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
@@ -266,7 +266,7 @@ $$T = 128$$ gives 64 FLOPs per byte from HBM's point of view if every slice came
 Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: units inside each SM that multiply small matrix tiles in a single instruction. A warp issues one *matrix multiply-accumulate* $$D = AB + C$$ on a tile — for example $$16 \times 16 \times 16$$ with $$A, B$$ in fp16 — while the accumulator $$C, D$$ is usually kept in fp32.
 
 - **Why they are so fast.** On an A100, each SM's 4 Tensor Cores together do 1024 dense fp16/bf16 multiply-adds per clock, against 64 on its FP32 cores: 16× more. Over 108 SMs at about 1.4 GHz that is roughly 312 TFLOP/s versus 19.5 TFLOP/s (approximate peaks).
-- **Low precision in, fp32 out.** Inputs are fp16, [[Floating-Point Numbers|bf16]], TF32 or int8 (fp8 too on H100-class GPUs); the products are summed in fp32, because adding thousands of terms in bf16 would lose most digits. This is the hardware half of [[Mixed-Precision Training]]; int8/fp8 paths serve [[Quantization]].
+- **Low precision in, 32 bits out.** Inputs are fp16, [[Floating-Point Numbers|bf16]], TF32 or int8 (fp8 too on H100-class GPUs); the products are summed in fp32 (int32 for int8 inputs), because adding thousands of terms in bf16 would lose most digits. This is the hardware half of [[Mixed-Precision Training]]; int8/fp8 paths serve [[Quantization]].
 - **Shapes matter.** Dimensions that are multiples of 8 or 16 (better 64) map onto whole tiles; anything else is padded or falls back to slower paths. That is why vocabularies get padded, e.g. GPT-2's 50,257 tokens to 50,304 = 64 × 786.
 - **You rarely program them directly.** cuBLAS/cuDNN matmuls and convolutions use them when inputs are 16-bit (PyTorch `autocast`), or TF32 for fp32 matmuls when enabled; custom kernels reach them through warp-level `mma` / WMMA instructions or Triton tiles staged through shared memory.
 

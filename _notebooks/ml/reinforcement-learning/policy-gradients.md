@@ -1,6 +1,6 @@
 ---
 title: Policy Gradients
-updated: 2026-12-27
+updated: 2026-12-28
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -355,7 +355,7 @@ The mean is 0.25 and the standard deviation is $$\sqrt{0.25 \cdot 0.75} \approx 
 
 (b) The variance of the single-sample gradient at the uniform policy, computed exactly for every baseline: 4.15 at b = 0, 0.52 at b = r̄ = 2.33 (the minimum here) and 39.7 at b = 10, the values quoted in the text.
 
-(c) The share of runs still stuck below J = 3 after 100 updates, out of 300 per point. Without a baseline it grows from 0.7% at η = 0.1 to 63% at η = 4; with b = 10 it is 23% even at η = 0.1. With b = r̄ no run got stuck: an action is pushed up only when it beats the average, so one unlucky sample cannot promote the worst action. The collapse in the other two is the failure taken up in "Why big steps break the policy" below.
+(c) The share of runs still stuck below J = 3 after 100 updates, out of 300 per point. Without a baseline it grows from 0.7% at η = 0.1 to 63% at η = 4; with b = 10 it is 23% even at η = 0.1. With b = r̄ no run got stuck: an action is pushed up only when it beats the average, so one unlucky sample cannot promote the worst action. The collapse in the other two is the failure taken up in "Why big steps break the policy" above.
 
 </div>
 

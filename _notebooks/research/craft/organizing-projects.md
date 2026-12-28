@@ -1,6 +1,6 @@
 ---
 title: Organizing a Research Project
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]
@@ -59,7 +59,7 @@ In the order A, B, C, D we always pay 10 days for A. We reach B with probability
 <figcaption>Figure 1. Width is the length of a task and height is the probability of ever reaching it, so area is expected cost in days (the number in each block). With C in front, the long task A is rarely necessary (computed). <span class="nb-credit">After the model in Steinhardt, <a href="https://cs.stanford.edu/~jsteinhardt/ResearchasaStochasticDecisionProcess.html">Research as a Stochastic Decision Process</a>. Task numbers invented; figure drawn for this notebook.</span></figcaption>
 </figure>
 
-The rule behind the example: put the task with the highest $$(1-p)/t$$ first, where $$p$$ is its chance of success and $$t$$ its length. This is the chance of failure bought per day of work. So the rule is not "hardest first". A very risky task that takes two months can wait behind a fairly risky one that takes a day.
+The rule behind the example: as far as dependencies allow (D needs A), put the task with the highest $$(1-p)/t$$ first, where $$p$$ is its chance of success and $$t$$ its length. This is the chance of failure bought per day of work. So the rule is not "hardest first". A very risky task that takes two months can wait behind a fairly risky one that takes a day.
 
 The probabilities are guesses, so rough values such as 90%, 60% and 30% are enough. A small pilot is also noisy: it can kill a good idea or pass a bad one. Treat it as a filter, not as a proof.
 

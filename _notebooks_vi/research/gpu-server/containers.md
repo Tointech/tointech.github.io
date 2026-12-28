@@ -1,7 +1,7 @@
 ---
 title: Containers and Docker
 subtitle: "Container và Docker"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 6
 tags: [gpu-server, containers]
 aliases: [Container, Docker, Docker Image, Dockerfile, Apptainer, Singularity]
@@ -211,6 +211,7 @@ Một phép thử đầu tiên, rồi một lần huấn luyện thật chạy n
 docker run --rm --gpus all proj:v1 \
     python -c "import torch; print(torch.cuda.is_available(), torch.cuda.device_count())"
 
+mkdir -p runs   # nếu chưa có, Docker sẽ tự tạo và nó thuộc về root
 docker run -d --name exp42 --gpus '"device=0"' --shm-size=16g \
     -v /data/cifar10:/data:ro \
     -v "$PWD/runs:/workspace/runs" \
@@ -250,6 +251,7 @@ Linux kiểm tra quyền theo con số, không theo tên ([[Users, Permissions a
 Cách sửa thông thường là chạy container với UID và GID của chính bạn:
 
 ```bash
+mkdir -p runs   # phải có sẵn và thuộc về bạn, nếu không container không ghi được vào đó
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
     -e HOME=/workspace/runs \
     -v "$PWD/runs:/workspace/runs" \

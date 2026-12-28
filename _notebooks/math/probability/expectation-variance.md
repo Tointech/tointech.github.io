@@ -1,6 +1,6 @@
 ---
 title: Expectation and Variance
-updated: 2026-12-27
+updated: 2026-12-28
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -299,7 +299,7 @@ $$
 P\big(\lvert X - \mu \rvert \ge t\big) = P\big((X - \mu)^2 \ge t^2\big) \le \frac{\operatorname{Var}(X)}{t^2} .
 $$
 
-For an average, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, which goes to 0 for every fixed $$t$$. The law does not say that luck evens out: after five heads in a row, the next flip is still 50/50. Early streaks are diluted, not repaid.
+For an average, $$P(\lvert \bar X - \mu \rvert \ge t) \le \sigma^2/(n t^2)$$, which goes to 0 for every fixed $$t$$.
 
 Chebyshev knows only the variance, so it is cautious. If the values also lie in $$[0, 1]$$ (accuracies, bounded losses), **Hoeffding's inequality** is exponentially better:
 

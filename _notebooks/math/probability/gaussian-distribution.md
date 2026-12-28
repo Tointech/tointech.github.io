@@ -1,6 +1,6 @@
 ---
 title: Gaussian Distribution
-updated: 2026-12-27
+updated: 2026-12-28
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
@@ -74,7 +74,7 @@ The shape is all in the exponential. The factor in front has one job: make the t
 <details class="nb-more" markdown="1">
 <summary markdown="span">Where √(2π) comes from</summary>
 
-The shape is all in the exponential. The front factor $$1/\sqrt{2\pi\sigma^2}$$ has one job: make the total area exactly 1, so that $$p$$ is a probability density. Where does $$\sqrt{2\pi}$$ come from? Call the area under the basic bell $$I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx$$. There is no antiderivative in elementary functions, but there is a classic trick: square it and switch to polar coordinates ($$x^2 + y^2 = r^2$$, $$dx\,dy = r\,dr\,d\theta$$):
+Call the area under the basic bell $$I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx$$. There is no antiderivative in elementary functions, but there is a classic trick: square it and switch to polar coordinates ($$x^2 + y^2 = r^2$$, $$dx\,dy = r\,dr\,d\theta$$):
 
 $$
 I^2 = \int\!\!\int e^{-(x^2 + y^2)/2}\, dx\, dy = \int_0^{2\pi}\!\! \int_0^\infty e^{-r^2/2}\, r\, dr\, d\theta
@@ -189,7 +189,7 @@ The second reason is about assumptions. Suppose you know only the centre and the
 <details class="nb-more" markdown="1">
 <summary markdown="span">The argument with KL divergence</summary>
 
-The second reason is about assumptions. Suppose all you know about a quantity is its mean and variance. Which distribution should you assume? The one that adds the least extra structure, i.e. the most uncertain one, the one with the largest [[Entropy]]. That is the Gaussian. The proof is three lines with the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative. Let $$p$$ be any density with mean $$\mu$$ and variance $$\sigma^2$$, and $$g = \mathcal{N}(\mu, \sigma^2)$$. Then
+"Most uncertain" means the largest [[Entropy]]. The proof is three lines with the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative. Let $$p$$ be any density with mean $$\mu$$ and variance $$\sigma^2$$, and $$g = \mathcal{N}(\mu, \sigma^2)$$. Then
 
 $$
 0 \le \mathrm{KL}(p \,\Vert\, g) = \int p \log p \, dx - \int p \log g \, dx = -h(p) + \mathbb{E}_p[-\log g(X)] ,

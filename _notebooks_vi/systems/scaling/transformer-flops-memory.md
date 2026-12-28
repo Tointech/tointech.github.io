@@ -1,7 +1,7 @@
 ---
 title: FLOPs and Memory of a Transformer
 subtitle: "Số FLOPs và bộ nhớ của một Transformer"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
@@ -193,7 +193,7 @@ Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích 
 2. **Trọng số.** Ở bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Trạng thái huấn luyện: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, đã vượt quá một A100 80GB, nên phải chia nhỏ trạng thái optimizer ([[ZeRO and FSDP|ZeRO]]) hoặc chia mô hình ([[Tensor and Pipeline Parallelism|song song mô hình]]).
 3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày — tức khoảng 7.6 ngày trên 1024 GPU A100.
 4. **Phần attention thêm vào** ở $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ FLOPs thêm cho mỗi token, so với $$2N \approx 1.4 \times 10^{10}$$: nhiều hơn khoảng 15%.
-5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention. Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.
+5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention và có dropout (khoảng 34 GB nếu không có). Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.
 6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s — dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
 
 <figure class="nb-fig">

@@ -64,7 +64,7 @@ $$
 <figcaption>Figure 1. A (post-norm) Transformer block, repeated N times inside the dashed box. The same token vectors feed the queries, keys and values of self-attention; the green residual paths add each sublayer's input to its output before LayerNorm. A decoder-only language model puts a linear layer and softmax on top.</figcaption>
 </figure>
 
-**LayerNorm by hand.** One token vector $$x = (1, 2, 3, 6)$$ (with $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$): mean $$\mu = 12/4 = 3$$; variance $$\sigma^2 = (4 + 1 + 0 + 9)/4 = 3.5$$; $$\sigma = 1.871$$. Output $$(x - \mu)/\sigma = (-1.069, -0.535, 0, 1.604)$$, which has mean 0 and variance 1 whatever the scale of $$x$$.
+LayerNorm treats each token vector separately, so it never mixes tokens. [[Initialization and Normalization]] works one vector out by hand.
 
 ## The residual stream
 Write the block in its residual form, one sublayer at a time. Let $$x_\ell$$ be a token's vector after $$\ell$$ sublayers (attention and MLP each count as one), and $$f_\ell$$ the $$\ell$$-th sublayer. Each sublayer *adds* to the vector:
@@ -107,7 +107,7 @@ $$
 \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
 $$
 
-It is slightly cheaper and works as well in practice; Llama and most recent LLMs use it. For the vector above, $$\sqrt{(1 + 4 + 9 + 36)/4} = \sqrt{12.5} = 3.536$$ and the output is $$(0.283, 0.566, 0.849, 1.697)$$: rescaled, but not centred.
+It is slightly cheaper and works as well in practice; Llama and most recent LLMs use it. Its output is rescaled, but not centred.
 
 ## The MLP: width 4d, GELU and SwiGLU
 The attention sublayer mixes tokens; the MLP is where each token's features are actually transformed, and it holds most of the parameters. A useful picture: in $$W_2\,\phi(W_1 z)$$, each of the $$d_{ff}$$ rows of $$W_1$$ is a pattern detector ("key") applied to the token, and when detector $$j$$ fires, column $$j$$ of $$W_2$$ (a "value") is added to the residual stream. The original width $$d_{ff} = 4d$$ (2,048 for $$d = 512$$) is a convention that works well, not a law. GPT-2 and BERT use GELU, a smooth version of ReLU.

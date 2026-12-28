@@ -1,6 +1,6 @@
 ---
 title: Gaussian Processes
-updated: 2026-12-27
+updated: 2026-12-28
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
@@ -208,7 +208,7 @@ The Cholesky factorization is $$O(n^3)$$, so four times the data costs $$4^3 = 6
 
 (a) Five draws from the prior (ℓ = 1, σ\_f = 1); the grey band is the prior mean ± 2 standard deviations.
 
-(b) The posterior after the two noise-free points of the worked example below: the mean (blue) interpolates the data, the ± 2 sd band (light blue) is zero at the data and returns to the prior's width away from them, and the orange bar marks the prediction at x = 1 computed by hand. Grey: three draws from the posterior, each passing through both points.
+(b) The posterior after the two noise-free points of the worked example above: the mean (blue) interpolates the data, the ± 2 sd band (light blue) is zero at the data and returns to the prior's width away from them, and the orange bar marks the prediction at x = 1 computed by hand. Grey: three draws from the posterior, each passing through both points.
 
 (c) Twelve noisy observations of f(x) = sin x + 0.4 sin 2.5x (dashed; noise sd 0.15), with ℓ, σ\_f and σ\_n fitted by maximizing the marginal likelihood. The band is narrow among the data and wide beyond x = 2, where the mean falls back to 0 and misses the true curve, but says so.
 

@@ -1,7 +1,7 @@
 ---
 title: Reimplementing a Paper
 subtitle: "Tự viết lại phương pháp trong một bài báo"
-updated: 2026-12-26
+updated: 2026-12-28
 order: 4
 tags: [research-craft, reproducibility, implementation]
 aliases: [Replicating a Paper, Paper Replication]
@@ -201,7 +201,7 @@ Lần tái lập GPT-2 124M của Karpathy năm 2024 cho thấy gần hết các
 
 - **Mục tiêu.** Dữ liệu gốc chưa bao giờ được công bố, nên không thể khớp loss huấn luyện ban đầu. Ông huấn luyện trên 10 tỉ token của một tập dữ liệu web công khai khác, và chọn điểm benchmark HellaSwag làm mục tiêu chính.
 - **Chuẩn đối chiếu.** Ông nạp trọng số OpenAI đã công bố và chấm điểm *bằng cùng một script* với mô hình của mình.
-- **Kết quả.** Mô hình của ông đạt 29.9%, bản gốc đạt 29.4%.
+- **Kết quả.** Mô hình của ông đạt 29.9%, bản gốc đạt 29.4%. (Con số 29.55% ở trên là cùng mô hình gốc đó, chấm bằng script của một dự án khác của ông; chỉ nên so các điểm chấm bằng cùng một script.)
 
 Vậy có phải nó "tốt hơn GPT-2"? HellaSwag có 10,042 câu hỏi, nên một điểm số gần 30% có sai số chuẩn khoảng $$\sqrt{0.3 \times 0.7 / 10042} = 0.46$$ điểm. Khoảng cách 0.5 chỉ cỡ một sai số chuẩn. Kết luận trung thực là hai mô hình ngang nhau, và đó chính là điều một lần tái lập cần cho thấy.
 

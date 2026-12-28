@@ -1,6 +1,6 @@
 ---
 title: FlashAttention
-updated: 2026-12-25
+updated: 2026-12-28
 order: 9
 tags: [scaling, attention]
 ---
@@ -35,7 +35,7 @@ Số FLOP là của hai phép matmul, $$2 \cdot 2n^2 d \approx 8.6 \times 10^9$$
 <figcaption>Thử xem: attention thông thường cho một head (d = 128) ở độ dài chuỗi 4096 nằm trên sườn băng thông, bên trái điểm gãy. Chuyển phép toán sang FlashAttention ở cùng độ dài: số FLOP y hệt, nhưng điểm nhảy xa sang phải vì các điểm attention không bao giờ chạm tới HBM. Sau đó thay đổi độ dài chuỗi: attention thông thường không bao giờ thoát khỏi sườn băng thông.</figcaption>
 </figure>
 
-Còn một vấn đề thứ hai: dung lượng. Khi huấn luyện, $$P$$ phải được giữ lại cho backward pass. Cộng qua mọi lớp và mọi head của mô hình, đó là số hạng $$5as^2b$$ của [[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]: khoảng 86 GB cho một chuỗi 4096 token của mô hình 7B. Bộ nhớ bậc hai, chứ không phải FLOP bậc hai, mới là thứ giới hạn độ dài context trước tiên.
+Còn một vấn đề thứ hai: dung lượng. Khi huấn luyện, $$P$$ phải được giữ lại cho backward pass. Cộng qua mọi head, đó là $$2as^2b$$ byte mỗi lớp; cộng qua mọi lớp là khoảng 34 GB cho một chuỗi 4096 token của mô hình 7B. Nếu dùng dropout trên trọng số attention thì phải giữ thêm mask và bản sao sau dropout: đó là số hạng $$5as^2b$$ của [[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]], khoảng 86 GB. Bộ nhớ bậc hai, chứ không phải FLOP bậc hai, mới là thứ giới hạn độ dài context trước tiên.
 
 Cách sửa là không bao giờ ghi $$S$$ hay $$P$$ ra HBM: gộp (fuse) ba bước thành một kernel duy nhất, giữ từng mảnh của ma trận điểm trong SRAM trên chip, dùng nó ngay rồi bỏ đi. Có hai trở ngại. Các điểm phải được tính theo từng ô đủ nhỏ để vừa SRAM, và softmax của một hàng cần *cả* hàng (max và tổng của nó) trước khi tạo được bất kỳ đầu ra nào. Online softmax gỡ bỏ trở ngại thứ hai.
 
@@ -172,7 +172,7 @@ $$
 
 tức tích vô hướng của hai vector độ dài $$d$$, cả hai đều đã được lưu. Vì vậy backward pass, giống forward pass, cũng duyệt qua từng ô, chỉ giữ các khối $$Q, K, V, dO$$ và các con số theo hàng trong SRAM.
 
-**Nhiều FLOP hơn, ít thời gian hơn.** Forward pass làm 2 phép matmul kích thước $$n \times n \times d$$; backward pass tiêu chuẩn làm 4 phép ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); tính lại $$S$$ thêm phép thứ năm. Tổng FLOP attention tăng từ 6 lên 7 phép matmul như vậy, khoảng 17%. Nhưng bước này vốn bị giới hạn bởi bộ nhớ, nên đổi một ít FLOP lấy rất nhiều byte giúp nó nhanh hơn về tổng thể. Đây cũng là logic của activation checkpointing, chỉ là áp dụng bên trong một kernel. Và bộ nhớ activation mỗi lớp giảm từ $$O(n^2)$$ mỗi head xuống $$O(n)$$: với mô hình 7B ở 4096 token, 86 GB điểm attention đã lưu, tức 2.7 GB mỗi lớp, chỉ còn là $$32 \cdot 4096 \cdot 4$$ byte $$\approx 0.5$$ MB log-sum-exp mỗi lớp.
+**Nhiều FLOP hơn, ít thời gian hơn.** Forward pass làm 2 phép matmul kích thước $$n \times n \times d$$; backward pass tiêu chuẩn làm 4 phép ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); tính lại $$S$$ thêm phép thứ năm. Tổng FLOP attention tăng từ 6 lên 7 phép matmul như vậy, khoảng 17%. Nhưng bước này vốn bị giới hạn bởi bộ nhớ, nên đổi một ít FLOP lấy rất nhiều byte giúp nó nhanh hơn về tổng thể. Đây cũng là logic của activation checkpointing, chỉ là áp dụng bên trong một kernel. Và bộ nhớ activation mỗi lớp giảm từ $$O(n^2)$$ mỗi head xuống $$O(n)$$: với mô hình 7B ở 4096 token, 34 GB điểm attention đã lưu (không có dropout), tức 1.1 GB mỗi lớp, chỉ còn là $$32 \cdot 4096 \cdot 4$$ byte $$\approx 0.5$$ MB log-sum-exp mỗi lớp.
 
 ## Trong thực tế {#in-practice}
 - **Chính xác, và thay thế trực tiếp được.** Đầu ra bằng attention tiêu chuẩn, chỉ sai khác do làm tròn số dấu phẩy động, nên FlashAttention đã thay thế kernel tiêu chuẩn mà không cần sửa gì ở mô hình. `scaled_dot_product_attention` của PyTorch tự chọn một kernel gộp kiểu này khi kích thước và kiểu dữ liệu cho phép: FlashAttention-2, hoặc trên các GPU trung tâm dữ liệu cỡ H100 và Blackwell là kernel tương tự trong cuDNN của NVIDIA. Truyền `attn_mask` tường minh thì không dùng được kernel FlashAttention, nên với mô hình causal hãy đặt `is_causal=True` thay vì đưa mask vào. Muốn chắc kernel nào được chạy, bọc lời gọi trong `sdpa_kernel(SDPBackend.FLASH_ATTENTION)` của `torch.nn.attention`: nếu kernel đó không chạy được, PyTorch sẽ báo lý do rồi dừng.

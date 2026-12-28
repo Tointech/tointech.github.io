@@ -1,7 +1,7 @@
 ---
 title: SSH and Remote Servers
 subtitle: "SSH và máy chủ từ xa"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -242,6 +242,8 @@ rsync -avP gpu01:~/project/runs/ ./runs/      # kéo kết quả về
 Ý nghĩa các cờ: `-a` (archive) chép đệ quy và giữ nguyên quyền, mốc thời gian và symbolic link; `-v` liệt kê các file; `-P` hiện tiến độ và giữ lại các file mới chép dở để lần chạy lại có thể chép tiếp. Thêm `-z` để nén khi đường truyền chậm (nhưng nó tốn CPU vô ích với ảnh hay checkpoint vốn đã được nén).
 
 **Dấu gạch chéo ở cuối rất quan trọng.** `rsync -a data/ dest/` chép *nội dung* của `data` vào `dest`. `rsync -a data dest/` thì tạo ra `dest/data`. Khi phân vân, hãy thêm `--dry-run` để chạy thử trước.
+
+**Chép bình thường cũng có thể ghi đè bản mới hơn.** Nếu bạn đã sửa một file ở cả hai bên, rsync thay bản ở đích bằng bản ở nguồn, kể cả khi bản ở đích mới hơn. Hãy thêm `-u` để bỏ qua những file ở đích mới hơn, hoặc xem trước bằng `--dry-run`.
 
 **`--delete` có thể xóa mất dữ liệu.** Nó xóa những file ở đích mà nguồn không có, biến đích thành bản sao y hệt nguồn. Lỡ đảo ngược nguồn và đích thì nó sẽ xóa kết quả của bạn. Luôn chạy nó với `--dry-run` một lần và đọc kỹ danh sách.
 
