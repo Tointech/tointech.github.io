@@ -1,6 +1,6 @@
 ---
 title: Evaluating LLMs
-updated: 2026-12-27
+updated: 2026-12-28
 order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -376,7 +376,7 @@ Pretraining corpora are scraped from the web, and benchmark questions are on the
 
 **Agents can look it up.** A model with tools can also find the answer during the test: on the web, in a repository's later commits, in leftover files. In an audit of three open coding models, up to 72% of the runs solved their task with such a lookup or with code recalled from training on one benchmark, but at most 8% on a second one ([Ludwig et al., 2026](https://arxiv.org/abs/2609.06780)). Block access the task does not need, forbid lookups in the instructions, and search the transcripts for them.
 
-The broader problem is **benchmark overfitting** without any leak: when a community tunes architectures, data mixtures and prompts against the same public test set for years, the test set slowly turns into a validation set ([[Train, Validation and Test Sets]]). Scores on a saturated benchmark often drop on a new one built to measure the same skill.
+The broader problem is **benchmark overfitting** without any leak: when a community tunes architectures, data mixtures and prompts against the same public test set for years, the test set slowly turns into a validation set ([[Train, Validation and Test Sets]]). How much harm this does is less clear: for ImageNet, a fresh test set lowered all the scores but kept the order of the models ([[Benchmarking#Do test sets wear out?|Benchmarks]]).
 
 ## Saturated benchmarks and wrong answer keys
 

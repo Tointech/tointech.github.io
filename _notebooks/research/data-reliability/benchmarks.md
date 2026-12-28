@@ -17,7 +17,7 @@ Take GSM8K, a well-known set of school maths problems. A model gets a high score
 
 > Mai picks 12 pears on Monday and 7 on Tuesday. *Five of them are a bit smaller than the others.* How many pears does Mai have?
 
-The answer is still 19. But even strong models of 2024 subtracted the five in such cases, and accuracy fell by up to 65%. Their high score had measured something real, solving problems *written the usual way*. It had not measured what its readers thought.
+The answer is still 19. But even strong models of 2024 subtracted the five in such cases. Accuracy fell for every model tested, by up to 65% for a small one. Their high score had measured something real, solving problems *written the usual way*. It had not measured what its readers thought.
 
 This is the question of **construct validity**. The *construct* is the thing we care about and cannot see directly, such as "reasoning" or "safety". The test is a stand-in. A validity argument is the chain of reasons that links the two. How often is that chain written down?
 
@@ -37,7 +37,7 @@ Three quick tests for a benchmark you meet:
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/benchmarks-lifecycle.png" alt="Five coloured arrows in a row. Design: define purpose, scope and structure. Implementation: collect, process and annotate data, protect against contamination. Documentation: describe tasks and metrics, explain decisions and limitations. Maintenance: address issues, assess relevance. Retirement: tell stakeholders, archive the data and mark the benchmark as retired." width="640" loading="lazy">
-<figcaption>Figure 2. The life of a benchmark. Most of the attention goes to step 2. Steps 1 and 5 are the ones people skip.
+<figcaption>Figure 2. The life of a benchmark. When the authors scored 24 benchmarks, step 2 came out weakest: 17 of them had no easy script to reproduce their results. Step 5 was not scored.
 <span class="nb-credit">Source: Reuel et al. (2024), <a href="https://arxiv.org/abs/2411.12990">BetterBench: Assessing AI Benchmarks, Uncovering Issues, and Establishing Best Practices</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -137,13 +137,13 @@ $$
 \sqrt{\frac{0.8 \times 0.2}{400}} = 0.02 ,
 $$
 
-that is, 2 points. The best of 20 draws from a normal distribution lies on average 1.87 standard errors above the mean. So you publish about $$80 + 1.87 \times 2 \approx 83.7$$, and 3.7 points of it are air. This is the **winner's curse**. It hits everyone who tries many things and reports the best one, also with prompts and [[Hyperparameter Tuning|hyperparameters]].
+that is, 2 points. The best of 20 draws from a normal distribution lies on average 1.87 standard errors above the mean. So you publish about $$80 + 1.87 \times 2 \approx 83.7$$, and 3.7 points of it are only luck. This is the **winner's curse**. It hits everyone who tries many things and reports the best one, also with prompts and [[Hyperparameter Tuning|hyperparameters]].
 
 It is not only a thought experiment. On a public leaderboard, where models are rated by votes, one company tested 27 private versions before a release (Singh et al., 2025).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/benchmarks-best-of-n.png" alt="Line chart of the arena score of the best of N private variants. All have a true mean score of 1200, drawn as a dashed line. The published score rises to about 1230 at 10 variants, 1250 at 20 and 1260 at 50, with a shaded band around it." width="560" loading="lazy">
-<figcaption>Figure 4. A simulation of that practice. The dashed line is the true average rating of the versions, the blue line the rating of the one that gets published.
+<img src="/assets/img/notebook/benchmarks-best-of-n.png" alt="Line chart of the arena score of the best of N private variants. The versions differ in quality; their average true score is 1200, drawn as a dashed line. The published score rises to about 1230 at 10 variants, 1250 at 20 and 1260 at 50, with a shaded band around it." width="560" loading="lazy">
+<figcaption>Figure 4. A simulation of that practice. The dashed line is the true average rating of the versions, the blue line the rating of the one that gets published. Here the versions also differ in real quality, so only part of the rise is luck. For 50 identical versions the paper estimates about 18 points, not 60.
 <span class="nb-credit">Source: Singh et al. (2025), <a href="https://arxiv.org/abs/2504.20879">The Leaderboard Illusion</a>. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
@@ -201,7 +201,7 @@ When the best models are all near the top, the score has stopped telling them ap
 
 Look twice at the short bars. Questions were *accepted only if the strongest models of the day failed them*. So the low scores are partly built in, and they do not show how far those models were from an expert. A score near zero is as hard to read as one near 100. And hard questions are hard to check: in the authors' own audit, experts disagreed with about 15% of the answers.
 
-A different idea is a scale without a top. METR gives models real tasks from software work and asks: how long does a task take a *person*, if the model succeeds at it half of the time?
+A different idea is a scale without a fixed top. METR gives models real tasks from software work and asks: how long does a task take a *person*, if the model succeeds at it half of the time?
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/benchmarks-time-horizon.png" alt="Scatter plot with a logarithmic vertical axis. Length of tasks solved half of the time against release date: GPT-2 in 2019 about 2 seconds, GPT-3 about 9 seconds, GPT-3.5 about 36 seconds, GPT-4 about 5 minutes, and models of early 2025 between one and two hours. The points follow a straight line, doubling every 207 days." width="600" loading="lazy">
@@ -209,7 +209,9 @@ A different idea is a scale without a top. METR gives models real tasks from sof
 <span class="nb-credit">Source: Kwa et al. (2025), <a href="https://arxiv.org/abs/2503.14499">Measuring AI Ability to Complete Long Software Tasks</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
-It has its own validity question: the tasks have clear instructions and can be checked automatically. Much of real work has neither.
+The scale has no top, but the set of tasks does. By 2026 the best models had used up METR's tasks too, and it marked estimates above 16 hours as unreliable. A harder set followed; on both together, the length doubled about every 3.6 months.
+
+This way of measuring has its own validity question: the tasks have clear instructions and can be checked automatically. Much of real work has neither.
 
 ## Reading a result, and making your own
 
@@ -262,4 +264,4 @@ The questions were chosen *because* the models fail on them, so a low score is g
 - Recht et al. (2019), [Do ImageNet Classifiers Generalize to ImageNet?](https://arxiv.org/abs/1902.10811), and Zhang et al. (2024), [GSM1k](https://arxiv.org/abs/2405.00332): two test sets, made a second time.
 - Mirzadeh et al. (2024), [GSM-Symbolic](https://arxiv.org/abs/2410.05229): what small changes do to a maths score.
 - Singh et al. (2025), [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879): how a public leaderboard can be tilted.
-- To follow current results: [Epoch AI's benchmark hub](https://epoch.ai/benchmarks) and [METR's time horizons](https://metr.org/time-horizons/).
+- To follow current results: [Epoch AI's benchmark hub](https://epoch.ai/benchmarks) and [METR's update of November 2026](https://metr.org/blog/2026-11-20-q4-2026-capability-update/).

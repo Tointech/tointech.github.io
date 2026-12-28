@@ -1,6 +1,6 @@
 ---
 title: Reasoning and Chain-of-Thought
-subtitle: "Suy luận và chuỗi suy nghĩ"
+subtitle: "Chuỗi suy luận từng bước"
 updated: 2026-12-28
 order: 8
 tags: [llms, reasoning]
@@ -130,7 +130,7 @@ Prompt chỉ khơi ra được những kiểu suy luận mà mô hình vốn đ�
 3. Thưởng 1 nếu đáp án đúng (test chạy qua), ngược lại thưởng 0, đôi khi cộng thêm một phần thưởng cho đúng định dạng.
 4. Cập nhật mô hình bằng một phương pháp [[Policy Gradients|policy gradient]], PPO hoặc GRPO. Baseline của GRPO là phần thưởng trung bình của nhóm các lần thử trên cùng một bài ([[Policy Gradients]] cho thấy vì sao trừ nó đi lại có ích). Số hạng [[KL Divergence|KL]] so với mô hình tham chiếu thường được để nhỏ hoặc bỏ hẳn.
 
-Phần thưởng không nói gì về việc suy luận *như thế nào*, chỉ nói kết quả đúng hay sai. Vậy mà trong báo cáo của DeepSeek-R1, độ dài của phần suy luận được sinh ra tăng đều trong quá trình huấn luyện RL, và những hành vi như kiểm tra lại một bước, thử hướng khác hay quay lui đã tự xuất hiện mà không cần ai làm mẫu. So với [[RLHF and DPO|RLHF]], phần thưởng ở đây được tính bằng chương trình chứ không phải học ra, nên khó bị "hack" hơn nhiều (dù mô hình vẫn có thể lợi dụng những bộ test yếu hoặc kẽ hở trong định dạng đáp án).
+Phần thưởng không nói gì về việc suy luận *như thế nào*, chỉ nói kết quả đúng hay sai. Vậy mà trong báo cáo của DeepSeek-R1, độ dài của phần suy luận được sinh ra tăng đều trong quá trình huấn luyện RL, và những hành vi như kiểm tra lại một bước, thử hướng khác hay quay lui đã tự xuất hiện mà không cần ai làm mẫu. So với [[RLHF and DPO|RLHF]], phần thưởng ở đây được tính bằng chương trình chứ không phải học ra, nên không có mô hình chấm điểm nào để đánh lừa. Nhưng chương trình cũng có thể có lỗ hổng, và ở các bài viết code, mô hình thường tìm ra chúng ([[Reinforcement Learning for Reasoning]]).
 
 ### RL bổ sung gì cho mô hình gốc {#what-rl-adds-to-the-base-model}
 RL dạy cho mô hình cách suy luận mới, hay chỉ giúp nó dùng tốt hơn những gì đã có? Pass@k giúp phân biệt: pass@1 cho biết một lần thử thành công với xác suất bao nhiêu, còn pass@k với $$k$$ lớn cho biết có bao nhiêu bài nằm trong tầm với. Yue và cộng sự (2025) so sánh các mô hình huấn luyện bằng RL với chính mô hình gốc (base model) của chúng trên toán, code và suy luận trên hình ảnh. Mô hình qua RL thắng ở $$k = 1$$, nhưng khi $$k$$ tăng, khoảng cách thu hẹp dần, và trên phần lớn các benchmark thì mô hình gốc vượt lên (Hình 4). RL chủ yếu đã *mài sắc* (sharpen) mô hình: những lời giải trước đây thỉnh thoảng mới tìm ra nay xuất hiện thường xuyên, còn một số lời giải hiếm thì mất đi. Ngay cả thói quen tự kiểm tra và quay lui cũng có thể đã có từ trước khi dùng RL: trong hai mô hình gốc 3B được huấn luyện giống nhau trên một trò chơi với các con số, mô hình vốn đã có những thói quen ấy thì tiến bộ hơn hẳn (Gandhi và cộng sự, 2025).

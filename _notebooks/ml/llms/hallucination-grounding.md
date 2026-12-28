@@ -1,6 +1,6 @@
 ---
 title: Hallucination and Grounding
-updated: 2026-12-27
+updated: 2026-12-28
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -133,7 +133,7 @@ The same scoring works as a training reward. **TruthRL** (Wei et al., 2025) give
 **Grounding** means that each claim can be traced to something outside the model's memory: a passage, a database row, a tool result, a region of an image. [[Retrieval-Augmented Generation]] explains the machinery; here we look at how it fails.
 
 ### Search helps, if every claim is checked
-WikiChat, a system from Stanford, writes an answer from the model, splits it into claims, drops the claims that Wikipedia does not support, and writes the reply from what is left plus retrieved text. In conversations with real users about recent topics, 97.9% of its claims were supported, against 42.9% for GPT-4 alone (Semnani et al., 2023). Yet the users rated the two systems 3.8 and 3.4 out of 5: readers do not reliably notice unsupported claims.
+WikiChat, a system from Stanford, writes an answer from the model, splits it into claims, drops the claims that Wikipedia does not support, and writes the reply from what is left plus retrieved text. In conversations with real users about recent topics, 97.9% of its claims were supported, against 42.9% for GPT-4 alone (Semnani et al., 2023). Yet the 40 users rated the two systems 3.8 and 3.4 out of 5, a much smaller gap. This suggests that readers do not always notice unsupported claims.
 
 ### Search alone is not enough
 Commercial legal research tools were advertised as avoiding hallucinations because they search real case law. Magesh et al. (2024), also at Stanford, wrote 202 questions and checked the answers by hand (Figure 3).
@@ -146,7 +146,7 @@ Commercial legal research tools were advertised as avoiding hallucinations becau
 
 The typical error was not an invented case. The link led to a real document that did not say what the tool claimed, had been overruled, or came from the wrong court. Poor retrieval was one cause, but so was wrong reasoning about a good source, so a better search engine alone fixes only part of the problem.
 
-Search can also make a model bolder. Joren et al. (2025) asked whether the retrieved text was **sufficient** to answer the question. When it was not, strong models often answered wrongly instead of declining: Claude 3.5 Sonnet declined 84% of the questions without retrieval and 52% with it. A useful guard is a separate step before the answer: "Do these passages contain what is needed?"
+Search can also make a model bolder. Joren et al. (2025) asked whether the retrieved text was **sufficient** to answer the question. When it was not, strong models often answered wrongly instead of declining. Over all questions, Claude 3.5 Sonnet declined 84% without retrieval and 52% with it. Part of that drop is useful, because more answers were right, and part is misplaced confidence. A useful guard is a separate step before the answer: "Do these passages contain what is needed?"
 
 ### Three ways a citation can be wrong
 1. **It does not exist.** Rao et al. (2026) checked more than 200,000 links from commercial models and research agents; 3–13% were probably invented.
@@ -168,7 +168,7 @@ Always say which of the two rates you report.
 
 Precision alone also rewards saying little. An answer with 19 supported claims out of 20 has precision 0.95; one with 40 out of 50 has only 0.80 but tells the reader twice as much. Report the number of supported claims next to the precision.
 
-The checker is usually a language model too, and it makes mistakes. In one study, such a checker agreed with human annotators on 72% of the facts (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge: Cohen's kappa|Cohen's kappa]]) before you trust a difference of two or three points.
+The checker is usually a language model too, and neither it nor the people it is compared with are always right. In one study such a checker agreed with human annotators on 72% of the facts; in a sample of 100 disagreements, the checker was right 76 times and the humans 19 (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge: Cohen's kappa|Cohen's kappa]]) before you trust a difference of two or three points.
 
 ## When the source is an image
 A [[Vision-Language Models|vision-language model]] has the same problem in a new form. The image is the source, but the language model behind it has strong expectations about what images contain. Leng et al. (2024) showed a model a *black* banana and asked for its colour (Figure 4). With a clear image it says black. As noise hides the image, "yellow" takes over.

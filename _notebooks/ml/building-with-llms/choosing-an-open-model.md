@@ -61,13 +61,13 @@ There is no official standard. Two things on the model's page matter as much as 
 
 ## Will it fit?
 
-To write one token, the graphics card needs the weights in its own memory. They take
+To write at full speed, the graphics card needs the weights in its own memory. (Some programs can leave part of them in the computer's ordinary memory, which is slower.) The weights take
 
 $$
 \text{memory in bytes} \approx \text{number of weights} \times \frac{\text{bits per weight}}{8} .
 $$
 
-**By hand.** With 30.5 billion weights at 16 bits each, this is $$30.5 \times 2 = 61$$ GB. A strong card for a desktop computer has 24 GB. But the same model is offered in compressed copies ([[Quantization]]), with names like `Q4_K_M`. That one uses about 4.9 bits per weight on average: $$30.5 \times 4.9 / 8 \approx 18.7$$ GB.
+**By hand.** With 30.5 billion weights at 16 bits each, this is $$30.5 \times 2 = 61$$ GB. Strong cards for desktop computers have 24 to 32 GB; we take 24. But the same model is offered in compressed copies ([[Quantization]]), with names like `Q4_K_M`. That one uses about 4.9 bits per weight on average: $$30.5 \times 4.9 / 8 \approx 18.7$$ GB.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 152" width="640" role="img" aria-label="File sizes: 16 bit 61.1 GB, Q8 32.5 GB, Q4 18.6 GB, Q2 11.3 GB. A line marks a 24 GB card; only Q4 and Q2 lie below it.">

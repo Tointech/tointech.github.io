@@ -1,7 +1,7 @@
 ---
 title: LLM Agents and Tool Use
 subtitle: "Agent LLM và cách dùng công cụ"
-updated: 2026-12-25
+updated: 2026-12-28
 order: 13
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
@@ -79,7 +79,7 @@ Nối thủ công $$M$$ ứng dụng agent với $$N$$ công cụ có thể cầ
 
 - **Khám phá** (discovery): ứng dụng hỏi server xem nó có những gì (`tools/list`), nên công cụ được tìm thấy lúc chạy chứ không bị viết cứng trong code.
 - **Schema**: câu trả lời chứa tên, đoạn mô tả và schema đối số của từng công cụ, sẵn sàng để đưa cho mô hình xem.
-- **Truyền tải** (transport): cùng những thông điệp đó đi qua standard input và output tới một tiến trình trên cùng máy, hoặc qua HTTP tới một dịch vụ ở xa. Từ phiên bản tháng 7 năm 2026, mỗi yêu cầu đều tự chứa đủ thông tin, dù nhiều server công khai vẫn chỉ dùng phiên bản cũ.
+- **Truyền tải** (transport): cùng những thông điệp đó đi qua standard input và output tới một tiến trình trên cùng máy, hoặc qua HTTP tới một dịch vụ ở xa. Từ phiên bản tháng 7 năm 2026, mỗi yêu cầu đều tự chứa đủ thông tin, dù những server chưa cập nhật vẫn dùng phiên bản cũ.
 
 Vòng lặp ở Hình 1 không thay đổi, và vẫn còn hai vấn đề. Hàng trăm đoạn mô tả công cụ có thể lấp đầy ngữ cảnh trước khi nhiệm vụ bắt đầu, nên với một bộ công cụ lớn thì tốt hơn là tìm kiếm rồi chỉ nạp khi cần. Và đoạn mô tả là văn bản do người chạy server viết, nên server của người lạ cùng lắm cũng chỉ đáng tin bằng một trang web.
 

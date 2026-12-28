@@ -1,6 +1,6 @@
 ---
 title: LLM Agents and Tool Use
-updated: 2026-12-25
+updated: 2026-12-28
 order: 13
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
@@ -78,7 +78,7 @@ Connecting $$M$$ agent applications to $$N$$ tools by hand can take $$M \cdot N$
 
 - **Discovery**: the application asks a server what it offers (`tools/list`), so tools are found at run time, not hard-coded.
 - **Schemas**: the answer holds each tool's name, description and argument schema, ready to be shown to the model.
-- **Transport**: the same messages go over standard input and output to a local process, or over HTTP to a remote service. Since the July 2026 revision every request is self-contained, though many public servers still speak only the older version.
+- **Transport**: the same messages go over standard input and output to a local process, or over HTTP to a remote service. Since the July 2026 revision every request is self-contained, though servers that have not been updated still speak the older version.
 
 The loop of Figure 1 does not change, and two problems remain. Hundreds of tool descriptions can fill the context before the task starts, so large collections are better searched and loaded on demand. And a description is text written by whoever runs the server, so a stranger's server deserves no more trust than a web page.
 

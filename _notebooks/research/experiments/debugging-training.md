@@ -131,13 +131,13 @@ the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$
 
 The most informative test in deep learning takes a few minutes. Take 2 to 8 training examples, switch off everything that fights memorization (data augmentation, dropout, weight decay, label smoothing), and train on that one batch over and over. A network with millions of parameters must drive the training loss to essentially zero and predict every label correctly.
 
-If it cannot, there is a bug, and it is not a hyperparameter problem. The usual suspects:
+If it cannot, something is broken, and fine adjustments of the hyperparameters will not fix it. The usual suspects:
 
 - the labels are not the ones you think (step 1);
 - the loss compares the wrong things: logits against one-hot vectors with the wrong loss function, a softmax applied twice, class indices off by one;
 - some parameters are not in the optimizer, or are frozen, or the graph is cut by a `detach` or an in-place operation;
 - the gradient is zeroed in the wrong place, or never zeroed, so it accumulates forever;
-- the learning rate is far too small or far too large.
+- the learning rate is wrong by orders of magnitude.
 
 Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorized, and the full set should give a training loss that falls steadily with a validation loss that follows it.
 
@@ -292,7 +292,7 @@ Mostly no: a network with millions of parameters should memorize four examples, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">As a leakage check, you give every user in a photo dataset one random label, the same for all of that user's photos, and train. Validation accuracy comes out clearly above chance. What does that tell you?</summary>
 
-The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognizes users it met in training can beat chance. (With ten users, luck alone can give 70% or more in about one run in six.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
+The same users are on both sides of the split. The random label says nothing about a photo except whose it is, so with many validation users only a model that recognizes users it met in training can beat chance. (With two labels and only ten validation users, luck alone can give 70% or more in about one run in six.) Split by user and repeat the test. Had you shuffled the labels photo by photo, two photos of one user would carry unrelated labels, and the test would have missed this leak ([Overfit a single batch](#overfit-a-single-batch)).
 
 </details>
 

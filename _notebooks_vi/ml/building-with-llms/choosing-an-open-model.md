@@ -62,13 +62,13 @@ Không có chuẩn chính thức nào. Có hai thứ trên trang của mô hình
 
 ## Có vừa máy không? {#will-it-fit}
 
-Để viết một token, card đồ họa cần có các trọng số trong bộ nhớ của chính nó. Chúng chiếm
+Để viết nhanh hết mức, card đồ họa cần có các trọng số trong bộ nhớ của chính nó. (Một số chương trình có thể để một phần ở bộ nhớ thường của máy, nhưng chậm hơn.) Các trọng số chiếm
 
 $$
 \text{memory in bytes} \approx \text{number of weights} \times \frac{\text{bits per weight}}{8} .
 $$
 
-**Tính tay.** Với 30.5 tỉ trọng số, mỗi trọng số 16 bit, ta cần $$30.5 \times 2 = 61$$ GB. Một card mạnh cho máy để bàn có 24 GB. Nhưng cũng mô hình đó có các bản đã nén ([[Quantization]]), với tên như `Q4_K_M`. Bản này dùng trung bình khoảng 4.9 bit cho mỗi trọng số: $$30.5 \times 4.9 / 8 \approx 18.7$$ GB.
+**Tính tay.** Với 30.5 tỉ trọng số, mỗi trọng số 16 bit, ta cần $$30.5 \times 2 = 61$$ GB. Các card mạnh cho máy để bàn có 24 đến 32 GB; ta lấy 24. Nhưng cũng mô hình đó có các bản đã nén ([[Quantization]]), với tên như `Q4_K_M`. Bản này dùng trung bình khoảng 4.9 bit cho mỗi trọng số: $$30.5 \times 4.9 / 8 \approx 18.7$$ GB.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 152" width="640" role="img" aria-label="Kích thước file: 16 bit 61.1 GB, Q8 32.5 GB, Q4 18.6 GB, Q2 11.3 GB. Một đường đánh dấu card 24 GB; chỉ Q4 và Q2 nằm dưới.">

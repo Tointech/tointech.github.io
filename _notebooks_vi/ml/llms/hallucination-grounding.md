@@ -1,7 +1,7 @@
 ---
 title: Hallucination and Grounding
 subtitle: "Mô hình bịa thông tin và cách bám vào nguồn"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -134,7 +134,7 @@ Cách chấm điểm này cũng dùng được làm phần thưởng (reward) kh
 **Grounding** nghĩa là mỗi khẳng định đều lần ngược được về một thứ nằm ngoài trí nhớ của mô hình: một đoạn văn, một dòng trong cơ sở dữ liệu, kết quả của một công cụ, một vùng ảnh. Bài [[Retrieval-Augmented Generation]] giải thích cách vận hành; ở đây ta xem nó hỏng như thế nào.
 
 ### Tìm kiếm có ích, nếu kiểm tra từng khẳng định {#search-helps-if-every-claim-is-checked}
-WikiChat, một hệ thống của Stanford, cho mô hình viết câu trả lời, tách nó thành từng khẳng định, bỏ những khẳng định mà Wikipedia không ủng hộ, rồi viết lại câu trả lời từ phần còn lại cùng với các đoạn đã truy xuất. Trong các cuộc trò chuyện với người dùng thật về những chủ đề mới, 97.9% khẳng định của nó có nguồn ủng hộ, so với 42.9% khi chỉ dùng GPT-4 (Semnani et al., 2023). Vậy mà người dùng chấm hai hệ thống 3.8 và 3.4 trên 5: người đọc không phải lúc nào cũng nhận ra những khẳng định thiếu căn cứ.
+WikiChat, một hệ thống của Stanford, cho mô hình viết câu trả lời, tách nó thành từng khẳng định, bỏ những khẳng định mà Wikipedia không ủng hộ, rồi viết lại câu trả lời từ phần còn lại cùng với các đoạn đã truy xuất. Trong các cuộc trò chuyện với người dùng thật về những chủ đề mới, 97.9% khẳng định của nó có nguồn ủng hộ, so với 42.9% khi chỉ dùng GPT-4 (Semnani et al., 2023). Vậy mà 40 người dùng chấm hai hệ thống 3.8 và 3.4 trên 5, chênh lệch nhỏ hơn nhiều. Điều này gợi ý rằng người đọc không phải lúc nào cũng nhận ra những khẳng định thiếu căn cứ.
 
 ### Chỉ tìm kiếm thôi thì chưa đủ {#search-alone-is-not-enough}
 Các công cụ tra cứu pháp lý thương mại từng được quảng cáo là tránh được hallucination vì chúng tìm trong án lệ thật. Magesh và cộng sự (2024), cũng ở Stanford, soạn 202 câu hỏi và kiểm tra câu trả lời bằng tay (Hình 3).
@@ -147,7 +147,7 @@ Các công cụ tra cứu pháp lý thương mại từng được quảng cáo 
 
 Lỗi điển hình không phải là một vụ án bịa ra. Đường link dẫn đến một văn bản có thật, nhưng văn bản đó không nói điều công cụ khẳng định, đã bị bác bỏ, hoặc là của một tòa án khác không áp dụng được. Truy xuất kém là một nguyên nhân, nhưng suy luận sai từ một nguồn tốt cũng vậy, nên một bộ tìm kiếm tốt hơn chỉ giải quyết được một phần vấn đề.
 
-Tìm kiếm còn có thể làm mô hình bạo dạn hơn. Joren và cộng sự (2025) xét xem đoạn văn truy xuất được có **đủ** để trả lời câu hỏi không. Khi không đủ, các mô hình mạnh thường trả lời sai thay vì từ chối: Claude 3.5 Sonnet từ chối 84% số câu khi không có truy xuất, và 52% khi có. Một cách phòng hữu ích là thêm một bước riêng trước khi trả lời: "Các đoạn này có chứa điều cần tìm không?"
+Tìm kiếm còn có thể làm mô hình bạo dạn hơn. Joren và cộng sự (2025) xét xem đoạn văn truy xuất được có **đủ** để trả lời câu hỏi không. Khi không đủ, các mô hình mạnh thường trả lời sai thay vì từ chối. Tính trên mọi câu hỏi, Claude 3.5 Sonnet từ chối 84% khi không có truy xuất và 52% khi có. Một phần mức giảm đó là tốt, vì có thêm câu đúng, còn một phần là tự tin nhầm chỗ. Một cách phòng hữu ích là thêm một bước riêng trước khi trả lời: "Các đoạn này có chứa điều cần tìm không?"
 
 ### Ba kiểu sai của một trích dẫn {#three-ways-a-citation-can-be-wrong}
 1. **Nó không tồn tại.** Rao và cộng sự (2026) kiểm tra hơn 200,000 đường link từ các mô hình thương mại và agent nghiên cứu; 3–13% có lẽ là bịa.
@@ -169,7 +169,7 @@ Hãy luôn nói rõ bạn đang báo cáo tỉ lệ nào trong hai tỉ lệ nà
 
 Chỉ dùng precision còn thưởng cho việc nói ít. Câu trả lời có 19 trên 20 khẳng định được ủng hộ đạt precision 0.95; câu có 40 trên 50 chỉ đạt 0.80 nhưng cho người đọc biết nhiều gấp đôi. Hãy báo cáo số khẳng định được ủng hộ bên cạnh precision.
 
-Bộ kiểm tra thường cũng là một mô hình ngôn ngữ, và nó cũng mắc lỗi. Trong một nghiên cứu, một bộ kiểm tra như vậy đồng ý với người gán nhãn ở 72% số dữ kiện (Wei et al., 2024). Hãy tự gán nhãn một mẫu và đo mức độ đồng thuận ([[Evaluating LLMs#Checking the judge: Cohen's kappa|hệ số kappa của Cohen]]) trước khi tin vào một chênh lệch hai, ba điểm.
+Bộ kiểm tra thường cũng là một mô hình ngôn ngữ, và cả nó lẫn những người được đem ra so sánh đều có lúc sai. Trong một nghiên cứu, một bộ kiểm tra như vậy đồng ý với người gán nhãn ở 72% số dữ kiện; trong 100 chỗ bất đồng được lấy mẫu, bộ kiểm tra đúng 76 lần, còn con người đúng 19 lần (Wei et al., 2024). Hãy tự gán nhãn một mẫu và đo mức độ đồng thuận ([[Evaluating LLMs#Checking the judge: Cohen's kappa|hệ số kappa của Cohen]]) trước khi tin vào một chênh lệch hai, ba điểm.
 
 ## Khi nguồn là một bức ảnh {#when-the-source-is-an-image}
 [[Vision-Language Models|Mô hình thị giác–ngôn ngữ]] gặp cùng vấn đề dưới một dạng mới. Nguồn là bức ảnh, nhưng mô hình ngôn ngữ phía sau có sẵn những kỳ vọng rất mạnh về nội dung ảnh. Leng và cộng sự (2024) cho mô hình xem một quả chuối *đen* và hỏi nó màu gì (Hình 4). Khi ảnh rõ, mô hình nói màu đen. Khi nhiễu che dần bức ảnh, "vàng" chiếm chỗ.

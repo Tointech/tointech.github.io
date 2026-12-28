@@ -132,13 +132,13 @@ tức [[Entropy]] của phân phối nhãn. Với $$\pi = (0.99, 0.01)$$, giá t
 
 Phép kiểm tra cho nhiều thông tin nhất trong deep learning chỉ mất vài phút. Lấy 2 đến 8 mẫu huấn luyện, tắt mọi thứ cản trở việc học thuộc (augmentation, dropout, weight decay, label smoothing), rồi huấn luyện đi huấn luyện lại trên đúng batch đó. Một mạng với hàng triệu tham số chắc chắn phải đưa được loss huấn luyện về gần như bằng 0 và dự đoán đúng mọi nhãn.
 
-Nếu không làm được, đó là bug, chứ không phải vấn đề siêu tham số. Những nghi phạm thường gặp:
+Nếu không làm được, có thứ gì đó đang hỏng, và chỉnh nhẹ siêu tham số sẽ không sửa được. Những nghi phạm thường gặp:
 
 - nhãn không phải là những nhãn bạn nghĩ (bước 1);
 - loss so sánh sai thứ: logit với vector one-hot nhưng dùng sai hàm loss, softmax bị áp dụng hai lần, chỉ số lớp lệch đi một;
 - một số tham số không nằm trong optimizer, hoặc bị đóng băng, hoặc đồ thị tính toán bị cắt bởi một `detach` hay một phép toán in-place;
 - gradient bị đặt về 0 sai chỗ, hoặc không bao giờ được đặt về 0, nên nó cứ cộng dồn mãi;
-- learning rate quá nhỏ hoặc quá lớn.
+- learning rate lệch đi nhiều bậc độ lớn.
 
 Khi một batch đã chạy đúng, hãy tăng dần lượng dữ liệu theo từng bậc: một batch, rồi vài trăm mẫu, rồi toàn bộ tập. Ở mỗi bậc, kết quả phải đúng như mong đợi: vài trăm mẫu cũng phải được học thuộc, còn toàn bộ tập phải cho loss huấn luyện giảm đều và loss validation đi theo nó.
 
@@ -192,8 +192,8 @@ trong đó $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình b
 Learning rate gây ra nhiều lần chạy thất bại hơn bất kỳ thiết lập nào khác. Trên một hàm bậc hai có độ cong $$a$$, [[Gradient Descent]] nhân sai số với $$1 - \eta a$$ sau mỗi bước, nên nó phân kỳ khi $$\eta > 2/a$$. Một mạng nơ-ron có nhiều độ cong, và độ cong lớn nhất, $$\lambda_{\max}$$ của [[Hessian]], đặt ra giới hạn $$\eta < 2/\lambda_{\max}$$. Triệu chứng trong thực tế:
 
 - **Quá thấp**: loss giảm chậm, gần như tuyến tính, và vẫn còn đang giảm mạnh khi lần chạy kết thúc. Tăng $$\eta$$ lên 3 đến 10 lần sẽ có ích.
-- **Hơi quá cao**: lúc đầu loss giảm nhanh, rồi chững lại ở một giá trị cao và nhiễu. Điểm lặp nảy qua nảy lại giữa hai sườn thung lũng thay vì đi xuống đáy.
-- **Quá cao nhiều**: loss tăng lên hoặc thành NaN chỉ sau vài bước.
+- **Hơi cao quá**: lúc đầu loss giảm nhanh, rồi chững lại ở một giá trị cao và nhiễu. Điểm lặp nảy qua nảy lại giữa hai sườn thung lũng thay vì đi xuống đáy.
+- **Cao quá mức**: loss tăng lên hoặc thành NaN chỉ sau vài bước.
 
 Hình 2 phác họa các dạng này dưới dạng đường cong loss, đúng hình dạng mà bạn sẽ gặp trong một lần chạy thật.
 
@@ -272,7 +272,7 @@ Hãy ghi lại mọi đỉnh nhọn, bước xảy ra và những gì bạn đã
 - **Bắt đầu từ thứ đã chạy được.** Hãy tái tạo một baseline đã công bố hoặc baseline nội bộ trên một cấu hình nhỏ trước khi thêm ý tưởng của bạn. Con số của bạn phải khớp trong phạm vi dao động giữa các seed ([[Experiments and Statistics]] giải thích dao động đó lớn đến đâu). Nếu không khớp, sự khác biệt nằm trong pipeline của bạn, và nó sẽ làm sai lệch mọi phép so sánh về sau.
 - **Cố định seed và ghi lại mọi thứ**: phiên bản code, cấu hình, phiên bản dữ liệu, seed, các đường cong loss. Lưu ý rằng tái lập chính xác đến từng bit trên GPU cần kernel tất định, vốn chạy chậm hơn; chỉ cố định seed thì các lần chạy so sánh được với nhau *về mặt thống kê*, chứ không giống hệt nhau.
 - **Làm cho lần chạy nhỏ thật nhanh.** Một cấu hình huấn luyện xong trong 5 phút trên một GPU cho phép bạn thử 50 giả thuyết trong một ngày; một cấu hình mất cả ngày chỉ cho bạn thử được một.
-- **Hãy nghi ngờ những kết quả tốt đến mức khó tin.** Một mô hình đạt AUC 0.99 trên một nhiệm vụ mà ngay cả các chuyên gia cũng bất đồng với nhau thì nhiều khả năng đã tìm ra một lối tắt: thiết bị dùng để thu đầu vào, chữ in chìm trong ảnh, một watermark, cùng một người dùng hay bệnh nhân nằm ở cả hai phần chia. [[Distribution Shift]] trình bày cách kiểm tra điều này.
+- **Hãy nghi ngờ những kết quả tốt đến mức khó tin.** Một mô hình đạt AUC 0.99 trên một nhiệm vụ mà ngay cả các chuyên gia cũng bất đồng với nhau thì nhiều khả năng đã tìm ra một lối tắt: thiết bị dùng để thu đầu vào, chữ in sẵn trên ảnh, một watermark, cùng một người dùng hay bệnh nhân nằm ở cả hai phần chia. [[Distribution Shift]] trình bày cách kiểm tra điều này.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -293,7 +293,7 @@ Phần lớn là không: một mạng hàng triệu tham số phải học thu�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Để kiểm tra rò rỉ, bạn gán cho mỗi người dùng trong một tập ảnh một nhãn ngẫu nhiên, giống nhau cho mọi ảnh của người đó, rồi huấn luyện. Accuracy trên validation lại cao hơn hẳn mức đoán mò. Điều đó nói lên gì?</summary>
 
-Có những người dùng nằm ở cả tập huấn luyện lẫn tập validation. Nhãn ngẫu nhiên không nói gì về một bức ảnh ngoài việc nó là của ai, nên khi có nhiều người dùng trong tập validation, chỉ một mô hình nhận ra được những người dùng đã gặp lúc huấn luyện mới vượt được mức đoán mò. (Với mười người dùng, chỉ riêng may mắn đã có thể cho từ 70% trở lên trong khoảng một phần sáu số lần chạy.) Hãy chia theo người dùng rồi thử lại. Nếu bạn xáo nhãn theo từng ảnh thì hai ảnh của cùng một người sẽ mang hai nhãn không liên quan gì đến nhau, và phép thử sẽ bỏ sót rò rỉ này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
+Có những người dùng nằm ở cả tập huấn luyện lẫn tập validation. Nhãn ngẫu nhiên không nói gì về một bức ảnh ngoài việc nó là của ai, nên khi có nhiều người dùng trong tập validation, chỉ một mô hình nhận ra được những người dùng đã gặp lúc huấn luyện mới vượt được mức đoán mò. (Với hai nhãn và chỉ mười người dùng trong tập validation, chỉ riêng may mắn đã có thể cho từ 70% trở lên trong khoảng một phần sáu số lần chạy.) Hãy chia theo người dùng rồi thử lại. Nếu bạn xáo nhãn theo từng ảnh thì hai ảnh của cùng một người sẽ mang hai nhãn không liên quan gì đến nhau, và phép thử sẽ bỏ sót rò rỉ này ([Overfit một batch duy nhất](#overfit-a-single-batch)).
 
 </details>
 

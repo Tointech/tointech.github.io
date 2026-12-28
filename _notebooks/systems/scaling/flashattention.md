@@ -35,7 +35,7 @@ The FLOPs are the two matmuls, $$2 \cdot 2n^2 d \approx 8.6 \times 10^9$$. On an
 <figcaption>Try it: naive attention for one head (d = 128) at sequence length 4096 sits on the bandwidth slope, left of the ridge. Switch the operation to FlashAttention at the same length: the FLOPs are identical, but the point jumps far to the right because the scores never touch HBM. Then vary the sequence length: naive attention never escapes the slope.</figcaption>
 </figure>
 
-There is a second problem, capacity. For training, $$P$$ must be kept for the backward pass. Summed over the heads, that is $$2as^2b$$ bytes per layer; over all layers, about 34 GB for one 4096-token sequence of a 7B model. With dropout on the attention weights, the mask and the dropped-out copy are kept too: the $$5as^2b$$ term of [[FLOPs and Memory of a Transformer#Activation memory|activation memory]], about 86 GB. Quadratic memory, not quadratic FLOPs, is what first limits context length.
+There is a second problem, capacity. For training, $$P$$ must be kept for the backward pass. Summed over the heads, that is $$2as^2b$$ bytes per layer ($$a$$ heads, sequence length $$s$$, called $$n$$ above, batch size $$b$$); over all layers, about 34 GB for one 4096-token sequence of a 7B model. With dropout on the attention weights, the mask and the dropped-out copy are kept too: the $$5as^2b$$ term of [[FLOPs and Memory of a Transformer#Activation memory|activation memory]], about 86 GB. Quadratic memory, not quadratic FLOPs, is what first limits context length.
 
 The fix is to never write $$S$$ or $$P$$ to HBM at all: fuse the three steps into one kernel that keeps each piece of the score matrix in on-chip SRAM, uses it immediately, and throws it away. Two obstacles stand in the way. The scores must be computed in tiles small enough for SRAM, and the softmax of a row needs the *whole* row (its max and its sum) before any output can be formed. Online softmax removes the second obstacle.
 
@@ -176,7 +176,7 @@ a dot product of two length-$$d$$ vectors that are both stored. So the backward 
 
 ## In practice
 - **Exact, and a drop-in.** The output equals standard attention up to floating-point rounding, so FlashAttention replaced the standard kernel without any change to models. PyTorch's `scaled_dot_product_attention` picks a fused kernel of this kind when shapes and dtypes allow: FlashAttention-2 or, on H100-class and Blackwell datacenter GPUs, the similar kernel in NVIDIA's cuDNN. An explicit `attn_mask` rules the FlashAttention kernel out, so for a causal model pass `is_causal=True` instead of a mask. To be sure which kernel runs, wrap the call in `sdpa_kernel(SDPBackend.FLASH_ATTENTION)` from `torch.nn.attention`: if that kernel cannot run, PyTorch says why and stops.
-- **Faster training.** The paper reports end-to-end speedups, for example about 3× for GPT-2 at sequence length 1K, and longer feasible contexts because memory is linear.
+- **Faster training.** The paper reports end-to-end speedups, for example about 3× for GPT-2 at sequence length 1K over the HuggingFace version and up to 1.7× over the already optimized Megatron-LM, and longer feasible contexts because memory is linear.
 - **Causal masks skip work.** With a causal mask, tiles entirely above the diagonal are all $$-\infty$$ and are skipped, about halving the FLOPs; only diagonal tiles need explicit masking.
 - **FLOPs are still quadratic.** FlashAttention removes the memory problem, not the $$O(n^2 d)$$ compute. At very long contexts the attention matmuls dominate the step ([[FLOPs and Memory of a Transformer#Attention FLOPs|Attention FLOPs]]), and approaches that change the attention pattern itself are needed.
 - **Later versions** keep the algorithm and improve the mapping to hardware. FlashAttention-2 reorganizes the loops for better parallelism across thread blocks and warps. FlashAttention-3 exploits the asynchronous units and fp8 Tensor Cores of H100-class GPUs. [FlashAttention-4](https://arxiv.org/abs/2603.05451) (2026) is rewritten for Blackwell GPUs such as the B200: their Tensor Cores are twice as fast, but shared-memory bandwidth and the units that compute the softmax exponentials did not keep up, so those became the new bottlenecks.
@@ -187,7 +187,7 @@ a dot product of two length-$$d$$ vectors that are both stored. So the backward 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Naive three-kernel attention runs one head with $$n = 16{,}384$$ and $$d = 128$$ in bf16 on an A100. Roughly how many bytes does it move, how long do memory and math take, and what is its intensity?</summary>
 
-$$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, about 1.1 ms at 2.0 TB/s, against $$4n^2 d \approx 1.4 \times 10^{11}$$ FLOPs, about 0.44 ms at 312 TFLOP/s. The intensity is about 64 FLOPs per byte, the same as at $$n = 4096$$: both FLOPs and bytes grow as $$n^2$$, so it tends to $$d/2$$ and a longer sequence never lifts naive attention past the ridge.
+$$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, about 1.1 ms at 2.0 TB/s, against $$4n^2 d \approx 1.4 \times 10^{11}$$ FLOPs, about 0.44 ms at 312 TFLOP/s. The intensity is about 64 FLOPs per byte, almost the same as the 62 at $$n = 4096$$: both FLOPs and bytes grow as $$n^2$$, so it tends to $$d/2$$ and a longer sequence never lifts naive attention past the ridge.
 
 </details>
 

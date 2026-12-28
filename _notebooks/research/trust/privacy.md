@@ -13,13 +13,13 @@ aliases: [Privacy, Differential Privacy, Federated Learning, Membership Inferenc
 
 ## Removing names is not enough
 
-Suppose a hospital deletes names from its records but keeps date of birth, sex and postcode. Together these act like a fingerprint: Sweeney (2000) estimated that date of birth, sex and 5-digit ZIP code were enough to make 87% of people in the United States unique. Anyone who holds another list with those columns *and* names, such as a voter roll, can join the two. This is a **linkage attack**.
+Suppose a hospital deletes names from its records but keeps date of birth, sex and postcode. Together these act like a fingerprint: Sweeney (2000) estimated that date of birth, sex and 5-digit ZIP code were enough to make 87% of people in the United States unique. (A [later study](https://crypto.stanford.edu/~pgolle/papers/census.html) with newer census data found 63%, still most people.) Anyone who holds another list with those columns *and* names, such as a voter roll, can join the two. This is a **linkage attack**.
 
 Behaviour identifies people too. In the "anonymous" film ratings that Netflix released, eight ratings singled out 99% of the records, even if two were wrong and the dates were off by two weeks (Narayanan and Shmatikov, 2008).
 
-Even publishing only totals can fail. Every table is an equation about the hidden records, and enough equations have one solution. Abowd et al. (2023) solved this puzzle for the published tables of the 2010 US census and rebuilt the exact records of 97 million people.
+Even publishing only totals can fail. Every table is an equation about the hidden records, and enough equations have one solution. Abowd et al. (2023) solved this puzzle for the published tables of the 2010 US census and rebuilt the exact records of 97 million people (block, sex, age group, race and ethnicity; no names).
 
-The lesson: you cannot decide which columns are "identifying", because that depends on what an attacker already knows, or will find next year. Two words keep the difference clear. **Pseudonymised** data have names replaced by codes; they can be linked back, and laws such as the GDPR still treat them as personal data. **Anonymous** data cannot reasonably be linked to a person by anyone, which is a much stronger claim.
+The lesson: you cannot decide which columns are "identifying", because that depends on what an attacker already knows, or will find next year. Two words keep the difference clear. **Pseudonymised** data have names replaced by codes; they can be linked back, so under laws such as the GDPR they remain personal data for anyone who can reasonably undo the coding, above all for whoever keeps the key. **Anonymous** data cannot reasonably be linked to a person by anyone, which is a much stronger claim.
 
 ## What a trained model leaks
 

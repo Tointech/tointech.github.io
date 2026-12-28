@@ -14,13 +14,13 @@ aliases: [Privacy, Differential Privacy, Federated Learning, Membership Inferenc
 
 ## Xóa tên là chưa đủ {#removing-names-is-not-enough}
 
-Giả sử một bệnh viện xóa tên khỏi hồ sơ nhưng giữ lại ngày sinh, giới tính và mã bưu chính. Gộp lại, chúng giống như một dấu vân tay: Sweeney (2000) ước tính rằng ngày sinh, giới tính và mã ZIP 5 chữ số đủ để 87% dân số Mỹ trở thành duy nhất. Ai có một danh sách khác chứa các cột đó *kèm theo* tên, chẳng hạn danh sách cử tri, đều có thể ghép hai bên lại. Đây là **tấn công liên kết (linkage attack)**.
+Giả sử một bệnh viện xóa tên khỏi hồ sơ nhưng giữ lại ngày sinh, giới tính và mã bưu chính. Gộp lại, chúng giống như một dấu vân tay: Sweeney (2000) ước tính rằng ngày sinh, giới tính và mã ZIP 5 chữ số đủ để 87% dân số Mỹ trở thành duy nhất. (Một [nghiên cứu sau đó](https://crypto.stanford.edu/~pgolle/papers/census.html), dùng số liệu điều tra dân số mới hơn, tính ra 63%, vẫn là phần lớn dân số.) Ai có một danh sách khác chứa các cột đó *kèm theo* tên, chẳng hạn danh sách cử tri, đều có thể ghép hai bên lại. Đây là **tấn công liên kết (linkage attack)**.
 
 Hành vi cũng làm lộ danh tính. Trong bộ điểm chấm phim "ẩn danh" mà Netflix công bố, chỉ tám lượt chấm là đủ để chỉ ra đúng một người trong 99% hồ sơ, kể cả khi hai lượt bị sai và ngày tháng lệch tới hai tuần (Narayanan và Shmatikov, 2008).
 
-Ngay cả khi chỉ công bố số tổng, dữ liệu vẫn có thể lộ. Mỗi bảng số là một phương trình về những hồ sơ bị giấu, và khi có đủ phương trình thì chỉ còn một nghiệm. Abowd và cộng sự (2023) đã giải bài toán này với các bảng đã công bố của cuộc điều tra dân số Mỹ năm 2010, và dựng lại chính xác hồ sơ của 97 triệu người.
+Ngay cả khi chỉ công bố số tổng, dữ liệu vẫn có thể lộ. Mỗi bảng số là một phương trình về những hồ sơ bị giấu, và khi có đủ phương trình thì chỉ còn một nghiệm. Abowd và cộng sự (2023) đã giải bài toán này với các bảng đã công bố của cuộc điều tra dân số Mỹ năm 2010, và dựng lại chính xác hồ sơ của 97 triệu người (khu nhà, giới tính, nhóm tuổi, chủng tộc và sắc tộc; không có tên).
 
-Bài học: bạn không thể quyết định cột nào là "định danh", vì điều đó phụ thuộc vào những gì kẻ tấn công đã biết, hoặc sẽ tìm ra vào năm sau. Hai từ sau giúp phân biệt rõ. Dữ liệu **giả danh (pseudonymised)** là dữ liệu đã thay tên bằng mã; vẫn có thể nối ngược lại, nên các luật như GDPR vẫn coi đó là dữ liệu cá nhân. Dữ liệu **ẩn danh (anonymous)** là dữ liệu mà không ai có thể nối với một người bằng cách hợp lý nào, một khẳng định mạnh hơn nhiều.
+Bài học: bạn không thể quyết định cột nào là "định danh", vì điều đó phụ thuộc vào những gì kẻ tấn công đã biết, hoặc sẽ tìm ra vào năm sau. Hai từ sau giúp phân biệt rõ. Dữ liệu **giả danh (pseudonymised)** là dữ liệu đã thay tên bằng mã; vẫn có thể nối ngược lại, nên theo các luật như GDPR đó vẫn là dữ liệu cá nhân đối với bất kỳ ai có cách hợp lý để giải mã, trước hết là người giữ bảng mã. Dữ liệu **ẩn danh (anonymous)** là dữ liệu mà không ai có thể nối với một người bằng cách hợp lý nào, một khẳng định mạnh hơn nhiều.
 
 ## Một mô hình đã huấn luyện làm lộ điều gì {#what-a-trained-model-leaks}
 
@@ -223,7 +223,7 @@ Phần lớn mọi người không bao giờ huấn luyện trên dữ liệu ri
 
 **Cái gì được truy xuất thì có thể bị đọc ra.** Trong [[Retrieval-Augmented Generation]], tài liệu của bạn nằm cạnh câu hỏi của một người lạ, và "đừng tiết lộ ngữ cảnh" là một lời nhờ, không phải một bức tường. Qi và cộng sự (2024) khiến các GPT tùy chỉnh đọc lại 41% của một cuốn sách 77,000 từ chỉ sau 100 truy vấn. Hãy kiểm tra quyền truy cập *trước khi* truy xuất, theo quyền của người đặt câu hỏi.
 
-**Agent còn rò rỉ ở bên trong.** Dữ liệu riêng tư đi qua các lời gọi công cụ, bộ nhớ, log và tin nhắn giữa các agent, không chỉ qua câu trả lời cuối. Một agent vừa giữ dữ liệu riêng tư, vừa đọc văn bản không đáng tin, vừa gửi được thông tin ra ngoài có thể bị lừa để đánh cắp giúp kẻ khác; [[LLM Agents and Tool Use#Defending by design|phần phòng vệ từ khâu thiết kế]] giải thích cách ngăn chặn.
+**Agent còn rò rỉ ở bên trong.** Dữ liệu riêng tư đi qua các lời gọi công cụ, bộ nhớ, log và tin nhắn giữa các agent, không chỉ qua câu trả lời cuối. Một agent vừa giữ dữ liệu riêng tư, vừa đọc văn bản không đáng tin, vừa gửi được thông tin ra ngoài có thể bị lừa để đánh cắp giúp kẻ khác; [[LLM Agents and Tool Use#Defending by design|Phòng thủ bằng thiết kế]] giải thích cách ngăn chặn.
 
 ## Công cụ nào cho mối đe dọa nào {#which-tool-for-which-threat}
 

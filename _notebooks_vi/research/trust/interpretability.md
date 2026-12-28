@@ -1,7 +1,7 @@
 ---
 title: Interpretability
 subtitle: "Khả năng diễn giải mô hình"
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
@@ -152,7 +152,7 @@ Hình 2 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ả
 <span class="nb-credit">Nguồn: Adebayo và cộng sự (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên, vì bản đồ được nhân với đầu vào nên cấu trúc của đầu vào hiện ra qua đó. Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn, và tương quan thứ hạng với bản đồ gốc, tính cả dấu, giảm về 0 gần như ngay khi các lớp trên cùng bị ngẫu nhiên hóa. Vì vậy hãy so sánh những bản đồ này bằng một con số có tính đến dấu, đừng bằng mắt: chẳng hạn, độ tương đồng cấu trúc (SSIM) vẫn ở gần 0.8.
+Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên, vì bản đồ được nhân với đầu vào nên cấu trúc của đầu vào hiện ra qua đó. Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn, và tương quan thứ hạng với bản đồ gốc, tính cả dấu, giảm về 0 gần như ngay khi các lớp trên cùng bị ngẫu nhiên hóa. Vì vậy hãy so sánh những bản đồ này bằng một con số có tính đến dấu, đừng bằng mắt. Một thước đo bỏ qua dấu cũng bị đánh lừa y như vậy: độ tương đồng cấu trúc (SSIM) của các bản đồ lấy giá trị tuyệt đối vẫn ở gần 0.8.
 
 Vượt qua các phép kiểm tra này là điều kiện cần, chưa phải điều kiện đủ. Để đo **độ trung thực (faithfulness)**, hãy xóa các pixel (hoặc các mảng ảnh) mà phương pháp xếp hạng quan trọng nhất rồi theo dõi điểm số: một bản đồ trung thực sẽ làm điểm số giảm nhanh (gọi là **deletion curve**, đường cong xóa; chiều ngược lại là insertion curve, đường cong chèn). Vì những vùng bị xóa tạo ra đầu vào không tự nhiên, phương pháp **ROAR** (remove and retrain, xóa rồi huấn luyện lại) huấn luyện lại mô hình trên các ảnh đã bị xóa những đặc trưng xếp hạng cao nhất, rồi kiểm tra xem accuracy có giảm nhiều hơn so với khi xóa các đặc trưng ngẫu nhiên hay không.
 

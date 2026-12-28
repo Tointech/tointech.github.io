@@ -18,7 +18,7 @@ Hãy lấy GSM8K, một bộ bài toán đố bậc phổ thông rất quen thu�
 
 > Mai hái 12 quả lê hôm thứ hai và 7 quả hôm thứ ba. *Năm quả trong số đó hơi nhỏ hơn những quả khác.* Mai có bao nhiêu quả lê?
 
-Đáp án vẫn là 19. Nhưng trong những bài như vậy, ngay cả các mô hình mạnh năm 2024 cũng đem trừ đi năm quả, và độ chính xác giảm tới 65%. Điểm cao trước đó có đo một thứ có thật, là giải những bài *được viết theo cách thường gặp*. Nó không đo điều mà người đọc tưởng.
+Đáp án vẫn là 19. Nhưng trong những bài như vậy, ngay cả các mô hình mạnh năm 2024 cũng đem trừ đi năm quả. Độ chính xác giảm ở mọi mô hình được thử, tới 65% ở một mô hình nhỏ. Điểm cao trước đó có đo một thứ có thật, là giải những bài *được viết theo cách thường gặp*. Nó không đo điều mà người đọc tưởng.
 
 Đây là câu hỏi về **construct validity** (tính giá trị của phép đo). *Construct* là thứ ta quan tâm mà không nhìn thấy trực tiếp, như "suy luận" hay "an toàn". Bài kiểm tra chỉ là vật thay thế. Lập luận về tính giá trị là chuỗi lý do nối hai thứ đó. Chuỗi ấy có thường được viết ra không?
 
@@ -38,7 +38,7 @@ Ba phép thử nhanh cho một benchmark bạn gặp:
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/benchmarks-lifecycle.png" alt="Năm mũi tên màu nối nhau. Thiết kế: xác định mục đích, phạm vi và cấu trúc. Thực hiện: thu thập, xử lý và gán nhãn dữ liệu, chống lộ đề. Viết tài liệu: mô tả bài và độ đo, giải thích quyết định và giới hạn. Bảo trì: xử lý lỗi, xem lại mức độ còn phù hợp. Nghỉ hưu: báo cho các bên, lưu trữ dữ liệu và đánh dấu đã nghỉ hưu." width="640" loading="lazy">
-<figcaption>Hình 2. Vòng đời của một benchmark. Phần lớn sự chú ý dồn vào bước 2. Bước 1 và bước 5 là những bước hay bị bỏ qua.
+<figcaption>Hình 2. Vòng đời của một benchmark. Khi các tác giả chấm 24 benchmark, bước 2 yếu nhất: 17 cái không có script dễ chạy để tái tạo kết quả. Bước 5 không được chấm.
 <span class="nb-credit">Nguồn: Reuel và cộng sự (2024), <a href="https://arxiv.org/abs/2411.12990">BetterBench: Assessing AI Benchmarks, Uncovering Issues, and Establishing Best Practices</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -138,13 +138,13 @@ $$
 \sqrt{\frac{0.8 \times 0.2}{400}} = 0.02 ,
 $$
 
-tức là 2 điểm. Giá trị lớn nhất trong 20 lần rút từ phân phối chuẩn trung bình nằm trên giá trị kỳ vọng 1.87 sai số chuẩn. Vậy bạn công bố khoảng $$80 + 1.87 \times 2 \approx 83.7$$, và 3.7 điểm trong đó là không khí. Đây là **lời nguyền của người thắng (winner's curse)**. Nó đến với bất kỳ ai thử nhiều thứ rồi báo cáo thứ tốt nhất, kể cả với prompt và [[Hyperparameter Tuning|siêu tham số]].
+tức là 2 điểm. Giá trị lớn nhất trong 20 lần rút từ phân phối chuẩn trung bình nằm trên giá trị kỳ vọng 1.87 sai số chuẩn. Vậy bạn công bố khoảng $$80 + 1.87 \times 2 \approx 83.7$$, và 3.7 điểm trong đó chỉ là may mắn. Đây là **lời nguyền của người thắng (winner's curse)**. Nó đến với bất kỳ ai thử nhiều thứ rồi báo cáo thứ tốt nhất, kể cả với prompt và [[Hyperparameter Tuning|siêu tham số]].
 
 Đây không chỉ là thí nghiệm tưởng tượng. Trên một bảng xếp hạng công khai, nơi mô hình được chấm bằng lượt bình chọn, một công ty đã thử 27 phiên bản riêng tư trước một lần phát hành (Singh và cộng sự, 2025).
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/benchmarks-best-of-n.png" alt="Biểu đồ đường: điểm arena của phiên bản tốt nhất trong N phiên bản riêng tư. Tất cả có điểm trung bình thật là 1200, vẽ bằng đường gạch. Điểm công bố tăng lên khoảng 1230 với 10 phiên bản, 1250 với 20 và 1260 với 50, có dải mờ xung quanh." width="560" loading="lazy">
-<figcaption>Hình 4. Mô phỏng cách làm đó. Đường gạch là điểm trung bình thật của các phiên bản, đường xanh là điểm của phiên bản được công bố.
+<img src="/assets/img/notebook/benchmarks-best-of-n.png" alt="Biểu đồ đường: điểm arena của phiên bản tốt nhất trong N phiên bản riêng tư. Các phiên bản khác nhau về chất lượng; điểm thật trung bình là 1200, vẽ bằng đường gạch. Điểm công bố tăng lên khoảng 1230 với 10 phiên bản, 1250 với 20 và 1260 với 50, có dải mờ xung quanh." width="560" loading="lazy">
+<figcaption>Hình 4. Mô phỏng cách làm đó. Đường gạch là điểm trung bình thật của các phiên bản, đường xanh là điểm của phiên bản được công bố. Ở đây các phiên bản còn khác nhau về chất lượng thật, nên chỉ một phần mức tăng là may mắn. Với 50 phiên bản giống hệt nhau, bài báo ước tính khoảng 18 điểm, không phải 60.
 <span class="nb-credit">Nguồn: Singh và cộng sự (2025), <a href="https://arxiv.org/abs/2504.20879">The Leaderboard Illusion</a>. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
@@ -202,7 +202,7 @@ Khi các mô hình tốt nhất đều ở gần đỉnh, điểm số không c�
 
 Hãy nhìn kỹ những cột thấp. Câu hỏi *chỉ được nhận nếu các mô hình mạnh nhất lúc đó trả lời sai*. Vậy điểm thấp có một phần là do cách làm đề, và nó không cho biết các mô hình ấy còn cách chuyên gia bao xa. Điểm gần 0 cũng khó đọc như điểm gần 100. Câu khó còn khó kiểm tra: trong lần rà soát của chính các tác giả, chuyên gia không đồng ý với khoảng 15% đáp án.
 
-Một ý tưởng khác là thang đo không có đỉnh. METR cho mô hình làm những việc thật trong nghề phần mềm và hỏi: nếu mô hình làm được một việc với xác suất một nửa, thì việc đó tốn của *con người* bao lâu?
+Một ý tưởng khác là thang đo không có đỉnh cố định. METR cho mô hình làm những việc thật trong nghề phần mềm và hỏi: nếu mô hình làm được một việc với xác suất một nửa, thì việc đó tốn của *con người* bao lâu?
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/benchmarks-time-horizon.png" alt="Biểu đồ điểm với trục dọc logarit. Độ dài của việc làm được với xác suất một nửa theo ngày phát hành: GPT-2 năm 2019 khoảng 2 giây, GPT-3 khoảng 9 giây, GPT-3.5 khoảng 36 giây, GPT-4 khoảng 5 phút, và các mô hình đầu năm 2025 từ một đến hai giờ. Các điểm nằm theo một đường thẳng, gấp đôi sau mỗi 207 ngày." width="600" loading="lazy">
@@ -210,7 +210,9 @@ Một ý tưởng khác là thang đo không có đỉnh. METR cho mô hình là
 <span class="nb-credit">Nguồn: Kwa và cộng sự (2025), <a href="https://arxiv.org/abs/2503.14499">Measuring AI Ability to Complete Long Software Tasks</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
-Nó cũng có câu hỏi riêng về tính giá trị: các việc này có chỉ dẫn rõ ràng và chấm được tự động. Phần lớn công việc thật thì không có cả hai.
+Thang đo không có đỉnh, nhưng bộ bài thì có. Đến năm 2026, các mô hình tốt nhất cũng đã vượt hết bộ bài của METR, và tổ chức này ghi rõ rằng các ước lượng trên 16 giờ là không đáng tin. Một bộ khó hơn ra đời; tính trên cả hai bộ, độ dài gấp đôi sau khoảng 3.6 tháng.
+
+Cách đo này cũng có câu hỏi riêng về tính giá trị: các việc này có chỉ dẫn rõ ràng và chấm được tự động. Phần lớn công việc thật thì không có cả hai.
 
 ## Đọc một kết quả, và tự làm benchmark {#reading-a-result-and-making-your-own}
 
@@ -263,4 +265,4 @@ Các câu hỏi được chọn *vì* mô hình trả lời sai, nên điểm th
 - Recht và cộng sự (2019), [Do ImageNet Classifiers Generalize to ImageNet?](https://arxiv.org/abs/1902.10811), và Zhang và cộng sự (2024), [GSM1k](https://arxiv.org/abs/2405.00332): hai tập kiểm tra được làm lại lần thứ hai.
 - Mirzadeh và cộng sự (2024), [GSM-Symbolic](https://arxiv.org/abs/2410.05229): những thay đổi nhỏ làm gì với điểm toán.
 - Singh và cộng sự (2025), [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879): một bảng xếp hạng công khai có thể bị nghiêng thế nào.
-- Theo dõi kết quả hiện tại: [trang benchmark của Epoch AI](https://epoch.ai/benchmarks) và [time horizons của METR](https://metr.org/time-horizons/).
+- Theo dõi kết quả hiện tại: [trang benchmark của Epoch AI](https://epoch.ai/benchmarks) và [bản cập nhật tháng 11 năm 2026 của METR](https://metr.org/blog/2026-11-20-q4-2026-capability-update/).

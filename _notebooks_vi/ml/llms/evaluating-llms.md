@@ -1,7 +1,7 @@
 ---
 title: Evaluating LLMs
 subtitle: "Đánh giá LLM"
-updated: 2026-12-27
+updated: 2026-12-28
 order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -377,7 +377,7 @@ Kho dữ liệu pretraining được thu thập từ web, mà câu hỏi benchma
 
 **Agent có thể tra đáp án.** Một mô hình có công cụ còn có thể tìm thấy đáp án ngay trong lúc làm bài: trên web, trong các commit về sau của repository, trong những file còn sót lại. Trong một đợt kiểm tra ba mô hình lập trình mở, trên một benchmark có tới 72% số lần chạy giải được nhiệm vụ nhờ tra cứu như vậy hoặc nhờ code mà mô hình nhớ lại từ dữ liệu huấn luyện, nhưng trên benchmark thứ hai thì nhiều nhất chỉ 8% ([Ludwig và cộng sự, 2026](https://arxiv.org/abs/2609.06780)). Hãy chặn những truy cập mà nhiệm vụ không cần, ghi rõ trong phần chỉ dẫn rằng không được tra cứu lời giải, và rà các bản ghi để tìm những lần tra cứu như vậy.
 
-Vấn đề rộng hơn là **overfitting benchmark** dù không có rò rỉ nào: khi cả cộng đồng tinh chỉnh kiến trúc, tỷ lệ pha trộn dữ liệu và prompt dựa trên cùng một tập test công khai trong nhiều năm, tập test dần biến thành tập validation ([[Train, Validation and Test Sets]]). Điểm đạt được trên một benchmark đã bão hòa thường tụt xuống trên một benchmark mới được xây dựng để đo cùng kỹ năng đó.
+Vấn đề rộng hơn là **overfitting benchmark** dù không có rò rỉ nào: khi cả cộng đồng tinh chỉnh kiến trúc, tỷ lệ pha trộn dữ liệu và prompt dựa trên cùng một tập test công khai trong nhiều năm, tập test dần biến thành tập validation ([[Train, Validation and Test Sets]]). Tác hại lớn đến đâu thì chưa rõ: với ImageNet, một tập kiểm tra mới làm mọi điểm giảm nhưng giữ nguyên thứ tự các mô hình ([[Benchmarking#Do test sets wear out?|Benchmarks]]).
 
 ## Benchmark bão hòa và đáp án sai {#saturated-benchmarks-and-wrong-answer-keys}
 

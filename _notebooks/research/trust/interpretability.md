@@ -1,6 +1,6 @@
 ---
 title: Interpretability
-updated: 2026-12-27
+updated: 2026-12-28
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
@@ -151,7 +151,7 @@ Figure 2 shows the model-randomization test on a real image.
 <span class="nb-credit">Source: Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random, because the map is multiplied by the input and the input's structure shows through. The attributions themselves do change: their signs are scrambled, and the rank correlation with the original map, signs included, falls to zero almost as soon as the top layers are randomized. So compare these maps with a number that keeps the signs, not by eye: the structural similarity (SSIM), for example, stays near 0.8.
+Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random, because the map is multiplied by the input and the input's structure shows through. The attributions themselves do change: their signs are scrambled, and the rank correlation with the original map, signs included, falls to zero almost as soon as the top layers are randomized. So compare these maps with a number that keeps the signs, not by eye. A measure that ignores the signs is fooled in the same way: the structural similarity (SSIM) of the absolute maps stays near 0.8.
 
 Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
 
