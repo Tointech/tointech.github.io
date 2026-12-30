@@ -101,6 +101,15 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      # The QuEST page is the branch `quest`, copied as it is. Delete that branch and deploy again to remove the page.
+      - name: Add QuEST page 📝
+        run: |
+          found=$(git ls-remote --heads origin refs/heads/quest)
+          if [ -n "$found" ]; then
+            git fetch --depth 1 origin refs/heads/quest
+            mkdir -p _site/quest
+            git archive FETCH_HEAD | tar -x -C _site/quest
+          fi
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
