@@ -36,7 +36,7 @@ window.OFFLINE = async (method, path, body) => {
   const P = D.plans[who], T = P.tasks, base = `/api/me/studies/${ID}`, A = new Map(rec.answers.map(a => [a.pos, a])), i = T.findIndex(t => !A.has(t.pos)), t = T[i];
   const n = T.filter(x => A.has(x.pos)).length, before = i < 0 ? T[T.length - 1] : T[i - 1];
   const canUndo = !!before && A.has(before.pos) && !(t && rec.back[t.pos]);
-  if (path === '/api/me') return { code: P.code, name: '', studies: [{ id: ID, name: D.intro.name, kind: D.intro.kind, status: 'open', lang: D.intro.lang, due: D.intro.due, total: rec.started ? T.length : null, done: n, finished: rec.started && i < 0 }] };
+  if (path === '/api/me') return { code: P.code, name: '', studies: [{ id: ID, name: D.intro.name, kind: D.intro.kind, status: 'open', lang: D.intro.lang, due: D.intro.due, images: D.intro.images, minutes: D.intro.minutes, total: rec.started ? T.length : null, done: n, finished: rec.started && i < 0 }] };
   if (path === '/api/me/logout') { store.del(WHO); who = rec = null; return { ok: true }; }
   if (path === base) return { ...D.intro, images: D.intro.kind === 'label' ? T.length : D.intro.images, order: P.order, started: rec.started };
   if (path === base + '/start') { rec.started = true; rec.agreed = rec.agreed || new Date().toISOString(); save(); return { ok: true }; }
@@ -100,7 +100,7 @@ window.OFFLINE.download = () => {
   const a = document.createElement('a'), n = rec.answers.length;
   a.href = URL.createObjectURL(new Blob([toCSV()], { type: 'text/csv;charset=utf-8' }));
   a.download = `${D.plans[who].code}-study-${ID}-${n}-images.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  rec.sent = n; save();
+  rec.sent = n; save(); return a.download;
 };
 window.OFFLINE.unsaved = () => { load(); return rec ? rec.answers.length - Math.min(rec.sent || 0, rec.answers.length) : 0; };
 /* go on from a file, e.g. on another computer. Returns the number of images in it; never replaces more work by less */

@@ -39,7 +39,7 @@ async function api(method, path, body) {
 function viewer(images, start = 0) {
   const d = document.createElement('dialog');
   d.className = 'viewer';
-  d.innerHTML = `<div class="stage"><img alt=""></div><div class="vbar"><span class="cap"></span><span>${images.length > 1 ? '<button data-v="flip">⇄</button>' : ''}<button data-v="-">−</button><button data-v="0">1:1</button><button data-v="+">+</button><button data-v="x">✕</button></span></div>`;
+  d.innerHTML = `<div class="stage"><img alt=""></div><div class="vbar"><span class="cap"></span><span>${images.length > 1 ? `<button data-v="flip">⇄ ${L('Ảnh kia', 'Other photo')}</button>` : ''}<button data-v="-">−</button><button data-v="0">${L('Vừa khung', 'Fit')}</button><button data-v="+">+</button><button data-v="x">✕ ${L('Đóng', 'Close')}</button></span></div>`;
   document.body.append(d);
   const im = $('img', d), st = $('.stage', d);
   let i = start, z = 1, x = 0, y = 0, drag = null, gap = 0;

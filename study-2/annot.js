@@ -21,7 +21,10 @@ const T = {
 };
 const say = e => T[e.message] ? L(...T[e.message]) : L('Có lỗi: ', 'Something went wrong: ') + e.message;
 const saveBtn = () => window.OFFLINE ? `<button id="file">${L('Tải câu trả lời (CSV)', 'Download my answers (CSV)')}</button>` : '';
-const bindSave = () => { const b = $('#file'); if (b) b.onclick = () => { try { window.OFFLINE.download(); } catch (e) { alert(say(e)); } }; };
+const bindSave = () => { const b = $('#file'); if (b) b.onclick = () => { try {
+  const name = window.OFFLINE.download(); let p = $('#saved'); if (!p) { p = document.createElement('p'); p.id = 'saved'; p.className = 'ok sm'; p.role = 'status'; b.parentElement.after(p); }
+  p.textContent = L(`✓ Đã tải ${name}. File nằm trong thư mục tải về (Downloads).`, `✓ ${name} was downloaded. It is in your Downloads folder.`); const n = $('#newer'); if (n) n.remove();
+} catch (e) { alert(say(e)); } }; };
 const day = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 async function boot() {
@@ -47,12 +50,12 @@ function login(err = '') {
 }
 
 function home() {
-  const c = me.studies.map(s => `<div class="card"><div class="row between"><div><h2 style="margin:0">${esc(s.name)}</h2><span class="mut sm">${s.finished ? L('Đã xong', 'Finished') : s.status !== 'open' && s.status !== 'draft' ? L('Đang tạm dừng', 'Paused') : s.total ? L(`Đã làm ${s.done} / ${s.total} ảnh`, `${s.done} of ${s.total} images done`) : L('Chưa bắt đầu', 'Not started')}${s.due && !s.finished ? ` · ${L('hạn', 'please finish by')} ${day(s.due)}` : ''}</span></div>
+  const c = me.studies.map(s => `<div class="card"><div class="row between"><div><h2 style="margin:0">${esc(s.name)}</h2><span class="mut sm">${s.finished ? L('Đã xong', 'Finished') : s.status !== 'open' && s.status !== 'draft' ? L('Đang tạm dừng', 'Paused') : s.total ? L(`Đã làm ${s.done} / ${s.total} ảnh`, `${s.done} of ${s.total} images done`) : L('Chưa bắt đầu', 'Not started') + (s.images ? ` · ${L(`${s.images} ảnh, khoảng ${s.minutes} phút`, `${s.images} images, about ${s.minutes} minutes`)}` : '')}${s.due && !s.finished ? ` · ${L('hạn', 'please finish by')} ${day(s.due)}` : ''}</span></div>
     ${s.finished || (s.status !== 'open' && s.status !== 'draft') ? '' : `<button class="go" data-s="${s.id}">${s.done ? L('Làm tiếp', 'Continue') : L('Bắt đầu', 'Start')}</button>`}</div>${s.total && !s.finished ? `<div class="bar" style="margin-top:12px"><i style="width:${100 * s.done / s.total}%"></i></div>` : ''}</div>`).join('');
   const fin = window.OFFLINE && me.studies.some(s => s.finished);
   show(`<div class="narrow"><div class="row between"><div><h1>${L('Việc của bạn', 'Your tasks')}</h1><p class="mut">${esc(me.name || me.code)}</p></div><span class="row">${langBtn()}<button id="out" class="sm">${L('Thoát', 'Log out')}</button></span></div>
    ${c || `<p>${L('Bạn chưa được giao việc nào. Nhóm nghiên cứu sẽ báo khi có.', 'You have no tasks yet. The study team will let you know.')}</p>`}
-   ${window.OFFLINE && me.studies.some(s => s.done) ? `<div class="note ${fin ? '' : 'warn'}"><p>${fin ? sendText() : L('Câu trả lời đang được lưu trong trình duyệt này. Hãy làm tiếp trên cùng máy và cùng trình duyệt; thỉnh thoảng tải file CSV về để dự phòng.', 'Your answers are kept in this browser. Please continue on the same computer and browser, and download the CSV file now and then as a spare copy.')}</p>${newer()}${saveBtn()}${window.STUDY.demo ? ` <button id="reset">${L('Làm lại từ đầu', 'Start over')}</button>` : ''}</div>` : ''}
+   ${window.OFFLINE && me.studies.some(s => s.done) ? `<div class="note ${fin ? '' : 'warn'}"><p>${fin ? sendText() : L('Câu trả lời đang được lưu trong trình duyệt này. Hãy làm tiếp trên cùng máy và cùng trình duyệt; thỉnh thoảng tải file CSV về để dự phòng.', 'Your answers are kept in this browser. Please continue on the same computer and browser, and download the CSV file now and then as a spare copy.')}</p>${newer()}<p class="row" style="margin:0">${saveBtn()}${window.STUDY.demo ? ` <button id="reset">${L('Làm lại từ đầu', 'Start over')}</button>` : ''}</p></div>` : ''}
    ${window.OFFLINE && !window.STUDY.demo ? `<p class="sm"><button id="load" class="quiet sm">${L('Đã làm ở máy khác? Mở file CSV để làm tiếp', 'Worked on another computer? Open your CSV file to go on')}</button></p><p class="err" id="le" role="alert"></p>` : ''}</div>`);
   if ($('#load')) $('#load').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv,text/csv'; i.onchange = async () => { try { await window.OFFLINE.open(i.files[0]); boot(); } catch (e) { $('#le').textContent = say(e.status === undefined ? new ApiError('not_an_answer_file', 400) : e); } }; i.click(); };
   bindLang(home); bindSave();
@@ -60,7 +63,7 @@ function home() {
   $$('[data-s]').forEach(b => b.onclick = () => open(+b.dataset.s));
   $('#out').onclick = async () => { await api('POST', '/api/me/logout'); boot(); };
 }
-const newer = () => { const n = window.OFFLINE.unsaved(); return n ? `<p class="sm">${L(`${n} ảnh chưa có trong file CSV nào bạn đã tải.`, `${n} images are not in any CSV file you downloaded yet.`)}</p>` : ''; };
+const newer = () => { const n = window.OFFLINE.unsaved(); return n ? `<p class="sm" id="newer">${L(`${n} ảnh chưa có trong file CSV nào bạn đã tải.`, `${n} images are not in any CSV file you downloaded yet.`)}</p>` : ''; };
 const sendText = () => window.STUDY.demo ? L('Bản demo: file kết quả chỉ để bạn xem.', 'Demo: the file is only for you to look at.')
   : L('Bước cuối: tải câu trả lời (file CSV) và gửi cho nhóm nghiên cứu', 'Last step: download your answers (a CSV file) and send the file to the study team') + ((window.STUDY.intro.return_to) ? `: <b>${esc(window.STUDY.intro.return_to)}</b>` : '.');
 
@@ -75,7 +78,7 @@ async function open(id) {
    <label class="c"><input type="checkbox" id="ok"><span>${L('Tôi đã đọc thông tin về nghiên cứu và đồng ý tham gia.', 'I have read the study information and I agree to take part.')}</span></label>
    <p style="margin-top:18px"><button class="go" id="g" disabled>${L('Tiếp tục', 'Continue')}</button> <button id="b">${L('Quay lại', 'Back')}</button></p></div>`);
   $('#ok').onchange = e => { $('#g').disabled = !e.target.checked; };
-  $('#g').onclick = () => learn(0); $('#b').onclick = back;
+  $('#g').onclick = () => learn(+store.get(PAGE()) || 0); $('#b').onclick = back;
 }
 const back = () => { lang = store.get('dc-lang') || lang; boot(); };
 
@@ -103,8 +106,10 @@ function questionPage() {
    <p>${L('Mỗi câu hỏi là một trang riêng; tiêu đề cho biết bạn đang ở ảnh nào, câu nào. Bạn quay lại sửa câu trước được cho đến khi bấm “Ảnh tiếp theo”.', 'Each question has its own page; the title says which image and which question you are at. You can go back to an earlier question until you press “Next image”.')}</p>
    <p>${L('Bạn sẽ không được báo đúng hay sai. Thời gian trả lời được ghi lại, nhưng không có giới hạn. Muốn nghỉ, hãy bấm “Tạm dừng”: đồng hồ sẽ dừng.', 'You will not be told whether an answer is right. Answer times are recorded, but there is no time limit. To take a break, press “Pause”: the clock stops.')}</p>`;
 }
+const PAGE = () => `dc-page-${me.code}-${st.id}`;           // the page of the instructions, if the tab is closed half-way
 function learn(i, again) {
   const N = TYPE0 + st.order.length, k = st.order[i - TYPE0], X = k ? st.examples.filter(x => x.label === k) : [];
+  if (!again) store.set(PAGE(), String(Math.min(i, N)));
   if (i >= N) return ready();
   show(`<div class="learn"><div class="top"><span class="mut sm">${L('Hướng dẫn', 'Instructions')} ${i + 1} / ${N}</span><div class="bar"><i style="width:${100 * (i + 1) / N}%"></i></div></div>
    <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(st.text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('') + card(x.info)).join('')}</div>`}
@@ -150,8 +155,8 @@ function ask(t) {
   let on = null, h0 = null, loaded = false, locked = false, sent = false, dead = false;                 // on: the clock runs since
   const tick = () => { if (on !== null) { const x = performance.now(); W.pend += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
-  show(`<div class="top"><h1 id="where"><span>${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
-   <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${esc(v[st.lang])}</figcaption></figure>`).join('')}</div>${card(t.info)}</div><div id="side"></div></div>`);
+  show(`<div class="top"><h1 id="where"><span>${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div><button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
+   <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${esc(v[st.lang])} · <span>${touch ? L('chạm để phóng to', 'tap to enlarge') : L('bấm để phóng to', 'click to enlarge')}</span></figcaption></figure>`).join('')}</div>${card(t.info)}<p class="flag"><button id="bad" class="quiet sm" hidden></button></p></div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
   const ims = $$('.pics img'); let left = ims.length;
   const ready = () => { if (--left === 0) { loaded = true; if (document.hidden) h0 = performance.now(); else on = performance.now(); keepW(); draw(); } };            // the clock starts when every image is on screen
@@ -164,13 +169,13 @@ function ask(t) {
   const beat = setInterval(keepW, 5000);
   quit = () => { keepW(); on = null; dead = true; clearInterval(beat); document.removeEventListener('visibilitychange', vis); removeEventListener('pagehide', keepW); removeEventListener('online', net); $$('dialog').forEach(d => d.close()); };
   $$('[data-z]').forEach(b => b.onclick = () => { W.zoom = true; viewer(shots(t.pub), +b.dataset.z); });
-  if ($('#prev')) $('#prev').onclick = () => { if (!locked && confirm(L('Mở lại ảnh trước để trả lời lại? Câu trả lời cũ vẫn được ghi lại.', 'Open the previous image and answer it again? The earlier answer stays on record.'))) undo(); };
+  const prevImage = () => { if (!locked && confirm(L('Mở lại ảnh trước để trả lời lại? Câu trả lời cũ vẫn được ghi lại.', 'Open the previous image and answer it again? The earlier answer stays on record.'))) undo(); };
 
   /* pause: the images are covered and the clock stands still; the image goes on exactly where it was */
   $('#rest').onclick = () => {
     if (locked) return;
     keepW(); on = null; const p0 = performance.now(), d = document.createElement('dialog'); d.className = 'pause'; d.id = 'paused';
-    d.innerHTML = `<div class="narrow"><h1>${L('Đang tạm dừng', 'Paused')}</h1><p>${window.OFFLINE ? L('Mọi thứ bạn đã làm được lưu trong trình duyệt này. Bạn có thể đóng trang và quay lại sau bằng cùng đường link, trên cùng máy và cùng trình duyệt.', 'Everything you did is saved in this browser. You can close the page and come back later with the same link, on the same computer and browser.') : L('Mọi thứ bạn đã làm được lưu. Bạn có thể đóng trang và quay lại sau.', 'Everything you did is saved. You can close the page and come back later.')}</p><p class="mut">${L('Đồng hồ đang dừng.', 'The clock is stopped.')}</p>${window.OFFLINE ? newer() : ''}<p class="row"><button class="go" id="res">${L('Làm tiếp', 'Continue')}</button>${saveBtn()}<button id="lv">${L('Về danh sách', 'Back to my tasks')}</button></p></div>`;
+    d.innerHTML = `<div class="narrow"><h1>${L('Đang tạm dừng', 'Paused')}</h1><p>${window.OFFLINE ? L('Mọi thứ bạn đã làm được lưu trong trình duyệt này. Bạn có thể đóng trang và quay lại sau bằng cùng đường link, trên cùng máy và cùng trình duyệt.', 'Everything you did is saved in this browser. You can close the page and come back later with the same link, on the same computer and browser.') : L('Mọi thứ bạn đã làm được lưu. Bạn có thể đóng trang và quay lại sau.', 'Everything you did is saved. You can close the page and come back later.')}</p><p class="mut">${L(`Bạn đang ở ảnh ${t.pos} / ${t.total}. Đồng hồ đang dừng.`, `You are at image ${t.pos} of ${t.total}. The clock is stopped.`)}</p>${window.OFFLINE ? newer() : ''}<p class="row"><button class="go" id="res">${L('Làm tiếp', 'Continue')}</button>${saveBtn()}<button id="lv">${L('Về danh sách', 'Back to my tasks')}</button></p></div>`;
     document.body.append(d); bindSave();
     d.addEventListener('close', () => { d.remove(); if (dead) return; W.paused += performance.now() - p0; W.br++; if (loaded) { if (document.hidden) h0 = performance.now(); else { h0 = null; on = performance.now(); } } keepW(); });
     $('#res', d).onclick = () => d.close(); $('#lv', d).onclick = back;
@@ -189,17 +194,25 @@ function ask(t) {
   const here1 = () => done1(W.step) && (forms[W.step] !== 'name' || tested());                       // this window is complete
   const all = () => forms.every((_, j) => done1(j)) && tested();
   const spend = where => { tick(); if (where === 't') W.tms += W.pend; else W.a[where].ms += W.pend; W.pend = 0; W.last = where; };
-  const LV = SURE(st.conf_levels), kbd = (here, i) => !touch && here && i < 9 ? `<kbd aria-hidden="true">${i + 1}</kbd>` : '';
+  const LV = SURE(st.conf_levels), kbd = (here, i) => !touch && i < 9 ? `<kbd aria-hidden="true" class="${here ? '' : 'off'}">${i + 1}</kbd>` : '';              // the box keeps its place, so nothing moves under the pointer
   const sureQ = f => ({ exclude: L('Bạn chắc đến mức nào là không phải các loại này?', 'How sure are you that it is none of these?'), top2: L('Bạn chắc đến mức nào là một trong hai loại này?', 'How sure are you that it is one of these two?'), name: L('Bạn chắc đến mức nào về tên này?', 'How sure are you that it is this type?') }[f]);
   /* where the number keys go in this window: p0 = choices of the first question, c0 = its confidence, w = another test yes or no, t = which test, e = everything is done */
   const stops = () => [`p${W.step}`, ...(st.confidence ? [`c${W.step}`] : []), ...(asksTest && forms[W.step] === 'name' ? ['w', ...(W.want ? ['t'] : [])] : []), 'e'];
+  /* what is still missing in this window, next to the button that waits for it */
+  const missing = () => {
+    const f = forms[W.step], a = W.a[W.step], n = a.picks.length;
+    if (!full(W.step)) return f === 'exclude' ? L(`Chọn 1 đến ${st.exclude_max} loại.`, `Choose 1 to ${st.exclude_max} types.`) : f === 'top2' ? n ? L('Chọn thêm một loại nữa.', 'Choose one more type.') : L('Chọn hai loại.', 'Choose two types.') : L('Chọn một loại.', 'Choose one type.');
+    if (!done1(W.step)) return L('Cho biết bạn chắc đến mức nào.', 'Say how sure you are.');
+    if (f === 'name' && !tested()) return W.want === null ? L('Có cần thêm xét nghiệm không?', 'Is another test needed?') : L('Chọn hoặc ghi tên xét nghiệm.', 'Choose or write the test.');
+    return '';
+  };
   const go1 = d => { const x = stops(); W.at = x[Math.max(0, Math.min(x.length - 1, x.indexOf(W.at) + d))]; };
   const turn = d => { spend(W.last); W.step += d; W.last = W.step; W.at = `p${W.step}`; keepW(); draw(); scrollTo(0, 0); };
   const onward = () => { if (locked || !loaded || !here1()) return; if (W.step < N - 1) turn(1); else submit(); };
 
   function draw() {
     if (dead) return;
-    if (locked) { $('#side').innerHTML = `<div id="end"><p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p></div>`; return; }
+    if (locked) { $$('#side .ask').forEach(x => { x.inert = true; }); $('#er') && ($('#er').textContent = ''); if (!$('#end')) $('#side').innerHTML = '<div id="end"></div>'; $('#end').innerHTML = `<p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p>`; return; }          // the question stays where it is
     $('#where b').textContent = `· ${L('Câu', 'Question')} ${W.step + 1} / ${N}`; $('.top .bar i').style.width = `${100 * (t.pos - 1 + W.step / N) / t.total}%`;
     const was = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id;
     // another test is about the name only, so it is asked inside that question
@@ -212,17 +225,18 @@ function ask(t) {
       const a = W.a[j], ok = open1(j), here = W.at === `p${j}`, sure = W.at === `c${j}`, lock = ok && full(j);
       return `<section class="ask ${ok ? '' : 'shut'} ${done1(j) && ok && (f !== 'name' || tested()) ? 'ok1' : ''}" data-j="${j}"><h2>${Q(f)}${f === 'exclude' ? ` <span class="mut">${L(`(1 đến ${st.exclude_max} loại)`, `(1 to ${st.exclude_max})`)}</span>` : ''}</h2>
        <div class="opts two">${K.map((k, i) => `<button data-id="${j}-${k}" data-k="${k}" class="${a.picks.includes(k) ? f === 'exclude' ? 'x' : 'on' : ''}" aria-pressed="${a.picks.includes(k)}" ${ok && can(j, k) ? '' : 'disabled'}>${kbd(here, i)}<span>${esc(st.text[k][0])}</span></button>`).join('')}</div>
-       ${st.confidence ? `<p class="sureq ${lock ? '' : 'mut'}">${sureQ(f)}</p><div class="scale" role="group" aria-label="${sureQ(f)}">${LV.map(([x, why], i) => `<button data-id="${j}c${i}" data-c="${i + 1}" title="${esc(why || '')}" class="${a.conf === i + 1 ? 'on' : ''}" aria-pressed="${a.conf === i + 1}" ${lock ? '' : 'disabled'}><b class="${sure && !touch ? 'num' : ''}">${i + 1}</b><span>${x.replace(' sure', '')}</span></button>`).join('')}</div>` : ''}${f === 'name' ? test : ''}</section>`;
+       ${st.confidence ? `<p class="sureq ${lock ? '' : 'mut'}">${sureQ(f)}</p><div class="scale n${LV.length}" role="group" aria-label="${sureQ(f)}">${LV.map(([x, why], i) => `<button data-id="${j}c${i}" data-c="${i + 1}" title="${esc(why || '')}" class="${a.conf === i + 1 ? 'on' : ''}" aria-pressed="${a.conf === i + 1}" ${lock ? '' : 'disabled'}><b class="${sure && !touch ? 'num' : ''}">${i + 1}</b><span>${x.replace(' sure', '')}</span></button>`).join('')}</div><p class="why">${a.conf && LV[a.conf - 1][1] || ''}</p>` : ''}${f === 'name' ? test : ''}</section>`;
     };
-    $('#side').innerHTML = `${part(forms[W.step], W.step)}<div id="end"><div class="row between"><span class="row">${W.step ? `<button id="backq">← ${L('Câu trước', 'Previous question')}</button>` : ''}<button class="go" id="go" ${here1() ? '' : 'disabled'}>${W.step < N - 1 ? L('Câu tiếp theo', 'Next question') : t.pos === t.total ? L('Hoàn thành', 'Finish') : L('Ảnh tiếp theo', 'Next image')}</button></span><button id="bad" class="quiet sm">⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}</button></div></div><p class="err" role="alert" id="er"></p>${touch ? '' : `<p class="keys mut">${L('Phím: số để chọn · Enter: tiếp · Backspace: về mục trước', 'Keys: number to choose · Enter: next · Backspace: one part back')}</p>`}`;
+    $('#side').innerHTML = `${part(forms[W.step], W.step)}<div id="end"><div class="nav">${W.step ? `<button id="backq">← ${L('Câu trước', 'Previous question')}</button>` : t.can_undo ? `<button id="prev">← ${L('Ảnh trước', 'Previous image')}</button>` : ''}<button class="go" id="go" ${here1() ? '' : 'disabled'}>${W.step < N - 1 ? L('Câu tiếp theo', 'Next question') : t.pos === t.total ? L('Hoàn thành', 'Finish') : L('Ảnh tiếp theo', 'Next image')}</button></div><p class="need" id="need">${missing()}</p></div><p class="err" role="alert" id="er"></p>${touch ? '' : `<p class="keys mut">${L('Phím: số để chọn · Enter: tiếp · Backspace: về mục trước', 'Keys: number to choose · Enter: next · Backspace: one part back')}</p>`}`;
     $$('.ask[data-j]').forEach(x => { const j = +x.dataset.j; $$('[data-k]', x).forEach(b => b.onclick = () => press(j, b.dataset.k)); $$('[data-c]', x).forEach(b => b.onclick = () => { spend(j); W.a[j].conf = +b.dataset.c; W.at = `c${j}`; go1(1); keepW(); draw(); }); });
     $$('[data-w]').forEach(b => b.onclick = () => { spend('t'); W.want = b.dataset.w === '1'; if (!W.want) { W.tests = []; W.other = ''; } W.at = 'w'; go1(1); keepW(); draw(); if (W.want) $('#end').scrollIntoView({ block: 'nearest' }); });
     $$('[data-t]').forEach(b => b.onclick = () => {
       const k = b.dataset.t, had = W.tests.includes(k); spend('t');                                      // "I do not know which" stands alone
       W.tests = had ? W.tests.filter(x => x !== k) : k === 'unsure' ? [k] : [...W.tests.filter(x => x !== 'unsure'), k]; W.at = 't'; keepW(); draw();
     });
-    if ($('#other')) $('#other').oninput = e => { spend('t'); W.other = e.target.value; keepW(); $('#go').disabled = !here1(); };
-    $('#go').onclick = onward; if ($('#backq')) $('#backq').onclick = () => turn(-1); $('#bad').onclick = report;
+    if ($('#other')) $('#other').oninput = e => { spend('t'); W.other = e.target.value; keepW(); $('#go').disabled = !here1(); $('#need').textContent = missing(); };
+    $('#go').onclick = onward; if ($('#backq')) $('#backq').onclick = () => turn(-1); if ($('#prev')) $('#prev').onclick = prevImage;
+    const bad = $('#bad'); bad.hidden = false; bad.onclick = () => { if (!locked) report(); }; bad.textContent = `⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}`;
     const same = was && $$('[data-id]').find(x => x.dataset.id === was); if (same && !same.disabled) same.focus({ preventScroll: true });
   }
   function press(j, k) {
@@ -306,7 +320,9 @@ function ask(t) {
 }
 
 function done(canUndo) {
-  show(`<div class="narrow"><h1>${L('Xong rồi, cảm ơn bạn!', 'Finished, thank you!')}</h1><p>${window.OFFLINE ? sendText() : L('Tất cả câu trả lời đã được lưu. Bạn có thể đóng trang này.', 'All your answers are saved. You can close this page.')}</p><p class="row">${window.OFFLINE ? saveBtn().replace('<button', '<button class="go"') : ''}${canUndo ? `<button id="prev">↶ ${L('Sửa ảnh cuối', 'Change the last image')}</button>` : ''}<button id="b">${L('Về danh sách', 'Back to my tasks')}</button></p><p class="mut sm">${esc(st.credit)}</p></div>`);
+  const to = (window.OFFLINE && window.STUDY.intro.return_to) || '';
+  show(`<div class="narrow"><h1>${L('Xong rồi, cảm ơn bạn!', 'Finished, thank you!')}</h1>${window.OFFLINE ? window.STUDY.demo ? `<p>${sendText()}</p><p class="row">${saveBtn()}</p>` : `<p>${L('Còn hai bước để chúng tôi nhận được câu trả lời của bạn:', 'Two steps are left before we have your answers:')}</p>
+   <ol class="howto"><li><p>${L('Tải file câu trả lời.', 'Download the file with your answers.')}</p><p class="row">${saveBtn().replace('<button', '<button class="go"')}</p></li><li><p>${L('Gửi file đó cho nhóm nghiên cứu', 'Send that file to the study team')}${to ? `: <b>${esc(to)}</b>` : L(', theo cách bạn đã nhận đường link này.', ', the same way you received this link.')}</p>${/^[^@\s]+@[^@\s]+$/.test(to) ? `<p><a class="btn" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`${st.name} – ${me.code}`)}&body=${encodeURIComponent(L('Tôi gửi kèm file câu trả lời (CSV).', 'My answers (CSV file) are attached.'))}">${L('Soạn e-mail (nhớ đính kèm file)', 'Write the e-mail (remember to attach the file)')}</a></p>` : ''}</li></ol>` : `<p>${L('Tất cả câu trả lời đã được lưu. Bạn có thể đóng trang này.', 'All your answers are saved. You can close this page.')}</p>`}<p class="row">${canUndo ? `<button id="prev">↶ ${L('Sửa ảnh cuối', 'Change the last image')}</button>` : ''}<button id="b">${L('Về danh sách', 'Back to my tasks')}</button></p><p class="mut sm">${esc(st.credit)}</p></div>`);
   bindSave(); $('#b').onclick = back; if ($('#prev')) $('#prev').onclick = undo;
 }
 function fail(e, again) {
