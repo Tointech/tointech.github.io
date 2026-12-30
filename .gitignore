@@ -1,0 +1,10 @@
+# This branch is public: never commit answer files or databases
+*.[cC][sS][vV]
+*.[tT][sS][vV]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.db
+*.db-*
+*.sqlite*
+*.zip
+*.log
