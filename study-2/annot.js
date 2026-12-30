@@ -79,8 +79,13 @@ async function open(id) {
 }
 const back = () => { lang = store.get('dc-lang') || lang; boot(); };
 
-const caption = (v, info) => esc(v[st.lang]) + (info && v === st.views[0] ? `. ${info.age} ${L('tuổi', 'years')}, ${esc(L({ male: 'nam', female: 'nữ' }[info.sex] || info.sex, info.sex))}, ${esc(info.site)}` : '');
-const shots = (pub, info) => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: caption(v, info).replace(/&#39;/g, "'") }));
+/* what the dataset knows about the person, as a card below the images; nothing known: no card */
+const SITE = { 'head, neck or face': 'đầu, cổ hoặc mặt', trunk: 'thân mình', hand: 'bàn tay', foot: 'bàn chân', 'upper extremity': 'chi trên', 'lower extremity': 'chi dưới', genital: 'vùng sinh dục' };
+const card = info => {
+  const x = info ? [[L('Tuổi', 'Age'), info.age], [L('Giới tính', 'Sex'), info.sex && L({ male: 'nam', female: 'nữ' }[info.sex] || info.sex, info.sex)], [L('Vị trí trên cơ thể', 'Body site'), info.site && L(SITE[info.site] || info.site, info.site)]].filter(([, v]) => v !== undefined && v !== '') : [];
+  return x.length ? `<dl class="card" aria-label="${L('Thông tin', 'Information')}"><div class="hd">${L('Thông tin', 'Information')}</div>${x.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+};
+const shots = pub => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: v[st.lang] }));
 /* The instructions: the images, the questions, one page per type, then a check that everything was read. Only that last page opens the test.
    This is a document, not a test: nothing is asked and nothing is scored. `again` = opened from the last page, to read it once more. */
 const TYPE0 = 2;                                                           // the first page about a type
@@ -102,9 +107,9 @@ function learn(i, again) {
   const N = TYPE0 + st.order.length, k = st.order[i - TYPE0], X = k ? st.examples.filter(x => x.label === k) : [];
   if (i >= N) return ready();
   show(`<div class="learn"><div class="top"><span class="mut sm">${L('Hướng dẫn', 'Instructions')} ${i + 1} / ${N}</span><div class="bar"><i style="width:${100 * (i + 1) / N}%"></i></div></div>
-   <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(st.text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('')).join('')}</div>`}
+   <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(st.text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('') + card(x.info)).join('')}</div>`}
    <div class="row"><button class="go" id="g">${again ? L('Xong', 'Done') : L('Tiếp', 'Next')}</button>${i && !again ? `<button id="b">${L('Quay lại', 'Back')}</button>` : ''}</div></div>`);
-  $$('[data-ex]').forEach(b => b.onclick = () => { const x = X.find(e => e.pub === b.dataset.ex); viewer(shots(x.pub, x.info), +b.dataset.j); });
+  $$('[data-ex]').forEach(b => b.onclick = () => { const x = X.find(e => e.pub === b.dataset.ex); viewer(shots(x.pub), +b.dataset.j); });
   if ($('#b')) $('#b').onclick = () => learn(i - 1);
   $('#g').onclick = () => again ? ready() : learn(i + 1);
 }
@@ -146,7 +151,7 @@ function ask(t) {
   const tick = () => { if (on !== null) { const x = performance.now(); W.pend += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
   show(`<div class="top"><h1 id="where"><span>${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
-   <div class="task"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${caption(v, t.info)}</figcaption></figure>`).join('')}</div><div id="side"></div></div>`);
+   <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${esc(v[st.lang])}</figcaption></figure>`).join('')}</div>${card(t.info)}</div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
   const ims = $$('.pics img'); let left = ims.length;
   const ready = () => { if (--left === 0) { loaded = true; if (document.hidden) h0 = performance.now(); else on = performance.now(); keepW(); draw(); } };            // the clock starts when every image is on screen
@@ -158,7 +163,7 @@ function ask(t) {
   document.addEventListener('visibilitychange', vis); addEventListener('pagehide', keepW); addEventListener('online', net);
   const beat = setInterval(keepW, 5000);
   quit = () => { keepW(); on = null; dead = true; clearInterval(beat); document.removeEventListener('visibilitychange', vis); removeEventListener('pagehide', keepW); removeEventListener('online', net); $$('dialog').forEach(d => d.close()); };
-  $$('[data-z]').forEach(b => b.onclick = () => { W.zoom = true; viewer(shots(t.pub, t.info), +b.dataset.z); });
+  $$('[data-z]').forEach(b => b.onclick = () => { W.zoom = true; viewer(shots(t.pub), +b.dataset.z); });
   if ($('#prev')) $('#prev').onclick = () => { if (!locked && confirm(L('Mở lại ảnh trước để trả lời lại? Câu trả lời cũ vẫn được ghi lại.', 'Open the previous image and answer it again? The earlier answer stays on record.'))) undo(); };
 
   /* pause: the images are covered and the clock stands still; the image goes on exactly where it was */
