@@ -79,11 +79,11 @@ async function open(id) {
 }
 const back = () => { lang = store.get('dc-lang') || lang; boot(); };
 
-/* what the dataset knows about the person, as a card below the images; nothing known: no card */
+/* what the dataset knows about the person, as a plain label below the images; nothing known: no label */
 const SITE = { 'head, neck or face': 'đầu, cổ hoặc mặt', trunk: 'thân mình', hand: 'bàn tay', foot: 'bàn chân', 'upper extremity': 'chi trên', 'lower extremity': 'chi dưới', genital: 'vùng sinh dục' };
 const card = info => {
   const x = info ? [[L('Tuổi', 'Age'), info.age], [L('Giới tính', 'Sex'), info.sex && L({ male: 'nam', female: 'nữ' }[info.sex] || info.sex, info.sex)], [L('Vị trí trên cơ thể', 'Body site'), info.site && L(SITE[info.site] || info.site, info.site)]].filter(([, v]) => v !== undefined && v !== '') : [];
-  return x.length ? `<dl class="card" aria-label="${L('Thông tin', 'Information')}"><div class="hd">${L('Thông tin', 'Information')}</div>${x.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+  return x.length ? `<div class="label"><b>${L('Thông tin', 'Information')}</b>${x.map(([k, v]) => `<div>${k}: ${esc(v)}</div>`).join('')}</div>` : '';
 };
 const shots = pub => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: v[st.lang] }));
 /* The instructions: the images, the questions, one page per type, then a check that everything was read. Only that last page opens the test.
