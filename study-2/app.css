@@ -51,7 +51,7 @@ label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{margin-top:3px;c
 @media(min-width:1600px){.task{grid-template-columns:minmax(0,1fr) 580px}.ask{padding:14px 18px}.ask h2{font-size:19px}.ask .opts button{font-size:16px;min-height:44px}.ask .opts,.scale{gap:8px}.sureq{font-size:15.5px}.scale b{font-size:16px}.scale span,.why{font-size:14px}.scale button{padding:6px 2px}.label{font-size:16px}#test .yn h2{font-size:16px}}
 @media(max-width:1100px){.task{grid-template-columns:1fr}.task>.left{min-width:0;position:static}}@media(max-width:560px){.ask .opts.tests{grid-template-columns:1fr}.scale span{font-size:10.5px}.ask .opts button{min-height:42px}}
 .asks{padding-left:20px}.asks li{margin:0 0 10px}
-.learn{max-width:900px;margin:0 auto}.learn .thumbs{margin:0 0 18px}.learn .thumbs img{max-height:34vh}
+.learn{max-width:900px;margin:0 auto}.learn .thumbs{margin:0 0 14px}.about{display:grid;grid-template-columns:1fr auto;gap:8px 40px;margin:0 0 12px}.about h2{font-size:16px;margin:0 0 4px}.about .label{margin:0}@media(max-width:560px){.about{grid-template-columns:1fr}}.learn .thumbs img{max-height:34vh}
 .picklist{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin:8px 0 12px}.picklist label.c{padding:7px 0;border-bottom:1px solid var(--line)}.picklist label.c:last-child{border:0}.picklist h3{margin:10px 0 0;color:var(--mut)}
 .opts button:disabled span{text-decoration:line-through}.shut .opts button:disabled span{text-decoration:none}.shut button:disabled{opacity:.8}.keys{font-size:13px;margin:12px 0 0}.flag button{padding-left:0}.phone{display:none}
 dialog.pause{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:var(--bg);color:var(--ink);padding:14vh 20px 20px}
