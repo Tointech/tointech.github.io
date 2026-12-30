@@ -95,7 +95,7 @@ function questionPage() {
    ${st.chain ? `<p>${L('Khi hỏi cả ba câu: loại đã bị loại trừ thì không chọn được ở câu sau, và tên phải là một trong hai loại bạn vừa chọn.', 'When all three are asked, a type that you ruled out cannot be chosen afterwards, and the last answer must be one of the two types you chose just before.')}</p>` : ''}
    ${st.confidence ? `<p>${L('Với mỗi câu trả lời, bạn cho biết mình chắc đến mức nào là câu đó đúng:', 'For every answer you say how sure you are that it is right:')}</p><ul class="levels">${SURE(st.conf_levels).map(([x, why], i) => `<li><b>${i + 1}. ${x}</b>${why ? `: ${why}` : ''}</li>`).join('')}</ul>` : ''}
    ${st.want_test && F.includes('name') ? `<p>${L('Sau khi chọn tên, ở mục “Yêu cầu thêm xét nghiệm”, bạn cho biết có cần thêm xét nghiệm (ví dụ xét nghiệm máu) để xác nhận tên đó không. Nếu có, bạn chọn trong danh sách hoặc tự điền tên xét nghiệm. Sẽ không có xét nghiệm nào được làm.', 'After naming the type, under “Request additional test”, you say whether you would need another test (for example blood testing) to confirm it. If yes, you choose the test from a list or write your own. No test will be done.')}</p>` : ''}
-   <p>${L('Mọi câu của một ảnh nằm trên cùng một trang. Bạn sửa được bất cứ mục nào cho đến khi bấm “Ảnh tiếp theo”.', 'All questions about an image are on one page. You can change anything until you press “Next image”.')}</p>
+   <p>${L('Mỗi câu hỏi là một trang riêng; tiêu đề cho biết bạn đang ở ảnh nào, câu nào. Bạn quay lại sửa câu trước được cho đến khi bấm “Ảnh tiếp theo”.', 'Each question has its own page; the title says which image and which question you are at. You can go back to an earlier question until you press “Next image”.')}</p>
    <p>${L('Bạn sẽ không được báo đúng hay sai. Thời gian trả lời được ghi lại, nhưng không có giới hạn. Muốn nghỉ, hãy bấm “Tạm dừng”: đồng hồ sẽ dừng.', 'You will not be told whether an answer is right. Answer times are recorded, but there is no time limit. To take a break, press “Pause”: the clock stops.')}</p>`;
 }
 function learn(i, again) {
@@ -137,16 +137,16 @@ async function next() {
 function ask(t) {
   const forms = t.form === 'chain' ? ['exclude', 'top2', 'name'] : [t.form], K = st.order, KEY = keep(t), N = forms.length, touch = matchMedia('(hover: none)').matches;
   let was = null; try { was = JSON.parse(store.get(KEY) || 'null'); } catch (e) { /* unreadable: start the image again */ }
-  if (was && was.v !== 2) was = null;                                    // begun on the page before the one-sheet version
+  if (was && was.v !== 3) was = null;                                    // begun on an older version of the page
   /* W: everything about this image. It is written to the browser after every click, so a closed tab, a crash or a pause loses nothing.
      a: one entry per question. ms: time while the image was on screen, added up over pauses and coming back; pend: time since the last click, not given to a question yet */
-  const p = t.prior || {}, W = { v: 2, a: forms.map((_, j) => ({ picks: [], conf: null, ms: (p.ms || [])[j] || 0, first: (p.first || [])[j] ?? null })), want: null, tests: [], other: '', tms: p.tms || 0, pend: 0, last: 0, at: 'p0', hid: p.hid || 0, redo: p.redo || 0, br: p.br || 0, paused: p.paused || 0, zoom: !!p.zoom, problem: '', note: '', ...(was || {}) };
+  const p = t.prior || {}, W = { v: 3, step: 0, a: forms.map((_, j) => ({ picks: [], conf: null, ms: (p.ms || [])[j] || 0, first: (p.first || [])[j] ?? null })), want: null, tests: [], other: '', tms: p.tms || 0, pend: 0, last: 0, at: 'p0', hid: p.hid || 0, redo: p.redo || 0, br: p.br || 0, paused: p.paused || 0, zoom: !!p.zoom, problem: '', note: '', ...(was || {}) };
   if (was) W.br++;
   let on = null, h0 = null, loaded = false, locked = false, sent = false, dead = false;                 // on: the clock runs since
   const tick = () => { if (on !== null) { const x = performance.now(); W.pend += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
-  show(`<div class="top"><span class="mut sm" style="white-space:nowrap">${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
-   <div class="task ${N > 1 ? 'wide3' : ''}"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${caption(v, t.info)}</figcaption></figure>`).join('')}</div><div id="side"></div></div>`);
+  show(`<div class="top"><h1 id="where"><span>${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
+   <div class="task"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${caption(v, t.info)}</figcaption></figure>`).join('')}</div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
   const ims = $$('.pics img'); let left = ims.length;
   const ready = () => { if (--left === 0) { loaded = true; if (document.hidden) h0 = performance.now(); else on = performance.now(); keepW(); draw(); } };            // the clock starts when every image is on screen
@@ -172,8 +172,8 @@ function ask(t) {
     d.showModal(); $('#res', d).focus();
   };
 
-  /* One sheet for the whole image: every question with its choices and how sure, then the wish for another test. Everything can be changed until “Next image”.
-     A question opens when the one before it is complete (exclude, then top-2, then the name), and stays open.
+  /* One window per question: its choices, how sure and, for the name, the request for another test. W.step is the question on screen.
+     The title says which image and which question. People can go back to an earlier question of the same image until “Next image”.
      Time: the time before a click belongs to the question that the click answers. */
   const done1 = j => { const a = W.a[j], n = a.picks.length; return (forms[j] === 'name' ? n === 1 : forms[j] === 'top2' ? n === 2 : n >= 1) && (!st.confidence || a.conf !== null); };
   const full = j => { const n = W.a[j].picks.length; return forms[j] === 'name' ? n === 1 : forms[j] === 'top2' ? n === 2 : n >= 1; };
@@ -181,39 +181,43 @@ function ask(t) {
   const can = (j, k) => forms.slice(0, j).every((f, i) => f === 'exclude' ? !W.a[i].picks.includes(k) : f === 'top2' ? W.a[i].picks.includes(k) : true);
   const asksTest = st.want_test && forms.includes('name'), named = () => W.tests.length > 0 || !!W.other.trim();
   const tested = () => !asksTest || W.want === false || (W.want === true && named());
+  const here1 = () => done1(W.step) && (forms[W.step] !== 'name' || tested());                       // this window is complete
   const all = () => forms.every((_, j) => done1(j)) && tested();
   const spend = where => { tick(); if (where === 't') W.tms += W.pend; else W.a[where].ms += W.pend; W.pend = 0; W.last = where; };
   const LV = SURE(st.conf_levels), kbd = (here, i) => !touch && here && i < 9 ? `<kbd aria-hidden="true">${i + 1}</kbd>` : '';
   const sureQ = f => ({ exclude: L('Bạn chắc đến mức nào là không phải các loại này?', 'How sure are you that it is none of these?'), top2: L('Bạn chắc đến mức nào là một trong hai loại này?', 'How sure are you that it is one of these two?'), name: L('Bạn chắc đến mức nào về tên này?', 'How sure are you that it is this type?') }[f]);
-  /* where the number keys go: p0 = choices of the first question, c0 = its confidence, w = another test yes or no, t = which test, e = everything is done */
-  const stops = () => [...forms.flatMap((_, j) => st.confidence ? [`p${j}`, `c${j}`] : [`p${j}`]), ...(asksTest ? ['w', ...(W.want ? ['t'] : [])] : []), 'e'];
+  /* where the number keys go in this window: p0 = choices of the first question, c0 = its confidence, w = another test yes or no, t = which test, e = everything is done */
+  const stops = () => [`p${W.step}`, ...(st.confidence ? [`c${W.step}`] : []), ...(asksTest && forms[W.step] === 'name' ? ['w', ...(W.want ? ['t'] : [])] : []), 'e'];
   const go1 = d => { const x = stops(); W.at = x[Math.max(0, Math.min(x.length - 1, x.indexOf(W.at) + d))]; };
+  const turn = d => { spend(W.last); W.step += d; W.last = W.step; W.at = `p${W.step}`; keepW(); draw(); scrollTo(0, 0); };
+  const onward = () => { if (locked || !loaded || !here1()) return; if (W.step < N - 1) turn(1); else submit(); };
 
   function draw() {
     if (dead) return;
     if (locked) { $('#side').innerHTML = `<div id="end"><p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p></div>`; return; }
+    $('#where b').textContent = `· ${L('Câu', 'Question')} ${W.step + 1} / ${N}`; $('.top .bar i').style.width = `${100 * (t.pos - 1 + W.step / N) / t.total}%`;
     const was = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id;
     // another test is about the name only, so it is asked inside that question
     const ready1 = forms.every((_, j) => done1(j));
-    const test = !asksTest ? '' : `<div class="sub ${ready1 ? '' : 'shut'}" id="test"><div class="yn"><h2>${L('Yêu cầu thêm xét nghiệm (xét nghiệm máu, …)', 'Request additional test (blood testing, …)')}</h2>
+    const test = !asksTest ? '' : `<div class="sub ${ready1 ? '' : 'shut'}" id="test"><div class="yn"><h2>${L('Yêu cầu thêm xét nghiệm (nếu cần)', 'Request additional test (if needed)')}</h2>
        <div class="opts two">${[[false, L('Không', 'No')], [true, L('Có', 'Yes')]].map(([v, x], i) => `<button data-id="w${i}" data-w="${+v}" class="${W.want === v ? 'on' : ''}" aria-pressed="${W.want === v}" ${ready1 ? '' : 'disabled'}>${kbd(W.at === 'w', i)}<span>${x}</span></button>`).join('')}</div></div>
        ${W.want ? `<p class="sureq">${L('Xét nghiệm nào? Chọn một hoặc nhiều mục, hoặc tự điền.', 'Which test? Choose one or more, or write your own.')}</p><div class="opts tests">${st.tests.map((x, i) => `<button data-id="t${i}" data-t="${x.key}" class="${W.tests.includes(x.key) ? 'on' : ''}" aria-pressed="${W.tests.includes(x.key)}">${kbd(W.at === 't', i)}<span>${esc(x.name)}</span></button>`).join('')}</div>
-       <label class="f sm">${L('Xét nghiệm khác (tự điền)', 'Other test (write it here)')}<input type="text" id="other" data-id="other" maxlength="200" autocomplete="off" value="${esc(W.other)}"></label>` : ''}</div>`;
+       <label class="f sm">${L('Xét nghiệm khác (tự điền)', 'Other test (write it here)')}<input type="text" id="other" data-id="other" maxlength="200" autocomplete="off" placeholder="${L('ví dụ: xét nghiệm máu', 'e.g. blood testing')}" value="${esc(W.other)}"></label>` : ''}</div>`;
     const part = (f, j) => {
       const a = W.a[j], ok = open1(j), here = W.at === `p${j}`, sure = W.at === `c${j}`, lock = ok && full(j);
-      return `<section class="ask ${ok ? '' : 'shut'} ${done1(j) && ok && (f !== 'name' || tested()) ? 'ok1' : ''}" data-j="${j}"><h2>${N > 1 ? `${j + 1}. ` : ''}${Q(f)}${f === 'exclude' ? ` <span class="mut">${L(`(1 đến ${st.exclude_max} loại)`, `(1 to ${st.exclude_max})`)}</span>` : ''}</h2>
+      return `<section class="ask ${ok ? '' : 'shut'} ${done1(j) && ok && (f !== 'name' || tested()) ? 'ok1' : ''}" data-j="${j}"><h2>${Q(f)}${f === 'exclude' ? ` <span class="mut">${L(`(1 đến ${st.exclude_max} loại)`, `(1 to ${st.exclude_max})`)}</span>` : ''}</h2>
        <div class="opts two">${K.map((k, i) => `<button data-id="${j}-${k}" data-k="${k}" class="${a.picks.includes(k) ? f === 'exclude' ? 'x' : 'on' : ''}" aria-pressed="${a.picks.includes(k)}" ${ok && can(j, k) ? '' : 'disabled'}>${kbd(here, i)}<span>${esc(st.text[k][0])}</span></button>`).join('')}</div>
        ${st.confidence ? `<p class="sureq ${lock ? '' : 'mut'}">${sureQ(f)}</p><div class="scale" role="group" aria-label="${sureQ(f)}">${LV.map(([x, why], i) => `<button data-id="${j}c${i}" data-c="${i + 1}" title="${esc(why || '')}" class="${a.conf === i + 1 ? 'on' : ''}" aria-pressed="${a.conf === i + 1}" ${lock ? '' : 'disabled'}><b class="${sure && !touch ? 'num' : ''}">${i + 1}</b><span>${x.replace(' sure', '')}</span></button>`).join('')}</div>` : ''}${f === 'name' ? test : ''}</section>`;
     };
-    $('#side').innerHTML = `${forms.map(part).join('')}<div id="end"><div class="row between"><button class="go" id="go" ${all() ? '' : 'disabled'}>${t.pos === t.total ? L('Hoàn thành', 'Finish') : L('Ảnh tiếp theo', 'Next image')}</button><button id="bad" class="quiet sm">⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}</button></div></div><p class="err" role="alert" id="er"></p>${touch ? '' : `<p class="keys mut">${L('Phím: số để chọn · Enter: tiếp · Backspace: về mục trước', 'Keys: number to choose · Enter: next · Backspace: one part back')}</p>`}`;
+    $('#side').innerHTML = `${part(forms[W.step], W.step)}<div id="end"><div class="row between"><span class="row">${W.step ? `<button id="backq">← ${L('Câu trước', 'Previous question')}</button>` : ''}<button class="go" id="go" ${here1() ? '' : 'disabled'}>${W.step < N - 1 ? L('Câu tiếp theo', 'Next question') : t.pos === t.total ? L('Hoàn thành', 'Finish') : L('Ảnh tiếp theo', 'Next image')}</button></span><button id="bad" class="quiet sm">⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}</button></div></div><p class="err" role="alert" id="er"></p>${touch ? '' : `<p class="keys mut">${L('Phím: số để chọn · Enter: tiếp · Backspace: về mục trước', 'Keys: number to choose · Enter: next · Backspace: one part back')}</p>`}`;
     $$('.ask[data-j]').forEach(x => { const j = +x.dataset.j; $$('[data-k]', x).forEach(b => b.onclick = () => press(j, b.dataset.k)); $$('[data-c]', x).forEach(b => b.onclick = () => { spend(j); W.a[j].conf = +b.dataset.c; W.at = `c${j}`; go1(1); keepW(); draw(); }); });
     $$('[data-w]').forEach(b => b.onclick = () => { spend('t'); W.want = b.dataset.w === '1'; if (!W.want) { W.tests = []; W.other = ''; } W.at = 'w'; go1(1); keepW(); draw(); if (W.want) $('#end').scrollIntoView({ block: 'nearest' }); });
     $$('[data-t]').forEach(b => b.onclick = () => {
       const k = b.dataset.t, had = W.tests.includes(k); spend('t');                                      // "I do not know which" stands alone
       W.tests = had ? W.tests.filter(x => x !== k) : k === 'unsure' ? [k] : [...W.tests.filter(x => x !== 'unsure'), k]; W.at = 't'; keepW(); draw();
     });
-    if ($('#other')) $('#other').oninput = e => { spend('t'); W.other = e.target.value; keepW(); $('#go').disabled = !all(); };
-    $('#go').onclick = submit; $('#bad').onclick = report;
+    if ($('#other')) $('#other').oninput = e => { spend('t'); W.other = e.target.value; keepW(); $('#go').disabled = !here1(); };
+    $('#go').onclick = onward; if ($('#backq')) $('#backq').onclick = () => turn(-1); $('#bad').onclick = report;
     const same = was && $$('[data-id]').find(x => x.dataset.id === was); if (same && !same.disabled) same.focus({ preventScroll: true });
   }
   function press(j, k) {
@@ -230,7 +234,7 @@ function ask(t) {
     if (forms.includes('name') && !W.a[forms.indexOf('name')].picks.length) { W.want = null; W.tests = []; W.other = ''; }
     W.at = `p${j}`; if (q !== 'exclude' && full(j)) go1(1);
     keepW(); draw();
-    if (gone) $('#er').textContent = L('Câu bên dưới không còn khớp nên cần chọn lại.', 'An answer below no longer fits and has to be chosen again.');
+    if (gone) $('#er').textContent = L('Câu trả lời ở câu sau không còn khớp nên cần chọn lại.', 'Your answer to a later question no longer fits and has to be chosen again.');
   }
   function submit() {
     if (locked || !loaded || !all()) return;
@@ -274,8 +278,8 @@ function ask(t) {
     if (locked) return e.key === 'Enter' ? hit($('#ag')) : undefined;
     const [w, j] = W.at, box = w === 'p' || w === 'c' ? $(`.ask[data-j="${j}"]`) : $('#test');
     if (+e.key >= 1 && box) hit($$({ p: '[data-k]', c: '[data-c]', w: '[data-w]', t: '[data-t]' }[w], box)[+e.key - 1]);
-    else if (e.key === 'Backspace') { e.preventDefault(); go1(-1); draw(); }
-    else if (e.key === 'Enter' && (text || !e.target.closest('button'))) { e.preventDefault(); if (all()) submit(); else if (w === 'p' && full(+j)) { go1(1); draw(); } }
+    else if (e.key === 'Backspace') { e.preventDefault(); if (w === 'p' && W.step) turn(-1); else { go1(-1); draw(); } }
+    else if (e.key === 'Enter' && (text || !e.target.closest('button'))) { e.preventDefault(); if (here1()) onward(); else if (w === 'p' && full(+j)) { go1(1); draw(); } }
   };
   $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`;
   // last on purpose: an image from the cache is ready at once and draws the question immediately
