@@ -10,7 +10,7 @@ const save = () => { if (!store.set(key(who), JSON.stringify(rec))) throw new Ap
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), bytes = s => new TextEncoder().encode(s);
 const slow = async s => hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(D.study), iterations: ROUNDS }, await crypto.subtle.importKey('raw', bytes(s), 'PBKDF2', false, ['deriveBits']), 256));
 
-if ('serviceWorker' in navigator && !D.demo) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !D.demo && !D.trial) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 window.OFFLINE = async (method, path, body) => {
   if (path === '/api/login') {
@@ -100,7 +100,7 @@ window.OFFLINE.download = () => {
   load();
   const a = document.createElement('a'), n = rec.answers.length;
   a.href = URL.createObjectURL(new Blob([toCSV()], { type: 'text/csv;charset=utf-8' }));
-  a.download = `${D.plans[who].code}-study-${ID}-${n}-images.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  a.download = `${D.plans[who].code}-study-${ID}-${n}-of-${D.plans[who].tasks.length}-images.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   rec.sent = n; save(); return a.download;
 };
 window.OFFLINE.unsaved = () => { load(); return rec ? rec.answers.length - Math.min(rec.sent || 0, rec.answers.length) : 0; };

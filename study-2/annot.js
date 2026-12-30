@@ -26,6 +26,16 @@ const bindSave = () => { const b = $('#file'); if (b) b.onclick = () => { try {
   const name = window.OFFLINE.download(); let p = $('#saved'); if (!p) { p = document.createElement('p'); p.id = 'saved'; p.className = 'ok sm'; p.role = 'status'; b.parentElement.after(p); }
   p.textContent = L(`✓ Đã tải ${name}. File nằm trong thư mục tải về (Downloads).`, `✓ ${name} was downloaded. It is in your Downloads folder.`); const n = $('#newer'); if (n) n.remove();
 } catch (e) { alert(say(e)); } }; };
+/* the button in the question window: the finished images so far, as a file that can be sent at once */
+function saveNow(n, N) {
+  $$('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'), to = window.STUDY.intro.return_to; d.className = 'toast'; d.role = 'status';
+  try {
+    if (!n) d.textContent = L('Chưa có ảnh nào làm xong để lưu vào file.', 'No finished image to put in a file yet.');
+    else { const f = window.OFFLINE.download(); d.textContent = L(`✓ Đã lưu ${n} / ${N} ảnh vào file ${f} (thư mục Downloads). Bạn có thể gửi file này ngay${to ? ` cho ${to}` : ''}, rồi làm tiếp và gửi file mới sau.`, `✓ ${n} of ${N} images are saved in ${f} (Downloads folder). You can send this file now${to ? ` to ${to}` : ''}, go on, and send a newer file later.`); }
+  } catch (e) { d.textContent = say(e); }
+  document.body.append(d); setTimeout(() => d.remove(), 9000);
+}
 const day = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 async function boot() {
@@ -61,7 +71,7 @@ function home() {
   const fin = window.OFFLINE && me.studies.some(s => s.finished);
   show(`<div class="narrow"><div class="row between"><div><h1>${L('Việc của bạn', 'Your tasks')}</h1><p class="mut">${esc(me.name || me.code)}</p></div><span class="row">${langBtn()}<button id="out" class="sm">${L('Thoát', 'Log out')}</button></span></div>
    ${c || `<p>${L('Bạn chưa được giao việc nào. Nhóm nghiên cứu sẽ báo khi có.', 'You have no tasks yet. The study team will let you know.')}</p>`}
-   ${window.OFFLINE && me.studies.some(s => s.done) ? `<div class="note ${fin ? '' : 'warn'}"><p>${fin ? sendText() : L('Câu trả lời đang được lưu trong trình duyệt này. Hãy làm tiếp trên cùng máy và cùng trình duyệt; thỉnh thoảng tải file CSV về để dự phòng.', 'Your answers are kept in this browser. Please continue on the same computer and browser, and download the CSV file now and then as a spare copy.')}</p>${newer()}<p class="row" style="margin:0">${saveBtn()}${window.STUDY.demo ? ` <button id="reset">${L('Làm lại từ đầu', 'Start over')}</button>` : ''}</p></div>` : ''}
+   ${window.OFFLINE && me.studies.some(s => s.done) ? `<div class="note ${fin ? '' : 'warn'}"><p>${fin ? sendText() : L('Câu trả lời đang được lưu trong trình duyệt này. Hãy làm tiếp trên cùng máy và cùng trình duyệt; có thể tải file CSV và gửi cho nhóm nghiên cứu bất cứ lúc nào, kể cả khi chưa làm xong.', 'Your answers are kept in this browser. Please continue on the same computer and browser, and you can download the CSV file and send it to the study team at any time, also before you finish.')}</p>${newer()}<p class="row" style="margin:0">${saveBtn()}${window.STUDY.demo ? ` <button id="reset">${L('Làm lại từ đầu', 'Start over')}</button>` : ''}</p></div>` : ''}
    ${window.OFFLINE && !window.STUDY.demo ? `<p class="sm"><button id="load" class="quiet sm">${L('Đã làm ở máy khác? Mở file CSV để làm tiếp', 'Worked on another computer? Open your CSV file to go on')}</button></p><p class="err" id="le" role="alert"></p>` : ''}</div>`);
   if ($('#load')) $('#load').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv,text/csv'; i.onchange = async () => { try { await window.OFFLINE.open(i.files[0]); boot(); } catch (e) { $('#le').textContent = say(e.status === undefined ? new ApiError('not_an_answer_file', 400) : e); } }; i.click(); };
   bindLang(home); bindSave();
@@ -166,14 +176,14 @@ function ask(t) {
   let on = null, h0 = null, loaded = false, locked = false, sent = false, dead = false;                 // on: the clock runs since
   const tick = () => { if (on !== null) { const x = performance.now(); W.pend += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
-  show(`<div class="top"><h1 id="where"><span></span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${langBtn()}<button id="rest" class="sm"></button></div>
+  show(`<div class="top"><h1 id="where"><span></span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${langBtn()}${window.OFFLINE ? '<button id="save" class="sm"></button>' : ''}<button id="rest" class="sm"></button></div>
    <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}"><img src="${imgURL(t.pub, v.key, 'm')}" alt=""></button><figcaption></figcaption></figure>`).join('')}</div><div id="info"></div><p class="flag"><button id="bad" class="quiet sm" hidden></button></p></div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
   /* the words around the question; the question itself is in draw(). Switching the language touches words only: choices, clock and images stay */
   const loading = () => { $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`; }; let side = loading;             // until the images are there
   const label = () => {
     if (!W.langs.includes(lang)) W.langs.push(lang);
-    $('#where span').textContent = `${L('Ảnh', 'Image')} ${t.pos} / ${t.total}`; $('#rest').textContent = `❚❚ ${L('Tạm dừng', 'Pause')}`; $('#info').innerHTML = card(t.info);
+    $('#where span').textContent = `${L('Ảnh', 'Image')} ${t.pos} / ${t.total}`; $('#rest').textContent = `❚❚ ${L('Tạm dừng', 'Pause')}`; $('#info').innerHTML = card(t.info); if ($('#save')) $('#save').textContent = `⤓ ${L('Lưu file CSV', 'Save CSV')}`;
     st.views.forEach((v, j) => { const b = $(`[data-z="${j}"]`); b.setAttribute('aria-label', L('Phóng to', 'Enlarge')); $('img', b).alt = v[lang]; b.nextElementSibling.innerHTML = `${esc(v[lang])} · <span>${touch ? L('chạm để phóng to', 'tap to enlarge') : L('bấm để phóng to', 'click to enlarge')}</span>`; });
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   };
@@ -192,6 +202,7 @@ function ask(t) {
   const prevImage = () => { if (!locked && confirm(L('Mở lại ảnh trước để trả lời lại? Câu trả lời cũ vẫn được ghi lại.', 'Open the previous image and answer it again? The earlier answer stays on record.'))) undo(); };
 
   /* pause: the images are covered and the clock stands still; the image goes on exactly where it was */
+  if ($('#save')) $('#save').onclick = () => { if (!locked) { keepW(); saveNow(t.pos - 1, t.total); } };
   $('#rest').onclick = () => {
     if (locked) return;
     keepW(); on = null; const p0 = performance.now(), d = document.createElement('dialog'); d.className = 'pause'; d.id = 'paused';
