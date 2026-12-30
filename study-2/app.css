@@ -85,3 +85,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.bar i,.mini i{transition:width .25s}}
 /* short buttons in tables and lists stay on one line */
 td .btn.sm,td button.sm,.todo .btn,.todo button{white-space:nowrap;flex:none}
+/* a share with its interval on a line from 0 to 100% */
+.spot{position:relative;display:block;height:18px;margin:0 6px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}.spot i{position:absolute;top:0;height:18px}.spot .ci{top:7px;height:4px;border-radius:2px;background:var(--s1);opacity:.4}.spot .dot{top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--bg)}.spot .g{border-left:2px dotted var(--mut)}.spot .m{border-left:2px solid var(--ink);opacity:.55}
+.ax{display:flex;justify-content:space-between;font-weight:400;font-size:12px;color:var(--mut)}.key .k-g,.key .k-m{width:0;height:13px;border-radius:0;background:none;vertical-align:-2px;border-left:2px dotted var(--mut)}.key .k-m{border-left:2px solid var(--ink);opacity:.7}
+.lk{border:0;background:none;padding:0;min-height:0;font-weight:600;text-align:left}.lk:hover{text-decoration:underline}.dv td span{min-width:54px}.dv .clear{font-weight:700;outline:1.5px solid var(--ink);outline-offset:-1.5px}
