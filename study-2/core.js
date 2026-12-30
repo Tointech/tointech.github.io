@@ -9,6 +9,13 @@ const store = {
 };
 let lang = store.get('dc-lang') || 'vi';
 const L = (vi, en) => lang === 'en' ? en : vi;
+/* the levels of confidence: [name, what it means]. Five as in ExCL; studies made before 2026-12-30 had three */
+const SURE = n => n === 3 ? [[L('Không chắc', 'Not sure')], [L('Khá chắc', 'Fairly sure')], [L('Rất chắc', 'Very sure')]] : [
+  [L('Đoán', 'Guess'), L('Tôi chỉ đoán.', 'I am only guessing.')],
+  [L('Ít chắc', 'Slightly sure'), L('Tôi nghiêng về câu trả lời này, nhưng rất dễ sai.', 'I lean towards this answer, but it could easily be wrong.')],
+  [L('Khá chắc', 'Moderately sure'), L('Tôi nghĩ mình đúng nhiều hơn sai.', 'I think it is more likely right than wrong.')],
+  [L('Rất chắc', 'Very sure'), L('Tôi chỉ còn chút nghi ngờ.', 'Only a small doubt is left.')],
+  [L('Gần như chắc chắn', 'Almost certain'), L('Tôi sẽ ngạc nhiên nếu câu trả lời này sai.', 'I would be surprised if it were wrong.')]];
 
 class ApiError extends Error { constructor(code, status) { super(code); this.status = status; } }
 async function api(method, path, body) {
