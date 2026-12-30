@@ -122,6 +122,7 @@ function questionPage() {
    ${st.chain ? `<p>${L('Khi hỏi cả ba câu: loại đã bị loại trừ thì không chọn được ở câu sau, và tên phải là một trong hai loại bạn vừa chọn.', 'When all three are asked, a type that you ruled out cannot be chosen afterwards, and the last answer must be one of the two types you chose just before.')}</p>` : ''}
    ${st.confidence ? `<p>${L('Với mỗi câu trả lời, bạn cho biết mình chắc đến mức nào là câu đó đúng:', 'For every answer you say how sure you are that it is right:')}</p><ul class="levels">${SURE(st.conf_levels).map(([x, why], i) => `<li><b>${i + 1}. ${x}</b>${why ? `: ${why}` : ''}</li>`).join('')}</ul>` : ''}
    ${st.want_test && F.includes('name') ? `<p>${L('Sau khi chọn tên, ở mục “Yêu cầu thêm xét nghiệm”, bạn cho biết có cần thêm xét nghiệm (ví dụ blood testing) để xác nhận tên đó không. Nếu có, bạn chọn trong danh sách hoặc tự điền tên xét nghiệm. Sẽ không có xét nghiệm nào được làm.', 'After naming the type, under “Request additional test”, you say whether you would need another test (for example blood testing) to confirm it. If yes, you choose the test from a list or write your own. No test will be done.')}</p>` : ''}
+   <p>${L('Vị trí các loại trên màn hình được xáo trộn lại sau mỗi ảnh, nên hãy đọc tên trước khi bấm.', 'The types change places on the screen after every image, so read the name before you press.')}</p>
    <p>${L('Mỗi câu hỏi là một trang riêng; tiêu đề cho biết bạn đang ở ảnh nào, câu nào. Bạn quay lại sửa câu trước được cho đến khi bấm “Ảnh tiếp theo”.', 'Each question has its own page; the title says which image and which question you are at. You can go back to an earlier question until you press “Next image”.')}</p>
    <p>${L('Bạn sẽ không được báo đúng hay sai. Thời gian trả lời được ghi lại, nhưng không có giới hạn. Muốn nghỉ, hãy bấm “Tạm dừng”: đồng hồ sẽ dừng.', 'You will not be told whether an answer is right. Answer times are recorded, but there is no time limit. To take a break, press “Pause”: the clock stops.')}</p>`;
 }
@@ -166,7 +167,7 @@ async function next() {
 }
 
 function ask(t) {
-  const forms = t.form === 'chain' ? ['exclude', 'top2', 'name'] : [t.form], K = st.order, KEY = keep(t), N = forms.length, touch = matchMedia('(hover: none)').matches;
+  const forms = t.form === 'chain' ? ['exclude', 'top2', 'name'] : [t.form], K = t.order || st.order, KEY = keep(t), N = forms.length, touch = matchMedia('(hover: none)').matches;
   let was = null; try { was = JSON.parse(store.get(KEY) || 'null'); } catch (e) { /* unreadable: start the image again */ }
   if (was && was.v !== 3) was = null;                                    // begun on an older version of the page
   /* W: everything about this image. It is written to the browser after every click, so a closed tab, a crash or a pause loses nothing.
@@ -296,7 +297,7 @@ function ask(t) {
   function send(part) {
     const last = JSON.stringify(W);                                     // if the answer cannot be stored, the image is still there afterwards
     locked = true; on = null; draw();
-    const body = { hidden_ms: Math.round(W.hid), restarts: W.redo, breaks: W.br, paused_ms: Math.round(W.paused), zoomed: W.zoom, problem: W.problem, problem_note: W.note, lang: [...W.langs].sort().join('+'), ...part };
+    const body = { hidden_ms: Math.round(W.hid), restarts: W.redo, breaks: W.br, paused_ms: Math.round(W.paused), zoomed: W.zoom, problem: W.problem, problem_note: W.note, order: K, lang: [...W.langs].sort().join('+'), ...part };
     store.set(KEY, last);
     let tries = 0;
     const go = async () => {
