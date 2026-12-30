@@ -355,7 +355,15 @@ function ask(t) {
   });
 }
 
+/* the end of a trial run: the answers are stored at once and the admin can look at them */
+async function trialDone(canUndo) {
+  const draw = (x, b = '') => { show(`<div class="narrow">${langRow()}<h1>${L('Xong lượt chạy thử', 'Finished: trial run')}</h1>${x()}<p class="row">${b && b()}${canUndo ? `<button id="prev">↶ ${L('Sửa ảnh cuối', 'Change the last image')}</button>` : ''}</p></div>`); bindLang(() => draw(x, b)); bindSave(); if ($('#prev')) $('#prev').onclick = undo; };
+  draw(() => `<p class="mut">${L('Đang lưu câu trả lời vào app…', 'Storing the answers in the app…')}</p>`);
+  try { const to = await window.TRIAL(); draw(() => `<p>${L('Câu trả lời đã được lưu vào app, không cần tải CSV. Annotator thật sẽ thấy ở đây hai bước: tải file CSV và gửi cho bạn.', 'The answers are stored in the app; no CSV file is needed. Real annotators see two steps here: download the CSV file and send it to you.')}</p>`, () => `<a class="btn go" id="see" href="${to}">${L('Xem confusion matrix của lượt này', 'See the confusion matrix of this run')} →</a>${saveBtn()}`); }
+  catch (e) { draw(() => `<p>${L('Chưa lưu được vào app. Hãy tải file CSV rồi bấm “Import file kết quả” trong app.', 'The answers could not be stored in the app. Download the CSV file and use “Import answer files” in the app.')}</p>`, saveBtn); }
+}
 function done(canUndo) {
+  if (window.TRIAL) return trialDone(canUndo);
   const to = (window.OFFLINE && window.STUDY.intro.return_to) || '';
   show(`<div class="narrow">${langRow()}<h1>${L('Xong rồi, cảm ơn bạn!', 'Finished, thank you!')}</h1>${window.OFFLINE ? window.STUDY.demo ? `<p>${sendText()}</p><p class="row">${saveBtn()}</p>` : `<p>${L('Còn hai bước để chúng tôi nhận được câu trả lời của bạn:', 'Two steps are left before we have your answers:')}</p>
    <ol class="howto"><li><p>${L('Tải file câu trả lời.', 'Download the file with your answers.')}</p><p class="row">${saveBtn().replace('<button', '<button class="go"')}</p></li><li><p>${L('Gửi file đó cho nhóm nghiên cứu', 'Send that file to the study team')}${to ? `: <b>${esc(to)}</b>` : L(', theo cách bạn đã nhận đường link này.', ', the same way you received this link.')}</p>${/^[^@\s]+@[^@\s]+$/.test(to) ? `<p><a class="btn" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`${st.name} – ${me.code}`)}&body=${encodeURIComponent(L('Tôi gửi kèm file câu trả lời (CSV).', 'My answers (CSV file) are attached.'))}">${L('Soạn e-mail (nhớ đính kèm file)', 'Write the e-mail (remember to attach the file)')}</a></p>` : ''}</li></ol>` : `<p>${L('Tất cả câu trả lời đã được lưu. Bạn có thể đóng trang này.', 'All your answers are saved. You can close this page.')}</p>`}<p class="row">${canUndo ? `<button id="prev">↶ ${L('Sửa ảnh cuối', 'Change the last image')}</button>` : ''}<button id="b">${L('Về danh sách', 'Back to my tasks')}</button></p><p class="mut sm">${esc(st.credit)}</p></div>`);

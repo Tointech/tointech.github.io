@@ -98,3 +98,7 @@ td .btn.sm,td button.sm,.todo .btn,.todo button{white-space:nowrap;flex:none}
 @media(prefers-color-scheme:dark){body.admin .f-exclude{--acc:#ff9087;--acc-soft:#3a1f1d;--heat:192,54,44}body.admin .f-top2{--acc:#f0c060;--acc-soft:#3a2f16;--heat:150,104,0}body.admin .f-name{--acc:#63c994;--acc-soft:#17322a;--heat:26,128,74}}
 .mxgal .g .cap{flex-direction:column;align-items:flex-start;gap:0}.mxgal .g .cap span{text-align:left!important}
 a.who{font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}tr.link:hover .btn{border-color:var(--acc);color:var(--acc)}
+body.busy::before{content:"";position:fixed;z-index:50;top:0;left:0;height:3px;width:30%;background:var(--acc);animation:busy 1.1s ease-in-out infinite}@keyframes busy{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.key{flex-wrap:wrap;gap:4px 16px}.key span{white-space:normal}.ax{min-width:110px}.panel{min-width:0}.panel:has(>table){overflow-x:auto}
+@media(max-width:820px){.admin .shell{grid-template-rows:auto 1fr;min-height:0}.cards{grid-template-columns:minmax(0,1fr)!important}td[style*=anywhere]{min-width:150px}}
+@media(max-width:560px){.pics figure:only-child{flex-basis:100%}}

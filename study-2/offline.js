@@ -81,6 +81,12 @@ function toCSV() {
   if (!R.length) R.push([...head, ...Array(COLS.length - head.length).fill('')]);
   return '\ufeff' + [COLS, ...R].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
+/* a trial run is served by the app itself to a signed-in admin: its answers go straight in, through the same door as a returned file */
+if (D.trial) window.TRIAL = async () => {
+  const r = await fetch('/api/admin/import', { method: 'POST', headers: { 'X-File-Name': `trial-${D.plans[who].code}.csv`, 'Content-Type': 'application/octet-stream' }, body: toCSV() });
+  if (!r.ok) throw new Error('import');
+  return `/admin#/study/${ID}/who/${(await r.json()).person}`;
+};
 function parse(text) {
   text = text.replace(/^\ufeff/, '');
   const line = text.split('\n', 1)[0], d = [',', ';', '\t'].sort((a, b) => line.split(b).length - line.split(a).length)[0], R = [[]]; let x = '', q = false;
