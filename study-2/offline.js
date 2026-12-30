@@ -36,10 +36,10 @@ window.OFFLINE = async (method, path, body) => {
   const P = D.plans[who], T = P.tasks, base = `/api/me/studies/${ID}`, A = new Map(rec.answers.map(a => [a.pos, a])), i = T.findIndex(t => !A.has(t.pos)), t = T[i];
   const n = T.filter(x => A.has(x.pos)).length, before = i < 0 ? T[T.length - 1] : T[i - 1];
   const canUndo = !!before && A.has(before.pos) && !(t && rec.back[t.pos]);
-  if (path === '/api/me') return { code: P.code, name: '', studies: [{ id: ID, name: D.intro.name, kind: D.intro.kind, status: 'open', lang: D.intro.lang, due: D.intro.due, images: D.intro.images, minutes: D.intro.minutes, total: rec.started ? T.length : null, done: n, finished: rec.started && i < 0 }] };
+  if (path === '/api/me') return { code: P.code, name: '', studies: [{ id: ID, name: D.intro.name, kind: D.intro.kind, status: 'open', due: D.intro.due, images: D.intro.images, minutes: D.intro.minutes, total: rec.started ? T.length : null, done: n, finished: rec.started && i < 0 }] };
   if (path === '/api/me/logout') { store.del(WHO); who = rec = null; return { ok: true }; }
   if (path === base) return { ...D.intro, images: D.intro.kind === 'label' ? T.length : D.intro.images, order: P.order, started: rec.started };
-  if (path === base + '/start') { rec.started = true; rec.agreed = rec.agreed || new Date().toISOString(); save(); return { ok: true }; }
+  if (path === base + '/start') { rec.started = true; if (!rec.agreed) { rec.agreed = new Date().toISOString(); rec.version = D.intro.words[body.lang || D.intro.lang].version; } save(); return { ok: true }; }
   if (path === base + '/undo') {
     if (!canUndo) throw new ApiError('nothing_to_undo', 409);
     const a = A.get(before.pos), b = a.body, S = b.steps;
@@ -68,12 +68,13 @@ let queue = Promise.resolve(); const asked = new Set();
 const ahead = L => { if (navigator.serviceWorker && navigator.serviceWorker.controller) L.forEach(t => D.intro.views.forEach(v => { const u = `img/${t.pub}-${v.key}.jpg`; if (!asked.has(u)) { asked.add(u); queue = queue.then(() => fetch(u)).then(r => { if (!r.ok) asked.delete(u); }, () => { asked.delete(u); }); } })); };
 
 // ---------------------------------------------------------------- the CSV file
-const COLS = ['study', 'person', 'key', 'agreed_at', 'agreed_version', 'pos', 'phase', 'asked', 'image', 'taken_back', 'step', 'form', 'picks', 'confidence', 'want_test', 'tests', 'test_note', 'test_ms', 'ms', 'ms_first', 'hidden_ms', 'restarts', 'breaks', 'paused_ms', 'zoomed', 'image_failed', 'problem', 'problem_note', 'opens', 'answered_at', 'confidence_levels'];
+const COLS = ['study', 'person', 'key', 'agreed_at', 'agreed_version', 'pos', 'phase', 'asked', 'image', 'taken_back', 'step', 'form', 'picks', 'confidence', 'want_test', 'tests', 'test_note', 'test_ms', 'ms', 'ms_first', 'hidden_ms', 'restarts', 'breaks', 'paused_ms', 'zoomed', 'image_failed', 'problem', 'problem_note', 'opens', 'answered_at', 'confidence_levels', 'language'];
 const cell = x => { x = x === true ? '1' : x === false ? '0' : String(x ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",;\t\r\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+const agreedTo = () => rec.version || D.intro.words[D.intro.lang].version;             // before the language could be switched there was one text
 function toCSV() {
-  const T = new Map(D.plans[who].tasks.map(t => [t.pos, t])), head = ['s' + D.study, D.plans[who].code, 'k' + who.slice(0, 16), rec.agreed || '', rec.agreed ? D.intro.version : ''], R = [];
+  const T = new Map(D.plans[who].tasks.map(t => [t.pos, t])), head = ['s' + D.study, D.plans[who].code, 'k' + who.slice(0, 16), rec.agreed || '', rec.agreed ? agreedTo() : ''], R = [];
   [...rec.answers].sort((a, b) => a.pos - b.pos).forEach(a => {
-    const t = T.get(a.pos) || {}, b = a.body, m = [b.hidden_ms || 0, b.restarts || 0, b.breaks || 0, b.paused_ms || 0, !!b.zoomed, !!b.image_failed, b.problem || '', (b.problem_note || '').replace(/\s+/g, ' '), a.opens, a.at, D.intro.conf_levels];
+    const t = T.get(a.pos) || {}, b = a.body, m = [b.hidden_ms || 0, b.restarts || 0, b.breaks || 0, b.paused_ms || 0, !!b.zoomed, !!b.image_failed, b.problem || '', (b.problem_note || '').replace(/\s+/g, ' '), a.opens, a.at, D.intro.conf_levels, b.lang || ''];
     const put = (steps, back) => (steps.length ? steps : [null]).forEach((s, i) => R.push([...head, a.pos, t.phase, t.form, a.pub || t.pub, back, s ? i : '', ...(s ? [s.form, s.picks.join('+'), s.conf, s.want_test, (s.tests || []).join('+'), (s.test_note || '').replace(/\s+/g, ' '), s.test_ms || 0, s.ms, s.ms_first] : Array(9).fill('')), ...m]));
     put(b.steps, 0); (b.undone || []).forEach((u, i) => { if (u.length) put(u, i + 1); });
   });
@@ -115,11 +116,11 @@ window.OFFLINE.open = async file => {
     if (!A.has(p)) A.set(p, { pos: p, pub: r.image, steps: {} });
     const a = A.get(p), k = num(r.taken_back);
     if (r.form) (a.steps[k] = a.steps[k] || [])[num(r.step)] = { form: r.form, picks: r.picks.split('+'), conf: num(r.confidence) || null, want_test: r.want_test === '1', tests: (r.tests || '').split('+').filter(Boolean), test_note: (r.test_note || '').replace(/^'(?=[=+\-@])/, ''), test_ms: num(r.test_ms), ms: num(r.ms), ms_first: r.ms_first === '' ? null : num(r.ms_first) };
-    if (!k) { a.at = r.answered_at; a.opens = num(r.opens) || 1; a.body = { hidden_ms: num(r.hidden_ms), restarts: num(r.restarts), breaks: num(r.breaks), paused_ms: num(r.paused_ms), zoomed: r.zoomed === '1', image_failed: r.image_failed === '1', problem: r.problem, problem_note: r.problem_note.replace(/^'(?=[=+\-@])/, '') }; }
+    if (!k) { a.at = r.answered_at; a.opens = num(r.opens) || 1; a.body = { hidden_ms: num(r.hidden_ms), restarts: num(r.restarts), breaks: num(r.breaks), paused_ms: num(r.paused_ms), zoomed: r.zoomed === '1', image_failed: r.image_failed === '1', problem: r.problem, problem_note: r.problem_note.replace(/^'(?=[=+\-@])/, ''), lang: r.language || '' }; }
   });
   const L = [...A.values()].filter(a => a.body).map(({ steps, body, ...a }) => { const u = Object.keys(steps).map(Number).filter(Boolean).sort((x, y) => x - y).map(k => steps[k]); return { ...a, body: { ...body, steps: steps[0] || [], ...(u.length ? { undone: u } : {}) } }; });
   if (L.length < rec.answers.length) throw new ApiError('less_in_file', 409);
-  rec = { ...rec, started: !!R[0].agreed_at || rec.started, agreed: rec.agreed || R[0].agreed_at || undefined, answers: L, levels: D.intro.conf_levels, back: {}, sent: L.length }; save();
+  rec = { ...rec, started: !!R[0].agreed_at || rec.started, agreed: rec.agreed || R[0].agreed_at || undefined, version: rec.agreed ? rec.version : R[0].agreed_version || undefined, answers: L, levels: D.intro.conf_levels, back: {}, sent: L.length }; save();
   return L.length;
 };
 window.OFFLINE.reset = () => { store.del(key(who)); store.del(WHO); who = rec = null; };

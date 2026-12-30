@@ -23,6 +23,8 @@ label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{margin-top:3px;c
 .card{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
 .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin:16px 0}.types .card{margin:0}
 .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.thumbs button,.pics button{padding:0;border:0;background:none;min-height:0;display:block;border-radius:6px;overflow:hidden;cursor:zoom-in}.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.langs{display:inline-flex;flex:none}.langs button{border-radius:0;color:var(--mut)}.langs button:first-child{border-radius:6px 0 0 6px}.langs button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.langs [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}.langrow{text-align:right;margin-bottom:4px}
+#info{display:contents}
 .top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .task{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .pics figure{margin:0}.pics img{width:100%;max-height:74vh;object-fit:contain;background:var(--soft);display:block}.pics figcaption{font-size:14px;color:var(--mut);padding-top:4px}

@@ -1,4 +1,5 @@
-/* The participant page. The wording follows the language that the study team fixed for the study, so that everyone reads the same questions. */
+/* The participant page. People can switch between English and Vietnamese on every page, also inside a question; technical terms are English in both.
+   The language used for every image is stored with the answer. */
 'use strict';
 (() => {
 const app = $('#app');
@@ -36,8 +37,13 @@ async function boot() {
   home();
 }
 
-function langBtn() { return `<button id="lang" class="sm">${lang === 'en' ? 'Tiếng Việt' : 'English'}</button>`; }
-function bindLang(again) { $('#lang').onclick = () => { lang = lang === 'en' ? 'vi' : 'en'; store.set('dc-lang', lang); again(); }; }
+/* the switch EN | VI. Until somebody has chosen, the language of the study counts */
+const setLang = g => { lang = document.documentElement.lang = g; };
+setLang(store.get('dc-lang') || (window.STUDY ? window.STUDY.intro.lang : lang));
+const langBtn = () => `<span class="langs" role="group" aria-label="Language / Ngôn ngữ">${[['en', 'English'], ['vi', 'Tiếng Việt']].map(([g, x]) => `<button class="sm" data-lang="${g}" lang="${g}" title="${x}" aria-label="${x}" aria-pressed="${lang === g}">${g.toUpperCase()}</button>`).join('')}</span>`;
+const langRow = () => `<div class="langrow">${langBtn()}</div>`;
+function bindLang(again) { $$('[data-lang]').forEach(b => b.onclick = () => { if (lang === b.dataset.lang) return; store.set('dc-lang', b.dataset.lang); setLang(b.dataset.lang); again(); const x = $(`[data-lang="${lang}"]`); if (x) x.focus({ preventScroll: true }); }); }
+const words = () => st.words[lang];                         // the texts of the study in the language of the moment
 
 function login(err = '') {
   const demo = window.STUDY && window.STUDY.demo;
@@ -45,7 +51,7 @@ function login(err = '') {
    ${demo ? `<div class="note">${L('Đây là bản demo. Không có gì được gửi đi: câu trả lời chỉ nằm trong trình duyệt của bạn.', 'This is a demo. Nothing is sent: your answers stay in your browser.')}</div>` : `<p>${L('Nhập mã cá nhân mà nhóm nghiên cứu đã gửi cho bạn.', 'Enter the personal code that the study team sent you.')}</p>`}
    <form id="f"><label class="f">${L('Mã của bạn', 'Your code')}<input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="S01-XXXXXXXX" value="${esc(demo || '')}" required></label>
    <p class="err" role="alert" style="min-height:24px;margin:8px 0">${esc(err)}</p><button class="go">${demo ? L('Thử ngay', 'Try it') : L('Vào', 'Continue')}</button></form>${demo ? `<p style="margin-top:28px"><a href="admin.html">${L('Xem trang của nhóm nghiên cứu (dữ liệu mô phỏng)', 'See the study team’s page (simulated data)')}</a></p>` : ''}</div>`);
-  $('#code').focus(); bindLang(login);
+  $('#code').focus(); bindLang(() => { const c = $('#code').value; login(); $('#code').value = c; });
   $('#f').onsubmit = async e => { e.preventDefault(); try { await api('POST', '/api/login', { code: $('#code').value }); boot(); } catch (x) { $('.err').textContent = say(x); } };
 }
 
@@ -69,18 +75,21 @@ const sendText = () => window.STUDY.demo ? L('Bản demo: file kết quả chỉ
 
 async function open(id) {
   try { st = await api('GET', `/api/me/studies/${id}`); } catch (e) { return fail(e, () => open(id)); }
-  lang = st.lang; document.documentElement.lang = lang;               // fixed wording inside a study
+  if (!store.get('dc-lang')) setLang(st.lang);
   if (st.started) return next();
-  const list = st.info.split('\n').filter(x => x.trim());
-  show(`<div class="narrow"><h1>${esc(st.name)}</h1><p>${esc(list[0])}</p><ul>${list.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  consent();
+}
+function consent() {
+  const list = words().info.split('\n').filter(x => x.trim());
+  show(`<div class="narrow">${langRow()}<h1>${esc(st.name)}</h1><p>${esc(list[0])}</p><ul>${list.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
    <p class="mut">${st.kind === 'entry' ? L(`Trước hết là phần hướng dẫn, sau đó là entry test gồm ${st.images} ảnh.`, `First the instructions, then the entry test with ${st.images} images.`) : L(`Trước hết là phần hướng dẫn, sau đó tối đa ${st.images} ảnh.`, `First the instructions, then up to ${st.images} images.`)} ${L(`Khoảng ${st.minutes} phút, có thể tạm dừng bất cứ lúc nào.`, `About ${st.minutes} minutes; you can pause at any time.`)}${st.due ? ` ${L('Hạn', 'Please finish by')}: ${day(st.due)}.` : ''}</p>
    <p class="mut phone">${L('Ảnh xem trên máy tính sẽ rõ hơn điện thoại.', 'The images are easier to judge on a computer than on a phone.')}</p>
    <label class="c"><input type="checkbox" id="ok"><span>${L('Tôi đã đọc thông tin về nghiên cứu và đồng ý tham gia.', 'I have read the study information and I agree to take part.')}</span></label>
    <p style="margin-top:18px"><button class="go" id="g" disabled>${L('Tiếp tục', 'Continue')}</button> <button id="b">${L('Quay lại', 'Back')}</button></p></div>`);
   $('#ok').onchange = e => { $('#g').disabled = !e.target.checked; };
-  $('#g').onclick = () => learn(+store.get(PAGE()) || 0); $('#b').onclick = back;
+  $('#g').onclick = () => { st.read = lang; learn(+store.get(PAGE()) || 0); }; $('#b').onclick = back; bindLang(consent);          // another language is another text: agree to that one
 }
-const back = () => { lang = store.get('dc-lang') || lang; boot(); };
+const back = () => boot();
 
 /* what the dataset knows about the person, as a plain label below the images; nothing known: no label */
 const SITE = { 'head, neck or face': 'đầu, cổ hoặc mặt', trunk: 'thân mình', hand: 'bàn tay', foot: 'bàn chân', 'upper extremity': 'chi trên', 'lower extremity': 'chi dưới', genital: 'vùng sinh dục' };
@@ -88,13 +97,13 @@ const card = info => {
   const x = info ? [[L('Tuổi', 'Age'), info.age], [L('Giới tính', 'Sex'), info.sex && L({ male: 'nam', female: 'nữ' }[info.sex] || info.sex, info.sex)], [L('Vị trí trên cơ thể', 'Body site'), info.site && L(SITE[info.site] || info.site, info.site)]].filter(([, v]) => v !== undefined && v !== '') : [];
   return x.length ? `<div class="label"><b>${L('Thông tin', 'Information')}</b>${x.map(([k, v]) => `<div>${k}: ${esc(v)}</div>`).join('')}</div>` : '';
 };
-const shots = pub => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: v[st.lang] }));
+const shots = pub => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: v[lang] }));
 /* The instructions: the images, the questions, one page per type, then a check that everything was read. Only that last page opens the test.
    This is a document, not a test: nothing is asked and nothing is scored. `again` = opened from the last page, to read it once more. */
 const TYPE0 = 2;                                                           // the first page about a type
-const title = i => i === 0 ? L('Các ảnh', 'The images') : i === 1 ? L('Các câu hỏi', 'The questions') : st.text[st.order[i - TYPE0]][0];
+const title = i => i === 0 ? L('Các ảnh', 'The images') : i === 1 ? L('Các câu hỏi', 'The questions') : words().text[st.order[i - TYPE0]][0];
 function aboutPage() {
-  return `${st.about.map(x => `<p>${esc(x)}</p>`).join('')}<p>${L(`Mỗi ảnh thuộc một trong ${st.order.length} loại:`, `Every case is one of these ${st.order.length} types:`)}</p><ul>${st.order.map(k => `<li>${esc(st.text[k][0])}</li>`).join('')}</ul><p>${L('Mỗi loại có một trang mô tả ở phần sau.', 'Each type has its own page further on.')}</p>`;
+  return `${words().about.map(x => `<p>${esc(x)}</p>`).join('')}<p>${L(`Mỗi ảnh thuộc một trong ${st.order.length} loại:`, `Every case is one of these ${st.order.length} types:`)}</p><ul>${st.order.map(k => `<li>${esc(words().text[k][0])}</li>`).join('')}</ul><p>${L('Mỗi loại có một trang mô tả ở phần sau.', 'Each type has its own page further on.')}</p>`;
 }
 function questionPage() {
   const H = { exclude: L(`Chọn 1 đến ${st.exclude_max} loại mà bạn chắc chắn không phải.`, `Choose 1 to ${st.exclude_max} types that you are sure it is not.`), top2: L('Chọn đúng hai loại.', 'Choose exactly two types.'), name: L('Chọn một loại.', 'Choose one type.') }, F = st.forms;
@@ -102,7 +111,7 @@ function questionPage() {
   return `<ul class="asks">${F.map(f => `<li><b>${Q(f)}</b><br>${H[f]}</li>`).join('')}</ul>${mix ? `<p>${mix}</p>` : ''}
    ${st.chain ? `<p>${L('Khi hỏi cả ba câu: loại đã bị loại trừ thì không chọn được ở câu sau, và tên phải là một trong hai loại bạn vừa chọn.', 'When all three are asked, a type that you ruled out cannot be chosen afterwards, and the last answer must be one of the two types you chose just before.')}</p>` : ''}
    ${st.confidence ? `<p>${L('Với mỗi câu trả lời, bạn cho biết mình chắc đến mức nào là câu đó đúng:', 'For every answer you say how sure you are that it is right:')}</p><ul class="levels">${SURE(st.conf_levels).map(([x, why], i) => `<li><b>${i + 1}. ${x}</b>${why ? `: ${why}` : ''}</li>`).join('')}</ul>` : ''}
-   ${st.want_test && F.includes('name') ? `<p>${L('Sau khi chọn tên, ở mục “Yêu cầu thêm xét nghiệm”, bạn cho biết có cần thêm xét nghiệm (ví dụ xét nghiệm máu) để xác nhận tên đó không. Nếu có, bạn chọn trong danh sách hoặc tự điền tên xét nghiệm. Sẽ không có xét nghiệm nào được làm.', 'After naming the type, under “Request additional test”, you say whether you would need another test (for example blood testing) to confirm it. If yes, you choose the test from a list or write your own. No test will be done.')}</p>` : ''}
+   ${st.want_test && F.includes('name') ? `<p>${L('Sau khi chọn tên, ở mục “Yêu cầu thêm xét nghiệm”, bạn cho biết có cần thêm xét nghiệm (ví dụ blood testing) để xác nhận tên đó không. Nếu có, bạn chọn trong danh sách hoặc tự điền tên xét nghiệm. Sẽ không có xét nghiệm nào được làm.', 'After naming the type, under “Request additional test”, you say whether you would need another test (for example blood testing) to confirm it. If yes, you choose the test from a list or write your own. No test will be done.')}</p>` : ''}
    <p>${L('Mỗi câu hỏi là một trang riêng; tiêu đề cho biết bạn đang ở ảnh nào, câu nào. Bạn quay lại sửa câu trước được cho đến khi bấm “Ảnh tiếp theo”.', 'Each question has its own page; the title says which image and which question you are at. You can go back to an earlier question until you press “Next image”.')}</p>
    <p>${L('Bạn sẽ không được báo đúng hay sai. Thời gian trả lời được ghi lại, nhưng không có giới hạn. Muốn nghỉ, hãy bấm “Tạm dừng”: đồng hồ sẽ dừng.', 'You will not be told whether an answer is right. Answer times are recorded, but there is no time limit. To take a break, press “Pause”: the clock stops.')}</p>`;
 }
@@ -111,22 +120,24 @@ function learn(i, again) {
   const N = TYPE0 + st.order.length, k = st.order[i - TYPE0], X = k ? st.examples.filter(x => x.label === k) : [];
   if (!again) store.set(PAGE(), String(Math.min(i, N)));
   if (i >= N) return ready();
-  show(`<div class="learn"><div class="top"><span class="mut sm">${L('Hướng dẫn', 'Instructions')} ${i + 1} / ${N}</span><div class="bar"><i style="width:${100 * (i + 1) / N}%"></i></div></div>
-   <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(st.text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('') + card(x.info)).join('')}</div>`}
+  show(`<div class="learn"><div class="top"><span class="mut sm">${L('Hướng dẫn', 'Instructions')} ${i + 1} / ${N}</span><div class="bar"><i style="width:${100 * (i + 1) / N}%"></i></div>${langBtn()}</div>
+   <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(words().text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('') + card(x.info)).join('')}</div>`}
    <div class="row"><button class="go" id="g">${again ? L('Xong', 'Done') : L('Tiếp', 'Next')}</button>${i && !again ? `<button id="b">${L('Quay lại', 'Back')}</button>` : ''}</div></div>`);
   $$('[data-ex]').forEach(b => b.onclick = () => { const x = X.find(e => e.pub === b.dataset.ex); viewer(shots(x.pub), +b.dataset.j); });
+  bindLang(() => learn(i, again));
   if ($('#b')) $('#b').onclick = () => learn(i - 1);
   $('#g').onclick = () => again ? ready() : learn(i + 1);
 }
-function ready() {
+function ready(ticked) {
   const N = TYPE0 + st.order.length, test = st.kind === 'entry';
-  show(`<div class="narrow" id="ready"><h1>${L('Bạn đã đọc hết hướng dẫn chưa?', 'Have you read all the instructions?')}</h1><p>${L('Bấm vào một trang để đọc lại. Khi đã bắt đầu thì không xem lại được các trang này.', 'Open a page to read it again. Once you start, you cannot come back to these pages.')}</p>
+  show(`<div class="narrow" id="ready">${langRow()}<h1>${L('Bạn đã đọc hết hướng dẫn chưa?', 'Have you read all the instructions?')}</h1><p>${L('Bấm vào một trang để đọc lại. Khi đã bắt đầu thì không xem lại được các trang này.', 'Open a page to read it again. Once you start, you cannot come back to these pages.')}</p>
    <div class="opts">${Array.from({ length: N }, (_, i) => `<button data-p="${i}"><span class="ok">✓</span><span>${esc(title(i))}</span></button>`).join('')}</div>
-   <label class="c"><input type="checkbox" id="read"><span>${L('Tôi đã đọc và hiểu toàn bộ hướng dẫn.', 'I have read and understood all the instructions.')}</span></label>
-   <p style="margin-top:18px"><button class="go" id="g" disabled>${test ? L('Bắt đầu entry test', 'Start the entry test') : L('Bắt đầu', 'Start')}</button></p></div>`);
+   <label class="c"><input type="checkbox" id="read" ${ticked === true ? 'checked' : ''}><span>${L('Tôi đã đọc và hiểu toàn bộ hướng dẫn.', 'I have read and understood all the instructions.')}</span></label>
+   <p style="margin-top:18px"><button class="go" id="g" ${ticked === true ? '' : 'disabled'}>${test ? L('Bắt đầu entry test', 'Start the entry test') : L('Bắt đầu', 'Start')}</button></p></div>`);
   $$('[data-p]').forEach(b => b.onclick = () => learn(+b.dataset.p, true));
+  bindLang(() => ready($('#read').checked));
   $('#read').onchange = e => { $('#g').disabled = !e.target.checked; };
-  $('#g').onclick = async () => { $('#g').disabled = true; try { await api('POST', `/api/me/studies/${st.id}/start`, { agree: true }); st.started = true; next(); } catch (e) { fail(e, ready); } };
+  $('#g').onclick = async () => { $('#g').disabled = true; try { await api('POST', `/api/me/studies/${st.id}/start`, { agree: true, lang: st.read || lang }); st.started = true; next(); } catch (e) { fail(e, ready); } };
 }
 const keep = t => `dc-now-${me.code}-${t.pub}`;           // the unfinished image: choices and time so far
 const undo = async () => { try { await api('POST', `/api/me/studies/${st.id}/undo`); next(); } catch (e) { fail(e, () => next()); } };
@@ -150,14 +161,23 @@ function ask(t) {
   if (was && was.v !== 3) was = null;                                    // begun on an older version of the page
   /* W: everything about this image. It is written to the browser after every click, so a closed tab, a crash or a pause loses nothing.
      a: one entry per question. ms: time while the image was on screen, added up over pauses and coming back; pend: time since the last click, not given to a question yet */
-  const p = t.prior || {}, W = { v: 3, step: 0, a: forms.map((_, j) => ({ picks: [], conf: null, ms: (p.ms || [])[j] || 0, first: (p.first || [])[j] ?? null })), want: null, tests: [], other: '', tms: p.tms || 0, pend: 0, last: 0, at: 'p0', hid: p.hid || 0, redo: p.redo || 0, br: p.br || 0, paused: p.paused || 0, zoom: !!p.zoom, problem: '', note: '', ...(was || {}) };
+  const p = t.prior || {}, W = { v: 3, step: 0, a: forms.map((_, j) => ({ picks: [], conf: null, ms: (p.ms || [])[j] || 0, first: (p.first || [])[j] ?? null })), want: null, tests: [], other: '', tms: p.tms || 0, pend: 0, last: 0, at: 'p0', hid: p.hid || 0, redo: p.redo || 0, br: p.br || 0, paused: p.paused || 0, zoom: !!p.zoom, problem: '', note: '', langs: [], ...(was || {}) };
   if (was) W.br++;
   let on = null, h0 = null, loaded = false, locked = false, sent = false, dead = false;                 // on: the clock runs since
   const tick = () => { if (on !== null) { const x = performance.now(); W.pend += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
-  show(`<div class="top"><h1 id="where"><span>${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div><button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
-   <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${esc(v[st.lang])} · <span>${touch ? L('chạm để phóng to', 'tap to enlarge') : L('bấm để phóng to', 'click to enlarge')}</span></figcaption></figure>`).join('')}</div>${card(t.info)}<p class="flag"><button id="bad" class="quiet sm" hidden></button></p></div><div id="side"></div></div>`);
+  show(`<div class="top"><h1 id="where"><span></span> <b></b></h1><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${langBtn()}<button id="rest" class="sm"></button></div>
+   <div class="task"><div class="left"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}"><img src="${imgURL(t.pub, v.key, 'm')}" alt=""></button><figcaption></figcaption></figure>`).join('')}</div><div id="info"></div><p class="flag"><button id="bad" class="quiet sm" hidden></button></p></div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
+  /* the words around the question; the question itself is in draw(). Switching the language touches words only: choices, clock and images stay */
+  const loading = () => { $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`; }; let side = loading;             // until the images are there
+  const label = () => {
+    if (!W.langs.includes(lang)) W.langs.push(lang);
+    $('#where span').textContent = `${L('Ảnh', 'Image')} ${t.pos} / ${t.total}`; $('#rest').textContent = `❚❚ ${L('Tạm dừng', 'Pause')}`; $('#info').innerHTML = card(t.info);
+    st.views.forEach((v, j) => { const b = $(`[data-z="${j}"]`); b.setAttribute('aria-label', L('Phóng to', 'Enlarge')); $('img', b).alt = v[lang]; b.nextElementSibling.innerHTML = `${esc(v[lang])} · <span>${touch ? L('chạm để phóng to', 'tap to enlarge') : L('bấm để phóng to', 'click to enlarge')}</span>`; });
+    $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  };
+  bindLang(() => { label(); if (loaded) { keepW(); if (!locked) draw(); } else side(); });
   const ims = $$('.pics img'); let left = ims.length;
   const ready = () => { if (--left === 0) { loaded = true; if (document.hidden) h0 = performance.now(); else on = performance.now(); keepW(); draw(); } };            // the clock starts when every image is on screen
   const vis = () => {
@@ -194,7 +214,8 @@ function ask(t) {
   const here1 = () => done1(W.step) && (forms[W.step] !== 'name' || tested());                       // this window is complete
   const all = () => forms.every((_, j) => done1(j)) && tested();
   const spend = where => { tick(); if (where === 't') W.tms += W.pend; else W.a[where].ms += W.pend; W.pend = 0; W.last = where; };
-  const LV = SURE(st.conf_levels), kbd = (here, i) => !touch && i < 9 ? `<kbd aria-hidden="true" class="${here ? '' : 'off'}">${i + 1}</kbd>` : '';              // the box keeps its place, so nothing moves under the pointer
+  let LV = [];                                                         // the levels, in the language of the moment
+  const kbd = (here, i) => !touch && i < 9 ? `<kbd aria-hidden="true" class="${here ? '' : 'off'}">${i + 1}</kbd>` : '';              // the box keeps its place, so nothing moves under the pointer
   const sureQ = f => ({ exclude: L('Bạn chắc đến mức nào là không phải các loại này?', 'How sure are you that it is none of these?'), top2: L('Bạn chắc đến mức nào là một trong hai loại này?', 'How sure are you that it is one of these two?'), name: L('Bạn chắc đến mức nào về tên này?', 'How sure are you that it is this type?') }[f]);
   /* where the number keys go in this window: p0 = choices of the first question, c0 = its confidence, w = another test yes or no, t = which test, e = everything is done */
   const stops = () => [`p${W.step}`, ...(st.confidence ? [`c${W.step}`] : []), ...(asksTest && forms[W.step] === 'name' ? ['w', ...(W.want ? ['t'] : [])] : []), 'e'];
@@ -212,6 +233,7 @@ function ask(t) {
 
   function draw() {
     if (dead) return;
+    LV = SURE(st.conf_levels);
     if (locked) { $$('#side .ask').forEach(x => { x.inert = true; }); $('#er') && ($('#er').textContent = ''); if (!$('#end')) $('#side').innerHTML = '<div id="end"></div>'; $('#end').innerHTML = `<p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p>`; return; }          // the question stays where it is
     $('#where b').textContent = `· ${L('Câu', 'Question')} ${W.step + 1} / ${N}`; $('.top .bar i').style.width = `${100 * (t.pos - 1 + W.step / N) / t.total}%`;
     const was = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id;
@@ -219,12 +241,12 @@ function ask(t) {
     const ready1 = forms.every((_, j) => done1(j));
     const test = !asksTest ? '' : `<div class="sub ${ready1 ? '' : 'shut'}" id="test"><div class="yn"><h2>${L('Yêu cầu thêm xét nghiệm (nếu cần)', 'Request additional test (if needed)')}</h2>
        <div class="opts two">${[[false, L('Không', 'No')], [true, L('Có', 'Yes')]].map(([v, x], i) => `<button data-id="w${i}" data-w="${+v}" class="${W.want === v ? 'on' : ''}" aria-pressed="${W.want === v}" ${ready1 ? '' : 'disabled'}>${kbd(W.at === 'w', i)}<span>${x}</span></button>`).join('')}</div></div>
-       ${W.want ? `<p class="sureq">${L('Xét nghiệm nào? Chọn một hoặc nhiều mục, hoặc tự điền.', 'Which test? Choose one or more, or write your own.')}</p><div class="opts tests">${st.tests.map((x, i) => `<button data-id="t${i}" data-t="${x.key}" class="${W.tests.includes(x.key) ? 'on' : ''}" aria-pressed="${W.tests.includes(x.key)}">${kbd(W.at === 't', i)}<span>${esc(x.name)}</span></button>`).join('')}</div>
-       <label class="f sm">${L('Xét nghiệm khác (tự điền)', 'Other test (write it here)')}<input type="text" id="other" data-id="other" maxlength="200" autocomplete="off" placeholder="${L('ví dụ: xét nghiệm máu', 'e.g. blood testing')}" value="${esc(W.other)}"></label>` : ''}</div>`;
+       ${W.want ? `<p class="sureq">${L('Xét nghiệm nào? Chọn một hoặc nhiều mục, hoặc tự điền.', 'Which test? Choose one or more, or write your own.')}</p><div class="opts tests">${st.tests.map((x, i) => `<button data-id="t${i}" data-t="${x}" class="${W.tests.includes(x) ? 'on' : ''}" aria-pressed="${W.tests.includes(x)}">${kbd(W.at === 't', i)}<span>${esc(words().tests[x])}</span></button>`).join('')}</div>
+       <label class="f sm">${L('Xét nghiệm khác (tự điền)', 'Other test (write it here)')}<input type="text" id="other" data-id="other" maxlength="200" autocomplete="off" placeholder="${L('ví dụ: blood testing', 'e.g. blood testing')}" value="${esc(W.other)}"></label>` : ''}</div>`;
     const part = (f, j) => {
       const a = W.a[j], ok = open1(j), here = W.at === `p${j}`, sure = W.at === `c${j}`, lock = ok && full(j);
       return `<section class="ask ${ok ? '' : 'shut'} ${done1(j) && ok && (f !== 'name' || tested()) ? 'ok1' : ''}" data-j="${j}"><h2>${Q(f)}${f === 'exclude' ? ` <span class="mut">${L(`(1 đến ${st.exclude_max} loại)`, `(1 to ${st.exclude_max})`)}</span>` : ''}</h2>
-       <div class="opts two">${K.map((k, i) => `<button data-id="${j}-${k}" data-k="${k}" class="${a.picks.includes(k) ? f === 'exclude' ? 'x' : 'on' : ''}" aria-pressed="${a.picks.includes(k)}" ${ok && can(j, k) ? '' : 'disabled'}>${kbd(here, i)}<span>${esc(st.text[k][0])}</span></button>`).join('')}</div>
+       <div class="opts two">${K.map((k, i) => `<button data-id="${j}-${k}" data-k="${k}" class="${a.picks.includes(k) ? f === 'exclude' ? 'x' : 'on' : ''}" aria-pressed="${a.picks.includes(k)}" ${ok && can(j, k) ? '' : 'disabled'}>${kbd(here, i)}<span>${esc(words().text[k][0])}</span></button>`).join('')}</div>
        ${st.confidence ? `<p class="sureq ${lock ? '' : 'mut'}">${sureQ(f)}</p><div class="scale n${LV.length}" role="group" aria-label="${sureQ(f)}">${LV.map(([x, why], i) => `<button data-id="${j}c${i}" data-c="${i + 1}" title="${esc(why || '')}" class="${a.conf === i + 1 ? 'on' : ''}" aria-pressed="${a.conf === i + 1}" ${lock ? '' : 'disabled'}><b class="${sure && !touch ? 'num' : ''}">${i + 1}</b><span>${x.replace(' sure', '')}</span></button>`).join('')}</div><p class="why">${a.conf && LV[a.conf - 1][1] || ''}</p>` : ''}${f === 'name' ? test : ''}</section>`;
     };
     $('#side').innerHTML = `${part(forms[W.step], W.step)}<div id="end"><div class="nav">${W.step ? `<button id="backq">← ${L('Câu trước', 'Previous question')}</button>` : t.can_undo ? `<button id="prev">← ${L('Ảnh trước', 'Previous image')}</button>` : ''}<button class="go" id="go" ${here1() ? '' : 'disabled'}>${W.step < N - 1 ? L('Câu tiếp theo', 'Next question') : t.pos === t.total ? L('Hoàn thành', 'Finish') : L('Ảnh tiếp theo', 'Next image')}</button></div><p class="need" id="need">${missing()}</p></div><p class="err" role="alert" id="er"></p>${touch ? '' : `<p class="keys mut">${L('Phím: số để chọn · Enter: tiếp · Backspace: về mục trước', 'Keys: number to choose · Enter: next · Backspace: one part back')}</p>`}`;
@@ -263,7 +285,7 @@ function ask(t) {
   function send(part) {
     const last = JSON.stringify(W);                                     // if the answer cannot be stored, the image is still there afterwards
     locked = true; on = null; draw();
-    const body = { hidden_ms: Math.round(W.hid), restarts: W.redo, breaks: W.br, paused_ms: Math.round(W.paused), zoomed: W.zoom, problem: W.problem, problem_note: W.note, ...part };
+    const body = { hidden_ms: Math.round(W.hid), restarts: W.redo, breaks: W.br, paused_ms: Math.round(W.paused), zoomed: W.zoom, problem: W.problem, problem_note: W.note, lang: [...W.langs].sort().join('+'), ...part };
     store.set(KEY, last);
     let tries = 0;
     const go = async () => {
@@ -300,7 +322,7 @@ function ask(t) {
     else if (e.key === 'Backspace') { e.preventDefault(); if (w === 'p' && W.step) turn(-1); else { go1(-1); draw(); } }
     else if (e.key === 'Enter' && (text || !e.target.closest('button'))) { e.preventDefault(); if (here1()) onward(); else if (w === 'p' && full(+j)) { go1(1); draw(); } }
   };
-  $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`;
+  label(); side();
   // last on purpose: an image from the cache is ready at once and draws the question immediately
   // an image that does not load is tried again; nobody is asked about an image they cannot see
   ims.forEach(x => {
@@ -311,9 +333,11 @@ function ask(t) {
     x.onerror = () => {
       if (dead) return;
       if (n % 3 < 2) return setTimeout(again, 1000);
+      side = () => {
       $('#side').innerHTML = `<p class="err" role="alert">${L('Ảnh chưa tải được. Những gì bạn đã làm vẫn được lưu. Kiểm tra mạng rồi thử lại.', 'The image did not load. Your work so far is saved. Check your connection and try again.')}</p><div class="row"><button class="go" id="im">${L('Tải lại ảnh', 'Load the image again')}</button>${navigator.onLine ? `<button id="skip" class="quiet">${L('Bỏ qua ảnh này', 'Skip this image')}</button>` : ''}</div>`;
-      $('#im').onclick = () => { $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`; net(); };
+      $('#im').onclick = () => { side = loading; side(); net(); };
       if ($('#skip')) $('#skip').onclick = () => { if (confirm(L('Bỏ qua ảnh này? Chỉ nên làm vậy khi đã thử tải lại mà không được.', 'Skip this image? Only do this if loading it again does not help.'))) { W.problem = 'load'; send({ steps: [], image_failed: true }); } };
+      }; side();
     };
     x.addEventListener('again', again);
   });
@@ -321,14 +345,14 @@ function ask(t) {
 
 function done(canUndo) {
   const to = (window.OFFLINE && window.STUDY.intro.return_to) || '';
-  show(`<div class="narrow"><h1>${L('Xong rồi, cảm ơn bạn!', 'Finished, thank you!')}</h1>${window.OFFLINE ? window.STUDY.demo ? `<p>${sendText()}</p><p class="row">${saveBtn()}</p>` : `<p>${L('Còn hai bước để chúng tôi nhận được câu trả lời của bạn:', 'Two steps are left before we have your answers:')}</p>
+  show(`<div class="narrow">${langRow()}<h1>${L('Xong rồi, cảm ơn bạn!', 'Finished, thank you!')}</h1>${window.OFFLINE ? window.STUDY.demo ? `<p>${sendText()}</p><p class="row">${saveBtn()}</p>` : `<p>${L('Còn hai bước để chúng tôi nhận được câu trả lời của bạn:', 'Two steps are left before we have your answers:')}</p>
    <ol class="howto"><li><p>${L('Tải file câu trả lời.', 'Download the file with your answers.')}</p><p class="row">${saveBtn().replace('<button', '<button class="go"')}</p></li><li><p>${L('Gửi file đó cho nhóm nghiên cứu', 'Send that file to the study team')}${to ? `: <b>${esc(to)}</b>` : L(', theo cách bạn đã nhận đường link này.', ', the same way you received this link.')}</p>${/^[^@\s]+@[^@\s]+$/.test(to) ? `<p><a class="btn" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`${st.name} – ${me.code}`)}&body=${encodeURIComponent(L('Tôi gửi kèm file câu trả lời (CSV).', 'My answers (CSV file) are attached.'))}">${L('Soạn e-mail (nhớ đính kèm file)', 'Write the e-mail (remember to attach the file)')}</a></p>` : ''}</li></ol>` : `<p>${L('Tất cả câu trả lời đã được lưu. Bạn có thể đóng trang này.', 'All your answers are saved. You can close this page.')}</p>`}<p class="row">${canUndo ? `<button id="prev">↶ ${L('Sửa ảnh cuối', 'Change the last image')}</button>` : ''}<button id="b">${L('Về danh sách', 'Back to my tasks')}</button></p><p class="mut sm">${esc(st.credit)}</p></div>`);
-  bindSave(); $('#b').onclick = back; if ($('#prev')) $('#prev').onclick = undo;
+  bindLang(() => done(canUndo)); bindSave(); $('#b').onclick = back; if ($('#prev')) $('#prev').onclick = undo;
 }
 function fail(e, again) {
   if (e.status === 401) return boot();
-  show(`<div class="narrow"><h1>${L('Chưa tiếp tục được', 'Cannot continue')}</h1><p>${esc(say(e))}</p><button class="go" id="g">${L('Thử lại', 'Try again')}</button> <button id="b">${L('Về danh sách', 'Back to my tasks')}</button></div>`);
-  $('#g').onclick = again; $('#b').onclick = back;
+  show(`<div class="narrow">${langRow()}<h1>${L('Chưa tiếp tục được', 'Cannot continue')}</h1><p>${esc(say(e))}</p><button class="go" id="g">${L('Thử lại', 'Try again')}</button> <button id="b">${L('Về danh sách', 'Back to my tasks')}</button></div>`);
+  bindLang(() => fail(e, again)); $('#g').onclick = again; $('#b').onclick = back;
 }
 addEventListener('hashchange', () => { if (location.hash.includes('code=')) boot(); });
 boot();
