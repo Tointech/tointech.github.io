@@ -30,7 +30,6 @@ label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{margin-top:3px;c
 .opts{display:grid;gap:7px;margin:12px 0}.opts button{justify-content:flex-start;text-align:left;min-height:46px;line-height:1.25;gap:10px;border-width:1.5px}.opts kbd{flex:none;width:22px;text-align:center;border:1px solid var(--line);border-radius:5px;font:13px/20px system-ui;color:var(--mut)}
 .opts .on{background:var(--acc-soft);border-color:var(--acc);font-weight:600}.opts .x{background:var(--soft);color:var(--mut);border-color:var(--mut)}.opts .x span{text-decoration:line-through}.opts em{margin-left:auto;font-style:normal;font-size:13px;font-weight:400;color:var(--mut)}
 .conf{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 12px}.conf button{padding:6px;font-size:15px;line-height:1.2}.conf .on{background:var(--acc-soft);border-color:var(--acc);font-weight:600}
-.fb{border-left:4px solid var(--acc);background:var(--soft);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
 @media(max-width:940px){.task{grid-template-columns:1fr}.pics{grid-template-columns:1fr 1fr}.person main{padding:12px 12px 30px}}
 @media(max-width:560px){.narrow .grid2{grid-template-columns:1fr}.pics{gap:6px}}
 
@@ -38,6 +37,7 @@ label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{margin-top:3px;c
 .vbar{height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;background:#1c1c1c}.vbar button{background:#333;color:#eee;border-color:#555;margin-left:6px}
 
 .stack{display:grid;gap:14px}.quiet{border-color:transparent;background:none;color:var(--mut)}.chosen{padding:0 0 12px;margin:0 0 14px;border-bottom:1px solid var(--line);font-weight:600;line-height:1.35}.chosen span{font-weight:400}
+.asks{padding-left:20px}.asks li{margin:0 0 10px}
 .learn{max-width:900px;margin:0 auto}.learn .thumbs{margin:0 0 18px}.learn .thumbs img{max-height:34vh}
 .picklist{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin:8px 0 12px}.picklist label.c{padding:7px 0;border-bottom:1px solid var(--line)}.picklist label.c:last-child{border:0}.picklist h3{margin:10px 0 0;color:var(--mut)}
 .opts button:disabled span{text-decoration:line-through}.keys{font-size:13px;margin:12px 0 0}.flag{margin:14px 0 0}.flag button{padding-left:0}.phone{display:none}

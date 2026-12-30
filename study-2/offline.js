@@ -7,10 +7,8 @@ let who = store.get(WHO), rec = null;
 /* read again before every step: the study can be open in two tabs */
 const load = () => { rec = null; if (!who || !D.plans[who]) return; try { rec = JSON.parse(store.get(key(who)) || 'null'); } catch (e) { rec = null; } if (rec) rec.back = rec.back || {}; };
 const save = () => { if (!store.set(key(who), JSON.stringify(rec))) throw new ApiError('storage_blocked', 507); };
-const right = (f, p, y) => f === 'exclude' ? !p.includes(y) : p.includes(y);
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), bytes = s => new TextEncoder().encode(s);
 const slow = async s => hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(D.study), iterations: ROUNDS }, await crypto.subtle.importKey('raw', bytes(s), 'PBKDF2', false, ['deriveBits']), 256));
-const part = x => x.phase === 'practice' ? 'practice' : 'test';
 
 if ('serviceWorker' in navigator && !D.demo) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -33,7 +31,7 @@ window.OFFLINE = async (method, path, body) => {
   if (!rec) throw new ApiError('login_needed', 401);
   const P = D.plans[who], T = P.tasks, base = `/api/me/studies/${ID}`, A = new Map(rec.answers.map(a => [a.pos, a])), i = T.findIndex(t => !A.has(t.pos)), t = T[i];
   const n = T.filter(x => A.has(x.pos)).length, before = i < 0 ? T[T.length - 1] : T[i - 1];
-  const canUndo = !!before && A.has(before.pos) && before.phase !== 'practice' && !(t && rec.back[t.pos]);
+  const canUndo = !!before && A.has(before.pos) && !(t && rec.back[t.pos]);
   if (path === '/api/me') return { code: P.code, name: '', studies: [{ id: ID, name: D.intro.name, kind: D.intro.kind, status: 'open', lang: D.intro.lang, due: D.intro.due, total: rec.started ? T.length : null, done: n, finished: rec.started && i < 0 }] };
   if (path === '/api/me/logout') { store.del(WHO); who = rec = null; return { ok: true }; }
   if (path === base) return { ...D.intro, images: D.intro.kind === 'label' ? T.length : D.intro.images, order: P.order, started: rec.started };
@@ -47,17 +45,16 @@ window.OFFLINE = async (method, path, body) => {
   }
   if (path === base + '/next') {
     if (!t) return { done: true, can_undo: canUndo };
-    const same = T.filter(x => part(x) === part(t));
     rec.opens[t.pos] = (rec.opens[t.pos] || 0) + 1; save();
     ahead(T.slice(i + 1, i + 21));
-    return { id: t.pos, part: part(t), pos: same.indexOf(t) + 1, total: same.length, form: t.form, pub: t.pub, info: t.info, preload: T[i + 1] && T[i + 1].pub, can_undo: canUndo, prior: rec.back[t.pos] && rec.back[t.pos].prior };
+    return { id: t.pos, pos: i + 1, total: T.length, form: t.form, pub: t.pub, info: t.info, preload: T[i + 1] && T[i + 1].pub, can_undo: canUndo, prior: rec.back[t.pos] && rec.back[t.pos].prior };
   }
   if (path.startsWith(base + '/tasks/')) {
     if (!t || +path.split('/').pop() !== t.pos) throw new ApiError('not_current_task', 409);
     const b = rec.back[t.pos];
     rec.answers.push({ pos: t.pos, pub: t.pub, at: new Date().toISOString(), opens: rec.opens[t.pos] || 1, body: b ? { ...body, undone: b.undone } : body });
     delete rec.back[t.pos]; save();
-    return t.phase === 'practice' && body.steps.length ? { feedback: { truth: t.truth, right: body.steps.map(s => right(s.form, s.picks, t.truth)) } } : {};
+    return {};
   }
   throw new ApiError('not_found', 404);
 };

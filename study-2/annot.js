@@ -69,27 +69,52 @@ async function open(id) {
   if (st.started) return next();
   const list = st.info.split('\n').filter(x => x.trim());
   show(`<div class="narrow"><h1>${esc(st.name)}</h1><p>${esc(list[0])}</p><ul>${list.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-   <p class="mut">${st.practice ? L(`${st.practice} ảnh tập có đáp án, sau đó ${st.images} ảnh không báo đáp án.`, `${st.practice} practice images with answers, then ${st.images} images without.`) : L(`Tối đa ${st.images} ảnh.`, `Up to ${st.images} images.`)} ${L(`Khoảng ${st.minutes} phút, có thể tạm dừng bất cứ lúc nào.`, `About ${st.minutes} minutes; you can pause at any time.`)}${st.due ? ` ${L('Hạn', 'Please finish by')}: ${day(st.due)}.` : ''}</p>
+   <p class="mut">${st.kind === 'entry' ? L(`Trước hết là phần hướng dẫn, sau đó là entry test gồm ${st.images} ảnh.`, `First the instructions, then the entry test with ${st.images} images.`) : L(`Trước hết là phần hướng dẫn, sau đó tối đa ${st.images} ảnh.`, `First the instructions, then up to ${st.images} images.`)} ${L(`Khoảng ${st.minutes} phút, có thể tạm dừng bất cứ lúc nào.`, `About ${st.minutes} minutes; you can pause at any time.`)}${st.due ? ` ${L('Hạn', 'Please finish by')}: ${day(st.due)}.` : ''}</p>
    <p class="mut phone">${L('Ảnh xem trên máy tính sẽ rõ hơn điện thoại.', 'The images are easier to judge on a computer than on a phone.')}</p>
    <label class="c"><input type="checkbox" id="ok"><span>${L('Tôi đã đọc thông tin về nghiên cứu và đồng ý tham gia.', 'I have read the study information and I agree to take part.')}</span></label>
    <p style="margin-top:18px"><button class="go" id="g" disabled>${L('Tiếp tục', 'Continue')}</button> <button id="b">${L('Quay lại', 'Back')}</button></p></div>`);
   $('#ok').onchange = e => { $('#g').disabled = !e.target.checked; };
-  $('#g').onclick = () => learn(); $('#b').onclick = back;
+  $('#g').onclick = () => learn(0); $('#b').onclick = back;
 }
 const back = () => { lang = store.get('dc-lang') || lang; boot(); };
 
 const caption = (v, info) => esc(v[st.lang]) + (info && v === st.views[0] ? `. ${info.age} ${L('tuổi', 'years')}, ${esc(L({ male: 'nam', female: 'nữ' }[info.sex] || info.sex, info.sex))}, ${esc(info.site)}` : '');
 const shots = (pub, info) => st.views.map(v => ({ src: imgURL(pub, v.key, 'l'), cap: caption(v, info).replace(/&#39;/g, "'") }));
-/* one type per screen */
-function learn(i = 0) {
-  const k = st.order[i], n = st.order.length, last = i === n - 1, X = st.examples.filter(x => x.label === k);
-  show(`<div class="learn"><div class="top"><span class="mut sm">${L('Loại', 'Type')} ${i + 1} / ${n}</span><div class="bar"><i style="width:${100 * (i + 1) / n}%"></i></div></div>
-   <h1>${esc(st.text[k][0])}</h1><p>${esc(st.text[k][1])}</p><div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('')).join('')}</div>
-   ${last ? `<p class="mut">${L('Khi làm bài sẽ không xem lại được phần này.', 'You cannot come back to these pages during the test.')}</p>` : ''}
-   <div class="row"><button class="go" id="g">${last ? st.practice ? L('Bắt đầu tập', 'Start the practice') : L('Bắt đầu', 'Start') : L('Loại tiếp theo', 'Next type')}</button>${i ? `<button id="b">${L('Quay lại', 'Back')}</button>` : ''}</div></div>`);
+/* The instructions: the images, the questions, one page per type, then a check that everything was read. Only that last page opens the test.
+   This is a document, not a test: nothing is asked and nothing is scored. `again` = opened from the last page, to read it once more. */
+const TYPE0 = 2;                                                           // the first page about a type
+const title = i => i === 0 ? L('Các ảnh', 'The images') : i === 1 ? L('Các câu hỏi', 'The questions') : st.text[st.order[i - TYPE0]][0];
+function aboutPage() {
+  return `${st.about.map(x => `<p>${esc(x)}</p>`).join('')}<p>${L(`Mỗi ảnh thuộc một trong ${st.order.length} loại:`, `Every case is one of these ${st.order.length} types:`)}</p><ul>${st.order.map(k => `<li>${esc(st.text[k][0])}</li>`).join('')}</ul><p>${L('Mỗi loại có một trang mô tả ở phần sau.', 'Each type has its own page further on.')}</p>`;
+}
+function questionPage() {
+  const H = { exclude: L(`Chọn 1 đến ${st.exclude_max} loại mà bạn chắc chắn không phải.`, `Choose 1 to ${st.exclude_max} types that you are sure it is not.`), top2: L('Chọn đúng hai loại.', 'Choose exactly two types.'), name: L('Chọn một loại.', 'Choose one type.') }, F = st.forms;
+  const mix = st.chain && st.single ? L('Có ảnh được hỏi cả ba câu theo thứ tự này; có ảnh chỉ được hỏi một câu.', 'Some images ask all three, in this order. Other images ask only one of them.') : st.chain ? L('Mỗi ảnh được hỏi cả ba câu theo thứ tự này.', 'Every image asks all three, in this order.') : F.length > 1 ? L('Mỗi ảnh chỉ được hỏi một trong các câu này.', 'Every image asks one of them.') : '';
+  return `<ul class="asks">${F.map(f => `<li><b>${Q(f)}</b><br>${H[f]}</li>`).join('')}</ul>${mix ? `<p>${mix}</p>` : ''}
+   ${st.chain ? `<p>${L('Khi hỏi cả ba câu: loại đã bị loại trừ thì không chọn được ở câu sau, và tên phải là một trong hai loại bạn vừa chọn.', 'When all three are asked, a type that you ruled out cannot be chosen afterwards, and the last answer must be one of the two types you chose just before.')}</p>` : ''}
+   ${st.confidence ? `<p>${L('Sau mỗi câu, bạn cho biết mình chắc đến mức nào: không chắc, khá chắc hoặc rất chắc.', 'After every question you say how sure you are: not sure, fairly sure or very sure.')}</p>` : ''}
+   ${st.want_test && F.includes('name') ? `<p>${L('Sau khi chọn tên, bạn cho biết có muốn thêm một xét nghiệm khác để xác nhận không. Sẽ không có xét nghiệm nào được làm.', 'After naming the type, you say whether you would want another test to confirm it. No test will be done.')}</p>` : ''}
+   <p>${L('Bạn sẽ không được báo đúng hay sai. Thời gian trả lời được ghi lại, nhưng không có giới hạn. Muốn nghỉ, hãy bấm “Tạm dừng”: đồng hồ sẽ dừng.', 'You will not be told whether an answer is right. Answer times are recorded, but there is no time limit. To take a break, press “Pause”: the clock stops.')}</p>`;
+}
+function learn(i, again) {
+  const N = TYPE0 + st.order.length, k = st.order[i - TYPE0], X = k ? st.examples.filter(x => x.label === k) : [];
+  if (i >= N) return ready();
+  show(`<div class="learn"><div class="top"><span class="mut sm">${L('Hướng dẫn', 'Instructions')} ${i + 1} / ${N}</span><div class="bar"><i style="width:${100 * (i + 1) / N}%"></i></div></div>
+   <h1>${esc(title(i))}</h1>${i === 0 ? aboutPage() : i === 1 ? questionPage() : `<p>${esc(st.text[k][1])}</p>${X.length ? `<p class="mut sm" style="margin-bottom:6px">${L('Ảnh ví dụ của loại này (bấm để phóng to):', 'Examples of this type (click to enlarge):')}</p>` : ''}<div class="thumbs">${X.map(x => st.views.map((v, j) => `<button data-ex="${x.pub}" data-j="${j}" aria-label="${L('Phóng to', 'Enlarge')}: ${esc(v[st.lang])}"><img src="${imgURL(x.pub, v.key, 'm')}" alt=""></button>`).join('')).join('')}</div>`}
+   <div class="row"><button class="go" id="g">${again ? L('Xong', 'Done') : L('Tiếp', 'Next')}</button>${i && !again ? `<button id="b">${L('Quay lại', 'Back')}</button>` : ''}</div></div>`);
   $$('[data-ex]').forEach(b => b.onclick = () => { const x = X.find(e => e.pub === b.dataset.ex); viewer(shots(x.pub, x.info), +b.dataset.j); });
-  if (i) $('#b').onclick = () => learn(i - 1);
-  $('#g').onclick = last ? async () => { $('#g').disabled = true; try { await api('POST', `/api/me/studies/${st.id}/start`, { agree: true }); st.started = true; next(); } catch (e) { fail(e, () => learn(i)); } } : () => learn(i + 1);
+  if ($('#b')) $('#b').onclick = () => learn(i - 1);
+  $('#g').onclick = () => again ? ready() : learn(i + 1);
+}
+function ready() {
+  const N = TYPE0 + st.order.length, test = st.kind === 'entry';
+  show(`<div class="narrow" id="ready"><h1>${L('Bạn đã đọc hết hướng dẫn chưa?', 'Have you read all the instructions?')}</h1><p>${L('Bấm vào một trang để đọc lại. Khi đã bắt đầu thì không xem lại được các trang này.', 'Open a page to read it again. Once you start, you cannot come back to these pages.')}</p>
+   <div class="opts">${Array.from({ length: N }, (_, i) => `<button data-p="${i}"><span class="ok">✓</span><span>${esc(title(i))}</span></button>`).join('')}</div>
+   <label class="c"><input type="checkbox" id="read"><span>${L('Tôi đã đọc và hiểu toàn bộ hướng dẫn.', 'I have read and understood all the instructions.')}</span></label>
+   <p style="margin-top:18px"><button class="go" id="g" disabled>${test ? L('Bắt đầu entry test', 'Start the entry test') : L('Bắt đầu', 'Start')}</button></p></div>`);
+  $$('[data-p]').forEach(b => b.onclick = () => learn(+b.dataset.p, true));
+  $('#read').onchange = e => { $('#g').disabled = !e.target.checked; };
+  $('#g').onclick = async () => { $('#g').disabled = true; try { await api('POST', `/api/me/studies/${st.id}/start`, { agree: true }); st.started = true; next(); } catch (e) { fail(e, ready); } };
 }
 const keep = t => `dc-now-${me.code}-${t.pub}`;           // the unfinished image: choices and time so far
 const undo = async () => { try { await api('POST', `/api/me/studies/${st.id}/undo`); next(); } catch (e) { fail(e, () => next()); } };
@@ -99,15 +124,11 @@ const Q = f => ({
   exclude: L('Chắc chắn không phải loại nào?', 'Which types is it surely not?')
 }[f]);
 
-async function next(prev) {
+async function next() {
   let t;
-  try { t = await api('GET', `/api/me/studies/${st.id}/next`); } catch (e) { return fail(e, () => next(prev)); }
+  try { t = await api('GET', `/api/me/studies/${st.id}/next`); } catch (e) { return fail(e, next); }
   if (t.paused) return show(`<div class="narrow"><h1>${L('Đang tạm dừng', 'Paused')}</h1><p>${L('Nhóm nghiên cứu đang tạm dừng phần này. Câu trả lời của bạn đã được lưu.', 'The study team has paused this part. Your answers are saved.')}</p></div>`);
   if (t.done) return done(t.can_undo);
-  if (t.part === 'test' && !t.prior && !store.get(keep(t)) && (prev ? prev.part === 'practice' : t.pos === 1 && st.practice)) {
-    show(`<div class="narrow"><h1>${L('Hết phần tập', 'The practice is over')}</h1><p>${L(`Tiếp theo là ${t.total} ảnh. Từ giờ sẽ không báo đáp án. Thời gian trả lời được ghi lại, nhưng không có giới hạn.`, `Next come ${t.total} images. You will not see the answers any more. Answer times are recorded, but there is no time limit.`)}</p><p>${L('Bạn có thể nghỉ sau bất kỳ ảnh nào bất cứ lúc nào bằng nút “Tạm dừng”.', 'You can stop at any time with the “Pause” button.')}</p><button class="go" id="g">${L('Bắt đầu', 'Start')}</button></div>`);
-    $('#g').onclick = () => ask(t); return;
-  }
   ask(t);
 }
 
@@ -118,10 +139,10 @@ function ask(t) {
      ms: time on each question while the image was on screen, added up over "redo", pauses and coming back */
   const W = { step: 0, part: 'pick', picks: [], conf: null, gone: [], two: null, out: [], ms: Array(N).fill(0), first: Array(N).fill(null), hid: 0, redo: 0, br: 0, paused: 0, zoom: false, problem: '', note: '', ...(t.prior || {}), ...(was || {}) };
   if (was) W.br++;
-  let on = null, h0 = null, loaded = false, locked = false, sent = false, info = null, dead = false;                 // on: the clock runs since; part: pick -> sure -> test (naming only)
+  let on = null, h0 = null, loaded = false, locked = false, sent = false, dead = false;                 // on: the clock runs since; part: pick -> sure -> test (naming only)
   const tick = () => { if (on !== null) { const x = performance.now(); W.ms[W.step] += x - on; on = x; } };
   const keepW = () => { if (loaded && !locked && !sent) { tick(); store.set(KEY, JSON.stringify(W)); } };
-  show(`<div class="top"><span class="mut sm" style="white-space:nowrap">${t.part === 'practice' ? L('Ảnh tập', 'Practice') : L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
+  show(`<div class="top"><span class="mut sm" style="white-space:nowrap">${L('Ảnh', 'Image')} ${t.pos} / ${t.total}</span><div class="bar"><i style="width:${100 * (t.pos - 1) / t.total}%"></i></div>${t.can_undo ? `<button id="prev" class="sm">↶ ${L('Sửa ảnh trước', 'Previous image')}</button>` : ''}<button id="rest" class="sm">❚❚ ${L('Tạm dừng', 'Pause')}</button></div>
    <div class="task"><div class="pics">${st.views.map((v, j) => `<figure><button data-z="${j}" aria-label="${L('Phóng to', 'Enlarge')}"><img src="${imgURL(t.pub, v.key, 'm')}" alt="${esc(v[st.lang])}"></button><figcaption>${caption(v, t.info)}</figcaption></figure>`).join('')}</div><div id="side"></div></div>`);
   if (t.preload) st.views.forEach(v => { new Image().src = imgURL(t.preload, v.key, 'm'); });
   const ims = $$('.pics img'); let left = ims.length;
@@ -161,21 +182,19 @@ function ask(t) {
     const q = f(), names = W.picks.map(k => esc(st.text[k][0])).join(', '), of = N > 1 ? `<p class="mut sm" style="margin:0 0 4px">${L('Câu', 'Question')} ${W.step + 1} / ${N}</p>` : '';
     const chosen = `<p class="chosen"><span class="mut sm">${q === 'exclude' ? L('Chắc chắn không phải', 'Surely not') : L('Bạn chọn', 'You chose')}</span><br>${names}</p>`, change = `<button id="undo" class="quiet">← ${L('Sửa', 'Change')}</button>`, bs = `Backspace ${L('sửa', 'change')}`;
     let h;
-    if (info) h = info;
-    else if (locked) h = `<p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p>`;
+    if (locked) h = `<p class="mut" role="status">${L('Đang lưu…', 'Saving…')}</p>`;
     else if (W.part === 'pick') h = `${of}<p class="q">${Q(q)}</p>${q === 'exclude' ? `<p class="mut sm" style="margin:0">${L(`Chọn 1 đến ${st.exclude_max} loại`, `Choose 1 to ${st.exclude_max}`)}</p>` : ''}
       <div class="opts">${K.map((k, i) => `<button data-k="${k}" class="${W.picks.includes(k) ? q === 'exclude' ? 'x' : 'on' : ''}" aria-pressed="${W.picks.includes(k)}" ${can(k) ? '' : 'disabled'}>${kbd(i)}<span>${esc(st.text[k][0])}</span></button>`).join('')}</div>
       <div class="row">${q === 'exclude' || W.picks.length && enough() ? `<button class="go" id="go" ${enough() ? '' : 'disabled'}>${L('Tiếp', 'Next')}</button>` : ''}${W.step ? `<button id="re" class="quiet">${L('Làm lại ảnh này', 'Redo this image')}</button>` : ''}</div>${hint(`1–${Math.min(9, K.length)} ${L('chọn', 'choose')}`, q === 'exclude' && `Enter ${L('tiếp', 'next')}`)}`;
     else if (W.part === 'sure') h = `${of}${chosen}<p class="q">${L('Bạn chắc đến mức nào?', 'How sure are you?')}</p><div class="opts">${LEVEL.map((x, j) => `<button data-c="${j + 1}">${kbd(j)}<span>${x}</span></button>`).join('')}</div>${change}${hint('1–3', bs)}`;
     else h = `${of}${chosen}<p class="q">${L('Bạn có muốn thêm một xét nghiệm khác để xác nhận không?', 'Would you want another test to confirm this?')}</p><div class="opts"><button data-w="1">${kbd(0)}<span>${L('Có', 'Yes')}</span></button><button data-w="0">${kbd(1)}<span>${L('Không', 'No')}</span></button></div>${change}${hint('1–2', bs)}`;
-    $('#side').innerHTML = `<div id="end">${h}</div><p class="err" role="alert" id="er"></p>${info || locked ? '' : `<p class="flag"><button id="bad" class="quiet sm">⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}</button></p>`}`;
+    $('#side').innerHTML = `<div id="end">${h}</div><p class="err" role="alert" id="er"></p>${locked ? '' : `<p class="flag"><button id="bad" class="quiet sm">⚑ ${W.problem ? L('Đã báo ảnh có vấn đề (sửa)', 'Problem reported (change)') : L('Ảnh có vấn đề?', 'Problem with this image?')}</button></p>`}`;
     $$('[data-k]').forEach(b => b.onclick = () => press(b.dataset.k));
     $$('[data-c]').forEach(b => b.onclick = () => { W.conf = +b.dataset.c; onward(); });
     $$('[data-w]').forEach(b => b.onclick = () => ok(b.dataset.w === '1'));
     if ($('#go')) $('#go').onclick = onward;
     if ($('#undo')) $('#undo').onclick = () => { W.part = W.part === 'test' && st.confidence ? 'sure' : 'pick'; keepW(); draw(); };
     if ($('#re')) $('#re').onclick = () => { tick(); W.redo++; W.step = 0; W.gone = []; W.two = null; W.out = []; fresh(); keepW(); draw(); };
-    if ($('#nx')) $('#nx').onclick = () => next(t);
     if ($('#bad')) $('#bad').onclick = report;
   }
   function onward() {
@@ -213,16 +232,13 @@ function ask(t) {
     let tries = 0;
     const go = async () => {
       try {
-        const r = await api('POST', `/api/me/studies/${st.id}/tasks/${t.id}`, body);
+        await api('POST', `/api/me/studies/${st.id}/tasks/${t.id}`, body);
         sent = true; store.del(KEY);
         if (dead) return;
-        if (!r.feedback) return next(t);
-        const y = st.text[r.feedback.truth], all = r.feedback.right;
-        info = `<div class="fb"><p>${all.every(Boolean) ? L('Đúng.', 'Right.') : all.some(Boolean) ? L('Đúng một phần: ', 'Partly right: ') + forms.map((x, j) => `${{ exclude: L('loại trừ', 'exclude'), top2: 'top-2', name: L('gọi tên', 'name') }[x]} ${all[j] ? '✓' : '✗'}`).join(', ') + '.' : L('Chưa đúng.', 'Not right.')} ${L('Đây là', 'This is')} <b>${esc(y[0])}</b>.</p><p style="margin:0">${esc(y[1])}</p></div><button class="go" id="nx">${L('Tiếp', 'Next')}</button>${hint(`Enter ${L('tiếp', 'next')}`)}`;
-        draw(); $('#nx').scrollIntoView({ block: 'nearest' });
+        next();
       } catch (e) {
         if (dead) return;
-        if (e.status === 409 && e.message === 'not_current_task') { sent = true; store.del(KEY); return next(t); }            // already saved, e.g. in another tab
+        if (e.status === 409 && e.message === 'not_current_task') { sent = true; store.del(KEY); return next(); }            // already saved, e.g. in another tab
         if (e.status === 401) return boot();
         if (e.status === 0 && ++tries % 4) { $('#end').innerHTML = `<p class="mut" role="status">${L('Mạng chậm, đang gửi lại…', 'Slow connection, sending again…')}</p>`; return setTimeout(go, 1500 * (tries % 4)); }
         $('#end').innerHTML = `<p class="err">${esc(say(e))}</p><button class="go" id="ag">${L('Gửi lại', 'Send again')}</button>`; $('#ag').onclick = go;
@@ -243,7 +259,7 @@ function ask(t) {
     const hit = b => { if (b && !b.disabled) { e.preventDefault(); b.click(); } };
     if (+e.key >= 1) hit($$('.opts button')[+e.key - 1]);
     else if (e.key === 'Backspace') hit($('#undo'));
-    else if (e.key === 'Enter' && !e.target.closest('button')) hit($('#nx') || $('#ag') || $('#go'));
+    else if (e.key === 'Enter' && !e.target.closest('button')) hit($('#ag') || $('#go'));
   };
   $('#side').innerHTML = `<p class="mut">${L('Đang tải ảnh…', 'Loading the images…')}</p>`;
   // last on purpose: an image from the cache is ready at once and draws the question immediately
