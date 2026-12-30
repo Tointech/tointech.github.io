@@ -97,3 +97,4 @@ td .btn.sm,td button.sm,.todo .btn,.todo button{white-space:nowrap;flex:none}
 .admin .f-exclude{--heat:232,98,86}.admin .f-top2{--heat:236,176,40}.admin .f-name{--heat:64,176,112}
 @media(prefers-color-scheme:dark){body.admin .f-exclude{--acc:#ff9087;--acc-soft:#3a1f1d;--heat:192,54,44}body.admin .f-top2{--acc:#f0c060;--acc-soft:#3a2f16;--heat:150,104,0}body.admin .f-name{--acc:#63c994;--acc-soft:#17322a;--heat:26,128,74}}
 .mxgal .g .cap{flex-direction:column;align-items:flex-start;gap:0}.mxgal .g .cap span{text-align:left!important}
+a.who{font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}tr.link:hover .btn{border-color:var(--acc);color:var(--acc)}
